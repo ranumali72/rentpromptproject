@@ -11,9 +11,9 @@ const STEPS = [
     color: "#7c3aed",
     tag: "STEP 01 · SIGNUP",
     label: "Sign up",
-    title: "Sign up in 30 seconds",
+    title: "Sign up in seconds",
     desc: "No credit card. No commitments. Create your free account and receive starter Joules instantly.",
-    highlight: "→ 30 seconds, no card needed",
+    highlight: "In seconds, no card needed",
     href: "/sign-up",
     Icon: User,
   },
@@ -62,9 +62,9 @@ export default function FourStepsSection() {
       <div className="max-w-6xl mx-auto mb-16">
         <h2 className="text-4xl md:text-6xl font-bold leading-tight tracking-tight">
           Zero to{" "}
-          <span className="text-violet-400">your first Joule earned</span> —
+          <span className="text-violet-400">your first Joule earned</span> 
           <br className="hidden md:block" />
-          faster than you think.
+          Faster than you think.
         </h2>
         <p className="text-gray-400 mt-5 text-sm md:text-lg max-w-2xl leading-relaxed">
           No credit card required to start. Thousands of builders are already

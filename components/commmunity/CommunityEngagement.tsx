@@ -273,12 +273,12 @@ export default function CommunityEngagement() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.1 }}
-                className="text-4xl sm:text-6xl md:text-[clamp(3.5rem,8vw,6.5rem)] font-black tracking-tight md:tracking-tighter leading-[0.95] md:leading-[0.85] flex flex-col items-center"
+                className="text-2xl sm:text-4xl md:text-[clamp(2rem,4.5vw,3.5rem)] font-black tracking-tight md:tracking-tighter leading-[1.15] md:leading-[1.1] flex flex-col items-center gap-1"
             >
-                <span className="text-white">Where AI Builders,</span>
-                <span className="text-white">Creators & Learners</span>
-                <span className="bg-gradient-to-r from-primary to-secondary-foreground bg-clip-text text-secondary-foreground mt-2 py-2">
-                    Earn Together
+                <span className="text-white">Where the AI Guild</span>
+        
+                <span className="bg-gradient-to-r from-primary to-secondary-foreground bg-clip-text text-secondary-foreground mt-3">
+                    Earns together
                 </span>
             </motion.h1>
 
@@ -287,7 +287,7 @@ export default function CommunityEngagement() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.2 }}
-                className="text-white/70 text-sm md:text-lg max-w-xl mx-auto pt-2 leading-relaxed font-medium"
+                className="text-white/70 text-sm md:text-base max-w-xl mx-auto pt-4 leading-relaxed font-medium"
             >
                 RentPrompts is the community where human creativity meets AI. <br />
                 Build, compete, learn, and earn — all in one place. No gatekeeping. No limits.
@@ -315,227 +315,6 @@ export default function CommunityEngagement() {
         </div>
 
 
-
-        {/* Action Cards Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-3">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-secondary-foreground text-[10px] md:text-xs font-black uppercase tracking-[0.3em]"
-          >
-            Compete &amp; Dominate
-          </motion.div>
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="text-3xl md:text-5xl font-black tracking-tighter leading-none text-white"
-          >
-            AI Games &amp; <span className="text-secondary-foreground">Competitions</span>
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.15 }}
-            className="text-muted-foreground text-xs md:text-sm max-w-lg mx-auto pt-1 leading-relaxed"
-          >
-            Weekly battles, remix tournaments, and AI arenas with real money on the line.
-          </motion.p>
-        </div>
-
-        {/* Action Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 relative z-10">
-          {/* Prompt Battle Card (Primary) */}
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            whileHover={{ y: -5 }}
-            className="group relative overflow-hidden rounded-3xl border border-purple-500/30 bg-gradient-to-br from-card/90 to-card/50 backdrop-blur-xl shadow-[0_0_30px_rgba(168,85,247,0.15)] hover:shadow-[0_0_50px_rgba(168,85,247,0.25)] transition-all"
-          >
-             <Link href="generate/ai-chat/prompt-battle">
-            {/* "Most Competitive" Badge */}
-            <div className="absolute top-0 right-0 bg-gradient-to-l from-purple-600 to-violet-600 text-white text-[10px] px-3 py-1 rounded-bl-xl font-black uppercase tracking-wider z-20 shadow-lg">
-                Most Competitive
-            </div>
-
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            
-            <div className="relative p-6 sm:p-7 h-full flex flex-col justify-between min-h-[280px]">
-                <div className="space-y-3">
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center shadow-lg shadow-purple-500/30 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500">
-                        <Swords className="w-8 h-8 text-white animate-pulse" />
-                    </div>
-                    <div>
-                        <h3 className="text-2xl font-black mb-2 group-hover:text-purple-400 transition-colors tracking-tight">Prompt Battle Arena</h3>
-                        <ul className="space-y-2 text-muted-foreground">
-                            <li className="flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
-                                <span>Compete with top creators</span>
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
-                                <span className="text-foreground font-medium">Win votes & climb ranks</span>
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                                <span className="text-emerald-400 font-bold">Earn instant Joules</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-
-                 <div className="mt-4">
-                        <Button variant="outline" size="sm" className="w-full sm:w-auto transition-all duration-200 ease-in-out transform hover:-translate-y-1">
-                            Enter Arena <Swords className="w-4 h-4 ml-2" />
-                            <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
-                        </Button>
-                 </div>
-
-                {/* Decorative Background Elements */}
-                <Swords className="absolute -bottom-10 -right-10 w-64 h-64 text-purple-500/5 rotate-12 group-hover:rotate-6 transition-transform duration-700" />
-            </div>
-            </Link>
-          </motion.div>
-
-          {/* Remix Gallery Card (Secondary) */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            whileHover={{ y: -5 }}
-            transition={{ delay: 0.1 }}
-            className="group relative overflow-hidden rounded-3xl border border-violet-500/30 bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-xl shadow-[0_0_30px_rgba(139,92,246,0.15)] hover:shadow-[0_0_50px_rgba(139,92,246,0.25)] transition-all"
-          >
-            <Link href="/generate/ai-chat?mode=remix">
-            <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            
-            <div className="relative p-6 sm:p-7 h-full flex flex-col justify-between min-h-[280px]">
-                <div className="space-y-3">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg shadow-violet-500/20 group-hover:scale-110 transition-transform duration-500">
-                        <LayoutGrid className="w-7 h-7 text-white" />
-                    </div>
-                    <div>
-                        <h3 className="text-xl font-bold mb-1.5 group-hover:text-violet-400 transition-colors">Remix Station</h3>
-                        <ul className="space-y-1.5 text-muted-foreground text-sm">
-                            <li className="flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
-                                <span>Remix trending prompts</span>
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
-                                <span className="text-foreground font-medium">Gain instant visibility</span>
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
-                                <span className="text-purple-400 font-bold">Earn passive income</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-
-                 <div className="mt-4">
-                
-                        <Button variant="gradient" size="sm" className="w-full sm:w-auto inline-flex items-center text-center justify-center gap-2 transition-all duration-200 ease-in-out transform hover:-translate-y-1">
-                        Start Remixing <LayoutGrid className="w-4 h-4 ml-2" />
-                        </Button>
-                    
-                 </div>
-
-                {/* Decorative Background Elements */}
-                <LayoutGrid className="absolute -bottom-10 -right-10 w-64 h-64 text-violet-500/5 rotate-12 group-hover:rotate-6 transition-transform duration-700" />
-            </div>
-            </Link>
-          </motion.div>
-
-          {/* AI Games Card (New) */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            whileHover={{ y: -5 }}
-            transition={{ delay: 0.2 }}
-            className="group relative overflow-hidden rounded-3xl border border-violet-500/30 bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-xl shadow-[0_0_30px_rgba(139,92,246,0.15)] hover:shadow-[0_0_50px_rgba(139,92,246,0.25)] transition-all"
-          >
-             <Link href="/ai-games/say-what-you-see">
-            <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            
-            <div className="relative p-6 sm:p-7 h-full flex flex-col justify-between min-h-[280px]">
-                <div className="space-y-3">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg shadow-violet-500/20 group-hover:scale-110 transition-transform duration-500">
-                        <Gamepad2 className="w-7 h-7 text-white" />
-                    </div>
-                    <div>
-                        <h3 className="text-xl font-bold mb-1.5 group-hover:text-violet-400 transition-colors">AI Games Hub</h3>
-                        <ul className="space-y-1.5 text-muted-foreground text-sm">
-                            <li className="flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
-                                <span>Play interactive AI games</span>
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
-                                <span className="text-foreground font-medium">Challenge your perception</span>
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
-                                <span className="text-purple-400 font-bold">Earn rewards & climb ranks</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
- 
-                 <div className="mt-4">
-                    
-                        <Button variant="outline" size="sm" className="w-full sm:w-auto transition-all duration-200 ease-in-out transform hover:-translate-y-1">
-                        Play Game <Gamepad2 className="w-4 h-4 ml-2" />
-                        <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
-                        </Button>
-                     
-                 </div>
- 
-                {/* Decorative Background Elements */}
-                <Gamepad2 className="absolute -bottom-10 -right-10 w-64 h-64 text-violet-500/5 rotate-12 group-hover:rotate-6 transition-transform duration-700" />
-            </div>
-            </Link>
-          </motion.div>
-        </div>
-
-        {/* Journey Line (Vertical Icons) */}
-        <div className="relative py-8 hidden md:flex items-center justify-center select-none">
-             <div className="flex items-center gap-3 bg-secondary/30 backdrop-blur-md px-8 py-4 rounded-full border border-white/5 shadow-inner">
-                <div className="flex flex-col items-center gap-1 text-primary/80 font-bold text-[10px] uppercase tracking-wider text-center w-20">
-                     <div className="w-8 h-8 rounded-full bg-primary/10 text-white flex items-center justify-center mb-1"><Zap className="w-4 h-4" /></div>
-                    <span>Create / Remix</span>
-                </div>
-                <div className="h-px w-8 bg-white/10" />
-                
-                <div className="flex flex-col items-center gap-1 text-orange-400 font-bold text-[10px] uppercase tracking-wider text-center w-20">
-                     <div className="w-8 h-8 rounded-full bg-orange-500/10 flex items-center justify-center mb-1"><Swords className="w-4 h-4" /></div>
-                    <span>Battle</span>
-                </div>
-                <div className="h-px w-8 bg-white/10" />
-
-                <div className="flex flex-col items-center gap-1 text-yellow-500 font-bold text-[10px] uppercase tracking-wider text-center w-20">
-                     <div className="w-8 h-8 rounded-full bg-yellow-500/10 flex items-center justify-center mb-1"><Star className="w-4 h-4" /></div>
-                    <span>Win Votes</span>
-                </div>
-                <div className="h-px w-8 bg-white/10" />
-
-                <div className="flex flex-col items-center gap-1 text-emerald-400 font-bold text-[10px] uppercase tracking-wider text-center w-20">
-                     <div className="w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center mb-1"><Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} width={16} height={16} alt="C" className="w-4 h-4" /></div>
-                    <span>Earn Joules</span>
-                </div>
-                <div className="h-px w-8 bg-white/10" />
-
-                <div className="flex flex-col items-center gap-1 text-purple-400 font-bold text-[10px] uppercase tracking-wider text-center w-20">
-                     <div className="w-8 h-8 rounded-full bg-purple-500/10 flex items-center justify-center mb-1"><Trophy className="w-4 h-4" /></div>
-                    <span>Hall of Fame</span>
-                </div>
-            </div>
-        </div>
 
         {/* Personal Progress Widget (Real) */}
         <UserProgressWidget topEarners={topEarners} />
@@ -776,175 +555,319 @@ export default function CommunityEngagement() {
                 </div>
             </div>
 
-            {/* 2. Hall of Fame (Netflix-style Carousel) */}
-            {/* 2. Hall of Fame (Netflix-style Carousel) */}
-            <div className="space-y-4">
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between px-2 gap-3 md:gap-0">
-                    {/* Header Row: Title (Left) + View All (Right on Mobile) */}
-                    <div className="flex items-center justify-between w-full md:w-auto">
-                        <h3 className="text-xl md:text-3xl text-secondary-foreground font-black flex items-center gap-2">
-                            {/* <Trophy className="w-5 h-5 md:w-8 md:h-8 text-secondary-foreground fill-yellow-50/20" />  */}
-                            Hall of Fame
-                        </h3>
-                         <Link href="/generate/ai-chat?mode=remix" className="text-xs text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 md:hidden">
-                             View all <ArrowRight className="w-3 h-3" />
-                         </Link>
+        </div>
+
+        {/* Action Cards Header */}
+        <div className="text-center max-w-3xl mx-auto space-y-3">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-secondary-foreground text-[10px] md:text-xs font-black uppercase tracking-[0.3em]"
+          >
+            Compete &amp; Dominate
+          </motion.div>
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 }}
+            className="text-3xl md:text-5xl font-black tracking-tighter leading-none text-white"
+          >
+            AI Games &amp; <span className="text-secondary-foreground">Competitions</span>
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.15 }}
+            className="text-muted-foreground text-xs md:text-sm max-w-lg mx-auto pt-1 leading-relaxed"
+          >
+            Weekly battles, remix tournaments, and AI arenas with real money on the line.
+          </motion.p>
+        </div>
+
+        {/* Action Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 relative z-10">
+          {/* Prompt Battle Card (Primary) */}
+          <motion.div
+            initial={{ opacity: 0, x: -50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            whileHover={{ y: -5 }}
+            className="group relative overflow-hidden rounded-3xl border border-purple-500/30 bg-gradient-to-br from-card/90 to-card/50 backdrop-blur-xl shadow-[0_0_30px_rgba(168,85,247,0.15)] hover:shadow-[0_0_50px_rgba(168,85,247,0.25)] transition-all"
+          >
+             <Link href="generate/ai-chat/prompt-battle">
+            {/* "Most Competitive" Badge */}
+            <div className="absolute top-0 right-0 bg-gradient-to-l from-purple-600 to-violet-600 text-white text-[10px] px-3 py-1 rounded-bl-xl font-black uppercase tracking-wider z-20 shadow-lg">
+                Most Competitive
+            </div>
+
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+
+            <div className="relative p-6 sm:p-7 h-full flex flex-col justify-between min-h-[280px]">
+                <div className="space-y-3">
+                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center shadow-lg shadow-purple-500/30 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500">
+                        <Swords className="w-8 h-8 text-white animate-pulse" />
                     </div>
-                    
-                    {/* Filters Row (Below on Mobile, Right on Desktop) */}
-                    <div className="flex items-center gap-4">
-                         {/* Desktop View All */}
-                         <div className="flex gap-2">
-                             {(['week', 'month', 'all'] as const).map((period) => (
-                                 <button
-                                     key={period}
-                                     onClick={(e) => {
-                                         e.stopPropagation();
-                                         e.preventDefault();
-                                         setHallOfFameFilter(period);
-                                     }}
-                                     className={cn(
-                                         "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-xs font-normal md:font-bold transition-all border",
-                                         hallOfFameFilter === period 
-                                             ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]" 
-                                             : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
-                                     )}
-                                 >
-                                     {period === 'week' ? 'This Week' : period === 'month' ? 'This Month' : 'All Time'}
-                                 </button>
-                             ))}
-                         </div>
-                         <Link href="/generate/ai-chat?mode=remix" className="text-xs text-muted-foreground hover:text-primary transition-colors hidden md:flex items-center gap-1">
-                             View all <ArrowRight className="w-3 h-3" />
-                         </Link>
+                    <div>
+                        <h3 className="text-2xl font-black mb-2 group-hover:text-purple-400 transition-colors tracking-tight">Prompt Battle Arena</h3>
+                        <ul className="space-y-2 text-muted-foreground">
+                            <li className="flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                                <span>Compete with top creators</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                                <span className="text-foreground font-medium">Win votes & climb ranks</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                <span className="text-emerald-400 font-bold">Earn instant Joules</span>
+                            </li>
+                        </ul>
                     </div>
                 </div>
 
-                <div className="relative w-full group/carousel">
-                    {/* Navigation Buttons */}
-                    {showLeftScroll && !loadingGenerations && (
-                        <button 
-                            onClick={(e) => { 
-                                e.stopPropagation(); 
-                                e.preventDefault(); 
-                                scrollCarousel('left'); 
-                            }}
-                            className="absolute left-0 top-1/2 -translate-y-1/2 z-40 p-2 rounded-full bg-black/60 border border-white/10 text-white shadow-xl hover:bg-black/80 hover:scale-110 transition-all"
-                        >
-                            <ChevronLeft className="w-6 h-6" />
-                        </button>
-                    )}
-                    {showRightScroll && !loadingGenerations && (
-                        <button 
-                            onClick={(e) => { 
-                                e.stopPropagation(); 
-                                e.preventDefault(); 
-                                scrollCarousel('right'); 
-                            }}
-                            className="absolute right-0 top-1/2 -translate-y-1/2 z-40 p-2 rounded-full bg-black/60 border border-white/10 text-white shadow-xl hover:bg-black/80 hover:scale-110 transition-all"
-                        >
-                            <ChevronRight className="w-6 h-6" />
-                        </button>
-                    )}
+                 <div className="mt-4">
+                        <Button variant="outline" size="sm" className="w-full sm:w-auto transition-all duration-200 ease-in-out transform hover:-translate-y-1">
+                            Enter Arena <Swords className="w-4 h-4 ml-2" />
+                            <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+                        </Button>
+                 </div>
 
-                    {/* Horizontal Scroll Container */}
-                    <div 
-                        ref={scrollContainerRef}
-                        onScroll={checkScrollButtons}
-                        className="flex overflow-x-auto gap-4 md:gap-8 pb-6 md:pb-12 snap-x mandatory no-scrollbar cursor-grab active:cursor-grabbing scroll-smooth"
-                    >
-                        <div className="shrink-0 md:w-0 snap-start" /> {/* Spacer for Rank 1 visibility */}
-                        {loadingGenerations ? (
-                           [...Array(6)].map((_, i) => (
-                               <div key={i} className="flex-none w-[140px] md:w-[200px] aspect-[2/3] rounded-xl bg-secondary/30 animate-pulse snap-center" />
-                           ))
-                        ) : topGenerations.length > 0 ? (
-                            topGenerations.slice(0, 10).map((gen, index) => (
-                                <motion.div 
-                                    key={gen.id}
-                                    initial={{ opacity: 0, scale: 0.9 }}
-                                    whileInView={{ opacity: 1, scale: 1 }}
-                                    viewport={{ once: true }}
-                                    transition={{ delay: index * 0.05 }}
-                                    className="group relative flex-none w-[160px] md:w-[240px] aspect-[2/3] snap-start pt-4"
-                                >
-                                    {/* Big Rank Number — white outline (prompt-battle style) */}
-                                    <div className="absolute -left-2 md:-left-6 bottom-0 z-20 text-[6rem] md:text-[9rem] leading-none font-black select-none transition-opacity duration-300 group-hover:opacity-0"
-                                         style={{
-                                             color: "rgba(0,0,0,0.85)",
-                                             WebkitTextStroke: "4px rgba(255,255,255,0.95)",
-                                             paintOrder: "stroke fill"
-                                         }}>
-                                        {index + 1}
-                                    </div>
+                {/* Decorative Background Elements */}
+                <Swords className="absolute -bottom-10 -right-10 w-64 h-64 text-purple-500/5 rotate-12 group-hover:rotate-6 transition-transform duration-700" />
+            </div>
+            </Link>
+          </motion.div>
 
-                                    {/* Card Container */}
-                                    <div className="relative w-full h-full rounded-2xl overflow-hidden bg-card border border-white/10 shadow-2xl transition-transform duration-300 group-hover:scale-105 group-hover:z-30 group-hover:shadow-[0_0_30px_rgba(var(--primary),0.3)]">
-                                        
-                                        {/* Image */}
-                                        {gen.imageUrl ? (
-                                            <Image 
-                                                src={gen.imageUrl} 
-                                                alt="Generation" 
-                                                fill 
-                                                className="object-cover transition-transform duration-700 group-hover:scale-110" 
-                                            />
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center bg-secondary text-muted-foreground">
-                                                <Sparkles className="w-8 h-8 opacity-20" />
-                                            </div>
-                                        )}
-                                        
-                                        {/* Gradient Overlay */}
-                                        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-60 group-hover:opacity-90 transition-opacity" />
+          {/* Remix Gallery Card (Secondary) */}
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            whileHover={{ y: -5 }}
+            transition={{ delay: 0.1 }}
+            className="group relative overflow-hidden rounded-3xl border border-violet-500/30 bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-xl shadow-[0_0_30px_rgba(139,92,246,0.15)] hover:shadow-[0_0_50px_rgba(139,92,246,0.25)] transition-all"
+          >
+            <Link href="/generate/ai-chat?mode=remix">
+            <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
-                                        {/* Hover Content */}
-                                        <div className="absolute inset-0 flex flex-col justify-end p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/40 backdrop-blur-[2px]">
-                                            <div className="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300 space-y-2">
-                                                <p className="text-white font-bold line-clamp-2 text-sm leading-tight text-shadow-sm">"{gen.prompt}"</p>
-
-                                                <div className="flex items-center justify-between text-xs pt-2 border-t border-white/10">
-                                                    <Link 
-                                                        href={`/users/${gen.user?.username || gen.user?.user_name || 'anonymous'}`}
-                                                        onClick={(e) => e.stopPropagation()}
-                                                        className="flex items-center gap-2 text-white/80 hover:text-primary transition-colors cursor-pointer"
-                                                    >
-                                                        <Avatar className="w-5 h-5 border border-white/20">
-                                                            <AvatarImage src={typeof gen.user?.profileImage === 'string' ? gen.user.profileImage : gen.user?.profileImage?.url} />
-                                                            <AvatarFallback className="text-[8px] bg-black">
-                                                                {gen.user?.user_name?.charAt(0)}
-                                                            </AvatarFallback>
-                                                        </Avatar>
-                                                        <span className="truncate max-w-[80px]">{gen.user?.user_name || "Anon"}</span>
-                                                    </Link>
-                                                    <div className="flex items-center gap-1 text-yellow-500 font-bold">
-                                                        <Star className="w-3 h-3 fill-current" /> {gen.votes}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-
-                                        {/* Mobile Always-Visible Stats */}
-                                        <div className="absolute bottom-2 right-2 flex md:hidden items-center gap-1 px-2 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[10px] font-bold">
-                                            <Star className="w-3 h-3 text-yellow-500 fill-current" />
-                                            <span>{gen.votes}</span>
-                                        </div>
-                                    </div>
-                                </motion.div>
-                            ))
-                        ) : (
-                             <div className="w-full h-40 flex items-center justify-center text-muted-foreground border border-dashed rounded-xl">
-                                No trending generations yet.
-                             </div>
-                        )}
-                        
-                        {/* Spacer for right padding scroll */}
-                        <div className="flex-none md:w-0" />
+            <div className="relative p-6 sm:p-7 h-full flex flex-col justify-between min-h-[280px]">
+                <div className="space-y-3">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg shadow-violet-500/20 group-hover:scale-110 transition-transform duration-500">
+                        <LayoutGrid className="w-7 h-7 text-white" />
                     </div>
+                    <div>
+                        <h3 className="text-xl font-bold mb-1.5 group-hover:text-violet-400 transition-colors">Remix Station</h3>
+                        <ul className="space-y-1.5 text-muted-foreground text-sm">
+                            <li className="flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+                                <span>Remix trending prompts</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+                                <span className="text-foreground font-medium">Gain instant visibility</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                                <span className="text-purple-400 font-bold">Earn passive income</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                 <div className="mt-4">
+
+                        <Button variant="gradient" size="sm" className="w-full sm:w-auto inline-flex items-center text-center justify-center gap-2 transition-all duration-200 ease-in-out transform hover:-translate-y-1">
+                        Start Remixing <LayoutGrid className="w-4 h-4 ml-2" />
+                        </Button>
+
+                 </div>
+
+                {/* Decorative Background Elements */}
+                <LayoutGrid className="absolute -bottom-10 -right-10 w-64 h-64 text-violet-500/5 rotate-12 group-hover:rotate-6 transition-transform duration-700" />
+            </div>
+            </Link>
+          </motion.div>
+
+          {/* AI Games Card (New) */}
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            whileHover={{ y: -5 }}
+            transition={{ delay: 0.2 }}
+            className="group relative overflow-hidden rounded-3xl border border-violet-500/30 bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-xl shadow-[0_0_30px_rgba(139,92,246,0.15)] hover:shadow-[0_0_50px_rgba(139,92,246,0.25)] transition-all"
+          >
+             <Link href="/ai-games/say-what-you-see">
+            <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+
+            <div className="relative p-6 sm:p-7 h-full flex flex-col justify-between min-h-[280px]">
+                <div className="space-y-3">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg shadow-violet-500/20 group-hover:scale-110 transition-transform duration-500">
+                        <Gamepad2 className="w-7 h-7 text-white" />
+                    </div>
+                    <div>
+                        <h3 className="text-xl font-bold mb-1.5 group-hover:text-violet-400 transition-colors">AI Games Hub</h3>
+                        <ul className="space-y-1.5 text-muted-foreground text-sm">
+                            <li className="flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+                                <span>Play interactive AI games</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+                                <span className="text-foreground font-medium">Challenge your perception</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                                <span className="text-purple-400 font-bold">Earn rewards & climb ranks</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                 <div className="mt-4">
+
+                        <Button variant="outline" size="sm" className="w-full sm:w-auto transition-all duration-200 ease-in-out transform hover:-translate-y-1">
+                        Play Game <Gamepad2 className="w-4 h-4 ml-2" />
+                        <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+                        </Button>
+
+                 </div>
+
+                {/* Decorative Background Elements */}
+                <Gamepad2 className="absolute -bottom-10 -right-10 w-64 h-64 text-violet-500/5 rotate-12 group-hover:rotate-6 transition-transform duration-700" />
+            </div>
+            </Link>
+          </motion.div>
+        </div>
+
+        {/* Hall of Fame */}
+        <div className="space-y-4">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between px-2 gap-3 md:gap-0">
+                <div className="flex items-center justify-between w-full md:w-auto">
+                    <h3 className="text-xl md:text-3xl text-secondary-foreground font-black flex items-center gap-2">
+                        Hall of Fame
+                    </h3>
+                     <Link href="/generate/ai-chat?mode=remix" className="text-xs text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 md:hidden">
+                         View all <ArrowRight className="w-3 h-3" />
+                     </Link>
+                </div>
+                <div className="flex items-center gap-4">
+                     <div className="flex gap-2">
+                         {(['week', 'month', 'all'] as const).map((period) => (
+                             <button
+                                 key={period}
+                                 onClick={(e) => {
+                                     e.stopPropagation();
+                                     e.preventDefault();
+                                     setHallOfFameFilter(period);
+                                 }}
+                                 className={cn(
+                                     "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-xs font-normal md:font-bold transition-all border",
+                                     hallOfFameFilter === period
+                                         ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]"
+                                         : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
+                                 )}
+                             >
+                                 {period === 'week' ? 'This Week' : period === 'month' ? 'This Month' : 'All Time'}
+                             </button>
+                         ))}
+                     </div>
+                     <Link href="/generate/ai-chat?mode=remix" className="text-xs text-muted-foreground hover:text-primary transition-colors hidden md:flex items-center gap-1">
+                         View all <ArrowRight className="w-3 h-3" />
+                     </Link>
                 </div>
             </div>
 
+            <div className="relative w-full group/carousel">
+                {showLeftScroll && !loadingGenerations && (
+                    <button
+                        onClick={(e) => { e.stopPropagation(); e.preventDefault(); scrollCarousel('left'); }}
+                        className="absolute left-0 top-1/2 -translate-y-1/2 z-40 p-2 rounded-full bg-black/60 border border-white/10 text-white shadow-xl hover:bg-black/80 hover:scale-110 transition-all"
+                    >
+                        <ChevronLeft className="w-6 h-6" />
+                    </button>
+                )}
+                {showRightScroll && !loadingGenerations && (
+                    <button
+                        onClick={(e) => { e.stopPropagation(); e.preventDefault(); scrollCarousel('right'); }}
+                        className="absolute right-0 top-1/2 -translate-y-1/2 z-40 p-2 rounded-full bg-black/60 border border-white/10 text-white shadow-xl hover:bg-black/80 hover:scale-110 transition-all"
+                    >
+                        <ChevronRight className="w-6 h-6" />
+                    </button>
+                )}
+                <div
+                    ref={scrollContainerRef}
+                    onScroll={checkScrollButtons}
+                    className="flex overflow-x-auto gap-4 md:gap-8 pb-6 md:pb-12 snap-x mandatory no-scrollbar cursor-grab active:cursor-grabbing scroll-smooth"
+                >
+                    <div className="shrink-0 md:w-0 snap-start" />
+                    {loadingGenerations ? (
+                       [...Array(6)].map((_, i) => (
+                           <div key={i} className="flex-none w-[140px] md:w-[200px] aspect-[2/3] rounded-xl bg-secondary/30 animate-pulse snap-center" />
+                       ))
+                    ) : topGenerations.length > 0 ? (
+                        topGenerations.slice(0, 10).map((gen, index) => (
+                            <motion.div
+                                key={gen.id}
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                whileInView={{ opacity: 1, scale: 1 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: index * 0.05 }}
+                                className="group relative flex-none w-[160px] md:w-[240px] aspect-[2/3] snap-start pt-4"
+                            >
+                                <div className="absolute -left-2 md:-left-6 bottom-0 z-20 text-[6rem] md:text-[9rem] leading-none font-black select-none transition-opacity duration-300 group-hover:opacity-0"
+                                     style={{ color: "rgba(0,0,0,0.85)", WebkitTextStroke: "4px rgba(255,255,255,0.95)", paintOrder: "stroke fill" }}>
+                                    {index + 1}
+                                </div>
+                                <div className="relative w-full h-full rounded-2xl overflow-hidden bg-card border border-white/10 shadow-2xl transition-transform duration-300 group-hover:scale-105 group-hover:z-30 group-hover:shadow-[0_0_30px_rgba(var(--primary),0.3)]">
+                                    {gen.imageUrl ? (
+                                        <Image src={gen.imageUrl} alt="Generation" fill className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                                    ) : (
+                                        <div className="w-full h-full flex items-center justify-center bg-secondary text-muted-foreground">
+                                            <Sparkles className="w-8 h-8 opacity-20" />
+                                        </div>
+                                    )}
+                                    <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-60 group-hover:opacity-90 transition-opacity" />
+                                    <div className="absolute inset-0 flex flex-col justify-end p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/40 backdrop-blur-[2px]">
+                                        <div className="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300 space-y-2">
+                                            <p className="text-white font-bold line-clamp-2 text-sm leading-tight text-shadow-sm">"{gen.prompt}"</p>
+                                            <div className="flex items-center justify-between text-xs pt-2 border-t border-white/10">
+                                                <Link
+                                                    href={`/users/${gen.user?.username || gen.user?.user_name || 'anonymous'}`}
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    className="flex items-center gap-2 text-white/80 hover:text-primary transition-colors cursor-pointer"
+                                                >
+                                                    <Avatar className="w-5 h-5 border border-white/20">
+                                                        <AvatarImage src={typeof gen.user?.profileImage === 'string' ? gen.user.profileImage : gen.user?.profileImage?.url} />
+                                                        <AvatarFallback className="text-[8px] bg-black">{gen.user?.user_name?.charAt(0)}</AvatarFallback>
+                                                    </Avatar>
+                                                    <span className="truncate max-w-[80px]">{gen.user?.user_name || "Anon"}</span>
+                                                </Link>
+                                                <div className="flex items-center gap-1 text-yellow-500 font-bold">
+                                                    <Star className="w-3 h-3 fill-current" /> {gen.votes}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="absolute bottom-2 right-2 flex md:hidden items-center gap-1 px-2 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[10px] font-bold">
+                                        <Star className="w-3 h-3 text-yellow-500 fill-current" />
+                                        <span>{gen.votes}</span>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        ))
+                    ) : (
+                         <div className="w-full h-40 flex items-center justify-center text-muted-foreground border border-dashed rounded-xl">
+                            No trending generations yet.
+                         </div>
+                    )}
+                    <div className="flex-none md:w-0" />
+                </div>
+            </div>
         </div>
       </div>
     </section>

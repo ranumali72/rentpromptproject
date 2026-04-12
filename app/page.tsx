@@ -255,7 +255,7 @@ const Home = async () => {
           <ProductReel
             query={{ sort: "-likes", limit: 8 }}
             href="/products"
-            title="Trending Prompts & Media"
+            title="Trending Products"
             subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
             user={user}
             mobileSingleCard

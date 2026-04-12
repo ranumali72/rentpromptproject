@@ -160,7 +160,7 @@ import {
 
 const personas = [
   { id: "creator", icon: "", label: "Creator", mobileLabel: "Creator" },
-  { id: "builder", icon: "", label: "Builder", mobileLabel: "Builder" },
+  { id: "builder", icon: "", label: "Developer", mobileLabel: "Developer" },
   { id: "seller", icon: "", label: "Digital Seller", mobileLabel: "Seller" },
   { id: "business", icon: "", label: "Business", mobileLabel: "Business" },
   { id: "learner", icon: "", label: "Learner", mobileLabel: "Learner" },
@@ -169,7 +169,7 @@ const personas = [
 const panelData = {
   creator: {
     tag: "For Creators",
-    heading: "You create great AI work. It's time to make money with it — on autopilot.",
+    heading: "You create great AI work. It's time to make money with it  On Autopilot.",
     sub: "Every prompt, every workflow, every great output you've made is potential recurring income you're currently leaving on the table. That stops today.",
     body: [
       "Every asset you've built is passive income you're not collecting. RentPrompts gives it a home, a marketplace, and a permanent revenue stream.",
@@ -258,7 +258,7 @@ const panelData = {
     cardTitle: "Enterprise capabilities",
     cards: [
       { icon: Target,       title: "Post Bounties",             sub: "Define a task, set a reward, get deliverables",  color: "text-rose-400" },
-      { icon: Users,        title: "1,170+ Verified Builders",  sub: "Ranked by output quality, ready to work",        color: "text-blue-400" },
+      { icon: Users,        title: "31,000+ Verified Builders",  sub: "Ranked by output quality, ready to work",        color: "text-blue-400" },
       { icon: FlaskConical, title: "POC Before You Commit",     sub: "Test ideas with real builders before full build", color: "text-emerald-400" },
       { icon: Trophy,       title: "Internal Hackathons",       sub: "Run innovation challenges at community scale",    color: "text-yellow-400" },
     ],
