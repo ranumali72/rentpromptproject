@@ -1,12 +1,12 @@
 "use client"
 
-import React, { useState, useCallback, useEffect } from "react"
+import React, { useState, useCallback, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import { generateGameImage, compareGameRound } from "@/services/game/gameService"
 import CountdownTimer from "@/components/game/CountdownTimer"
 import { toast } from "sonner"
-import { Sparkles, Send, ChevronRight, Eye, Info, Lightbulb, Square } from "lucide-react"
+import { Sparkles, Send, ChevronRight, Eye, Info, Lightbulb, Square, Mic, Volume2 } from "lucide-react"
 
 const DIFFICULTY_LABELS: Record<string, string> = {
   easy: "Cadet",
@@ -81,6 +81,7 @@ interface RoundData {
   targetImageUrl: string
   timeLimit: number
   difficulty: string
+  category?: string
 }
 
 export default function GamePlayPage() {
@@ -91,6 +92,54 @@ export default function GamePlayPage() {
   const [userImageUrl, setUserImageUrl] = useState<string | null>(null)
   const [phase, setPhase] = useState<"writing" | "generating" | "ready" | "comparing">("writing")
   const [showHint, setShowHint] = useState(false)
+  const [isListening, setIsListening] = useState(false)
+  const hasExpiredRef = useRef(false)
+  const recognitionRef = useRef<any>(null)
+
+  const handleVoiceInput = () => {
+    if (!("webkitSpeechRecognition" in window)) {
+      toast.error("Voice input is not supported in this browser.")
+      return
+    }
+    if (isListening) {
+      recognitionRef.current?.stop()
+      recognitionRef.current = null
+      setIsListening(false)
+      return
+    }
+    const recognition = new (window as any).webkitSpeechRecognition()
+    recognitionRef.current = recognition
+    recognition.continuous = false
+    recognition.interimResults = true
+    recognition.lang = "en-US"
+    recognition.onstart = () => {
+      setIsListening(true)
+      toast.info("Listening... Click mic again to stop.")
+    }
+    recognition.onresult = (event: any) => {
+      let finalTranscript = ""
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript
+      }
+      if (finalTranscript) {
+        setUserPrompt((prev) => {
+          const trimmed = prev.trim()
+          return trimmed ? trimmed + " " + finalTranscript : finalTranscript
+        })
+      }
+    }
+    recognition.onerror = (event: any) => {
+      setIsListening(false)
+      recognitionRef.current = null
+      if (event.error === "no-speech") toast.info("No speech detected. Try again.")
+      else toast.error("Voice input failed: " + event.error)
+    }
+    recognition.onend = () => {
+      setIsListening(false)
+      recognitionRef.current = null
+    }
+    recognition.start()
+  }
 
   useEffect(() => {
     const raw = sessionStorage.getItem("gameRound")
@@ -128,13 +177,16 @@ export default function GamePlayPage() {
   }, [])
 
   const handleExpire = useCallback(() => {
+    if (hasExpiredRef.current) return
+    hasExpiredRef.current = true
+
     if (phase === "writing" && userPrompt.trim()) {
-      toast.error("⏰ Time's up! Submitting your prompt...")
+      toast.success("⏰ Time's up! Submitting your prompt...")
       handleGenerate()
     } else if (phase === "writing") {
       toast.error("⏰ Time's up and no prompt entered — round forfeited.")
       sessionStorage.removeItem("gameRound")
-      router.replace("/ai-games")
+      router.replace("/ai-games/say-what-you-see")
     }
   }, [phase, userPrompt])
 
@@ -144,7 +196,12 @@ export default function GamePlayPage() {
     try {
       const result = await compareGameRound(roundData.roundId)
       sessionStorage.removeItem("gameRound")
-      sessionStorage.setItem("gameResult", JSON.stringify({ ...result, userPrompt }))
+      sessionStorage.setItem("gameResult", JSON.stringify({
+        ...result,
+        userPrompt,
+        difficulty: roundData.difficulty,
+        category: roundData.category ?? "all",
+      }))
       router.push(`/ai-games/result`)
     } catch (err: any) {
       toast.error(err.message || "Comparison failed")
@@ -186,6 +243,25 @@ export default function GamePlayPage() {
   return (
     <div className="min-h-[100dvh] bg-[#070010] text-white flex flex-col" style={{ paddingTop: '70px' }}>
       <div className="flex-1 w-full max-w-6xl mx-auto px-4 py-6 md:py-8 flex flex-col gap-6 md:gap-8">
+
+        {/* ── Comparing Banner ── */}
+        {phase === "comparing" && (
+          <div className="flex-shrink-0 mx-auto w-full max-w-2xl">
+            <div className="flex items-center justify-center gap-3 rounded-2xl border border-violet-500/40 bg-violet-500/10 px-5 py-3 backdrop-blur-md animate-pulse">
+              <div className="flex gap-1">
+                <span className="w-2 h-2 rounded-full bg-violet-400 animate-bounce" style={{ animationDelay: '0ms' }} />
+                <span className="w-2 h-2 rounded-full bg-violet-400 animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span className="w-2 h-2 rounded-full bg-violet-400 animate-bounce" style={{ animationDelay: '300ms' }} />
+              </div>
+              <span className="text-sm font-bold text-violet-200">AI is comparing your image with the target...</span>
+              <div className="flex gap-1">
+                <span className="w-2 h-2 rounded-full bg-violet-400 animate-bounce" style={{ animationDelay: '300ms' }} />
+                <span className="w-2 h-2 rounded-full bg-violet-400 animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span className="w-2 h-2 rounded-full bg-violet-400 animate-bounce" style={{ animationDelay: '0ms' }} />
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* ── Row 1: Difficulty + Timer inline ── */}
         <div className="flex-shrink-0 relative grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
@@ -258,6 +334,21 @@ export default function GamePlayPage() {
               <div className="absolute top-3 left-3 bg-black/60 backdrop-blur rounded-full px-3 py-1 text-xs font-bold text-white">
                 🎯 Target
               </div>
+
+              {/* Scanning overlay during comparing */}
+              {phase === "comparing" && (
+                <div className="absolute inset-0 z-20 overflow-hidden rounded-2xl pointer-events-none">
+                  <div className="absolute inset-0 bg-violet-500/10" />
+                  <motion.div
+                    className="absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-violet-400 to-transparent opacity-90"
+                    animate={{ top: ["0%", "100%"] }}
+                    transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
+                  />
+                  <div className="absolute inset-0 flex items-end justify-center pb-4">
+                    <span className="text-[10px] font-bold text-violet-300 bg-black/60 backdrop-blur px-2 py-1 rounded-full tracking-widest uppercase">Scanning...</span>
+                  </div>
+                </div>
+              )}
             </motion.div>
           </div>
 
@@ -318,6 +409,21 @@ export default function GamePlayPage() {
                   <div className="absolute top-3 left-3 bg-green-500/80 backdrop-blur rounded-full px-3 py-1 text-xs font-bold text-white">
                     ✅ Your Image
                   </div>
+
+                  {/* Scanning overlay during comparing */}
+                  {phase === "comparing" && (
+                    <div className="absolute inset-0 z-20 overflow-hidden rounded-2xl pointer-events-none">
+                      <div className="absolute inset-0 bg-emerald-500/10" />
+                      <motion.div
+                        className="absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent opacity-90"
+                        animate={{ top: ["0%", "100%"] }}
+                        transition={{ duration: 1.5, repeat: Infinity, ease: "linear", delay: 0.75 }}
+                      />
+                      <div className="absolute inset-0 flex items-end justify-center pb-4">
+                        <span className="text-[10px] font-bold text-emerald-300 bg-black/60 backdrop-blur px-2 py-1 rounded-full tracking-widest uppercase">Analyzing...</span>
+                      </div>
+                    </div>
+                  )}
                 </>
               )}
             </div>
@@ -334,49 +440,11 @@ export default function GamePlayPage() {
               className="justify-center rounded-full bg-black/50 p-1 backdrop-blur-sm"
             />
           </div>
-          <div className="relative group">
-            <textarea
-              value={userPrompt}
-              onChange={(e) => setUserPrompt(e.target.value)}
-              onPaste={(e) => e.preventDefault()}
-              onDrop={(e) => e.preventDefault()}
-              disabled={phase !== "writing"}
-              placeholder="Describe the image in detail... colors, style, mood, composition!"
-              rows={4}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault()
-                  if (phase === "writing" && userPrompt.trim()) handleGenerate()
-                }
-              }}
-              className={`w-full bg-[hsl(var(--card))] border-2 border-[hsl(var(--border))] ${theme.textareaHover} ${theme.textareaFocus} rounded-2xl pl-4 pr-14 py-3 text-sm text-white placeholder:text-[hsl(var(--muted-foreground))] resize-none outline-none transition-all duration-200 disabled:opacity-80 shadow-inner`}
-            />
-            <div className="absolute bottom-3 right-2 sm:right-3">
-              <button
-  onClick={handleGenerate}
-  disabled={phase !== "writing" || !userPrompt.trim()}
-  className={`w-11 h-11 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center transition-all duration-200
-    ${
-      phase !== "writing" || !userPrompt.trim()
-        ? "bg-violet-500/20 text-white/80 cursor-not-allowed border border-violet-400/20"
-        : "bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:shadow-primary/40 hover:scale-105 active:scale-95 border border-white/10"
-    }`}
->
-  {phase === "generating" ? (
-    <div className="flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-md sm:rounded-lg bg-red-500 text-white">
-      <Square className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current" />
-    </div>
-  ) : (
-    <Send className="w-4.5 h-4.5 sm:w-4 sm:h-4" />
-  )}
-</button>
-            </div>
-          </div>
 
-          {/* Submit & See Score */}
+          {/* Submit & See Score — above textarea */}
           {userImageUrl && (
             <motion.button
-              initial={{ opacity: 0, y: 6 }}
+              initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
@@ -398,6 +466,69 @@ export default function GamePlayPage() {
               )}
             </motion.button>
           )}
+
+          <div className="relative group">
+            {/* Tooltip — top right */}
+            <div className="absolute -top-7 right-0 flex items-center gap-1 text-[10px] text-amber-400/80 font-medium">
+              <Info className="w-3 h-3" />
+              Copy &amp; paste not allowed — type or use mic
+            </div>
+
+            <textarea
+              value={userPrompt}
+              onChange={(e) => setUserPrompt(e.target.value)}
+              onPaste={(e) => e.preventDefault()}
+              onDrop={(e) => e.preventDefault()}
+              disabled={phase !== "writing"}
+              placeholder="Describe the image in detail... colors, style, mood, composition!"
+              rows={4}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault()
+                  if (phase === "writing" && userPrompt.trim()) handleGenerate()
+                }
+              }}
+              className={`w-full bg-[hsl(var(--card))] border-2 border-[hsl(var(--border))] ${theme.textareaHover} ${theme.textareaFocus} rounded-2xl pl-4 pr-24 py-3 text-sm text-white placeholder:text-[hsl(var(--muted-foreground))] resize-none outline-none transition-all duration-200 disabled:opacity-80 shadow-inner`}
+            />
+            <div className="absolute bottom-3 right-2 sm:right-3 flex items-center gap-1.5">
+              {/* Mic button */}
+              <button
+                onClick={handleVoiceInput}
+                disabled={phase !== "writing"}
+                title={isListening ? "Stop listening" : "Speak your prompt"}
+                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 border
+                  ${isListening
+                    ? "bg-red-500 border-red-400 text-white animate-pulse shadow-lg shadow-red-500/30"
+                    : phase !== "writing"
+                      ? "bg-white/5 border-white/10 text-white/30 cursor-not-allowed"
+                      : "bg-white/5 border-white/10 text-gray-400 hover:bg-white/10 hover:text-white"
+                  }`}
+              >
+                {isListening ? <Volume2 className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              </button>
+
+              {/* Send button */}
+              <button
+                onClick={handleGenerate}
+                disabled={phase !== "writing" || !userPrompt.trim()}
+                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200
+                  ${
+                    phase !== "writing" || !userPrompt.trim()
+                      ? "bg-violet-500/20 text-white/80 cursor-not-allowed border border-violet-400/20"
+                      : "bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:shadow-primary/40 hover:scale-105 active:scale-95 border border-white/10"
+                  }`}
+              >
+                {phase === "generating" ? (
+                  <div className="flex items-center justify-center w-6 h-6 rounded-md bg-red-500 text-white">
+                    <Square className="w-3 h-3 fill-current" />
+                  </div>
+                ) : (
+                  <Send className="w-4 h-4" />
+                )}
+              </button>
+            </div>
+          </div>
+
         </div>
 
       </div>

@@ -284,7 +284,7 @@ export default function GameStatsPage() {
         {/* Play again */}
         <div className="text-center pt-2">
           <Link
-            href="/ai-games"
+            href="/ai-games/say-what-you-see"
             className="inline-flex items-center gap-2 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white font-bold px-8 py-4 rounded-2xl transition-all shadow-lg"
           >
             <Gamepad2 className="w-5 h-5" /> Play Another Round
