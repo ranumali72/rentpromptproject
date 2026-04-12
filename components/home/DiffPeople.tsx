@@ -183,9 +183,9 @@ const panelData = {
     cta2:      { label: "See what earns most", href: "/generate/ai-chat" },
     cardTitle: "Your earnings this month",
     cards: [
-      { icon: ImageIcon, title: "Cinematic Portrait Prompt Pack", sub: "Used 342 times · Running on Flux",   value: "+$8,640", valueClass: "text-secondary-foreground" },
-      { icon: Zap,       title: "Marketing Copy Agent",           sub: "24 active users · Monthly recurring", value: "+$4,200", valueClass: "text-secondary-foreground" },
-      { icon: Trophy,    title: "Prompt Battle — 1st Place",      sub: "Community vote · This week",          value: "+500 J",  valueClass: "text-secondary-foreground" },
+      { icon: ImageIcon, title: "Cinematic Portrait Prompt Pack", sub: "Used 342 times · Running on Flux",   value: "+$8,640", valueClass: "text-secondary-foreground", color: "text-blue-400" },
+      { icon: Zap,       title: "Marketing Copy Agent",           sub: "24 active users · Monthly recurring", value: "+$4,200", valueClass: "text-secondary-foreground", color: "text-yellow-400" },
+      { icon: Trophy,    title: "Prompt Battle — 1st Place",      sub: "Community vote · This week",          value: "+500 J",  valueClass: "text-secondary-foreground", color: "text-orange-400" },
     ],
     footer: { label: "Total earned this month", value: "$13,840", valueClass: "text-[#f5a623]" },
   },
@@ -207,9 +207,9 @@ const panelData = {
     cta2:      { label: "Browse open bounties", href: "https://rentprompts.ai/bounties" },
     cardTitle: "Open bounties right now",
     cards: [
-      { icon: BarChart3,   title: "Customer Support Agent",             sub: "E-commerce startup · 3 days left", value: "$25,000", valueClass: "text-secondary-foreground" },
-      { icon: TrendingUp,  title: "Financial Data Extraction Workflow", sub: "Fintech · 5 days left",            value: "$18,000", valueClass: "text-secondary-foreground" },
-      { icon: HeartPulse,  title: "Medical Report Summarizer",         sub: "HealthTech · 7 days left",         value: "$40,000", valueClass: "text-secondary-foreground" },
+      { icon: BarChart3,   title: "Customer Support Agent",             sub: "E-commerce startup · 3 days left", value: "$25,000", valueClass: "text-secondary-foreground", color: "text-emerald-400" },
+      { icon: TrendingUp,  title: "Financial Data Extraction Workflow", sub: "Fintech · 5 days left",            value: "$18,000", valueClass: "text-secondary-foreground", color: "text-blue-400" },
+      { icon: HeartPulse,  title: "Medical Report Summarizer",         sub: "HealthTech · 7 days left",         value: "$40,000", valueClass: "text-secondary-foreground", color: "text-rose-400" },
     ],
     footer: { label: "Commission on all bounty earnings", value: "0%", valueClass: "text-green-400" },
   },
@@ -231,10 +231,10 @@ const panelData = {
     cta2:      { label: "See what sells most", href: "" },
     cardTitle: "What you can list — all free",
     cards: [
-      { icon: Paintbrush,    title: "Prompts",                    sub: "Text · Image · Video · Audio",    value: "Free to list", valueClass: "text-secondary-foreground" },
-      { icon: Zap,           title: "Agents & Workflows",          sub: "Packaged AI automations",         value: "Free to list", valueClass: "text-secondary-foreground" },
-      { icon: Database,      title: "Datasets & Fine-tuned Models", sub: "Training data, model weights",   value: "Free to list", valueClass: "text-secondary-foreground" },
-      { icon: GraduationCap, title: "Courses & Stock Media",        sub: "Tutorials, images, audio, video", value: "Free to list", valueClass: "text-secondary-foreground" },
+      { icon: Paintbrush,    title: "Prompts",                    sub: "Text · Image · Video · Audio",    value: "Free to list", valueClass: "text-secondary-foreground", color: "text-purple-400" },
+      { icon: Zap,           title: "Agents & Workflows",          sub: "Packaged AI automations",         value: "Free to list", valueClass: "text-secondary-foreground", color: "text-yellow-400" },
+      { icon: Database,      title: "Datasets & Fine-tuned Models", sub: "Training data, model weights",   value: "Free to list", valueClass: "text-secondary-foreground", color: "text-cyan-400" },
+      { icon: GraduationCap, title: "Courses & Stock Media",        sub: "Tutorials, images, audio, video", value: "Free to list", valueClass: "text-secondary-foreground", color: "text-emerald-400" },
     ],
     footer: null,
   },
@@ -257,10 +257,10 @@ const panelData = {
     cta2:      { label: "Post your first bounty", href: "https://rentprompts.ai/dashboard/bounty/create" },
     cardTitle: "Enterprise capabilities",
     cards: [
-      { icon: Target,       title: "Post Bounties",             sub: "Define a task, set a reward, get deliverables" },
-      { icon: Users,        title: "1,170+ Verified Builders",  sub: "Ranked by output quality, ready to work" },
-      { icon: FlaskConical, title: "POC Before You Commit",     sub: "Test ideas with real builders before full build" },
-      { icon: Trophy,       title: "Internal Hackathons",       sub: "Run innovation challenges at community scale" },
+      { icon: Target,       title: "Post Bounties",             sub: "Define a task, set a reward, get deliverables",  color: "text-rose-400" },
+      { icon: Users,        title: "1,170+ Verified Builders",  sub: "Ranked by output quality, ready to work",        color: "text-blue-400" },
+      { icon: FlaskConical, title: "POC Before You Commit",     sub: "Test ideas with real builders before full build", color: "text-emerald-400" },
+      { icon: Trophy,       title: "Internal Hackathons",       sub: "Run innovation challenges at community scale",    color: "text-yellow-400" },
     ],
     footer: null,
   },
@@ -282,9 +282,9 @@ const panelData = {
     cta2:      { label: "See upcoming cohorts", href: "/ai-academy" },
     cardTitle: "Inside the Academy",
     cards: [
-      { icon: BookOpen,      title: "Free Courses",          sub: "Prompt engineering · APIs · AI tools · No-code", value: "Free + Joules", valueClass: "text-secondary-foreground" },
-      { icon: Mic,           title: "Weekly Live Workshops", sub: "Trending tools and techniques, every week",      value: "Joules",       valueClass: "text-secondary-foreground" },
-      { icon: GraduationCap, title: "8-Week Cohorts",        sub: "Job-placement support, real instructors",        value: "Premium",      valueClass: "text-secondary-foreground" },
+      { icon: BookOpen,      title: "Free Courses",          sub: "Prompt engineering · APIs · AI tools · No-code", value: "Free + Joules", valueClass: "text-secondary-foreground", color: "text-blue-400" },
+      { icon: Mic,           title: "Weekly Live Workshops", sub: "Trending tools and techniques, every week",      value: "Joules",       valueClass: "text-secondary-foreground", color: "text-purple-400" },
+      { icon: GraduationCap, title: "8-Week Cohorts",        sub: "Job-placement support, real instructors",        value: "Premium",      valueClass: "text-secondary-foreground", color: "text-yellow-400" },
     ],
     footer: { label: "Joules earned while learning", value: "Spend on models →", valueClass: "text-green-400" },
   },
@@ -292,11 +292,11 @@ const panelData = {
 
 // ─── Sub-components (pure JSX — full Tailwind support) ────────────────────────
 
-function CardRow({ icon: Icon, title, sub, value, valueClass }: { icon: LucideIcon; title: string; sub: string; value?: string; valueClass?: string }) {
+function CardRow({ icon: Icon, title, sub, value, valueClass, color }: { icon: LucideIcon; title: string; sub: string; value?: string; valueClass?: string; color?: string }) {
   return (
-    <div className="flex items-start gap-2.5 rounded-xl border border-white/[0.07] px-3 py-3 transition-colors duration-200 md:items-center md:gap-3 md:px-4">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#2a2a2a] md:h-10 md:w-10">
-        <Icon className="h-4 w-4 text-white/70 md:h-5 md:w-5" />
+    <div className="flex items-start gap-2.5 rounded-xl border border-white/[0.07] px-3 py-3 transition-colors duration-200 hover:border-white/15 md:items-center md:gap-3 md:px-4">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] border border-white/[0.08] md:h-10 md:w-10">
+        <Icon className={`h-4 w-4 md:h-5 md:w-5 ${color ?? "text-white/70"}`} />
       </div>
       <div className="flex-1 min-w-0">
         <p className="truncate text-[13px] font-semibold text-white md:text-sm">{title}</p>
