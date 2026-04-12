@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { motion } from "framer-motion"
@@ -54,6 +54,58 @@ const categories = ["all", "nature", "architecture", "abstract", "portrait", "fa
 
 const getRandomPlayingNow = () => Math.floor(Math.random() * (120 - 5 + 1)) + 5
 
+function AutoStartCountdown() {
+  const [count, setCount] = useState(3)
+
+  useEffect(() => {
+    if (count <= 0) return
+    const t = setTimeout(() => setCount((c) => c - 1), 1000)
+    return () => clearTimeout(t)
+  }, [count])
+
+  const label = count === 0 ? "GO!" : String(count)
+  const color =
+    count === 3 ? "#a78bfa" :
+    count === 2 ? "#818cf8" :
+    count === 1 ? "#f472b6" :
+    "#34d399"
+
+  return (
+    <div className="min-h-screen bg-[#070010] flex flex-col items-center justify-center gap-6 text-white">
+      <p className="text-sm font-semibold uppercase tracking-widest text-violet-400 animate-pulse">Get Ready!</p>
+
+      <motion.div
+        key={label}
+        initial={{ scale: 1.8, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.5, opacity: 0 }}
+        transition={{ type: "spring", stiffness: 300, damping: 20 }}
+        className="relative flex items-center justify-center"
+      >
+        {/* Glow ring */}
+        <div
+          className="absolute w-40 h-40 rounded-full blur-2xl opacity-30"
+          style={{ background: color }}
+        />
+        {/* Circle border */}
+        <div
+          className="w-36 h-36 rounded-full border-4 flex items-center justify-center shadow-2xl"
+          style={{ borderColor: color }}
+        >
+          <span
+            className="text-7xl font-black"
+            style={{ color }}
+          >
+            {label}
+          </span>
+        </div>
+      </motion.div>
+
+      <p className="text-xs text-gray-500 mt-2">Starting your game...</p>
+    </div>
+  )
+}
+
 export default function SayWhatYouSeeLanding({ className = "" }: { className?: string }) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -65,6 +117,8 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
   const [strikeInfo, setStrikeInfo] = useState<{ strikeCount: number; strikeStatus: string } | null>(null)
   const [selectedCategory, setSelectedCategory] = useState("all")
   const [challengeMessage, setChallengeMessage] = useState<string | null>(null)
+  const [autoStarting, setAutoStarting] = useState(() => searchParams.get("autoplay") === "1")
+  const autoplayFiredRef = useRef(false)
 
   useEffect(() => {
     const loadStats = async () => {
@@ -114,6 +168,23 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
   }, [])
 
   useEffect(() => {
+    const autoplay = searchParams.get("autoplay")
+    const difficulty = searchParams.get("difficulty") as Difficulty | null
+    const category = searchParams.get("category")
+
+    if (autoplay === "1" && difficulty) {
+      if (autoplayFiredRef.current) return
+      autoplayFiredRef.current = true
+      const cat = category || "all"
+      setSelectedCategory(cat)
+      handleSelect(difficulty, cat).catch(() => setAutoStarting(false))
+    } else {
+      setAutoStarting(false)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
     if (!searchParams.get("challenge")) {
       setChallengeMessage(null)
       return
@@ -129,7 +200,8 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
     sessionStorage.setItem(cacheKey, "1")
   }, [searchParams])
 
-  const handleSelect = async (difficulty: Difficulty) => {
+  const handleSelect = async (difficulty: Difficulty, categoryOverride?: string) => {
+    const activeCategory = categoryOverride ?? selectedCategory
     setLoading(difficulty)
     try {
       const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || "http://localhost:3001"}/api/users/meapi`, {
@@ -144,7 +216,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
         return
       }
 
-      const data = await startGameRound(difficulty, selectedCategory === "all" ? undefined : selectedCategory)
+      const data = await startGameRound(difficulty, activeCategory === "all" ? undefined : activeCategory)
       sessionStorage.setItem(
         "gameRound",
         JSON.stringify({
@@ -152,17 +224,22 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
           targetImageUrl: data.targetImageUrl,
           timeLimit: data.timeLimit,
           difficulty,
-          category: selectedCategory === "all" ? "general" : selectedCategory,
+          category: activeCategory === "all" ? "general" : activeCategory,
         }),
       )
       router.push("/ai-games/say-what-you-see/play")
     } catch (error: any) {
       toast.error(error.message || "Failed to start game")
+      setAutoStarting(false)
       if (error.message?.toLowerCase().includes("unauthorized") || error.message?.toLowerCase().includes("login")) {
         router.push("/sign-in?from=/ai-games/say-what-you-see")
       }
       setLoading(null)
     }
+  }
+
+  if (autoStarting) {
+    return <AutoStartCountdown />
   }
 
   return (
@@ -212,6 +289,22 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
           </div>
         </div>
 
+        <div className="mx-auto mb-4 flex max-w-5xl flex-wrap justify-center gap-2 text-xs">
+          {categories.map((cat) => {
+            const isActive = selectedCategory === cat
+            const label = cat.charAt(0).toUpperCase() + cat.slice(1)
+            return (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                className={`rounded-full border px-3 py-1 text-white ${isActive ? "border-violet-400 bg-violet-500" : "border-white/10 bg-white/5 hover:bg-white/10"}`}
+              >
+                {label}
+              </button>
+            )
+          })}
+        </div>
+
         <div className="mx-auto max-w-5xl">
           <div
             className={`mb-4 flex items-center justify-between gap-2 rounded-2xl border px-4 py-2 text-sm ${
@@ -259,21 +352,6 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
             </button>
           </div>
 
-          <div className="mb-8 flex flex-wrap justify-center gap-2 text-xs">
-            {categories.map((cat) => {
-              const isActive = selectedCategory === cat
-              const label = cat.charAt(0).toUpperCase() + cat.slice(1)
-              return (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`rounded-full border px-3 py-1 text-white ${isActive ? "border-violet-400 bg-violet-500" : "border-white/10 bg-white/5 hover:bg-white/10"}`}
-                >
-                  {label}
-                </button>
-              )
-            })}
-          </div>
         </div>
       </motion.div>
 
