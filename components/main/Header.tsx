@@ -14,19 +14,18 @@ import { NotificationProvider } from "@/app/context/NotificationContext";
 import NotificationBell from "../notification/NotificationBell";
 
 const PHRASES = [
-  "How to earn joules?",
-  "Find the best AI models...",
-  "Show me my profile...",
-  "How to sell prompts?",
-  "Where can I see my purchases?",
-  "Find trending AI-apps...",
-  "Search for marketing agents...",
-  "How to recharge my wallet?",
-  "Identify trending blogs...",
-  "Ask me anything about RentPrompts!",
-  "Tell me about Bounties...",
-  "How to create a blog?",
-  "Where are my joules?",
+  "How do developers earn from Bounties?",
+  "Where should creators start selling?",
+  "How do I learn with AI Academy?",
+  "Which section is best for prompt packs?",
+  "How can businesses use AI Apps?",
+  "Where can I find automation apps?",
+  "How do I publish an AI app?",
+  "Where do I manage payouts and assets?",
+  "What is the best beginner path here?",
+  "How do creators grow with blogs?",
+  "Where can I find project work?",
+  "How do I compare models here?",
 ];
 
 const TypingPlaceholder = () => {
@@ -227,7 +226,7 @@ const Navbar = ({ user }) => {
                   !searchOpen ? (
                     <div 
                       onClick={() => { setSearchOpen(true); setMenuOpen(false); }} 
-                      className="hidden lg:flex items-center border border-input bg-background rounded-md h-11 px-4 cursor-pointer hover:bg-accent hover:text-accent-foreground transition-all mr-6 w-56 min-w-56 overflow-hidden"
+                      className="hidden lg:flex items-center border border-input bg-background rounded-md h-11 px-4 cursor-pointer hover:bg-accent hover:text-accent-foreground transition-all mr-6 w-80 min-w-80 overflow-hidden"
                     >
                       <Search className="h-5 w-5 text-[#a1a1aa] shrink-0" />
                       <div className="flex-1 overflow-x-auto no-scrollbar whitespace-nowrap ml-1">
