@@ -265,12 +265,12 @@ const Home = async () => {
 
  {/* <HowSection /> */}
      
-
+ {/* <Why /> */}
+      <ProblemSection />
       {/* <Testimonials /> */}
       <FloatingIconsSection />
 
-      {/* <Why /> */}
-      <ProblemSection />
+     
       <FixesSection videoUrls={{
         card2: `${R2_BASE}/cursorful-video-2-5217f41d72ca.mp4`,
         card3: `${R2_BASE}/video-1775739902179-d8b261035818.mp4`,

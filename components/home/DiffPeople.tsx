@@ -154,11 +154,11 @@ import { useState } from "react";
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
 const personas = [
-  { id: "creator", icon: "🖌️", label: "Creator", mobileLabel: "Creator" },
-  { id: "builder", icon: "⚙️", label: "Builder", mobileLabel: "Builder" },
-  { id: "seller", icon: "📦", label: "Digital Seller", mobileLabel: "Seller" },
-  { id: "business", icon: "🏢", label: "Business", mobileLabel: "Business" },
-  { id: "learner", icon: "🚀", label: "Learner", mobileLabel: "Learner" },
+  { id: "creator", icon: "", label: "Creator", mobileLabel: "Creator" },
+  { id: "builder", icon: "", label: "Builder", mobileLabel: "Builder" },
+  { id: "seller", icon: "", label: "Digital Seller", mobileLabel: "Seller" },
+  { id: "business", icon: "", label: "Business", mobileLabel: "Business" },
+  { id: "learner", icon: "", label: "Learner", mobileLabel: "Learner" },
 ];
 
 const panelData = {
@@ -214,7 +214,7 @@ const panelData = {
     heading: "Already selling AI assets? Here's the platform that was actually built for you.",
     sub: "Global marketplace. Zero listing cost. Fast Listing. Just you, your work, and buyers actively spending Joules on exactly what you make.",
     body: [
-       "You're on Gumroad, Etsy, or your own site — selling prompts, templates, or datasets — dealing with USD payouts, payment friction, and platforms that treat your work like an afterthought. Agentic listing gets your products live in a minutes. A community of buyers is already here and actively spending. ",
+       "You're on Gumroad, Etsy, or your own site — selling prompts, templates, or datasets — dealing with USD payouts, payment friction, and platforms that treat your work like an afterthought. Agentic listing gets your products live in a minutes. A community of buyers is already here and actively spending. Three channel of distribution (Web, mobile app, and WhatsApp) in agentic fashion, reduce operation and sale " ,
     ],
     bullets: [
       "List prompts, agents, workflows, datasets, models, courses, and stock media — completely free",

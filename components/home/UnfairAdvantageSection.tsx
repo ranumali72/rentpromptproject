@@ -38,7 +38,7 @@ const features = [
     chip: "FOREVER",
     title: "0% commission on everything you earn in rewards — and we mean forever.",
     desc: "Bounties, battles, AI games prizes, we take nothing. Every Joule you earn is yours. Upwork takes 20 percent. Fiverr takes 20 percent. We take 0, today, tomorrow, always.",
-    highlight: "Every Joule you earn is yours.",
+    highlight: "Every Joule you earn in reward is yours",
     accent: "#4472dd",
     glow: "rgba(68,114,221,0.22)",
     surface:
