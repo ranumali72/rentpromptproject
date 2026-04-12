@@ -240,8 +240,10 @@ const Home = async () => {
       <div className="my-[38px] md:my-14">
         <BentoGridSecond />
       </div>
+      
       <div className="my-[38px] md:my-14 w-full space-y-4">
         <div className="relative space-y-4">
+            <Steps />
           <RappReel
             query={{ limit: 8, sort: "likes" }}
             href="/marketplace"
@@ -276,7 +278,7 @@ const Home = async () => {
         card3: `${R2_BASE}/video-1775739902179-d8b261035818.mp4`,
         card4: `${R2_BASE}/cursorful-video-1775812846355-50923088530c.mp4`,
       }} />
-      <Steps />
+    
       <DiffPeople />
       <UnfairAdvantageSection />
       {/* <YourMoveSection /> */}
