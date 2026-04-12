@@ -29,11 +29,13 @@ interface GameResult {
   targetPrompt: string
   targetImageUrl: string
   userImageUrl: string
-  userPrompt?: string 
+  userPrompt?: string
   newStreak: number
   newRank: string
   newTotalCoins: number
   promptAnalysis?: PromptAnalysis
+  difficulty?: string
+  category?: string
 }
 
 export default function GameResultPage() {
@@ -77,13 +79,63 @@ export default function GameResultPage() {
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center flex flex-col items-center"
+          className="flex flex-col sm:flex-row items-center justify-between gap-4"
         >
-          <div className="bg-violet-500/10 border border-violet-500/20 rounded-full p-3 mb-3">
-            <Gamepad2 className="w-8 h-8 text-violet-400" />
+          {/* Left: Title */}
+          <div className="flex items-center gap-3">
+            <div className="bg-violet-500/10 border border-violet-500/20 rounded-full p-3">
+              <Gamepad2 className="w-7 h-7 text-violet-400" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-black text-white">Round Complete!</h1>
+              <p className="text-sm text-[hsl(var(--muted-foreground))]">Here's how you did</p>
+            </div>
           </div>
-          <h1 className="text-3xl font-black text-white mb-2">Round Complete!</h1>
-          <p className="text-[hsl(var(--muted-foreground))]">Here's how you did</p>
+
+          {/* Right: Action Buttons */}
+          <AnimatePresence>
+            {showCoins && (
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.3 }}
+                className="flex flex-row gap-2"
+              >
+                <button
+                  onClick={() => {
+                    const difficulty = result?.difficulty || "easy"
+                    const category = result?.category || "all"
+                    sessionStorage.removeItem("gameResult")
+                    router.push(`/ai-games/say-what-you-see?autoplay=1&difficulty=${difficulty}&category=${category}`)
+                  }}
+                  className="flex items-center gap-2 bg-gradient-to-tr from-violet-500 to-primary to-40% hover:opacity-80 text-white font-bold px-4 py-2.5 rounded-xl transition-all shadow-lg hover:shadow-[0_0_20px_rgba(139,92,246,0.4)]"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  Play Again
+                </button>
+                <button
+                  onClick={() => {
+                    sessionStorage.removeItem("gameResult")
+                    router.push("/community#leaderboard")
+                  }}
+                  className="flex items-center gap-2 bg-[hsl(var(--card))] border border-[hsl(var(--border))] hover:border-violet-500/50 text-white font-bold px-4 py-2.5 rounded-xl transition-all"
+                >
+                  <Trophy className="w-4 h-4 text-yellow-400" />
+                  Leaderboard
+                </button>
+                <button
+                  onClick={() => {
+                    sessionStorage.removeItem("gameResult")
+                    router.push("/ai-games/stats")
+                  }}
+                  className="flex items-center gap-2 bg-[hsl(var(--card))] border border-[hsl(var(--border))] hover:border-violet-500/50 text-white font-bold px-4 py-2.5 rounded-xl transition-all"
+                >
+                  <BarChart2 className="w-4 h-4 text-blue-400" />
+                  My Stats
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
 
         {/* 2-Column Dashboard Grid on Desktop */}
@@ -284,49 +336,6 @@ export default function GameResultPage() {
           </div>
         </div>
 
-        {/* Action Buttons (Bottom row, full width) */}
-        <AnimatePresence>
-          {showImages && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
-              className="flex flex-col sm:flex-row gap-4 max-w-2xl mx-auto pt-4"
-            >
-              <button
-                onClick={() => {
-                  sessionStorage.removeItem("gameResult")
-                  router.push("/ai-games")
-                }}
-                className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-tr from-violet-500 to-primary to-40% hover:opacity-80 text-white font-bold py-4 rounded-2xl transition-all shadow-lg hover:shadow-[0_0_20px_rgba(139,92,246,0.4)] ease-in-out transform hover:-translate-y-1"
-              >
-                <RefreshCw className="w-5 h-5" />
-                Play Again
-              </button>
-              <button
-                onClick={() => {
-                  sessionStorage.removeItem("gameResult")
-                  router.push("/community#leaderboard")
-                }}
-                className="flex-1 flex items-center justify-center gap-2 bg-[hsl(var(--card))] border border-[hsl(var(--border))] hover:border-violet-500/50 text-white font-bold py-4 rounded-2xl transition-all"
-              >
-                <Trophy className="w-5 h-5 text-yellow-400" />
-                Leaderboard
-                <ChevronRight className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => {
-                  sessionStorage.removeItem("gameResult")
-                  router.push("/ai-games/stats")
-                }}
-                className="flex-1 flex items-center justify-center gap-2 bg-[hsl(var(--card))] border border-[hsl(var(--border))] hover:border-violet-500/50 text-white font-bold py-4 rounded-2xl transition-all"
-              >
-                <BarChart2 className="w-5 h-5 text-blue-400" />
-                My Stats
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
     </div>
   )

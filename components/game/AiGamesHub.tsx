@@ -32,7 +32,7 @@ const featuredGames = [
   },
   {
     name: "Prompt Battle",
-    href: "/generate/ai-chat?mode=battle",
+    href: "/generate/ai-chat/prompt-battle",
     eyebrow: "Featured",
     badge: "Arena",
     description: "Compete head-to-head, collect votes, and climb the creator rankings.",
@@ -163,7 +163,7 @@ const gameCards = [
   },
   {
     title: "Prompt Battle",
-    href: "/generate/ai-chat?mode=battle",
+    href: "/generate/ai-chat/prompt-battle",
     icon: <Swords className="h-8 w-8" />,
     summary: "Put your prompts in the arena and win community votes in real time.",
     cta: "Enter arena",
@@ -182,6 +182,7 @@ const gameCards = [
 export default function AiGamesHub() {
   const [activeIndex, setActiveIndex] = useState(0)
   const carouselRef = useRef<HTMLDivElement | null>(null)
+  const isHovered = useRef(false)
 
   const scrollToIndex = (index: number) => {
     const container = carouselRef.current
@@ -205,6 +206,21 @@ export default function AiGamesHub() {
     return () => container.removeEventListener("scroll", handleScroll)
   }, [])
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (isHovered.current) return
+      setActiveIndex((prev) => {
+        const next = (prev + 1) % featuredGames.length
+        const container = carouselRef.current
+        if (container) {
+          container.scrollTo({ left: container.clientWidth * next, behavior: "smooth" })
+        }
+        return next
+      })
+    }, 4000)
+    return () => clearInterval(interval)
+  }, [])
+
   return (
     <div className="min-h-screen bg-background px-4 pb-16 pt-24 text-foreground">
       <section className="mx-auto max-w-6xl">
@@ -220,6 +236,8 @@ export default function AiGamesHub() {
         <div className="relative">
           <div
             ref={carouselRef}
+            onMouseEnter={() => { isHovered.current = true }}
+            onMouseLeave={() => { isHovered.current = false }}
             className="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {featuredGames.map((game) => (
