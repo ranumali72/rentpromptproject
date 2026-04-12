@@ -61,10 +61,10 @@ const CommunityMarketPlace = () => {
           {/* STATS */}
           <div className="grid grid-cols-2 gap-4 mt-10">
             {[
-              { value: "2,000+", label: "Products Listed" },
-              { value: "5,000+", label: "AI Models Added" },
-              { value: "10,000+", label: "AI Apps Launched" },
-              { value: "500K+",  label: "Total App Runs" },
+              { value: "7K+", label: "AI Prompts Listed" },
+              { value: "63+", label: "AI Models Added" },
+              { value: "4K+", label: "AI Apps Launched" },
+              { value: "8K+",  label: "Total App Runs" },
             ].map((s, i) => (
               <div key={i} className="bg-secondary border border-border rounded-xl p-5">
                 <strong className="block text-2xl font-bold text-secondary-foreground">

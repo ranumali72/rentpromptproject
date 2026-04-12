@@ -5,17 +5,17 @@ import { motion } from "framer-motion";
 
 const STATS = [
   { value: "31K", suffix: "+", label: "Total Community Members" },
-  { value: "10K", suffix: "+", label: "Active Creators" },
-  { value: "5K", suffix: "+", label: "Builders on Platform" },
-  { value: "3K", suffix: "+", label: "Learners Enrolled" },
-  { value: "$1M", suffix: "+", label: "Earned by Creators Last Month" },
-  { value: "$500K", suffix: "+", label: "Earned by Builders Last Month" },
-  { value: "$50K", suffix: "+", label: "Earned by Learners Last Month" },
-  { value: "100K", suffix: "+", label: "Prompts in the Community" },
-  { value: "50K", suffix: "+", label: "Prompt Remixes Created" },
-  { value: "10K", suffix: "+", label: "AI Apps Launched" },
-  { value: "5K", suffix: "+", label: "AI Models Added" },
-  { value: "2K", suffix: "+", label: "Products in Marketplace" },
+  { value: "$233K", suffix: "+", label: "Paid out to creator" },
+  { value: "7K", suffix: "+", label: "Prompt in community" },
+  { value: "4K", suffix: "+", label: "AI App launched" },
+  { value: "8K", suffix: "+", label: "Total App Runs" },
+  { value: "63", suffix: "+", label: "AI Models" },
+  // { value: "$50K", suffix: "+", label: "Earned by Learners Last Month" },
+  // { value: "100K", suffix: "+", label: "Prompts in the Community" },
+  // { value: "50K", suffix: "+", label: "Prompt Remixes Created" },
+  // { value: "10K", suffix: "+", label: "AI Apps Launched" },
+  // { value: "5K", suffix: "+", label: "AI Models Added" },
+  // { value: "2K", suffix: "+", label: "Products in Marketplace" },
 ];
 
 export default function CommunityStats() {
