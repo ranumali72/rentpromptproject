@@ -29,9 +29,9 @@ export interface SearchResult {
 export type { SearchIntent } from './searchIntent';
 
 // globalSearch function
-export const globalSearch = async (query: string, log: boolean = false, page: number = 1, limit: number = 15): Promise<{ results: SearchResult[], hasNextPage: boolean }> => {
+export const globalSearch = async (query: string, log: boolean = false, page: number = 1, limit: number = 15, isAgent: boolean = false): Promise<{ results: SearchResult[], hasNextPage: boolean }> => {
   try {
-    const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&log=${log}&page=${page}&limit=${limit}`);
+    const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&log=${log}&page=${page}&limit=${limit}${isAgent ? '&isAgent=true' : ''}`);
     if (!res.ok) {
       let errorMsg = 'Search failed';
       try {

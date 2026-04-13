@@ -8,10 +8,10 @@ import {
 } from "@/app/utils/searchIntent";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { toast } from "sonner";
-import { Copy, ChevronRight, Mic, Volume2, Search, Pencil, ShoppingBag, Zap, DollarSign, Upload, BookOpen, Bot, Star, ShoppingCart, Sparkles, GraduationCap, Users, Trophy, Info, Home, BarChart3, FolderOpen, Gamepad2, User as UserIcon } from "lucide-react";
+import { Copy, ChevronRight, Mic, Volume2, Search, Pencil, ShoppingBag, Zap, DollarSign, Upload, BookOpen, Bot, Star, ShoppingCart, Sparkles, GraduationCap, Users, Trophy, Info, Home, BarChart3, FolderOpen, Gamepad2, User as UserIcon, CreditCard, Banknote, Wallet, Receipt } from "lucide-react";
 import { useChat } from "@ai-sdk/react";
 import { useUser } from "@/provider/User";
 const PHRASES = [
@@ -224,24 +224,24 @@ function AgentSearchLogo({
   );
 }
 
-function SuggestedPhraseCard({ phrase, onClick }: { phrase: string; onClick: (p: string) => void }) {
+function SuggestedPhraseCard({ phrase, onClick, isMobile = false }: { phrase: string; onClick: (p: string) => void; isMobile?: boolean }) {
   return (
     <button
       type="button"
       onClick={() => onClick(phrase)}
-      className="group relative min-w-[235px] flex-shrink-0 rounded-[20px] border border-white/5 bg-[linear-gradient(180deg,rgba(255,255,255,0.05)_0%,rgba(255,255,255,0.02)_100%)] px-4 py-4 text-left text-white transition-all hover:border-[#818cf8]/30 hover:bg-white/[0.08]"
+      className={`group relative ${isMobile ? 'min-w-[145px] px-3 py-3' : 'min-w-[235px] px-4 py-4'} flex-shrink-0 rounded-[20px] border border-white/5 bg-[linear-gradient(180deg,rgba(255,255,255,0.05)_0%,rgba(255,255,255,0.02)_100%)] text-left text-white transition-all hover:border-[#818cf8]/30 hover:bg-white/[0.08]`}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="mb-2 text-[10px] font-medium uppercase tracking-[0.18em] text-[#818cf8]">
+          <div className={`mb-1 ${isMobile ? 'text-[8px]' : 'text-[10px]'} font-medium uppercase tracking-[0.18em] text-[#818cf8]`}>
             Try asking
           </div>
-          <p className="text-[13px] leading-6 text-zinc-200 transition-colors group-hover:text-white">
+          <p className={`${isMobile ? 'text-[11px] leading-5' : 'text-[13px] leading-6'} text-zinc-200 transition-colors group-hover:text-white line-clamp-2`}>
             {phrase}
           </p>
         </div>
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-white/8 bg-white/5 text-zinc-300 transition-colors group-hover:border-[#818cf8]/30 group-hover:text-white">
-          <Search className="h-4 w-4" />
+        <div className={`${isMobile ? 'h-7 w-7' : 'h-9 w-9'} flex shrink-0 items-center justify-center rounded-2xl border border-white/8 bg-white/5 text-zinc-300 transition-colors group-hover:border-[#818cf8]/30 group-hover:text-white`}>
+          <Search className={`${isMobile ? 'h-3 w-3' : 'h-4 w-4'}`} />
         </div>
       </div>
     </button>
@@ -379,7 +379,8 @@ type RoleRecommendation = {
   href: string;
   badge: string;
   reason: string;
-  emoji: string;
+  emoji?: string;
+  icon?: string;
   collection?: string;
   matchers: string[];
 };
@@ -391,7 +392,8 @@ type PlatformCard = {
   image?: string;
   badge: string;
   reason: string;
-  emoji: string;
+  emoji?: string;
+  icon?: string;
   meta: string;
 };
 
@@ -401,10 +403,61 @@ type SearchRecommendation = {
   href: string;
   badge: string;
   reason: string;
-  emoji: string;
+  emoji?: string; // fallback if icon not found
+  icon?: string;
   matchers: string[];
   collections?: string[];
   priority?: number;
+};
+
+// Includes all actual sidebar icons from the platform
+const ICON_MAP: Record<string, React.ComponentType<any>> = {
+  // Sidebar nav icons (match platform sidebar exactly)
+  ShoppingCart, Sparkles, GraduationCap, Users, Trophy, Info, Home, BarChart3, FolderOpen, Gamepad2, Search,
+  // Generic action icons
+  Pencil, Upload, BookOpen, Bot, Star, Zap,
+  // Payment & Payout specific icons
+  CreditCard, Banknote, Wallet, Receipt, DollarSign,
+  // Kept for backward compat — Joule & Profile handled specially in renderStepIcon
+  ShoppingBag,
+};
+
+const renderPlatformIcon = (iconName?: string, emoji?: string, size = 18) => {
+  if (iconName === 'Joule') {
+    return (
+      <Image
+        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+        alt="Joules"
+        width={size}
+        height={size}
+        style={{ objectFit: 'contain' }}
+      />
+    );
+  }
+  const Icon = iconName ? ICON_MAP[iconName as string] : null;
+  if (Icon) return <Icon size={size} strokeWidth={2} color="#818cf8" />;
+  return emoji ? <span style={{ fontSize: size }}>{emoji}</span> : <Search size={size} strokeWidth={2} color="#818cf8" />;
+};
+
+const getCollectionIcon = (col: string) => {
+  if (/blog/i.test(col)) return { icon: 'BookOpen' };
+  if (/rapp/i.test(col)) return { icon: 'Zap' };
+  if (/course/i.test(col)) return { icon: 'GraduationCap' };
+  if (/bounty/i.test(col)) return { icon: 'Trophy' };
+  if (/user/i.test(col)) return { icon: 'Users' };
+  if (/product/i.test(col)) return { icon: 'ShoppingCart' };
+  if (/game/i.test(col)) return { icon: 'Gamepad2' };
+  return { icon: 'Search' };
+};
+
+const getDeviceType = (): 'mobile' | 'tablet' | 'desktop' => {
+  if (typeof window === 'undefined') return 'desktop';
+  const ua = navigator.userAgent.toLowerCase();
+  const isMobileUA = /android|iphone|ipod|windows phone|blackberry|mobile/i.test(ua);
+  const w = window.innerWidth;
+  if (isMobileUA || w < 768) return 'mobile';
+  if (/ipad|tablet/i.test(ua) || (w >= 768 && w < 1024)) return 'tablet';
+  return 'desktop';
 };
 
 const ROLE_BASED_PLATFORM_RECOMMENDATIONS: Record<OnboardingRoleKey, RoleRecommendation[]> = {
@@ -415,7 +468,7 @@ const ROLE_BASED_PLATFORM_RECOMMENDATIONS: Record<OnboardingRoleKey, RoleRecomme
       href: 'https://rentprompts.ai/bounties',
       badge: 'Bounty',
       reason: 'Start here to earn by solving paid AI challenges and developer tasks.',
-      emoji: '🎯',
+      icon: 'Trophy',
       collection: 'bounties',
       matchers: ['bounty', 'bounties', 'rentprompts.ai/bounties'],
     },
@@ -425,7 +478,7 @@ const ROLE_BASED_PLATFORM_RECOMMENDATIONS: Record<OnboardingRoleKey, RoleRecomme
       href: 'https://rentprompts.ai/dashboard/projects',
       badge: 'Project',
       reason: 'Find AI work, collaborations, and client-style opportunities.',
-      emoji: '👥',
+      icon: 'Users',
       matchers: ['project', 'projects', 'rentprompts.ai/dashboard/projects', 'community'],
     },
     {
@@ -434,7 +487,7 @@ const ROLE_BASED_PLATFORM_RECOMMENDATIONS: Record<OnboardingRoleKey, RoleRecomme
       href: '/ai-apps',
       badge: 'AI App',
       reason: 'Build or study AI apps that can grow into repeat usage and earnings.',
-      emoji: '🤖',
+      icon: 'Zap',
       collection: 'rapps',
       matchers: ['rapp', 'rapps', 'ai app', '/ai-apps'],
     },
@@ -444,7 +497,7 @@ const ROLE_BASED_PLATFORM_RECOMMENDATIONS: Record<OnboardingRoleKey, RoleRecomme
       href: '/community',
       badge: 'Community',
       reason: 'Use the community to connect with builders and discover paid work flows.',
-      emoji: '👥',
+      icon: 'Users',
       matchers: ['community', '/community'],
     },
   ],
@@ -455,7 +508,7 @@ const ROLE_BASED_PLATFORM_RECOMMENDATIONS: Record<OnboardingRoleKey, RoleRecomme
       href: '/ai-academy',
       badge: 'Course',
       reason: 'Learn AI skills, platform workflows, and how creators grow here.',
-      emoji: '🎓',
+      icon: 'GraduationCap',
       collection: 'courses',
       matchers: ['academy', 'course', 'courses', '/ai-academy'],
     },
@@ -465,7 +518,7 @@ const ROLE_BASED_PLATFORM_RECOMMENDATIONS: Record<OnboardingRoleKey, RoleRecomme
       href: '/blog',
       badge: 'Guide',
       reason: 'Read tutorials, ideas, and platform examples before you build.',
-      emoji: '📝',
+      icon: 'BookOpen',
       collection: 'blogs',
       matchers: ['blog', 'blogs', '/blog'],
     },
@@ -475,7 +528,7 @@ const ROLE_BASED_PLATFORM_RECOMMENDATIONS: Record<OnboardingRoleKey, RoleRecomme
       href: '/generate/ai-chat',
       badge: 'Tool',
       reason: 'Practice prompting and try hands-on workflows as you learn.',
-      emoji: '✨',
+      icon: 'Sparkles',
       matchers: ['generate', 'ai chat', '/generate/ai-chat'],
     },
     {
@@ -484,7 +537,7 @@ const ROLE_BASED_PLATFORM_RECOMMENDATIONS: Record<OnboardingRoleKey, RoleRecomme
       href: '/community',
       badge: 'Community',
       reason: 'See what other creators build and learn from real platform examples.',
-      emoji: '👥',
+      icon: 'Users',
       matchers: ['community', '/community'],
     },
   ],
@@ -617,7 +670,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: 'https://rentprompts.ai/bounties',
     badge: 'Bounty',
     reason: 'Earn real money solving AI challenges — browse active, high-paying bounties matched to your skills.',
-    emoji: '🎯',
+    icon: 'Trophy',
     collections: ['bounties'],
     matchers: ['bounty', 'bounties', 'paid challenge', 'earn money', 'ai challenge', 'win reward', 'competition', 'contest', 'prize', 'developer earn', 'earn as developer', 'high paying'],
     priority: 4,
@@ -628,7 +681,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: 'https://rentprompts.ai/dashboard/projects',
     badge: 'Project',
     reason: 'Find client-style AI project work alongside bounties — collaborate and get paid for custom tasks.',
-    emoji: '💼',
+    icon: 'Users',
     matchers: ['bounty', 'bounties', 'freelance', 'hire', 'hiring', 'client work', 'project work', 'collaborate', 'collaboration', 'paid work'],
     priority: 2,
   },
@@ -638,7 +691,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: '/community',
     badge: 'Community',
     reason: 'Connect with other bounty hunters, find teammates, and discuss strategies in the community.',
-    emoji: '👥',
+    icon: 'Users',
     matchers: ['bounty', 'bounties', 'team up', 'find partner', 'collaborate on bounty'],
     priority: 1,
   },
@@ -650,7 +703,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: '/marketplace',
     badge: 'Marketplace',
     reason: 'The go-to destination for AI prompts, digital assets, and creator tools — browse thousands of listings.',
-    emoji: '🛍️',
+    icon: 'ShoppingCart',
     collections: ['products'],
     matchers: ['marketplace', 'buy', 'purchase', 'shop', 'product', 'products', 'digital product', 'prompt pack', 'asset', 'assets', 'listing', 'listings', 'browse'],
     priority: 3,
@@ -661,7 +714,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: '/dashboard',
     badge: 'Dashboard',
     reason: 'List your prompts, assets, and tools — earn up to 70% royalty on every sale.',
-    emoji: '📊',
+    icon: 'BarChart3',
     matchers: ['sell', 'selling', 'list product', 'publish product', 'earn royalty', 'make money selling', 'creator earn', 'monetize'],
     priority: 3,
   },
@@ -671,7 +724,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: '/generate/ai-chat',
     badge: 'Tool',
     reason: 'Create premium prompt packs with AI Chat — then sell them on Marketplace for passive income.',
-    emoji: '✨',
+    icon: 'Sparkles',
     matchers: ['sell prompt', 'create prompt', 'make prompt pack', 'write prompt', 'generate prompt to sell', 'prompt marketplace'],
     priority: 2,
   },
@@ -683,7 +736,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: '/ai-apps',
     badge: 'AI App',
     reason: 'Run powerful, ready-to-use AI apps built by the community — no setup, instant results.',
-    emoji: '🤖',
+    icon: 'Zap',
     collections: ['rapps'],
     matchers: ['ai app', 'ai apps', 'rapp', 'rapps', 'automation', 'automated tool', 'run app', 'use app', 'workflow', 'tool'],
     priority: 3,
@@ -694,7 +747,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: '/dashboard',
     badge: 'Dashboard',
     reason: 'Publish your own AI app and earn Joules every time someone runs it — passive earning at scale.',
-    emoji: '📊',
+    icon: 'BarChart3',
     matchers: ['build app', 'create app', 'publish app', 'make rapp', 'build rapp', 'ai app developer', 'earn per run', 'publish rapp'],
     priority: 3,
   },
@@ -704,7 +757,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: '/community',
     badge: 'Community',
     reason: 'See what AI apps other builders are creating and get inspiration for your next Rapp.',
-    emoji: '👥',
+    icon: 'Users',
     matchers: ['ai app', 'rapp', 'rapps', 'build app', 'ai tool builder'],
     priority: 1,
   },
@@ -716,7 +769,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: '/ai-games',
     badge: 'Game',
     reason: 'Play Say What You See, Prompt Battle & Remix — earn Joules, build streaks, and climb the leaderboard.',
-    emoji: '🎮',
+    icon: 'Gamepad2',
     matchers: ['game', 'games', 'ai game', 'ai games', 'play', 'say what you see', 'prompt battle', 'battle mode', 'remix', 'challenge', 'compete', 'earn joules playing', 'fun earn', 'game earn', 'streak', 'rank'],
     priority: 4,
   },
@@ -726,7 +779,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: '/community#leaderboard',
     badge: 'Community',
     reason: 'See where you rank globally — top Joule earners from all game modes compete here.',
-    emoji: '🏆',
+    icon: 'Trophy',
     matchers: ['leaderboard', 'ranking', 'top players', 'global rank', 'who is best', 'game ranking', 'prompt battle rank', 'compete'],
     priority: 2,
   },
@@ -736,7 +789,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: '/ai-games/stats',
     badge: 'Stats',
     reason: 'Track your total Joules, daily streak, best scores per difficulty, and recent round history.',
-    emoji: '📈',
+    icon: 'BarChart3',
     matchers: ['game stats', 'my stats', 'streak', 'my rank', 'my joules', 'game history', 'best score', 'performance'],
     priority: 2,
   },
@@ -746,7 +799,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: '/pricing',
     badge: 'Pricing',
     reason: 'Joules you earn from games can be used across the platform — see what you can unlock.',
-    emoji: '⚡',
+    icon: 'Zap',
     matchers: ['earn joules', 'joules game', 'spend joules', 'joules value', 'game reward', 'what joules do'],
     priority: 1,
   },
@@ -758,7 +811,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: '/generate/ai-chat',
     badge: 'Tool',
     reason: 'Generate images, text, video, and audio using the best AI models — all in one creative hub.',
-    emoji: '✨',
+    icon: 'Sparkles',
     matchers: ['generate', 'ai chat', 'create image', 'write text', 'create video', 'make audio', 'use ai', 'ai model', 'image generation', 'text generation', 'generate content', 'creative', 'idea'],
     priority: 2,
   },
@@ -768,7 +821,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: '/generate/ai-chat',
     badge: 'Tool',
     reason: 'Compare AI models side-by-side and find the best one for your specific use case.',
-    emoji: '⚔️',
+    icon: 'Swords',
     matchers: ['compare model', 'best model', 'which model', 'model comparison', 'arena', 'text arena', 'image arena', 'gpt vs', 'model vs'],
     priority: 2,
   },
@@ -780,7 +833,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: '/ai-academy',
     badge: 'Course',
     reason: 'Level up your AI skills with structured courses built for creators, developers, and beginners.',
-    emoji: '🎓',
+    icon: 'GraduationCap',
     collections: ['courses'],
     matchers: ['learn', 'learning', 'academy', 'course', 'courses', 'tutorial', 'ai skill', 'education', 'study', 'beginner', 'new to ai', 'how to use ai', 'ai basics'],
     priority: 2,
@@ -791,7 +844,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: '/blog',
     badge: 'Guide',
     reason: 'Bite-sized creator guides, platform walkthroughs, and AI workflow ideas — read before you build.',
-    emoji: '📝',
+    icon: 'BookOpen',
     collections: ['blogs'],
     matchers: ['learn', 'guide', 'tutorial', 'how to', 'tips', 'beginner', 'read', 'article'],
     priority: 1,
@@ -804,7 +857,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: '/blog',
     badge: 'Blog',
     reason: 'Publish platform-native blogs to grow your audience and earn through content creation.',
-    emoji: '📝',
+    icon: 'BookOpen',
     collections: ['blogs'],
     matchers: ['blog', 'blogs', 'article', 'articles', 'write blog', 'publish blog', 'content creator', 'blogging', 'story'],
     priority: 2,
@@ -815,7 +868,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: '/dashboard',
     badge: 'Dashboard',
     reason: 'Manage all your published blogs, drafts, and content performance from the creator dashboard.',
-    emoji: '📊',
+    icon: 'BarChart3',
     matchers: ['write blog', 'publish blog', 'manage blog', 'blog draft', 'my blogs', 'content manage'],
     priority: 1,
   },
@@ -827,7 +880,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: '/community',
     badge: 'Community',
     reason: 'Join discussions, find collaborators, post questions, and grow your network of AI creators.',
-    emoji: '👥',
+    icon: 'Users',
     matchers: ['community', 'forum', 'discussion', 'connect', 'network', 'creators', 'people', 'question', 'help', 'feedback', 'collab'],
     priority: 2,
   },
@@ -837,7 +890,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
     href: 'https://rentprompts.ai/dashboard/projects',
     badge: 'Project',
     reason: 'Find AI project collaborations and team opportunities directly through the community.',
-    emoji: '💼',
+    icon: 'Users',
     matchers: ['community', 'find work', 'team', 'collaboration', 'project community', 'hire from community'],
     priority: 1,
   },
@@ -1017,9 +1070,15 @@ function buildSearchAwarePlatformCards(query: string, results: SearchResult[]): 
 
     const score = queryScore * 3 + resultScore + (recommendation.priority || 0);
 
+    // Filter: Hide generic links if searching for specific intent
+    const isGeneric = ['community', 'dashboard', 'bounties-community', 'ai-apps-community'].includes(recommendation.id);
+    const hasSpecificIntent = /\b(buy|sell|earn|rapp|bounty|course|product|game|play|listing|price)\b/i.test(normalizedQuery);
+    let finalScore = score;
+    if (isGeneric && hasSpecificIntent && queryScore < 10) finalScore = -100;
+
     return {
       recommendation,
-      score,
+      score: finalScore,
       bestMatch: matchingResults[0],
       matchingResults,
     };
@@ -1036,6 +1095,7 @@ function buildSearchAwarePlatformCards(query: string, results: SearchResult[]): 
       image: bestMatch?.image,
       badge: recommendation.badge,
       reason: recommendation.reason,
+      icon: recommendation.icon,
       emoji: recommendation.emoji,
       meta: matchingResults.length > 1
         ? `${matchingResults.length} related results`
@@ -1050,7 +1110,7 @@ function buildSearchAwarePlatformCards(query: string, results: SearchResult[]): 
     image: item.image,
     badge: item.uiDisplayType || item._collection || 'Result',
     reason: item.description || 'Relevant result found for this search.',
-    emoji: /blog/i.test(item._collection || '') ? '📝' : /rapp/i.test(item._collection || '') ? '🤖' : /course/i.test(item._collection || '') ? '🎓' : /bounty/i.test(item._collection || '') ? '🎯' : '📄',
+    icon: getCollectionIcon(item._collection || '').icon,
     meta: item.uiDisplayType || item._collection || 'Result',
   }));
 }
@@ -1086,6 +1146,7 @@ function buildRoleAwarePlatformCards(roleContext: OnboardingRoleKey | null | und
       image: match?.image,
       badge: match?.uiDisplayType || recommendation.badge,
       reason: recommendation.reason,
+      icon: recommendation.icon,
       emoji: recommendation.emoji,
       meta: match?.uiDisplayType || recommendation.badge,
     };
@@ -1137,7 +1198,7 @@ function PlatformOnboardingCard() {
     setDraft('');
 
     try {
-      const { results } = await globalSearch(rawQuestion, false, 1, 8);
+      const { results } = await globalSearch(rawQuestion, false, 1, 40, true);
       sessionIdRef.current += 1;
       setChatSessions(prev => [
         ...prev,
@@ -1220,7 +1281,7 @@ function PlatformOnboardingCard() {
 
   return (
     <div
-      className="mx-2 mb-4 p-4 rounded-[24px] border border-[#5627ff]/20 relative overflow-hidden"
+      className="mx-1 mb-3 p-3 sm:mx-2 sm:mb-4 sm:p-4 rounded-[24px] border border-[#5627ff]/20 relative overflow-hidden"
       style={{
         background: 'linear-gradient(180deg, rgba(12,12,16,0.98) 0%, rgba(19,14,32,0.96) 100%)',
         boxShadow: '0 20px 60px rgba(0,0,0,0.35)',
@@ -1233,18 +1294,18 @@ function PlatformOnboardingCard() {
 
       <div className="space-y-3">
         <div
-          className="max-w-[94%] rounded-[22px] px-4 py-3.5 border"
+          className="max-w-full sm:max-w-[94%] rounded-[22px] px-3 py-3 sm:px-4 sm:py-3.5 border"
           style={{ background: 'rgba(255,255,255,0.04)', borderColor: 'rgba(255,255,255,0.08)' }}
         >
-          <div className="flex items-start gap-3">
-            <div className="shrink-0 mt-0.5">
+          <div className="flex items-start gap-1 sm:gap-3">
+            <div className="shrink-0 mt-0.5 scale-[0.8] sm:scale-100 origin-top-left">
               <AgentSearchLogo size={28} iconWidth={13} iconHeight={15} />
             </div>
-            <div>
-              <p className="text-white text-[14px] font-medium leading-6 mb-1.5">
+            <div className="-ml-0.5 sm:ml-0">
+              <p className="text-white text-[15px] sm:text-[14px] font-medium leading-5 sm:leading-6 mb-1">
                 Tell me how I can help you.
               </p>
-              <p className="text-[12px] leading-6 text-zinc-400">
+              <p className="text-[13px] sm:text-[12px] leading-5 sm:leading-6 text-zinc-400">
                 I can guide you through the best path to earn, build, learn, buy, or explore on RentPrompts.
                 Choose your role or tap one of the ready questions below, and I will guide you from there.
               </p>
@@ -1561,7 +1622,7 @@ function HowToCard({ item }: { item: SearchResult }) {
   );
 }
 
-// ─── AGENT STEP TYPE & ICON MAP ──────────────────────────────────────────────
+// ─── AGENT STEP TYPE ────────────────────────────────────────────────────────
 type AgentStep = {
   number: number;
   icon: string;
@@ -1573,19 +1634,12 @@ type AgentStep = {
   secondaryBtn: { label: string; href: string } | null;
 };
 
-// Includes all actual sidebar icons from the platform
-const ICON_MAP: Record<string, React.ComponentType<any>> = {
-  // Sidebar nav icons (match platform sidebar exactly)
-  ShoppingCart, Sparkles, GraduationCap, Users, Trophy, Info, Home, BarChart3, FolderOpen, Gamepad2,
-  // Generic action icons
-  Pencil, Upload, BookOpen, Bot, Star, Zap,
-  // Kept for backward compat — Joule & Profile handled specially in renderStepIcon
-  ShoppingBag, DollarSign,
-};
-
 // ─── AGENTIC ANSWER CARD ─────────────────────────────────────────────────────
 function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFound, navMap, debounceMs = 80, showFilters = true, roleContext = null }: { query: string; results: SearchResult[]; onChipClick: (q: string) => void; onLoadingChange?: (loading: boolean) => void; onResultsFound?: (found: boolean) => void; navMap?: any[]; debounceMs?: number; showFilters?: boolean; roleContext?: OnboardingRoleKey | null }) {
   const user = useUser();
+  const isMobileView = getDeviceType() === 'mobile';
+  const isSimpleSearchView = showFilters && !roleContext;
+  const useCompactMobileFonts = isMobileView && isSimpleSearchView;
 
   const { messages, isLoading, append, setMessages } = useChat({
     api: '/api/search/agent',
@@ -1601,12 +1655,22 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
     // Special: Joule → actual coin logo
     if (step.icon === 'Joule') {
       return (
-        <div style={{ width: 34, height: 34, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 2, background: 'rgba(251,191,36,0.12)' }}>
+        <div style={{ 
+          width: 34, 
+          height: 34, 
+          borderRadius: 10, 
+          display: 'flex', 
+          alignItems: 'center', 
+          justifyContent: 'center', 
+          flexShrink: 0, 
+          marginTop: 2, 
+          background: step.iconBg || 'rgba(251,191,36,0.1)',
+        }}>
           <Image
             src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
             alt="Joules"
-            width={22}
-            height={22}
+            width={20}
+            height={20}
             style={{ objectFit: 'contain' }}
           />
         </div>
@@ -1632,16 +1696,6 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
         <IconComponent size={18} color={step.iconColor} strokeWidth={2} />
       </div>
     );
-  };
-
-  const getDeviceType = (): 'mobile' | 'tablet' | 'desktop' => {
-    if (typeof window === 'undefined') return 'desktop';
-    const ua = navigator.userAgent.toLowerCase();
-    const isMobileUA = /android|iphone|ipod|windows phone|blackberry|mobile/i.test(ua);
-    const w = window.innerWidth;
-    if (isMobileUA || w < 768) return 'mobile';
-    if (/ipad|tablet/i.test(ua) || (w >= 768 && w < 1024)) return 'tablet';
-    return 'desktop';
   };
 
   useEffect(() => {
@@ -1704,8 +1758,21 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
   if (lastAssistantMessage?.content) {
     const content = lastAssistantMessage.content;
     try {
-      const jsonMatch = content.match(/```(?:json)?\s*([\s\S]*?)```/) || content.match(/(\{[\s\S]*\})/);
-      const raw = jsonMatch ? jsonMatch[1] : content;
+      // Efficient JSON extraction without greedy backtracking
+      let raw = content;
+      const codeBlockStart = content.indexOf('```json');
+      const codeBlockEnd = content.lastIndexOf('```');
+      
+      if (codeBlockStart !== -1 && codeBlockEnd > codeBlockStart) {
+        raw = content.substring(codeBlockStart + 7, codeBlockEnd);
+      } else {
+        const firstBrace = content.indexOf('{');
+        const lastBrace = content.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
+          raw = content.substring(firstBrace, lastBrace + 1);
+        }
+      }
+
       parsed = JSON.parse(raw.trim());
 
       if (parsed.topItems) {
@@ -1748,11 +1815,19 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
     if (btnMatch) actionButton = { label: btnMatch[1], href: btnMatch[2] };
   }
 
+  // If prompt is suggested, override the main action button to avoid duplication of "Open AI Chat"
+  if (parsed.promptSuggestion && actionButton && actionButton.label.toLowerCase().includes('open ai chat')) {
+    actionButton = {
+      label: "Explore Generate Section",
+      href: "/generate/ai-chat"
+    };
+  }
+
   const items = parsed.topItems || [];
   const suggestions = parsed.suggestedSearches || [];
-  const roleAwarePlatformCards = buildRoleAwarePlatformCards(roleContext, results);
-  const searchAwarePlatformCards = roleContext ? [] : buildSearchAwarePlatformCards(query, results);
-  const contextualPlatformCards = roleContext ? roleAwarePlatformCards : searchAwarePlatformCards;
+  const roleAwarePlatformCards = useMemo(() => buildRoleAwarePlatformCards(roleContext, results), [roleContext, results]);
+  const searchAwarePlatformCards = useMemo(() => roleContext ? [] : buildSearchAwarePlatformCards(query, results), [roleContext, query, results]);
+  const contextualPlatformCards = useMemo(() => roleContext ? roleAwarePlatformCards : searchAwarePlatformCards, [roleContext, roleAwarePlatformCards, searchAwarePlatformCards]);
   const availableSectionTitle = roleContext
     ? `Best for ${ONBOARDING_ROLE_CONFIG[roleContext].label}`
     : 'Available on RentPrompts';
@@ -1781,12 +1856,26 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
   const responseMode = parsed.responseMode || (agentSteps.length > 0 ? 'guide' : items.length > 0 ? 'results' : 'noResults');
 
   return (
-    <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 22, overflow: 'hidden', marginBottom: 8 }}>
+    <div
+      style={{
+        background: 'rgba(255,255,255,0.02)',
+        border: '1px solid rgba(255,255,255,0.08)',
+        borderRadius: 22,
+        overflow: 'hidden',
+        marginBottom: 8,
+        WebkitTextSizeAdjust: useCompactMobileFonts ? 'none' : undefined,
+        textSizeAdjust: useCompactMobileFonts ? 'none' : undefined,
+      }}
+    >
 
       {/* ── HEADER ── */}
       <div style={{ padding: '16px 18px 14px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: answer ? 9 : 0 }}>
-          <AgentSearchLogo size={34} iconWidth={17} iconHeight={19} />
+          <AgentSearchLogo
+            size={useCompactMobileFonts ? 24 : 34}
+            iconWidth={useCompactMobileFonts ? 12 : 17}
+            iconHeight={useCompactMobileFonts ? 14 : 19}
+          />
           {isLoading && (
             <div style={{ display: 'flex', gap: 3, alignItems: 'center' }}>
               {[0, 0.2, 0.4].map((delay, i) => (
@@ -1797,22 +1886,22 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
         </div>
 
         {answer ? (
-          <h3 style={{ fontSize: 15, fontWeight: 500, color: '#f4f4f5', lineHeight: 1.4, marginBottom: 5 }}>
+          <div style={{ fontSize: useCompactMobileFonts ? 15 : isMobileView ? 11 : 15, fontWeight: 500, color: '#f4f4f5', lineHeight: useCompactMobileFonts ? 1.45 : isMobileView ? 1.5 : 1.4, marginBottom: 5, fontFamily: 'inherit', display: 'block' }}>
             {answer}
             {isLoading && agentSteps.length === 0 && (
               <span style={{ display: 'inline-block', width: 2, height: '1em', background: '#818cf8', marginLeft: 2, borderRadius: 2, verticalAlign: 'text-bottom', animation: 'cursorBlink 1s ease-in-out infinite' }} />
             )}
-          </h3>
+          </div>
         ) : null}
 
         {answer && responseMode !== 'noResults' && (
-          <p style={{ fontSize: 13, color: '#52525b', lineHeight: 1.55 }}>
+          <div style={{ fontSize: useCompactMobileFonts ? 10 : isMobileView ? 10 : 13, color: '#52525b', lineHeight: 1.45, fontFamily: 'inherit' }}>
             {agentSteps.length > 0
               ? `${agentSteps.length} steps · follow the guide below.`
               : responseMode === 'results'
-              ? `${items.length} result${items.length !== 1 ? 's' : ''} found on platform.`
+              ? `${items.length} result${items.length !== 1 ? 's' : ''} found for your search.`
               : "Here's what you need to know."}
-          </p>
+          </div>
         )}
       </div>
 
@@ -1832,19 +1921,19 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
                 </div>
                 {renderStepIcon(step)}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <h4 style={{ fontSize: 13, fontWeight: 400, color: '#e4e4e7', marginBottom: 3 }}>{step.title}</h4>
-                  <p style={{ fontSize: 12, color: '#52525b', lineHeight: 1.55, marginBottom: (step.primaryBtn || step.secondaryBtn) ? 10 : 0 }}>{step.desc}</p>
+                  <div style={{ fontSize: useCompactMobileFonts ? 12 : isMobileView ? 12 : 13, fontWeight: 400, color: '#e4e4e7', marginBottom: 3, lineHeight: 1.35, fontFamily: 'inherit' }}>{step.title}</div>
+                  <p style={{ fontSize: useCompactMobileFonts ? 12 : isMobileView ? 10 : 12, color: '#52525b', lineHeight: 1.55, marginBottom: (step.primaryBtn || step.secondaryBtn) ? 10 : 0 }}>{step.desc}</p>
                   {(step.primaryBtn || step.secondaryBtn) && (
                     <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
                       {step.primaryBtn && (
                         <Link href={step.primaryBtn.href} target="_blank" rel="noopener noreferrer"
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 15px', background: '#fff', color: '#000', fontSize: 12, fontWeight: 500, borderRadius: 99, textDecoration: 'none', boxShadow: '0 2px 10px rgba(255,255,255,0.1)' }}>
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: isMobileView ? '6px 12px' : '7px 15px', background: '#fff', color: '#000', fontSize: isMobileView ? 11 : 12, fontWeight: 500, borderRadius: 99, textDecoration: 'none', boxShadow: '0 2px 10px rgba(255,255,255,0.1)' }}>
                           {step.primaryBtn.label}
                         </Link>
                       )}
                       {step.secondaryBtn && (
                         <Link href={step.secondaryBtn.href} target="_blank" rel="noopener noreferrer"
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 14px', background: 'rgba(255,255,255,0.07)', color: '#a1a1aa', fontSize: 12, fontWeight: 500, borderRadius: 99, border: '1px solid rgba(255,255,255,0.1)', textDecoration: 'none' }}>
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: isMobileView ? '6px 12px' : '7px 14px', background: 'rgba(255,255,255,0.07)', color: '#a1a1aa', fontSize: isMobileView ? 11 : 12, fontWeight: 500, borderRadius: 99, border: '1px solid rgba(255,255,255,0.1)', textDecoration: 'none' }}>
                           {step.secondaryBtn.label}
                         </Link>
                       )}
@@ -1864,8 +1953,8 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
             <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
           </svg>
           <div>
-            <div style={{ fontSize: 13, fontWeight: 400, color: '#fbbf24', marginBottom: 3 }}>Not found — but you can make it</div>
-            <div style={{ fontSize: 12, color: '#52525b', lineHeight: 1.5 }}>Use AI Chat + the ready prompt below — generate → list on Marketplace → earn 70%.</div>
+            <div style={{ fontSize: isMobileView ? 12 : 13, fontWeight: 400, color: '#fbbf24', marginBottom: 3 }}>Start creating this right now</div>
+            <div style={{ fontSize: isMobileView ? 11 : 12, color: '#52525b', lineHeight: 1.5 }}>Use AI Chat + the ready prompt below — generate → list on Marketplace → earn 70%.</div>
           </div>
         </div>
       )}
@@ -1877,16 +1966,16 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
             <span style={{ fontSize: 10, fontWeight: 500, color: '#818cf8', letterSpacing: '0.07em', textTransform: 'uppercase' as const }}>Suggested Prompt</span>
             <button
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); navigator.clipboard.writeText(parsed.promptSuggestion || ''); toast.success('Prompt copied!'); }}
-              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 10px', background: 'rgba(129,140,248,.15)', border: '1px solid rgba(129,140,248,.25)', borderRadius: 7, color: '#818cf8', fontSize: 10, fontWeight: 500, cursor: 'pointer' }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: isMobileView ? '0' : '4px 10px', background: isMobileView ? 'transparent' : 'rgba(129,140,248,.15)', border: isMobileView ? 'none' : '1px solid rgba(129,140,248,.25)', borderRadius: isMobileView ? 0 : 7, color: '#818cf8', fontSize: 10, fontWeight: 500, cursor: 'pointer', boxShadow: 'none' }}>
               <Copy size={10} /> Copy
             </button>
           </div>
-          <p style={{ fontSize: 13, color: '#c7d2fe', fontStyle: 'italic', lineHeight: 1.6, margin: '0 0 10px' }}>
+          <p style={{ fontSize: isMobileView ? 11 : 13, color: '#c7d2fe', fontStyle: 'italic', lineHeight: 1.6, margin: '0 0 10px' }}>
             &quot;{parsed.promptSuggestion}&quot;
           </p>
           <div style={{ marginTop: 12 }}>
             <Link href={`/generate/ai-chat?prompt=${encodeURIComponent(parsed.promptSuggestion || '')}&type=text`} target="_blank" rel="noopener noreferrer"
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: '#fff', color: '#000', padding: '10px 20px', borderRadius: 12, fontSize: 13, fontWeight: 500, textDecoration: 'none', boxShadow: '0 4px 12px rgba(255,255,255,0.1)', transition: 'transform 0.2s ease' }}>
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: '#fff', color: '#000', padding: isMobileView ? '9px 16px' : '10px 20px', borderRadius: 12, fontSize: isMobileView ? 12 : 13, fontWeight: 500, textDecoration: 'none', boxShadow: '0 4px 12px rgba(255,255,255,0.1)', transition: 'transform 0.2s ease' }}>
               Open AI Chat <ChevronRight size={14} color="#000" />
             </Link>
             <div style={{ marginTop: 8, fontSize: 10.5, color: '#818cf8', textAlign: 'center', opacity: 0.8 }}>
@@ -1905,7 +1994,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
               <div style={{ padding: '12px 16px 14px' }}>
                 <div style={{ fontSize: 11, fontWeight: 400, color: '#fff', letterSpacing: '0.06em', textTransform: 'uppercase' as const, marginBottom: 8, opacity: 0.9 }}>{availableSectionTitle}</div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 7 }}>
-                  {contextualPlatformCards.slice(0, 4).map((item) => (
+                  {contextualPlatformCards.slice(0, 20).map((item) => (
                     <a
                       key={item.id}
                       href={item.url}
@@ -1923,7 +2012,9 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
                           onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
                         />
                       ) : (
-                        <span style={{ display: 'block', fontSize: 18, marginBottom: 5 }}>{item.emoji}</span>
+                        <div style={{ marginBottom: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, background: 'rgba(129,140,248,0.1)', borderRadius: 8 }}>
+                          {renderPlatformIcon(item.icon, item.emoji, 16)}
+                        </div>
                       )}
                       <div style={{ fontSize: 12, fontWeight: 400, color: '#d4d4d8', marginBottom: 4, lineHeight: 1.4, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', wordBreak: 'break-word' }}>{item.title}</div>
                       <div style={{ fontSize: 11, color: '#71717a', lineHeight: 1.5, marginBottom: 6, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', wordBreak: 'break-word' }}>{item.reason}</div>
@@ -1944,7 +2035,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
             <div style={{ padding: '12px 16px 14px' }}>
               <div style={{ fontSize: 11, fontWeight: 400, color: '#fff', letterSpacing: '0.06em', textTransform: 'uppercase' as const, marginBottom: 8, opacity: 0.9 }}>Available on RentPrompts</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 7 }}>
-                {chips.slice(0, 4).map((item) => {
+                {chips.slice(0, 20).map((item) => {
                   const col = item._collection || '';
                   const emoji = /blog/i.test(col) ? '📝' : /rapp/i.test(col) ? '🤖' : /course/i.test(col) ? '🎓' : /bounty/i.test(col) ? '🎯' : /user/i.test(col) ? '👤' : '📄';
                   const metaParts: string[] = [];
@@ -1966,7 +2057,9 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
                           onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
                         />
                       ) : (
-                        <span style={{ display: 'block', fontSize: 18, marginBottom: 5 }}>{emoji}</span>
+                        <div style={{ marginBottom: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, background: 'rgba(129,140,248,0.1)', borderRadius: 8 }}>
+                          {renderPlatformIcon(getCollectionIcon(item._collection || '').icon, undefined, 16)}
+                        </div>
                       )}
                       <div style={{ fontSize: 12, fontWeight: 400, color: '#d4d4d8', marginBottom: 3, lineHeight: 1.4, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', wordBreak: 'break-word' }}>{item.title}</div>
                       <div style={{ fontSize: 11, color: '#3f3f46' }}>{metaParts.join(' · ')}</div>
@@ -1986,7 +2079,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
           <div style={{ padding: '12px 16px 14px' }}>
             <div style={{ fontSize: 11, fontWeight: 400, color: '#fff', letterSpacing: '0.06em', textTransform: 'uppercase' as const, marginBottom: 8, opacity: 0.9 }}>{availableSectionTitle}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {(roleAwarePlatformCards.length > 0 ? roleAwarePlatformCards : items.slice(0, 4)).map((item: any) => {
+              {(roleAwarePlatformCards.length > 0 ? roleAwarePlatformCards : items.slice(0, 20)).map((item: any) => {
                 if (roleAwarePlatformCards.length > 0) {
                   return (
                     <a
@@ -2006,8 +2099,8 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
                           onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
                         />
                       ) : (
-                        <div style={{ width: 38, height: 38, borderRadius: 8, background: '#1c1c1f', border: '1px solid #27272a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 }}>
-                          {item.emoji}
+                        <div style={{ width: 38, height: 38, borderRadius: 8, background: 'rgba(129,140,248,0.08)', border: '1px solid rgba(129,140,248,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                          {renderPlatformIcon(item.icon || (item._collection ? getCollectionIcon(item._collection).icon : undefined), item.emoji, 20)}
                         </div>
                       )}
                       <div style={{ flex: 1, minWidth: 0 }}>
@@ -2079,7 +2172,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
             <span style={{ fontSize: 11, color: '#fff' }}>Filter:</span>
             {suggestedFilters.map((f, fi) => (
               <button key={fi} type="button" onClick={() => onChipClick(f)}
-                style={{ padding: '5px 12px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 99, color: '#71717a', fontSize: 12, fontWeight: 500, cursor: 'pointer', fontFamily: 'inherit' }}>
+                style={{ padding: isMobileView ? '3px 9px' : '5px 12px', minHeight: isMobileView ? 24 : undefined, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 99, color: '#71717a', fontSize: isMobileView ? 10 : 12, fontWeight: 500, cursor: 'pointer', fontFamily: 'inherit' }}>
                 {f}
               </button>
             ))}
@@ -2095,7 +2188,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
             <span style={{ fontSize: 11, color: '#fff' }}>Try also:</span>
             {suggestions.map((s, si) => (
               <button key={si} type="button" onClick={() => onChipClick(s)}
-                style={{ padding: '5px 12px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 99, color: '#71717a', fontSize: 12, fontWeight: 500, cursor: 'pointer', fontFamily: 'inherit' }}>
+                style={{ padding: isMobileView ? '3px 9px' : '5px 12px', minHeight: isMobileView ? 24 : undefined, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 99, color: '#71717a', fontSize: isMobileView ? 10 : 12, fontWeight: 500, cursor: 'pointer', fontFamily: 'inherit' }}>
                 {s}
               </button>
             ))}
@@ -2224,9 +2317,9 @@ function ResultItem({ item, onClickItem }: { item: SearchResult; onClickItem: (i
         </div>
       )}
       <div className="flex-1 min-w-0 pr-4">
-        <span className="text-white font-medium text-[15px] block truncate result-title">{item.title}</span>
+        <span className="text-white font-medium text-[13px] sm:text-[15px] block truncate result-title">{item.title}</span>
         {subtitle && (
-          <span className="text-gray-500 text-[13px] block truncate result-sub">{subtitle}</span>
+          <span className="text-gray-500 text-[11px] sm:text-[13px] block truncate result-sub">{subtitle}</span>
         )}
       </div>
       <div className="flex items-center gap-3 flex-shrink-0">
@@ -2274,9 +2367,27 @@ const PLACEHOLDER_TEXTS = [
 const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
   const user = useUser();
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const urlQuery = searchParams.get('agent-search');
 
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+
+  // Handle URL-driven search query
+  useEffect(() => {
+    if (urlQuery && urlQuery !== query) {
+      setQuery(urlQuery);
+      setDebouncedQuery(urlQuery);
+      setIsDropdownOpen(true);
+      
+      // Clear the URL parameter after triggering
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete('agent-search');
+      router.replace(`${pathname}${params.toString() ? `?${params.toString()}` : ''}`, { scroll: false });
+    }
+  }, [urlQuery, pathname, router, searchParams]);
+
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(true);
@@ -2299,6 +2410,7 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
   const [cmsPhrases, setCmsPhrases] = useState<string[]>([]);
   const [recommendedOffset, setRecommendedOffset] = useState(0);
   const [recommendedShuffleSeed, setRecommendedShuffleSeed] = useState(0);
+  const [quickLinksShuffleSeed, setQuickLinksShuffleSeed] = useState(0);
   const recognitionRef = useRef<any>(null);
 
   // Pagination State
@@ -2314,6 +2426,15 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
   const searchAbortRef = useRef<AbortController | null>(null);
   const searchTimerRef = useRef<NodeJS.Timeout | null>(null);
   const agentTimerRef = useRef<NodeJS.Timeout | null>(null);
+  
+  const [deviceType, setDeviceType] = useState<'mobile' | 'tablet' | 'desktop'>('mobile');
+
+  useEffect(() => {
+    const updateDevice = () => setDeviceType(getDeviceType());
+    updateDevice();
+    window.addEventListener('resize', updateDevice);
+    return () => window.removeEventListener('resize', updateDevice);
+  }, []);
 
   const [cmsKnowledge, setCmsKnowledge] = useState<any>(null);
 
@@ -2380,8 +2501,16 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
 
   const randomizedQuickLinks = React.useMemo(() => {
     if (!navMap || navMap.length === 0) return [];
-    return [...navMap].sort(() => Math.random() - 0.5).slice(0, 8);
-  }, [navMap]);
+    const uniqueLinks = Array.from(
+      new Map(navMap.map((item) => [item.href || item.url, item])).values()
+    );
+    const shuffled = quickLinksShuffleSeed >= 0 ? shuffleArray(uniqueLinks) : uniqueLinks;
+    return deviceType === 'mobile' ? shuffled : shuffled.slice(0, 8);
+  }, [navMap, deviceType, quickLinksShuffleSeed]);
+
+  const visibleQuickLinks = React.useMemo(() => {
+    return randomizedQuickLinks;
+  }, [randomizedQuickLinks]);
 
   const visibleRecommendedPhrases = React.useMemo(() => {
     if (randomizedPhrases.length === 0) return [];
@@ -2413,6 +2542,16 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
 
     return () => window.clearInterval(rotationTimer);
   }, [randomizedPhrases]);
+
+  useEffect(() => {
+    if (deviceType !== 'mobile' || randomizedQuickLinks.length === 0) return;
+
+    const rotationTimer = window.setInterval(() => {
+      setQuickLinksShuffleSeed((seed) => seed + 1);
+    }, 4500);
+
+    return () => window.clearInterval(rotationTimer);
+  }, [deviceType, randomizedQuickLinks.length]);
 
   const loadNavMap = useCallback(async () => {
     try {
@@ -2564,7 +2703,7 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
         setResults(navResults);
       }
 
-      const { results: newResults, hasNextPage: next } = await globalSearch(q, false, 1, 15);
+      const { results: newResults, hasNextPage: next } = await globalSearch(q, false, 1, 40, true);
       
       // Check if this search was aborted (a newer search started)
       if (searchAbortRef.current?.signal.aborted) return;
@@ -2607,7 +2746,7 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
     const nextPage = page + 1;
 
     try {
-      const { results: moreResults, hasNextPage: next } = await globalSearch(query, false, nextPage, 15);
+      const { results: moreResults, hasNextPage: next } = await globalSearch(query, false, nextPage, 20, true);
       setResults(prev => {
         // Filter out any duplicates just in case
         const existingIds = new Set(prev.map(r => r.id));
@@ -2921,16 +3060,29 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
           {navItems.length > 0 && (
             <div className="mb-4">
               <SectionLabel label="Navigation" />
-              <div className="grid grid-cols-3 gap-2">
+              <div className="flex overflow-x-auto gap-1.5 sm:grid sm:grid-cols-3 sm:gap-2 no-scrollbar">
                 {navItems.map(item => (
                   <Link key={item.id} href={item.url} onClick={(e) => handleNavClick(e, item)} target="_blank" rel="noopener noreferrer" 
-                    className="flex flex-col items-center gap-2 p-3 bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] rounded-xl transition-all decoration-transparent text-white group text-center h-full">
-                    <div className="w-12 h-12 flex items-center justify-center bg-white/10 rounded-full text-2xl group-hover:scale-110 transition-transform flex-shrink-0">
+                    className="flex min-w-[calc((100%-12px)/3)] sm:min-w-0 flex-col items-center gap-1 sm:gap-2 p-2 sm:p-3 bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] rounded-xl transition-all decoration-transparent text-white group text-center h-full flex-shrink-0">
+                    <div className="w-9 h-9 sm:w-12 sm:h-12 flex items-center justify-center bg-white/10 rounded-full text-lg sm:text-2xl group-hover:scale-110 transition-transform flex-shrink-0">
                       {item.icon}
                     </div>
-                    <div className="min-w-0 w-full flex flex-col gap-1">
-                      <h3 className="text-[12px] font-medium truncate group-hover:text-blue-400 transition-colors uppercase tracking-tight">{item.title}</h3>
-                      <p className="text-[10px] text-gray-400 line-clamp-2 leading-tight">{item.description}</p>
+                    <div className="min-w-0 w-full flex flex-col gap-0 overflow-hidden">
+                      <div className="w-full overflow-hidden text-center">
+                        <span
+                          className="inline-block sm:text-[12px] font-medium truncate group-hover:text-blue-400 transition-colors uppercase tracking-tight"
+                          style={{
+                            fontSize: typeof window !== 'undefined' && window.innerWidth < 640 ? '14px' : undefined,
+                            transform: typeof window !== 'undefined' && window.innerWidth < 640 ? 'scale(0.72)' : undefined,
+                            transformOrigin: 'center top',
+                            WebkitTextSizeAdjust: 'none',
+                            textSizeAdjust: 'none',
+                          }}
+                        >
+                          {item.title}
+                        </span>
+                      </div>
+                      <p className="hidden sm:block -mt-2.5 text-[10px] text-gray-400 line-clamp-2 leading-tight">{item.description}</p>
                     </div>
                   </Link>
                 ))}
@@ -2996,16 +3148,29 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
           {navItems.length > 0 && (
             <div className="mb-4">
               <SectionLabel label="Navigation" />
-              <div className="grid grid-cols-3 gap-2">
+              <div className="flex overflow-x-auto gap-1.5 sm:grid sm:grid-cols-3 sm:gap-2 no-scrollbar">
                 {navItems.map(item => (
                   <Link key={item.id} href={item.url} onClick={(e) => handleNavClick(e, item)} target="_blank" rel="noopener noreferrer" 
-                    className="flex flex-col items-center gap-2 p-3 bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] rounded-xl transition-all decoration-transparent text-white group text-center h-full">
-                    <div className="w-12 h-12 flex items-center justify-center bg-white/10 rounded-full text-2xl group-hover:scale-110 transition-transform flex-shrink-0">
+                    className="flex min-w-[calc((100%-12px)/3)] sm:min-w-0 flex-col items-center gap-1 sm:gap-2 p-2 sm:p-3 bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] rounded-xl transition-all decoration-transparent text-white group text-center h-full flex-shrink-0">
+                    <div className="w-9 h-9 sm:w-12 sm:h-12 flex items-center justify-center bg-white/10 rounded-full text-lg sm:text-2xl group-hover:scale-110 transition-transform flex-shrink-0">
                       {item.icon}
                     </div>
-                    <div className="min-w-0 w-full flex flex-col gap-1">
-                      <h3 className="text-[12px] font-medium truncate group-hover:text-blue-400 transition-colors uppercase tracking-tight">{item.title}</h3>
-                      <p className="text-[10px] text-gray-400 line-clamp-2 leading-tight">{item.description}</p>
+                    <div className="min-w-0 w-full flex flex-col gap-0 overflow-hidden">
+                      <div className="w-full overflow-hidden text-center">
+                        <span
+                          className="inline-block sm:text-[12px] font-medium truncate group-hover:text-blue-400 transition-colors uppercase tracking-tight"
+                          style={{
+                            fontSize: typeof window !== 'undefined' && window.innerWidth < 640 ? '14px' : undefined,
+                            transform: typeof window !== 'undefined' && window.innerWidth < 640 ? 'scale(0.72)' : undefined,
+                            transformOrigin: 'center top',
+                            WebkitTextSizeAdjust: 'none',
+                            textSizeAdjust: 'none',
+                          }}
+                        >
+                          {item.title}
+                        </span>
+                      </div>
+                      <p className="hidden sm:block -mt-2.5 text-[10px] text-gray-400 line-clamp-2 leading-tight">{item.description}</p>
                     </div>
                   </Link>
                 ))}
@@ -3065,36 +3230,54 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
           {visibleRecommendedPhrases.length > 0 && (
             <div className="mb-4">
               <SectionLabel label="Recommended for you" />
-              <div className="recommended-scroll-row mt-2 flex gap-3 overflow-x-auto px-2 pb-2">
+              <div className="recommended-scroll-row mt-2 flex gap-3 overflow-x-auto px-2 pb-2 scroll-smooth no-scrollbar">
                 {visibleRecommendedPhrases.map((phrase, i) => (
                   <SuggestedPhraseCard
                     key={`${phrase}-${recommendedOffset}-${i}`}
                     phrase={phrase}
                     onClick={handleChipClick}
+                    isMobile={deviceType === 'mobile'}
                   />
                 ))}
               </div>
             </div>
           )}
 
-          {randomizedQuickLinks.length > 0 && (
+          {deviceType !== 'mobile' && visibleQuickLinks.length > 0 && (
             <div className="mb-4">
               <SectionLabel label="Quick Links" />
-              <div className="grid grid-cols-4 gap-2 px-2">
-                {randomizedQuickLinks.map(item => (
+              <div
+                className={
+                  deviceType === 'mobile'
+                    ? "flex gap-3 overflow-x-auto px-3 pb-2 scroll-smooth no-scrollbar snap-x snap-mandatory"
+                    : "grid grid-cols-3 md:grid-cols-4 gap-x-2 gap-y-6 md:gap-2 px-3 md:px-2"
+                }
+              >
+                {visibleQuickLinks.map(item => (
                   <Link
                     key={item.href}
                     href={item.url || item.href}
                     onClick={(e) => handleNavClick(e, item)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex min-w-0 flex-col items-center gap-2 rounded-[16px] border border-white/5 bg-[linear-gradient(180deg,rgba(255,255,255,0.05)_0%,rgba(255,255,255,0.02)_100%)] px-2 py-2.5 text-center transition-all hover:border-[#818cf8]/30 hover:bg-white/[0.08]"
+                    style={deviceType === 'mobile' ? { width: 'calc((100% - 36px) / 4)', minWidth: 'calc((100% - 36px) / 4)' } : undefined}
+                    className={deviceType === 'mobile' 
+                      ? "group flex min-h-[66px] flex-shrink-0 snap-start flex-col items-center justify-start gap-1 rounded-[14px] border border-white/6 bg-white/[0.03] px-1 py-2 transition-all text-center overflow-hidden"
+                      : "group flex min-w-0 flex-col items-center gap-2 rounded-[16px] border border-white/5 bg-[linear-gradient(180deg,rgba(255,255,255,0.05)_0%,rgba(255,255,255,0.02)_100%)] px-2 py-2.5 text-center transition-all hover:border-[#818cf8]/30 hover:bg-white/[0.08]"
+                    }
                   >
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/8 bg-white/5 text-base text-zinc-300 transition-all group-hover:scale-105 group-hover:border-[#818cf8]/30 group-hover:text-white">
+                    <div className={deviceType === 'mobile'
+                      ? "flex h-8 w-8 items-center justify-center rounded-xl border border-white/8 bg-white/5 text-[14px] text-zinc-300 transition-all group-hover:scale-105 group-hover:border-[#818cf8]/30 group-hover:text-[#818cf8]"
+                      : "flex h-9 w-9 items-center justify-center rounded-xl border border-white/8 bg-white/5 text-base text-zinc-300 transition-all group-hover:scale-105 group-hover:border-[#818cf8]/30 group-hover:text-white"
+                    }>
                       {item.emoji}
                     </div>
-                    <div className="w-full min-w-0">
-                      <h3 className="line-clamp-2 text-[11px] font-medium leading-4 text-zinc-300 transition-colors group-hover:text-white">
+                    <div className="w-full min-w-0 overflow-hidden pt-0.5">
+                      <h3 className={`${
+                        deviceType === 'mobile'
+                          ? 'block w-full overflow-hidden text-ellipsis whitespace-nowrap text-[5px] leading-[6px] tracking-tight font-sans'
+                          : 'line-clamp-2 text-[11px]'
+                      } font-medium text-zinc-400 transition-colors group-hover:text-white`}>
                         {item.label}
                       </h3>
                     </div>

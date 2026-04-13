@@ -312,7 +312,7 @@ export const MultiGenChatbot = ({
     if (!isChatActive && !initialChatId) {
       setActiveChatId(null);
       setMessages([]);
-      if (!urlPrompt) setPrompt(""); // Don't clear if coming from search with a prompt
+      // setPrompt(""); // Don't clear to preserve suggested prompts
       setAttachedImages([]);
       setPinnedContexts([]);
     }
@@ -405,16 +405,15 @@ export const MultiGenChatbot = ({
       const pendingVideo = sessionStorage.getItem("pendingChatVideo");
       const hasPendingVideo = !!pendingVideo;
 
-      // 4. Trigger Generation ONLY if no files attached
+      // 4. Pre-fill prompt from URL (DO NOT auto-submit as per user request)
       if (urlPrompt && selectedModel && !hasPendingImages && !hasPendingVideo) {
         autoGenStartedRef.current = true;
         setPrompt(urlPrompt);
 
         // Clear the URL params so it doesn't re-trigger on refresh/back
         router.replace("/generate/ai-chat", { scroll: false });
-
-        // Trigger generation with the explicit prompt and webSearch setting to bypass state closure lag
-        handleGenerate(urlPrompt, urlWebSearch === "true");
+        
+        // Removed: handleGenerate(urlPrompt, urlWebSearch === "true"); 
       } else if (urlPrompt && !selectedModel && !hasPendingImages) {
         // Model not yet loaded - pre-fill prompt only and wait
         console.log("[AI-Chat] Model not yet loaded, pre-filling prompt and waiting...");
@@ -699,7 +698,7 @@ export const MultiGenChatbot = ({
       setModels([]);
       setSelectedModel(null);
       // setMessages([]); // PERSIST HISTORY: Don't clear messages on tab change
-      if (!urlPrompt) setPrompt("");
+      // if (!urlPrompt) setPrompt(""); // Don't clear to preserve suggested prompts or tab switching
       setAttachedImages([]);
       setModelSettings({});
 
