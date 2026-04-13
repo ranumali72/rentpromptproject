@@ -153,7 +153,8 @@ export function BentoGridSecond() {
       href: "/community",
     },
     {
-      bigNumber: modelCount,
+      // bigNumber: modelCount,
+      bigNumber: "63+",
       title: "AI Models",
       description: "Every model you'll ever need, in one place.",
       className: "md:col-span-1 pb-9 md:pb-10",
