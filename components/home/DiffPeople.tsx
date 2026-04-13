@@ -179,8 +179,8 @@ const panelData = {
       "Access every major model in Joules — cancel every separate subscription you have",
       "Take gig work with 0% commission — 100% of everything you earn is yours",
     ],
-    cta:       { label: "List your first asset free →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white", href: "/generate" },
-    cta2:      { label: "See what earns most", href: "/generate/ai-chat" },
+    cta:       { label: "Create your first asset free →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white", href: "/generate" },
+    cta2:      { label: "See what earns most", href: "/?agent-search=See what earns most" },
     cardTitle: "Your earnings this month",
     cards: [
       { icon: ImageIcon, title: "Cinematic Portrait Prompt Pack", sub: "Used 342 times · Running on Flux",   value: "+$8,640", valueClass: "text-secondary-foreground", color: "text-blue-400" },
@@ -227,7 +227,7 @@ const panelData = {
       "Reach a global buyer base already here and actively spending Joules on what you sell",
       "Cash out in your currency — directly to your account.",
     ],
-    cta:       { label: "List your first product free →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-yellow-400 text-black", href: "/dashboard/my-assets" },
+    cta:       { label: "List your first product free →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-yellow-400 text-black", href: "/dashboard/create/product" },
     cta2:      { label: "See what sells most", href: "/?agent-search=see what sell trending on rentpromts" },
     cardTitle: "What you can list — all free",
     cards: [
@@ -278,8 +278,8 @@ const panelData = {
       "Live instructor cohorts for structured, job-placement-focused programs",
       "Build your portfolio on the same platform where businesses post bounties and hire ",
     ],
-    cta:       { label: "Start your first free course →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-black", href: "/ai-academy" },
-    cta2:      { label: "See upcoming cohorts", href: "/ai-academy" },
+    cta:       { label: "Play AI quest →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-black", href: "/ai-games/say-what-you-see" },
+    cta2:      { label: "See upcoming cohorts", href: "/ai-academy#courses" },
     cardTitle: "Inside the Academy",
     cards: [
       { icon: BookOpen,      title: "Free Courses",          sub: "Prompt engineering · APIs · AI tools · No-code", value: "Free + Joules", valueClass: "text-secondary-foreground", color: "text-blue-400" },
@@ -361,12 +361,20 @@ function Panel({ data }) {
         ) : null}
 
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <Link href={data.cta.href} className="w-full sm:w-auto">
+          <Link 
+            href={data.cta.href} 
+            className="w-full sm:w-auto"
+            {...(data.cta.href.startsWith("http") || data.cta.href.includes("ai-academy") || data.cta.href.includes("apidocs") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          >
             <button className={`w-full rounded-lg px-5 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 cursor-pointer sm:w-auto ${data.cta.className}`}>
               {data.cta.label}
             </button>
           </Link>
-          <Link href={data.cta2.href} className="w-full sm:w-auto">
+          <Link 
+            href={data.cta2.href} 
+            className="w-full sm:w-auto"
+            {...(data.cta2.href.startsWith("http") || data.cta2.href.includes("ai-academy") || data.cta2.href.includes("apidocs") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          >
             <button className="w-full rounded-lg border border-white/20 bg-transparent px-5 py-3 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-white/45 cursor-pointer sm:w-auto">
               {data.cta2.label}
             </button>
