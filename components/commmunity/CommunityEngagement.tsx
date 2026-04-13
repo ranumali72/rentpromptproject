@@ -557,6 +557,9 @@ export default function CommunityEngagement() {
 
         </div>
 
+        {/* ── AI Games & Competitions ── */}
+        <div className="space-y-8">
+
         {/* Action Cards Header */}
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <motion.div
@@ -743,9 +746,10 @@ export default function CommunityEngagement() {
             </Link>
           </motion.div>
         </div>
+        </div>{/* ── end AI Games & Competitions ── */}
 
-        {/* Hall of Fame */}
-        <div className="space-y-4">
+        {/* ── Hall of Fame ── */}
+        <div className="space-y-4 pt-16">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between px-2 gap-3 md:gap-0">
                 <div className="flex items-center justify-between w-full md:w-auto">
                     <h3 className="text-xl md:text-3xl text-secondary-foreground font-black flex items-center gap-2">

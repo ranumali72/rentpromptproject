@@ -661,8 +661,8 @@ export default function FloatingIconsSection() {
     <FloatingIconsHero
       title={
         <>
-          AI is powerful. But it&apos;s
-          <span className="block text-violet-400">not accessible to all.</span>
+           AI is incredibly powerful — but it&apos;s
+          <span className="block text-violet-400">still out of reach for most people.</span>
         </>
       }
       subtitle={
