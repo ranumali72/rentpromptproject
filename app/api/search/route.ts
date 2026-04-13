@@ -213,6 +213,7 @@ export async function GET(req: Request) {
     const log = searchParams.get('log'); // Extract log param
     const page = parseInt(searchParams.get('page') || '1', 10);
     const limit = parseInt(searchParams.get('limit') || '15', 10);
+    const isAgent = searchParams.get('isAgent') === 'true';
 
     if (!query || query.trim().length < 2) {
       return NextResponse.json({ results: [], page: 1, totalPages: 0, hasNextPage: false });
@@ -269,9 +270,9 @@ export async function GET(req: Request) {
     // Forward cookies to ensure Payload can identify the user
     const cookieHeader = req.headers.get('cookie') || '';
 
-    // Call Payload CMS global search endpoint (depth=1 populates nested images)
+    // Call Payload CMS global search endpoint (depth=1 populates nested images, depth=0 for agent speed)
     const payloadResponse = await fetch(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/globalSearch?query=${encodeURIComponent(payloadQuery)}&log=${log || 'false'}&depth=1&page=${page}&limit=${limit}`,
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/globalSearch?query=${encodeURIComponent(payloadQuery)}&log=${log || 'false'}&depth=${isAgent ? 0 : 1}&page=${page}&limit=${limit}&isAgent=${isAgent}`,
       {
         method: 'GET',
         headers: {

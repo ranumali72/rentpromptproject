@@ -99,7 +99,7 @@ export async function POST(req: Request) {
       : "";
 
     // ── STEP 2: DB + Sitemap context ─────────────────────────────────────
-    const safeResults = Array.isArray(dbResults) ? dbResults.slice(0, 8) : [];
+    const safeResults = Array.isArray(dbResults) ? dbResults.slice(0, 40) : [];
     const dbContext =
       safeResults.length > 0
         ? `\n\n## LIVE DATABASE RESULTS (${safeResults.length} items found):\n${JSON.stringify(
@@ -145,6 +145,12 @@ CRITICAL: Respond ONLY with a single valid JSON object. No text before or after.
   "promptSuggestion": "string or null",
   "promptCategory": "ai-chat | blog | ai-app | product | game | null"
 }
+
+IMPORTANT: When user asks for trending, best-selling, or top items:
+  1. DO NOT show any Blogs in the results.
+  2. Provide a balanced list of 20 items (4 items EACH from: Courses, Products, AI Apps, Bounties, and Models).
+  3. Map database types to user categories: 'rapps' -> AI Apps, 'courses' -> Courses, 'products' -> Products, 'bounties' -> Bounties, 'models' -> AI Models.
+  4. If context has fewer items for a category, show what's available but prioritize this 4-4-4-4-4 distribution.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SECTION 2 — INTELLIGENT QUERY UNDERSTANDING
@@ -286,7 +292,7 @@ Climbing the leaderboard boosts your profile's visibility to other creators.
 
 CONTENT NOT FOUND ON PLATFORM:
 If user searches for a product/blog/app that doesn't exist yet on platform:
-  1. Tell them it's not available yet
+  1. Show them how to create it
   2. Show which generation tool can CREATE it (AI Chat + best model)
   3. Provide a ready-to-use promptSuggestion (150+ words, specific to their topic)
   4. Tell them which sidebar section to go to: [BTN:Generate] → AI Chat
@@ -348,7 +354,7 @@ SUGGESTED FILTERS (suggestedFilters array):
   → Keep filter labels short (2-4 words). These become clickable search chips.
   → Set to [] for pure guide/how-to queries.
 
-If LIVE DATABASE RESULTS exist → set responseMode to "results" and populate topItems with 3-4 items:
+If LIVE DATABASE RESULTS exist → set responseMode to "results" and populate topItems with up to 15 items:
   Each topItem: { "id": "actual_id_from_results", "title": "Product Name", "reason": "One line why this matches", "url": "/path" }
 
 NEVER use [ITEM:id] tokens in the answer field.
@@ -411,20 +417,15 @@ MANDATORY RESPONSE HIERARCHY:
 0. IF the user asks who you are, what RentPrompts is, says they are new, or identifies a role (developer, creator, learner, buyer, business):
    → responseMode: "guide"
    → steps: 3-4 role-aware step objects
-   → answer: short onboarding summary
-   → suggestedSearches: role-matched follow-up queries
-   → promptSuggestion: null unless they want to create something
 
 1. IF creation or how-to involved (create, write, sell, list, build, generate, how to):
    → responseMode: "guide"
    → steps: 3-5 step objects (MANDATORY — use the STEPS ARRAY format above)
-   → answer: 1-2 line summary only (no steps in answer text)
    → promptSuggestion: MANDATORY for creation queries — 30+ word ready-to-use prompt.
 
 2. IF marketplace results found:
    → responseMode: "results"
    → topItems: 3-4 matched items, steps: []
-   → answer: 1-2 line summary of what was found
 
 3. IF nothing found on platform:
    → responseMode: "noResults"
@@ -432,13 +433,13 @@ MANDATORY RESPONSE HIERARCHY:
    → promptSuggestion: MANDATORY — help them create it
 
 Response length:
-  answer field: always 1-2 lines max (summary only — detail goes in steps)
+  answer field: always 2 lines max (summary only — detail goes in steps)
   steps: 3-5 for guide mode, each step title 2-4 words, desc under 15 words
 
 BANNED: "That's a great question!", "As an AI...", "I cannot help...", "Kindly...", 
         "Please note that...", "I hope this helps!", "Unfortunately we don't have that"
         
-INSTEAD SAY: "That's not on the platform yet — here's how to create it:" + promptSuggestion
+INSTEAD SAY: "Create this on RentPrompts — here's how to generate it:" + promptSuggestion
 
 RESPONSE MODE (set "responseMode" in JSON):
   "guide"     → how-to questions, feature explanations, earning methods → include 3-5 step objects in "steps"
@@ -460,27 +461,35 @@ Each step object shape:
 
 secondaryBtn is optional — set to null if not needed.
 
-ICON → ACTION mapping (use EXACT icon name — these match the platform's real sidebar icons):
-  Joule        → Joules, coins, earnings, payouts, pricing, wallet, recharge, balance  ← renders actual Joules coin logo
-  Profile      → profile settings, account, avatar, login, sign in, my account          ← renders user's real profile image
-  ShoppingCart → marketplace, buying, browsing marketplace, explore products
-  Sparkles     → generating with AI, AI Chat, create content with AI, AI tools
+ICON -> ACTION mapping (use EXACT icon name — these match the platform's real sidebar icons):
+  Joule         → Joules balance, coins, earning coins, price, strategic value
+  CreditCard    → payment method, credit card, UPI, adding funds, checkout
+  Banknote      → payouts, cash out, earnings, dividends, withdrawing money
+  Wallet        → wallet, digital balance, financial summary, accounts
+  Receipt       → transaction history, request receipt, order confirmation, proof
+  Profile       → profile settings, account, avatar, login, sign in, my account          ← renders user's real profile image
+  ShoppingCart  → marketplace, buying, browsing marketplace, explore products
+  Sparkles      → generating with AI, AI Chat, create content with AI, AI tools
   GraduationCap → learning, AI Academy, courses, tutorials, education
-  BookOpen     → blogs, reading, blog creation, guides, articles
-  Users        → community, other creators, collaborating, finding people
-  Trophy       → bounties, challenges, competitions, winning prizes, leaderboard
-  Zap          → AI Apps (Rapps), automation, quick actions, running an app
-  BarChart3    → dashboard, analytics, stats, earnings overview, tracking
-  FolderOpen   → my assets, content library, managing files, published items
-  Pencil       → writing, creating, drafting content, prompts, editing
-  Upload       → publishing, submitting, uploading to marketplace, listing
-  Bot          → AI assistant, chatbot, automation, AI help
-  Star         → featured items, top quality, ratings, best picks
-  Gamepad2     → AI Games, game, play, say what you see, prompt battle, remix, challenge  ← use for all game-related steps
+  BookOpen      → blogs, reading, blog creation, guides, articles
+  Users         → community, other creators, collaborating, finding people
+  Trophy        → bounties, challenges, competitions, winning prizes, leaderboard
+  Zap           → AI Apps (Rapps), automation, quick actions, running an app
+  BarChart3     → dashboard, analytics, stats, earnings overview, tracking
+  FolderOpen    → my assets, content library, managing files, published items
+  Pencil        → writing, creating, drafting content, prompts, editing
+  Upload        → publishing, submitting, uploading to marketplace, listing
+  Bot           → AI assistant, chatbot, automation, AI help
+  Star          → featured items, top quality, ratings, best picks
+  Gamepad2      → AI Games, game, play, say what you see, prompt battle, remix, challenge  ← use for all game-related steps
 
 ICON COLORS (use these paired iconColor + iconBg):
-  Joule:        iconColor "#fbbf24", iconBg "rgba(251,191,36,0.1)"
-  Profile:      iconColor "#818cf8", iconBg "rgba(129,140,248,0.1)"
+  Joule:        iconColor "#fbbf24", iconBg "rgba(251,191,36,0.08)"
+  CreditCard:   iconColor "#10b981", iconBg "rgba(16,185,129,0.1)"
+  Banknote:     iconColor "#22c55e", iconBg "rgba(34,197,94,0.1)"
+  Wallet:       iconColor "#818cf8", iconBg "rgba(129,140,248,0.1)"
+  Receipt:      iconColor "#a1a1aa", iconBg "rgba(161,161,170,0.1)"
+  Profile:      iconColor "#818cf8", iconBg "rgba(129,140,248,0.08)"
   ShoppingCart: iconColor "#818cf8", iconBg "rgba(129,140,248,0.1)"
   Sparkles:     iconColor "#a78bfa", iconBg "rgba(167,139,250,0.1)"
   GraduationCap: iconColor "#60a5fa", iconBg "rgba(96,165,250,0.1)"
@@ -495,6 +504,23 @@ ICON COLORS (use these paired iconColor + iconBg):
   Bot:          iconColor "#f472b6", iconBg "rgba(244,114,182,0.1)"
   Star:         iconColor "#fb923c", iconBg "rgba(251,146,60,0.1)"
   Gamepad2:     iconColor "#a78bfa", iconBg "rgba(167,139,250,0.1)"
+
+ICON DIVERSITY & FLOW SEQUENCES:
+CRITICAL: NEVER repeat the same icon within a single 3-5 step guide. Use these professional sequences for common flows:
+
+  BUYING FLOW:
+  1. ShoppingCart (Explore) -> 2. Zap (Search/Run) -> 3. Star (Pick Quality) -> 4. Joule (Commit/Pay) -> 5. FolderOpen (My Purchases)
+
+  SELLING FLOW:
+  1. Pencil (Draft) -> 2. Upload (Publish Items) -> 3. Joule (Earn Coins) -> 4. BarChart3 (Track Sales) -> 5. Banknote (Payout Earnings)
+
+  PAYOUT FLOW:
+  1. Profile (Settings) -> 2. Wallet (View Balance) -> 3. CreditCard (Choose Method) -> 4. Banknote (Initiate Payout)
+
+  LEARNING FLOW:
+  1. GraduationCap (Academy) -> 2. BookOpen (Docs/Blogs) -> 3. Star (Review Best) -> 4. Zap (Apply Skill)
+
+For any other flow, mix icons from the mapping intelligently. NEVER use the same icon twice in sequence or in the same guide.
 
 NEVER put [BTN:] or [ITEM:] tokens anywhere in the JSON — use primaryBtn/secondaryBtn.href instead.
 

@@ -223,7 +223,7 @@ const panelData = {
       "Cash out in your currency — directly to your account.",
     ],
     cta:       { label: "List your first product free →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-yellow-400 text-black", href: "/dashboard/my-assets" },
-    cta2:      { label: "See what sells most", href: "" },
+    cta2:      { label: "See what sells most", href: "/?agent-search=see what sell trending on rentpromts" },
     cardTitle: "What you can list — all free",
     cards: [
       { icon: "🖌️", title: "Prompts",                    sub: "Text · Image · Video · Audio",    value: "Free to list", valueClass: "text-secondary-foreground" },

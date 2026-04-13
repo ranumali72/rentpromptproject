@@ -7,7 +7,7 @@ import { HiOutlineCpuChip } from "react-icons/hi2";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AccountDropdown4 from "./header/profilenav";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import NavLoginButtonWrapper from "./NavLoginButtonWrapper";
 import { Button } from "../ui/button";
 import { NotificationProvider } from "@/app/context/NotificationContext";
@@ -95,7 +95,17 @@ const Navbar = ({ user }) => {
   const pathname = usePathname();
   const isAiChat = pathname.startsWith("/generate/ai-chat");
   const [menuOpen, setMenuOpen] = useState(false);
+  const searchParams = useSearchParams();
   const [searchOpen, setSearchOpen] = useState(false);
+
+  // Handle URL-driven search trigger
+  useEffect(() => {
+    const q = searchParams.get('agent-search');
+    if (q) {
+      setSearchOpen(true);
+      setMenuOpen(false);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -184,7 +194,7 @@ const Navbar = ({ user }) => {
                   !searchOpen ? (
                     <div 
                       onClick={() => { setSearchOpen(true); setMenuOpen(false); }} 
-                      className="flex items-center h-8 border border-input bg-background rounded-md px-3 cursor-pointer hover:bg-accent hover:text-accent-foreground transition-all w-32 min-w-32 sm:w-44 sm:min-w-44 overflow-hidden"
+                      className="flex items-center h-11 border border-input bg-background rounded-md px-3 cursor-pointer hover:bg-accent hover:text-accent-foreground transition-all w-32 min-w-32 sm:w-44 sm:min-w-44 overflow-hidden"
                     >
                       <Search className="h-4 w-4 text-[#a1a1aa] shrink-0" />
                       <div className="flex-1 overflow-x-auto no-scrollbar whitespace-nowrap ml-2">
@@ -200,7 +210,7 @@ const Navbar = ({ user }) => {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-8 px-3 text-xs font-semibold"
+                        className="h-10 px-3 text-xs font-semibold"
                       >
                         Sell
                       </Button>
