@@ -625,7 +625,7 @@ const ACTION_CARDS = [
     glow: "#f59e0b",
     labelColor: "text-amber-400",
     text: "Sell prompts, apps, and services. Earn instantly with 0% commission.",
-    visual: <EarnVisual />,
+    visual: null,
     href: "/marketplace",
   },
   {
