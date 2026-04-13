@@ -12,6 +12,51 @@ type CollectionConfig = {
   uiTypeLabel: string;
 };
 
+function normalizeMediaUrl(url?: string | null): string | undefined {
+  if (!url || typeof url !== 'string') return undefined;
+  if (url.startsWith('http://') || url.startsWith('https://')) return url;
+  const base = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || process.env.NEXT_PUBLIC_PAYLOAD_URL || '';
+  if (!base) return url.startsWith('/') ? url : `/${url}`;
+  return url.startsWith('/') ? `${base}${url}` : `${base}/${url}`;
+}
+
+function extractImageUrl(value: any): string | undefined {
+  if (!value) return undefined;
+
+  if (typeof value === 'string') {
+    return normalizeMediaUrl(value);
+  }
+
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const candidate =
+        extractImageUrl(item?.image) ||
+        extractImageUrl(item?.thumbnail) ||
+        extractImageUrl(item?.media) ||
+        extractImageUrl(item?.url) ||
+        extractImageUrl(item);
+      if (candidate) return candidate;
+    }
+    return undefined;
+  }
+
+  if (typeof value === 'object') {
+    return (
+      extractImageUrl(value?.sizes?.thumbnail?.url) ||
+      extractImageUrl(value?.sizes?.card?.url) ||
+      extractImageUrl(value?.sizes?.preview?.url) ||
+      extractImageUrl(value?.sizes?.feature?.url) ||
+      extractImageUrl(value?.url) ||
+      extractImageUrl(value?.image) ||
+      extractImageUrl(value?.thumbnail) ||
+      extractImageUrl(value?.bannerImage) ||
+      extractImageUrl(value?.profileImage)
+    );
+  }
+
+  return undefined;
+}
+
 // COLLECTION_CONFIG for URL generation and display logic
 const COLLECTION_CONFIG: Record<string, CollectionConfig> = {
   rapps: {
@@ -305,23 +350,7 @@ export async function GET(req: Request) {
       const imageFieldName = config.imageField;
 
       if (imageFieldName && doc[imageFieldName]) {
-        const imageFieldData = doc[imageFieldName];
-
-        // Handle array of image objects (rapps, blogs, products)
-        if (Array.isArray(imageFieldData) && imageFieldData.length > 0) {
-          const firstImageObject = imageFieldData[0];
-          if (firstImageObject?.image && typeof firstImageObject.image === 'object' && firstImageObject.image?.url) {
-            imageUrl = firstImageObject.image.url;
-          }
-        }
-        // Handle object with url property
-        else if (typeof imageFieldData === 'object' && imageFieldData !== null && imageFieldData?.url) {
-          imageUrl = imageFieldData.url;
-        }
-        // Handle direct URL string
-        else if (typeof imageFieldData === 'string' && imageFieldData.startsWith('http')) {
-          imageUrl = imageFieldData;
-        }
+        imageUrl = extractImageUrl(doc[imageFieldName]);
       }
 
       // --- Description Extraction Logic ---
@@ -579,7 +608,7 @@ export async function GET(req: Request) {
                      id: doc.id,
                      title: titleField,
                      url: url,
-                     image: Array.isArray(doc[config.imageField || '']) ? doc[config.imageField || ''][0]?.image?.url : doc[config.imageField || '']?.url,
+                     image: config.imageField ? extractImageUrl(doc[config.imageField]) : undefined,
                      uiDisplayType: config.uiTypeLabel,
                      _score: 1000, // Force to the top
                      _collection: doc._collection,

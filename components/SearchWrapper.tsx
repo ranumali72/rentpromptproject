@@ -2703,7 +2703,7 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
         setResults(navResults);
       }
 
-      const { results: newResults, hasNextPage: next } = await globalSearch(q, false, 1, 40, true);
+      const { results: newResults, hasNextPage: next } = await globalSearch(q, false, 1, 40, false);
       
       // Check if this search was aborted (a newer search started)
       if (searchAbortRef.current?.signal.aborted) return;
@@ -2746,7 +2746,7 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
     const nextPage = page + 1;
 
     try {
-      const { results: moreResults, hasNextPage: next } = await globalSearch(query, false, nextPage, 20, true);
+      const { results: moreResults, hasNextPage: next } = await globalSearch(query, false, nextPage, 20, false);
       setResults(prev => {
         // Filter out any duplicates just in case
         const existingIds = new Set(prev.map(r => r.id));
@@ -3063,11 +3063,12 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
               <div className="flex overflow-x-auto gap-1.5 sm:grid sm:grid-cols-3 sm:gap-2 no-scrollbar">
                 {navItems.map(item => (
                   <Link key={item.id} href={item.url} onClick={(e) => handleNavClick(e, item)} target="_blank" rel="noopener noreferrer" 
-                    className="flex min-w-[calc((100%-12px)/3)] sm:min-w-0 flex-col items-center gap-1 sm:gap-2 p-2 sm:p-3 bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] rounded-xl transition-all decoration-transparent text-white group text-center h-full flex-shrink-0">
+                    style={typeof window !== 'undefined' && window.innerWidth < 640 ? { width: 'calc((100vw - 72px) / 3)', minWidth: 'calc((100vw - 72px) / 3)', maxWidth: 'calc((100vw - 72px) / 3)' } : undefined}
+                    className="flex h-[88px] sm:min-w-0 sm:h-[120px] flex-col items-center justify-start gap-1 sm:gap-2 p-1.5 sm:p-3 bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] rounded-xl transition-all decoration-transparent text-white group text-center flex-shrink-0 overflow-hidden">
                     <div className="w-9 h-9 sm:w-12 sm:h-12 flex items-center justify-center bg-white/10 rounded-full text-lg sm:text-2xl group-hover:scale-110 transition-transform flex-shrink-0">
                       {item.icon}
                     </div>
-                    <div className="min-w-0 w-full flex flex-col gap-0 overflow-hidden">
+                    <div className="min-w-0 w-full flex flex-col items-center gap-0 overflow-hidden">
                       <div className="w-full overflow-hidden text-center">
                         <span
                           className="inline-block sm:text-[12px] font-medium truncate group-hover:text-blue-400 transition-colors uppercase tracking-tight"
@@ -3082,7 +3083,12 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
                           {item.title}
                         </span>
                       </div>
-                      <p className="hidden sm:block -mt-2.5 text-[10px] text-gray-400 line-clamp-2 leading-tight">{item.description}</p>
+                      <p
+                        className="mt-0.5 w-full text-[7px] sm:text-[10px] text-gray-400 leading-[1.1] h-[16px] sm:h-[40px] overflow-hidden"
+                        style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', textOverflow: 'ellipsis', wordBreak: 'break-word', overflowWrap: 'anywhere' }}
+                      >
+                        {item.description}
+                      </p>
                     </div>
                   </Link>
                 ))}
@@ -3151,11 +3157,12 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
               <div className="flex overflow-x-auto gap-1.5 sm:grid sm:grid-cols-3 sm:gap-2 no-scrollbar">
                 {navItems.map(item => (
                   <Link key={item.id} href={item.url} onClick={(e) => handleNavClick(e, item)} target="_blank" rel="noopener noreferrer" 
-                    className="flex min-w-[calc((100%-12px)/3)] sm:min-w-0 flex-col items-center gap-1 sm:gap-2 p-2 sm:p-3 bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] rounded-xl transition-all decoration-transparent text-white group text-center h-full flex-shrink-0">
+                    style={typeof window !== 'undefined' && window.innerWidth < 640 ? { width: 'calc((100vw - 72px) / 3)', minWidth: 'calc((100vw - 72px) / 3)', maxWidth: 'calc((100vw - 72px) / 3)' } : undefined}
+                    className="flex h-[88px] sm:min-w-0 sm:h-[120px] flex-col items-center justify-start gap-1 sm:gap-2 p-1.5 sm:p-3 bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] rounded-xl transition-all decoration-transparent text-white group text-center flex-shrink-0 overflow-hidden">
                     <div className="w-9 h-9 sm:w-12 sm:h-12 flex items-center justify-center bg-white/10 rounded-full text-lg sm:text-2xl group-hover:scale-110 transition-transform flex-shrink-0">
                       {item.icon}
                     </div>
-                    <div className="min-w-0 w-full flex flex-col gap-0 overflow-hidden">
+                    <div className="min-w-0 w-full flex flex-col items-center gap-0 overflow-hidden">
                       <div className="w-full overflow-hidden text-center">
                         <span
                           className="inline-block sm:text-[12px] font-medium truncate group-hover:text-blue-400 transition-colors uppercase tracking-tight"
@@ -3170,7 +3177,12 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
                           {item.title}
                         </span>
                       </div>
-                      <p className="hidden sm:block -mt-2.5 text-[10px] text-gray-400 line-clamp-2 leading-tight">{item.description}</p>
+                      <p
+                        className="mt-0.5 w-full text-[7px] sm:text-[10px] text-gray-400 leading-[1.1] h-[16px] sm:h-[40px] overflow-hidden"
+                        style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', textOverflow: 'ellipsis', wordBreak: 'break-word', overflowWrap: 'anywhere' }}
+                      >
+                        {item.description}
+                      </p>
                     </div>
                   </Link>
                 ))}
