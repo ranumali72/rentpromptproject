@@ -217,11 +217,11 @@ const Page = async () => {
       </div> */}
 
     {/*-------------------------Academy Section-----------------------*/}
-       <div className="my-16">
+       <div className="my-18">
         <CommunityAcademy />
       </div>
       {/*-------------------------Community Market Place Section-------------------------*/}
-      <div className="my-16">
+      <div className="my-18">
         <CommunityMarketPlace />
       </div>
 

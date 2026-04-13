@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { User, Wallet, Rocket, Trophy, ShieldCheck } from "lucide-react";
+
+const AUTO_ADVANCE_MS = 3000;
 
 const STEPS = [
   {
@@ -54,7 +56,34 @@ const STEPS = [
 
 export default function FourStepsSection() {
   const [current, setCurrent] = useState(0);
+  const [progress, setProgress] = useState(0);
   const step = STEPS[current];
+
+  const goToStep = useCallback((i: number) => {
+    setCurrent(i);
+    setProgress(0);
+  }, []);
+
+  useEffect(() => {
+    setProgress(0);
+    const startTime = Date.now();
+
+    const tick = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const pct = Math.min((elapsed / AUTO_ADVANCE_MS) * 100, 100);
+      setProgress(pct);
+    }, 30);
+
+    const advance = setTimeout(() => {
+      setCurrent((prev) => (prev + 1) % STEPS.length);
+      setProgress(0);
+    }, AUTO_ADVANCE_MS);
+
+    return () => {
+      clearInterval(tick);
+      clearTimeout(advance);
+    };
+  }, [current]);
 
   return (
     <section className="w-full px-6 py-16 text-white md:px-20 md:py-24">
@@ -81,7 +110,7 @@ export default function FourStepsSection() {
           {STEPS.map((s, i) => (
             <button
               key={s.id}
-              onClick={() => setCurrent(i)}
+              onClick={() => goToStep(i)}
               className="flex flex-col md:flex-row items-center md:items-start gap-3 md:gap-5 text-left w-full group flex-1 md:flex-none"
             >
               {/* Number circle + connector line */}
@@ -196,24 +225,18 @@ export default function FourStepsSection() {
                   />
                 </motion.div>
               </div>
+
+              {/* Auto-advance progress bar */}
+              <div className="absolute bottom-0 left-0 w-full h-1 rounded-b-3xl overflow-hidden bg-white/5">
+                <div
+                  className="h-full transition-none rounded-b-3xl"
+                  style={{ width: `${progress}%`, backgroundColor: step.color }}
+                />
+              </div>
             </motion.div>
           </AnimatePresence>
 
-          {/* Mobile step dots */}
-          <div className="flex md:hidden justify-center gap-2.5 mt-5">
-            {STEPS.map((s, i) => (
-              <button
-                key={s.id}
-                onClick={() => setCurrent(i)}
-                className="rounded-full transition-all duration-300"
-                style={{
-                  width: current === i ? "20px" : "8px",
-                  height: "8px",
-                  backgroundColor: current === i ? s.color : "#374151",
-                }}
-              />
-            ))}
-          </div>
+          
         </div>
       </div>
     </section>

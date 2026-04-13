@@ -20,7 +20,7 @@ const STATS = [
 
 export default function CommunityStats() {
   return (
-    <section className="py-2 relative overflow-hidden">
+    <section className="py-6 relative overflow-hidden">
       <div className="container px-4 mx-auto mb-16 space-y-4 text-center">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
