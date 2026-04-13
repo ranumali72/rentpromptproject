@@ -55,7 +55,7 @@ function ProblemImageVisual({
 function SubscriptionVisual() {
   return (
     <ProblemImageVisual
-      imageUrl={`${PROBLEM_IMAGE_BASE}/subscription-overload-transparent.png`}
+      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/download%20%2813%29-b7fae2834b90.webp`}
     />
   );
 }
@@ -63,7 +63,7 @@ function SubscriptionVisual() {
 function ScatteredVisual() {
   return (
     <ProblemImageVisual
-      imageUrl={`${PROBLEM_IMAGE_BASE}/scattered-tools-transparent.png`}
+      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/download%20%2814%29-42d45fc6dfe3.webp`}
     />
   );
 }
@@ -71,7 +71,7 @@ function ScatteredVisual() {
 function UnusedVisual() {
   return (
     <ProblemImageVisual
-      imageUrl={`${PROBLEM_IMAGE_BASE}/underused-access-transparent.png`}
+      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/download%20%2815%29-d3ce038a9b75.webp`}
     />
   );
 }
@@ -79,7 +79,7 @@ function UnusedVisual() {
 function OthersEarnVisual() {
   return (
     <ProblemImageVisual
-      imageUrl={`${PROBLEM_IMAGE_BASE}/creation-income-transparent.png`}
+      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/download%20%2816%29-614d60859c67.webp`}
     />
   );
 }
@@ -87,7 +87,7 @@ function OthersEarnVisual() {
 function BillingVisual() {
   return (
     <ProblemImageVisual
-      imageUrl={`${PROBLEM_IMAGE_BASE}/usd-billing-wall-transparent.png`}
+      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/download%20%2818%29-ebaaacb00f33.webp`}
     />
   );
 }
