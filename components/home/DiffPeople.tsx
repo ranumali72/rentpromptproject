@@ -192,7 +192,7 @@ const panelData = {
 
   builder: {
     tag: "For Builders & Engineers",
-    heading: "Stop juggling 6 API dashboards and surprise charges. Start building what actually matters.",
+    heading: "No more juggling 6 API dashboards and surprise charges. Build what actually matters.",
     sub: "One API Token. Access every model. One Joule balance. In INR via UPI or USD via card — zero friction.",
     body: [
       "You want to experiment with multiple models in the same project ? RentPrompts gives you one unified API, one balance you can top up your way, and collaborate on real enterprise bounties that pay real money.",
@@ -241,7 +241,7 @@ const panelData = {
 
   business: {
     tag: "For Businesses & Enterprises",
-    heading: "Stop managing AI vendors and chasing AI talent. Start getting AI outcomes.",
+    heading: "No more managing AI vendore or chasing AI talent just reliable outcomes.",
     sub: "",
     body: [
       "Finding reliable AI talent through agencies is slow and expensive. RentPrompts gives you a single account covering every tool your team needs, and direct access to a vetted community of AI builders — on demand, for real deliverables, with zero placement fees, unbiased conflict resolution on any work that gets done.",
@@ -267,7 +267,7 @@ const panelData = {
 
   learner: {
     tag: "For Learners",
-    heading: "Don't just learn AI. Start earning from it — on the exact same platform, the same day.",
+    heading: "Move beyond learning  AI. Start earning from it — on the exact same platform, the same day.",
     sub: "The only gamified learning platform where completing a course earns you Joules you can spend on the models you just learned about. Your education pays for your experimentation.",
     body: [
       "You want to get into AI but you're unsure what to learn first, where to start, or how to stand out. RentPrompts is the only place where your learning directly converts into skills, tools, income, and real opportunities — because you learn it and apply it right here, in the same account, on the same day. ",
