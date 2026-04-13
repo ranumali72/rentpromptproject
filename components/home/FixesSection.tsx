@@ -515,92 +515,92 @@ function JoulesCore() {
 }
 
 // ─── Action card visuals ──────────────────────────────────────────────────────
-function BuyVisual() {
-  return (
-    <div className="flex items-center justify-between gap-2 mt-2">
-      <motion.div
-        className="rounded-lg border border-emerald-500/30 px-2 py-1.5 text-center"
-        style={{ background: "linear-gradient(135deg, rgba(16,163,127,0.15), rgba(16,163,127,0.05))" }}
-        animate={{ x: [0, 6, 0] }}
-        transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <div className="text-[9px] text-emerald-400/70 font-mono">UPI / Card</div>
-        <div className="text-emerald-300 font-bold text-xs mt-0.5">$500</div>
-      </motion.div>
-      <motion.div animate={{ x: [0, 4, 0], opacity: [0.4, 1, 0.4] }} transition={{ duration: 1.5, repeat: Infinity }}>
-        <span className="text-emerald-400 text-sm">→</span>
-      </motion.div>
-      <JLogo size={22} glow="#7c3aed" spinDuration={6} />
-    </div>
-  );
-}
+// function BuyVisual() {
+//   return (
+//     <div className="flex items-center justify-between gap-2 mt-2">
+//       <motion.div
+//         className="rounded-lg border border-emerald-500/30 px-2 py-1.5 text-center"
+//         style={{ background: "linear-gradient(135deg, rgba(16,163,127,0.15), rgba(16,163,127,0.05))" }}
+//         animate={{ x: [0, 6, 0] }}
+//         transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+//       >
+//         <div className="text-[9px] text-emerald-400/70 font-mono">UPI / Card</div>
+//         <div className="text-emerald-300 font-bold text-xs mt-0.5">$500</div>
+//       </motion.div>
+//       <motion.div animate={{ x: [0, 4, 0], opacity: [0.4, 1, 0.4] }} transition={{ duration: 1.5, repeat: Infinity }}>
+//         <span className="text-emerald-400 text-sm">→</span>
+//       </motion.div>
+//       <JLogo size={22} glow="#7c3aed" spinDuration={6} />
+//     </div>
+//   );
+// }
 
-function SpendVisual() {
-  return (
-    <div className="flex items-center gap-2 mt-2">
-      <JLogo size={22} glow="#06b6d4" spinDuration={7} />
-      <div className="flex-1 flex gap-1">
-        {["GPT","Flux","Runway"].map((t, i) => (
-          <motion.div key={t}
-            className="flex-1 h-1.5 rounded-full bg-cyan-500/20"
-            animate={{ opacity: [0.2, 0.9, 0.2] }}
-            transition={{ duration: 1.8, delay: i * 0.4, repeat: Infinity }}>
-            <motion.div className="h-full rounded-full bg-cyan-400"
-              animate={{ width: ["0%", "100%", "0%"] }}
-              transition={{ duration: 1.8, delay: i * 0.4, repeat: Infinity }} />
-          </motion.div>
-        ))}
-      </div>
-    </div>
-  );
-}
+// function SpendVisual() {
+//   return (
+//     <div className="flex items-center gap-2 mt-2">
+//       <JLogo size={22} glow="#06b6d4" spinDuration={7} />
+//       <div className="flex-1 flex gap-1">
+//         {["GPT","Flux","Runway"].map((t, i) => (
+//           <motion.div key={t}
+//             className="flex-1 h-1.5 rounded-full bg-cyan-500/20"
+//             animate={{ opacity: [0.2, 0.9, 0.2] }}
+//             transition={{ duration: 1.8, delay: i * 0.4, repeat: Infinity }}>
+//             <motion.div className="h-full rounded-full bg-cyan-400"
+//               animate={{ width: ["0%", "100%", "0%"] }}
+//               transition={{ duration: 1.8, delay: i * 0.4, repeat: Infinity }} />
+//           </motion.div>
+//         ))}
+//       </div>
+//     </div>
+//   );
+// }
 
-function EarnVisual() {
-  return (
-    <div className="flex items-center gap-2 mt-2">
-      {[0,1,2].map((i) => (
-        <motion.div key={i}
-          animate={{ y: [0, -(i + 1) * 5, 0], opacity: [0.55, 1, 0.55] }}
-          transition={{ duration: 2 + i * 0.4, delay: i * 0.35, repeat: Infinity }}>
-          <JLogo size={18} glow="#f59e0b" spinDuration={5 + i} />
-        </motion.div>
-      ))}
-      <motion.span className="text-amber-400/60 text-xs ml-1"
-        animate={{ opacity: [0.4, 1, 0.4] }} transition={{ duration: 2, repeat: Infinity }}>
-        → you
-      </motion.span>
-    </div>
-  );
-}
+// function EarnVisual() {
+//   return (
+//     <div className="flex items-center gap-2 mt-2">
+//       {[0,1,2].map((i) => (
+//         <motion.div key={i}
+//           animate={{ y: [0, -(i + 1) * 5, 0], opacity: [0.55, 1, 0.55] }}
+//           transition={{ duration: 2 + i * 0.4, delay: i * 0.35, repeat: Infinity }}>
+//           <JLogo size={18} glow="#f59e0b" spinDuration={5 + i} />
+//         </motion.div>
+//       ))}
+//       <motion.span className="text-amber-400/60 text-xs ml-1"
+//         animate={{ opacity: [0.4, 1, 0.4] }} transition={{ duration: 2, repeat: Infinity }}>
+//         → you
+//       </motion.span>
+//     </div>
+//   );
+// }
 
-function CashOutVisual() {
-  return (
-    <div className="flex items-center gap-2 mt-2">
-      <motion.div
-        className="rounded-lg border border-blue-400/30 px-2 py-1 text-center"
-        style={{ background: "linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.05))" }}
-        animate={{ x: [0, 5, 0] }}
-        transition={{ duration: 2.5, repeat: Infinity }}>
-        <div className="flex items-center justify-center gap-1 mb-0.5">
-          <JLogo size={14} glow="#3b82f6" spinDuration={9} />
-          <span className="text-[9px] text-blue-400/70 font-mono">Joules</span>
-        </div>
-        <div className="text-blue-300 font-bold text-xs">Balance</div>
-      </motion.div>
-      <motion.span className="text-blue-400 text-sm"
-        animate={{ x: [0, 3, 0], opacity: [0.5, 1, 0.5] }}
-        transition={{ duration: 1.5, repeat: Infinity }}>→</motion.span>
-      <motion.div
-        className="rounded-lg border border-blue-500/30 px-2 py-1 text-center"
-        style={{ background: "linear-gradient(135deg, rgba(59,130,246,0.12), rgba(59,130,246,0.04))" }}
-        animate={{ scale: [1, 1.04, 1] }}
-        transition={{ duration: 2, repeat: Infinity }}>
-        <div className="text-[9px] text-blue-400/60 font-mono">Your Bank</div>
-        <div className="text-blue-200 font-bold text-xs">$</div>
-      </motion.div>
-    </div>
-  );
-}
+// function CashOutVisual() {
+//   return (
+//     <div className="flex items-center gap-2 mt-2">
+//       <motion.div
+//         className="rounded-lg border border-blue-400/30 px-2 py-1 text-center"
+//         style={{ background: "linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.05))" }}
+//         animate={{ x: [0, 5, 0] }}
+//         transition={{ duration: 2.5, repeat: Infinity }}>
+//         <div className="flex items-center justify-center gap-1 mb-0.5">
+//           <JLogo size={14} glow="#3b82f6" spinDuration={9} />
+//           <span className="text-[9px] text-blue-400/70 font-mono">Joules</span>
+//         </div>
+//         <div className="text-blue-300 font-bold text-xs">Balance</div>
+//       </motion.div>
+//       <motion.span className="text-blue-400 text-sm"
+//         animate={{ x: [0, 3, 0], opacity: [0.5, 1, 0.5] }}
+//         transition={{ duration: 1.5, repeat: Infinity }}>→</motion.span>
+//       <motion.div
+//         className="rounded-lg border border-blue-500/30 px-2 py-1 text-center"
+//         style={{ background: "linear-gradient(135deg, rgba(59,130,246,0.12), rgba(59,130,246,0.04))" }}
+//         animate={{ scale: [1, 1.04, 1] }}
+//         transition={{ duration: 2, repeat: Infinity }}>
+//         <div className="text-[9px] text-blue-400/60 font-mono">Your Bank</div>
+//         <div className="text-blue-200 font-bold text-xs">$</div>
+//       </motion.div>
+//     </div>
+//   );
+// }
 
 // ─── Action card config ───────────────────────────────────────────────────────
 const ACTION_CARDS = [
@@ -609,7 +609,7 @@ const ACTION_CARDS = [
     glow: "#10a37f",
     labelColor: "text-emerald-400",
     text: "Purchase Joules via UPI or card. No forex. No failed transactions.",
-    visual: <BuyVisual />,
+    // visual: <BuyVisual />,
     href: "/pricing",
   },
   {
@@ -617,14 +617,14 @@ const ACTION_CARDS = [
     glow: "#06b6d4",
     labelColor: "text-cyan-400",
     text: "Run AI models, buy assets, explore — one balance for everything.",
-    visual: <SpendVisual />,
+    // visual: <SpendVisual />,
     href: "/marketplace",
   },
   {
     label: "CREATE",
     glow: "#f59e0b",
     labelColor: "text-amber-400",
-    text: "Sell prompts, apps, and services. Earn instantly with 0% commission.",
+    text: "Create - Buy, sell, rent, create, build, play games, earn rewards all in one currency — all in Joules.",
     visual: null,
     href: "/marketplace",
   },
@@ -633,7 +633,7 @@ const ACTION_CARDS = [
     glow: "#3b82f6",
     labelColor: "text-blue-400",
     text: "Withdraw earnings anytime directly to your bank account.",
-    visual: <CashOutVisual />,
+    // visual: <CashOutVisual />,
     href: "/payout",
   },
 ];
@@ -675,7 +675,7 @@ const JOULES_STEP = {
   tagColor: "text-violet-400",
   tag: "JOULES SYSTEM",
   title: "Joules system powers every transaction.",
-  desc: "Buy in INR via UPI or USD via card. No forex friction, no failed transactions, no minimum spend. Earn back by selling, winning, and building.",
+  desc: "Create bundles of prompts and media, build apps, and rent or sell your generative assets all in one place.",
 };
 
 // ─── Main Section ─────────────────────────────────────────────────────────────
