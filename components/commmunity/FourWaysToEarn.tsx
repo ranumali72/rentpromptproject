@@ -56,7 +56,7 @@ const EARN_PATHS = [
       { label: "ML Engineer - Full-time", value: "$145K" },
     ],
     buttonText: "Browse All Jobs",
-    href: "https://hiringant.ai/",
+    href: "https://hiringant.ai/jobs",
     color: "primary"
   }
 ];
