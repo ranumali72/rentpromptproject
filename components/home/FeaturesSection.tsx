@@ -138,7 +138,7 @@ export function BentoGridSecond() {
       href: "/ai-apps",
     },
     {
-      bigNumber: "$233K ",
+      bigNumber: "$233K+",
       title: "Paid out to creators",
       description: "The transformative power.",
       className: "md:col-span-1 pb-9 md:pb-10",
