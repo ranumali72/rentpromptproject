@@ -68,7 +68,6 @@ const RappReel = (props: RappReelProps) => {
         const filters = {
           category: validQuery.category,
           price: validQuery.price,
-          product_type: validQuery.product_type,
           name: validQuery.name,
           model: validQuery.model,
           tags: validQuery.tags,
@@ -111,7 +110,6 @@ const RappReel = (props: RappReelProps) => {
               "page",
               "category",
               "price",
-              "product_type",
               "name",
               "model",
               "tags",
