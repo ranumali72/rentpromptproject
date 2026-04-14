@@ -55,7 +55,7 @@ function ProblemImageVisual({
 function SubscriptionVisual() {
   return (
     <ProblemImageVisual
-      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/1st-3d00f9160dfb.webp`}
+      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp%20Image%202026-04-14%20at%2023-937e68e5be86.webp`}
     />
   );
 }
@@ -63,7 +63,7 @@ function SubscriptionVisual() {
 function ScatteredVisual() {
   return (
     <ProblemImageVisual
-      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/2nd-6a8909cc8027.webp`}
+      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/2ndimage-362c03da6b67.webp`}
     />
   );
 }
@@ -71,7 +71,7 @@ function ScatteredVisual() {
 function UnusedVisual() {
   return (
     <ProblemImageVisual
-      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/3rd-f4725dc79f03.webp`}
+      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/3rdimage-76d75abe317f.webp`}
     />
   );
 }
@@ -79,7 +79,7 @@ function UnusedVisual() {
 function OthersEarnVisual() {
   return (
     <ProblemImageVisual
-      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/4th-4dbfafd76820.webp`}
+      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/4th-a29df057acd7.webp`}
     />
   );
 }
@@ -87,7 +87,7 @@ function OthersEarnVisual() {
 function BillingVisual() {
   return (
     <ProblemImageVisual
-      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/5th-d8d4e2b109ea.webp`}
+      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/5thimage-c8ec9d6dfc7b.webp`}
     />
   );
 }
