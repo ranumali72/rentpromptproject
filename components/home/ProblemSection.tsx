@@ -15,7 +15,7 @@ const PROBLEM_IMAGE_BASE = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/prob
 
 type ProblemCardData = {
   label?: string;
-  title: string;
+  title: string | ReactNode;
   description: string;
   tag?: string;
   tagClassName?: string;
@@ -201,18 +201,37 @@ function ProblemCard({
 }
 
 const CARDS: ProblemCardData[] = [
+  // {
+  //   title: "Subscription overload is silently bleeding you.",
+    
+  //   description:
+  //     "Many tools, many bills, many logins, and you still cannot do everything you need in one session. You are not buying outcomes. You are spending more time managing than building.",
+  //   tag: "Average creator maintains 5+ paid subscriptions",
+  //   tagClassName: "border-white/12 bg-transparent text-white/78",
+  //   glowColor: "#8b5cf6",
+  //   surfaceClassName: "bg-[linear-gradient(180deg,#1d1e22_0%,#17181c_100%)]",
+  //   visual: <SubscriptionVisual />,
+  // },
   {
-    title: "Subscription overload is silently bleeding you.",
-    description:
-      "Many tools, many bills, many logins, and you still cannot do everything you need in one session. You are not buying outcomes. You are spending more time managing than building.",
-    tag: "Average creator maintains 5+ paid subscriptions",
-    tagClassName: "border-white/12 bg-transparent text-white/78",
-    glowColor: "#8b5cf6",
-    surfaceClassName: "bg-[linear-gradient(180deg,#1d1e22_0%,#17181c_100%)]",
-    visual: <SubscriptionVisual />,
-  },
+  title: (
+    <>
+      <span className="text-red-400">Subscription overload</span> is silently bleeding you.
+    </>
+  ),
+  description:
+    "Many tools, many bills, many logins, and you still cannot do everything you need in one session. You are not buying outcomes. You are spending more time managing than building.",
+  tag: "Average creator maintains 5+ paid subscriptions",
+  tagClassName: "border-white/12 bg-transparent text-white/78",
+  glowColor: "#8b5cf6",
+  surfaceClassName: "bg-[linear-gradient(180deg,#1d1e22_0%,#17181c_100%)]",
+  visual: <SubscriptionVisual />,
+},
   {
-    title: "You build everywhere. You own nothing.",
+    title: (
+      <>
+     You build everywhere. <span className="text-green-300">You own nothing.</span> 
+    </>
+    ),
     description:
       "Prompts in Notion. Workflows in Make. Assets in Canva. There is no single home for your AI work and no way to monetize it.",
     tag: "Scattered creation never compounds into income",
@@ -223,7 +242,11 @@ const CARDS: ProblemCardData[] = [
     visual: <ScatteredVisual />,
   },
   {
-    title: "You pay for everything. You actually use very little.",
+    title: (
+      <>
+    <span className="text-blue-400">You pay for everything .</span> You actually use very little.
+      </>
+    ),
     description:
       "New models ship every week. You barely explored the last one before the next launched. Billed for full access you will never fully use.",
     tag: "Most users utilize less than 30% of what they pay for",
@@ -234,7 +257,11 @@ const CARDS: ProblemCardData[] = [
     visual: <UnusedVisual />,
   },
   {
-    title: "Your best creation makes everyone money except you.",
+    title:(
+      <>
+       Your best creation makes<span className="text-pink-300"> everyone money except you.</span> 
+      </>
+    ) ,
     description:
       "You cracked a prompt that produces stunning results every time. You built a workflow that saves 10 hours a week. It sits in a folder. Your best creations are being given away for free.",
     tag: "Skills and creations never become income",
@@ -244,7 +271,11 @@ const CARDS: ProblemCardData[] = [
     visual: <OthersEarnVisual />,
   },
   {
-    title: "USD billing and API access are still a wall for builders.",
+    title: (
+      <>
+      USD billing and API access are still a<span className="text-orange-300"> wall for builders.</span>
+      </>
+    ),
     description:
       "International payments, forex markup, and friction make experimentation expensive. Builders face unnecessary barriers before even starting.",
     tag: "USD-only billing and API friction slow experimentation",

@@ -10,12 +10,16 @@ const features = [
     step: "01",
     label: "PAYMENTS",
     chip: "INR + USD",
-    title: "Buy in your currency. Access everything without friction.",
+    title:(
+      <>
+      Buy in <span className="text-violet-400">your currency</span>. Access everything without friction.
+      </>
+    ),
     desc: "Purchase Joules in INR via UPI or in USD via card. No forex markup. No failed transactions. No minimum spend to get started. Access the same models global enterprise teams use without the enterprise billing wall.",
     highlight:
       "No forex markup. No failed transactions. No minimum spend to get started.",
-    accent: "#164a9d",
-    glow: "rgba(22,74,157,0.2)",
+    accent: "#0ea5e9",
+    glow: "rgba(14,165,233,0.24)",
     surface:
       "linear-gradient(180deg, rgba(6,4,18,0.98) 0%, rgba(7,28,82,0.94) 46%, rgba(22,90,196,0.82) 100%)",
   },
@@ -23,12 +27,16 @@ const features = [
     step: "02",
     label: "ALL MODELS",
     chip: "PAY PER RUN",
-    title: "Every model. One account. Pay only for what you actually run.",
+    title:(
+      <>
+      Every model.<span className="text-violet-400"> One account.</span> Pay only for what you actually run.
+      </>
+    ) ,
     desc: "Premium text, image, video, and audio models all through one Joule balance. No monthly minimums. Experiment freely. Switch instantly. Stop paying for access you will never fully use.",
     highlight:
       "Experiment freely. Switch instantly. Stop paying for access you will never fully use.",
-    accent: "#1c68d5",
-    glow: "rgba(28,104,213,0.2)",
+    accent: "#3b82f6",
+    glow: "rgba(59,130,246,0.24)",
     surface:
       "linear-gradient(180deg, rgba(6,4,18,0.98) 0%, rgba(9,34,96,0.94) 44%, rgba(33,112,223,0.82) 100%)",
   },
@@ -36,11 +44,15 @@ const features = [
     step: "03",
     label: "0% TAKE",
     chip: "FOREVER",
-    title: "0% commission on everything you earn in rewards — and we mean forever.",
+    title:(
+      <>
+      <span className="text-violet-400">0% commission</span> on everything you earn in rewards and we mean forever.
+      </>
+    ),
     desc: "Bounties, battles, AI games prizes, we take nothing. Every Joule you earn is yours. Upwork takes 20 percent. Fiverr takes 20 percent. We take 0, today, tomorrow, always.",
     highlight: "Every Joule you earn in reward is yours",
-    accent: "#4472dd",
-    glow: "rgba(68,114,221,0.22)",
+    accent: "#6366f1",
+    glow: "rgba(99,102,241,0.24)",
     surface:
       "linear-gradient(180deg, rgba(6,4,18,0.98) 0%, rgba(18,40,103,0.94) 44%, rgba(76,119,227,0.82) 100%)",
   },
@@ -48,7 +60,11 @@ const features = [
     step: "04",
     label: "SHIP FAST",
     chip: "ONE SESSION",
-    title: "Raw idea to live, earning product — in a single session.",
+    title:(
+      <>
+      Raw idea to live,<span className="text-violet-400"> earning product </span>in a single session
+      </>
+    ),
     desc: "No-code builder, instant publish, and a built-in marketplace. Your AI app can be earning before you close the tab. No hosting. No DevOps. No backend. Just your Joules and your idea.",
     highlight: "No hosting. No DevOps. No backend. Just your idea.",
     accent: "#7a73df",
@@ -60,7 +76,11 @@ const features = [
     step: "05",
     label: "LEARN + RUN",
     chip: "FUNDS ITSELF",
-    title: "The only learning that literally funds itself.",
+    title: (
+      <>
+      The only learning that<span className="text-violet-400"> literally funds itself.</span>
+      </>
+    ),
     desc: "Complete an Academy module, earn Joules. Spend those Joules to run the exact models you just learned about on the same platform, in the same session. Your education pays for your experimentation.",
     highlight: "Your education pays for your experimentation.",
     accent: "#b36ae0",
@@ -72,7 +92,11 @@ const features = [
     step: "06",
     label: "AUTO-LIST",
     chip: "UNDER 1 MIN",
-    title: "Agentic listing — live and earning in under a minute.",
+    title: (
+      <>
+      Agentic listing — live and earning in <span className="text-violet-400">under a minute.</span>
+      </>
+    ),
     desc: "Our AI understands what you built and creates your marketplace listing automatically. No moderators. No copywriting. No setup. No upfront cost. Upload, go live, start earning. That is the whole process.",
     highlight: "Upload. Go live. Start earning.",
     accent: "#e266d7",
@@ -96,17 +120,17 @@ function FeaturePanel({ feature }) {
       />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[linear-gradient(180deg,rgba(255,255,255,0.05),transparent)]" />
       <div className="pointer-events-none absolute inset-y-8 left-[168px] hidden w-px bg-white/8 md:block" />
-      <div className="pointer-events-none absolute right-6 top-4 text-[96px] font-semibold tracking-[-0.12em] text-white/5 md:text-[132px]">
+      <div className="pointer-events-none absolute right-6 top-4 text-[96px] font-semibold tracking-[-0.12em] text-white/[0.08] md:text-[132px]">
         {feature.step}
       </div>
 
       <div className="relative z-10 grid h-full gap-5 md:grid-cols-[150px_1fr] md:gap-7">
         <div className="flex h-full min-w-0 flex-col justify-between rounded-[22px] border border-white/10 bg-transparent p-3.5 md:p-4">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/35">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white">
               {feature.label}
             </span>
-            <div className="mt-5 text-6xl font-semibold leading-none tracking-[-0.08em] text-white/15">
+            <div className="mt-5 text-6xl font-semibold leading-none tracking-[-0.08em] text-white">
               {feature.step}
             </div>
           </div>

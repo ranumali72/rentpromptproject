@@ -63,7 +63,7 @@ const EARN_PATHS = [
 
 export default function FourWaysToEarn() {
   return (
-    <section className="py-4 relative overflow-hidden">
+    <section  className="py-4 relative overflow-hidden">
       <div className="container px-4 mx-auto space-y-10">
         
         {/* Header */}
@@ -125,7 +125,7 @@ export default function FourWaysToEarn() {
                 </div>
 
                 {/* List Items */}
-                <div className="space-y-1.5 pt-1">
+                <div id="communityStats" className="space-y-1.5 pt-1">
                   {path.items.map((item, i) => (
                     <div key={i} className="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/5 group-hover:bg-white/10 transition-colors">
                       <span className="text-[13px] font-medium text-white/70">{item.label}</span>
@@ -136,7 +136,7 @@ export default function FourWaysToEarn() {
               </div>
 
               {/* Button */}
-              <div className="pt-6">
+              <div  className="pt-6">
                 <Link
                   href={path.href}
                   {...(index === 0 || index === 3
@@ -144,6 +144,7 @@ export default function FourWaysToEarn() {
                     : {})}
                 >
                   <Button
+                  
                     size="sm"
                     className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white font-black rounded-lg px-6 h-10 shadow-lg transition-all hover:scale-105 active:scale-95"
                   >
