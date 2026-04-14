@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Workshop, Media } from '@/server/payload-types';
 import { Card, CardContent } from "@/components/ui/card";
-import { Clock, Monitor, Globe, CheckCircle, Users, Award, BookOpen, Target, TrendingUp } from "lucide-react";
+import { Clock, Monitor, Globe, CheckCircle, Users, Award, BookOpen, Target, TrendingUp, Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -212,6 +212,26 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
     }
   };
 
+  const formatDateTime = (): string => {
+    if (!workshop?.schedule?.startDate) return 'Date TBA';
+    
+    const startDate = new Date(workshop.schedule.startDate);
+    
+    // Format: "14 April, 2:30 PM"
+    const dateStr = startDate.toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'long',
+    });
+    
+    const timeStr = startDate.toLocaleTimeString('en-IN', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    });
+    
+    return `${dateStr}, ${timeStr}`;
+  };
+
   const formatPrice = () => {
     const price = workshop?.pricing?.price || 0;
     const currency = workshop?.pricing?.currency || 'INR';
@@ -274,6 +294,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
     subtitle: getDescriptionText(workshop?.shortDescription),
     description: getDescriptionText(workshop?.description) || getDescriptionText(workshop?.shortDescription),
     duration: formatDuration(),
+    dateTime: formatDateTime(),
     mode: workshop?.mode || 'Online',
     location: getLocationText(),
     price: formatPrice(),
@@ -374,6 +395,10 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
             <div className="flex items-center gap-2 text-secondary-foreground/90">
               <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-secondary-foreground" />
               <span className="text-sm sm:text-base md:text-lg">{workshopData.duration}</span>
+            </div>
+            <div className="flex items-center gap-2 text-secondary-foreground/90">
+              <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-secondary-foreground" />
+              <span className="text-sm sm:text-base md:text-lg">{workshopData.dateTime}</span>
             </div>
             <div className="flex items-center gap-2 text-secondary-foreground/90">
               <Monitor className="w-4 h-4 sm:w-5 sm:h-5 text-secondary-foreground" />
