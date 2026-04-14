@@ -100,28 +100,28 @@ export const spaces = [
   },
 ];
 
-export const Product_Type = [
-  {
-    label: "Prompt",
-    value: "prompt" as const,
-  },
-  {
-    label: "Asset",
-    value: "asset" as const,
-  },
-  {
-    label: "Datasets",
-    value: "datasets" as const,
-  },
-  {
-    label: "Models",
-    value: "models" as const,
-  },
-  {
-    label: "Automation",
-    value: "automation" as const,
-  },
-];
+// export const Product_Type = [
+//   {
+//     label: "Prompt",
+//     value: "prompt" as const,
+//   },
+//   {
+//     label: "Asset",
+//     value: "asset" as const,
+//   },
+//   {
+//     label: "Datasets",
+//     value: "datasets" as const,
+//   },
+//   {
+//     label: "Models",
+//     value: "models" as const,
+//   },
+//   {
+//     label: "Automation",
+//     value: "automation" as const,
+//   },
+// ];
 
 export const Generation_Type = [
   {
