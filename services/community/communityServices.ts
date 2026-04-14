@@ -14,6 +14,7 @@ export interface CommunityGeneration {
   user?: {
     id: string;
     user_name: string;
+    username?: string;
     profileImage?: { url: string } | string;
   };
   likes: number;
