@@ -55,7 +55,7 @@ function ProblemImageVisual({
 function SubscriptionVisual() {
   return (
     <ProblemImageVisual
-      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/download%20%2813%29-b7fae2834b90.webp`}
+      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/1st-3d00f9160dfb.webp`}
     />
   );
 }
@@ -63,7 +63,7 @@ function SubscriptionVisual() {
 function ScatteredVisual() {
   return (
     <ProblemImageVisual
-      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/download%20%2814%29-42d45fc6dfe3.webp`}
+      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/2nd-6a8909cc8027.webp`}
     />
   );
 }
@@ -71,7 +71,7 @@ function ScatteredVisual() {
 function UnusedVisual() {
   return (
     <ProblemImageVisual
-      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/download%20%2815%29-d3ce038a9b75.webp`}
+      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/3rd-f4725dc79f03.webp`}
     />
   );
 }
@@ -79,7 +79,7 @@ function UnusedVisual() {
 function OthersEarnVisual() {
   return (
     <ProblemImageVisual
-      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/download%20%2816%29-614d60859c67.webp`}
+      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/4th-4dbfafd76820.webp`}
     />
   );
 }
@@ -87,7 +87,7 @@ function OthersEarnVisual() {
 function BillingVisual() {
   return (
     <ProblemImageVisual
-      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/download%20%2818%29-ebaaacb00f33.webp`}
+      imageUrl={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/5th-d8d4e2b109ea.webp`}
     />
   );
 }
