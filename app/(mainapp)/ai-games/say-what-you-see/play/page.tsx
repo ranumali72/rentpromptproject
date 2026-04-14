@@ -95,50 +95,75 @@ export default function GamePlayPage() {
   const [isListening, setIsListening] = useState(false)
   const hasExpiredRef = useRef(false)
   const recognitionRef = useRef<any>(null)
+  const isListeningRef = useRef(false)
 
   const handleVoiceInput = () => {
     if (!("webkitSpeechRecognition" in window)) {
       toast.error("Voice input is not supported in this browser.")
       return
     }
-    if (isListening) {
-      recognitionRef.current?.stop()
-      recognitionRef.current = null
+
+    // Toggle off — user clicked to stop
+    if (isListeningRef.current) {
+      isListeningRef.current = false
+      if (recognitionRef.current) {
+        recognitionRef.current.stop()
+        recognitionRef.current = null
+      }
       setIsListening(false)
       return
     }
-    const recognition = new (window as any).webkitSpeechRecognition()
-    recognitionRef.current = recognition
-    recognition.continuous = false
-    recognition.interimResults = true
-    recognition.lang = "en-US"
-    recognition.onstart = () => {
-      setIsListening(true)
-      toast.info("Listening... Click mic again to stop.")
-    }
-    recognition.onresult = (event: any) => {
-      let finalTranscript = ""
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
-        if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript
+
+    // Start listening
+    isListeningRef.current = true
+    setIsListening(true)
+    toast.info("Listening... Click mic again to stop.")
+
+    const startRecognition = () => {
+      if (!isListeningRef.current) return
+
+      const recognition = new (window as any).webkitSpeechRecognition()
+      recognitionRef.current = recognition
+      recognition.continuous = true
+      recognition.interimResults = true
+      recognition.lang = "en-US"
+
+      recognition.onresult = (event: any) => {
+        let finalTranscript = ""
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript
+        }
+        if (finalTranscript) {
+          setUserPrompt((prev) => {
+            const trimmed = prev.trim()
+            return trimmed ? trimmed + " " + finalTranscript : finalTranscript
+          })
+        }
       }
-      if (finalTranscript) {
-        setUserPrompt((prev) => {
-          const trimmed = prev.trim()
-          return trimmed ? trimmed + " " + finalTranscript : finalTranscript
-        })
+
+      recognition.onerror = (event: any) => {
+        // no-speech / audio-capture — onend will fire and we'll restart
+        if (event.error === "no-speech" || event.error === "audio-capture") return
+        isListeningRef.current = false
+        setIsListening(false)
+        recognitionRef.current = null
+        toast.error("Voice input failed: " + event.error)
       }
+
+      recognition.onend = () => {
+        recognitionRef.current = null
+        // If user hasn't clicked stop, browser auto-stopped — restart to keep listening
+        if (isListeningRef.current) {
+          startRecognition()
+        } else {
+          setIsListening(false)
+        }
+      }
+
+      recognition.start()
     }
-    recognition.onerror = (event: any) => {
-      setIsListening(false)
-      recognitionRef.current = null
-      if (event.error === "no-speech") toast.info("No speech detected. Try again.")
-      else toast.error("Voice input failed: " + event.error)
-    }
-    recognition.onend = () => {
-      setIsListening(false)
-      recognitionRef.current = null
-    }
-    recognition.start()
+
+    startRecognition()
   }
 
   useEffect(() => {
