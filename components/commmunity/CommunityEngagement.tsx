@@ -89,7 +89,7 @@ export default function CommunityEngagement() {
   const [loadingEarners, setLoadingEarners] = useState(true);
   
   const [timeFilter, setTimeFilter] = useState<'week' | 'month' | 'all'>('all');
-  const [sourceFilter, setSourceFilter] = useState<'all' | "bounty" | 'game' | 'battle' | 'remix'>('bounty');
+  const [sourceFilter, setSourceFilter] = useState<'all' | "bounty" | 'game' | 'battle' | 'remix'>('all');
   const [hallOfFameFilter, setHallOfFameFilter] = useState<'week' | 'month' | 'all'>('all');
   
   const [hasMore, setHasMore] = useState(true);
@@ -333,7 +333,7 @@ export default function CommunityEngagement() {
                                 Top Earners
                             </h3>
                              <p className="text-muted-foreground font-medium tracking-wide text-[10px] md:text-sm">
-                                Ranked by <span className="text-foreground font-bold">Battles</span>, <span className="text-foreground font-bold">Remixes</span> & <span className="text-foreground font-bold">Games</span> Earnings.
+                                Ranked by <span className="text-foreground font-bold">Bounties</span>,<span className="text-foreground font-bold">Battles</span>, <span className="text-foreground font-bold">Remixes</span> & <span className="text-foreground font-bold">Games</span> Earnings.
                             </p>
                         </div>
 
