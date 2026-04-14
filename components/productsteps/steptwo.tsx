@@ -123,12 +123,21 @@ import {
   ChevronLeft,
 } from "lucide-react";
 
-const generationTypeOptions = [
+const bundleTypeOptions = [
+  { value: "prompt", label: "Prompt" },
+  { value: "images", label: "Images" },
+  { value: "videos", label: "Videos" },
+  { value: "audios", label: "Audios" },
+  { value: "3d", label: "3D" },
+];
+
+const promptTypeOptions = [
   { value: "text", label: "Text" },
   { value: "image", label: "Image" },
-  { value: "video", label: "Video" },
   { value: "audio", label: "Audio" },
+  { value: "video", label: "Video" },
   { value: "3d", label: "3D" },
+  { value: "code", label: "Code" },
 ];
 
 export const Step2 = ({ prevStep, formData, setFormData }) => {
@@ -167,6 +176,7 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
   );
   const [generationModel, setGenerationModel] = useState([]);
   const [generationModels, setGenerationModels] = useState([]);
+  const [generationTypeSelection, setGenerationTypeSelection] = useState([]);
 
   // Merge step 3 states
   const [images, setImages] = useState(formData.images || []);
@@ -196,17 +206,20 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
     adjustTextareaHeight();
   }, [formData.description]);
 
-  const handleTypeClick = (value) => {
-    setFormData((prevData) => ({ ...prevData, generationType: value }));
-    setErrors((prevErrors) => ({ ...prevErrors, generationType: "" }));
-  };
-
   const handleModelChange = (selectedOptions) => {
     const selected = selectedOptions || [];
     setGenerationModel(selected);
     const namesString = selected.map((opt) => opt.name).join(", ");
     setFormData((prev) => ({ ...prev, generationModel: namesString }));
     setErrors((prevErrors) => ({ ...prevErrors, generationModel: "" }));
+  };
+
+  const handleGenerationTypeChange = (selectedOptions) => {
+    const selected = selectedOptions || [];
+    setGenerationTypeSelection(selected);
+    const valuesString = selected.map((opt) => opt.value).join(", ");
+    setFormData((prev) => ({ ...prev, generationType: valuesString }));
+    setErrors((prev) => ({ ...prev, generationType: "" }));
   };
 
   useEffect(() => {
@@ -247,6 +260,20 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
     fetchModels();
   }, []);
 
+  // Initialize generationTypeSelection from formData.generationType (comma-separated string)
+  useEffect(() => {
+    if (formData.generationType) {
+      const selectedValues = formData.generationType
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const mapped = selectedValues
+        .map((val) => promptTypeOptions.find((o) => o.value === val))
+        .filter(Boolean);
+      setGenerationTypeSelection(mapped);
+    }
+  }, []); // run once on mount
+
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -278,8 +305,13 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
         );
         if (selectedCategory) setProductCategory(selectedCategory);
       } else {
-        // Auto-select the first category to prevent an empty dropdown placeholder
-        const defaultCategory = productCategories[0];
+        // Auto-select "Learning & Development" as the default category
+        const defaultCategory =
+          productCategories.find(
+            (cat) =>
+              cat.label?.toLowerCase().includes("learning") ||
+              cat.value?.toLowerCase().includes("learning"),
+          ) || productCategories[0];
         setProductCategory(defaultCategory);
         setFormData((prev) => ({
           ...prev,
@@ -578,26 +610,91 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-10">
             {formData.listingCategory === "bundle" && (
               <div className="group">
-                <label className="block text-xs font-bold tracking-widest mb-4 text-white/70 uppercase flex items-center gap-2">
+                <label className="block text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-2">
                   <Paintbrush size={14} />
-                  What format is your asset?
+                  Bundle type
                   <span className="text-red-500 -ml-1">*</span>
                 </label>
-                <div className="flex flex-wrap gap-2.5">
-                  {generationTypeOptions.map((option, index) => (
-                    <div
-                      key={index}
-                      className={`cursor-pointer px-5 py-2.5 rounded-xl border text-sm font-bold transition-all duration-300 ${
-                        formData.generationType === option.value
-                          ? "bg-blue-500 text-white shadow-[0_8px_20px_rgba(59,130,246,0.3)] border-transparent scale-[1.03]"
-                          : "bg-white/5 text-white/60 border-white/10 hover:bg-white/10 hover:border-white/20 hover:text-white"
-                      }`}
-                      onClick={() => handleTypeClick(option.value)}
-                    >
-                      {option.label}
-                    </div>
-                  ))}
-                </div>
+                <Select
+                  options={bundleTypeOptions}
+                  className="w-full text-base font-medium"
+                  getOptionLabel={(e) => e.label}
+                  getOptionValue={(e) => e.value}
+                  value={
+                    bundleTypeOptions.find(
+                      (o) => o.value === formData.bundleType,
+                    ) || null
+                  }
+                  onChange={(selectedOption) => {
+                    setFormData((prev) => ({
+                      ...prev,
+                      bundleType: selectedOption?.value || "",
+                      // Reset generationType and selection when bundle type changes
+                      generationType: "",
+                    }));
+                    setGenerationTypeSelection([]);
+                    setErrors((prev) => ({ ...prev, bundleType: "" }));
+                  }}
+                  placeholder="Select bundle type..."
+                  styles={{
+                    control: (base, state) => ({
+                      ...base,
+                      backgroundColor: "rgba(255, 255, 255, 0.03)",
+                      borderColor: state.isFocused
+                        ? "#3b82f6"
+                        : "rgba(255, 255, 255, 0.1)",
+                      borderRadius: "1rem",
+                      padding: "0.4rem 0.25rem",
+                      boxShadow: state.isFocused
+                        ? "0 0 0 3px rgba(59,130,246,0.15)"
+                        : "none",
+                      transition: "all 0.2s ease",
+                    }),
+                    singleValue: (base) => ({
+                      ...base,
+                      color: "white",
+                      fontWeight: 700,
+                    }),
+                    placeholder: (base) => ({
+                      ...base,
+                      color: "rgba(255,255,255,0.3)",
+                    }),
+                    menu: (base) => ({
+                      ...base,
+                      backgroundColor: "#1e1e2c",
+                      border: "1px solid rgba(255, 255, 255, 0.1)",
+                      borderRadius: "1rem",
+                      overflow: "hidden",
+                      boxShadow: "0 20px 40px -10px rgba(0,0,0,0.5)",
+                    }),
+                    menuList: (base) => ({
+                      ...base,
+                      "::-webkit-scrollbar": { display: "none" },
+                      msOverflowStyle: "none",
+                      scrollbarWidth: "none",
+                    }),
+                    option: (base, state) => ({
+                      ...base,
+                      backgroundColor: state.isFocused
+                        ? "rgba(59,130,246,0.15)"
+                        : "transparent",
+                      color: state.isFocused ? "#3b82f6" : "white",
+                      cursor: "pointer",
+                      fontWeight: state.isFocused ? 700 : 500,
+                    }),
+                    indicatorSeparator: () => ({ display: "none" }),
+                    dropdownIndicator: (base) => ({
+                      ...base,
+                      color: "rgba(255,255,255,0.4)",
+                      "&:hover": { color: "rgba(255,255,255,0.8)" },
+                    }),
+                  }}
+                />
+                {errors.bundleType && (
+                  <p className="text-xs text-red-500 mt-2 font-bold">
+                    {errors.bundleType}
+                  </p>
+                )}
               </div>
             )}
 
@@ -663,85 +760,169 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
               />
             </div>
 
-            {formData.listingCategory === "bundle" && (
-              <div className="group lg:col-span-2 border-t border-white/10 pt-8 mt-2">
-                <label className="block text-xs font-bold tracking-widest mb-3 text-white/70 uppercase">
-                  Which AI models work with this?{" "}
-                  <span className="text-red-500">*</span>
-                </label>
-                <Select
-                  isMulti
-                  options={generationModels.map((model, index) => ({
-                    id: index,
-                    name: model,
-                  }))}
-                  className="w-full text-base font-medium"
-                  getOptionLabel={(e) => e.name}
-                  getOptionValue={(e) => String(e.name)}
-                  value={generationModel}
-                  onChange={handleModelChange}
-                  isLoading={generationModels?.length === 0}
-                  placeholder="Search or select models..."
-                  styles={{
-                    control: (base, state) => ({
-                      ...base,
-                      backgroundColor: "rgba(255, 255, 255, 0.03)",
-                      borderColor: state.isFocused
-                        ? "#3b82f6"
-                        : "rgba(255, 255, 255, 0.1)",
-                      borderRadius: "1rem",
-                      padding: "0.4rem 0.25rem",
-                      boxShadow: state.isFocused
-                        ? "0 0 0 3px rgba(59,130,246,0.15)"
-                        : "none",
-                      transition: "all 0.2s ease",
-                    }),
-                    multiValue: (base) => ({
-                      ...base,
-                      backgroundColor: "#3b82f6",
-                      borderRadius: "0.6rem",
-                      padding: "2px 4px",
-                    }),
-                    multiValueLabel: (base) => ({
-                      ...base,
-                      color: "#ffffff",
-                      fontWeight: 700,
-                    }),
-                    multiValueRemove: (base) => ({
-                      ...base,
-                      color: "#ffffff",
-                      "&:hover": {
-                        backgroundColor: "rgba(0,0,0,0.2)",
-                        borderRadius: "0 0.5rem 0.5rem 0",
-                      },
-                    }),
-                    menu: (base) => ({
-                      ...base,
-                      backgroundColor: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "1rem",
-                      overflow: "hidden",
-                      boxShadow: "0 20px 40px -10px rgba(0,0,0,0.4)",
-                    }),
-                    option: (base, state) => ({
-                      ...base,
-                      backgroundColor: state.isFocused
-                        ? "rgba(59,130,246,0.1)"
-                        : "transparent",
-                      color: state.isFocused
-                        ? "#3b82f6"
-                        : "hsl(var(--card-foreground))",
-                      cursor: "pointer",
-                      fontWeight: state.isFocused ? 700 : 500,
-                    }),
-                    input: (base) => ({
-                      ...base,
-                      color: "hsl(var(--card-foreground))",
-                    }),
-                  }}
-                />
-              </div>
-            )}
+            {formData.listingCategory === "bundle" &&
+              formData.bundleType === "prompt" && (
+                <div className="group lg:col-span-2 border-t border-white/10 pt-8 mt-2">
+                  <label className="block text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-2">
+                    <Paintbrush size={14} />
+                    Which type of prompt?
+                    <span className="text-red-500 -ml-1">*</span>
+                  </label>
+                  <Select
+                    isMulti
+                    options={promptTypeOptions}
+                    className="w-full text-base font-medium"
+                    getOptionLabel={(e) => e.label}
+                    getOptionValue={(e) => e.value}
+                    value={generationTypeSelection}
+                    onChange={handleGenerationTypeChange}
+                    placeholder="Select prompt types..."
+                    styles={{
+                      control: (base, state) => ({
+                        ...base,
+                        backgroundColor: "rgba(255, 255, 255, 0.03)",
+                        borderColor: state.isFocused
+                          ? "#3b82f6"
+                          : "rgba(255, 255, 255, 0.1)",
+                        borderRadius: "1rem",
+                        padding: "0.4rem 0.25rem",
+                        boxShadow: state.isFocused
+                          ? "0 0 0 3px rgba(59,130,246,0.15)"
+                          : "none",
+                        transition: "all 0.2s ease",
+                      }),
+                      multiValue: (base) => ({
+                        ...base,
+                        backgroundColor: "#3b82f6",
+                        borderRadius: "0.6rem",
+                        padding: "2px 4px",
+                      }),
+                      multiValueLabel: (base) => ({
+                        ...base,
+                        color: "#ffffff",
+                        fontWeight: 700,
+                      }),
+                      multiValueRemove: (base) => ({
+                        ...base,
+                        color: "#ffffff",
+                        "&:hover": {
+                          backgroundColor: "rgba(0,0,0,0.2)",
+                          borderRadius: "0 0.5rem 0.5rem 0",
+                        },
+                      }),
+                      menu: (base) => ({
+                        ...base,
+                        backgroundColor: "hsl(var(--card))",
+                        border: "1px solid hsl(var(--border))",
+                        borderRadius: "1rem",
+                        overflow: "hidden",
+                        boxShadow: "0 20px 40px -10px rgba(0,0,0,0.4)",
+                      }),
+                      option: (base, state) => ({
+                        ...base,
+                        backgroundColor: state.isFocused
+                          ? "rgba(59,130,246,0.1)"
+                          : "transparent",
+                        color: state.isFocused
+                          ? "#3b82f6"
+                          : "hsl(var(--card-foreground))",
+                        cursor: "pointer",
+                        fontWeight: state.isFocused ? 700 : 500,
+                      }),
+                      input: (base) => ({
+                        ...base,
+                        color: "hsl(var(--card-foreground))",
+                      }),
+                    }}
+                  />
+                  {errors.generationType && (
+                    <p className="text-xs text-red-500 mt-2 font-bold">
+                      {errors.generationType}
+                    </p>
+                  )}
+                </div>
+              )}
+
+            {formData.listingCategory === "bundle" &&
+              formData.bundleType === "prompt" && (
+                <div className="group lg:col-span-2 border-t border-white/10 pt-8 mt-2">
+                  <label className="block text-xs font-bold tracking-widest mb-3 text-white/70 uppercase">
+                    Which AI models work with this?{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <Select
+                    isMulti
+                    options={generationModels.map((model, index) => ({
+                      id: index,
+                      name: model,
+                    }))}
+                    className="w-full text-base font-medium"
+                    getOptionLabel={(e) => e.name}
+                    getOptionValue={(e) => String(e.name)}
+                    value={generationModel}
+                    onChange={handleModelChange}
+                    isLoading={generationModels?.length === 0}
+                    placeholder="Search or select models..."
+                    styles={{
+                      control: (base, state) => ({
+                        ...base,
+                        backgroundColor: "rgba(255, 255, 255, 0.03)",
+                        borderColor: state.isFocused
+                          ? "#3b82f6"
+                          : "rgba(255, 255, 255, 0.1)",
+                        borderRadius: "1rem",
+                        padding: "0.4rem 0.25rem",
+                        boxShadow: state.isFocused
+                          ? "0 0 0 3px rgba(59,130,246,0.15)"
+                          : "none",
+                        transition: "all 0.2s ease",
+                      }),
+                      multiValue: (base) => ({
+                        ...base,
+                        backgroundColor: "#3b82f6",
+                        borderRadius: "0.6rem",
+                        padding: "2px 4px",
+                      }),
+                      multiValueLabel: (base) => ({
+                        ...base,
+                        color: "#ffffff",
+                        fontWeight: 700,
+                      }),
+                      multiValueRemove: (base) => ({
+                        ...base,
+                        color: "#ffffff",
+                        "&:hover": {
+                          backgroundColor: "rgba(0,0,0,0.2)",
+                          borderRadius: "0 0.5rem 0.5rem 0",
+                        },
+                      }),
+                      menu: (base) => ({
+                        ...base,
+                        backgroundColor: "hsl(var(--card))",
+                        border: "1px solid hsl(var(--border))",
+                        borderRadius: "1rem",
+                        overflow: "hidden",
+                        boxShadow: "0 20px 40px -10px rgba(0,0,0,0.4)",
+                      }),
+                      option: (base, state) => ({
+                        ...base,
+                        backgroundColor: state.isFocused
+                          ? "rgba(59,130,246,0.1)"
+                          : "transparent",
+                        color: state.isFocused
+                          ? "#3b82f6"
+                          : "hsl(var(--card-foreground))",
+                        cursor: "pointer",
+                        fontWeight: state.isFocused ? 700 : 500,
+                      }),
+                      input: (base) => ({
+                        ...base,
+                        color: "hsl(var(--card-foreground))",
+                      }),
+                    }}
+                  />
+                </div>
+              )}
 
             <div className="group lg:col-span-2 border-t border-white/10 pt-8 mt-2">
               <label className="block text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-1.5">

@@ -26,10 +26,10 @@ export interface Config {
     paymentdetails: Paymentdetail;
     contactInfo: ContactInfo;
     courses: Course;
-    'course-orders': CourseOrder;
+    "course-orders": CourseOrder;
     workshops: Workshop;
     workshopEnrollments: WorkshopEnrollment;
-    'workshop-orders': WorkshopOrder;
+    "workshop-orders": WorkshopOrder;
     coupons: Coupon;
     wallet: Wallet;
     payout: Payout;
@@ -38,8 +38,8 @@ export interface Config {
     chatrooms: Chatroom;
     messages: Message;
     useCases: UseCase;
-    'payload-preferences': PayloadPreference;
-    'payload-migrations': PayloadMigration;
+    "payload-preferences": PayloadPreference;
+    "payload-migrations": PayloadMigration;
   };
   globals: {};
 }
@@ -54,7 +54,7 @@ export interface User {
   coinBalance: number;
   bountyHuntBalance?: number | null;
   assetStorageLimitMB: number;
-  role: 'admin' | 'entAdmin' | 'entUser' | 'user';
+  role: "admin" | "entAdmin" | "entUser" | "user";
   products?: (string | Product)[] | null;
   product_files?: (string | ProductFile)[] | null;
   purchases?: (string | Purchase)[] | null;
@@ -72,20 +72,20 @@ export interface User {
   genInfo?: {
     education?: string | null;
     skills?: string | null;
-    gender?: ('male' | 'female' | 'other') | null;
+    gender?: ("male" | "female" | "other") | null;
     age?: number | null;
     profession?: string | null;
     workExperience?: number | null;
     interests?:
       | (
-          | 'prompt engineering'
-          | 'content creation'
-          | 'assets'
-          | 'ai applications'
-          | 'learning and courses'
-          | 'blogs'
-          | 'bounties'
-          | 'community collaboration'
+          | "prompt engineering"
+          | "content creation"
+          | "assets"
+          | "ai applications"
+          | "learning and courses"
+          | "blogs"
+          | "bounties"
+          | "community collaboration"
         )[]
       | null;
   };
@@ -115,7 +115,7 @@ export interface User {
       }[]
     | null;
   productListing?: number | null;
-  userType?: ('individual' | 'enterprise' | 'student') | null;
+  userType?: ("individual" | "enterprise" | "student") | null;
   over18?: boolean | null;
   domain?: string | null;
   members?: (string | User)[] | null;
@@ -123,7 +123,7 @@ export interface User {
   rappAccess?:
     | {
         rappId: string | PrivateRapp;
-        getAccess?: ('read' | 'delete' | 'create' | 'update')[] | null;
+        getAccess?: ("read" | "delete" | "create" | "update")[] | null;
         id?: string | null;
       }[]
     | null;
@@ -153,7 +153,7 @@ export interface Product {
   id: string;
   name?: string | null;
   description?: string | null;
-  generationType: 'text' | 'image' | 'video' | 'music' | '3d';
+  generationType: "text" | "image" | "video" | "music" | "3d";
   generationModel?: string | null;
   price?: number | null;
   rating?: number | null;
@@ -171,10 +171,12 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
-  listingCategory?: ('prompt' | 'asset' | 'datasets' | 'models' | 'automation') | null;
-  product_type?: ('gpt' | 'image' | 'video' | 'music' | '3d') | null;
+  listingCategory?:
+    | ("prompt" | "asset" | "datasets" | "models" | "automation")
+    | null;
+  // product_type?: ('gpt' | 'image' | 'video' | 'music' | '3d') | null;
   product_files?: (string | null) | ProductFile;
-  approvedForSale?: ('pending' | 'approved' | 'denied') | null;
+  approvedForSale?: ("pending" | "approved" | "denied") | null;
   adminReview?: string | null;
   productCategory?: (string | null) | Category;
   isFeatured?: boolean | null;
@@ -282,7 +284,7 @@ export interface Media {
  */
 export interface Purchase {
   id: string;
-  purchaseType: 'bounty' | 'assets' | 'course' | 'prompt';
+  purchaseType: "bounty" | "assets" | "course" | "prompt";
   prompt?: (string | null) | Rapp;
   product?: (string | null) | Product;
   bounty?: (string | null) | Bounty;
@@ -299,9 +301,9 @@ export interface Purchase {
  */
 export interface Rapp {
   id: string;
-  modelType: 'text' | 'image' | 'audio' | 'video';
+  modelType: "text" | "image" | "audio" | "video";
   model: string | Model;
-  key: 'test' | 'prod';
+  key: "test" | "prod";
   systemprompt?: string | null;
   prompt?: string | null;
   negativeprompt?: string | null;
@@ -320,7 +322,7 @@ export interface Rapp {
         id?: string | null;
       }[]
     | null;
-  status: 'approved' | 'denied' | 'pending';
+  status: "approved" | "denied" | "pending";
   approvedDate?: string | null;
   adminReview?: string | null;
   needsApproval: boolean;
@@ -373,7 +375,7 @@ export interface Rapp {
         displayName: string;
         description?: string | null;
         placeholder?: string | null;
-        type: 'string' | 'number' | 'boolean' | 'select';
+        type: "string" | "number" | "boolean" | "select";
         allowMultiple: boolean;
         options?: string[] | null;
         id?: string | null;
@@ -386,7 +388,7 @@ export interface Rapp {
         displayName: string;
         description?: string | null;
         placeholder?: string | null;
-        type: 'string' | 'number' | 'boolean' | 'select';
+        type: "string" | "number" | "boolean" | "select";
         allowMultiple: boolean;
         options?: string[] | null;
         id?: string | null;
@@ -399,7 +401,7 @@ export interface Rapp {
         displayName: string;
         description?: string | null;
         placeholder?: string | null;
-        type: 'string' | 'number' | 'boolean' | 'select';
+        type: "string" | "number" | "boolean" | "select";
         allowMultiple: boolean;
         options?: string[] | null;
         id?: string | null;
@@ -425,7 +427,7 @@ export interface Model {
   id: string;
   name: string;
   description: string;
-  type: 'text' | 'image' | 'audio' | 'video' | 'vision';
+  type: "text" | "image" | "audio" | "video" | "vision";
   modelImage: {
     image: string | Media;
     id?: string | null;
@@ -438,11 +440,18 @@ export interface Model {
   isFeatured?: boolean | null;
   imageinput: boolean;
   imageinputopt: boolean;
-  provider: 'groq' | 'openai' | 'replicate' | 'falai' | 'runway' | 'aws' | 'openrouter';
+  provider:
+    | "groq"
+    | "openai"
+    | "replicate"
+    | "falai"
+    | "runway"
+    | "aws"
+    | "openrouter";
   settings?:
     | {
         name: string;
-        type: 'integer' | 'float' | 'string' | 'boolean' | 'select';
+        type: "integer" | "float" | "string" | "boolean" | "select";
         minValue?: number | null;
         maxValue?: number | null;
         defaultValue?: number | null;
@@ -559,7 +568,7 @@ export interface Bounty {
   content: string;
   completionDate: string;
   applyExpireDate: string;
-  status?: ('pending' | 'approved' | 'denied' | 'expired' | 'completed') | null;
+  status?: ("pending" | "approved" | "denied" | "expired" | "completed") | null;
   adminReview?: string | null;
   needsApproval?: boolean | null;
   termsAccepted?: boolean | null;
@@ -581,7 +590,7 @@ export interface Bounty {
         approach: string;
         relatedFile?: (string | ProductFile)[] | null;
         canReapply?: boolean | null;
-        applicantStatus?: ('pending' | 'approved' | 'rejected') | null;
+        applicantStatus?: ("pending" | "approved" | "rejected") | null;
         rejectionReason?: string | null;
         winner?: boolean | null;
         finalSubmissions?:
@@ -589,7 +598,7 @@ export interface Bounty {
               file: string | ProductFile;
               submittedAt: string;
               notes?: string | null;
-              status?: ('pending' | 'accepted' | 'rejected') | null;
+              status?: ("pending" | "accepted" | "rejected") | null;
               rejectionReason?: string | null;
               id?: string | null;
             }[]
@@ -645,20 +654,30 @@ export interface Course {
   };
   cost: number;
   isFree?: boolean | null;
-  level?: ('beginner' | 'intermediate' | 'advance') | null;
-  status?: ('pending' | 'approved' | 'denied') | null;
+  level?: ("beginner" | "intermediate" | "advance") | null;
+  status?: ("pending" | "approved" | "denied") | null;
   needsApproval?: boolean | null;
   slug?: string | null;
   isFeatured?: boolean | null;
   attachment?: (string | Media)[] | null;
-  time?: ('1day' | '2days' | '4days' | '1week' | '2week' | '1month' | 'above 1month') | null;
+  time?:
+    | (
+        | "1day"
+        | "2days"
+        | "4days"
+        | "1week"
+        | "2week"
+        | "1month"
+        | "above 1month"
+      )
+    | null;
   type: (
-    | 'AI Assistants / Agents'
-    | 'Basics of DL'
-    | 'Agent Graph'
-    | 'Advance Prompt Eng'
-    | 'RAG'
-    | 'Basics of Prompt Eng'
+    | "AI Assistants / Agents"
+    | "Basics of DL"
+    | "Agent Graph"
+    | "Advance Prompt Eng"
+    | "RAG"
+    | "Basics of Prompt Eng"
   )[];
   coursePDF?: string | Media | null;
   user: string | User;
@@ -684,13 +703,13 @@ export interface RappsPurchase {
  */
 export interface PrivateRapp {
   id: string;
-  modelType: 'text' | 'image';
+  modelType: "text" | "image";
   model: string | Model;
-  key: 'test' | 'prod';
+  key: "test" | "prod";
   systemprompt?: string | null;
   prompt?: string | null;
   negativeprompt?: string | null;
-  status: 'pending' | 'approved' | 'denied';
+  status: "pending" | "approved" | "denied";
   slug?: string | null;
   imageinput: boolean;
   imageinputopt?: boolean | null;
@@ -714,7 +733,7 @@ export interface PrivateRapp {
         displayName: string;
         description?: string | null;
         placeholder?: string | null;
-        type: 'string' | 'number' | 'boolean' | 'select';
+        type: "string" | "number" | "boolean" | "select";
         allowMultiple: boolean;
         options?: string[] | null;
         id?: string | null;
@@ -727,7 +746,7 @@ export interface PrivateRapp {
         displayName: string;
         description?: string | null;
         placeholder?: string | null;
-        type: 'string' | 'number' | 'boolean' | 'select';
+        type: "string" | "number" | "boolean" | "select";
         allowMultiple: boolean;
         options?: string[] | null;
         id?: string | null;
@@ -740,7 +759,7 @@ export interface PrivateRapp {
         displayName: string;
         description?: string | null;
         placeholder?: string | null;
-        type: 'string' | 'number' | 'boolean' | 'select';
+        type: "string" | "number" | "boolean" | "select";
         allowMultiple: boolean;
         options?: string[] | null;
         id?: string | null;
@@ -749,7 +768,7 @@ export interface PrivateRapp {
   access?:
     | {
         userId: string | User;
-        getAccess: ('read' | 'delete' | 'update')[];
+        getAccess: ("read" | "delete" | "update")[];
         id?: string | null;
       }[]
     | null;
@@ -777,10 +796,10 @@ export interface Order {
   totalBasePrice: number;
   total: number;
   tax?: number | null;
-  paymentMethod?: ('RAZORPAY' | 'PHONEPE') | null;
+  paymentMethod?: ("RAZORPAY" | "PHONEPE") | null;
   paymentId?: (string | null) | Paymentdetail;
   razorPayOrderId?: string | null;
-  status?: ('init' | 'pending' | 'completed' | 'rejected') | null;
+  status?: ("init" | "pending" | "completed" | "rejected") | null;
   _isPaid: boolean;
   user: string | User;
   createdBy?: string | null;
@@ -798,7 +817,7 @@ export interface Paymentdetail {
   providerTxId?: string | null;
   totalAmountPaid: number;
   tax?: number | null;
-  status: 'init' | 'paid' | 'pending' | 'rejected';
+  status: "init" | "paid" | "pending" | "rejected";
   payload?:
     | {
         [k: string]: unknown;
@@ -825,7 +844,7 @@ export interface Blog {
   richText: {
     [k: string]: unknown;
   }[];
-  status?: ('pending' | 'approved' | 'denied') | null;
+  status?: ("pending" | "approved" | "denied") | null;
   adminReview?: string | null;
   needsApproval?: boolean | null;
   isFeatured?: boolean | null;
@@ -834,7 +853,7 @@ export interface Blog {
     image: string | Media;
     id?: string | null;
   }[];
-  tags: 'casestudy' | 'development' | 'learning' | 'research';
+  tags: "casestudy" | "development" | "learning" | "research";
   user: string | User;
   createdBy?: string | null;
   updatedBy?: string | null;
@@ -893,14 +912,21 @@ export interface CourseOrder {
   };
   total: number;
   _isPaid: boolean;
-  paymentMethod?: ('FREE' | 'RAZORPAY' | 'PHONEPE' | 'STRIPE') | null;
+  paymentMethod?: ("FREE" | "RAZORPAY" | "PHONEPE" | "STRIPE") | null;
   paymentDetails?: {
     transactionId?: string | null;
     paymentId?: string | null;
     orderId?: string | null;
     paidAt?: string | null;
   };
-  status: 'pending' | 'processing' | 'completed' | 'failed' | 'cancelled' | 'init' | 'rejected';
+  status:
+    | "pending"
+    | "processing"
+    | "completed"
+    | "failed"
+    | "cancelled"
+    | "init"
+    | "rejected";
   pdfSent?: boolean | null;
   pdfSentAt?: string | null;
   updatedAt: string;
@@ -924,7 +950,7 @@ export interface Workshop {
     image?: string | Media | null;
     credentials?: string | null;
   };
-  mode: 'online' | 'offline' | 'hybrid';
+  mode: "online" | "offline" | "hybrid";
   location?: {
     venue?: string | null;
     address?: string | null;
@@ -957,7 +983,13 @@ export interface Workshop {
     minParticipants?: number | null;
     waitlistEnabled?: boolean | null;
   };
-  status: 'draft' | 'published' | 'registration_closed' | 'in_progress' | 'completed' | 'cancelled';
+  status:
+    | "draft"
+    | "published"
+    | "registration_closed"
+    | "in_progress"
+    | "completed"
+    | "cancelled";
   category?: (string | null) | Category;
   tags?: (string | Tag)[] | null;
   prerequisites: string;
@@ -996,17 +1028,26 @@ export interface WorkshopEnrollment {
     email?: string | null;
     phone?: string | null;
     organization?: string | null;
-    experience?: ('beginner' | 'intermediate' | 'advanced' | 'expert') | null;
+    experience?: ("beginner" | "intermediate" | "advanced" | "expert") | null;
     motivation?: string | null;
     expectations?: string | null;
     dietaryRestrictions?: string | null;
   };
-  status: 'pending' | 'confirmed' | 'waitlisted' | 'cancelled' | 'attended' | 'no_show' | 'refunded';
-  paymentStatus: 'pending' | 'paid' | 'failed' | 'refunded' | 'partial_refund';
+  status:
+    | "pending"
+    | "confirmed"
+    | "waitlisted"
+    | "cancelled"
+    | "attended"
+    | "no_show"
+    | "refunded";
+  paymentStatus: "pending" | "paid" | "failed" | "refunded" | "partial_refund";
   paymentDetails?: {
     amount?: number | null;
     currency?: string | null;
-    paymentMethod?: ('card' | 'upi' | 'netbanking' | 'wallet' | 'bank_transfer' | 'credits') | null;
+    paymentMethod?:
+      | ("card" | "upi" | "netbanking" | "wallet" | "bank_transfer" | "credits")
+      | null;
     transactionId?: string | null;
     orderId?: (string | null) | Order;
     paidAt?: string | null;
@@ -1036,7 +1077,7 @@ export interface WorkshopEnrollment {
   communicationLog?:
     | {
         timestamp: string;
-        type: 'email_sent' | 'sms_sent' | 'phone_call' | 'manual_note';
+        type: "email_sent" | "sms_sent" | "phone_call" | "manual_note";
         subject?: string | null;
         content?: string | null;
         sentBy?: string | null;
@@ -1060,10 +1101,10 @@ export interface WorkshopOrder {
   discountAmount?: number | null;
   couponCode?: string | null;
   couponId?: (string | null) | Coupon;
-  paymentMethod?: ('RAZORPAY' | 'PHONEPE') | null;
+  paymentMethod?: ("RAZORPAY" | "PHONEPE") | null;
   paymentId?: (string | null) | Paymentdetail;
   razorPayOrderId?: string | null;
-  status?: ('init' | 'pending' | 'completed' | 'rejected') | null;
+  status?: ("init" | "pending" | "completed" | "rejected") | null;
   _isPaid: boolean;
   user?: (string | null) | User;
   workshop: string | Workshop;
@@ -1081,7 +1122,7 @@ export interface Coupon {
   id: string;
   code: string;
   workshop: string | Workshop;
-  discountType: 'percentage' | 'fixed';
+  discountType: "percentage" | "fixed";
   discountValue: number;
   maxDiscount?: number | null;
   minimumAmount?: number | null;
@@ -1103,7 +1144,7 @@ export interface Coupon {
  */
 export interface Wallet {
   id: string;
-  commisionFrom: 'rapps' | 'generate' | 'assets' | 'course' | 'bounty';
+  commisionFrom: "rapps" | "generate" | "assets" | "course" | "bounty";
   totalComputeCostReceived: number;
   totalCommisionReceived: number;
   createdBy?: string | null;
@@ -1133,7 +1174,7 @@ export interface Payout {
     internationalDetails?: string | null;
     withdrawAmountInternational?: number | null;
   };
-  status?: ('submitted' | 'processed' | 'completed' | 'denied') | null;
+  status?: ("submitted" | "processed" | "completed" | "denied") | null;
   user: string | User;
   createdBy?: string | null;
   updatedBy?: string | null;
@@ -1147,7 +1188,7 @@ export interface Payout {
 export interface Myasset {
   id: string;
   media?: string | Media | null;
-  mediaType: 'image' | 'video' | 'audio';
+  mediaType: "image" | "video" | "audio";
   user: string | User;
   source: string;
   sourceName: string;
@@ -1201,7 +1242,7 @@ export interface Message {
 export interface PayloadPreference {
   id: string;
   user: {
-    relationTo: 'users';
+    relationTo: "users";
     value: string | User;
   };
   key?: string | null;
@@ -1229,7 +1270,6 @@ export interface PayloadMigration {
   createdAt: string;
 }
 
-
-declare module 'payload' {
+declare module "payload" {
   export interface GeneratedTypes extends Config {}
 }

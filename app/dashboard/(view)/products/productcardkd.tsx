@@ -67,7 +67,7 @@ export const ProductCard = memo(
             ? `${product.name.substring(0, 45)}...`
             : product.name
           : "No name available",
-      [product.name]
+      [product.name],
     );
     const truncatedDescription = useMemo(
       () =>
@@ -76,12 +76,12 @@ export const ProductCard = memo(
             ? `${product.description.substring(0, 250)}...`
             : product.description
           : "No description available",
-      [product.description]
+      [product.description],
     );
 
     const statusColorClass = useMemo(
       () => getStatusColorClass(product.approvedForSale, "approvedForSale"),
-      [product.approvedForSale]
+      [product.approvedForSale],
     );
 
     const handleClick = useCallback(
@@ -91,7 +91,7 @@ export const ProductCard = memo(
           onProductClick(product.slug);
         }
       },
-      [product.slug, onProductClick]
+      [product.slug, onProductClick],
     );
 
     const handleBellClickLocal = useCallback(
@@ -100,7 +100,7 @@ export const ProductCard = memo(
           onBellClick(e, product.adminReview);
         }
       },
-      [product.adminReview, onBellClick]
+      [product.adminReview, onBellClick],
     );
 
     return (
@@ -191,12 +191,12 @@ export const ProductCard = memo(
                 </Badge>
               )}
 
-              {product.product_type && (
+              {/* {product.product_type && (
                 <Badge className="bg-primary text-primary-foreground text-sm font-medium py-1 px-2 rounded-lg">
                   {product.product_type.charAt(0).toUpperCase() +
                     product.product_type.slice(1)}
                 </Badge>
-              )}
+              )} */}
             </div>
 
             <Badge className={`${statusColorClass} px-3 py-1 rounded-md`}>
@@ -209,7 +209,7 @@ export const ProductCard = memo(
         </div>
       </article>
     );
-  }
+  },
 );
 
 export default ProductCard;

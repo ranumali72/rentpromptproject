@@ -178,6 +178,7 @@ export default function MultiStepForm() {
     name: "",
     description: "",
     generationType: "",
+    bundleType: "",
     generationModel: null,
     price: 0,
     category: "",
@@ -230,6 +231,7 @@ export default function MultiStepForm() {
             name: "",
             description: "",
             generationType: "",
+            bundleType: "",
             generationModel: null,
             price: 0,
             category: "",
@@ -278,7 +280,8 @@ export default function MultiStepForm() {
               listingCategory: product.listingCategory || "",
               slug: product.slug || "",
               name: product.name || "",
-              generationType: product.generationType,
+              generationType: product.generationType || "",
+              bundleType: product.bundleType || "",
               generationModel: product.generationModel,
               description: product.description || "",
               price: product.price || 0,
@@ -325,12 +328,26 @@ export default function MultiStepForm() {
       const productCategory_id =
         formData.productCategory?.id || formData.productCategory;
 
+      // generationType stores the prompt type (e.g. text-to-image) for bundle+prompt products
+      const { generationType, bundleType, ...restFormData } = formData;
+
       const dataToSend = {
-        ...formData,
+        ...restFormData,
         price,
         product_files: productFile_id,
         images: productimg,
         productCategory: productCategory_id,
+        // Send generationType only when bundle type is prompt, otherwise null
+        generationType:
+          formData.listingCategory === "bundle" && bundleType === "prompt"
+            ? (generationType || null)
+            : null,
+        bundleType: formData.listingCategory === "bundle" ? (bundleType || null) : null,
+        // Only save generationModel for bundle+prompt products
+        generationModel:
+          formData.listingCategory === "bundle" && bundleType === "prompt"
+            ? (restFormData.generationModel || null)
+            : null,
       };
 
       let isUpdate = !!id;
