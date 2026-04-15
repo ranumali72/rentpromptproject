@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import EnrollModal from './enroll-modal';
 import Image from 'next/image';
+import WorkshopQueryModal from './WorkshopQueryModal';
+
 interface WorkshopDetailProps {
   params: {
     slug: string;
@@ -20,6 +22,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
   const [workshop, setWorkshop] = useState<Workshop | null>(initialWorkshop);
   const [loading, setLoading] = useState(!initialWorkshop);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isQueryModalOpen, setIsQueryModalOpen] = useState(false);
   const [isDownloadingBrochure, setIsDownloadingBrochure] = useState(false);
 
   useEffect(() => {
@@ -447,6 +450,16 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
           pricing: workshop?.pricing,
           status: workshop?.status,
           registrationOpen: true // Will be calculated by the modal based on other factors
+        }}
+      />
+
+      {/* Query Modal */}
+      <WorkshopQueryModal
+        isOpen={isQueryModalOpen}
+        onClose={() => setIsQueryModalOpen(false)}
+        workshop={{
+          id: workshop?.id || '',
+          title: workshop?.title || '',
         }}
       />
 

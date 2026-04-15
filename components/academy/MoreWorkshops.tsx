@@ -2,20 +2,23 @@
 import React, { useEffect, useState } from "react";
 import { WorkshopCard } from "./WorkshopCard";
 import { Workshop } from "@/server/payload-types";
-import { filterWorkshops, getWorkshopStatus } from "@/lib/academy-validation";
+import WorkshopQueryModal from "./WorkshopQueryModal";
 
 interface MoreWorkshopsProps {
   currentWorkshopId?: string;
   limit?: number;
+  workshopTitle?: string;
 }
 
 const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
   currentWorkshopId,
-  limit = 4
+  limit = 4,
+  workshopTitle = "Workshop"
 }) => {
   const [workshops, setWorkshops] = useState<Workshop[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isQueryModalOpen, setIsQueryModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchWorkshops = async () => {
@@ -141,9 +144,24 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
                 >
                   Browse Academy
                 </a>
+                <button
+                  onClick={() => setIsQueryModalOpen(true)}
+                  className="px-5 sm:px-6 py-2.5 sm:py-3 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/90 transition-colors text-sm sm:text-base border border-border"
+                >
+                  Any Query?
+                </button>
               </div>
             </div>
           </div>
+
+          <WorkshopQueryModal
+            isOpen={isQueryModalOpen}
+            onClose={() => setIsQueryModalOpen(false)}
+            workshop={{
+              id: currentWorkshopId || "general",
+              title: workshopTitle
+            }}
+          />
         </div>
       </div>
     );
@@ -172,7 +190,32 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
             </div>
           ))}
         </div>
+
+        {/* Added Query and Browse buttons at the bottom too */}
+        <div className="mt-10 sm:mt-12 md:mt-16 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+          <a
+            href="/ai-academy"
+            className="px-5 sm:px-6 py-2.5 sm:py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm sm:text-base text-center"
+          >
+            Browse Academy
+          </a>
+          <button
+            onClick={() => setIsQueryModalOpen(true)}
+            className="px-5 sm:px-6 py-2.5 sm:py-3 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/90 transition-colors text-sm sm:text-base border border-border"
+          >
+            Any Query?
+          </button>
+        </div>
       </div>
+
+      <WorkshopQueryModal
+        isOpen={isQueryModalOpen}
+        onClose={() => setIsQueryModalOpen(false)}
+        workshop={{
+          id: currentWorkshopId || "general",
+          title: workshopTitle
+        }}
+      />
     </div>
   );
 };
