@@ -194,7 +194,7 @@ const Navbar = ({ user }) => {
                   !searchOpen ? (
                     <div 
                       onClick={() => { setSearchOpen(true); setMenuOpen(false); }} 
-                      className="flex items-center h-11 border border-input bg-background rounded-md px-3 cursor-pointer hover:bg-accent hover:text-accent-foreground transition-all w-32 min-w-32 sm:w-44 sm:min-w-44 overflow-hidden"
+                      className="flex items-center h-11 border border-input bg-background rounded-md px-3 cursor-pointer hover:bg-accent hover:text-accent-foreground transition-all w-40 min-w-40 sm:w-40 sm:min-w-48 overflow-hidden"
                     >
                       <Search className="h-4 w-4 text-[#a1a1aa] shrink-0" />
                       <div className="flex-1 overflow-x-auto no-scrollbar whitespace-nowrap ml-2">
@@ -305,7 +305,20 @@ const Navbar = ({ user }) => {
                     </Link>
                   </li>
                 )}
-
+                  {/* Community - Always visible */}
+                <li>
+                  <Link href="/community" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                    <Icons.communtiy />
+                    COMMUNITY
+                  </Link>
+                </li>
+                      {/* AI Games - Always visible */}
+                <li>
+                  <Link href="/ai-games" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                    <Gamepad2 className="h-4 w-4" />
+                    AI GAMES
+                  </Link>
+                </li>
                 {/* Marketplace - Always visible */}
                 <li>
                   <Link href="/marketplace" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
@@ -323,20 +336,20 @@ const Navbar = ({ user }) => {
                 </li>
 
                 {/* Community - Always visible */}
-                <li>
+                {/* <li>
                   <Link href="/community" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                     <Icons.communtiy />
                     COMMUNITY
                   </Link>
-                </li>
+                </li> */}
 
- {/* AI Games - Always visible */}
-                <li>
+               {/* AI Games - Always visible */}
+                {/* <li>
                   <Link href="/ai-games" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                     <Gamepad2 className="h-4 w-4" />
                     AI GAMES
                   </Link>
-                </li>
+                </li> */}
                 {/* Academy - Always visible */}
                 <li>
                   <Link
@@ -350,7 +363,13 @@ const Navbar = ({ user }) => {
                     ACADEMY
                   </Link>
                 </li>
-
+                    {/* Blogs - Always visible */}
+                <li>
+                  <Link href="/blog" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                    <Icons.blogicon />
+                    BLOGS
+                  </Link>
+                </li>
                 {/* Pricing - Always visible */}
                 <li>
                   <Link href="/pricing" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
@@ -359,13 +378,7 @@ const Navbar = ({ user }) => {
                   </Link>
                 </li>
 
-                {/* Blogs - Always visible */}
-                <li>
-                  <Link href="/blog" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                    <Icons.blogicon />
-                    BLOGS
-                  </Link>
-                </li>
+
 
                 {/* About Us - Always visible */}
                 <li>

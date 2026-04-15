@@ -715,7 +715,7 @@ export default function FixesSection({ videoUrls }: { videoUrls?: { card2?: stri
             </span>
           </h2>
           <p className="mt-4 max-w-[34ch] text-[14px] leading-relaxed text-white/45 md:mt-5 md:max-w-2xl md:text-base">
-            In Joules One platform where you access all tools, create in one place, and make real money on your best work.
+            One platform where you access all tools, create in one place, and make real money on your best work.
           </p>
         </motion.div>
 

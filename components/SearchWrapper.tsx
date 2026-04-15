@@ -1650,53 +1650,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
   const prevQueryRef = React.useRef('');
   const debounceTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
 
-  // ── STEP ICON RENDERER (platform-accurate icons) ──────────────────────────
-  const renderStepIcon = (step: AgentStep) => {
-    // Special: Joule → actual coin logo
-    if (step.icon === 'Joule') {
-      return (
-        <div style={{ 
-          width: 34, 
-          height: 34, 
-          borderRadius: 10, 
-          display: 'flex', 
-          alignItems: 'center', 
-          justifyContent: 'center', 
-          flexShrink: 0, 
-          marginTop: 2, 
-          background: step.iconBg || 'rgba(251,191,36,0.1)',
-        }}>
-          <Image
-            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-            alt="Joules"
-            width={20}
-            height={20}
-            style={{ objectFit: 'contain' }}
-          />
-        </div>
-      );
-    }
-    // Special: Profile → user's actual profile image if available
-    if (step.icon === 'Profile') {
-      const profileUrl = (user as any)?.profileImage?.url;
-      return (
-        <div style={{ width: 34, height: 34, borderRadius: 10, flexShrink: 0, marginTop: 2, overflow: 'hidden', background: step.iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          {profileUrl ? (
-            <Image src={profileUrl} alt="Profile" width={34} height={34} style={{ objectFit: 'cover', width: '100%', height: '100%' }} />
-          ) : (
-            <UserIcon size={18} color={step.iconColor} strokeWidth={2} />
-          )}
-        </div>
-      );
-    }
-    // All other icons: look up in ICON_MAP (sidebar + generic icons)
-    const IconComponent = ICON_MAP[step.icon] || Zap;
-    return (
-      <div style={{ width: 34, height: 34, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 2, background: step.iconBg }}>
-        <IconComponent size={18} color={step.iconColor} strokeWidth={2} />
-      </div>
-    );
-  };
+
 
   useEffect(() => {
     if (onLoadingChange) onLoadingChange(isLoading);
@@ -1919,7 +1873,7 @@ function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFoun
                   </div>
                   {!isLast && <div style={{ width: 1, background: '#1f1f22', flex: 1, minHeight: 14 }} />}
                 </div>
-                {renderStepIcon(step)}
+              
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: useCompactMobileFonts ? 12 : isMobileView ? 12 : 13, fontWeight: 400, color: '#e4e4e7', marginBottom: 3, lineHeight: 1.35, fontFamily: 'inherit' }}>{step.title}</div>
                   <p style={{ fontSize: useCompactMobileFonts ? 12 : isMobileView ? 10 : 12, color: '#52525b', lineHeight: 1.55, marginBottom: (step.primaryBtn || step.secondaryBtn) ? 10 : 0 }}>{step.desc}</p>

@@ -12,7 +12,7 @@ const features = [
     chip: "INR + USD",
     title:(
       <>
-      Buy in <span className="text-violet-400">your currency</span>. Access everything without friction.
+      Buy in <span className="text-violet-400">your currency</span>.<br/> Access everything without friction.
       </>
     ),
     desc: "Purchase Joules in INR via UPI or in USD via card. No forex markup. No failed transactions. No minimum spend to get started. Access the same models global enterprise teams use without the enterprise billing wall.",
@@ -29,7 +29,7 @@ const features = [
     chip: "PAY PER RUN",
     title:(
       <>
-      Every model.<span className="text-violet-400"> One account.</span> Pay only for what you actually run.
+      Every model.<span className="text-violet-400"> One account.</span><br/> Pay only for what you actually run.
       </>
     ) ,
     desc: "Premium text, image, video, and audio models all through one Joule balance. No monthly minimums. Experiment freely. Switch instantly. Stop paying for access you will never fully use.",
@@ -62,7 +62,7 @@ const features = [
     chip: "ONE SESSION",
     title:(
       <>
-      Raw idea to live,<span className="text-violet-400"> earning product </span>in a single session
+      Raw idea to live,<span className="text-violet-400"><br/> earning product </span>in a single session
       </>
     ),
     desc: "No-code builder, instant publish, and a built-in marketplace. Your AI app can be earning before you close the tab. No hosting. No DevOps. No backend. Just your Joules and your idea.",
@@ -120,12 +120,12 @@ function FeaturePanel({ feature }) {
       />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[linear-gradient(180deg,rgba(255,255,255,0.05),transparent)]" />
       <div className="pointer-events-none absolute inset-y-8 left-[168px] hidden w-px bg-white/8 md:block" />
-      <div className="pointer-events-none absolute right-6 top-4 text-[96px] font-semibold tracking-[-0.12em] text-white/[0.08] md:text-[132px]">
+      <div className="pointer-events-none absolute right-2 top-6 text-[120px] font-bold leading-none tracking-tighter text-white/[0.06] transition-all duration-700 md:right-6 md:top-4 md:text-[132px]">
         {feature.step}
       </div>
 
       <div className="relative z-10 grid h-full gap-5 md:grid-cols-[150px_1fr] md:gap-7">
-        <div className="flex h-full min-w-0 flex-col justify-between rounded-[22px] border border-white/10 bg-transparent p-3.5 md:p-4">
+        <div className="hidden h-full min-w-0 flex-col justify-between rounded-[22px] border border-white/10 bg-white/5 p-3.5 backdrop-blur-sm md:flex md:p-4">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white">
               {feature.label}
@@ -147,33 +147,55 @@ function FeaturePanel({ feature }) {
           </span>
         </div>
 
-        <div className="flex h-full min-w-0 flex-col">
-          <div className="flex items-start justify-between gap-4">
-            <h3 className="max-w-none text-[1.35rem] font-semibold leading-[1.05] tracking-[-0.05em] text-[#f0ede8] md:max-w-[18ch] md:text-[2.15rem]">
-              {feature.title}
-            </h3>
-            <span
-              className="hidden rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] md:inline-flex"
-              style={{
-                borderColor: `${feature.accent}40`,
-                background: `${feature.accent}14`,
-                color: feature.accent,
-              }}
-            >
-              {feature.label}
-            </span>
+        <div className="flex h-full min-w-0 flex-col justify-between">
+          <div>
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-wrap items-center gap-2 md:hidden">
+                <span
+                  className="rounded-full bg-white/5 border border-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-[#a1a1aa]"
+                >
+                  {feature.label}
+                </span>
+                <span
+                  className="rounded-full border px-2.5 py-1 text-[10px] font-bold"
+                  style={{
+                    borderColor: `${feature.accent}44`,
+                    background: `${feature.accent}15`,
+                    color: feature.accent,
+                  }}
+                >
+                  {feature.chip}
+                </span>
+              </div>
+
+              <div className="flex items-start justify-between gap-4">
+                <h3 className="max-w-none text-[1.6rem] font-bold leading-[1.1] tracking-tight text-[#f0ede8] md:max-w-[18ch] md:text-[2.15rem]">
+                  {feature.title}
+                </h3>
+                <span
+                  className="hidden rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] md:inline-flex"
+                  style={{
+                    borderColor: `${feature.accent}40`,
+                    background: `${feature.accent}14`,
+                    color: feature.accent,
+                  }}
+                >
+                  {feature.label}
+                </span>
+              </div>
+            </div>
+
+            <p className="mt-4 max-w-full text-[13px] leading-relaxed text-white/58 md:mt-5 md:max-w-[62ch] md:text-base">
+              {feature.desc}
+            </p>
           </div>
 
-          <p className="mt-4 max-w-full text-[13px] leading-relaxed text-white/58 md:mt-5 md:max-w-[62ch] md:text-base">
-            {feature.desc}
-          </p>
-
-          <div className="mt-auto hidden pt-6 md:block">
-            <div className="rounded-[22px] border border-white/10 bg-transparent p-4">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/35">
+          <div className="mt-6">
+            <div className="rounded-[22px] border border-white/10 bg-white/5 p-4 md:bg-transparent">
+              <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">
                 Why It Matters
               </div>
-              <p className="mt-2 text-[15px] leading-relaxed text-[#f0ede8] md:text-base">
+              <p className="mt-1.5 text-[14px] font-medium leading-relaxed text-[#f0ede8] md:mt-2 md:text-base">
                 {feature.highlight}
               </p>
             </div>
@@ -347,12 +369,33 @@ const UnfairAdvantageSection = () => {
             </div>
           </div>
 
-          <div className="mt-10 flex items-center justify-end gap-4">
-            <div className="hidden items-center justify-center rounded-full border border-white/10 bg-white/[0.03] p-2 text-white/55 shadow-[0_10px_24px_-16px_rgba(0,0,0,0.65)] md:flex">
-              <div className="animate-[scrollHint_1.8s_ease-in-out_infinite]">
-                <ArrowRight className="h-4 w-4" />
-              </div>
-            </div>
+          <div className="mt-10 flex items-center justify-end gap-3">
+            <button 
+              onClick={() => {
+                if (scrollRef.current) {
+                  const card = scrollRef.current.querySelector('[data-unfair-card]');
+                  const cardWidth = card?.clientWidth || 500;
+                  scrollRef.current.scrollBy({ left: -(cardWidth + 20), behavior: 'smooth' });
+                }
+              }}
+              className="hidden items-center justify-center rounded-full border border-white/10 bg-white/5 p-2.5 text-white/70 shadow-lg transition-all hover:bg-white/10 hover:text-white active:scale-95 md:flex"
+              aria-label="Previous"
+            >
+              <ChevronRight className="h-5 w-5 rotate-180" />
+            </button>
+            <button 
+              onClick={() => {
+                if (scrollRef.current) {
+                  const card = scrollRef.current.querySelector('[data-unfair-card]');
+                  const cardWidth = card?.clientWidth || 500;
+                  scrollRef.current.scrollBy({ left: cardWidth + 20, behavior: 'smooth' });
+                }
+              }}
+              className="hidden items-center justify-center rounded-full border border-white/10 bg-white/5 p-2.5 text-white/70 shadow-lg transition-all hover:bg-white/10 hover:text-white active:scale-95 md:flex"
+              aria-label="Next"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
           </div>
 
           <div

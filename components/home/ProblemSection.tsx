@@ -165,7 +165,7 @@ function ProblemCard({
           ) : null}
           <h3
             className={cn(
-              "line-clamp-1 max-w-full pr-2 text-[1.18rem] font-semibold leading-[1] tracking-[-0.04em] text-white md:text-[1.35rem] lg:text-[1.5rem]",
+              " max-w-full pr-2 text-[1.18rem] font-semibold leading-[1] tracking-[-0.04em] text-white md:text-[1.35rem] lg:text-[1.5rem]",
               card.headlineClassName
             )}
           >

@@ -267,7 +267,7 @@ export default function GamePlayPage() {
 
   return (
     <div className="min-h-[100dvh] bg-[#070010] text-white flex flex-col" style={{ paddingTop: '70px' }}>
-      <div className="flex-1 w-full max-w-6xl mx-auto px-4 py-6 md:py-8 flex flex-col gap-6 md:gap-8">
+      <div className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 max-w-[1350px] py-6 md:py-8 flex flex-col gap-6 md:gap-8 overflow-x-hidden">
 
         {/* ── Comparing Banner ── */}
         {phase === "comparing" && (
@@ -288,8 +288,8 @@ export default function GamePlayPage() {
           </div>
         )}
 
-        {/* ── Row 1: Difficulty + Timer inline ── */}
-        <div className="flex-shrink-0 relative grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
+        {/* ── Grid: Target & Your Creation ── */}
+        <div className="flex-shrink-0 relative grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10">
           {/* Center Stack (Desktop Only) */}
           <div className="hidden md:flex pointer-events-none absolute inset-0 items-center justify-center z-40">
             <div className="flex flex-col items-center gap-3">
@@ -305,7 +305,7 @@ export default function GamePlayPage() {
           </div>
 
           {/* LEFT: Target Image */}
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-3">
             <div className="flex min-h-14 items-center justify-between">
               <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
                 <Eye className={`w-4 h-4 ${theme.icon}`} />
@@ -323,9 +323,9 @@ export default function GamePlayPage() {
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="relative w-full aspect-square max-w-[500px] mx-auto rounded-2xl overflow-hidden border-2 border-[hsl(var(--border))] shadow-2xl bg-[hsl(var(--card))]"
+              className="relative w-full aspect-square max-w-[500px] mx-auto rounded-3xl overflow-hidden border-2 border-[hsl(var(--border))] shadow-2xl bg-[hsl(var(--card))]"
             >
-              <div className={`absolute top-3 right-3 z-30 rounded-full px-2.5 py-1 text-[11px] font-semibold shadow-lg backdrop-blur-sm ${difficultyBadgeClass}`}>
+              <div className={`absolute top-4 right-4 z-30 rounded-full px-3 py-1 text-[11px] font-semibold shadow-lg backdrop-blur-sm ${difficultyBadgeClass}`}>
                 {DIFFICULTY_LABELS[roundData.difficulty] || roundData.difficulty}
               </div>
               <AnimatePresence>
@@ -334,9 +334,9 @@ export default function GamePlayPage() {
                     initial={{ opacity: 0, y: -10, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                    className={`absolute top-14 left-3 right-3 z-30 bg-black/80 backdrop-blur-md border ${theme.hintBorder} rounded-xl px-3.5 py-2.5 text-xs text-white/90 shadow-2xl flex items-start gap-2.5`}
+                    className={`absolute top-16 left-4 right-4 z-30 bg-black/80 backdrop-blur-md border ${theme.hintBorder} rounded-2xl px-4 py-3 text-sm text-white/90 shadow-2xl flex items-start gap-3`}
                   >
-                    <Lightbulb className={`w-4 h-4 flex-shrink-0 mt-px ${theme.icon}`} />
+                    <Lightbulb className={`w-5 h-5 flex-shrink-0 mt-px ${theme.icon}`} />
                     <span className="leading-relaxed font-medium">Study the style, composition, lighting, colors, and subject carefully.</span>
                   </motion.div>
                 )}
@@ -356,7 +356,7 @@ export default function GamePlayPage() {
                   t.parentElement!.innerHTML += '<div class="w-full h-full flex flex-col items-center justify-center gap-2 text-red-400"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span class="text-sm">Image expired. Please start a new round.</span></div>'
                 }}
               />
-              <div className="absolute top-3 left-3 bg-black/60 backdrop-blur rounded-full px-3 py-1 text-xs font-bold text-white">
+              <div className="absolute top-4 left-4 bg-black/60 backdrop-blur rounded-full px-3.5 py-1.5 text-xs font-bold text-white">
                 🎯 Target
               </div>
 
@@ -378,41 +378,45 @@ export default function GamePlayPage() {
           </div>
 
           {/* RIGHT: Your Creation */}
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-3">
             <div className="flex min-h-14 items-center gap-3">
-              
               <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
                 <Sparkles className={`w-4 h-4 ${theme.icon}`} />
                 Your Creation
               </h2>
             </div>
 
-            <div className={`relative w-full aspect-square max-w-[500px] mx-auto rounded-2xl overflow-hidden border-2 bg-[hsl(var(--card))] transition-all duration-300 ${
+            <div className={`relative w-full aspect-square max-w-[500px] mx-auto rounded-3xl overflow-hidden border-2 bg-[hsl(var(--card))] transition-all duration-300 ${
               userImageUrl ? 'border-green-500/40 shadow-lg' : `border-dashed ${theme.placeholderBorder}`
             }`}>
               {/* Placeholder */}
               {phase === "writing" && !userImageUrl && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-[hsl(var(--muted-foreground))]">
                   <div className={`p-3 rounded-full bg-[hsl(var(--card))] border-2 border-dashed ${theme.placeholderBorder}`}>
-                    <Sparkles className={`w-8 h-8 ${theme.icon} opacity-50`} />
+                    <Sparkles className={`w-10 h-10 ${theme.icon} opacity-50`} />
                   </div>
                   <div className="text-center px-4">
-                    <p className="font-semibold text-sm text-white/80">Your Image Will Appear Here</p>
-                    <p className="text-xs mt-1">Write your prompt below and hit Generate!</p>
+                    <p className="font-semibold text-base text-white/80">Your Image Will Appear Here</p>
+                    <p className="text-xs mt-1 text-muted-foreground">Write your prompt below and hit Generate!</p>
                   </div>
                 </div>
               )}
 
               {/* Generating */}
               {phase === "generating" && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-                  <Sparkles
-                    className={`h-8 w-8 ${theme.icon} animate-spin`}
-                    style={{ animationDuration: '1.5s' }}
-                  />
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
+                  <div className="relative">
+                    <Sparkles
+                      className={`h-12 w-12 ${theme.icon} animate-spin`}
+                      style={{ animationDuration: '2s' }}
+                    />
+                    <div className="absolute inset-0 animate-ping opacity-20">
+                      <Sparkles className={`h-12 w-12 ${theme.icon}`} />
+                    </div>
+                  </div>
                   <div className="text-center px-4">
-                    <p className="font-semibold text-white text-sm">Generating output...</p>
-                    <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Please wait…</p>
+                    <p className="font-semibold text-white text-base">Generating output...</p>
+                    <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">AI is crafting your masterpiece</p>
                   </div>
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -skew-x-12 animate-shimmer" />
                 </div>
@@ -431,7 +435,7 @@ export default function GamePlayPage() {
                     onDragStart={(e) => e.preventDefault()}
                     style={{ pointerEvents: 'none', WebkitUserDrag: 'none' } as any}
                   />
-                  <div className="absolute top-3 left-3 bg-green-500/80 backdrop-blur rounded-full px-3 py-1 text-xs font-bold text-white">
+                  <div className="absolute top-4 left-4 bg-green-500/80 backdrop-blur rounded-full px-3.5 py-1.5 text-xs font-bold text-white">
                     ✅ Your Image
                   </div>
 
@@ -455,8 +459,8 @@ export default function GamePlayPage() {
           </div>
         </div>
 
-        {/* ── Row 3: Centered textarea ── */}
-        <div className="flex-1 flex flex-col justify-center gap-3 max-w-2xl w-full mx-auto pb-8">
+        {/* ── Input Area: Chatbot Style ── */}
+        <div className="flex-1 flex flex-col justify-center gap-4 max-w-3xl w-full mx-auto pb-10">
           <div className="flex items-center justify-end md:hidden">
             <CountdownTimer
               totalSeconds={roundData.timeLimit}
@@ -466,96 +470,108 @@ export default function GamePlayPage() {
             />
           </div>
 
-          {/* Submit & See Score — above textarea */}
+          {/* Submit & See Score — floating above */}
           {userImageUrl && (
             <motion.button
-              initial={{ opacity: 0, y: -6 }}
+              initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
               onClick={handleCompare}
               disabled={phase === "comparing"}
-              className="w-full bg-gradient-to-tr from-violet-500 to-primary to-40% hover:opacity-80 disabled:opacity-60 text-white font-bold py-3.5 rounded-full flex items-center justify-center gap-2 transition-all shadow-lg hover:shadow-[0_0_20px_rgba(139,92,246,0.4)] ease-in-out"
+              className="w-full bg-primary hover:opacity-90 disabled:opacity-60 text-primary-foreground font-bold py-4 rounded-2xl flex items-center justify-center gap-3 transition-all shadow-xl hover:shadow-primary/20 ease-in-out border border-white/10"
             >
               {phase === "comparing" ? (
                 <>
                   <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  Comparing
+                  Comparing Results...
                 </>
               ) : (
                 <>
-                  <Send className="w-4 h-4" />
+                  <Send className="w-5 h-5" />
                   Submit & See Score
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-5 h-5" />
                 </>
               )}
             </motion.button>
           )}
 
-          <div className="relative group">
-            {/* Tooltip — top right */}
-            <div className="absolute -top-7 right-0 flex items-center gap-1 text-[10px] text-amber-400/80 font-medium">
-              <Info className="w-3 h-3" />
-              Copy &amp; paste not allowed — type or use mic
+          <div className="bg-background/20 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-[0_20px_40px_-10px_rgba(0,0,0,0.5)] overflow-hidden group/box transition-all duration-300 hover:border-white/30">
+            <div className="p-4 relative">
+              {/* Tooltip */}
+              <div className="absolute -top-6 right-4 flex items-center gap-1.5 text-[10px] text-amber-400 group-hover:text-amber-300 transition-colors font-bold uppercase tracking-wider">
+                <Info className="w-3 h-3" />
+                Copy &amp; paste blocked
+              </div>
+
+              <textarea
+                value={userPrompt}
+                onChange={(e) => setUserPrompt(e.target.value)}
+                onPaste={(e) => e.preventDefault()}
+                onDrop={(e) => e.preventDefault()}
+                disabled={phase !== "writing"}
+                placeholder="Describe the image in detail... colors, style, mood, composition!"
+                rows={3}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault()
+                    if (phase === "writing" && userPrompt.trim()) handleGenerate()
+                  }
+                }}
+                className="w-full bg-transparent border-none outline-none focus:ring-0 text-base text-white placeholder:text-muted-foreground/50 resize-none transition-all duration-200 disabled:opacity-50"
+              />
             </div>
 
-            <textarea
-              value={userPrompt}
-              onChange={(e) => setUserPrompt(e.target.value)}
-              onPaste={(e) => e.preventDefault()}
-              onDrop={(e) => e.preventDefault()}
-              disabled={phase !== "writing"}
-              placeholder="Describe the image in detail... colors, style, mood, composition!"
-              rows={4}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault()
-                  if (phase === "writing" && userPrompt.trim()) handleGenerate()
-                }
-              }}
-              className={`w-full bg-[hsl(var(--card))] border-2 border-[hsl(var(--border))] ${theme.textareaHover} ${theme.textareaFocus} rounded-2xl pl-4 pr-24 py-3 text-sm text-white placeholder:text-[hsl(var(--muted-foreground))] resize-none outline-none transition-all duration-200 disabled:opacity-80 shadow-inner`}
-            />
-            <div className="absolute bottom-3 right-2 sm:right-3 flex items-center gap-1.5">
-              {/* Mic button */}
-              <button
-                onClick={handleVoiceInput}
-                disabled={phase !== "writing"}
-                title={isListening ? "Stop listening" : "Speak your prompt"}
-                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 border
-                  ${isListening
-                    ? "bg-red-500 border-red-400 text-white animate-pulse shadow-lg shadow-red-500/30"
-                    : phase !== "writing"
-                      ? "bg-white/5 border-white/10 text-white/30 cursor-not-allowed"
-                      : "bg-white/5 border-white/10 text-gray-400 hover:bg-white/10 hover:text-white"
-                  }`}
-              >
-                {isListening ? <Volume2 className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-              </button>
+            <div className="flex items-center justify-between p-3 px-4 bg-white/[0.02] border-t border-white/[0.05]">
+              <div className="text-[10px] font-medium text-muted-foreground hidden sm:block">
+                Type your prompt and press Enter
+              </div>
+              <div className="flex-1 sm:hidden" />
+              
+              <div className="flex items-center gap-2.5">
+                {/* Mic button */}
+                <button
+                  onClick={handleVoiceInput}
+                  disabled={phase !== "writing"}
+                  title={isListening ? "Stop listening" : "Speak your prompt"}
+                  className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 border shadow-lg
+                    ${isListening
+                      ? "bg-red-500 border-red-400 text-white animate-pulse shadow-red-500/30"
+                      : phase !== "writing"
+                        ? "bg-secondary/40 border-white/5 text-white/20 cursor-not-allowed"
+                        : "bg-secondary text-foreground hover:bg-secondary/80 border-white/10"
+                    }`}
+                >
+                  {isListening ? (
+                    <Volume2 className="w-6 h-6" strokeWidth={2.5} />
+                  ) : (
+                    <Mic className="w-6 h-6" strokeWidth={2.5} />
+                  )}
+                </button>
 
-              {/* Send button */}
-              <button
-                onClick={handleGenerate}
-                disabled={phase !== "writing" || !userPrompt.trim()}
-                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200
-                  ${
-                    phase !== "writing" || !userPrompt.trim()
-                      ? "bg-violet-500/20 text-white/80 cursor-not-allowed border border-violet-400/20"
-                      : "bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:shadow-primary/40 hover:scale-105 active:scale-95 border border-white/10"
-                  }`}
-              >
-                {phase === "generating" ? (
-                  <div className="flex items-center justify-center w-6 h-6 rounded-md bg-red-500 text-white">
-                    <Square className="w-3 h-3 fill-current" />
-                  </div>
-                ) : (
-                  <Send className="w-4 h-4" />
-                )}
-              </button>
+                {/* Send/Stop button */}
+                <button
+                  onClick={() => phase === "generating" ? null : handleGenerate()}
+                  disabled={phase === "writing" && !userPrompt.trim()}
+                  className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 shadow-lg active:scale-95 border
+                    ${
+                      phase === "generating"
+                        ? "bg-red-500 border-red-400 text-white shadow-red-500/30"
+                        : phase !== "writing" || !userPrompt.trim()
+                          ? "bg-zinc-900 border-white/5 text-zinc-600 cursor-not-allowed"
+                          : "bg-primary border-white/10 text-primary-foreground shadow-primary/25 hover:opacity-90 active:scale-95"
+                    }`}
+                >
+                  {phase === "generating" ? (
+                    <Square className="w-5 h-5 fill-current" />
+                  ) : (
+                    <Send className="w-6 h-6 ml-0.5" strokeWidth={2.5} />
+                  )}
+                </button>
+              </div>
             </div>
           </div>
-
         </div>
-
       </div>
     </div>
   )

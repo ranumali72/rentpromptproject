@@ -91,8 +91,9 @@ export default function FourStepsSection() {
       <div className="max-w-6xl mx-auto mb-16">
         <h2 className="text-4xl md:text-6xl font-bold leading-tight tracking-tight">
           Zero to{" "}
-          <span className="text-violet-400">your first Joule earned</span> 
-          <br className="hidden md:block" />
+          <span className="text-violet-400">your first Joule earned </span> 
+          {/* <br className="hidden md:block" /> */}
+          <br />
           Faster than you think.
         </h2>
         <p className="text-gray-400 mt-5 text-sm md:text-lg max-w-2xl leading-relaxed">
