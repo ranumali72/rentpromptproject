@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Workshop, Media } from '@/server/payload-types';
 import { Card, CardContent } from "@/components/ui/card";
-import { Clock, Monitor, Globe, CheckCircle, Users, Award, BookOpen, Target, TrendingUp, Calendar } from "lucide-react";
+import { Clock, Monitor, Globe, CheckCircle, Users, Award, BookOpen, Target, TrendingUp, Calendar, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -436,6 +436,8 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                 </Button>
               )}
             </div>
+            
+            
           </div>
         </div>
       </div>

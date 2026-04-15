@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { WorkshopCard } from "./WorkshopCard";
 import { Workshop } from "@/server/payload-types";
 import WorkshopQueryModal from "./WorkshopQueryModal";
+import { ArrowRight } from "lucide-react";
 
 interface MoreWorkshopsProps {
   currentWorkshopId?: string;
@@ -137,21 +138,23 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
               <p className="text-sm sm:text-base text-muted-foreground mb-5 sm:mb-6 max-w-md mx-auto px-4">
                 No other workshops are currently available. We're preparing exciting new workshops for you. Check back soon!
               </p>
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+              <div className="flex justify-center">
                 <a
                   href="/ai-academy"
-                  className="px-5 sm:px-6 py-2.5 sm:py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm sm:text-base"
+                  className="px-6 py-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-all text-sm sm:text-base font-semibold"
                 >
                   Browse Academy
                 </a>
-                <button
-                  onClick={() => setIsQueryModalOpen(true)}
-                  className="px-5 sm:px-6 py-2.5 sm:py-3 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/90 transition-colors text-sm sm:text-base border border-border"
-                >
-                  Any Query?
-                </button>
               </div>
             </div>
+            
+            <button
+              onClick={() => setIsQueryModalOpen(true)}
+              className="mt-6 text-muted-foreground hover:text-secondary-foreground transition-all flex items-center gap-2 mx-auto text-sm sm:text-base font-medium group"
+            >
+              <span>Ask Your Workshop Doubts</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </button>
           </div>
 
           <WorkshopQueryModal
@@ -192,18 +195,20 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
         </div>
 
         {/* Added Query and Browse buttons at the bottom too */}
-        <div className="mt-10 sm:mt-12 md:mt-16 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+        <div className="mt-10 sm:mt-12 md:mt-16 flex flex-col items-center gap-4">
           <a
             href="/ai-academy"
-            className="px-5 sm:px-6 py-2.5 sm:py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm sm:text-base text-center"
+            className="px-8 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-all text-sm sm:text-base font-semibold shadow-md hover:shadow-lg hover:scale-[1.02]"
           >
             Browse Academy
           </a>
+          
           <button
             onClick={() => setIsQueryModalOpen(true)}
-            className="px-5 sm:px-6 py-2.5 sm:py-3 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/90 transition-colors text-sm sm:text-base border border-border"
+            className="text-muted-foreground hover:text-secondary-foreground transition-all flex items-center gap-2 text-sm sm:text-base font-medium group mt-2"
           >
-            Any Query?
+            <span>Any Query</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </button>
         </div>
       </div>
