@@ -93,7 +93,7 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -15 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="rounded-lg max-w-full mx-auto text-white"
+      className="max-w-full mx-auto text-white"
     >
       <div className="mb-10 text-center sm:text-left w-full">
         <h2 className="text-3xl md:text-4xl font-black text-white tracking-tight mb-3 text-wrap text-balance">
