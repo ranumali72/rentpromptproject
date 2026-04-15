@@ -100,7 +100,7 @@ const ProductCheckout = () => {
             const { razorpayOrderId, amount, currency, keyId } = initData;
 
             const options = {
-                key: keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+                key: keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
                 amount: String(amount),
                 currency: currency || "INR",
                 name: "RentPrompts",
