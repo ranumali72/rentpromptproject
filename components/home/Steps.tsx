@@ -142,13 +142,12 @@ export default function FourStepsSection() {
               </div>
 
               {/* Label */}
-              <motion.span
-                animate={{ color: current === i ? "#ffffff" : "#6b7280" }}
-                transition={{ duration: 0.3 }}
-                className="text-base font-semibold mt-2.5 md:mt-2.5 hidden md:block"
+              <span
+                style={{ color: current === i ? s.color : "#6b7280" }}
+                className="text-base font-semibold mt-2.5 md:mt-2.5 hidden md:block transition-colors duration-300"
               >
                 {s.label}
-              </motion.span>
+              </span>
             </button>
           ))}
         </div>

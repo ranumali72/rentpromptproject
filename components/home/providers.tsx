@@ -659,12 +659,14 @@ const demoIcons: FloatingIconsHeroProps['icons'] = [
 export default function FloatingIconsSection() {
   return (
     <FloatingIconsHero
-      title={
-        <>
-           AI is incredibly powerful — but it&apos;s
-          <span className="block text-violet-400">still out of reach for most people.</span>
-        </>
-      }
+title={
+  <>
+    AI is incredibly powerful but it&apos;s <br />
+    still <span className="text-violet-400">out of reach</span> for most people.
+  </>
+}
+
+
       subtitle={
         <div className="mx-auto max-w-lg">
           <p className="text-lg md:text-xl text-white/70">

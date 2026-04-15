@@ -92,9 +92,9 @@ export default function TopGenerationsCarousel({
                                     onPeriodChange(p);
                                 }}
                                 className={cn(
-                                    "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-xs font-normal md:font-bold transition-all border",
+                                    "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-md font-normal md:font-bold transition-all border",
                                     period === p
-                                        ? "bg-secondary-foreground/10 border-secondary-foreground text-secondary-foreground shadow-[0_0_10px_rgba(167,139,250,0.2)]"
+                                        ? "bg- border-text-secondary-foreground text-secondary-foreground shadow-[0_0_10px_rgba(var(--primary),0.2)]"
                                         : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
                                 )}
                             >

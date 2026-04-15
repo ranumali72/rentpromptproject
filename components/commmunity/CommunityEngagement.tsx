@@ -89,7 +89,7 @@ export default function CommunityEngagement() {
   const [loadingEarners, setLoadingEarners] = useState(true);
   
   const [timeFilter, setTimeFilter] = useState<'week' | 'month' | 'all'>('all');
-  const [sourceFilter, setSourceFilter] = useState<'all' | "bounty" | 'game' | 'battle' | 'remix'>('bounty');
+  const [sourceFilter, setSourceFilter] = useState<'all' | "bounty" | 'game' | 'battle' | 'remix'>('all');
   const [hallOfFameFilter, setHallOfFameFilter] = useState<'week' | 'month' | 'all'>('all');
   
   const [hasMore, setHasMore] = useState(true);
@@ -290,7 +290,7 @@ export default function CommunityEngagement() {
                 className="text-white/70 text-sm md:text-base max-w-xl mx-auto pt-4 leading-relaxed font-medium"
             >
                 RentPrompts is the community where human creativity meets AI. <br />
-                Build, compete, learn, and earn — all in one place. No gatekeeping. No limits.
+                Learn, build, compete and earn all in one place. No gatekeeping. No limits.
             </motion.p>
 
             {/* CTA Buttons */}
@@ -333,7 +333,7 @@ export default function CommunityEngagement() {
                                 Top Earners
                             </h3>
                              <p className="text-muted-foreground font-medium tracking-wide text-[10px] md:text-sm">
-                                Ranked by <span className="text-foreground font-bold">Battles</span>, <span className="text-foreground font-bold">Remixes</span> & <span className="text-foreground font-bold">Games</span> Earnings.
+                                Ranked by <span className="text-foreground font-bold">Bounties</span>,<span className="text-foreground font-bold">Battles</span>, <span className="text-foreground font-bold">Remixes</span> & <span className="text-foreground font-bold">Games</span> Earnings.
                             </p>
                         </div>
 
@@ -344,9 +344,9 @@ export default function CommunityEngagement() {
                                     key={src}
                                     onClick={() => setSourceFilter(src)}
                                     className={cn(
-                                        "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-xs font-normal md:font-bold transition-all border",
+                                        "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-md font-normal md:font-bold transition-all border",
                                         sourceFilter === src
-                                            ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]"
+                                            ? "bg- border-text-secondary-foreground text-secondary-foreground shadow-[0_0_10px_rgba(var(--primary),0.2)]"
                                             : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
                                     )}
                                 >
@@ -363,9 +363,9 @@ export default function CommunityEngagement() {
                                 key={period}
                                 onClick={() => setTimeFilter(period)}
                                 className={cn(
-                                    "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-xs font-normal md:font-bold transition-all border",
+                                    "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-md font-normal md:font-bold transition-all border",
                                     timeFilter === period
-                                        ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]"
+                                        ? "bg- border-text-secondary-foreground text-secondary-foreground shadow-[0_0_10px_rgba(var(--primary),0.2)]"
                                         : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
                                 )}
                             >
@@ -770,17 +770,18 @@ export default function CommunityEngagement() {
                                      setHallOfFameFilter(period);
                                  }}
                                  className={cn(
-                                     "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-xs font-normal md:font-bold transition-all border",
+                                     "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-md font-normal md:font-bold transition-all border",
                                      hallOfFameFilter === period
-                                         ? "bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(var(--primary),0.2)]"
-                                         : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
+  ? "bg- border-text-secondary-foreground text-secondary-foreground shadow-[0_0_10px_rgba(var(--primary),0.2)]"
+                                        : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10 hover:text-white"
+
                                  )}
                              >
                                  {period === 'week' ? 'This Week' : period === 'month' ? 'This Month' : 'All Time'}
                              </button>
                          ))}
                      </div>
-                     <Link href="/generate/ai-chat?mode=remix" className="text-xs text-muted-foreground hover:text-primary transition-colors hidden md:flex items-center gap-1">
+                     <Link href="/generate/ai-chat?mode=remix" className="text-md text-muted-foreground hover:text-secondary-foreground transition-colors hidden md:flex items-center gap-1">
                          View all <ArrowRight className="w-3 h-3" />
                      </Link>
                 </div>
