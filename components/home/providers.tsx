@@ -661,7 +661,7 @@ export default function FloatingIconsSection() {
     <FloatingIconsHero
 title={
   <>
-    AI is incredibly powerful but it&apos;s <br />
+    AI is incredibly powerful but it&apos;s <br className='hidden sm:block'/>
     still <span className="text-violet-400">out of reach</span> for most people.
   </>
 }
@@ -673,7 +673,7 @@ title={
             It&apos;s fragmented, expensive, and hard to manage.
           </p>
           <p className="mt-1 text-sm text-muted-foreground md:text-base">
-            You pay for multiple tools, create in different places, and still don’t fully utilize them — and your best work earns nothing.
+            No more paying for multiple tools and creating in different places. Pay what you use.
           </p>
         </div>
       }

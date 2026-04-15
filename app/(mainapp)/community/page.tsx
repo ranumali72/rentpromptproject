@@ -182,22 +182,22 @@ const Page = async () => {
   return (
     <Container>
       {/* ---------------------- Hero Section --------------------*/}
-      <div className="my-16">
+      <div className="my-10 md:my-16">
         <CommunityHeroSec />
       </div>
 
       {/* ---------------------- Community Engagement (Battle/Remix/Leaderboard) --------------------*/}
-      <div className="my-24">
+      <div className="my-12 md:my-24">
         <CommunityEngagement />
       </div>
 
       {/* ---------------------- Four Ways to Earn Section --------------------*/}
-      <div className="my-16">
+      <div className="my-10 md:my-16">
         <FourWaysToEarn />
       </div>
 
       {/* ---------------------- Community Stats Marquee --------------------*/}
-      <div className="my-16">
+      <div className="my-10 md:my-16">
         <CommunityStats />
       </div>
 

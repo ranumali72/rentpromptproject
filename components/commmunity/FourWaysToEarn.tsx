@@ -63,8 +63,8 @@ const EARN_PATHS = [
 
 export default function FourWaysToEarn() {
   return (
-    <section  className="py-4 relative overflow-hidden">
-      <div className="container px-4 mx-auto space-y-10">
+    <section className="py-6 md:py-24 relative overflow-hidden">
+      <div className="container px-5 mx-auto space-y-8 md:space-y-20">
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto space-y-2">
@@ -107,7 +107,7 @@ export default function FourWaysToEarn() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.1 }}
-              className="group relative p-6 rounded-3xl border border-white/5 bg-gradient-to-br from-card/80 to-card/20 backdrop-blur-xl shadow-2xl hover:border-white/10 transition-all duration-500 flex flex-col justify-between"
+              className="group relative p-6 md:p-8 rounded-[2rem] border border-white/10 bg-gradient-to-br from-white/[0.03] to-transparent backdrop-blur-xl shadow-2xl hover:border-white/20 transition-all duration-500 flex flex-col justify-between"
             >
               <div className="space-y-4">
                 {/* Icon */}
@@ -125,11 +125,11 @@ export default function FourWaysToEarn() {
                 </div>
 
                 {/* List Items */}
-                <div id="communityStats" className="space-y-1.5 pt-1">
+                <div id="communityStats" className="space-y-2 pt-2">
                   {path.items.map((item, i) => (
-                    <div key={i} className="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/5 group-hover:bg-white/10 transition-colors">
-                      <span className="text-[13px] font-medium text-white/70">{item.label}</span>
-                      <span className={`text-[13px] font-black ${item.valueColor || 'text-secondary-foreground'}`}>{item.value}</span>
+                    <div key={i} className="flex items-center justify-between p-3 rounded-2xl bg-white/[0.03] border border-white/5 group-hover:bg-white/[0.06] group-hover:border-white/10 transition-all duration-300">
+                      <span className="text-[12px] md:text-[13px] font-medium text-white/60 group-hover:text-white/80 transition-colors">{item.label}</span>
+                      <span className={`text-[12px] md:text-[13px] font-bold ${item.valueColor || 'text-secondary-foreground'}`}>{item.value}</span>
                     </div>
                   ))}
                 </div>
@@ -154,7 +154,7 @@ export default function FourWaysToEarn() {
               </div>
 
               {/* Decorative Glow */}
-              <div className="absolute -z-10 inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-500 bg-gradient-to-br from-primary/20 to-transparent rounded-3xl blur-2xl" />
+              <div className="absolute -z-10 inset-0 opacity-10 group-hover:opacity-30 transition-opacity duration-700 bg-[radial-gradient(circle_at_50%_120%,rgba(124,58,237,0.1),transparent)] rounded-[2rem]" />
             </motion.div>
           ))}
         </div>

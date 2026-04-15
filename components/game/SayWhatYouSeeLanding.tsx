@@ -403,7 +403,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
       </div>
 
       <div className="mx-auto mt-10 max-w-5xl rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#12091f] via-[#0d0617] to-[#151029] p-6 md:p-8">
-        <div className="grid gap-6 md:grid-cols-[1.1fr_0.9fr] md:items-center">
+        <div className="grid gap-6 md:grid-cols-[1.1fr_0.9fr] md:items-center px-4">
           <div>
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-gray-300">
               Focused game page
