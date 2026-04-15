@@ -124,7 +124,7 @@ import {
 } from "lucide-react";
 
 const bundleTypeOptions = [
-  { value: "prompt", label: "Prompt" },
+  { value: "prompts", label: "Prompts" },
   { value: "images", label: "Images" },
   { value: "videos", label: "Videos" },
   { value: "audios", label: "Audios" },
@@ -609,11 +609,11 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-10">
             {formData.listingCategory === "bundle" && (
-              <div className="group">
-                <label className="block text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-2">
-                  <Paintbrush size={14} />
-                  Bundle type
-                  <span className="text-red-500 -ml-1">*</span>
+              <div className="group min-w-0">
+                <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-2 flex-wrap">
+                  <Paintbrush size={14} className="shrink-0" />
+                  <span className="min-w-0 break-words text-wrap">Bundle type</span>
+                  <span className="text-red-500 -ml-1 shrink-0">*</span>
                 </label>
                 <Select
                   options={bundleTypeOptions}
@@ -661,8 +661,8 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
                     }),
                     menu: (base) => ({
                       ...base,
-                      backgroundColor: "#1e1e2c",
-                      border: "1px solid rgba(255, 255, 255, 0.1)",
+                      backgroundColor: "hsl(var(--card))",
+                      border: "1px solid hsl(var(--border))",
                       borderRadius: "1rem",
                       overflow: "hidden",
                       boxShadow: "0 20px 40px -10px rgba(0,0,0,0.5)",
@@ -699,10 +699,10 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
             )}
 
             <div
-              className={`group md:mt-6 lg:mt-0 ${formData.listingCategory !== "bundle" ? "lg:col-span-2" : ""}`}
+              className={`group min-w-0 md:mt-6 lg:mt-0 ${formData.listingCategory !== "bundle" ? "lg:col-span-2" : ""}`}
             >
-              <label className="block text-xs font-bold tracking-widest mb-3 text-white/70 uppercase">
-                Which category fits best?
+              <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex flex-wrap">
+                <span className="min-w-0 break-words text-wrap">Which category fits best?</span>
               </label>
               <Select
                 options={productCategories}
@@ -733,14 +733,15 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
                   }),
                   menu: (base) => ({
                     ...base,
-                    backgroundColor: "#1e1e2c",
-                    border: "1px solid rgba(255, 255, 255, 0.1)",
+                    backgroundColor: "hsl(var(--card))",
+                    border: "1px solid hsl(var(--border))",
                     borderRadius: "1rem",
                     overflow: "hidden",
                     boxShadow: "0 20px 40px -10px rgba(0,0,0,0.5)",
                   }),
                   menuList: (base) => ({
                     ...base,
+                    paddingBottom: "4px",
                     "::-webkit-scrollbar": {
                       display: "none",
                     },
@@ -761,12 +762,11 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
             </div>
 
             {formData.listingCategory === "bundle" &&
-              formData.bundleType === "prompt" && (
-                <div className="group lg:col-span-2 border-t border-white/10 pt-8 mt-2">
-                  <label className="block text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-2">
-                    <Paintbrush size={14} />
-                    Which type of prompt?
-                    <span className="text-red-500 -ml-1">*</span>
+              formData.bundleType === "prompts" && (
+                <div className="group lg:col-span-2 border-t border-white/10 pt-8 mt-2 min-w-0">
+                  <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-2">
+                    <Paintbrush size={14} className="shrink-0" />
+                    <span className="min-w-0 break-words text-wrap">What output type does your prompt generate? <span className="text-red-500">*</span></span>
                   </label>
                   <Select
                     isMulti
@@ -776,6 +776,7 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
                     getOptionValue={(e) => e.value}
                     value={generationTypeSelection}
                     onChange={handleGenerationTypeChange}
+                    hideSelectedOptions={false}
                     placeholder="Select prompt types..."
                     styles={{
                       control: (base, state) => ({
@@ -821,17 +822,22 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
                       option: (base, state) => ({
                         ...base,
                         backgroundColor: state.isFocused
-                          ? "rgba(59,130,246,0.1)"
-                          : "transparent",
+                          ? "rgba(59,130,246,0.15)"
+                          : state.isSelected
+                            ? "rgba(59,130,246,0.08)"
+                            : "transparent",
                         color: state.isFocused
                           ? "#3b82f6"
-                          : "hsl(var(--card-foreground))",
+                          : state.isSelected
+                            ? "#93c5fd"
+                            : "white",
                         cursor: "pointer",
-                        fontWeight: state.isFocused ? 700 : 500,
+                        fontWeight:
+                          state.isFocused || state.isSelected ? 700 : 500,
                       }),
                       input: (base) => ({
                         ...base,
-                        color: "hsl(var(--card-foreground))",
+                        color: "white",
                       }),
                     }}
                   />
@@ -844,11 +850,10 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
               )}
 
             {formData.listingCategory === "bundle" &&
-              formData.bundleType === "prompt" && (
-                <div className="group lg:col-span-2 border-t border-white/10 pt-8 mt-2">
-                  <label className="block text-xs font-bold tracking-widest mb-3 text-white/70 uppercase">
-                    Which AI models work with this?{" "}
-                    <span className="text-red-500">*</span>
+              formData.bundleType === "prompts" && (
+                <div className="group lg:col-span-2 border-t border-white/10 pt-8 mt-2 min-w-0">
+                  <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase">
+                    <span className="min-w-0 break-words text-wrap">Which AI models are compatible with this prompt? <span className="text-red-500">*</span></span>
                   </label>
                   <Select
                     isMulti
@@ -862,6 +867,7 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
                     value={generationModel}
                     onChange={handleModelChange}
                     isLoading={generationModels?.length === 0}
+                    hideSelectedOptions={false}
                     placeholder="Search or select models..."
                     styles={{
                       control: (base, state) => ({
@@ -904,30 +910,43 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
                         overflow: "hidden",
                         boxShadow: "0 20px 40px -10px rgba(0,0,0,0.4)",
                       }),
+                      menuList: (base) => ({
+                        ...base,
+                        "::-webkit-scrollbar": {
+                          display: "none",
+                        },
+                        msOverflowStyle: "none",
+                        scrollbarWidth: "none",
+                      }),
                       option: (base, state) => ({
                         ...base,
                         backgroundColor: state.isFocused
-                          ? "rgba(59,130,246,0.1)"
-                          : "transparent",
+                          ? "rgba(59,130,246,0.15)"
+                          : state.isSelected
+                            ? "rgba(59,130,246,0.08)"
+                            : "transparent",
                         color: state.isFocused
                           ? "#3b82f6"
-                          : "hsl(var(--card-foreground))",
+                          : state.isSelected
+                            ? "#93c5fd"
+                            : "white",
                         cursor: "pointer",
-                        fontWeight: state.isFocused ? 700 : 500,
+                        fontWeight:
+                          state.isFocused || state.isSelected ? 700 : 500,
                       }),
                       input: (base) => ({
                         ...base,
-                        color: "hsl(var(--card-foreground))",
+                        color: "white",
                       }),
                     }}
                   />
                 </div>
               )}
 
-            <div className="group lg:col-span-2 border-t border-white/10 pt-8 mt-2">
-              <label className="block text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-1.5">
-                Set your price (In Credits){" "}
-                <span className="text-red-500">*</span>
+            <div className="group lg:col-span-2 border-t border-white/10 pt-8 mt-2 min-w-0">
+              <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-1.5 flex-wrap">
+                <span className="min-w-0 break-words text-wrap">Set your price (In Credits)</span>
+                <span className="text-red-500 shrink-0">*</span>
               </label>
               <div className="relative w-full md:w-1/2">
                 <Input
@@ -1189,7 +1208,7 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
                   </button>
                 </motion.div>
               )}
-              <p className="text-xs text-white/50 mt-5 font-bold tracking-wide uppercase leading-relaxed opacity-80 pl-2">
+              <p className="w-full text-wrap break-words text-xs text-white/50 mt-5 font-bold tracking-wide uppercase leading-relaxed opacity-80 pl-2">
                 Files are instantly secured and only delivered upon payment
                 completion.
               </p>

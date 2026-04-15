@@ -223,7 +223,12 @@ export default function MultiStepForm() {
 
         // Security check: If there's a stored draft belonging to a DIFFERENT user, purge it to prevent cross-account data leaking.
         const savedData = getStoredFormData();
-        if (savedData && savedData.user && savedData.user !== currentUserId && !id) {
+        if (
+          savedData &&
+          savedData.user &&
+          savedData.user !== currentUserId &&
+          !id
+        ) {
           localStorage.removeItem(STORAGE_KEY_FORM);
           localStorage.removeItem(STORAGE_KEY_STEP);
           setStep(1);
@@ -340,13 +345,14 @@ export default function MultiStepForm() {
         // Send generationType only when bundle type is prompt, otherwise null
         generationType:
           formData.listingCategory === "bundle" && bundleType === "prompt"
-            ? (generationType || null)
+            ? generationType || null
             : null,
-        bundleType: formData.listingCategory === "bundle" ? (bundleType || null) : null,
+        bundleType:
+          formData.listingCategory === "bundle" ? bundleType || null : null,
         // Only save generationModel for bundle+prompt products
         generationModel:
           formData.listingCategory === "bundle" && bundleType === "prompt"
-            ? (restFormData.generationModel || null)
+            ? restFormData.generationModel || null
             : null,
       };
 
@@ -430,10 +436,10 @@ export default function MultiStepForm() {
       <TopHeader user={user} title="Create Product" buttonName="Products" />
 
       <div
-        className={`w-full flex flex-col gap-8 items-start pt-6 pb-16 p-4 md:p-8 mt-2 mx-auto overflow-hidden sm:overflow-visible transition-all duration-500 ease-in-out ${step === 1 ? "max-w-4xl justify-center" : "lg:flex-row max-w-[1400px]"}`}
+        className={`w-full flex flex-col gap-8 pt-6 pb-16 px-4 md:px-8 mt-2 mx-auto overflow-x-clip transition-all duration-500 ease-in-out ${step === 1 ? "max-w-4xl" : "lg:flex-row max-w-[1400px]"}`}
       >
         <div
-          className={`w-full flex flex-col transition-all duration-500 min-w-0 ${step === 1 ? "" : "lg:flex-1"}`}
+          className={`w-full flex flex-col transition-all duration-500 min-w-0 ${step === 1 ? "px-4 md:px-8 lg:px-0" : "lg:flex-1"}`}
         >
           <div className="w-full relative">
             <div className="flex items-center gap-2 mb-8 px-2">
@@ -481,7 +487,7 @@ export default function MultiStepForm() {
         </div>
 
         {step > 1 && (
-          <div className="w-full lg:w-[350px] xl:w-[400px] shrink-0 mx-auto fixed bottom-0 left-0 right-0 z-50 lg:sticky lg:top-28 lg:self-start lg:mt-0 lg:pb-8 animate-in fade-in slide-in-from-bottom-8 lg:slide-in-from-right-8 duration-500 bg-[#0f0f13]/95 backdrop-blur-3xl border-t border-white/10 p-4 lg:p-0 lg:border-none lg:bg-transparent shadow-[0_-20px_50px_rgba(0,0,0,0.8)] lg:shadow-none">
+          <div className="w-full lg:w-[350px] xl:w-[400px] shrink-0 mx-auto fixed bottom-0 left-0 right-0 z-50 lg:z-30 lg:sticky lg:top-28 lg:self-start lg:mt-0 lg:pb-8 animate-in fade-in slide-in-from-bottom-8 lg:slide-in-from-right-8 duration-500 bg-[#0f0f13]/95 backdrop-blur-3xl border-t border-white/10 p-4 lg:p-0 lg:border-none lg:bg-transparent shadow-[0_-20px_50px_rgba(0,0,0,0.8)] lg:shadow-none">
             <LivePreviewCard
               formData={formData}
               onSave={() => handleSave(false)}
