@@ -177,6 +177,7 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
   const [generationModel, setGenerationModel] = useState([]);
   const [generationModels, setGenerationModels] = useState([]);
   const [generationTypeSelection, setGenerationTypeSelection] = useState([]);
+  const [modelsLoading, setModelsLoading] = useState(false);
 
   // Merge step 3 states
   const [images, setImages] = useState(formData.images || []);
@@ -220,45 +221,90 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
     const valuesString = selected.map((opt) => opt.value).join(", ");
     setFormData((prev) => ({ ...prev, generationType: valuesString }));
     setErrors((prev) => ({ ...prev, generationType: "" }));
+    // Reset model selection when generation types change
+    setGenerationModel([]);
+    setGenerationModels([]);
+    setFormData((prev) => ({ ...prev, generationModel: "" }));
   };
 
-  useEffect(() => {
-    const fetchModels = async () => {
-      try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/get-model-name`,
-          {
-            method: "GET",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-          },
-        );
-        if (response.ok) {
-          const models = await response.json();
-          const modelsArr = models.modelsArr;
-          setGenerationModels(modelsArr);
+  // Map frontend generation type values to backend model 'type' field values
+  const GEN_TYPE_TO_MODEL_TYPE: Record<string, string | null> = {
+    text: "text",
+    code: "text",
+    image: "image",
+    audio: "audio",
+    video: "video",
+    "3d": null, // no dedicated backend type yet
+  };
 
-          if (formData.generationModel) {
-            const selectedNames = formData.generationModel
-              .split(",")
-              .map((s) => s.trim())
-              .filter(Boolean);
-            const mappedModels = selectedNames.map((name) => ({
-              name,
-              id:
-                modelsArr.indexOf(name) !== -1
-                  ? modelsArr.indexOf(name)
-                  : Math.random(),
-            }));
-            setGenerationModel(mappedModels);
-          }
+  // Reactive: fetch models matching the selected generation type(s)
+  useEffect(() => {
+    const fetchModelsByTypes = async () => {
+      if (generationTypeSelection.length === 0) {
+        setGenerationModels([]);
+        return;
+      }
+
+      const backendTypes = [
+        ...new Set(
+          generationTypeSelection
+            .map((opt) => GEN_TYPE_TO_MODEL_TYPE[opt.value])
+            .filter(Boolean),
+        ),
+      ] as string[];
+
+      if (backendTypes.length === 0) {
+        setGenerationModels([]);
+        return;
+      }
+
+      setModelsLoading(true);
+      try {
+        const allModels: { id: string | number; name: string }[] = [];
+        const seenIds = new Set<string | number>();
+
+        await Promise.all(
+          backendTypes.map(async (type) => {
+            const res = await fetch(
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/modelType/${type}`,
+              {
+                method: "GET",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+              },
+            );
+            if (res.ok) {
+              const data = await res.json();
+              if (data.success && data.data) {
+                data.data.forEach((model: { id: string | number; name: string }) => {
+                  if (!seenIds.has(model.id)) {
+                    seenIds.add(model.id);
+                    allModels.push({ id: model.id, name: model.name });
+                  }
+                });
+              }
+            }
+          }),
+        );
+
+        setGenerationModels(allModels);
+
+        // If editing: restore pre-selected model if still in filtered list
+        if (formData.generationModel) {
+          const preSelected = allModels.find(
+            (m) => m.name === formData.generationModel,
+          );
+          setGenerationModel(preSelected ? [preSelected] : []);
         }
       } catch (error) {
-        console.error("Error fetching models:", error);
+        console.error("Error fetching models by type:", error);
+      } finally {
+        setModelsLoading(false);
       }
     };
-    fetchModels();
-  }, []);
+
+    fetchModelsByTypes();
+  }, [generationTypeSelection]);
 
   // Initialize generationTypeSelection from formData.generationType (comma-separated string)
   useEffect(() => {
@@ -551,11 +597,7 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
                     type="button"
                     title="Insert Link"
                   />
-                  <button
-                    className="ql-image min-h-0"
-                    type="button"
-                    title="Insert Image"
-                  />
+
 
                   <button
                     className="ql-list min-h-0 ms-2"
@@ -857,18 +899,22 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
                   </label>
                   <Select
                     isMulti
-                    options={generationModels.map((model, index) => ({
-                      id: index,
-                      name: model,
-                    }))}
+                    options={generationModels}
                     className="w-full text-base font-medium"
                     getOptionLabel={(e) => e.name}
-                    getOptionValue={(e) => String(e.name)}
+                    getOptionValue={(e) => String(e.id)}
                     value={generationModel}
                     onChange={handleModelChange}
-                    isLoading={generationModels?.length === 0}
+                    isLoading={modelsLoading}
                     hideSelectedOptions={false}
+                    noOptionsMessage={() =>
+                      generationTypeSelection.length === 0
+                        ? "Select a generation type first"
+                        : "No models found for the selected type(s)"
+                    }
                     placeholder="Search or select models..."
+                    menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                    menuPosition="fixed"
                     styles={{
                       control: (base, state) => ({
                         ...base,
@@ -1059,13 +1105,13 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
               </div>
 
               {formData?.images?.length > 0 && (
-                <div className="mt-5 grid grid-cols-4 gap-3 bg-white/[0.02] p-3 rounded-2xl border border-white/5">
+                <div className="mt-5 flex flex-wrap gap-3 bg-white/[0.02] p-3 rounded-2xl border border-white/5">
                   {formData.images.map((img, index) => (
                     <motion.div
                       initial={{ opacity: 0, scale: 0.8 }}
                       animate={{ opacity: 1, scale: 1 }}
                       key={index}
-                      className="relative aspect-square rounded-xl overflow-hidden border border-white/10 shadow-sm group hover:border-emerald-500 transition-colors"
+                      className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-white/10 shadow-sm group hover:border-emerald-500 transition-colors flex-none"
                     >
                       <Image
                         src={img?.url || img?.image}
