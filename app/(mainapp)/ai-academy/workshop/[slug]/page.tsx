@@ -8,6 +8,7 @@ import AcademyFooter from "@/components/academy/AcademyFooter";
 import MoreWorkshops from "@/components/academy/MoreWorkshops";
 import PopularCoursesSlider from "@/components/academy/PopularCoursesSlider";
 import TestimonialsSection from "@/components/academy/testimonials";
+import WorkshopCTAWrapper from "@/components/academy/WorkshopCTAWrapper";
 import { generatePageMetadata } from "@/app/utils/metadataforslug";
 
 export async function generateMetadata({
@@ -78,8 +79,9 @@ export default async function WorkshopPage({
           sectionClassName="bg-background py-16"
         />
 
-        {/* Testimonials Section */}
-        <TestimonialsSection />
+        {/* Testimonials Section replaced by CTA */}
+        {/* <TestimonialsSection /> */}
+        <WorkshopCTAWrapper workshop={workshop as any} />
 
         {/* Academy Footer */}
         <AcademyFooter courseId={slug} />
