@@ -108,33 +108,35 @@ const LivePreviewCard = ({
         </div>
       </div>
 
-      <div className="p-0 lg:p-6 lg:md:p-8 lg:pt-0 flex flex-col gap-3">
-        <button
-          onClick={onPublish}
-          disabled={isSubmitting || loading || !isReadyToPublish}
-          className={`relative w-full py-4 rounded-xl font-black text-[13px] uppercase tracking-widest overflow-hidden transition-all duration-300 ${
-            isReadyToPublish && !isSubmitting && !loading
-              ? "bg-emerald-500 text-white shadow-[0_0_40px_rgba(16,185,129,0.3)] hover:shadow-[0_0_60px_rgba(16,185,129,0.5)] hover:-translate-y-1 hover:bg-emerald-400"
-              : "bg-white/5 text-white/30 cursor-not-allowed"
-          }`}
-        >
-          {isSubmitting
-            ? "Publishing..."
-            : id
-              ? "Update & Go Live"
-              : "Publish to Marketplace"}
-        </button>
+      <div className="p-0 lg:p-6 lg:pt-0 flex flex-col gap-1 lg:gap-3">
+        <div className="flex flex-row gap-2 lg:flex-col lg:gap-3">
+          <button
+            onClick={onPublish}
+            disabled={isSubmitting || loading || !isReadyToPublish}
+            className={`relative flex-1 lg:w-full py-2.5 lg:py-4 rounded-xl font-black text-[11px] lg:text-[13px] uppercase tracking-widest overflow-hidden transition-all duration-300 ${
+              isReadyToPublish && !isSubmitting && !loading
+                ? "bg-emerald-500 text-white shadow-[0_0_40px_rgba(16,185,129,0.3)] hover:shadow-[0_0_60px_rgba(16,185,129,0.5)] hover:-translate-y-1 hover:bg-emerald-400"
+                : "bg-white/5 text-white/30 cursor-not-allowed"
+            }`}
+          >
+            {isSubmitting
+              ? "Publishing..."
+              : id
+                ? "Update & Go Live"
+                : "Publish to Marketplace"}
+          </button>
 
-        <button
-          onClick={onSave}
-          disabled={isSubmitting || loading}
-          className="w-full py-3.5 rounded-xl border border-white/10 bg-transparent text-white/70 font-bold text-[13px] tracking-wide transition-all hover:bg-white/5 hover:text-white"
-        >
-          {loading ? "Saving Progress..." : "Save as Draft"}
-        </button>
+          <button
+            onClick={onSave}
+            disabled={isSubmitting || loading}
+            className="flex-1 lg:w-full py-2 lg:py-3.5 rounded-xl border border-white/10 bg-transparent text-white/70 font-bold text-[11px] lg:text-[13px] tracking-wide transition-all hover:bg-white/5 hover:text-white"
+          >
+            {loading ? "Saving Progress..." : "Save as Draft"}
+          </button>
+        </div>
 
         {!isReadyToPublish && (
-          <p className="text-center text-[10px] text-amber-500/80 font-black tracking-widest uppercase mt-1 lg:mt-3">
+          <p className="text-center text-[10px] text-amber-500/80 font-black tracking-widest uppercase lg:mt-1">
             Finish required fields to publish
           </p>
         )}
@@ -342,16 +344,16 @@ export default function MultiStepForm() {
         product_files: productFile_id,
         images: productimg,
         productCategory: productCategory_id,
-        // Send generationType only when bundle type is prompt, otherwise null
+        // Send generationType only when bundle type is prompts, otherwise null
         generationType:
-          formData.listingCategory === "bundle" && bundleType === "prompt"
+          formData.listingCategory === "bundle" && bundleType === "prompts"
             ? generationType || null
             : null,
         bundleType:
           formData.listingCategory === "bundle" ? bundleType || null : null,
-        // Only save generationModel for bundle+prompt products
+        // Only save generationModel for bundle+prompts products
         generationModel:
-          formData.listingCategory === "bundle" && bundleType === "prompt"
+          formData.listingCategory === "bundle" && bundleType === "prompts"
             ? restFormData.generationModel || null
             : null,
       };
@@ -487,7 +489,7 @@ export default function MultiStepForm() {
         </div>
 
         {step > 1 && (
-          <div className="w-full lg:w-[350px] xl:w-[400px] shrink-0 mx-auto fixed bottom-0 left-0 right-0 z-50 lg:z-30 lg:sticky lg:top-28 lg:self-start lg:mt-0 lg:pb-8 animate-in fade-in slide-in-from-bottom-8 lg:slide-in-from-right-8 duration-500 bg-[#0f0f13]/95 backdrop-blur-3xl border-t border-white/10 p-4 lg:p-0 lg:border-none lg:bg-transparent shadow-[0_-20px_50px_rgba(0,0,0,0.8)] lg:shadow-none">
+          <div className="w-full lg:w-[350px] xl:w-[400px] shrink-0 mx-auto fixed bottom-0 left-0 right-0 z-50 lg:z-30 lg:sticky lg:top-28 lg:self-start lg:mt-0 lg:pb-8 animate-in fade-in slide-in-from-bottom-8 lg:slide-in-from-right-8 duration-500 bg-[#0f0f13]/95 backdrop-blur-3xl border-t border-white/10 py-2 px-3 lg:p-0 lg:border-none lg:bg-transparent shadow-[0_-20px_50px_rgba(0,0,0,0.8)] lg:shadow-none">
             <LivePreviewCard
               formData={formData}
               onSave={() => handleSave(false)}
