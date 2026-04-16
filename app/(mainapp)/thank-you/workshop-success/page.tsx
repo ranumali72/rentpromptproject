@@ -62,7 +62,7 @@ const WorkshopSuccessPage = () => {
         setStatus('verifying');
         setHasVerified(true); // Mark as verified to prevent duplicate calls
 
-        const res = await fetch(`/api/workshops/verify-phonepe`, {
+        const res = await fetch(`/api/workshops/verify-workshop-phonepe`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ transactionId: tx, orderId }),
