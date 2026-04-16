@@ -13,7 +13,8 @@ export const BountySection = () => {
 
   useEffect(() => {
     const fetchBounties = async () => {
-      try {        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/getAllBounty?limit=4&depth=0`, );
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/top`, { cache: "no-store" });
 
         const data = await response.json();
         setBounties(data.data);
@@ -35,6 +36,10 @@ export const BountySection = () => {
     return daysLeft;
   };
 
+  const displayBounties = React.useMemo(() => {
+    return Array.isArray(bounties) ? bounties : [];
+  }, [bounties]);
+
   return (
     <div className="container mx-auto px-4 pb-12 md:pb-24">
      <div className="flex items-center justify-between mb-10">
@@ -49,54 +54,58 @@ export const BountySection = () => {
       </div>
 
       {loading ? (
-  <div className="w-full grid grid-cols-1 gap-5 sm:gap-6 md:gap-8 md:grid-cols-2">
-    {[...Array(4)].map((_, index) => (
-      <div key={index} className="flex w-full">
-        <div className="bg-card w-full p-4 sm:p-5 rounded-xl shadow-md border border-border">
-          {/* Featured badge skeleton */}
-          <div className="flex items-start justify-between gap-4 sm:gap-3 mb-4">
-            <div className="flex flex-col items-start gap-2">
-              <div className="bg-gradient-to-r from-gray-300 to-gray-200 text-transparent text-xs font-extrabold px-3 py-1 rounded-tl-lg rounded-br-lg animate-pulse">
-                FEATURED
+        <div className="w-full overflow-x-auto overflow-y-visible pb-4 snap-x snap-mandatory [-ms-overflow-style:'none'] [scrollbar-width:'none'] [&::-webkit-scrollbar]:hidden">
+          <div className="flex gap-5 sm:gap-6 md:gap-8 min-w-full pr-4 sm:pr-6 md:pr-8">
+            {[...Array(4)].map((_, index) => (
+              <div
+                key={index}
+                className="flex w-full min-w-[280px] sm:min-w-[360px] md:min-w-[420px] snap-start"
+              >
+                <div className="bg-card w-full p-4 sm:p-5 rounded-xl shadow-md border border-border">
+                  {/* Featured badge skeleton */}
+                  <div className="flex items-start justify-between gap-4 sm:gap-3 mb-4">
+                    <div className="flex flex-col items-start gap-2">
+                      <div className="bg-gradient-to-r from-gray-300 to-gray-200 text-transparent text-xs font-extrabold px-3 py-1 rounded-tl-lg rounded-br-lg animate-pulse">
+                        FEATURED
+                      </div>
+
+                      {/* Price skeleton */}
+                      <div className="flex items-center gap-2">
+                        <div className="h-8 w-16 bg-gray-300 rounded animate-pulse"></div>
+                        <div className="h-8 w-8 bg-gray-300 rounded-full animate-pulse"></div>
+                      </div>
+                    </div>
+
+                    {/* Days left skeleton */}
+                    <div className="h-6 w-20 bg-gray-300 rounded-full animate-pulse"></div>
+                  </div>
+
+                  {/* Title skeleton */}
+                  <div className="mb-2">
+                    <div className="h-6 w-3/4 bg-gray-300 rounded animate-pulse mb-2"></div>
+                    <div className="h-6 w-1/2 bg-gray-300 rounded animate-pulse"></div>
+                  </div>
+
+                  {/* Content skeleton */}
+                  <div className="mb-4">
+                    <div className="h-4 w-full bg-gray-300 rounded animate-pulse mb-2"></div>
+                    <div className="h-4 w-2/3 bg-gray-300 rounded animate-pulse"></div>
+                  </div>
+
+                  {/* Pills skeleton */}
+                  <div className="flex flex-wrap justify-center sm:justify-end items-center gap-2 mt-4">
+                    <div className="h-6 w-16 bg-gray-300 rounded-full animate-pulse"></div>
+                    <div className="h-6 w-24 bg-gray-300 rounded-full animate-pulse"></div>
+                  </div>
+                </div>
               </div>
-
-              {/* Price skeleton */}
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-16 bg-gray-300 rounded animate-pulse"></div>
-                <div className="h-8 w-8 bg-gray-300 rounded-full animate-pulse"></div>
-              </div>
-            </div>
-
-            {/* Days left skeleton */}
-            <div className="h-6 w-20 bg-gray-300 rounded-full animate-pulse"></div>
-          </div>
-
-          {/* Title skeleton */}
-          <div className="mb-2">
-            <div className="h-6 w-3/4 bg-gray-300 rounded animate-pulse mb-2"></div>
-            <div className="h-6 w-1/2 bg-gray-300 rounded animate-pulse"></div>
-          </div>
-
-          {/* Content skeleton */}
-          <div className="mb-4">
-            <div className="h-4 w-full bg-gray-300 rounded animate-pulse mb-2"></div>
-            <div className="h-4 w-2/3 bg-gray-300 rounded animate-pulse"></div>
-          </div>
-
-          {/* Pills skeleton */}
-          <div className="flex flex-wrap justify-center sm:justify-end items-center gap-2 mt-4">
-            <div className="h-6 w-16 bg-gray-300 rounded-full animate-pulse"></div>
-            <div className="h-6 w-24 bg-gray-300 rounded-full animate-pulse"></div>
+            ))}
           </div>
         </div>
-      </div>
-    ))}
-  </div>
-      ) : bounties?.length > 0 ? (
-        <div className="w-full grid grid-cols-1 gap-5 sm:gap-6 md:gap-8 md:grid-cols-2">
-          {bounties
-  ?.slice(0, 4)
-  .map((bounty) => {
+      ) : displayBounties.length > 0 ? (
+        <div className="w-full overflow-x-auto overflow-y-visible pb-4 snap-x snap-mandatory [-ms-overflow-style:'none'] [scrollbar-width:'none'] [&::-webkit-scrollbar]:hidden">
+          <div className="flex gap-5 sm:gap-6 md:gap-8 min-w-full pr-4 sm:pr-6 md:pr-8">
+            {displayBounties.map((bounty) => {
               const daysLeft = calculateDaysLeft(bounty.completionDate);
               const isExpired = daysLeft < 0;
               const isCompleted = bounty.status === "completed";
@@ -104,17 +113,10 @@ export const BountySection = () => {
 
               return (
                 <Link key={bounty.slug} href={`https://rentprompts.ai/bounties/${bounty.slug}`} target="_blank">
-                  <div className="flex w-full">
-                    <div className="bg-card w-full p-4 sm:p-5 rounded-xl shadow-md border border-border hover:shadow-lg hover:border-primary transition-all transform hover:-translate-y-1">
+                  <div className="flex w-full min-w-[280px] sm:min-w-[360px] md:min-w-[420px] snap-start">
+                    <div className="bg-card w-full p-4 sm:p-5 rounded-xl shadow-md border border-border ring-1 ring-border hover:ring-primary hover:border-primary transition-all">
                       <div className="flex items-start justify-between gap-4 sm:gap-3 mb-4">
                         <div className="flex flex-col items-start gap-2">
-                          {bounty.isFeatured && (
-                            <div className="relative bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] text-white text-xs font-extrabold px-3 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
-                              FEATURED
-                              <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
-                            </div>
-                          )}
-
                           <div className="text-foreground text-3xl sm:text-4xl flex items-center font-bold gap-2">
                             {bounty.estimatedPrice === 0 ? (
                               <div className="px-3 py-1 rounded-full bg-gradient-to-r text-white text-xl font-bold uppercase tracking-wider shadow-xl border-2 border-border transition-all duration-300 ease-in-out hover:scale-105 hover:shadow-2xl bg-primary">
@@ -175,6 +177,9 @@ export const BountySection = () => {
                 </Link>
               );
             })}
+            {/* Spacer to prevent clipping on the last card */}
+            <div className="flex-none w-1 sm:w-2" />
+          </div>
         </div>
       ) : (
         <p className="text-muted-foreground">No Bounties yet.</p>

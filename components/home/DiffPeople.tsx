@@ -148,44 +148,51 @@
 //   );
 // }
 "use client";
+import Link from "next/link";
+import { useState } from "react";
+import {
+  ImageIcon, Zap, Trophy, BarChart3, TrendingUp, HeartPulse,
+  Paintbrush, Database, GraduationCap, Target, Users, FlaskConical, BookOpen, Mic,
+  type LucideIcon,
+} from "lucide-react";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
 const personas = [
-  { id: "creator",  label: "🖌️ Creator" },
-  { id: "builder",  label: "⚙️ Builder" },
-  { id: "seller",   label: "📦 Digital Seller" },
-  { id: "business", label: "🏢 Business" },
-  { id: "learner",  label: "🚀 Learner" },
+  { id: "creator", icon: "", label: "Creator", mobileLabel: "Creator" },
+  { id: "builder", icon: "", label: "Developer", mobileLabel: "Developer" },
+  { id: "seller", icon: "", label: "Digital Seller", mobileLabel: "Seller" },
+  { id: "business", icon: "", label: "Business", mobileLabel: "Business" },
+  { id: "learner", icon: "", label: "Learner", mobileLabel: "Learner" },
 ];
 
 const panelData = {
   creator: {
     tag: "For Creators",
-    heading: "You create great AI work. It's time to make money with it — on autopilot.",
+    heading: "You create great AI work. It's time to make money with it on autopilot.",
     sub: "Every prompt, every workflow, every great output you've made is potential recurring income you're currently leaving on the table. That stops today.",
     body: [
       "Every asset you've built is passive income you're not collecting. RentPrompts gives it a home, a marketplace, and a permanent revenue stream.",
     ],
     bullets: [
-      "List prompts, apps, agents, workflows and media bundles — earn Joules every time someone uses them.",
+      "List prompts, apps, agents, workflows and media bundles — earn Joules every time someone uses them",
       "Access every major model in Joules — cancel every separate subscription you have",
       "Take gig work with 0% commission — 100% of everything you earn is yours",
     ],
-    cta:       { label: "List your first asset free →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white" },
-    cta2:      "See what earns most",
+    cta:       { label: "Create your first asset free →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white", href: "/generate" },
+    cta2:      { label: "See what earns most", href: "/community#leaderboard" },
     cardTitle: "Your earnings this month",
     cards: [
-      { icon: "🖼️", title: "Cinematic Portrait Prompt Pack", sub: "Used 342 times · Running on Flux",   value: "+₹8,640", valueClass: "text-secondary-foreground" },
-      { icon: "⚡",  title: "Marketing Copy Agent",           sub: "24 active users · Monthly recurring", value: "+₹4,200", valueClass: "text-secondary-foreground" },
-      { icon: "🏆", title: "Prompt Battle — 1st Place",      sub: "Community vote · This week",          value: "+500 J",  valueClass: "text-secondary-foreground" },
+      { icon: ImageIcon, title: "Cinematic Portrait Prompt Pack", sub: "Used 342 times · Running on Flux",   value: "+$8,640", valueClass: "text-secondary-foreground", color: "text-blue-400" },
+      { icon: Zap,       title: "Marketing Copy Agent",           sub: "24 active users · Monthly recurring", value: "+$4,200", valueClass: "text-secondary-foreground", color: "text-yellow-400" },
+      { icon: Trophy,    title: "Prompt Battle — 1st Place",      sub: "Community vote · This week",          value: "+500 J",  valueClass: "text-secondary-foreground", color: "text-orange-400" },
     ],
-    footer: { label: "Total earned this month", value: "₹13,840", valueClass: "text-[#f5a623]" },
+    footer: { label: "Total earned this month", value: "$13,840", valueClass: "text-[#f5a623]" },
   },
 
   builder: {
-    tag: "For Builders & Engineers",
-    heading: "Stop juggling 6 API dashboards and surprise charges. Start building what actually matters.",
+    tag: "For Developer",
+    heading: "No more juggling 6 API dashboards and surprise charges. Build what actually matters.",
     sub: "One API Token. Access every model. One Joule balance. In INR via UPI or USD via card — zero friction.",
     body: [
       "You want to experiment with multiple models in the same project ? RentPrompts gives you one unified API, one balance you can top up your way, and collaborate on real enterprise bounties that pay real money.",
@@ -196,13 +203,13 @@ const panelData = {
       "No-code AI app builder — ship complete ",
       "Build your portfolio, get discovered, land freelance work or full-time roles",
     ],
-    cta:       { label: "Get your API key →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white" },
-    cta2:      "Browse open bounties",
+    cta:       { label: "Get your API key →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white", href: "/apidocs" },
+    cta2:      { label: "Browse open bounties", href: "https://rentprompts.ai/bounties" },
     cardTitle: "Open bounties right now",
     cards: [
-      { icon: "📊", title: "Customer Support Agent",             sub: "E-commerce startup · 3 days left", value: "₹25,000", valueClass: "text-secondary-foreground" },
-      { icon: "📈", title: "Financial Data Extraction Workflow", sub: "Fintech · 5 days left",            value: "₹18,000", valueClass: "text-secondary-foreground" },
-      { icon: "🏥", title: "Medical Report Summarizer",         sub: "HealthTech · 7 days left",         value: "₹40,000", valueClass: "text-secondary-foreground" },
+      { icon: BarChart3,   title: "Customer Support Agent",             sub: "E-commerce startup · 3 days left", value: "$25,000", valueClass: "text-secondary-foreground", color: "text-emerald-400" },
+      { icon: TrendingUp,  title: "Financial Data Extraction Workflow", sub: "Fintech · 5 days left",            value: "$18,000", valueClass: "text-secondary-foreground", color: "text-blue-400" },
+      { icon: HeartPulse,  title: "Medical Report Summarizer",         sub: "HealthTech · 7 days left",         value: "$40,000", valueClass: "text-secondary-foreground", color: "text-rose-400" },
     ],
     footer: { label: "Commission on all bounty earnings", value: "0%", valueClass: "text-green-400" },
   },
@@ -212,29 +219,29 @@ const panelData = {
     heading: "Already selling AI assets? Here's the platform that was actually built for you.",
     sub: "Global marketplace. Zero listing cost. Fast Listing. Just you, your work, and buyers actively spending Joules on exactly what you make.",
     body: [
-       "You're on Gumroad, Etsy, or your own site — selling prompts, templates, or datasets — dealing with USD payouts, payment friction, and platforms that treat your work like an afterthought. Agentic listing gets your products live in a minutes. A community of buyers is already here and actively spending. ",
+       "You're on Gumroad, Etsy, or your own site — selling prompts, templates, or datasets — dealing with USD payouts, payment friction, and platforms that treat your work like an afterthought. Agentic listing gets your products live in a minutes. A community of buyers is already here and actively spending. Three channel of distribution (Web, mobile app, and WhatsApp) in agentic fashion, reduce operation and sale " ,
     ],
     bullets: [
       "List prompts, agents, workflows, datasets, models, courses, and stock media — completely free",
       "Agentic listing gets your products live in minutes.",
       "Reach a global buyer base already here and actively spending Joules on what you sell",
-      "Cash out in your currency — directly to your account.",
+      "Cash out in your currency — directly to your account",
     ],
-    cta:       { label: "List your first product free →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-yellow-400 text-black" },
-    cta2:      "See what sells most",
+    cta:       { label: "List your first product free →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-yellow-400 text-black", href: "/dashboard/create/product" },
+    cta2:      { label: "See what sells most", href: "/community#communityStats" },
     cardTitle: "What you can list — all free",
     cards: [
-      { icon: "🖌️", title: "Prompts",                    sub: "Text · Image · Video · Audio",    value: "Free to list", valueClass: "text-secondary-foreground" },
-      { icon: "⚡",  title: "Agents & Workflows",          sub: "Packaged AI automations",         value: "Free to list", valueClass: "text-secondary-foreground" },
-      { icon: "🗄️", title: "Datasets & Fine-tuned Models", sub: "Training data, model weights",   value: "Free to list", valueClass: "text-secondary-foreground" },
-      { icon: "🎓", title: "Courses & Stock Media",        sub: "Tutorials, images, audio, video", value: "Free to list", valueClass: "text-secondary-foreground" },
+      { icon: Paintbrush,    title: "Prompts",                    sub: "Text · Image · Video · Audio",    value: "Free to list", valueClass: "text-secondary-foreground", color: "text-purple-400" },
+      { icon: Zap,           title: "Agents & Workflows",          sub: "Packaged AI automations",         value: "Free to list", valueClass: "text-secondary-foreground", color: "text-yellow-400" },
+      { icon: Database,      title: "Datasets & Fine-tuned Models", sub: "Training data, model weights",   value: "Free to list", valueClass: "text-secondary-foreground", color: "text-cyan-400" },
+      { icon: GraduationCap, title: "Courses & Stock Media",        sub: "Tutorials, images, audio, video", value: "Free to list", valueClass: "text-secondary-foreground", color: "text-emerald-400" },
     ],
     footer: null,
   },
 
   business: {
     tag: "For Businesses & Enterprises",
-    heading: "Stop managing AI vendors and chasing AI talent. Start getting AI outcomes.",
+    heading: "No more managing AI vendors or chasing AI talent just reliable outcomes.",
     sub: "",
     body: [
       "Finding reliable AI talent through agencies is slow and expensive. RentPrompts gives you a single account covering every tool your team needs, and direct access to a vetted community of AI builders — on demand, for real deliverables, with zero placement fees, unbiased conflict resolution on any work that gets done.",
@@ -244,23 +251,23 @@ const panelData = {
       "Run POC-to-production projects with verified AI talent directly — no agencies, no markups",
       "Organize internal hackathons and build your own AI talent pipeline through bounties",
       "All AI tools on one Joule account — one invoice, not ten vendor bills every month",
-      "Unbiased conflict resolution protect your money."
+      "Unbiased conflict resolution protect your money"
     ],
-    cta:       { label: "Talk to our team →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white" },
-    cta2:      "Post your first bounty",
+    cta:       { label: "Talk to our team →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white", href: "/aboutus#write-to-us"},
+    cta2:      { label: "Post your first bounty", href: "https://rentprompts.ai/dashboard/bounty/create" },
     cardTitle: "Enterprise capabilities",
     cards: [
-      { icon: "🎯", title: "Post Bounties",             sub: "Define a task, set a reward, get deliverables" },
-      { icon: "👥", title: "1,170+ Verified Builders",  sub: "Ranked by output quality, ready to work" },
-      { icon: "🧪", title: "POC Before You Commit",     sub: "Test ideas with real builders before full build" },
-      { icon: "🏆", title: "Internal Hackathons",       sub: "Run innovation challenges at community scale" },
+      { icon: Target,       title: "Post Bounties",             sub: "Define a task, set a reward, get deliverables",  color: "text-rose-400" },
+      { icon: Users,        title: "31,000+ Verified Builders",  sub: "Ranked by output quality, ready to work",        color: "text-blue-400" },
+      { icon: FlaskConical, title: "POC Before You Commit",     sub: "Test ideas with real builders before full build", color: "text-emerald-400" },
+      { icon: Trophy,       title: "Internal Hackathons",       sub: "Run innovation challenges at community scale",    color: "text-yellow-400" },
     ],
     footer: null,
   },
 
   learner: {
     tag: "For Learners",
-    heading: "Don't just learn AI. Start earning from it — on the exact same platform, the same day.",
+    heading: "Move beyond learning  AI. Start earning from it — on the exact same platform, the same day.",
     sub: "The only gamified learning platform where completing a course earns you Joules you can spend on the models you just learned about. Your education pays for your experimentation.",
     body: [
       "You want to get into AI but you're unsure what to learn first, where to start, or how to stand out. RentPrompts is the only place where your learning directly converts into skills, tools, income, and real opportunities — because you learn it and apply it right here, in the same account, on the same day. ",
@@ -271,13 +278,13 @@ const panelData = {
       "Live instructor cohorts for structured, job-placement-focused programs",
       "Build your portfolio on the same platform where businesses post bounties and hire ",
     ],
-    cta:       { label: "Start your first free course →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-black" },
-    cta2:      "See upcoming cohorts",
+    cta:       { label: "Play AI quest →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-black", href: "/ai-games/say-what-you-see" },
+    cta2:      { label: "See upcoming cohorts", href: "/ai-academy#courses" },
     cardTitle: "Inside the Academy",
     cards: [
-      { icon: "📚", title: "Free Courses",          sub: "Prompt engineering · APIs · AI tools · No-code", value: "Free + Joules", valueClass: "text-secondary-foreground" },
-      { icon: "🎙️", title: "Weekly Live Workshops", sub: "Trending tools and techniques, every week",      value: "Joules",       valueClass: "text-secondary-foreground" },
-      { icon: "🎓", title: "8-Week Cohorts",        sub: "Job-placement support, real instructors",        value: "Premium",      valueClass: "text-secondary-foreground" },
+      { icon: BookOpen,      title: "Free Courses",          sub: "Prompt engineering · APIs · AI tools · No-code", value: "Free + Joules", valueClass: "text-secondary-foreground", color: "text-blue-400" },
+      { icon: Mic,           title: "Weekly Live Workshops", sub: "Trending tools and techniques, every week",      value: "Joules",       valueClass: "text-secondary-foreground", color: "text-purple-400" },
+      { icon: GraduationCap, title: "8-Week Cohorts",        sub: "Job-placement support, real instructors",        value: "Premium",      valueClass: "text-secondary-foreground", color: "text-yellow-400" },
     ],
     footer: { label: "Joules earned while learning", value: "Spend on models →", valueClass: "text-green-400" },
   },
@@ -285,18 +292,18 @@ const panelData = {
 
 // ─── Sub-components (pure JSX — full Tailwind support) ────────────────────────
 
-function CardRow({ icon, title, sub, value, valueClass }) {
+function CardRow({ icon: Icon, title, sub, value, valueClass, color }: { icon: LucideIcon; title: string; sub: string; value?: string; valueClass?: string; color?: string }) {
   return (
-    <div className="flex items-center gap-3 border border-white/[0.07] rounded-xl px-4 py-3 transition-colors duration-200">
-      <div className="w-10 h-10 rounded-lg bg-[#2a2a2a] flex items-center justify-center text-lg shrink-0">
-        {icon}
+    <div className="flex items-start gap-2.5 rounded-xl border border-white/[0.07] px-3 py-3 transition-colors duration-200 hover:border-white/15 md:items-center md:gap-3 md:px-4">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] border border-white/[0.08] md:h-10 md:w-10">
+        <Icon className={`h-4 w-4 md:h-5 md:w-5 ${color ?? "text-white/70"}`} />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-white truncate">{title}</p>
-        <p className="text-xs text-white/40 truncate">{sub}</p>
+        <p className="truncate text-[13px] font-semibold text-white md:text-sm">{title}</p>
+        <p className="truncate text-[11px] text-white/40 md:text-xs">{sub}</p>
       </div>
       {value && (
-        <span className={`text-sm font-bold shrink-0 ${valueClass}`}>{value}</span>
+        <span className={`shrink-0 text-[13px] font-bold md:text-sm ${valueClass}`}>{value}</span>
       )}
     </div>
   );
@@ -312,11 +319,14 @@ function BulletItem({ text }) {
 }
 
 function Panel({ data }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const canCollapse = data.bullets.length > 0;
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
+    <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2 md:gap-10">
 
       {/* ── Left: Text ── */}
-      <div>
+      <div className="min-w-0 px-1 md:px-0">
         <span className="text-[11px] font-semibold tracking-widest uppercase text-white/35 border border-white/15 px-3 py-1 rounded-sm">
           {data.tag}
         </span>
@@ -326,29 +336,54 @@ function Panel({ data }) {
           {data.heading}
         </h3>
 
-        <p className="text-secondary-foreground italic text-lg leading-relaxed mb-4">{data.sub}</p>
+        <p className="mb-4 text-base italic leading-relaxed text-secondary-foreground md:text-lg">{data.sub}</p>
 
-        <p className="text-white/60 text-lg leading-[1.75] mb-5">
-          {data.body[0]}{" "}
-          <strong className="text-white font-semibold">{data.body[1]}</strong>
+        <p className="mb-5 text-[15px] leading-[1.8] text-white/60 md:text-lg md:leading-[1.75]">
+          {data.body.join(" ")}{" "}
+          {canCollapse ? (
+            <>
+              <span className="text-white/35">...</span>{" "}
+              <button
+                type="button"
+                onClick={() => setIsExpanded((value) => !value)}
+                className="inline align-baseline text-sm font-semibold text-white/60 underline underline-offset-4 decoration-white/30 transition-colors duration-200 hover:text-white"
+              >
+                {isExpanded ? "Read less" : "Read more"}
+              </button>
+            </>
+          ) : null}
         </p>
 
-        <div className="flex flex-col gap-3 mb-7">
-          {data.bullets.map((b, i) => <BulletItem key={i} text={b} />)}
-        </div>
+        {isExpanded ? (
+          <div className="flex flex-col gap-3 mb-7">
+            {data.bullets.map((b, i) => <BulletItem key={i} text={b} />)}
+          </div>
+        ) : null}
 
-        <div className="flex flex-wrap gap-3">
-          <button className={`px-5 py-3 rounded-lg text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 ${data.cta.className}`}>
-            {data.cta.label}
-          </button>
-          <button className="px-5 py-3 rounded-lg text-sm font-semibold bg-transparent border border-white/20 text-white hover:border-white/45 transition-all duration-200 hover:-translate-y-0.5">
-            {data.cta2}
-          </button>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <Link 
+            href={data.cta.href} 
+            className="w-full sm:w-auto"
+            {...(data.cta.href.startsWith("http") || data.cta.href.includes("ai-academy") || data.cta.href.includes("apidocs") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          >
+            <button className={`w-full rounded-lg px-5 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 cursor-pointer sm:w-auto ${data.cta.className}`}>
+              {data.cta.label}
+            </button>
+          </Link>
+          <Link 
+            href={data.cta2.href} 
+            className="w-full sm:w-auto"
+            {...(data.cta2.href.startsWith("http") || data.cta2.href.includes("ai-academy") || data.cta2.href.includes("apidocs") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          >
+            <button className="w-full rounded-lg border border-white/20 bg-transparent px-5 py-3 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-white/45 cursor-pointer sm:w-auto">
+              {data.cta2.label}
+            </button>
+          </Link>
         </div>
       </div>
 
       {/* ── Right: Card panel ── */}
-      <div className="bg-card card-border border-white/[0.08] rounded-2xl p-6">
+      <div className="card-border min-w-0 overflow-hidden rounded-2xl border-white/[0.08] bg-card p-4 md:mt-[51px] md:p-6">
         <p className="text-[11px] font-semibold tracking-widest uppercase text-white/35 mb-4">
           {data.cardTitle}
         </p>
@@ -358,9 +393,12 @@ function Panel({ data }) {
         {data.footer && (
           <>
             <div className="h-px bg-card my-3" />
-            <div className="flex justify-between items-center px-1">
-              <span className="text-white/50 text-sm">{data.footer.label}</span>
-              <span className={`text-xl font-extrabold ${data.footer.valueClass}`}
+            <div className="grid gap-2 px-1 md:flex md:items-center md:justify-between md:gap-3">
+              <span className="min-w-0 text-xs leading-relaxed text-white/50 md:flex-1 md:pr-2 md:text-sm">
+                {data.footer.label}
+              </span>
+              <span
+                className={`block w-full text-left text-[15px] font-extrabold leading-[1.15] break-words md:w-auto md:text-xl ${data.footer.valueClass}`}
                 style={{ fontFamily: "'Syne', sans-serif" }}>
                 {data.footer.value}
               </span>
@@ -412,13 +450,13 @@ function switchTab(id) {
 export default function PersonaSection() {
   return (
     <>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap');
         [data-persona-panel] { transition: opacity 0.4s ease, transform 0.4s ease; }
-      `}</style>
+      ` }} />
 
-      <section className=" px-5 py-20">
-        <div className="max-w-5xl mx-auto">
+      <section id="personas" className="overflow-x-hidden px-6 py-[43px] md:px-5 md:py-12">
+        <div className="mx-auto w-full max-w-5xl min-w-0">
 
           {/* ── Header ── */}
           <div className="text-center mb-12">
@@ -429,17 +467,17 @@ export default function PersonaSection() {
             >
               Tell us who you are.
             </h2>
-            <h2 className="font-extrabold text-primary leading-tight mb-5 text-[clamp(28px,5.5vw,58px)]"
-            >
-              We'll show you exactly what you unlock.
+            <h2 className="font-extrabold text-white leading-tight mb-5 text-[clamp(28px,5.5vw,58px)]">
+              We&apos;ll show you exactly <span className="text-violet-400">what you unlock</span>.
             </h2>
+
             <p className="text-white/50 text-base leading-relaxed max-w-md mx-auto">
-              One platform. Five very different reasons to be here. Find yourself — then take your first step.
+            One platform different reasons to be here.
             </p>
           </div>
 
           {/* ── Persona Tabs ── */}
-          <div className="flex flex-wrap justify-center gap-2.5 mb-14">
+          <div className="mb-14 flex w-full flex-nowrap items-stretch gap-1.5 overflow-hidden md:flex-wrap md:justify-center md:gap-2.5">
             {personas.map((p, i) => (
               <button
                 key={p.id}
@@ -450,9 +488,10 @@ export default function PersonaSection() {
                   background:  i === 0 ? "rgba(245,166,35,0.12)" : "transparent",
                   color:       i === 0 ? "#f5a623"               : "rgba(255,255,255,0.6)",
                 }}
-                className="px-5 py-2.5 rounded-full border text-sm font-medium transition-all duration-200 hover:text-white whitespace-nowrap cursor-pointer"
+                className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-2 text-[11px] font-medium leading-[1.05] tracking-tight text-center transition-all duration-200 hover:text-white cursor-pointer md:w-auto md:flex-none md:flex-row md:gap-0 md:rounded-full md:px-5 md:py-2.5 md:text-sm md:leading-normal md:tracking-normal"
               >
-                {p.label}
+                <span className="block truncate md:hidden">{p.mobileLabel}</span>
+                <span className="hidden md:inline">{p.label}</span>
               </button>
             ))}
           </div>

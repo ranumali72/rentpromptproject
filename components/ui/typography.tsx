@@ -183,13 +183,15 @@ const PageHeader = React.forwardRef<HTMLDivElement, PageHeaderProps>(
     return (
       <div ref={ref} className={cn("space-y-2", className)} {...props}>
         <div className="flex items-center justify-between gap-4">
-          <Heading 
-            level={titleLevel} 
-            variant={titleVariant} 
-            withBorder={withBorder}
-          >
-            {title}
-          </Heading>
+          <div className="min-w-0 flex-1">
+            <Heading
+              level={titleLevel}
+              variant={titleVariant}
+              withBorder={withBorder}
+            >
+              {title}
+            </Heading>
+          </div>
           {action && <div className="flex-shrink-0">{action}</div>}
         </div>
         {subtitle && (
