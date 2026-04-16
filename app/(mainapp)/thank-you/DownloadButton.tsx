@@ -11,9 +11,17 @@ const DownloadButton = ({ productFiles, product, userId, type }: any) => {
     setLoading(true);
 
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/downloadFile/${type}/${product.id}/${filename}/${userId}`
-      );
+      const searchParams = new URLSearchParams(window.location.search);
+      const orderId = searchParams.get("orderId");
+      
+      const effectiveUserId = userId || "guest";
+      let downloadUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/downloadFile/${type}/${product.id}/${filename}/${effectiveUserId}`;
+      
+      if (orderId) {
+        downloadUrl += `?orderId=${orderId}`;
+      }
+
+      const response = await fetch(downloadUrl);
 
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);

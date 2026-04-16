@@ -61,7 +61,7 @@ export default async function WorkshopPage({
         <WorkshopDetail initialWorkshop={workshop} params={{ slug }} />
 
         {/* More Workshops section */}
-        <MoreWorkshops currentWorkshopId={workshop.id} limit={4} />
+        <MoreWorkshops currentWorkshopId={workshop.id} workshopTitle={workshop.title} limit={4} />
 
         {/* Popular Courses section */}
         <PopularCoursesSlider

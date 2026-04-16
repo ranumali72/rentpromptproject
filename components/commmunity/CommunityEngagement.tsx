@@ -333,7 +333,7 @@ export default function CommunityEngagement() {
                                 Top Earners
                             </h3>
                              <p className="text-muted-foreground font-medium tracking-wide text-[10px] md:text-sm">
-                                Ranked by <span className="text-foreground font-bold">Bounties</span>,<span className="text-foreground font-bold">Battles</span>, <span className="text-foreground font-bold">Remixes</span> & <span className="text-foreground font-bold">Games</span> Earnings.
+                                Ranked by <span className="text-foreground font-bold">Bounties</span>,<span className="text-foreground font-bold"> Battles</span>, <span className="text-foreground font-bold">Remixes</span> & <span className="text-foreground font-bold">Games</span> Earnings.
                             </p>
                         </div>
 

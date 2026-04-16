@@ -9,6 +9,7 @@ import RankBadge from "@/components/game/RankBadge"
 import PromptAnalyzerCard, { PromptAnalysis } from "@/components/game/PromptAnalyzerCard"
 import { Trophy, RefreshCw, BarChart2, ChevronRight, Coins, Target, CheckCircle2, Flame, MessageSquare, Key, Gamepad2, Sparkles, Calendar } from "lucide-react"
 import { toast } from "sonner"
+import { Button } from "@/components/ui/button";
 
 const getBonusReasonIcon = (reason: string) => {
   const r = reason.toLowerCase()
@@ -79,7 +80,7 @@ export default function GameResultPage() {
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col sm:flex-row items-center justify-between gap-4"
+          className="flex flex-col md:flex-row items-center justify-between gap-4"
         >
           {/* Left: Title */}
           <div className="flex items-center gap-3">
@@ -99,9 +100,9 @@ export default function GameResultPage() {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.3 }}
-                className="flex flex-row gap-2"
+                className="flex flex-col md:flex-row gap-3 md:w-auto"
               >
-                <button
+                {/* <button
                   onClick={() => {
                     const difficulty = result?.difficulty || "easy"
                     const category = result?.category || "all"
@@ -112,8 +113,36 @@ export default function GameResultPage() {
                 >
                   <RefreshCw className="w-4 h-4" />
                   Play Again
-                </button>
-                <button
+                </button> */}
+                 <Button
+                                   onClick={() => {
+                    const difficulty = result?.difficulty || "easy"
+                    const category = result?.category || "all"
+                    sessionStorage.removeItem("gameResult")
+                    router.push(`/ai-games/say-what-you-see?autoplay=1&difficulty=${difficulty}&category=${category}`)
+                  }}
+                variant="gradient"
+               size="lg"
+              className="inline-flex items-center text-center justify-center gap-2 transition-all duration-200 ease-in-out transform hover:-translate-y-1 max-md:w-full max-md:h-12 max-md:px-7 max-md:text-[15px]"
+            >
+               <RefreshCw className="h-4 w-4 flex-shrink-0" />
+              Play Again
+             
+            </Button>
+                    <Button
+                                      onClick={() => {
+                    sessionStorage.removeItem("gameResult")
+                    router.push("/community#leaderboard")
+                  }}
+            variant="outline" size="lg"
+              className="transition-all duration-200 ease-in-out transform hover:-translate-y-1 max-md:w-full max-md:h-12 max-md:px-7 max-md:text-[15px] gap-1"
+            >
+                <Trophy className="h-4 text-yellow-400" />
+                Leaderboard
+               <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+            </Button>
+
+                 {/* <button
                   onClick={() => {
                     sessionStorage.removeItem("gameResult")
                     router.push("/community#leaderboard")
@@ -122,8 +151,20 @@ export default function GameResultPage() {
                 >
                   <Trophy className="w-4 h-4 text-yellow-400" />
                   Leaderboard
-                </button>
-                <button
+                </button> */}
+                                    <Button
+                  onClick={() => {
+                    sessionStorage.removeItem("gameResult")
+                    router.push("/ai-games/stats")
+                  }}
+            variant="outline" size="lg"
+              className="transition-all duration-200 ease-in-out transform hover:-translate-y-1 max-md:w-full max-md:h-12 max-md:px-7 max-md:text-[15px] gap-1"
+            >
+                       <BarChart2 className="w-4 h-4 text-blue-400" />
+                         My Stats
+               <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+            </Button>
+                {/* <button
                   onClick={() => {
                     sessionStorage.removeItem("gameResult")
                     router.push("/ai-games/stats")
@@ -132,7 +173,7 @@ export default function GameResultPage() {
                 >
                   <BarChart2 className="w-4 h-4 text-blue-400" />
                   My Stats
-                </button>
+                </button> */}
               </motion.div>
             )}
           </AnimatePresence>
