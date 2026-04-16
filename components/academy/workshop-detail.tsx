@@ -10,6 +10,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import EnrollModal from './enroll-modal';
 import Image from 'next/image';
 import WorkshopQueryModal from './WorkshopQueryModal';
+import WorkshopPrerequisites from './WorkshopPrerequisites';
+import WorkshopInstructor from './WorkshopInstructor';
 
 interface WorkshopDetailProps {
   params: {
@@ -344,9 +346,10 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
     ),
     instructor: {
       name: workshop?.instructor?.name || 'Expert Instructor',
-      title: 'Workshop Instructor',
-      experience: '',
-      background: workshop?.instructor?.bio || 'Industry professional with proven track record',
+      title: workshop?.instructor?.title || 'Workshop Instructor',
+      bio: (workshop?.instructor as any)?.bio || '',
+      credentials: (workshop?.instructor as any)?.credentials || '',
+      instructorOverview: (workshop?.instructor as any)?.instructorOverview || '',
       image: workshop?.instructor?.image
     }
   };
@@ -513,115 +516,23 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
             </Card>
           </section>
 
-          <div className="grid lg:grid-cols-2 gap-12 md:gap-20">
-            {/* Prerequisites */}
-            <section className="space-y-6 md:space-y-8">
-              <div className="space-y-3 md:space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 md:w-10 md:h-10 bg-accent rounded-lg flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6 md:w-8 md:h-8" viewBox="0 0 48 48" fill="none">
-                      <path d="M8 40H40V12" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
-                      <path d="M40 12L44 16M40 12L36 16" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
-                      <path d="M8 40V22" stroke="#D32F2F" strokeWidth="3" strokeLinecap="round"/>
-                      <path d="M8 22L22 16L8 10V22Z" fill="#D32F2F" stroke="#D32F2F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  </div>
-                  <h2 className="text-2xl md:text-3xl font-bold text-secondary-foreground">Prerequisites</h2>
-                </div>
-                <div className="w-12 md:w-16 h-1 bg-accent/80 rounded-full"></div>
-              </div>
+import WorkshopPrerequisites from './WorkshopPrerequisites';
 
-              <Card className="border-0 bg-card shadow-md min-h-0">
-                <CardContent className="p-6 md:p-8">
-                  <div className="space-y-4 md:space-y-6">
-                    {workshopData.prerequisites.map((prereq, index) => (
-                      <div key={index} className="flex items-start gap-3 md:gap-4 group">
-                        <div className="w-6 h-6 md:w-8 md:h-8 bg-accent/80 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-accent transition-colors">
-                          <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 48 48" fill="none">
-                            <path d="M8 40H40V12" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
-                            <path d="M40 12L44 16M40 12L36 16" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
-                            <path d="M8 40V22" stroke="#D32F2F" strokeWidth="3" strokeLinecap="round"/>
-                            <path d="M8 22L22 16L8 10V22Z" fill="#D32F2F" stroke="#D32F2F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                          </svg>
-                        </div>
-                        <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base lg:text-lg group-hover:text-foreground transition-colors">
-                          {typeof prereq === 'string' ? prereq : String(prereq)}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </section>
+// ... (imports remain)
 
-            {/* Instructor */}
-            <section className="space-y-6 md:space-y-8">
-              <div className="space-y-3 md:space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg flex items-center justify-center">
-                    <Users className="w-4 h-4 md:w-5 md:h-5 text-primary" />
-                  </div>
-                  <h2 className="text-2xl md:text-3xl font-bold text-secondary-foreground">Lead Instructor</h2>
-                </div>
-                <div className="w-12 md:w-16 h-1 bg-primary rounded-full"></div>
-              </div>
+          {/* What You'll Learn Section */}
+          <section className="space-y-6 md:space-y-10">
+            {/* ... (What You'll Learn content) */}
+          </section>
 
-              <Card className="border-0 bg-card shadow-lg hover:shadow-xl transition-shadow min-h-0">
-                <CardContent className="p-6 md:p-8">
-                  <div className="space-y-4 md:space-y-6">
-                    <div className="flex items-start gap-4 md:gap-6">
-                      {workshopData.instructor.image && typeof workshopData.instructor.image === 'object' && (workshopData.instructor.image as any).url ? (
-                        <Image 
-  src={(workshopData.instructor.image as any).url} 
-  alt={workshopData.instructor.name}
-  className="w-12 h-12 md:w-16 md:h-16 rounded-xl object-cover shadow-lg"
-  width={64}
-  height={64}
-  onError={(e) => {
-    (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-  }}
-/>
-                      ) : null}
-                      <div className={`w-12 h-12 md:w-16 md:h-16 bg-accent/80 rounded-xl flex items-center justify-center shadow-lg ${workshopData.instructor.image && typeof workshopData.instructor.image === 'object' && (workshopData.instructor.image as any).url ? 'hidden' : ''}`}>
-                        <Users className="w-6 h-6 md:w-8 md:h-8 text-secondary-foreground" />
-                      </div>
-                      <div className="space-y-1 md:space-y-2">
-                        <h3 className="font-bold text-xl md:text-2xl text-secondary-foreground">{workshopData.instructor.name}</h3>
-                        <p className="text-muted-foreground font-medium text-base md:text-lg">{workshopData.instructor.title}</p>
-                      </div>
-                    </div>
+          {/* New Horizontal Prerequisites Section */}
+          <WorkshopPrerequisites prerequisites={workshopData.prerequisites} />
 
-                    <div className="space-y-2">
-                      {workshopData.instructor.experience && (
-                        <div className="flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-lg">
-                          <div className="w-6 h-6 md:w-8 md:h-8 bg-primary/10 rounded-full flex items-center justify-center">
-                            <Award className="w-3 h-3 md:w-4 md:h-4 text-primary" />
-                          </div>
-                          <span className="text-muted-foreground font-medium text-sm md:text-base">{workshopData.instructor.experience}</span>
-                        </div>
-                      )}
-
-                      <div className="flex items-start gap-3 md:gap-4 p-3 md:p-4 rounded-lg">
-                        <div className="w-6 h-6 md:w-8 md:h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                          <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 48 48" fill="none">
-                            <rect x="8" y="4" width="32" height="40" rx="4" stroke="currentColor" strokeWidth="3"/>
-                            <path d="M16 12H32" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
-                            <path d="M14 22L18 26L26 18" stroke="#228B22" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
-                            <path d="M30 22H36" stroke="#DDDDDD" strokeWidth="3" strokeLinecap="round"/>
-                            <path d="M14 34L18 38L26 30" stroke="#228B22" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
-                            <path d="M30 34H36" stroke="#DDDDDD" strokeWidth="3" strokeLinecap="round"/>
-                          </svg>
-                        </div>
-                        <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base">
-                          {workshopData.instructor.background}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </section>
-          </div>
+          {/* New Premium Instructor Section */}
+          <WorkshopInstructor 
+            instructor={workshopData.instructor as any} 
+            workshopTitle={workshopData.title} 
+          />
         </div>
       </div>
     </>

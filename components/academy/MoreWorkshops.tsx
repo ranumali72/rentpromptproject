@@ -78,13 +78,22 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
     return (
       <div className="py-8 sm:py-12 md:py-16 bg-muted/30">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8">
-          <div className="text-center mb-8 sm:mb-10 md:mb-12">
-            <h2 className="heading-2 mb-3 sm:mb-4 text-secondary-foreground">
-              More Workshops
-            </h2>
-            <p className="text-muted-foreground text-base sm:text-lg max-w-2xl mx-auto px-4">
-              Explore other workshops that might interest you
-            </p>
+          <div className="flex flex-col items-center mb-10 sm:mb-12">
+            <div className="flex flex-col md:flex-row items-center gap-4 md:gap-8">
+              <div className="w-14 h-14 md:w-16 md:h-16 bg-accent/10 rounded-2xl flex items-center justify-center border border-white/10 flex-shrink-0">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]">
+                  <path d="M4 19V6a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v13" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round"/>
+                  <path d="M4 19a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-1" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round"/>
+                  <path d="M8 10h8M8 14h5" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round"/>
+                </svg>
+              </div>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight leading-tight text-center md:text-left">
+                More <span className="text-transparent bg-clip-text bg-gradient-to-r from-white/70 via-white to-white/70">Workshops</span>
+              </h2>
+            </div>
+            <div className="mt-6">
+              <div className="w-20 h-1 bg-gradient-to-r from-transparent via-accent to-transparent mx-auto rounded-full" />
+            </div>
           </div>
 
           {/* Loading Skeletons */}
@@ -105,10 +114,24 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
     return (
       <div className="py-8 sm:py-12 md:py-16 bg-muted/30">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8">
+          <div className="flex flex-col items-center mb-10">
+            <div className="flex flex-col md:flex-row items-center gap-4 md:gap-8">
+              <div className="w-14 h-14 md:w-16 md:h-16 bg-accent/10 rounded-2xl flex items-center justify-center border border-white/10 flex-shrink-0">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]">
+                  <path d="M4 19V6a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v13" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round"/>
+                  <path d="M4 19a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-1" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round"/>
+                  <path d="M8 10h8M8 14h5" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round"/>
+                </svg>
+              </div>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight leading-tight text-center md:text-left">
+                More <span className="text-transparent bg-clip-text bg-gradient-to-r from-white/70 via-white to-white/70">Workshops</span>
+              </h2>
+            </div>
+            <div className="mt-6">
+              <div className="w-20 h-1 bg-gradient-to-r from-transparent via-accent to-transparent mx-auto rounded-full" />
+            </div>
+          </div>
           <div className="text-center">
-            <h2 className="heading-2 mb-3 sm:mb-4 text-secondary-foreground">
-              More Workshops
-            </h2>
             <p className="text-sm sm:text-base text-muted-foreground mb-4">Failed to load workshops</p>
             <button
               onClick={() => window.location.reload()}
@@ -126,10 +149,24 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
     return (
       <div className="py-8 sm:py-12 md:py-16 bg-muted/30">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8">
+          <div className="flex flex-col items-center mb-10">
+            <div className="flex flex-col md:flex-row items-center gap-4 md:gap-8">
+              <div className="w-14 h-14 md:w-16 md:h-16 bg-accent/10 rounded-2xl flex items-center justify-center border border-white/10 flex-shrink-0">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]">
+                  <path d="M4 19V6a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v13" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round"/>
+                  <path d="M4 19a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-1" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round"/>
+                  <path d="M8 10h8M8 14h5" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round"/>
+                </svg>
+              </div>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight leading-tight text-center md:text-left">
+                More <span className="text-transparent bg-clip-text bg-gradient-to-r from-white/70 via-white to-white/70">Workshops</span>
+              </h2>
+            </div>
+            <div className="mt-6">
+              <div className="w-20 h-1 bg-gradient-to-r from-transparent via-accent to-transparent mx-auto rounded-full" />
+            </div>
+          </div>
           <div className="text-center">
-            <h2 className="heading-2 mb-3 sm:mb-4 text-secondary-foreground">
-              More Workshops
-            </h2>
             <div className="bg-card border border-border rounded-xl p-6 sm:p-8 md:p-10 lg:p-12">
               <div className="text-4xl sm:text-5xl md:text-6xl mb-3 sm:mb-4">👨‍💻</div>
               <h3 className="text-lg sm:text-xl font-semibold text-secondary-foreground mb-2">
@@ -173,13 +210,22 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
   return (
     <div className="py-8 sm:py-12 md:py-16 bg-muted/30">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8">
-        <div className="text-center mb-8 sm:mb-10 md:mb-12">
-          <h2 className="heading-2 mb-3 sm:mb-4 text-secondary-foreground">
-            More Workshops
-          </h2>
-          <p className="text-muted-foreground text-base sm:text-lg max-w-2xl mx-auto px-4">
-            Explore other workshops that might interest you
-          </p>
+        <div className="flex flex-col items-center mb-10 sm:mb-12">
+          <div className="flex flex-col md:flex-row items-center gap-4 md:gap-8">
+            <div className="w-14 h-14 md:w-16 md:h-16 bg-accent/10 rounded-2xl flex items-center justify-center border border-white/10 flex-shrink-0">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]">
+                <path d="M4 19V6a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v13" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round"/>
+                <path d="M4 19a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-1" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round"/>
+                <path d="M8 10h8M8 14h5" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round"/>
+              </svg>
+            </div>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight leading-tight text-center md:text-left">
+              More <span className="text-transparent bg-clip-text bg-gradient-to-r from-white/70 via-white to-white/70">Workshops</span>
+            </h2>
+          </div>
+          <div className="mt-6">
+            <div className="w-20 h-1 bg-gradient-to-r from-transparent via-accent to-transparent mx-auto rounded-full" />
+          </div>
         </div>
 
         <div className={isSparse ? 'grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 md:gap-10 place-items-stretch md:place-items-stretch' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 md:gap-6'}>
