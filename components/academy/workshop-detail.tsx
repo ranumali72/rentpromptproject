@@ -3,13 +3,15 @@
 import React, { useState, useEffect } from 'react';
 import { Workshop, Media } from '@/server/payload-types';
 import { Card, CardContent } from "@/components/ui/card";
-import { Clock, Monitor, Globe, CheckCircle, Users, Award, BookOpen, Target, TrendingUp, Calendar, ArrowRight } from "lucide-react";
+import { Clock, Monitor, Globe, CheckCircle, Users, Award, BookOpen, Target, TrendingUp, Calendar, ArrowRight, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import EnrollModal from './enroll-modal';
 import Image from 'next/image';
 import WorkshopQueryModal from './WorkshopQueryModal';
+import { WorkshopOverview } from './workshop-overview';
+import { WorkshopWhatYouLearn } from './workshop-what-you-learn';
 
 interface WorkshopDetailProps {
   params: {
@@ -144,13 +146,26 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
 
   // Helper functions
   const getImageUrl = (): string => {
-    // Use thumbnail if available
-    const workshopWithThumbnail = workshop as any;
-    if (workshopWithThumbnail?.thumbnail) {
-      if (typeof workshopWithThumbnail.thumbnail === 'object' && 'url' in workshopWithThumbnail.thumbnail) {
-        return workshopWithThumbnail.thumbnail.url || '';
+    const workshopWithImages = workshop as any;
+
+    // 1. Check heroBackgroundImage first (for hero section)
+    if (workshopWithImages?.heroBackgroundImage) {
+      if (typeof workshopWithImages.heroBackgroundImage === 'object' && 'url' in workshopWithImages.heroBackgroundImage) {
+        return workshopWithImages.heroBackgroundImage.url || '';
+      }
+      if (typeof workshopWithImages.heroBackgroundImage === 'string') {
+        return workshopWithImages.heroBackgroundImage;
       }
     }
+
+    // 2. Fallback to thumbnail if no heroBackgroundImage
+    if (workshopWithImages?.thumbnail) {
+      if (typeof workshopWithImages.thumbnail === 'object' && 'url' in workshopWithImages.thumbnail) {
+        return workshopWithImages.thumbnail.url || '';
+      }
+    }
+
+    // 3. Default fallback
     return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
   };
 
@@ -291,6 +306,14 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
 
   // Workshop data structure is available for rendering
 
+  // Display count calculation
+  const actualEnrollments = workshop?.totalEnrollments ?? 0;
+  const manualEnrollments = (workshop as any)?.dummyEnrollmentCount;
+  let displayCount: number | string = actualEnrollments;
+  if (manualEnrollments !== null && manualEnrollments !== undefined && manualEnrollments > 0) {
+     displayCount = manualEnrollments;
+  }
+
   // Merge workshop data with fallback data
   const workshopData = {
     title: workshop?.title || 'Workshop Title',
@@ -354,90 +377,167 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
   return (
     <>
       {/* Hero Section */}
-      <div className="bg-background flex items-center justify-center px-4 sm:px-6 py-24 md:py-32 pt-32 md:pt-40">
-        <div className="w-[1400px] max-w-[95%] mx-auto text-center space-y-4 md:space-y-6">
-          {/* Workshop Hero Image */}
-          <div className="relative w-full h-48 sm:h-64 md:h-80 lg:h-96 rounded-2xl overflow-hidden shadow-2xl">
-            <Image
-    src={getImageUrl()}
-    alt={workshopData.title}
-    className="w-full h-full object-cover"
-    fill
-    onError={(e) => { 
-      (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-    }}
-  />
-            {/* Gradient overlay for readability */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+      <div
+        className="relative min-h-screen flex flex-col justify-end overflow-hidden"
+        style={{
+          backgroundImage: `url('${getImageUrl()}')`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+        }}
+      >
+        {/* Hidden img for onError fallback */}
+        <img
+          src={getImageUrl()}
+          alt=""
+          className="hidden"
+          onError={(e) => {
+            const hero = (e.target as HTMLElement).closest('[data-hero]') as HTMLElement;
+            if (hero) {
+              hero.style.backgroundImage = `url('${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp')`;
+            }
+          }}
+        />
 
-            {/* Price/Free Badge */}
-            <div className="absolute top-2 right-2 sm:top-4 sm:right-4">
-              <div className="bg-green-500 text-white text-xs sm:text-sm font-bold px-2 py-1 sm:px-3 sm:py-1.5 rounded-full shadow-lg">
-                {workshopData.price}
+        {/* Dark gradient overlays */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/20 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-transparent pointer-events-none" />
+
+        {/* Top Badges - sit below fixed navbar */}
+        <div className="absolute top-28 sm:top-32 left-6 right-6 flex items-center justify-between z-10">
+          <div className="bg-black/70 backdrop-blur-md text-white text-xs sm:text-sm font-semibold px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border border-white/15">
+            {workshopData.mode.toUpperCase()} · WORKSHOP
+          </div>
+          <div className="bg-green-500 text-white text-xs sm:text-sm font-bold px-3 py-1.5 sm:px-4 sm:py-2 rounded-full shadow-lg shadow-green-500/30">
+            {workshopData.price}
+          </div>
+        </div>
+
+        {/* Hero Content */}
+        <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 sm:px-10 pb-14 sm:pb-18 md:pb-20 space-y-4 md:space-y-5">
+
+          {/* Main Title */}
+          <h1
+            className="font-black leading-[1.08] tracking-tight"
+            style={{
+              fontSize: 'clamp(1.8rem, 4vw, 3.5rem)',
+              background: 'linear-gradient(160deg, #ffffff 0%, #c4b5fd 40%, #a78bfa 70%, #7c3aed 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
+            }}
+          >
+            {workshopData.title}
+          </h1>
+
+          {/* Subtitle */}
+          <p className="text-white/70 text-sm sm:text-base md:text-lg max-w-2xl leading-relaxed font-medium">
+            {workshopData.subtitle}
+          </p>
+
+          {/* Stats Row - Rating + Enrolled + Duration + Certificate */}
+          <div className="flex flex-wrap items-center gap-6 sm:gap-10 pt-1">
+            {/* Rating Stars - always visible */}
+            {(() => {
+              const ratingValue = Number((workshop as any)?.rating || 4.2);
+              return (
+                <div className="flex flex-col gap-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-0.5">
+                      {[...Array(5)].map((_, i) => {
+                        const fillPct = Math.max(0, Math.min(100, (ratingValue - i) * 100));
+                        return (
+                          <div key={i} className="relative w-4 h-4 sm:w-5 sm:h-5">
+                            <Star className="w-4 h-4 sm:w-5 sm:h-5 text-white/20" />
+                            <div className="absolute inset-0 overflow-hidden" style={{ width: `${fillPct}%` }}>
+                              <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-yellow-400 text-yellow-400" />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {ratingValue > 0
+                      ? <span className="text-yellow-400 font-bold text-sm">({ratingValue}/5)</span>
+                      : <span className="text-white/30 text-xs">No ratings yet</span>
+                    }
+                  </div>
+                  <p className="text-white/40 text-[10px] uppercase tracking-wider font-semibold">Average Rating</p>
+                </div>
+              );
+            })()}
+
+            {/* Students Enrolled - prioritized manual count */}
+            {displayCount > 0 && (
+              <div className="flex flex-col gap-0.5">
+                <p className="text-white font-black text-lg sm:text-xl">
+                  {Number(displayCount).toLocaleString()}+
+                </p>
+                <p className="text-white/40 text-[10px] uppercase tracking-wider font-semibold">Students Enrolled</p>
               </div>
-            </div>
+            )}
 
-            {/* Mode Badge */}
-            <div className="absolute top-2 left-2 sm:top-4 sm:left-4 flex gap-2">
-              <div className="bg-black/80 backdrop-blur-sm text-white text-[10px] sm:text-xs font-semibold px-2 py-1 sm:px-3 sm:py-1.5 rounded-full border border-white/20 whitespace-nowrap">
-                {workshopData.mode.toUpperCase()} • WORKSHOP
+            {/* Duration */}
+            {/* {workshopData.duration && workshopData.duration !== 'Duration TBA' && (
+              <div className="flex flex-col gap-0.5">
+                <p className="text-white font-black text-lg sm:text-xl">{workshopData.duration}</p>
+                <p className="text-white/40 text-[10px] uppercase tracking-wider font-semibold">Live Session</p>
               </div>
+            )} */}
+
+            {/* Certificate */}
+            {(workshop as any)?.certificateProvided && (
+              <div className="flex flex-col gap-0.5">
+                <p className="text-white font-black text-lg sm:text-xl">Certificate</p>
+                <p className="text-white/40 text-[10px] uppercase tracking-wider font-semibold">On Completion</p>
+              </div>
+            )}
+          </div>
+
+          {/* Meta row - date, duration, location */}
+          <div className="flex flex-wrap items-center gap-3 sm:gap-5 text-white/60 text-xs sm:text-sm pt-1">
+            <div className="flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-purple-400" />
+              <span>{workshopData.duration}</span>
+            </div>
+            <div className="w-px h-3.5 bg-white/20" />
+            <div className="flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-purple-400" />
+              <span>{workshopData.dateTime}</span>
+            </div>
+            <div className="w-px h-3.5 bg-white/20 hidden sm:block" />
+            <div className="flex items-center gap-1.5">
+              <Monitor className="w-3.5 h-3.5 text-purple-400" />
+              <span>{workshopData.mode}</span>
+            </div>
+            <div className="w-px h-3.5 bg-white/20 hidden sm:block" />
+            <div className="flex items-center gap-1.5">
+              <Globe className="w-3.5 h-3.5 text-purple-400" />
+              <span>{workshopData.location}</span>
             </div>
           </div>
 
-          {/* Main Heading */}
-          <div className="space-y-3 md:space-y-4 px-2">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-secondary-foreground leading-tight">
-              {workshopData.title}
-            </h1>
-            <p className="text-muted-foreground text-base md:text-lg">{workshopData.subtitle}</p>
-          </div>
+          {/* CTA Buttons */}
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-2">
+            <Button
+              size="lg"
+              variant="gradient"
+              className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 w-full sm:w-auto mt-4 py-4 text-lg rounded-xl hover:scale-105 cursor-pointer"
+              onClick={() => setIsModalOpen(true)}
+            >
+              Enroll Now
+            </Button>
 
-          {/* Feature Icons */}
-          <div className="flex flex-row flex-wrap items-center justify-center gap-3 sm:gap-4 md:gap-8 lg:gap-12">
-            <div className="flex items-center gap-2 text-secondary-foreground/90">
-              <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-secondary-foreground" />
-              <span className="text-sm sm:text-base md:text-lg">{workshopData.duration}</span>
-            </div>
-            <div className="flex items-center gap-2 text-secondary-foreground/90">
-              <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-secondary-foreground" />
-              <span className="text-sm sm:text-base md:text-lg">{workshopData.dateTime}</span>
-            </div>
-            <div className="flex items-center gap-2 text-secondary-foreground/90">
-              <Monitor className="w-4 h-4 sm:w-5 sm:h-5 text-secondary-foreground" />
-              <span className="text-sm sm:text-base md:text-lg">{workshopData.mode}</span>
-            </div>
-            <div className="flex items-center gap-2 text-secondary-foreground/90">
-              <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-secondary-foreground" />
-              <span className="text-sm sm:text-base md:text-lg">{workshopData.location}</span>
-            </div>
-          </div>
-
-          {/* CTA Buttons - Sticky on Mobile */}
-          <div className="sticky bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border p-4 sm:relative sm:bg-transparent sm:backdrop-blur-none sm:border-0 sm:p-0 z-40">
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center max-w-[1400px] mx-auto">
+            {workshop?.brochure && (
               <Button
-                onClick={() => setIsModalOpen(true)}
                 size="lg"
-                className="px-6 py-3 sm:px-8 text-base sm:text-lg font-semibold w-full sm:w-auto"
+                variant="outline"
+                className="w-full sm:w-auto mt-4 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 cursor-pointer"
+                onClick={handleDownloadBrochure}
+                disabled={isDownloadingBrochure}
               >
-                Enroll Now
+                {isDownloadingBrochure ? 'Downloading...' : 'Download Brochure'}
               </Button>
-              
-              {workshop?.brochure && (
-                <Button
-                  onClick={handleDownloadBrochure}
-                  disabled={isDownloadingBrochure}
-                  variant="outline"
-                  size="lg"
-                  className="px-6 py-3 sm:px-8 text-base sm:text-lg font-semibold w-full sm:w-auto"
-                >
-                  {isDownloadingBrochure ? 'Downloading...' : 'Download Brochure'}
-                </Button>
-              )}
-            </div>
-            
-            
+            )}
           </div>
         </div>
       </div>
@@ -470,48 +570,16 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 sm:py-12 md:py-20 space-y-8 sm:space-y-12 md:space-y-20">
           
           {/* Program Overview */}
-          <section className="text-left space-y-6 md:space-y-8">
-            <div className="space-y-3 md:space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 md:w-10 md:h-10 bg-primary/10 rounded-lg flex items-center justify-center">
-                  <BookOpen className="w-4 h-4 md:w-5 md:h-5 text-primary" />
-                </div>
-                <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-secondary-foreground">Workshop Overview</h2>
-              </div>
-              <div className="w-16 md:w-20 h-1 bg-primary rounded-full"></div>
-            </div>
-            <p className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-5xl leading-relaxed font-medium">{workshopData.description}</p>
-          </section>
+          <WorkshopOverview 
+            workshop={workshop}
+            overviewTitle={(workshop as any)?.overviewTitle}
+            description={workshopData.description}
+            duration={workshopData.duration}
+            displayCount={displayCount}
+          />
 
           {/* What You'll Learn */}
-          <section className="space-y-6 md:space-y-10">
-            <div className="space-y-3 md:space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 md:w-10 md:h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
-                  <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-green-600" />
-                </div>
-                <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-secondary-foreground">What You'll Learn</h2>
-              </div>
-              <div className="w-16 md:w-20 h-1 bg-green-500 rounded-full"></div>
-            </div>
-
-            <Card className="border-0 bg-gradient-to-br from-card/80 to-card/40 shadow-lg min-h-0">
-              <CardContent className="p-6 md:p-10">
-                <div className="grid md:grid-cols-2 gap-6 md:gap-8 lg:gap-x-20">
-                  {workshopData.whatYouLearn.map((item, index) => (
-                    <div key={index} className="flex items-start gap-3 md:gap-4 group">
-                      <div className="w-6 h-6 md:w-8 md:h-8 bg-green-500/10 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-green-500/20 transition-colors">
-                        <CheckCircle className="w-4 h-4 md:w-5 md:h-5 text-green-600" />
-                      </div>
-                      <p className="text-muted-foreground leading-relaxed font-medium text-sm md:text-base lg:text-lg group-hover:text-foreground transition-colors">
-                        {typeof item === 'string' ? item : String(item)}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </section>
+          <WorkshopWhatYouLearn items={(workshop as any)?.whatToExpect || []} />
 
           <div className="grid lg:grid-cols-2 gap-12 md:gap-20">
             {/* Prerequisites */}
