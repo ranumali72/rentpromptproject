@@ -98,21 +98,41 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
                   </div>
                 )}
 
-                <svg className="relative z-30 w-full h-full drop-shadow-[0_20px_50px_rgba(255,255,255,0.2)]" viewBox="0 0 200 200">
+                <svg className="relative z-30 w-full h-full drop-shadow-[0_20px_50px_rgba(139,92,246,0.3)]" viewBox="0 0 200 200">
                   <defs>
-                    <linearGradient id="giftGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#FFFFFF" />
-                      <stop offset="100%" stopColor="#E0E0E0" />
+                    <linearGradient id="boxGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#8b5cf6" />
+                      <stop offset="100%" stopColor="#4c1d95" />
+                    </linearGradient>
+                    <linearGradient id="lidGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor="#a78bfa" />
+                      <stop offset="100%" stopColor="#5b21b6" />
+                    </linearGradient>
+                    <linearGradient id="ribbonGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#fde047" />
+                      <stop offset="50%" stopColor="#eab308" />
+                      <stop offset="100%" stopColor="#a16207" />
                     </linearGradient>
                   </defs>
-                  <rect x="50" y="80" width="100" height="90" rx="4" fill="url(#giftGradient)" className="gift-body" />
-                  <rect x="92" y="80" width="16" height="90" fill="#000000" fillOpacity="0.1" />
+                  
+                  {/* Gift Body */}
+                  <rect x="50" y="80" width="100" height="90" rx="4" fill="url(#boxGradient)" className="gift-body" />
+                  {/* Vertical Ribbon Body */}
+                  <rect x="90" y="80" width="20" height="90" fill="url(#ribbonGradient)" />
+                  {/* Shadow under Lid */}
+                  <rect x="50" y="90" width="100" height="5" fill="#000000" fillOpacity="0.2" />
+
+                  {/* Lid Group */}
                   <g className="gift-lid-group">
-                    <rect x="45" y="65" width="110" height="25" rx="4" fill="#FFFFFF" className="gift-lid" />
-                    <rect x="92" y="65" width="16" height="25" fill="#000000" fillOpacity="0.1" />
+                    <rect x="45" y="65" width="110" height="25" rx="4" fill="url(#lidGradient)" className="gift-lid" />
+                    <rect x="90" y="65" width="20" height="25" fill="url(#ribbonGradient)" />
                   </g>
-                  <path d="M100 65 C80 40 60 40 60 65 L100 65 Z" fill="#FFFFFF" stroke="#000000" strokeWidth="1" strokeOpacity="0.1" className="bow-left" />
-                  <path d="M100 65 C120 40 140 40 140 65 L100 65 Z" fill="#FFFFFF" stroke="#000000" strokeWidth="1" strokeOpacity="0.1" className="bow-right" />
+
+                  {/* Ribbon Bow */}
+                  <path d="M100 65 C80 35 55 45 65 65 L100 65 Z" fill="url(#ribbonGradient)" stroke="#854d0e" strokeWidth="1.5" strokeOpacity="0.6" className="bow-left" />
+                  <path d="M100 65 C120 35 145 45 135 65 L100 65 Z" fill="url(#ribbonGradient)" stroke="#854d0e" strokeWidth="1.5" strokeOpacity="0.6" className="bow-right" />
+                  {/* Bow Center Knot */}
+                  <circle cx="100" cy="65" r="8" fill="url(#ribbonGradient)" stroke="#854d0e" strokeWidth="1" />
                 </svg>
 
                 <div className="absolute z-40 inset-0 overflow-visible pointer-events-none">
@@ -123,7 +143,7 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
               </div>
             </div>
 
-            <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 opacity-80 group-hover:opacity-0 animate-pulse transition-opacity duration-300 whitespace-nowrap pointer-events-none">
+            <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 opacity-80 group-hover:opacity-0 animate-pulse transition-opacity duration-1000 whitespace-nowrap pointer-events-none">
               <span className="text-white font-bold uppercase tracking-widest text-[10px] bg-white/10 px-3 py-1 rounded-full border border-white/20">Hover to Reveal Gift</span>
             </div>
           </div>
