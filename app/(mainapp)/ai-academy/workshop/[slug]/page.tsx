@@ -88,8 +88,8 @@ export default async function WorkshopPage({
           <WorkshopCTAWrapper workshop={workshop as any} />
         </div>
 
-        {/* Academy Footer */}
-        <AcademyFooter courseId={slug} />
+        {/* Academy Footer - no courseId here, workshop has its own sticky bar */}
+        <AcademyFooter />
         <WorkshopViewTracker workshopId={workshop.id} />
       </>
     );
