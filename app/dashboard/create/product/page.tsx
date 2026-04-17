@@ -31,7 +31,9 @@ const LivePreviewCard = ({
     formData.price !== "" &&
     formData.price !== null &&
     formData.images.length > 0 &&
-    formData.product_files;
+    formData.product_files &&
+    // bundleType is required for bundle products
+    (formData.listingCategory !== "bundle" || formData.bundleType);
 
   return (
     <div className="w-full flex-col transition-all duration-300 lg:rounded-[2rem] lg:border lg:border-white/10 lg:bg-white/[0.02] lg:backdrop-blur-2xl lg:shadow-xl">
@@ -77,14 +79,18 @@ const LivePreviewCard = ({
         <h3 className="text-[22px] font-black text-white mb-2 leading-tight break-words whitespace-pre-wrap text-wrap">
           {formData.name || "Untitled Masterpiece"}
         </h3>
-        <p className="text-[13px] font-medium text-white/50 mb-6 leading-relaxed break-words whitespace-pre-wrap text-wrap">
-          {formData.description
-            ?.replace(/<[^>]*>?/gm, "")
-            .replace(/&nbsp;/g, " ")
-            .replace(/\u00A0/g, " ")
-            .replace(/&amp;nbsp;/g, " ") ||
-            "Your breathtaking and engaging product description will seamlessly appear right here as you build it..."}
-        </p>
+        
+        {formData.description ? (
+          <div
+            className="text-[13px] font-medium text-white/50 mb-6 leading-relaxed break-words whitespace-pre-wrap text-wrap ql-editor px-0 py-0"
+            style={{ padding: 0 }}
+            dangerouslySetInnerHTML={{ __html: formData.description }}
+          />
+        ) : (
+          <p className="text-[13px] font-medium text-white/50 mb-6 leading-relaxed break-words whitespace-pre-wrap text-wrap">
+            Your breathtaking and engaging product description will seamlessly appear right here as you build it...
+          </p>
+        )}
 
         <div className="flex items-center justify-between border-t border-white/5 pt-6 mt-auto">
           <div className="flex items-center gap-2">
@@ -126,13 +132,16 @@ const LivePreviewCard = ({
                 : "Publish to Marketplace"}
           </button>
 
-          <button
-            onClick={onSave}
-            disabled={isSubmitting || loading}
-            className="flex-1 lg:w-full py-2 lg:py-3.5 rounded-xl border border-white/10 bg-transparent text-white/70 font-bold text-[11px] lg:text-[13px] tracking-wide transition-all hover:bg-white/5 hover:text-white"
-          >
-            {loading ? "Saving Progress..." : "Save as Draft"}
-          </button>
+          {/* Save as Draft: only for new products or pending/denied — NOT for approved products */}
+          {!(id && formData.approvedForSale === "approved") && (
+            <button
+              onClick={onSave}
+              disabled={isSubmitting || loading}
+              className="flex-1 lg:w-full py-2 lg:py-3.5 rounded-xl border border-white/10 bg-transparent text-white/70 font-bold text-[11px] lg:text-[13px] tracking-wide transition-all hover:bg-white/5 hover:text-white"
+            >
+              {loading ? "Saving Progress..." : "Save as Draft"}
+            </button>
+          )}
         </div>
 
         {!isReadyToPublish && (
@@ -360,21 +369,20 @@ export default function MultiStepForm() {
 
       let isUpdate = !!id;
       if (isUpdate) {
-        if (
-          formData.approvedForSale === "approved" ||
-          formData.approvedForSale === "denied"
-        ) {
-          dataToSend.needsApproval = isPublishing
-            ? true
-            : formData.needsApproval;
-          dataToSend.approvedForSale = "pending";
+        if (!isPublishing) {
+          // ── Save as Draft (only reachable for pending / denied products) ────
+          // Approved products no longer show this button, so this path is safe.
+          // Never trigger the bot; keep the current offline status as-is.
+          dataToSend.needsApproval = false;
+          dataToSend.approvedForSale = formData.approvedForSale; // pending or denied
         } else {
-          dataToSend.needsApproval = isPublishing
-            ? true
-            : formData.needsApproval;
-          dataToSend.approvedForSale = formData.approvedForSale;
+          // ── Update & Go Live ────────────────────────────────────────────────
+          // Always reset to pending so the bot re-evaluates the updated content.
+          dataToSend.needsApproval = true;
+          dataToSend.approvedForSale = "pending";
         }
       } else {
+        // New product: needsApproval true = publish now, false = save as draft
         dataToSend.needsApproval = isPublishing;
       }
 

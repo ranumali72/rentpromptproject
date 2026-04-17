@@ -530,6 +530,14 @@ const ProductDetailsClient = ({
                           {categoryDisplay}
                         </dd>
                       </div>
+                      {productAny?.bundleType && (
+                        <div className="flex justify-between">
+                          <dt>Bundle Type:</dt>
+                          <dd className="text-foreground font-medium uppercase ml-1">
+                            {String(productAny.bundleType)}
+                          </dd>
+                        </div>
+                      )}
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Created:</span>
                         <span className="text-foreground">
