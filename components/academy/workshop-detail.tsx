@@ -15,12 +15,86 @@ import { WorkshopWhatYouLearn } from './workshop-what-you-learn';
 import WorkshopPrerequisites from './WorkshopPrerequisites';
 import WorkshopInstructor from './WorkshopInstructor';
 
-interface WorkshopDetailProps {
-  params: {
-    slug: string;
-  };
-  initialWorkshop?: Workshop | null;
-}
+// ─── Countdown Timer Component ──────────────────────────────────────────────
+const CountdownTimer = ({ targetDate, compact = false }: { targetDate: string; compact?: boolean }) => {
+  const [timeLeft, setTimeLeft] = useState<{ d: number; h: number; m: number; s: number } | null>(null);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const difference = +new Date(targetDate) - +new Date();
+      if (difference <= 0) {
+        setTimeLeft(null);
+        clearInterval(timer);
+      } else {
+        setTimeLeft({
+          d: Math.floor(difference / (1000 * 60 * 60 * 24)),
+          h: Math.floor((difference / (1000 * 60 * 60)) % 24),
+          m: Math.floor((difference / 1000 / 60) % 60),
+          s: Math.floor((difference / 1000) % 60),
+        });
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [targetDate]);
+
+  if (!timeLeft) return null;
+
+  if (compact) {
+    return (
+      <div className="flex items-center gap-2 font-mono">
+        {[
+          { l: 'd', v: timeLeft.d },
+          { l: 'h', v: timeLeft.h },
+          { l: 'm', v: timeLeft.m },
+          { l: 's', v: timeLeft.s },
+        ].map((unit, i) => (
+          <div key={unit.l} className="flex items-center">
+            <span className="text-white font-black text-base sm:text-lg tabular-nums leading-none">
+              {unit.v.toString().padStart(2, '0')}
+            </span>
+            <span className="text-white/40 text-[10px] sm:text-[11px] font-bold uppercase ml-0.5">{unit.l}</span>
+            {i < 3 && <span className="text-purple-500/50 font-black text-sm sm:text-base mx-1 sm:mx-1.5">:</span>}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-3 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl px-4 py-2 shadow-xl">
+      <div className="flex items-center gap-2 px-1">
+        <span className="text-purple-400 text-lg font-black animate-pulse">⏳</span>
+        <div className="flex flex-col">
+          <span className="text-white/40 text-[8px] font-bold uppercase tracking-widest leading-none">Starting</span>
+          <span className="text-white/80 text-[10px] font-black uppercase tracking-tight">Soon</span>
+        </div>
+      </div>
+      
+      <div className="w-px h-6 bg-white/10" />
+
+      <div className="flex items-center gap-2">
+        {[
+          { l: 'Days', v: timeLeft.d },
+          { l: 'Hrs', v: timeLeft.h },
+          { l: 'Mins', v: timeLeft.m },
+          { l: 'Secs', v: timeLeft.s },
+        ].map((unit, i) => (
+          <div key={unit.l} className="flex items-center gap-1.5">
+            <div className="flex flex-col items-center">
+              <div className="bg-white/10 border border-white/5 rounded-lg w-9 h-8 flex items-center justify-center shadow-inner">
+                <span className="text-white font-mono font-black text-lg tabular-nums leading-none">
+                  {unit.v.toString().padStart(2, '0')}
+                </span>
+              </div>
+              <span className="text-white/30 text-[7px] font-black uppercase tracking-tighter mt-1">{unit.l}</span>
+            </div>
+            {i < 3 && <span className="text-purple-500/40 font-black text-sm mb-3.5">:</span>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps) => {
   const [workshop, setWorkshop] = useState<Workshop | null>(initialWorkshop);
@@ -383,6 +457,9 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
     }
   };
 
+  const spotsLeft = (workshop as any)?.capacity?.spotsLeft ?? null;
+  const isFree = workshop?.pricing?.isFree || workshop?.pricing?.price === 0;
+
   return (
     <>
       {/* Hero Section */}
@@ -490,48 +567,57 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
             </div>
           </div>
 
-          {/* Urgency Badge - Static Premium Style with Phone Icon - Always Visible */}
-          {(() => {
-            const heroSlots = (workshop as any)?.capacity?.spotsLeft ?? null;
-            return heroSlots !== null ? (
-              <div className="w-fit flex items-center gap-3 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl px-6 py-3 mt-4 transition-all duration-300 shadow-2xl shadow-purple-500/10 active:scale-95 cursor-default group">
-                <div className="relative">
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="text-purple-500"
-                  >
-                    <path
-                      d="M22 16.92V20a2 2 0 0 1-2.18 2 
-                      19.79 19.79 0 0 1-8.63-3.07 
-                      19.5 19.5 0 0 1-6-6 
-                      19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 
-                      4.11 2h3.09a2 2 0 0 1 2 1.72 
-                      12.84 12.84 0 0 0 .7 2.81 
-                      2 2 0 0 1-.45 2.11L8.09 
-                      9.91a16 16 0 0 0 6 6l1.27-1.27a2 
-                      2 0 0 1 2.11-.45 12.84 12.84 
-                      0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                  <div className="absolute -top-1 -right-1 w-2 h-2 bg-purple-500 rounded-full" />
+          {/* Urgency Section: Slots + Countdown */}
+          <div className="flex flex-wrap items-center gap-4 mt-6">
+            {/* Urgency Badge - Static Premium Style with Phone Icon - Always Visible */}
+            {(() => {
+              const heroSlots = (workshop as any)?.capacity?.spotsLeft ?? null;
+              return heroSlots !== null ? (
+                <div className="w-fit flex items-center gap-3 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl px-6 py-3 transition-all duration-300 shadow-2xl shadow-purple-500/10 active:scale-95 cursor-default group">
+                  <div className="relative">
+                    <svg
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="text-purple-500"
+                    >
+                      <path
+                        d="M22 16.92V20a2 2 0 0 1-2.18 2 
+                        19.79 19.79 0 0 1-8.63-3.07 
+                        19.5 19.5 0 0 1-6-6 
+                        19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 
+                        4.11 2h3.09a2 2 0 0 1 2 1.72 
+                        12.84 12.84 0 0 0 .7 2.81 
+                        2 2 0 0 1-.45 2.11L8.09 
+                        9.91a16 16 0 0 0 6 6l1.27-1.27a2 
+                        2 0 0 1 2.11-.45 12.84 12.84 
+                        0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    <div className="absolute -top-1 -right-1 w-2 h-2 bg-purple-500 rounded-full" />
+                  </div>
+                  <div className="flex flex-col">
+                    <p className="text-white font-black text-lg leading-tight tracking-tight uppercase flex items-center gap-2">
+                    Only <span className="text-purple-400">{heroSlots}</span> Call Slots Left!
+                    </p>
+                    <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest">Enrollment Closing Soon</p>
+                  </div>
                 </div>
-                <div className="flex flex-col">
-                  <p className="text-white font-black text-lg leading-tight tracking-tight uppercase flex items-center gap-2">
-                   Only <span className="text-purple-400">{heroSlots}</span> Call Slots Left!
-                  </p>
-                  <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest">Enrollment Closing Soon</p>
-                </div>
-              </div>
-            ) : null;
-          })()}
+              ) : null;
+            })()}
+
+            {/* Countdown Timer - Prioritize Registration Deadline, then Start Date */}
+            {(() => {
+              const target = (workshop as any)?.registrationDeadline || workshop?.schedule?.startDate;
+              return target ? <CountdownTimer targetDate={target} /> : null;
+            })()}
+          </div>
 
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-2">
@@ -611,14 +697,12 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
 
       {/* Sticky Bottom Bar */}
       <StickyEnrollBar
-        title={workshop?.title || ''}
-        pricing={workshop?.pricing}
-        brochureUrl={(workshop?.brochure as any)?.url || null}
-        spotsLeft={
-          (workshop as any)?.dummySlotsLeft ?? 
-          (workshop as any)?.capacity?.spotsLeft ?? 
-          null
-        }
+        title={workshopData.title}
+        pricing={isFree ? { isFree: true } : workshop.pricing}
+        spotsLeft={spotsLeft}
+        targetDate={(workshop as any)?.registrationDeadline || workshop?.schedule?.startDate}
+        brochureUrl={workshop?.brochure ? (workshop.brochure as Media).url : null}
+        isDownloadingBrochure={isDownloadingBrochure}
         onEnroll={() => setIsModalOpen(true)}
         onDownloadBrochure={workshop?.brochure ? handleDownloadBrochure : undefined}
       />
@@ -631,12 +715,23 @@ interface StickyEnrollBarProps {
   title: string;
   pricing?: { price?: number; originalPrice?: number; isFree?: boolean; currency?: string } | null;
   spotsLeft?: number | null;
+  targetDate?: string | null;
   brochureUrl?: string | null;
+  isDownloadingBrochure?: boolean;
   onEnroll: () => void;
   onDownloadBrochure?: () => void;
 }
 
-function StickyEnrollBar({ title, pricing, spotsLeft, brochureUrl, onEnroll, onDownloadBrochure }: StickyEnrollBarProps) {
+function StickyEnrollBar({ 
+  title, 
+  pricing, 
+  spotsLeft, 
+  targetDate, 
+  brochureUrl, 
+  isDownloadingBrochure,
+  onEnroll, 
+  onDownloadBrochure 
+}: StickyEnrollBarProps) {
   const [visible, setVisible] = React.useState(false);
 
   React.useEffect(() => {
@@ -647,10 +742,10 @@ function StickyEnrollBar({ title, pricing, spotsLeft, brochureUrl, onEnroll, onD
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Safe price parsing - prevents NaN
   const rawPrice = pricing?.price;
   const price = rawPrice !== undefined && rawPrice !== null && !isNaN(Number(rawPrice)) ? Number(rawPrice) : null;
   const isFree = pricing?.isFree || price === 0;
+  
   const rawOriginal = (pricing as any)?.originalPrice;
   const originalPrice = rawOriginal !== undefined && rawOriginal !== null && !isNaN(Number(rawOriginal)) ? Number(rawOriginal) : null;
 
@@ -662,91 +757,82 @@ function StickyEnrollBar({ title, pricing, spotsLeft, brochureUrl, onEnroll, onD
         visible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'
       }`}
     >
-      <div className="bg-[#0a0a0f]/95 backdrop-blur-2xl border-t border-white/10 shadow-[0_-10px_40px_rgba(0,0,0,0.8)]">
+      <div className="bg-[#0a0a0f]/95 backdrop-blur-3xl border-t border-white/10 shadow-[0_-20px_50px_rgba(0,0,0,0.9)]">
         
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-8 py-3 sm:py-5">
-           {/* Row 1: Title and Buttons */}
-          <div className="flex items-center justify-between gap-4">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-10 py-3 sm:py-3.5">
+           {/* Consolidated Single Row Layout */}
+          <div className="flex items-center justify-between gap-6">
             
-            {/* Left Info: Title & Price */}
+            {/* Left Info: Title, Price, and Urgency combined */}
             <div className="flex flex-col min-w-0 flex-1">
-              <h4 className="text-white font-bold text-xs sm:text-base truncate tracking-tight uppercase opacity-60 sm:opacity-100">
-                {title}
-              </h4>
-              <div className="flex items-center gap-2 mt-0.5 sm:mt-1">
-                {isFree ? (
-                  <span className="text-[#22c55e] font-black text-lg">FREE</span>
-                ) : price !== null ? (
-                  <div className="flex items-center gap-2">
-                    <span className="text-white font-black text-lg sm:text-2xl tracking-tighter">
-                      ₹{price.toLocaleString('en-IN')}
-                    </span>
-                    {originalPrice !== null && originalPrice > price && (
-                      <span className="text-white/30 line-through text-xs sm:text-sm font-medium">
-                        ₹{originalPrice.toLocaleString('en-IN')}
+              <div className="flex items-center gap-2 overflow-hidden">
+                <h4 className="text-white font-bold text-[10px] sm:text-sm truncate tracking-tight uppercase opacity-50">
+                  {title}
+                </h4>
+                {price !== null && (
+                  <>
+                    <span className="text-white/20 text-xs hidden sm:block">|</span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-white font-black text-xs sm:text-base whitespace-nowrap">
+                        {isFree ? 'FREE' : `₹${price.toLocaleString('en-IN')}`}
                       </span>
-                    )}
+                      {originalPrice !== null && !isFree && originalPrice > price && (
+                        <span className="text-white/30 line-through text-[10px] sm:text-xs font-medium decoration-purple-500/50">
+                          ₹{originalPrice.toLocaleString('en-IN')}
+                        </span>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+              
+              <div className="flex items-center flex-wrap gap-x-3 gap-y-1 mt-1">
+                {showSlots && (
+                  <div className="flex items-center gap-1.5">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-purple-500">
+                      <path d="M22 16.92V20a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3.09a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                    <p className="text-white font-bold text-[10px] sm:text-xs uppercase tracking-wider">
+                      Only <span className="text-purple-400">{spotsLeft}</span> Slots Left!
+                    </p>
                   </div>
-                ) : null}
+                )}
+                {targetDate && (
+                  <>
+                    {showSlots && <span className="text-white/20 text-xs text-[10px]">|</span>}
+                    <div className="flex items-center gap-1">
+                      <span className="text-[11px] leading-none mb-0.5 opacity-60">⏳</span>
+                      <CountdownTimer targetDate={targetDate} compact={true} />
+                    </div>
+                  </>
+                )}
               </div>
             </div>
 
-            {/* Right CTAs: Buttons grouped together */}
-            <div className="flex items-center gap-2 sm:gap-4 shrink-0 font-mackinac">
+            {/* Right CTAs */}
+            <div className="flex items-center gap-2 sm:gap-4 shrink-0">
               {onDownloadBrochure && (
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={onDownloadBrochure}
-                  className="hidden md:flex items-center gap-2 bg-white/5 border border-white/10 hover:bg-white/10 text-white px-5 py-3 rounded-xl transition-all font-semibold text-sm group"
+                  disabled={isDownloadingBrochure}
+                  className="hidden xl:flex font-semibold rounded-lg hover:scale-105 transition-all duration-300 border-white/10"
                 >
-                  <span className="group-hover:translate-y-0.5 transition-transform duration-300">Download Brochure</span>
-                </button>
+                  {isDownloadingBrochure ? 'Downloading...' : 'Download Brochure'}
+                </Button>
               )}
-
 
               <Button
                 variant="gradient"
-                size="lg"
+                size="sm"
                 onClick={onEnroll}
-                className="font-black px-6 sm:px-10 py-3 sm:py-4 rounded-xl text-sm sm:text-lg shadow-xl shadow-purple-500/10 hover:scale-[1.05] active:scale-95 transition-all whitespace-nowrap relative overflow-hidden group"
+                className="font-black px-5 sm:px-8 py-2.5 sm:py-3 rounded-lg text-xs sm:text-sm shadow-xl shadow-purple-500/10 hover:scale-105 active:scale-95 transition-all whitespace-nowrap group overflow-hidden"
               >
-                <span className="relative z-10">{isFree ? 'Get For Free' : 'Enroll Now'}</span>
+                <span className="relative z-10">{isFree ? 'Get Free' : 'Enroll Now'}</span>
               </Button>
             </div>
           </div>
-
-            {/* Row 2: Urgency Message (Internal next line) */}
-            {showSlots && (
-              <div className="flex items-center gap-2 mt-3 pt-2 border-t border-white/5">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="text-purple-500"
-                >
-                  <path
-                    d="M22 16.92V20a2 2 0 0 1-2.18 2 
-                    19.79 19.79 0 0 1-8.63-3.07 
-                    19.5 19.5 0 0 1-6-6 
-                    19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 
-                    4.11 2h3.09a2 2 0 0 1 2 1.72 
-                    12.84 12.84 0 0 0 .7 2.81 
-                    2 2 0 0 1-.45 2.11L8.09 
-                    9.91a16 16 0 0 0 6 6l1.27-1.27a2 
-                    2 0 0 1 2.11-.45 12.84 12.84 
-                    0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <p className="text-white font-bold text-xs sm:text-sm uppercase tracking-[0.1em] flex items-center gap-2">
-                Only <span className="text-purple-400">{spotsLeft}</span> Call Slots Left!
-                </p>
-              </div>
-            )}
         </div>
       </div>
     </div>
