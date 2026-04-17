@@ -1,11 +1,12 @@
 import React from 'react';
 import { Info } from 'lucide-react';
 import { Workshop } from '@/server/payload-types';
+import RichText from '@/components/RichText';
 
 interface WorkshopOverviewProps {
   workshop: Workshop | null;
   overviewTitle?: string;
-  description: React.ReactNode;
+  description: any;
   duration?: string;
   displayCount?: string | number;
 }
@@ -38,8 +39,12 @@ export function WorkshopOverview({
             </h3>
           )}
           
-          <div className="text-base sm:text-lg text-white/60 leading-relaxed space-y-4 font-medium max-w-xl">
-            {description}
+          <div className="text-base sm:text-lg text-white/80 leading-tight font-medium max-w-xl">
+            {typeof description === 'object' && description !== null && 'root' in description ? (
+              <RichText content={description} />
+            ) : (
+              <p>{String(description || 'Comprehensive workshop to advance your skills')}</p>
+            )}
           </div>
         </div>
 
@@ -49,7 +54,7 @@ export function WorkshopOverview({
         <div className="absolute inset-0 bg-purple-600/5 blur-[80px] pointer-events-none rounded-[2rem]" />
 
         {/* Stat 1: Duration */}
-        <div className="group relative p-8 rounded-3xl bg-black border border-white/15 hover:border-purple-500/50 transition-all duration-700 space-y-5 backdrop-blur-sm overflow-hidden unique-card">
+        <div className="group relative px-6 py-5 rounded-3xl bg-black border border-white/15 hover:border-purple-500/50 transition-all duration-700 space-y-3 backdrop-blur-sm overflow-hidden unique-card">
           <div className="card-border-beam" />
           <div className="relative z-20 w-12 h-12 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-400 group-hover:scale-110 group-hover:bg-purple-500/20 transition-all duration-700">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -65,7 +70,7 @@ export function WorkshopOverview({
         </div>
 
         {/* Stat 2: Practical Projects */}
-        <div className="group relative p-8 rounded-3xl bg-black border border-white/15 hover:border-blue-500/50 transition-all duration-700 space-y-5 backdrop-blur-sm overflow-hidden unique-card">
+        <div className="group relative px-6 py-5 rounded-3xl bg-black border border-white/15 hover:border-blue-500/50 transition-all duration-700 space-y-3 backdrop-blur-sm overflow-hidden unique-card">
           <div className="card-border-beam" />
           <div className="relative z-20 w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-400 group-hover:scale-110 group-hover:bg-blue-500/20 transition-all duration-700">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -82,7 +87,7 @@ export function WorkshopOverview({
         </div>
 
         {/* Stat 3: Enrolled */}
-        <div className="group relative p-8 rounded-3xl bg-black border border-white/15 hover:border-green-500/50 transition-all duration-700 space-y-5 backdrop-blur-sm overflow-hidden unique-card">
+        <div className="group relative px-6 py-5 rounded-3xl bg-black border border-white/15 hover:border-green-500/50 transition-all duration-700 space-y-3 backdrop-blur-sm overflow-hidden unique-card">
           <div className="card-border-beam" />
           <div className="relative z-20 w-12 h-12 rounded-2xl bg-green-500/10 flex items-center justify-center text-green-400 group-hover:scale-110 group-hover:bg-green-500/20 transition-all duration-700">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -99,7 +104,7 @@ export function WorkshopOverview({
         </div>
 
         {/* Stat 4: Completion */}
-        <div className="group relative p-8 rounded-3xl bg-black border border-white/15 hover:border-orange-500/50 transition-all duration-700 space-y-5 backdrop-blur-sm overflow-hidden unique-card">
+        <div className="group relative px-6 py-5 rounded-3xl bg-black border border-white/15 hover:border-orange-500/50 transition-all duration-700 space-y-3 backdrop-blur-sm overflow-hidden unique-card">
           <div className="card-border-beam" />
           <div className="relative z-20 w-12 h-12 rounded-2xl bg-orange-500/10 flex items-center justify-center text-orange-400 group-hover:scale-110 group-hover:bg-orange-500/20 transition-all duration-700">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

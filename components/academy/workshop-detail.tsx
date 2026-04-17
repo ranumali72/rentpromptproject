@@ -326,7 +326,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
   const workshopData = {
     title: workshop?.title || 'Workshop Title',
     subtitle: getDescriptionText(workshop?.shortDescription),
-    description: getDescriptionText(workshop?.description) || getDescriptionText(workshop?.shortDescription),
+    description: workshop?.description || workshop?.shortDescription,
     duration: formatDuration(),
     dateTime: formatDateTime(),
     mode: workshop?.mode || 'Online',
@@ -375,7 +375,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
     ),
     instructor: {
       name: workshop?.instructor?.name || 'Expert Instructor',
-      title: workshop?.instructor?.title || 'Workshop Instructor',
+      title: (workshop?.instructor as any)?.title || 'Workshop Instructor',
       bio: (workshop?.instructor as any)?.bio || '',
       credentials: (workshop?.instructor as any)?.credentials || '',
       instructorOverview: (workshop?.instructor as any)?.instructorOverview || '',
