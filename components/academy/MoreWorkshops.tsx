@@ -70,7 +70,7 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
             <div className="w-full max-w-4xl mx-auto mt-2 md:mt-4 flex flex-col items-center gap-2 animate-fade-in-up">
               <div className="w-24 h-1.5 bg-gradient-to-r from-transparent via-accent to-transparent mx-auto rounded-full" />
               <p className="text-purple-400 text-base md:text-xl font-bold px-4 text-center tracking-wide">
-                Please enroll in the workshop to get this premium gift for free!
+                Get the prompt pack worth ₹5000 after you enroll — designed to help you achieve your goals.
               </p>
             </div>
           </div>

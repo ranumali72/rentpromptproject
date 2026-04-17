@@ -22,7 +22,7 @@ const WorkshopPrerequisites = ({ prerequisites }: WorkshopPrerequisitesProps) =>
           <div className="mt-2 md:mt-4 flex flex-col items-center gap-2">
             <div className="w-24 h-1.5 bg-gradient-to-r from-transparent via-accent to-transparent mx-auto rounded-full" />
             <p className="text-purple-400 text-lg md:text-xl font-bold max-w-2xl text-center tracking-wide">
-              Make sure you have these addressed for the smoothest learning experience.
+              What You Need to Get Started for this workshop
             </p>
           </div>
         </div>

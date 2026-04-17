@@ -604,7 +604,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                   </div>
                   <div className="flex flex-col">
                     <p className="text-white font-black text-lg leading-tight tracking-tight uppercase flex items-center gap-2">
-                    Only <span className="text-purple-400">{heroSlots}</span> Call Slots Left!
+                    Only <span className="text-purple-400 font-black drop-shadow-[0_0_8px_rgba(168,85,247,0.4)]">{heroSlots}</span> Call Slots Left!
                     </p>
                     <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest">Enrollment Closing Soon</p>
                   </div>
@@ -679,6 +679,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
             description={workshopData.description}
             duration={workshopData.duration}
             displayCount={displayCount}
+            highlights={(workshop as any)?.overviewHighlights || []}
           />
 
           {/* What You'll Learn */}
@@ -794,7 +795,7 @@ function StickyEnrollBar({
                       <path d="M22 16.92V20a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3.09a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
                     <p className="text-white font-bold text-[10px] sm:text-xs uppercase tracking-wider">
-                      Only <span className="text-purple-400">{spotsLeft}</span> Slots Left!
+                      Only <span className="text-purple-400 font-black text-[12px] sm:text-[14px] drop-shadow-[0_0_8px_rgba(168,85,247,0.4)]">{spotsLeft}</span> Slots Left!
                     </p>
                   </div>
                 )}
