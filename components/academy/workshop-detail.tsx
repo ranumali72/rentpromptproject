@@ -30,6 +30,17 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
   const [isDownloadingBrochure, setIsDownloadingBrochure] = useState(false);
 
   useEffect(() => {
+    // Inject static brand styles
+    const styleId = 'workshop-brand-styles';
+    if (!document.getElementById(styleId)) {
+      const style = document.createElement('style');
+      style.id = styleId;
+      style.innerHTML = `
+        /* Styles removed as per request for a cleaner look */
+      `;
+      document.head.appendChild(style);
+    }
+
     // Only fetch if we don't have initial data or if the workshop slug changes
     if (!initialWorkshop || (workshop && workshop.slug !== params.slug)) {
       fetchWorkshopDetails();
@@ -309,12 +320,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
   // Workshop data structure is available for rendering
 
   // Display count calculation
-  const actualEnrollments = workshop?.totalEnrollments ?? 0;
-  const manualEnrollments = (workshop as any)?.dummyEnrollmentCount;
-  let displayCount: number | string = actualEnrollments;
-  if (manualEnrollments !== null && manualEnrollments !== undefined && manualEnrollments > 0) {
-     displayCount = manualEnrollments;
-  }
+  const displayCount = workshop?.totalEnrollments ?? 0;
 
   // Merge workshop data with fallback data
   const workshopData = {
@@ -411,9 +417,9 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
           <div className="bg-black/70 backdrop-blur-md text-white text-xs sm:text-sm font-semibold px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border border-white/15">
             {workshopData.mode.toUpperCase()} · WORKSHOP
           </div>
-          <div className="bg-green-500 text-white text-xs sm:text-sm font-bold px-3 py-1.5 sm:px-4 sm:py-2 rounded-full shadow-lg shadow-green-500/30">
+          {/* <div className="bg-green-500 text-white text-xs sm:text-sm font-bold px-3 py-1.5 sm:px-4 sm:py-2 rounded-full shadow-lg shadow-green-500/30">
             {workshopData.price}
-          </div>
+          </div> */}
         </div>
 
         {/* Hero Content */}
@@ -438,52 +444,17 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
             {workshopData.subtitle}
           </p>
 
-          {/* Stats Row - Rating + Enrolled + Duration + Certificate */}
+          {/* Stats Row - only show if something is available */}
           <div className="flex flex-wrap items-center gap-6 sm:gap-10 pt-1">
-            {/* Rating Stars - always visible */}
-            {(() => {
-              const ratingValue = Number((workshop as any)?.rating || 4.2);
-              return (
-                <div className="flex flex-col gap-0.5">
-                  <div className="flex items-center gap-1.5">
-                    <div className="flex items-center gap-0.5">
-                      {[...Array(5)].map((_, i) => {
-                        const fillPct = Math.max(0, Math.min(100, (ratingValue - i) * 100));
-                        return (
-                          <div key={i} className="relative w-4 h-4 sm:w-5 sm:h-5">
-                            <Star className="w-4 h-4 sm:w-5 sm:h-5 text-white/20" />
-                            <div className="absolute inset-0 overflow-hidden" style={{ width: `${fillPct}%` }}>
-                              <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-yellow-400 text-yellow-400" />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    {ratingValue > 0
-                      ? <span className="text-yellow-400 font-bold text-sm">({ratingValue}/5)</span>
-                      : <span className="text-white/30 text-xs">No ratings yet</span>
-                    }
-                  </div>
-                  <p className="text-white/40 text-[10px] uppercase tracking-wider font-semibold">Average Rating</p>
-                </div>
-              );
-            })()}
+            {/* Rating REMOVED as per requirement */}
 
-            {/* Students Enrolled - prioritized manual count */}
-            {displayCount > 0 && (
+            {/* Students Enrolled - COMMENTED OUT, will show countdown instead */}
+            {/* {displayCount > 0 && (
               <div className="flex flex-col gap-0.5">
                 <p className="text-white font-black text-lg sm:text-xl">
                   {Number(displayCount).toLocaleString()}+
                 </p>
                 <p className="text-white/40 text-[10px] uppercase tracking-wider font-semibold">Students Enrolled</p>
-              </div>
-            )}
-
-            {/* Duration */}
-            {/* {workshopData.duration && workshopData.duration !== 'Duration TBA' && (
-              <div className="flex flex-col gap-0.5">
-                <p className="text-white font-black text-lg sm:text-xl">{workshopData.duration}</p>
-                <p className="text-white/40 text-[10px] uppercase tracking-wider font-semibold">Live Session</p>
               </div>
             )} */}
 
@@ -519,15 +490,58 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
             </div>
           </div>
 
+          {/* Urgency Badge - Static Premium Style with Phone Icon - Always Visible */}
+          {(() => {
+            const heroSlots = (workshop as any)?.capacity?.spotsLeft ?? null;
+            return heroSlots !== null ? (
+              <div className="w-fit flex items-center gap-3 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl px-6 py-3 mt-4 transition-all duration-300 shadow-2xl shadow-purple-500/10 active:scale-95 cursor-default group">
+                <div className="relative">
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="text-purple-500"
+                  >
+                    <path
+                      d="M22 16.92V20a2 2 0 0 1-2.18 2 
+                      19.79 19.79 0 0 1-8.63-3.07 
+                      19.5 19.5 0 0 1-6-6 
+                      19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 
+                      4.11 2h3.09a2 2 0 0 1 2 1.72 
+                      12.84 12.84 0 0 0 .7 2.81 
+                      2 2 0 0 1-.45 2.11L8.09 
+                      9.91a16 16 0 0 0 6 6l1.27-1.27a2 
+                      2 0 0 1 2.11-.45 12.84 12.84 
+                      0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <div className="absolute -top-1 -right-1 w-2 h-2 bg-purple-500 rounded-full" />
+                </div>
+                <div className="flex flex-col">
+                  <p className="text-white font-black text-lg leading-tight tracking-tight uppercase flex items-center gap-2">
+                   Only <span className="text-purple-400">{heroSlots}</span> Call Slots Left!
+                  </p>
+                  <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest">Enrollment Closing Soon</p>
+                </div>
+              </div>
+            ) : null;
+          })()}
+
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-2">
             <Button
               size="lg"
               variant="gradient"
-              className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 w-full sm:w-auto mt-4 py-4 text-lg rounded-xl hover:scale-105 cursor-pointer"
+              className="inline-flex items-center text-center justify-center gap-2 font-black transition-all duration-300 w-full sm:w-auto mt-4 py-4 px-10 text-xl rounded-xl cursor-pointer shadow-lg shadow-purple-500/20 active:scale-95 group relative overflow-hidden"
               onClick={() => setIsModalOpen(true)}
             >
-              Enroll Now
+              <span className="relative z-10 drop-shadow-md">Enroll Now</span>
             </Button>
 
             {workshop?.brochure && (
@@ -584,27 +598,160 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
           {/* What You'll Learn */}
           <WorkshopWhatYouLearn items={(workshop as any)?.whatToExpect || []} />
 
-import WorkshopPrerequisites from './WorkshopPrerequisites';
-
-// ... (imports remain)
-
-          {/* What You'll Learn Section */}
-          <section className="space-y-6 md:space-y-10">
-            {/* ... (What You'll Learn content) */}
-          </section>
-
-          {/* New Horizontal Prerequisites Section */}
+          {/* Prerequisites */}
           <WorkshopPrerequisites prerequisites={workshopData.prerequisites} />
 
-          {/* New Premium Instructor Section */}
+          {/* Instructor */}
           <WorkshopInstructor 
             instructor={workshopData.instructor as any} 
             workshopTitle={workshopData.title} 
           />
         </div>
       </div>
+
+      {/* Sticky Bottom Bar */}
+      <StickyEnrollBar
+        title={workshop?.title || ''}
+        pricing={workshop?.pricing}
+        brochureUrl={(workshop?.brochure as any)?.url || null}
+        spotsLeft={
+          (workshop as any)?.dummySlotsLeft ?? 
+          (workshop as any)?.capacity?.spotsLeft ?? 
+          null
+        }
+        onEnroll={() => setIsModalOpen(true)}
+        onDownloadBrochure={workshop?.brochure ? handleDownloadBrochure : undefined}
+      />
     </>
   );
 };
 
+// ─── Sticky Enroll Bar ────────────────────────────────────────────────────────
+interface StickyEnrollBarProps {
+  title: string;
+  pricing?: { price?: number; originalPrice?: number; isFree?: boolean; currency?: string } | null;
+  spotsLeft?: number | null;
+  brochureUrl?: string | null;
+  onEnroll: () => void;
+  onDownloadBrochure?: () => void;
+}
+
+function StickyEnrollBar({ title, pricing, spotsLeft, brochureUrl, onEnroll, onDownloadBrochure }: StickyEnrollBarProps) {
+  const [visible, setVisible] = React.useState(false);
+
+  React.useEffect(() => {
+    const onScroll = () => {
+      setVisible(window.scrollY > 400);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Safe price parsing - prevents NaN
+  const rawPrice = pricing?.price;
+  const price = rawPrice !== undefined && rawPrice !== null && !isNaN(Number(rawPrice)) ? Number(rawPrice) : null;
+  const isFree = pricing?.isFree || price === 0;
+  const rawOriginal = (pricing as any)?.originalPrice;
+  const originalPrice = rawOriginal !== undefined && rawOriginal !== null && !isNaN(Number(rawOriginal)) ? Number(rawOriginal) : null;
+
+  const showSlots = spotsLeft !== null && spotsLeft !== undefined;
+
+  return (
+    <div
+      className={`fixed bottom-0 left-0 right-0 z-[60] transition-all duration-500 ease-in-out ${
+        visible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'
+      }`}
+    >
+      <div className="bg-[#0a0a0f]/95 backdrop-blur-2xl border-t border-white/10 shadow-[0_-10px_40px_rgba(0,0,0,0.8)]">
+        
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-8 py-3 sm:py-5">
+           {/* Row 1: Title and Buttons */}
+          <div className="flex items-center justify-between gap-4">
+            
+            {/* Left Info: Title & Price */}
+            <div className="flex flex-col min-w-0 flex-1">
+              <h4 className="text-white font-bold text-xs sm:text-base truncate tracking-tight uppercase opacity-60 sm:opacity-100">
+                {title}
+              </h4>
+              <div className="flex items-center gap-2 mt-0.5 sm:mt-1">
+                {isFree ? (
+                  <span className="text-[#22c55e] font-black text-lg">FREE</span>
+                ) : price !== null ? (
+                  <div className="flex items-center gap-2">
+                    <span className="text-white font-black text-lg sm:text-2xl tracking-tighter">
+                      ₹{price.toLocaleString('en-IN')}
+                    </span>
+                    {originalPrice !== null && originalPrice > price && (
+                      <span className="text-white/30 line-through text-xs sm:text-sm font-medium">
+                        ₹{originalPrice.toLocaleString('en-IN')}
+                      </span>
+                    )}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+
+            {/* Right CTAs: Buttons grouped together */}
+            <div className="flex items-center gap-2 sm:gap-4 shrink-0 font-mackinac">
+              {onDownloadBrochure && (
+                <button
+                  onClick={onDownloadBrochure}
+                  className="hidden md:flex items-center gap-2 bg-white/5 border border-white/10 hover:bg-white/10 text-white px-5 py-3 rounded-xl transition-all font-semibold text-sm group"
+                >
+                  <span className="group-hover:translate-y-0.5 transition-transform duration-300">Download Brochure</span>
+                </button>
+              )}
+
+
+              <Button
+                variant="gradient"
+                size="lg"
+                onClick={onEnroll}
+                className="font-black px-6 sm:px-10 py-3 sm:py-4 rounded-xl text-sm sm:text-lg shadow-xl shadow-purple-500/10 hover:scale-[1.05] active:scale-95 transition-all whitespace-nowrap relative overflow-hidden group"
+              >
+                <span className="relative z-10">{isFree ? 'Get For Free' : 'Enroll Now'}</span>
+              </Button>
+            </div>
+          </div>
+
+            {/* Row 2: Urgency Message (Internal next line) */}
+            {showSlots && (
+              <div className="flex items-center gap-2 mt-3 pt-2 border-t border-white/5">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="text-purple-500"
+                >
+                  <path
+                    d="M22 16.92V20a2 2 0 0 1-2.18 2 
+                    19.79 19.79 0 0 1-8.63-3.07 
+                    19.5 19.5 0 0 1-6-6 
+                    19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 
+                    4.11 2h3.09a2 2 0 0 1 2 1.72 
+                    12.84 12.84 0 0 0 .7 2.81 
+                    2 2 0 0 1-.45 2.11L8.09 
+                    9.91a16 16 0 0 0 6 6l1.27-1.27a2 
+                    2 0 0 1 2.11-.45 12.84 12.84 
+                    0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <p className="text-white font-bold text-xs sm:text-sm uppercase tracking-[0.1em] flex items-center gap-2">
+                Only <span className="text-purple-400">{spotsLeft}</span> Call Slots Left!
+                </p>
+              </div>
+            )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default WorkshopDetail;
+
