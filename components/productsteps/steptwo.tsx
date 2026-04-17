@@ -276,12 +276,14 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
             if (res.ok) {
               const data = await res.json();
               if (data.success && data.data) {
-                data.data.forEach((model: { id: string | number; name: string }) => {
-                  if (!seenIds.has(model.id)) {
-                    seenIds.add(model.id);
-                    allModels.push({ id: model.id, name: model.name });
-                  }
-                });
+                data.data.forEach(
+                  (model: { id: string | number; name: string }) => {
+                    if (!seenIds.has(model.id)) {
+                      seenIds.add(model.id);
+                      allModels.push({ id: model.id, name: model.name });
+                    }
+                  },
+                );
               }
             }
           }),
@@ -307,18 +309,25 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
   }, [generationTypeSelection]);
 
   // Initialize generationTypeSelection from formData.generationType (comma-separated string)
+  // Dependency includes formData.generationType so it re-runs when async edit data loads
   useEffect(() => {
     if (formData.generationType) {
       const selectedValues = formData.generationType
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
-      const mapped = selectedValues
-        .map((val) => promptTypeOptions.find((o) => o.value === val))
-        .filter(Boolean);
-      setGenerationTypeSelection(mapped);
+      // Only update if the stored string doesn't already match current selection
+      const currentValues = generationTypeSelection
+        .map((o) => o.value)
+        .join(", ");
+      if (currentValues !== formData.generationType.trim()) {
+        const mapped = selectedValues
+          .map((val) => promptTypeOptions.find((o) => o.value === val))
+          .filter(Boolean);
+        setGenerationTypeSelection(mapped);
+      }
     }
-  }, []); // run once on mount
+  }, [formData.generationType]); // re-run when formData loads from API on edit
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -598,7 +607,6 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
                     title="Insert Link"
                   />
 
-
                   <button
                     className="ql-list min-h-0 ms-2"
                     value="ordered"
@@ -654,7 +662,9 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
               <div className="group min-w-0">
                 <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-2 flex-wrap">
                   <Paintbrush size={14} className="shrink-0" />
-                  <span className="min-w-0 break-words text-wrap">Bundle type</span>
+                  <span className="min-w-0 break-words text-wrap">
+                    Bundle type
+                  </span>
                   <span className="text-red-500 -ml-1 shrink-0">*</span>
                 </label>
                 <Select
@@ -730,6 +740,10 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
                       color: "rgba(255,255,255,0.4)",
                       "&:hover": { color: "rgba(255,255,255,0.8)" },
                     }),
+                    input: (base) => ({
+                      ...base,
+                      color: "white",
+                    }),
                   }}
                 />
                 {errors.bundleType && (
@@ -744,7 +758,9 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
               className={`group min-w-0 md:mt-6 lg:mt-0 ${formData.listingCategory !== "bundle" ? "lg:col-span-2" : ""}`}
             >
               <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex flex-wrap">
-                <span className="min-w-0 break-words text-wrap">Which category fits best?</span>
+                <span className="min-w-0 break-words text-wrap">
+                  Which category fits best?
+                </span>
               </label>
               <Select
                 options={productCategories}
@@ -799,6 +815,10 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
                     cursor: "pointer",
                     fontWeight: state.isFocused ? 700 : 500,
                   }),
+                  input: (base) => ({
+                    ...base,
+                    color: "white",
+                  }),
                 }}
               />
             </div>
@@ -808,7 +828,9 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
                 <div className="group lg:col-span-2 border-t border-white/10 pt-8 mt-2 min-w-0">
                   <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-2">
                     <Paintbrush size={14} className="shrink-0" />
-                    <span className="min-w-0 break-words text-wrap">What output type does your prompt generate? <span className="text-red-500">*</span></span>
+                    <span className="min-w-0 break-words text-wrap">
+                      What output type does your prompt generate?
+                    </span>
                   </label>
                   <Select
                     isMulti
@@ -895,7 +917,9 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
               formData.bundleType === "prompts" && (
                 <div className="group lg:col-span-2 border-t border-white/10 pt-8 mt-2 min-w-0">
                   <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase">
-                    <span className="min-w-0 break-words text-wrap">Which AI models are compatible with this prompt? <span className="text-red-500">*</span></span>
+                    <span className="min-w-0 break-words text-wrap">
+                      Which AI models are compatible with this prompt?
+                    </span>
                   </label>
                   <Select
                     isMulti
@@ -913,7 +937,9 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
                         : "No models found for the selected type(s)"
                     }
                     placeholder="Search or select models..."
-                    menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                    menuPortalTarget={
+                      typeof document !== "undefined" ? document.body : null
+                    }
                     menuPosition="fixed"
                     styles={{
                       control: (base, state) => ({
@@ -991,7 +1017,9 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
 
             <div className="group lg:col-span-2 border-t border-white/10 pt-8 mt-2 min-w-0">
               <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-1.5 flex-wrap">
-                <span className="min-w-0 break-words text-wrap">Set your price (In Credits)</span>
+                <span className="min-w-0 break-words text-wrap">
+                  Set your price (In Credits)
+                </span>
                 <span className="text-red-500 shrink-0">*</span>
               </label>
               <div className="relative w-full md:w-1/2">

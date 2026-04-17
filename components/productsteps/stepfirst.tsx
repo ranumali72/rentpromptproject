@@ -69,9 +69,8 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
 
   const handleBoxClick = (index) => {
     if (selectedBox === index) {
-      // Deselect the box if clicked again
-      setSelectedBox(null);
-      setFormData((prevData) => ({ ...prevData, listingCategory: "" }));
+      // If clicking already selected box, just advance to next step
+      nextStep();
       return;
     }
 
