@@ -41,7 +41,7 @@ export default function PopularCoursesSlider({
   excludeId,
   title,
   subtitle,
-  sectionClassName = "bg-background pt-4 pb-16 sm:pt-8 sm:pb-20 md:pt-8",
+  sectionClassName = "bg-background",
   containerClassName = "max-w-full mx-auto px-4 md:px-6 lg:px-6 space-y-4",
   popularCoursesSliderWidth,
   sliderWidth,
