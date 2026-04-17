@@ -29,35 +29,13 @@ const WorkshopInstructor = ({ instructor, workshopTitle }: WorkshopInstructorPro
     : [];
 
   return (
-    <section id="mentor" className="relative z-10 py-12 md:py-16 bg-[#050505]">
+    <section id="mentor" className="relative z-10 bg-[#050505]">
       <div className="max-w-7xl mx-auto px-6 md:px-10">
         {/* Section Heading - Matches Prerequisites Style */}
         <div className="flex flex-col items-center mb-16 md:mb-20">
-          <div className="flex flex-col md:flex-row items-center gap-6 md:gap-8">
-            <div className="w-16 h-16 md:w-20 md:h-20 bg-accent/10 rounded-2xl flex items-center justify-center shadow-[0_0_30px_rgba(255,255,255,0.05)] border border-white/10 group-hover:scale-110 transition-transform duration-500 flex-shrink-0">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_0_15px_rgba(255,255,255,0.7)]">
-                <path 
-                  d="M12 15C15.866 15 19 11.866 19 8C19 4.13401 15.866 1 12 1C8.13401 1 5 4.13401 5 8C5 11.866 8.13401 15 12 15Z" 
-                  stroke="#FFFFFF" 
-                  strokeWidth="2" 
-                  strokeLinecap="round" 
-                  strokeLinejoin="round"
-                />
-                <path 
-                  d="M8.21 13.89L7 23L12 20L17 23L15.79 13.88" 
-                  stroke="#FFFFFF" 
-                  strokeWidth="2" 
-                  strokeLinecap="round" 
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
-            
-            <h2 className="text-4xl md:text-5xl lg:text-7xl font-black text-white tracking-tight leading-tight text-center md:text-left">
-              Know your <span className="text-transparent bg-clip-text bg-gradient-to-r from-white/70 via-white to-white/70 animate-gradient">mentors</span>
-            </h2>
-          </div>
-          
+          <h2 className="text-[31px] md:text-[43px] lg:text-[67px] font-black text-white tracking-tight leading-tight text-center">
+            Know your <span className="text-transparent bg-clip-text bg-gradient-to-r from-white/70 via-white to-white/70 animate-gradient">mentors</span>
+          </h2>
           <div className="mt-8">
             <div className="w-24 h-1.5 bg-gradient-to-r from-transparent via-accent to-transparent mx-auto rounded-full" />
           </div>
@@ -65,16 +43,19 @@ const WorkshopInstructor = ({ instructor, workshopTitle }: WorkshopInstructorPro
 
         <div className="grid lg:grid-cols-[auto_1fr] gap-6 lg:gap-14 items-start font-inter">
           {/* Left Column: Image */}
-          <div className="relative group w-[370px] flex-shrink-0 mx-auto lg:mx-0">
-            {/* Main Image Container - Removed rounded corners */}
-            <div className="relative h-[420px] w-full overflow-hidden bg-neutral-900 border border-white/10 shadow-[0_0_40px_rgba(255,255,255,0.03)] transition-all duration-500 group-hover:border-white/30 group-hover:shadow-[0_0_60px_rgba(255,255,255,0.08)]">
+          <div className="relative group w-[380px] h-[380px] flex-shrink-0 mx-auto lg:mx-0 instructor-image-container">
+            {/* Pulsating Aura Glow */}
+            <div className="aura-glow" />
+
+            {/* Main Image Container - Circular Shape */}
+            <div className="relative w-full h-full overflow-hidden bg-neutral-900 border border-white/5 rounded-full shadow-[0_0_40px_rgba(255,255,255,0.03)] transition-all duration-700 cubic-bezier(0.4, 0, 0.2, 1) group-hover:border-white/40 group-hover:shadow-[0_0_80px_rgba(255,255,255,0.12)] group-hover:scale-[1.02] z-10">
               {imageUrl ? (
                 <Image 
                   src={imageUrl} 
                   alt={instructor.name}
                   fill
-                  className="object-cover transition-transform duration-1000 group-hover:scale-110"
-                  sizes="(max-width: 768px) 100vw, 370px"
+                  className="object-cover transition-transform duration-1000 cubic-bezier(0.4, 0, 0.2, 1) group-hover:scale-110"
+                  sizes="(max-width: 768px) 100vw, 380px"
                   priority
                 />
               ) : (
@@ -84,17 +65,18 @@ const WorkshopInstructor = ({ instructor, workshopTitle }: WorkshopInstructorPro
               )}
               
               {/* Premium Overlay Effects */}
-              <div className="absolute inset-0 bg-gradient-to-tr from-black/60 via-transparent to-white/5 opacity-60 group-hover:opacity-40 transition-opacity duration-500" />
+              <div className="absolute inset-0 bg-gradient-to-tr from-black/60 via-transparent to-white/10 opacity-60 group-hover:opacity-30 transition-opacity duration-700 rounded-full" />
               
-              {/* Reflective Flash on Hover */}
-              <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out pointer-events-none" />
+              {/* Reflective Flash on Hover - Enhanced */}
+              <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 cubic-bezier(0.4, 0, 0.2, 1) pointer-events-none" />
               
               {/* Bottom Info Gradient */}
-              <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-black/80 to-transparent opacity-80" />
+              <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-90 rounded-b-full group-hover:opacity-70 transition-opacity duration-700" />
             </div>
-
-            {/* Accent Border Frame (floating effect) */}
-            <div className="absolute -inset-2 border border-white/5 opacity-50 group-hover:opacity-100 group-hover:-inset-3 transition-all duration-500 -z-10 pointer-events-none" />
+ 
+            {/* Accent Border Frame (floating effect) - Enhanced */}
+            <div className="absolute -inset-3 border border-white/10 opacity-30 group-hover:opacity-100 group-hover:-inset-5 transition-all duration-700 cubic-bezier(0.4, 0, 0.2, 1) -z-10 pointer-events-none rounded-full blur-[1px] group-hover:blur-0" />
+            <div className="absolute -inset-1 border border-white/5 opacity-50 group-hover:opacity-80 transition-all duration-700 -z-5 pointer-events-none rounded-full" />
           </div>
 
           {/* Right Column: Details */}
@@ -183,6 +165,49 @@ const WorkshopInstructor = ({ instructor, workshopTitle }: WorkshopInstructorPro
       <style jsx>{`
         .font-inter {
           font-family: 'Inter', sans-serif;
+        }
+
+        .instructor-image-container::before {
+          content: '';
+          position: absolute;
+          inset: -3px;
+          background: conic-gradient(from 0deg, transparent, #FFFFFF, transparent 30%, #FFFFFF, transparent);
+          border-radius: 50%;
+          animation: rotate 4s linear infinite;
+          opacity: 0;
+          transition: opacity 0.5s ease;
+          z-index: -1;
+        }
+
+        .instructor-image-container:hover::before {
+          opacity: 0.8;
+        }
+
+        .aura-glow {
+          position: absolute;
+          inset: -20px;
+          background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+          border-radius: 50%;
+          opacity: 0;
+          transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+          z-index: -2;
+          filter: blur(20px);
+        }
+
+        .instructor-image-container:hover .aura-glow {
+          opacity: 1;
+          transform: scale(1.1);
+          background: radial-gradient(circle, rgba(255,255,255,0.25) 0%, transparent 70%);
+        }
+
+        @keyframes rotate {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse-glow {
+          0%, 100% { opacity: 0.5; transform: scale(1); }
+          50% { opacity: 0.8; transform: scale(1.05); }
         }
       `}</style>
     </section>

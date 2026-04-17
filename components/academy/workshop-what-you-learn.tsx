@@ -48,11 +48,10 @@ export function WorkshopWhatYouLearn({ items }: WorkshopWhatYouLearnProps) {
 
   return (
     <section className="relative w-full space-y-10">
-      <div className="space-y-4">
-        <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-secondary-foreground tracking-tight">
-          What You&apos;ll Learn
+      <div className="flex flex-col items-center mb-16 md:mb-20">
+        <h2 className="text-[31px] md:text-[43px] lg:text-[67px] font-black text-white tracking-tight leading-tight text-center">
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-white/70 via-white to-white/70 animate-gradient">What You&apos;ll Learn</span>
         </h2>
-        <div className="w-12 h-1 bg-gradient-to-r from-green-500 to-transparent rounded-full" />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -64,31 +63,105 @@ export function WorkshopWhatYouLearn({ items }: WorkshopWhatYouLearnProps) {
           return (
             <div
               key={index}
-              className="group relative p-6 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-white/20 hover:bg-white/[0.06] hover:-translate-y-2 hover:shadow-2xl hover:shadow-black/40 transition-all duration-300 ease-out space-y-3 backdrop-blur-sm overflow-hidden"
+              className="group relative p-8 rounded-2xl bg-black border border-white/15 hover:border-white/30 transition-all duration-500 ease-out space-y-4 backdrop-blur-sm overflow-hidden learning-card vertical-float"
+              style={{ animationDelay: `${index * 0.2}s` } as React.CSSProperties}
             >
+              {/* Unique Glow Trace Effect */}
+              <div className="glow-trace" />
+              
+              {/* Radial Shine Background */}
+              <div className="absolute inset-0 bg-gradient-to-br from-white/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
 
               {/* Icon */}
-              <div className={`w-9 h-9 rounded-xl ${color.iconBg} ${color.iconText} ${color.iconHover} flex items-center justify-center transition-all duration-300`}>
-                <IconComp className="w-4 h-4" />
+              <div className={`relative z-10 w-11 h-11 rounded-xl ${color.iconBg} ${color.iconText} flex items-center justify-center transition-all duration-500 learning-icon-container`}>
+                <IconComp className="w-5 h-5 transition-transform duration-500 group-hover:scale-110" />
               </div>
 
-              {/* Title */}
-              {item.title && (
-                <h3 className="text-xl font-black text-white leading-tight">
-                  {item.title}
-                </h3>
-              )}
+              {/* Content */}
+              <div className="relative z-10 space-y-2">
+                {item.title && (
+                  <h3 className="text-xl font-black text-white leading-tight group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-white/60 transition-all duration-500">
+                    {item.title}
+                  </h3>
+                )}
 
-              {/* Description */}
-              {item.point && (
-                <p className="text-sm text-white/55 leading-relaxed font-medium">
-                  {item.point}
-                </p>
-              )}
+                {item.point && (
+                  <p className="text-sm text-white/50 leading-relaxed font-medium group-hover:text-white/70 transition-colors duration-500">
+                    {item.point}
+                  </p>
+                )}
+              </div>
             </div>
           );
         })}
       </div>
+
+      <style jsx>{`
+        .learning-card {
+          position: relative;
+          z-index: 1;
+        }
+
+        .glow-trace {
+          position: absolute;
+          inset: 0;
+          padding: 1px;
+          background: conic-gradient(from var(--angle), transparent 70%, #FFFFFF, transparent);
+          -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+          mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+          -webkit-mask-composite: xor;
+          mask-composite: exclude;
+          opacity: 0;
+          transition: opacity 0.5s ease;
+          pointer-events: none;
+        }
+
+        .learning-card:hover .glow-trace {
+          opacity: 0.6;
+          animation: rotate-gradient 3s linear infinite;
+        }
+
+        @property --angle {
+          syntax: '<angle>';
+          initial-value: 0deg;
+          inherits: false;
+        }
+
+        @keyframes rotate-gradient {
+          to { --angle: 360deg; }
+        }
+
+        .learning-icon-container {
+          box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+        }
+
+        .learning-card:hover .learning-icon-container {
+          animation: icon-float 3s ease-in-out infinite, icon-glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes icon-float {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-5px); }
+        }
+
+        @keyframes icon-glow {
+          from { box-shadow: 0 0 10px rgba(255, 255, 255, 0); }
+          to { box-shadow: 0 0 20px rgba(255, 255, 255, 0.1); }
+        }
+
+        .vertical-float {
+          animation: float-y 4s ease-in-out infinite;
+        }
+
+        .vertical-float:hover {
+          animation-play-state: paused;
+        }
+
+        @keyframes float-y {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-10px); }
+        }
+      `}</style>
     </section>
   );
 }

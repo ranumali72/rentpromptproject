@@ -583,8 +583,8 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
       />
 
       {/* Workshop Details Section */}
-      <div className="min-h-screen bg-background">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 sm:py-12 md:py-20 space-y-8 sm:space-y-12 md:space-y-20">
+      <div className="min-h-screen bg-background pb-20">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-16 md:py-20 space-y-8 sm:space-y-[73px] md:space-y-[105px]">
           
           {/* Program Overview */}
           <WorkshopOverview 
@@ -599,6 +599,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
           <WorkshopWhatYouLearn items={(workshop as any)?.whatToExpect || []} />
 
           {/* Prerequisites */}
+          {/* New Horizontal Prerequisites Section */}
           <WorkshopPrerequisites prerequisites={workshopData.prerequisites} />
 
           {/* Instructor */}
