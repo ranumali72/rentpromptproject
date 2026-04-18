@@ -15,8 +15,8 @@ const WorkshopCTA = ({
   description = "Join the next cohort and start your journey with AI. Limited seats available — early enrollees get bonus AI tool access." 
 }: WorkshopCTAProps) => {
   return (
-    <section className="relative z-10 bg-background">
-      <div className="max-w-7xl mx-auto px-6 md:px-10">
+    <section className="relative z-10 bg-background ">
+      <div className="  max-w-[1400px] mx-auto px-4 sm:px-6 ">
         <div className="relative rounded-3xl py-8 md:py-10 px-6 md:px-12 text-center overflow-hidden animate-in fade-in slide-in-from-bottom-10 duration-1000"
              style={{
                background: 'linear-gradient(135deg, #2d1b69, #7c4dff, #4d7cff, #2d1b69)',

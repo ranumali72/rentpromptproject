@@ -30,7 +30,7 @@ const WorkshopInstructor = ({ instructor, workshopTitle }: WorkshopInstructorPro
 
   return (
     <section id="mentor" className="relative z-10 bg-[#050505]">
-      <div className="max-w-7xl mx-auto px-6 md:px-10">
+      <div className="max-w-[1400px] ">
         {/* Section Heading - Matches Prerequisites Style */}
         <div className="flex flex-col items-center mb-16 md:mb-20">
           <h2 className="text-[31px] md:text-[43px] lg:text-[67px] font-black text-white tracking-tight leading-tight text-center">

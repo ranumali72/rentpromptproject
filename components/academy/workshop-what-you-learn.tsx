@@ -1,6 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { AnimatePresence, motion } from "framer-motion";
+import { cn } from "@/lib/utils";
 import {
   Rocket, Zap, Target, Brain, Lightbulb, Wrench, Package,
   Globe, Code, Palette, BarChart, Link, Trophy, CheckCircle, GraduationCap, Star
@@ -17,151 +19,119 @@ interface WorkshopWhatYouLearnProps {
 }
 
 const ICON_MAP: Record<string, React.ElementType> = {
-  rocket: Rocket,
-  zap: Zap,
-  target: Target,
-  brain: Brain,
-  lightbulb: Lightbulb,
-  wrench: Wrench,
-  package: Package,
-  globe: Globe,
-  code: Code,
-  palette: Palette,
-  'bar-chart': BarChart,
-  link: Link,
-  trophy: Trophy,
-  'check-circle': CheckCircle,
+  rocket: Rocket, zap: Zap, target: Target, brain: Brain, lightbulb: Lightbulb,
+  wrench: Wrench, package: Package, globe: Globe, code: Code, palette: Palette,
+  'bar-chart': BarChart, link: Link, trophy: Trophy, 'check-circle': CheckCircle,
   'graduation-cap': GraduationCap,
 };
 
 const CARD_COLORS = [
-  { iconBg: 'bg-purple-500/10', iconText: 'text-purple-400', iconHover: 'group-hover:bg-purple-500/20' },
-  { iconBg: 'bg-blue-500/10',   iconText: 'text-blue-400',   iconHover: 'group-hover:bg-blue-500/20' },
-  { iconBg: 'bg-green-500/10',  iconText: 'text-green-400',  iconHover: 'group-hover:bg-green-500/20' },
-  { iconBg: 'bg-orange-500/10', iconText: 'text-orange-400', iconHover: 'group-hover:bg-orange-500/20' },
-  { iconBg: 'bg-pink-500/10',   iconText: 'text-pink-400',   iconHover: 'group-hover:bg-pink-500/20' },
-  { iconBg: 'bg-cyan-500/10',   iconText: 'text-cyan-400',   iconHover: 'group-hover:bg-cyan-500/20' },
+  { iconBg: 'bg-purple-500/10', iconText: 'text-purple-400' },
+  { iconBg: 'bg-blue-500/10',   iconText: 'text-blue-400' },
+  { iconBg: 'bg-green-500/10',  iconText: 'text-green-400' },
+  { iconBg: 'bg-orange-500/10', iconText: 'text-orange-400' },
+  { iconBg: 'bg-pink-500/10',   iconText: 'text-pink-400' },
+  { iconBg: 'bg-cyan-500/10',   iconText: 'text-cyan-400' },
 ];
 
+function LearnBentoCard({ item, index }: { item: LearnCard, index: number }) {
+  const color = CARD_COLORS[index % CARD_COLORS.length];
+  const IconComp = item.icon ? (ICON_MAP[item.icon] ?? Star) : Star;
+
+  return (
+    <div className="relative h-full min-h-[14.5rem] overflow-hidden rounded-[26px] border border-white/10 bg-black/80 p-5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_28px_80px_-46px_rgba(0,0,0,0.82)] transition-all duration-300 w-full max-w-[340px] mx-auto">
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.01)_40%,transparent_72%)]" />
+      
+      <div className="relative z-10 flex h-full flex-col items-start justify-end pb-1">
+        <div className={cn(
+          "mb-auto w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shadow-black/40",
+          color.iconBg,
+          color.iconText
+        )}>
+          <IconComp className="w-5 h-5" />
+        </div>
+        
+        <div className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em] text-white">
+          {item.title}
+        </div>
+        <p className="mt-1 max-w-[24ch] text-[16px] leading-relaxed text-white/55 font-medium">
+          {item.point}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function WorkshopWhatYouLearn({ items }: WorkshopWhatYouLearnProps) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (isPaused || items.length <= 1) return;
+    const interval = setInterval(() => {
+      setActiveIndex((current) => (current + 1) % items.length);
+    }, 4500);
+    return () => clearInterval(interval);
+  }, [isPaused, items.length]);
+
   if (!items || items.length === 0) return null;
 
   return (
-    <section className="relative w-full space-y-10">
-      <div className="flex flex-col items-center mb-16 md:mb-20">
-        <h2 className="text-[31px] md:text-[43px] lg:text-[67px] font-black text-white tracking-tight leading-tight text-center">
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-white/70 via-white to-white/70 animate-gradient">What You&apos;ll Learn</span>
-        </h2>
-      </div>
+    <section className="relative w-full overflow-hidden">
+      <div className="max-w-7xl mx-auto w-full">
+        <div className="flex flex-col items-center mb-16 sm:mb-24">
+          <h2 className="text-[35px] md:text-[50px] lg:text-[70px] font-black text-white tracking-tighter leading-tight text-center">
+            <span className="text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-white/40">What You&apos;ll Learn</span>
+          </h2>
+        </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {items.map((item, index) => {
-          const color = CARD_COLORS[index % CARD_COLORS.length];
-          const num = String(index + 1).padStart(2, '0');
-          const IconComp = item.icon ? (ICON_MAP[item.icon] ?? Star) : Star;
+        <div className="relative z-10 w-full">
+          
+          {/* iPad & Desktop View: Standard Grid */}
+          <div className="hidden sm:grid grid-cols-2 lg:grid-cols-3 gap-6 w-full">
+            {items.map((item, index) => (
+              <LearnBentoCard key={index} item={item} index={index} />
+            ))}
+          </div>
 
-          return (
-            <div
-              key={index}
-              className="group relative p-8 rounded-2xl bg-black border border-white/15 hover:border-white/30 transition-all duration-500 ease-out space-y-4 backdrop-blur-sm overflow-hidden learning-card vertical-float"
-              style={{ animationDelay: `${index * 0.2}s` } as React.CSSProperties}
-            >
-              {/* Unique Glow Trace Effect */}
-              <div className="glow-trace" />
-              
-              {/* Radial Shine Background */}
-              <div className="absolute inset-0 bg-gradient-to-br from-white/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-
-              {/* Icon */}
-              <div className={`relative z-10 w-11 h-11 rounded-xl ${color.iconBg} ${color.iconText} flex items-center justify-center transition-all duration-500 learning-icon-container`}>
-                <IconComp className="w-5 h-5 transition-transform duration-500 group-hover:scale-110" />
-              </div>
-
-              {/* Content */}
-              <div className="relative z-10 space-y-2">
-                {item.title && (
-                  <h3 className="text-xl font-black text-white leading-tight group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-white/60 transition-all duration-500">
-                    {item.title}
-                  </h3>
-                )}
-
-                {item.point && (
-                  <p className="text-sm text-white/50 leading-relaxed font-medium group-hover:text-white/70 transition-colors duration-500">
-                    {item.point}
-                  </p>
-                )}
-              </div>
+          {/* Mobile ONLY View: Phone Carousel */}
+          <div 
+            className="sm:hidden w-full flex flex-col items-center"
+            onTouchStart={() => setIsPaused(true)}
+            onTouchEnd={() => setIsPaused(false)}
+          >
+            <div className="relative w-full h-[14.5rem] max-w-md [perspective:1200px]">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeIndex}
+                  initial={{ rotateY: 88, opacity: 0, scale: 0.96, x: 24 }}
+                  animate={{ rotateY: 0, opacity: 1, scale: 1, x: 0 }}
+                  exit={{ rotateY: -88, opacity: 0, scale: 0.96, x: -24 }}
+                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 [transform-style:preserve-3d] [backface-visibility:hidden]"
+                >
+                  <LearnBentoCard item={items[activeIndex]} index={activeIndex} />
+                </motion.div>
+              </AnimatePresence>
             </div>
-          );
-        })}
+
+            {/* Navigation Dots */}
+            <div className="mt-3 flex items-center justify-center gap-1.5">
+              {items.map((_, index) => (
+                <span
+                  key={index}
+                  onClick={() => setActiveIndex(index)}
+                  className={cn(
+                    "h-1.5 rounded-full transition-all duration-300 cursor-pointer",
+                    index === activeIndex ? "w-6 bg-white/80" : "w-1.5 bg-white/30"
+                  )}
+                />
+              ))}
+            </div>
+          </div>
+
+        </div>
       </div>
-
-      <style jsx>{`
-        .learning-card {
-          position: relative;
-          z-index: 1;
-        }
-
-        .glow-trace {
-          position: absolute;
-          inset: 0;
-          padding: 1px;
-          background: conic-gradient(from var(--angle), transparent 70%, #FFFFFF, transparent);
-          -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-          mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-          -webkit-mask-composite: xor;
-          mask-composite: exclude;
-          opacity: 0;
-          transition: opacity 0.5s ease;
-          pointer-events: none;
-        }
-
-        .learning-card:hover .glow-trace {
-          opacity: 0.6;
-          animation: rotate-gradient 3s linear infinite;
-        }
-
-        @property --angle {
-          syntax: '<angle>';
-          initial-value: 0deg;
-          inherits: false;
-        }
-
-        @keyframes rotate-gradient {
-          to { --angle: 360deg; }
-        }
-
-        .learning-icon-container {
-          box-shadow: 0 0 0 rgba(255, 255, 255, 0);
-        }
-
-        .learning-card:hover .learning-icon-container {
-          animation: icon-float 3s ease-in-out infinite, icon-glow 2s ease-in-out infinite alternate;
-        }
-
-        @keyframes icon-float {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-5px); }
-        }
-
-        @keyframes icon-glow {
-          from { box-shadow: 0 0 10px rgba(255, 255, 255, 0); }
-          to { box-shadow: 0 0 20px rgba(255, 255, 255, 0.1); }
-        }
-
-        .vertical-float {
-          animation: float-y 4s ease-in-out infinite;
-        }
-
-        .vertical-float:hover {
-          animation-play-state: paused;
-        }
-
-        @keyframes float-y {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-10px); }
-        }
-      `}</style>
     </section>
   );
 }

@@ -489,18 +489,17 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/20 pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-transparent pointer-events-none" />
 
-        {/* Top Badges - sit below fixed navbar */}
-        <div className="absolute top-28 sm:top-32 left-6 right-6 flex items-center justify-between z-10">
-          <div className="bg-black/70 backdrop-blur-md text-white text-xs sm:text-sm font-semibold px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border border-white/15">
-            {workshopData.mode.toUpperCase()} · WORKSHOP
+        {/* Top Badges - aligned with page content */}
+        <div className="absolute top-28 sm:top-32 left-0 right-0 z-10">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 flex items-center justify-between">
+            <div className="bg-black/70 backdrop-blur-md text-white text-xs sm:text-sm font-semibold px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border border-white/15">
+              {workshopData.mode.toUpperCase()} · WORKSHOP
+            </div>
           </div>
-          {/* <div className="bg-green-500 text-white text-xs sm:text-sm font-bold px-3 py-1.5 sm:px-4 sm:py-2 rounded-full shadow-lg shadow-green-500/30">
-            {workshopData.price}
-          </div> */}
         </div>
 
         {/* Hero Content */}
-        <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 sm:px-10 pb-14 sm:pb-18 md:pb-20 space-y-4 md:space-y-5">
+        <div className="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-6 pb-14 sm:pb-18 md:pb-20 space-y-4 md:space-y-5">
 
           {/* Main Title */}
           <h1
@@ -567,74 +566,69 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
             </div>
           </div>
 
-          {/* Urgency Section: Slots + Countdown */}
+          {/* Urgency Section: Small Countdown */}
           <div className="flex flex-wrap items-center gap-4 mt-6">
-            {/* Urgency Badge - Static Premium Style with Phone Icon - Always Visible */}
-            {(() => {
-              const heroSlots = (workshop as any)?.capacity?.spotsLeft ?? null;
-              return heroSlots !== null ? (
-                <div className="w-fit flex items-center gap-3 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl px-6 py-3 transition-all duration-300 shadow-2xl shadow-purple-500/10 active:scale-95 cursor-default group">
-                  <div className="relative">
-                    <svg
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="text-purple-500"
-                    >
-                      <path
-                        d="M22 16.92V20a2 2 0 0 1-2.18 2 
-                        19.79 19.79 0 0 1-8.63-3.07 
-                        19.5 19.5 0 0 1-6-6 
-                        19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 
-                        4.11 2h3.09a2 2 0 0 1 2 1.72 
-                        12.84 12.84 0 0 0 .7 2.81 
-                        2 2 0 0 1-.45 2.11L8.09 
-                        9.91a16 16 0 0 0 6 6l1.27-1.27a2 
-                        2 0 0 1 2.11-.45 12.84 12.84 
-                        0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                    <div className="absolute -top-1 -right-1 w-2 h-2 bg-purple-500 rounded-full" />
-                  </div>
-                  <div className="flex flex-col">
-                    <p className="text-white font-black text-lg leading-tight tracking-tight uppercase flex items-center gap-2">
-                    Only <span className="text-purple-400 font-black drop-shadow-[0_0_8px_rgba(168,85,247,0.4)]">{heroSlots}</span> Call Slots Left!
-                    </p>
-                    <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest">Enrollment Closing Soon</p>
-                  </div>
-                </div>
-              ) : null;
-            })()}
-
-            {/* Countdown Timer - Prioritize Registration Deadline, then Start Date */}
             {(() => {
               const target = (workshop as any)?.registrationDeadline || workshop?.schedule?.startDate;
-              return target ? <CountdownTimer targetDate={target} /> : null;
+              if (!target) return null;
+              return <CountdownTimer targetDate={target} />;
             })()}
           </div>
 
           {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-2">
-            <Button
-              size="lg"
-              variant="gradient"
-              className="inline-flex items-center text-center justify-center gap-2 font-black transition-all duration-300 w-full sm:w-auto mt-4 py-4 px-10 text-xl rounded-xl cursor-pointer shadow-lg shadow-purple-500/20 active:scale-95 group relative overflow-hidden"
-              onClick={() => setIsModalOpen(true)}
-            >
-              <span className="relative z-10 drop-shadow-md">Enroll Now</span>
-            </Button>
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-3 pt-4">
+            <div className="flex flex-col items-center sm:items-start gap-3.5">
+              <Button
+                size="lg"
+                variant="gradient"
+                className="inline-flex items-center text-center justify-center gap-2 font-black transition-all duration-300 w-full sm:w-auto py-4 px-10 text-xl rounded-xl cursor-pointer shadow-lg shadow-purple-500/20 active:scale-95 group relative overflow-hidden"
+                onClick={() => setIsModalOpen(true)}
+              >
+                <span className="relative z-10 drop-shadow-md">Enroll Now</span>
+              </Button>
+              {(() => {
+                const urgencyNumber = (workshop as any)?.urgencyNumber;
+                const urgencyText = (workshop as any)?.urgencyText;
+                
+                return (
+                  <div className="flex items-center gap-1.5 pl-1.5 opacity-80 mt-1">
+                    <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="text-purple-400"
+                      >
+                        <path
+                          d="M22 16.92V20a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3.09a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+                          stroke="currentColor"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    <p className="text-white font-black text-[11px] sm:text-xs uppercase tracking-widest flex items-center gap-1.5">
+                      {urgencyNumber ? (
+                        <>
+                          <span className="opacity-70">ONLY</span>
+                          <span className="text-purple-400 font-black text-sm sm:text-base drop-shadow-[0_0_10px_rgba(168,85,247,0.5)]">{urgencyNumber}</span>
+                          <span className="opacity-70">{urgencyText || "Limited seat left, hurry up"}</span>
+                        </>
+                      ) : (
+                        <span className="opacity-90">{urgencyText || "Limited seat left, hurry up"}</span>
+                      )}
+                    </p>
+                  </div>
+                );
+              })()}
+            </div>
 
             {workshop?.brochure && (
               <Button
                 size="lg"
                 variant="outline"
-                className="w-full sm:w-auto mt-4 py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 cursor-pointer"
+                className="w-full sm:w-auto py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 cursor-pointer"
                 onClick={handleDownloadBrochure}
                 disabled={isDownloadingBrochure}
               >
@@ -682,19 +676,27 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
             highlights={(workshop as any)?.overviewHighlights || []}
           />
 
+        
+
+
+        </div>
+        <div className='max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4 md:space-y-6 pt-10 lg:pt-14 lg:pb-3 '>
           {/* What You'll Learn */}
           <WorkshopWhatYouLearn items={(workshop as any)?.whatToExpect || []} />
-
+        </div>
+        <div className='max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4 md:space-y-6 pt-10 lg:pt-14 lg:pb-3 '>
           {/* Prerequisites */}
           {/* New Horizontal Prerequisites Section */}
           <WorkshopPrerequisites prerequisites={workshopData.prerequisites} />
+        </div>
+           <div className='max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4 md:space-y-6 pt-10 lg:pt-14 lg:pb-3 '>
 
           {/* Instructor */}
           <WorkshopInstructor 
             instructor={workshopData.instructor as any} 
             workshopTitle={workshopData.title} 
           />
-        </div>
+           </div>
       </div>
 
       {/* Sticky Bottom Bar */}
@@ -707,6 +709,8 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
         isDownloadingBrochure={isDownloadingBrochure}
         onEnroll={() => setIsModalOpen(true)}
         onDownloadBrochure={workshop?.brochure ? handleDownloadBrochure : undefined}
+        urgencyNumber={(workshop as any)?.urgencyNumber}
+        urgencyText={(workshop as any)?.urgencyText}
       />
     </>
   );
@@ -722,6 +726,8 @@ interface StickyEnrollBarProps {
   isDownloadingBrochure?: boolean;
   onEnroll: () => void;
   onDownloadBrochure?: () => void;
+  urgencyNumber?: number;
+  urgencyText?: string;
 }
 
 function StickyEnrollBar({ 
@@ -732,7 +738,9 @@ function StickyEnrollBar({
   brochureUrl, 
   isDownloadingBrochure,
   onEnroll, 
-  onDownloadBrochure 
+  onDownloadBrochure,
+  urgencyNumber,
+  urgencyText
 }: StickyEnrollBarProps) {
   const [visible, setVisible] = React.useState(false);
 
@@ -789,25 +797,30 @@ function StickyEnrollBar({
               </div>
               
               <div className="flex items-center flex-wrap gap-x-3 gap-y-1 mt-1">
-                {showSlots && (
-                  <div className="flex items-center gap-1.5">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-purple-500">
-                      <path d="M22 16.92V20a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3.09a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                    <p className="text-white font-bold text-[10px] sm:text-xs uppercase tracking-wider">
-                      Only <span className="text-purple-400 font-black text-[12px] sm:text-[14px] drop-shadow-[0_0_8px_rgba(168,85,247,0.4)]">{spotsLeft}</span> Slots Left!
-                    </p>
-                  </div>
-                )}
-                {targetDate && (
+                <div className="flex items-center gap-1.5">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-purple-500">
+                    <path d="M22 16.92V20a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3.09a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                  <p className="text-white font-black text-[9px] sm:text-[11px] uppercase tracking-widest flex items-center gap-1.5">
+                    {urgencyNumber ? (
+                      <>
+                        <span className="opacity-60">ONLY</span>
+                        <span className="text-purple-400 font-extrabold text-xs sm:text-[14px] drop-shadow-[0_0_8px_rgba(168,85,247,0.4)]">{urgencyNumber}</span>
+                        <span className="opacity-60">{urgencyText || "CALL SLOTS LEFT!"}</span>
+                      </>
+                    ) : (
+                      <span className="opacity-80">{urgencyText || "Limited seat left, hurry up"}</span>
+                    )}
+                  </p>
+                </div>
+                {/* {targetDate && (
                   <>
-                    {showSlots && <span className="text-white/20 text-xs text-[10px]">|</span>}
-                    <div className="flex items-center gap-1">
-                      <span className="text-[11px] leading-none mb-0.5 opacity-60">⏳</span>
+                    {showSlots && <span className="text-white/20 text-xs text-[10px] hidden sm:inline">|</span>}
+                    <div className="flex items-center gap-1.5">
                       <CountdownTimer targetDate={targetDate} compact={true} />
                     </div>
                   </>
-                )}
+                )} */}
               </div>
             </div>
 
