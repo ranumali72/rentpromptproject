@@ -48,12 +48,12 @@ function WorkshopBentoCard({ item, index, isDuration = false, isActive = false }
   
   return (
     <div className={cn(
-      "relative h-full overflow-hidden rounded-2xl border transition-all duration-300 w-full group p-5 text-left",
+      "relative h-full overflow-hidden rounded-2xl border transition-all duration-500 w-full group p-5 text-left cursor-pointer",
       isActive 
-        ? "bg-[#110c1d] border-primary/40 shadow-[0_20px_50px_rgba(0,0,0,0.5)]" 
-        : "bg-[#0c0c0e] border-white/5"
+        ? "bg-[#110c1d] border-primary/40 shadow-[0_20px_50px_rgba(0,0,0,0.5)] scale-[1.04]" 
+        : "bg-[#0c0c0e] border-white/5 hover:bg-[#110c1d] hover:border-white/20 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-purple-500/10"
     )}>
-      <div className="text-white text-[10px] font-bold tracking-widest uppercase mb-2 opacity-60">
+      <div className="text-white text-[10px] font-bold tracking-widest uppercase mb-2 opacity-60 group-hover:opacity-100 transition-opacity">
         {isDuration ? 'WORKSHOP DURATION' : 'WORKSHOP HIGHLIGHT'}
       </div>
       

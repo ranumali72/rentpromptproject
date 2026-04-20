@@ -575,66 +575,75 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
             })()}
           </div>
 
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-3 pt-4">
-            <div className="flex flex-col items-center sm:items-start gap-3.5">
+          {/* CTA Group */}
+          <div className="flex flex-col gap-4 pt-4">
+            {/* Buttons Row - Tight left alignment */}
+            <div className="flex flex-row items-center justify-start gap-3 sm:gap-4">
               <Button
                 size="lg"
-                variant="gradient"
-                className="inline-flex items-center text-center justify-center gap-2 font-black transition-all duration-300 w-full sm:w-auto py-4 px-10 text-xl rounded-xl cursor-pointer shadow-lg shadow-purple-500/20 active:scale-95 group relative overflow-hidden"
+                          variant="gradient"
+                          className="white font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300"
                 onClick={() => setIsModalOpen(true)}
+                            // className="font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300"
+              
               >
-                <span className="relative z-10 drop-shadow-md">Enroll Now</span>
+                {isFree ? 'Get Free' : 'Enroll Now'}
               </Button>
-              {(() => {
-                const urgencyNumber = (workshop as any)?.urgencyNumber;
-                const urgencyText = (workshop as any)?.urgencyText;
-                
-                return (
-                  <div className="flex items-center gap-1.5 pl-1.5 opacity-80 mt-1">
-                    <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="text-purple-400"
-                      >
-                        <path
-                          d="M22 16.92V20a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3.09a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
-                          stroke="currentColor"
-                          strokeWidth="3"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    <p className="text-white font-black text-[11px] sm:text-xs uppercase tracking-widest flex items-center gap-1.5">
-                      {urgencyNumber ? (
-                        <>
-                          <span className="opacity-70">ONLY</span>
-                          <span className="text-purple-400 font-black text-sm sm:text-base drop-shadow-[0_0_10px_rgba(168,85,247,0.5)]">{urgencyNumber}</span>
-                          <span className="opacity-70">{urgencyText || "Limited seat left, hurry up"}</span>
-                        </>
-                      ) : (
-                        <span className="opacity-90">{urgencyText || "Limited seat left, hurry up"}</span>
-                      )}
-                    </p>
-                  </div>
-                );
-              })()}
+
+              {workshop?.brochure && (
+                <Button
+                                              size="lg"
+                            variant="outline"
+                            className="font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300"
+                  onClick={handleDownloadBrochure}
+                  disabled={isDownloadingBrochure}
+                            // className="font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300"
+                  
+                >
+                  {isDownloadingBrochure ? 'Downloading...' : 'Download Brochure'}
+                </Button>
+              )}
             </div>
 
-            {workshop?.brochure && (
-              <Button
-                size="lg"
-                variant="outline"
-                className="w-full sm:w-auto py-4 font-semibold text-lg rounded-xl hover:scale-105 transition-all duration-300 cursor-pointer"
-                onClick={handleDownloadBrochure}
-                disabled={isDownloadingBrochure}
-              >
-                {isDownloadingBrochure ? 'Downloading...' : 'Download Brochure'}
-              </Button>
-            )}
+            {/* Urgency Info Section (Below the buttons) */}
+            {(() => {
+              const urgencyNumber = (workshop as any)?.urgencyNumber;
+              const urgencyText = (workshop as any)?.urgencyText;
+              
+              if (!urgencyNumber && !urgencyText) return null;
+
+              return (
+                <div className="flex items-center gap-1.5 pl-1 opacity-80 mt-1">
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="text-purple-400"
+                  >
+                    <path
+                      d="M22 16.92V20a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3.09a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <p className="text-white font-black text-[11px] sm:text-xs uppercase tracking-widest flex items-center gap-1.5">
+                    {urgencyNumber ? (
+                      <>
+                        <span className="opacity-70">ONLY</span>
+                        <span className="text-purple-400 font-black text-sm sm:text-base drop-shadow-[0_0_10px_rgba(168,85,247,0.5)]">{urgencyNumber}</span>
+                        <span className="opacity-70">{urgencyText || "Limited seat left, hurry up"}</span>
+                      </>
+                    ) : (
+                      <span className="opacity-90">{urgencyText || "Limited seat left, hurry up"}</span>
+                    )}
+                  </p>
+                </div>
+              );
+            })()}
           </div>
         </div>
       </div>
