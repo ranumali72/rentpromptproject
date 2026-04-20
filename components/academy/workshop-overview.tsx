@@ -42,7 +42,7 @@ const CARD_OFFSETS = [
   { top: "120px", left: "2%",  rotate: "3deg" },
 ];
 
-function WorkshopBentoCard({ item, index, isDuration = false, isActive = false }: { item: any, index: number, isDuration?: boolean, isActive?: boolean }) {
+function WorkshopBentoCard({ item, index, duration, isDuration = false, isActive = false }: { item: any, index: number, duration?: string, isDuration?: boolean, isActive?: boolean }) {
   const color = CARD_COLORS[index % CARD_COLORS.length];
   const IconComponent = isDuration ? Clock : (IconMap[item.icon] || Star);
   
@@ -72,7 +72,7 @@ function WorkshopBentoCard({ item, index, isDuration = false, isActive = false }
             "text-lg md:text-xl font-bold leading-tight transition-colors duration-300",
             isActive ? "text-[#a78bfa]" : "text-white"
           )}>
-            {isDuration ? '2 Hours' : item.heading}
+            {isDuration ? (duration || '2 Hours') : item.heading}
           </h4>
           <p className="text-muted-foreground text-xs md:text-sm leading-relaxed">
             {isDuration ? 'Live Interactive Session with expert builders' : item.subheading}
@@ -126,7 +126,7 @@ export function WorkshopOverview({
           <div className="relative z-10 w-full">
             {/* Desktop View: Standard Grid */}
             <div className="hidden sm:grid grid-cols-2 gap-5 w-full">
-              <WorkshopBentoCard item={{}} index={0} isDuration={true} />
+              <WorkshopBentoCard item={{}} index={0} duration={duration} isDuration={true} />
               {highlights.map((item, idx) => (
                 <WorkshopBentoCard key={idx} item={item} index={idx + 1} />
               ))}
@@ -166,6 +166,7 @@ export function WorkshopOverview({
                     <WorkshopBentoCard 
                       item={item} 
                       index={i} 
+                      duration={duration}
                       isDuration={(item as any).isDuration} 
                       isActive={isActive}
                     />
