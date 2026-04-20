@@ -85,7 +85,7 @@ export default async function WorkshopPage({
             sectionClassName="bg-background"
           />
 
-          <WorkshopCTAWrapper workshop={workshop as any} />
+          <WorkshopCTAWrapper  workshop={workshop as any} />
         </div>
 
         {/* Academy Footer - no courseId here, workshop has its own sticky bar */}

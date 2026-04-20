@@ -65,7 +65,7 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
         <div className="flex flex-col items-center">
           <div className="flex flex-col items-center mb-6 md:mb-8">
             <h2 className="text-[31px] md:text-[43px] lg:text-[67px] font-black text-white tracking-tight leading-tight text-center">
-              Gift <span className="text-transparent bg-clip-text bg-gradient-to-r from-white/70 via-white to-white/70 animate-gradient">For You</span>
+              Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-white/70 via-white to-white/70 animate-gradient">Enrollment Bonus</span>
             </h2>
             <div className="w-full max-w-4xl mx-auto mt-2 md:mt-4 flex flex-col items-center gap-2 animate-fade-in-up">
               <div className="w-24 h-1.5 bg-gradient-to-r from-transparent via-accent to-transparent mx-auto rounded-full" />
@@ -170,15 +170,13 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
             )}
             
             <div className="mt-20 flex flex-col items-center gap-6">
-              <div className="w-full h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent max-w-2xl" />
-              
-              <div className="flex flex-col sm:flex-row items-center gap-6">
-                <a
+                <div className="flex flex-col sm:flex-row items-center gap-6">
+                {/* <a
                   href="/ai-academy#workshops"
                   className="px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-all text-sm sm:text-base font-semibold"
                 >
                   Browse Workshops
-                </a>
+                </a> */}
                 
                 <button
                   onClick={() => setIsQueryModalOpen(true)}
@@ -188,10 +186,11 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </button>
               </div>
+              {/* <div className="w-full h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent max-w-2xl" /> */}
             </div>
+            </div>
+           </div>
           </div>
-        </div>
-      </div>
 
       <WorkshopQueryModal
         isOpen={isQueryModalOpen}
