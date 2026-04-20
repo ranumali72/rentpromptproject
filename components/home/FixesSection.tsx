@@ -605,14 +605,6 @@ function JoulesCore() {
 // ─── Action card config ───────────────────────────────────────────────────────
 const ACTION_CARDS = [
   {
-    label: "RECHARGE",
-    glow: "#10a37f",
-    labelColor: "text-emerald-400",
-    text: "Purchase Joules via UPI or card. No forex. No failed transactions.",
-    // visual: <BuyVisual />,
-    href: "/pricing",
-  },
-  {
     label: "ACCESS",
     glow: "#06b6d4",
     labelColor: "text-cyan-400",
@@ -635,6 +627,14 @@ const ACTION_CARDS = [
     text: "Withdraw earnings anytime directly to your bank account.",
     // visual: <CashOutVisual />,
     href: "/payout",
+  },
+  {
+    label: "RECHARGE",
+    glow: "#10a37f",
+    labelColor: "text-emerald-400",
+    text: "Purchase Joules via UPI or card. No forex. No failed transactions.",
+    // visual: <BuyVisual />,
+    href: "/pricing",
   },
 ];
 
