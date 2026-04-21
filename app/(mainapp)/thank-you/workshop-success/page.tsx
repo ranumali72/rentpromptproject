@@ -111,13 +111,27 @@ const WorkshopSuccessPage = () => {
     }
   }, [tx, status, orderId]);
 
-  // Fetch workshop details from workshopId parameter
+  // Fetch workshop details from workshopId parameter or orderId
   useEffect(() => {
     const fetchWorkshop = async () => {
       try {
+        setLoadingWorkshop(true);
+        let currentWorkshopId = workshopIdParam;
+
+        // If workshopId is not in URL, try to get it from orderId
+        if (!currentWorkshopId && orderId) {
+          const orderUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshop-orders/${orderId}`;
+          const orderRes = await fetch(orderUrl);
+          if (orderRes.ok) {
+            const orderData = await orderRes.json();
+            const wId = typeof orderData.workshop === 'object' ? orderData.workshop.id : orderData.workshop;
+            if (wId) currentWorkshopId = wId;
+          }
+        }
+
         // Get workshop from workshopId parameter
-        if (workshopIdParam) {
-          const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/${workshopIdParam}`;
+        if (currentWorkshopId) {
+          const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/${currentWorkshopId}`;
           const response = await fetch(apiUrl);
 
           if (response.ok) {
@@ -136,12 +150,12 @@ const WorkshopSuccessPage = () => {
       }
     };
 
-    if (workshopIdParam) {
+    if (workshopIdParam || orderId) {
       fetchWorkshop();
     } else {
       setLoadingWorkshop(false);
     }
-  }, [workshopIdParam]);
+  }, [workshopIdParam, orderId]);
 
   const workshopTitle = useMemo(() => {
     return workshop?.title || workshopTitleParam || 'Workshop';
