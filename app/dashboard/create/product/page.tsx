@@ -26,8 +26,13 @@ const LivePreviewCard = ({
   isSubmitting,
   id,
 }) => {
+  const hasDescription =
+    formData.description &&
+    formData.description.replace(/<(.|\n)*?>/g, "").trim().length > 0;
+
   const isReadyToPublish =
     formData.name &&
+    hasDescription &&
     formData.price !== "" &&
     formData.price !== null &&
     formData.images.length > 0 &&
@@ -79,16 +84,17 @@ const LivePreviewCard = ({
         <h3 className="text-[22px] font-black text-white mb-2 leading-tight break-words whitespace-pre-wrap text-wrap">
           {formData.name || "Untitled Masterpiece"}
         </h3>
-        
+
         {formData.description ? (
           <div
-            className="text-[13px] font-medium text-white/50 mb-6 leading-relaxed break-words whitespace-pre-wrap text-wrap ql-editor px-0 py-0"
+            className="text-[13px] font-medium text-white/50 mb-6 leading-relaxed break-words whitespace-pre-wrap text-wrap prose prose-invert prose-sm max-w-none"
             style={{ padding: 0 }}
             dangerouslySetInnerHTML={{ __html: formData.description }}
           />
         ) : (
           <p className="text-[13px] font-medium text-white/50 mb-6 leading-relaxed break-words whitespace-pre-wrap text-wrap">
-            Your breathtaking and engaging product description will seamlessly appear right here as you build it...
+            Your breathtaking and engaging product description will seamlessly
+            appear right here as you build it...
           </p>
         )}
 
@@ -330,6 +336,38 @@ export default function MultiStepForm() {
     else setLoading(true);
 
     try {
+      if (!formData.name?.trim()) {
+        toast.error("Please provide a Title for your product.");
+        if (isPublishing) setIsSubmitting(false);
+        else setLoading(false);
+        return;
+      }
+      const cleanDescription = formData.description ? formData.description.replace(/<(.|\n)*?>/g, "").trim() : "";
+      if (!cleanDescription) {
+        toast.error("Please provide a Description for your product.");
+        if (isPublishing) setIsSubmitting(false);
+        else setLoading(false);
+        return;
+      }
+      if (formData.listingCategory === "bundle" && !formData.bundleType) {
+        toast.error("Please select a Bundle Type.");
+        if (isPublishing) setIsSubmitting(false);
+        else setLoading(false);
+        return;
+      }
+      if (!formData.images || formData.images.length === 0) {
+        toast.error("Please attach at least one Product Visual.");
+        if (isPublishing) setIsSubmitting(false);
+        else setLoading(false);
+        return;
+      }
+      if (!formData.product_files) {
+        toast.error("Please upload a Secure Delivery File.");
+        if (isPublishing) setIsSubmitting(false);
+        else setLoading(false);
+        return;
+      }
+
       const price = parseFloat(formData.price || 0);
 
       const productimg = formData.images
