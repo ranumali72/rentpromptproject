@@ -17,6 +17,7 @@ interface Workshop {
     startTime?: string;
     endTime?: string;
   };
+  giftUrl?: string;
 }
 
 // Resolve workshop image URL from backend data
@@ -62,7 +63,7 @@ const WorkshopSuccessPage = () => {
         setStatus('verifying');
         setHasVerified(true); // Mark as verified to prevent duplicate calls
 
-        const res = await fetch(`/api/workshops/verify-phonepe`, {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/verify-workshop-phonepe`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ transactionId: tx, orderId }),
@@ -299,6 +300,32 @@ const WorkshopSuccessPage = () => {
                     </li>
                   </ul>
                 </div>
+
+                {/* Gift Available Section */}
+                {workshop?.giftUrl && (
+                  <div className="space-y-4 pt-5 pb-1 border-t border-border mt-4">
+                    <div className="flex items-center gap-2">
+                      <svg className="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+                      </svg>
+                      <h3 className="text-sm font-bold text-foreground">Your Premium Free Gift</h3>
+                    </div>
+                    <div className="bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-transparent p-4 rounded-xl border border-indigo-500/20">
+                      <p className="text-sm text-foreground/80 mb-4">Thanks for enrolling! As promised, you can now access your complimentary product.</p>
+                      <a
+                        href={workshop.giftUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold uppercase tracking-wider text-xs rounded-lg transition-all shadow-lg shadow-indigo-500/20"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        Access / Download Gift
+                      </a>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}

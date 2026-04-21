@@ -185,7 +185,7 @@ const panelData = {
     cards: [
       { icon: ImageIcon, title: "Cinematic Portrait Prompt Pack", sub: "Used 342 times · Running on Flux",   value: "+$8,640", valueClass: "text-secondary-foreground", color: "text-blue-400" },
       { icon: Zap,       title: "Marketing Copy Agent",           sub: "24 active users · Monthly recurring", value: "+$4,200", valueClass: "text-secondary-foreground", color: "text-yellow-400" },
-      { icon: Trophy,    title: "Prompt Battle — 1st Place",      sub: "Community vote · This week",          value: "+500 J",  valueClass: "text-secondary-foreground", color: "text-orange-400" },
+      { icon: Trophy,    title: "Prompt Battle — 1st Place",      sub: "Community vote · This week",          value: "+500 Credits",  valueClass: "text-secondary-foreground", color: "text-orange-400" },
     ],
     footer: { label: "Total earned this month", value: "$13,840", valueClass: "text-[#f5a623]" },
   },
@@ -193,7 +193,7 @@ const panelData = {
   builder: {
     tag: "For Developer",
     heading: "No more juggling 6 API dashboards and surprise charges. Build what actually matters.",
-    sub: "One API Token. Access every model. One Joule balance. In INR via UPI or USD via card — zero friction.",
+    sub: "One API Token. Access every model. One joule credit wallet . In your currency via UPI or card — zero friction.",
     body: [
       "You want to experiment with multiple models in the same project ? RentPrompts gives you one unified API, one balance you can top up your way, and collaborate on real enterprise bounties that pay real money.",
       ],

@@ -31,9 +31,10 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
-  const {
+    const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
     reset,
   } = useForm<TEnrollWorkshopValidator>({
@@ -128,7 +129,21 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
           
         } else {
           // Handle other errors
-          const errorMessage = errorData?.errors?.[0]?.message || errorData?.message || 'Failed to create order';
+          
+          // Check for field-specific errors (duplicates)
+          if (errorData?.duplicateFields && Array.isArray(errorData.duplicateFields)) {
+            errorData.duplicateFields.forEach((field: any) => {
+              if (field === 'email' || field === 'phone') {
+                setError(field as 'email' | 'phone', {
+                  type: 'manual',
+                  message: 'already used'
+                });
+              }
+            });
+            return;
+          }
+
+          const errorMessage = errorData?.errors?.[0]?.message || errorData?.message || errorData?.error || 'Failed to create order';
           toast.error(errorMessage);
           return;
         }
