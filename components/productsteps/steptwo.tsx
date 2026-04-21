@@ -140,8 +140,7 @@ const promptTypeOptions = [
   { value: "code", label: "Code" },
 ];
 
-export const Step2 = ({ prevStep, formData, setFormData }) => {
-  const [errors, setErrors] = useState({});
+export const Step2 = ({ prevStep, formData, setFormData, errors, setErrors }) => {
   const textareaRef = useRef(null);
 
   const quillModules = useMemo(
@@ -506,6 +505,9 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
                 placeholder="e.g., Cinematic Sci-Fi Character Prompts"
                 className="w-full px-5 py-4 h-14 border border-white/10 rounded-2xl bg-white/[0.03] text-white focus:bg-white/10 focus:border-white/20 focus:outline-none focus:ring-4 focus:ring-[hsl(var(--primary))]/20 transition-all text-lg font-bold placeholder:text-white/30 shadow-inner"
               />
+              {errors.name && (
+                <p className="text-xs text-red-500 mt-2 font-bold">{errors.name}</p>
+              )}
             </div>
             <div className="group">
               <label className="block text-xs font-bold tracking-widest mb-3 text-white/70 uppercase">
@@ -1201,6 +1203,9 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
                   100MB Limit per image
                 </p>
               )}
+              {errors.images && (
+                <p className="text-xs text-red-500 mt-2 font-bold pl-2">{errors.images}</p>
+              )}
             </div>
 
             {/* DELIVERABLE UPLOAD */}
@@ -1314,6 +1319,9 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
                 Files are instantly secured and only delivered upon payment
                 completion.
               </p>
+              {errors.product_files && (
+                <p className="text-xs text-red-500 mt-2 font-bold pl-2">{errors.product_files}</p>
+              )}
             </div>
           </div>
         </section>
