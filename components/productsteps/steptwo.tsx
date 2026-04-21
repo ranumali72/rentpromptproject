@@ -554,6 +554,34 @@ export const Step2 = ({ prevStep, formData, setFormData }) => {
                     background-color: rgba(255,255,255,0.1);
                     color: hsl(var(--primary)) !important;
                   }
+                  /* Force Quill Editor to match Tailwind Prose typography sizes and margins */
+                  .quill-custom-editor .ql-editor h1 {
+                    font-size: 2.75em !important;
+                    font-weight: 600 !important;
+                    margin-top: 0 !important;
+                    margin-bottom: 0.8888em !important;
+                    line-height: 1.11 !important;
+                    color: white !important;
+                  }
+                  .quill-custom-editor .ql-editor h2 {
+                    font-size: 2em !important;
+                    font-weight: 600 !important;
+                    margin-top: 2em !important;
+                    margin-bottom: 1em !important;
+                    line-height: 1.3333 !important;
+                    color: white !important;
+                  }
+                  .quill-custom-editor .ql-editor h3 {
+                    font-size: 1.75em !important;
+                    font-weight: 600 !important;
+                    margin-top: 1.6em !important;
+                    margin-bottom: 0.6em !important;
+                    line-height: 1.6 !important;
+                    color: white !important;
+                  }
+                  .quill-custom-editor .ql-editor > :first-child {
+                    margin-top: 0 !important;
+                  }
                 `}</style>
                 <div
                   id="product-editor-toolbar"

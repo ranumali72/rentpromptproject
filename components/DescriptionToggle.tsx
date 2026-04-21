@@ -2,9 +2,6 @@
 "use client";
 
 import { useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import rehypeRaw from "rehype-raw";
 
 const DescriptionToggle = ({ description = "" }) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -14,76 +11,30 @@ const DescriptionToggle = ({ description = "" }) => {
     setIsExpanded((prev) => !prev);
   };
 
-  const maxLength = 200;
-  const isLong = description.length > maxLength;
-  const shortDescription = description.slice(0, maxLength);
-  
-  const inlineComponents = {
-    a: ({ href, children }) => (
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-blue-500 hover:underline"
-      >
-        {children}
-      </a>
-    ),
-    p: ({ children }) => <span>{children}</span>,
-  };
+  // Check if content is long enough to warrant a toggle.
+  // We approximate by checking string length of the raw HTML,
+  // or we could just always show the toggle if it's over a certain length.
+  const isLong = description.length > 400;
 
   return (
-    <div className="text-base text-muted-foreground">
-      <div className="inline-block">
-        {isExpanded ? (
-          <div className="inline">
-            <ReactMarkdown
-              components={{
-                ...inlineComponents,
-                p: ({ children }) => <span className="inline">{children}</span>
-              }}
-              className="inline first-letter:uppercase"
-              remarkPlugins={[remarkGfm]}
-              rehypePlugins={[rehypeRaw]}
-            >
-              {description}
-            </ReactMarkdown>
-            {isLong && (
-              <button
-                onClick={toggleDescription}
-                className="ml-1.5 px-1.5 py-0.5 -mt-0.5 text-primary hover:underline focus:outline-none whitespace-nowrap inline-block text-sm"
-              >
-                Show less
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="inline">
-            <ReactMarkdown
-              components={{
-                ...inlineComponents,
-                p: ({ children }) => <span className="inline">{children}</span>
-              }}
-              className="inline first-letter:uppercase"
-              remarkPlugins={[remarkGfm]}
-              rehypePlugins={[rehypeRaw]}
-            >
-              {isLong ? shortDescription : description}
-            </ReactMarkdown>
-            {isLong && (
-              <span className="inline-flex items-baseline -mt-1">
-                <span className="inline-block">…</span>
-                <button
-                  onClick={toggleDescription}
-                  className="ml-1.5 px-1.5 py-0.5 -mt-0.5 text-primary hover:underline focus:outline-none whitespace-nowrap inline-block text-sm"
-                >
-                  Show more
-                </button>
-              </span>
-            )}
-          </div>
-        )}
-      </div>
+    <div className="text-base text-muted-foreground w-full">
+      <div
+        className={`w-full relative transition-all duration-300 ${
+          !isExpanded && isLong
+            ? "line-clamp-6 overflow-hidden max-h-[14em]"
+            : "max-h-full"
+        }`}
+        // Using dangerouslySetInnerHTML to preserve HTML from ReactQuill
+        dangerouslySetInnerHTML={{ __html: description }}
+      />
+      {isLong && (
+        <button
+          onClick={toggleDescription}
+          className="mt-2 text-primary hover:underline focus:outline-none text-sm font-semibold inline-block"
+        >
+          {isExpanded ? "Show less" : "Show more"}
+        </button>
+      )}
     </div>
   );
 };
