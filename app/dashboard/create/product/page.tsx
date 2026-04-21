@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import TopHeader from "@/components/ui/topheader";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
-import { ImageIcon } from "lucide-react";
+import { ImageIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 
 const Step1 = dynamic(
@@ -26,6 +26,34 @@ const LivePreviewCard = ({
   isSubmitting,
   id,
 }) => {
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  useEffect(() => {
+    if (formData.images && formData.images.length > 0) {
+      if (currentImageIndex >= formData.images.length) {
+        setCurrentImageIndex(formData.images.length - 1);
+      }
+    } else {
+      setCurrentImageIndex(0);
+    }
+  }, [formData.images, currentImageIndex]);
+
+  const handlePrevImage = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setCurrentImageIndex((prev) =>
+      prev > 0 ? prev - 1 : formData.images.length - 1
+    );
+  };
+
+  const handleNextImage = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setCurrentImageIndex((prev) =>
+      prev < formData.images.length - 1 ? prev + 1 : 0
+    );
+  };
+
   const hasDescription =
     formData.description &&
     formData.description.replace(/<(.|\n)*?>/g, "").trim().length > 0;
@@ -52,14 +80,51 @@ const LivePreviewCard = ({
       </div>
 
       <div className="hidden lg:block p-6 md:p-8">
-        <div className="w-full aspect-video rounded-2xl overflow-hidden bg-white/5 mb-6 relative shadow-inner border border-white/10">
+        <div className="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-white/5 mb-6 relative shadow-inner border border-white/10 group">
           {formData.images && formData.images.length > 0 ? (
-            <Image
-              src={formData.images[0]?.url || formData.images[0]?.image}
-              alt="Preview"
-              fill
-              className="object-cover w-full h-full"
-            />
+            <>
+              <Image
+                src={
+                  formData.images[currentImageIndex]?.url ||
+                  formData.images[currentImageIndex]?.image
+                }
+                alt="Preview"
+                fill
+                className="object-cover w-full h-full relative z-10"
+              />
+              {formData.images.length > 1 && (
+                <>
+                  <button
+                    onClick={handlePrevImage}
+                    className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/80 text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-all backdrop-blur-sm shadow-lg z-20"
+                  >
+                    <ChevronLeft size={20} strokeWidth={3} />
+                  </button>
+                  <button
+                    onClick={handleNextImage}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/80 text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-all backdrop-blur-sm shadow-lg z-20"
+                  >
+                    <ChevronRight size={20} strokeWidth={3} />
+                  </button>
+                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 bg-black/40 px-3 py-1.5 rounded-full backdrop-blur-sm z-20">
+                    {formData.images.map((_, i) => (
+                      <div
+                        key={i}
+                        className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${
+                          currentImageIndex === i
+                            ? "bg-emerald-400 w-3"
+                            : "bg-white/40 hover:bg-white/80 cursor-pointer"
+                        }`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setCurrentImageIndex(i);
+                        }}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+            </>
           ) : (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-white/20">
               <ImageIcon size={48} strokeWidth={1} />
@@ -86,11 +151,56 @@ const LivePreviewCard = ({
         </h3>
 
         {formData.description ? (
-          <div
-            className="text-[13px] font-medium text-white/50 mb-6 leading-relaxed break-words whitespace-pre-wrap text-wrap prose prose-invert prose-sm max-w-none"
-            style={{ padding: 0 }}
-            dangerouslySetInnerHTML={{ __html: formData.description }}
-          />
+          <div className="live-preview-quill ql-snow mb-6 relative max-w-full overflow-hidden">
+            <style>{`
+              .live-preview-quill .ql-editor h1 {
+                font-size: 2.75em !important;
+                font-weight: 600 !important;
+                margin-top: 0 !important;
+                margin-bottom: 0.8888em !important;
+                line-height: 1.11 !important;
+                color: white !important;
+              }
+              .live-preview-quill .ql-editor h2 {
+                font-size: 2em !important;
+                font-weight: 600 !important;
+                margin-top: 2em !important;
+                margin-bottom: 1em !important;
+                line-height: 1.3333 !important;
+                color: white !important;
+              }
+              .live-preview-quill .ql-editor h3 {
+                font-size: 1.75em !important;
+                font-weight: 600 !important;
+                margin-top: 1.6em !important;
+                margin-bottom: 0.6em !important;
+                line-height: 1.6 !important;
+                color: white !important;
+              }
+              .live-preview-quill .ql-editor > :first-child {
+                margin-top: 0 !important;
+              }
+              /* Fix code block overflow */
+              .live-preview-quill .ql-editor pre.ql-syntax {
+                max-width: 100% !important;
+                overflow-x: auto !important;
+                white-space: pre-wrap !important;
+                word-wrap: break-word !important;
+                background-color: rgba(255, 255, 255, 0.05) !important;
+                padding: 1em !important;
+                border-radius: 0.5rem !important;
+              }
+              /* Ensure lists are visible */
+              .live-preview-quill .ql-editor ul, .live-preview-quill .ql-editor ol {
+                padding-left: 1.5em !important;
+              }
+            `}</style>
+            <div
+              className="ql-editor text-[13px] font-medium text-white/50 leading-relaxed px-0 py-0"
+              style={{ padding: 0 }}
+              dangerouslySetInnerHTML={{ __html: formData.description }}
+            />
+          </div>
         ) : (
           <p className="text-[13px] font-medium text-white/50 mb-6 leading-relaxed break-words whitespace-pre-wrap text-wrap">
             Your breathtaking and engaging product description will seamlessly
@@ -190,6 +300,7 @@ export default function MultiStepForm() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formErrors, setFormErrors] = useState({});
 
   const [formData, setFormData] = useState({
     name: "",
@@ -336,37 +447,44 @@ export default function MultiStepForm() {
     else setLoading(true);
 
     try {
+      let currentErrors = {};
+      let hasError = false;
+
       if (!formData.name?.trim()) {
-        toast.error("Please provide a Title for your product.");
-        if (isPublishing) setIsSubmitting(false);
-        else setLoading(false);
-        return;
+        currentErrors.name = "Required";
+        hasError = true;
       }
+      
       const cleanDescription = formData.description ? formData.description.replace(/<(.|\n)*?>/g, "").trim() : "";
       if (!cleanDescription) {
-        toast.error("Please provide a Description for your product.");
-        if (isPublishing) setIsSubmitting(false);
-        else setLoading(false);
-        return;
+        currentErrors.description = "Required";
+        hasError = true;
       }
+      
       if (formData.listingCategory === "bundle" && !formData.bundleType) {
-        toast.error("Please select a Bundle Type.");
-        if (isPublishing) setIsSubmitting(false);
-        else setLoading(false);
-        return;
+        currentErrors.bundleType = "Required";
+        hasError = true;
       }
+      
       if (!formData.images || formData.images.length === 0) {
-        toast.error("Please attach at least one Product Visual.");
-        if (isPublishing) setIsSubmitting(false);
-        else setLoading(false);
-        return;
+        currentErrors.images = "Required";
+        hasError = true;
       }
+      
       if (!formData.product_files) {
-        toast.error("Please upload a Secure Delivery File.");
+        currentErrors.product_files = "Required";
+        hasError = true;
+      }
+
+      if (hasError) {
+        setFormErrors(currentErrors);
+        toast.error("Please fill all the required fields.");
         if (isPublishing) setIsSubmitting(false);
         else setLoading(false);
         return;
       }
+
+      setFormErrors({});
 
       const price = parseFloat(formData.price || 0);
 
@@ -528,6 +646,8 @@ export default function MultiStepForm() {
                   prevStep={prevStep}
                   formData={formData}
                   setFormData={setFormData}
+                  errors={formErrors}
+                  setErrors={setFormErrors}
                 />
               )}
             </AnimatePresence>
