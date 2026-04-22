@@ -8,6 +8,7 @@ import AcademyFooter from "@/components/academy/AcademyFooter";
 import MoreWorkshops from "@/components/academy/MoreWorkshops";
 import PopularCoursesSlider from "@/components/academy/PopularCoursesSlider";
 import TestimonialsSection from "@/components/academy/testimonials";
+import WorkshopCTAWrapper from "@/components/academy/WorkshopCTAWrapper";
 import { generatePageMetadata } from "@/app/utils/metadataforslug";
 
 export async function generateMetadata({
@@ -60,29 +61,35 @@ export default async function WorkshopPage({
         {/* Workshop content */}
         <WorkshopDetail initialWorkshop={workshop} params={{ slug }} />
 
-        {/* More Workshops section */}
-        <MoreWorkshops currentWorkshopId={workshop.id} workshopTitle={workshop.title} limit={4} />
+        {/* Bottom Sections with consistent spacing */}
+        <div className="space-y-8 sm:space-y-[73px] md:space-y-[105px] pb-20">
+          {/* More Workshops section / Gift Section */}
+          <MoreWorkshops 
+            currentWorkshopId={workshop.id} 
+            workshopTitle={workshop.title} 
+            limit={4} 
+            giftUrl={workshop.giftUrl}
+            workshop={workshop}
+          />
 
-        {/* Popular Courses section */}
-        <PopularCoursesSlider
-          title={
-            <h2 className="heading-2 text-secondary-foreground">
-              Popular Courses
-            </h2>
-          }
-          subtitle={
-            <p className="text-lg text-muted-foreground mb-6">
-              Explore top courses our learners love.
-            </p>
-          }
-          sectionClassName="bg-background py-16"
-        />
+          {/* Popular Courses section */}
+          <PopularCoursesSlider
+            title={
+              <div className="flex flex-col items-center mb-10 sm:mb-12">
+                <h2 className="text-[31px] md:text-[43px] lg:text-[67px] font-black text-white tracking-tight leading-tight text-center">
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-white/70 via-white to-white/70 animate-gradient">Popular Courses</span>
+                </h2>
+              </div>
+            }
+            subtitle={null}
+            sectionClassName="bg-background"
+          />
 
-        {/* Testimonials Section */}
-        <TestimonialsSection />
+          <WorkshopCTAWrapper  workshop={workshop as any} />
+        </div>
 
-        {/* Academy Footer */}
-        <AcademyFooter courseId={slug} />
+        {/* Academy Footer - no courseId here, workshop has its own sticky bar */}
+        <AcademyFooter />
         <WorkshopViewTracker workshopId={workshop.id} />
       </>
     );

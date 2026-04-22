@@ -15,7 +15,7 @@ const features = [
       Buy in <span className="text-violet-400">your currency</span>.<br/> Access everything without friction.
       </>
     ),
-    desc: "Purchase Joules in INR via UPI or in USD via card. No forex markup. No failed transactions. No minimum spend to get started. Access the same models global enterprise teams use without the enterprise billing wall.",
+    desc: "Purchase credits in your currency via UPI or card. No failed transactions. No minimum spend to get started. Access the same models global enterprise teams use without the enterprise billing wall.",
     highlight:
       "No forex markup. No failed transactions. No minimum spend to get started.",
     accent: "#0ea5e9",
