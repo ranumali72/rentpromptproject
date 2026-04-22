@@ -169,31 +169,31 @@ const personas = [
 const panelData = {
   creator: {
     tag: "For Creators",
-    heading: "You create great AI work. It's time to make money with it  On Autopilot.",
+    heading: "You create great AI work. It's time to make money with it on autopilot.",
     sub: "Every prompt, every workflow, every great output you've made is potential recurring income you're currently leaving on the table. That stops today.",
     body: [
       "Every asset you've built is passive income you're not collecting. RentPrompts gives it a home, a marketplace, and a permanent revenue stream.",
     ],
     bullets: [
-      "List prompts, apps, agents, workflows and media bundles — earn Joules every time someone uses them.",
+      "List prompts, apps, agents, workflows and media bundles — earn Joules every time someone uses them",
       "Access every major model in Joules — cancel every separate subscription you have",
       "Take gig work with 0% commission — 100% of everything you earn is yours",
     ],
     cta:       { label: "Create your first asset free →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white", href: "/generate" },
-    cta2:      { label: "See what earns most", href: "/?agent-search=See what earns most" },
+    cta2:      { label: "See what earns most", href: "/community#leaderboard" },
     cardTitle: "Your earnings this month",
     cards: [
       { icon: ImageIcon, title: "Cinematic Portrait Prompt Pack", sub: "Used 342 times · Running on Flux",   value: "+$8,640", valueClass: "text-secondary-foreground", color: "text-blue-400" },
       { icon: Zap,       title: "Marketing Copy Agent",           sub: "24 active users · Monthly recurring", value: "+$4,200", valueClass: "text-secondary-foreground", color: "text-yellow-400" },
-      { icon: Trophy,    title: "Prompt Battle — 1st Place",      sub: "Community vote · This week",          value: "+500 J",  valueClass: "text-secondary-foreground", color: "text-orange-400" },
+      { icon: Trophy,    title: "Prompt Battle — 1st Place",      sub: "Community vote · This week",          value: "+500 Credits",  valueClass: "text-secondary-foreground", color: "text-orange-400" },
     ],
     footer: { label: "Total earned this month", value: "$13,840", valueClass: "text-[#f5a623]" },
   },
 
   builder: {
-    tag: "For Builders & Engineers",
+    tag: "For Developer",
     heading: "No more juggling 6 API dashboards and surprise charges. Build what actually matters.",
-    sub: "One API Token. Access every model. One Joule balance. In INR via UPI or USD via card — zero friction.",
+    sub: "One API Token. Access every model. One joule credit wallet . In your currency via UPI or card — zero friction.",
     body: [
       "You want to experiment with multiple models in the same project ? RentPrompts gives you one unified API, one balance you can top up your way, and collaborate on real enterprise bounties that pay real money.",
       ],
@@ -225,10 +225,10 @@ const panelData = {
       "List prompts, agents, workflows, datasets, models, courses, and stock media — completely free",
       "Agentic listing gets your products live in minutes.",
       "Reach a global buyer base already here and actively spending Joules on what you sell",
-      "Cash out in your currency — directly to your account.",
+      "Cash out in your currency — directly to your account",
     ],
     cta:       { label: "List your first product free →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-yellow-400 text-black", href: "/dashboard/create/product" },
-    cta2:      { label: "See what sells most", href: "/?agent-search=see what sell trending on rentpromts" },
+    cta2:      { label: "See what sells most", href: "/community#communityStats" },
     cardTitle: "What you can list — all free",
     cards: [
       { icon: Paintbrush,    title: "Prompts",                    sub: "Text · Image · Video · Audio",    value: "Free to list", valueClass: "text-secondary-foreground", color: "text-purple-400" },
@@ -241,7 +241,7 @@ const panelData = {
 
   business: {
     tag: "For Businesses & Enterprises",
-    heading: "No more managing AI vendore or chasing AI talent just reliable outcomes.",
+    heading: "No more managing AI vendors or chasing AI talent just reliable outcomes.",
     sub: "",
     body: [
       "Finding reliable AI talent through agencies is slow and expensive. RentPrompts gives you a single account covering every tool your team needs, and direct access to a vetted community of AI builders — on demand, for real deliverables, with zero placement fees, unbiased conflict resolution on any work that gets done.",
@@ -251,7 +251,7 @@ const panelData = {
       "Run POC-to-production projects with verified AI talent directly — no agencies, no markups",
       "Organize internal hackathons and build your own AI talent pipeline through bounties",
       "All AI tools on one Joule account — one invoice, not ten vendor bills every month",
-      "Unbiased conflict resolution protect your money."
+      "Unbiased conflict resolution protect your money"
     ],
     cta:       { label: "Talk to our team →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white", href: "/aboutus#write-to-us"},
     cta2:      { label: "Post your first bounty", href: "https://rentprompts.ai/dashboard/bounty/create" },
@@ -467,12 +467,12 @@ export default function PersonaSection() {
             >
               Tell us who you are.
             </h2>
-            <h2 className="font-extrabold text-violet-400 leading-tight mb-5 text-[clamp(28px,5.5vw,58px)]"
-            >
-              We&apos;ll show you exactly what you unlock.
+            <h2 className="font-extrabold text-white leading-tight mb-5 text-[clamp(28px,5.5vw,58px)]">
+              We&apos;ll show you exactly <span className="text-violet-400">what you unlock</span>.
             </h2>
+
             <p className="text-white/50 text-base leading-relaxed max-w-md mx-auto">
-              One platform. Five very different reasons to be here. Find yourself — then take your first step.
+            One platform different reasons to be here.
             </p>
           </div>
 

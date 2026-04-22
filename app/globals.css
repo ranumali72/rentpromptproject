@@ -108,7 +108,7 @@
       height: auto;
     }
 
-    /* Ensure containers don't exceed viewport (no side padding on mobile) */
+    /* Ensure containers don't exceed viewport on mobile */
     .container,
     .max-w-7xl,
     .max-w-6xl,

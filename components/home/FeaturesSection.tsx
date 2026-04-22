@@ -133,7 +133,7 @@ export function BentoGridSecond() {
     {
       bigNumber: "8147+",
       title: "Live AI apps & prompts",
-      description: "Explore the World of groundbreaking ideas flowing.",
+      description: "Explore the world of groundbreaking ideas flowing.",
       className: "md:col-span-1 pb-9 md:pb-10",
       href: "/ai-apps",
     },
@@ -148,14 +148,14 @@ export function BentoGridSecond() {
     {
       bigNumber: "31K+",
       title: "Builders in community",
-      description: "The impact of Growth with Togetherness.",
+      description: "The impact of growth with togetherness.",
       className: "md:col-span-1 pb-9 md:pb-10",
       href: "/community",
     },
     {
       // bigNumber: modelCount,
       bigNumber: "63+",
-      title: "AI Models",
+      title: "AI models",
       description: "Every model you'll ever need, in one place.",
       className: "md:col-span-1 pb-9 md:pb-10",
       href: "/generate",

@@ -233,7 +233,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   const validImages =
     imageArray
       ?.map((img: any) =>
-        typeof img === "string" ? img : img?.image?.url || img?.url || img
+        typeof img === "string" ? img : img?.image?.url || img?.url || img,
       )
       .filter(Boolean) || [];
 
@@ -265,8 +265,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     try {
       const endpoint = isProduct
         ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/likes/${id}`
-        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${rentproductId || id
-        }`;
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${
+            rentproductId || id
+          }`;
       const method = isProduct ? "PATCH" : "GET";
       const result = await fetch(endpoint, {
         method: method,
@@ -291,8 +292,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         // Update the likes_user_id array based on the new like state
         const updatedUserIds = body.isLikeUpdated
           ? [...(likes_user_id || []), user.id].filter(
-            (id, index, self) => self.indexOf(id) === index
-          ) // Add user ID if liked (remove duplicates)
+              (id, index, self) => self.indexOf(id) === index,
+            ) // Add user ID if liked (remove duplicates)
           : (likes_user_id || []).filter((uid) => uid !== user.id); // Remove user ID if unliked
 
         onLikeChange(body.likeCount, updatedUserIds);
@@ -359,7 +360,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       }
       if (typeof (course as any)?.image === "string")
         return (course as any).image as string;
-    } catch { }
+    } catch {}
     return `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
   };
 
@@ -446,7 +447,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
           isHovered
             ? "transform:translate -translate-y-[5px] z-10 shadow-2xl"
             : "",
-          className
+          className,
         )}
         onClick={handleCardClick}
         onMouseEnter={handleMouseEnter}
@@ -463,13 +464,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 : "grid-rows-[auto_auto_1fr_auto]",
               isWorkshop && "min-h-[396px]",
               isBlog && "min-h-[396px]",
-              profilecard && "min-h-[396px]"
+              profilecard && "min-h-[396px]",
             )}
           >
             <div
               className={cn(
                 "relative overflow-hidden",
-                fullHeightImage ? "h-full min-h-[396px]" : "h-48 sm:h-60"
+                fullHeightImage ? "h-full min-h-[396px]" : "h-48 sm:h-60",
               )}
             >
               <Tooltip>
@@ -483,13 +484,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       className={cn(
                         "absolute top-2 right-2 z-50 inline-flex items-center justify-center rounded-full p-0 backdrop-blur-sm transition-all text-secondary bg-secondary-foreground hover:scale-105 duration-100 flex-shrink-0",
                         // isAiApp
-                        "w-7 h-7 min-w-[24px] min-h-[24px] sm:w-7 sm:h-7"
+                        "w-7 h-7 min-w-[24px] min-h-[24px] sm:w-7 sm:h-7",
                       )}
                     >
                       <span
                         className={cn(
                           "font-bold leading-none",
-                          "text-[13px] sm:text-xs md:text-sm"
+                          "text-[13px] sm:text-xs md:text-sm",
                         )}
                       >
                         i
@@ -607,7 +608,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   fill
                   className={cn(
                     "object-cover",
-                    !fullHeightImage && "rounded-3xl ddddff"
+                    !fullHeightImage && "rounded-3xl ddddff",
                   )}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />
@@ -620,14 +621,14 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     "absolute bottom-1 right-2 flex items-center gap-0.5 font-medium",
                     isAiApp
                       ? "text-[12px] px-1 py-0 leading-[0.35] sm:text-sm sm:px-2 sm:py-0.5 sm:leading-normal"
-                      : "px-2 text-sm"
+                      : "px-2 text-sm",
                   )}
                   variant="secondary"
                 >
                   <Star
                     className={cn(
                       "fill-yellow-400 text-yellow-400",
-                      isAiApp ? "w-2.5 h-2.5 sm:w-3 sm:h-3" : "w-3 h-3"
+                      isAiApp ? "w-2.5 h-2.5 sm:w-3 sm:h-3" : "w-3 h-3",
                     )}
                   />
                   <span className="font-medium text-white text-xs">
@@ -643,7 +644,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                         "z-10 flex items-center bg-transparent gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
                         "backdrop-blur-sm hover:bg-black/80",
                         isLiked ? "text-red-400" : "text-white",
-                        loading && "opacity-50 cursor-not-allowed"
+                        loading && "opacity-50 cursor-not-allowed",
                       )}
                     >
                       <Heart
@@ -667,7 +668,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       "absolute bottom-1 right-2 z-10 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
                       "backdrop-blur-sm hover:bg-black/80 bg-black/60",
                       isLiked ? "text-red-400" : "text-white",
-                      loading && "opacity-50 cursor-not-allowed"
+                      loading && "opacity-50 cursor-not-allowed",
                     )}
                   >
                     <Heart
@@ -701,7 +702,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 <div
                   className={cn(
                     "absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/90 via-black/40 to-transparent transition-all z-20 p-4",
-                    "rounded-[inherit]"
+                    "rounded-[inherit]",
                   )}
                 >
                   <div className="flex flex-col gap-2 animate-in slide-in-from-bottom-2 duration-200">
@@ -740,10 +741,11 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             {!fullHeightImage && (
               <>
                 <Badge
-                  className={`absolute ${profilecard || productCard
-                    ? "top-8 left-7 md:top-2 md:left-2"
-                    : "top-4 left-4 sm:top-2 sm:left-2"
-                    } z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm`}
+                  className={`absolute ${
+                    profilecard || productCard
+                      ? "top-8 left-7 md:top-2 md:left-2"
+                      : "top-4 left-4 sm:top-2 sm:left-2"
+                  } z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm`}
                   variant="secondary"
                 >
                   {modelType || categoryLabel || "General"}
@@ -768,15 +770,17 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     </Badge>
                   )}
                   <h3
-                    className={`font-bold text-sm sm:text-base text-foreground overflow-hidden ${isBlog ? "line-clamp-2" : "line-clamp-1"
-                      } capitalize`}
+                    className={`font-bold text-sm sm:text-base text-foreground overflow-hidden ${
+                      isBlog ? "line-clamp-2" : "line-clamp-1"
+                    } capitalize`}
                   >
                     {name}
                   </h3>
                 </CardContent>
                 <CardFooter
-                  className={`flex justify-between gap-2 ${productCard && "pb-0 sm:pb-4"
-                    } ${footerClass}`}
+                  className={`flex justify-between gap-2 ${
+                    productCard && "pb-0 sm:pb-4"
+                  } ${footerClass}`}
                 >
                   {showCostInfo && (
                     <Badge
@@ -799,7 +803,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                             height={14}
                           />
                           {finalPrice % 1 !== 0 &&
-                            finalPrice.toString().split(".")[1]?.length > 5
+                          finalPrice.toString().split(".")[1]?.length > 5
                             ? finalPrice.toFixed(5)
                             : finalPrice}
                         </span>

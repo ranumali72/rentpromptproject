@@ -605,14 +605,6 @@ function JoulesCore() {
 // ─── Action card config ───────────────────────────────────────────────────────
 const ACTION_CARDS = [
   {
-    label: "RECHARGE",
-    glow: "#10a37f",
-    labelColor: "text-emerald-400",
-    text: "Purchase Joules via UPI or card. No forex. No failed transactions.",
-    // visual: <BuyVisual />,
-    href: "/pricing",
-  },
-  {
     label: "ACCESS",
     glow: "#06b6d4",
     labelColor: "text-cyan-400",
@@ -635,6 +627,14 @@ const ACTION_CARDS = [
     text: "Withdraw earnings anytime directly to your bank account.",
     // visual: <CashOutVisual />,
     href: "/payout",
+  },
+  {
+    label: "RECHARGE",
+    glow: "#10a37f",
+    labelColor: "text-emerald-400",
+    text: "Purchase Joules via UPI or card. No forex. No failed transactions.",
+    // visual: <BuyVisual />,
+    href: "/pricing",
   },
 ];
 
@@ -715,7 +715,7 @@ export default function FixesSection({ videoUrls }: { videoUrls?: { card2?: stri
             </span>
           </h2>
           <p className="mt-4 max-w-[34ch] text-[14px] leading-relaxed text-white/45 md:mt-5 md:max-w-2xl md:text-base">
-            In Joules One platform where you access all tools, create in one place, and make real money on your best work.
+            One platform where you access all tools, create in one place, and make real money on your best work.
           </p>
         </motion.div>
 
@@ -780,9 +780,10 @@ export default function FixesSection({ videoUrls }: { videoUrls?: { card2?: stri
                                 : undefined
                             }
                           >
+                            {/* Mobile Number UI - Only on small screens */}
                             <div className="flex items-center justify-center md:hidden">
                               <div
-                                className="text-[11px] font-bold tracking-[0.22em]"
+                                className="text-[12px] font-bold tracking-[0.22em]"
                                 style={{
                                   color: isActive ? "rgba(255,255,255,0.96)" : "rgba(255,255,255,0.62)",
                                 }}
@@ -790,19 +791,21 @@ export default function FixesSection({ videoUrls }: { videoUrls?: { card2?: stri
                                 {String(index + 1).padStart(2, "0")}
                               </div>
                             </div>
+
+                            {/* Desktop Title UI - Only on medium+ screens */}
                             <div className="hidden items-start gap-3 md:flex">
                               <span
-                                className="mt-1 h-2.5 w-2.5 flex-shrink-0 rounded-full"
+                                className="mt-1.5 h-2.5 w-2.5 flex-shrink-0 rounded-full"
                                 style={{
                                   background: isActive ? card.glow : "rgba(255,255,255,0.22)",
                                   boxShadow: isActive ? `0 0 12px ${card.glow}` : "none",
                                 }}
                               />
                               <div className="min-w-0">
-                                <div className="text-[10px] font-bold tracking-[0.2em] text-white/35 md:text-[11px]">
-                                  {String(index + 1).padStart(2, "0")}
-                                </div>
-                                <h4 className="mt-1 overflow-hidden text-ellipsis whitespace-nowrap text-[12px] font-semibold leading-snug text-white md:text-[14px]">
+                                <h4 className={cn(
+                                  "text-[13px] font-semibold leading-[1.2]",
+                                  isActive ? "text-white" : "text-white/60"
+                                )}>
                                   {card.title}
                                 </h4>
                               </div>
@@ -851,9 +854,9 @@ export default function FixesSection({ videoUrls }: { videoUrls?: { card2?: stri
                         <h4 className="mt-2 text-[1.15rem] font-semibold leading-tight text-white md:mt-3 md:text-[1.8rem]">
                           {activeFeature.title}
                         </h4>
-                        <p className="mt-2 text-[12px] leading-relaxed text-white/55 md:mt-3 md:text-sm">
+                        {/* <p className="mt-2 text-[12px] leading-relaxed text-white/55 md:mt-3 md:text-sm">
                           {activeFeature.desc}
-                        </p>
+                        </p> */}
 
                         <div className="mt-4 grid grid-cols-2 gap-2 md:hidden">
                           {ACTION_CARDS.map((action) => (

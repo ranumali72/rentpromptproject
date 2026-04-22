@@ -13,27 +13,27 @@ const STEPS = [
     color: "#7c3aed",
     tag: "STEP 01 · SIGNUP",
     label: "Sign up",
-    title: "Sign up in seconds",
+    title: "Sign up in seconds and get 25 free Joules",
     desc: "No credit card. No commitments. Create your free account and receive starter Joules instantly.",
     highlight: "In seconds, no card needed",
     href: "/sign-up",
     Icon: User,
   },
+  // {
+  //   id: "02",
+  //   color: "#0ea5e9",
+  //   tag: "STEP 02 · LOAD UP",
+  //   label: "Load up",
+  //   title: "Load up in your currency",
+  //   desc: "Buy Joules in INR via UPI or in USD via card. No international card required. Your Joule balance works across the platform and doesn't expire.",
+  //   highlight: "→ INR via UPI · USD via card",
+  //   href: "/pricing",
+  //   Icon: Wallet,
+  // },
   {
     id: "02",
-    color: "#0ea5e9",
-    tag: "STEP 02 · LOAD UP",
-    label: "Load up",
-    title: "Load up in your currency",
-    desc: "Buy Joules in INR via UPI or in USD via card. No international card required. Your Joule balance works across the platform and doesn't expire.",
-    highlight: "→ INR via UPI · USD via card",
-    href: "/pricing",
-    Icon: Wallet,
-  },
-  {
-    id: "03",
     color: "#10b981",
-    tag: "STEP 03 · CREATE",
+    tag: "STEP 02 · CREATE",
     label: "Create",
     title: "Create, learn, or ship something",
     desc: "Run any model. Compare outputs. Take a free course. List your prompts or agents. Post or crack a bounty. Build a no-code AI app.",
@@ -42,9 +42,9 @@ const STEPS = [
     Icon: Rocket,
   },
   {
-    id: "04",
+    id: "03",
     color: "#f59e0b",
-    tag: "STEP 04 · EARN",
+    tag: "STEP 03 · EARN",
     label: "Earn",
     title: "Earn. Cash out. Repeat.",
     desc: "Your assets earn Joules every time they're used. Win a battle, crack a bounty or play games — earn Joules. Withdraw to your bank anytime, in your currency.",
@@ -91,8 +91,9 @@ export default function FourStepsSection() {
       <div className="max-w-6xl mx-auto mb-16">
         <h2 className="text-4xl md:text-6xl font-bold leading-tight tracking-tight">
           Zero to{" "}
-          <span className="text-violet-400">your first Joule earned</span> 
-          <br className="hidden md:block" />
+          <span className="text-violet-400">your first Joule earned </span> 
+          {/* <br className="hidden md:block" /> */}
+          <br />
           Faster than you think.
         </h2>
         <p className="text-gray-400 mt-5 text-sm md:text-lg max-w-2xl leading-relaxed">
@@ -142,13 +143,12 @@ export default function FourStepsSection() {
               </div>
 
               {/* Label */}
-              <motion.span
-                animate={{ color: current === i ? "#ffffff" : "#6b7280" }}
-                transition={{ duration: 0.3 }}
-                className="text-base font-semibold mt-2.5 md:mt-2.5 hidden md:block"
+              <span
+                style={{ color: current === i ? s.color : "#6b7280" }}
+                className="text-base font-semibold mt-2.5 md:mt-2.5 hidden md:block transition-colors duration-300"
               >
                 {s.label}
-              </motion.span>
+              </span>
             </button>
           ))}
         </div>
