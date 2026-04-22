@@ -48,36 +48,35 @@ function WorkshopBentoCard({ item, index, duration, isDuration = false, isActive
   
   return (
     <div className={cn(
-      "relative h-full overflow-hidden rounded-2xl border transition-all duration-500 w-full group p-5 text-left cursor-pointer",
+      "relative h-full overflow-hidden rounded-2xl border transition-all duration-500 w-full group p-6 text-left cursor-pointer",
       isActive 
         ? "bg-[#110c1d] border-primary/40 shadow-[0_20px_50px_rgba(0,0,0,0.5)] scale-[1.04]" 
         : "bg-[#0c0c0e] border-white/5 hover:bg-[#110c1d] hover:border-white/20 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-purple-500/10"
     )}>
-      <div className="text-white text-[10px] font-bold tracking-widest uppercase mb-2 opacity-60 group-hover:opacity-100 transition-opacity">
+      {/* Icon placed at Top Right */}
+      <div className={cn(
+        "absolute top-6 right-6 w-10 h-10 rounded-xl flex items-center justify-center shadow-lg transition-transform duration-300 z-20",
+        isActive ? "scale-110" : "group-hover:scale-110",
+        color.iconBg,
+        color.iconText
+      )}>
+        <IconComponent className="w-5 h-5" />
+      </div>
+
+      <div className="text-white text-[10px] font-bold tracking-widest uppercase mb-4 opacity-40 group-hover:opacity-100 transition-opacity">
         {isDuration ? 'WORKSHOP DURATION' : 'WORKSHOP HIGHLIGHT'}
       </div>
       
-      <div className="relative z-10 flex flex-col items-start gap-4">
-        <div className={cn(
-          "w-9 h-9 rounded-xl flex items-center justify-center shadow-lg transition-transform duration-300",
-          isActive ? "scale-110" : "",
-          color.iconBg,
-          color.iconText
+      <div className="relative z-10 space-y-2 w-full pr-2">
+        <h4 className={cn(
+          "text-xl md:text-2xl font-bold leading-tight transition-colors duration-300 pr-12",
+          isActive ? "text-[#a78bfa]" : "text-white"
         )}>
-          <IconComponent className="w-4 h-4" />
-        </div>
-        
-        <div className="space-y-1">
-          <h4 className={cn(
-            "text-lg md:text-xl font-bold leading-tight transition-colors duration-300",
-            isActive ? "text-[#a78bfa]" : "text-white"
-          )}>
-            {isDuration ? (duration || '2 Hours') : item.heading}
-          </h4>
-          <p className="text-muted-foreground text-xs md:text-sm leading-relaxed">
-            {isDuration ? 'Live Interactive Session with expert builders' : item.subheading}
-          </p>
-        </div>
+          {isDuration ? (duration || '2 Hours') : item.heading}
+        </h4>
+        <p className="text-muted-foreground text-sm md:text-base leading-relaxed font-medium w-full">
+          {isDuration ? 'Live Interactive Session with expert builders' : item.subheading}
+        </p>
       </div>
     </div>
   );
@@ -110,7 +109,7 @@ export function WorkshopOverview({
           
           <div className="relative space-y-10 z-10 w-full max-w-2xl">
             {overviewTitle && (
-              <h3 className="text-4xl md:text-5xl font-black text-white leading-[1.1] tracking-tight">
+              <h3 className="text-4xl md:text-5xl lg:text-5xl font-black text-white leading-[1.1] tracking-tight">
                 {overviewTitle}
               </h3>
             )}

@@ -30,99 +30,56 @@ const WorkshopPrerequisites = ({ prerequisites }: WorkshopPrerequisitesProps) =>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {prerequisites.map((prereq, index) => {
             const text = typeof prereq === 'string' ? prereq : (prereq?.point || String(prereq));
+            const displayNum = (index + 1).toString().padStart(2, '0');
             
             return (
               <div 
                 key={index} 
-                className="group relative p-8 rounded-2xl bg-black border border-white/10 transition-all duration-500 overflow-hidden prereq-card"
+                className="group relative p-8 md:p-10 rounded-[32px] bg-[#050505] border border-white/5 transition-all duration-700 overflow-hidden prereq-card h-full flex flex-col justify-start"
               >
-                {/* corner borders (Expansion Frame Effect) */}
-                <div className="corner-border top-left" />
-                <div className="corner-border top-right" />
-                <div className="corner-border bottom-left" />
-                <div className="corner-border bottom-right" />
-
-                {/* Liquid Glow background */}
-                <div className="liquid-glow" />
-
-                {/* Icon Circle */}
-                <div className="relative z-10 w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center mb-8 border border-white/5 group-hover:border-white/20 transition-all duration-500 diamond-container">
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="diamond-svg">
-                    <path 
-                      d="M12 2L4 12L12 22L20 12L12 2Z" 
-                      stroke="#FFFFFF" 
-                      strokeWidth="2.5" 
-                      strokeLinecap="round" 
-                      strokeLinejoin="round"
-                    />
-                    <path 
-                      d="M12 7L8 12L12 17L16 12L12 7Z" 
-                      fill="#FFFFFF" 
-                      fillOpacity="0.4"
-                    />
-                  </svg>
+                {/* Large Background Watermark Number (Fixed Position) */}
+                <div className="absolute right-4 bottom-[-30px] pointer-events-none select-none transition-all duration-700 group-hover:scale-105 group-hover:-translate-x-2 group-hover:-translate-y-2 opacity-[0.07] group-hover:opacity-15">
+                   <span 
+                    className="text-[150px] md:text-[190px] font-black leading-none tracking-tighter italic text-transparent"
+                    style={{ WebkitTextStroke: '1.5px white', lineHeight: '1' }}
+                   >
+                    {displayNum}
+                   </span>
                 </div>
 
-                <div className="relative z-10 space-y-3">
-                  <p className="text-white/50 leading-relaxed text-sm md:text-base font-medium group-hover:text-white transition-colors duration-500">
+                {/* Minimalist Top Indicator */}
+                <div className="relative z-20 flex items-center gap-3 mb-6 transition-all duration-500 group-hover:translate-x-1">
+                   <span className="text-white/30 font-bold text-sm tracking-tighter group-hover:text-white/80 transition-colors duration-500">{displayNum}</span>
+                </div>
+
+                <div className="relative z-10">
+                  <p className="text-white/60 leading-relaxed text-base md:text-lg font-medium group-hover:text-white transition-colors duration-500 max-w-[90%]">
                     {text}
                   </p>
                 </div>
 
                 <style jsx>{`
                   .prereq-card {
-                    position: relative;
+                    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
                   }
 
-                  .corner-border {
-                    position: absolute;
-                    width: 20px;
-                    height: 20px;
-                    border: 1px solid rgba(255, 255, 255, 0.4);
-                    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-                    opacity: 0;
-                    z-index: 10;
+                  .prereq-card:hover {
+                    background: #080808;
+                    border-color: rgba(255, 255, 255, 0.1);
+                    transform: translateY(-8px);
                   }
 
-                  .top-left { top: 0; left: 0; border-right: none; border-bottom: none; border-top-left-radius: 1rem; }
-                  .top-right { top: 0; right: 0; border-left: none; border-bottom: none; border-top-right-radius: 1rem; }
-                  .bottom-left { bottom: 0; left: 0; border-right: none; border-top: none; border-bottom-left-radius: 1rem; }
-                  .bottom-right { bottom: 0; right: 0; border-left: none; border-top: none; border-bottom-right-radius: 1rem; }
-
-                  .prereq-card:hover .corner-border {
-                    width: 50%;
-                    height: 50%;
-                    opacity: 1;
-                    border-color: rgba(255, 255, 255, 0.8);
-                  }
-
-                  .liquid-glow {
+                  .prereq-card::before {
+                    content: '';
                     position: absolute;
                     inset: 0;
-                    background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255,255,255,0.03) 0%, transparent 60%);
+                    background: radial-gradient(circle at top right, rgba(167, 139, 250, 0.05), transparent 60%);
                     opacity: 0;
                     transition: opacity 0.5s ease;
-                    z-index: 1;
                   }
 
-                  .prereq-card:hover .liquid-glow {
+                  .prereq-card:hover::before {
                     opacity: 1;
-                  }
-
-                  .diamond-svg {
-                    filter: drop-shadow(0 0 0px rgba(255, 255, 255, 0));
-                    transition: all 0.5s ease;
-                  }
-
-                  .prereq-card:hover .diamond-container {
-                    background: rgba(255, 255, 255, 0.1);
-                    transform: translateY(-5px);
-                    box-shadow: 0 10px 30px -10px rgba(255, 255, 255, 0.1);
-                  }
-
-                  .prereq-card:hover .diamond-svg {
-                    filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.8));
-                    transform: scale(1.1);
                   }
                 `}</style>
               </div>
