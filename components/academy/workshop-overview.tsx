@@ -75,7 +75,7 @@ function WorkshopBentoCard({ item, index, duration, isDuration = false, isActive
           {isDuration ? (duration || '2 Hours') : item.heading}
         </h4>
         <p className="text-muted-foreground text-sm md:text-base leading-relaxed font-medium w-full">
-          {isDuration ? 'Live Interactive Session with expert builders' : item.subheading}
+          {isDuration ? 'Live Interactive session with Industry Experts Building & Monetizing ideas' : item.subheading}
         </p>
       </div>
     </div>
