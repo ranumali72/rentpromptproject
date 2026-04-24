@@ -242,12 +242,12 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
                 >
                   About Us
                 </Link>
-                {/* <Link
+                <Link
                   className="text-muted-foreground hover:text-secondary-foreground transition-colors"
                   href={isMainPage ? "#business" : "/ai-academy#business"}
                 >
                   For Business
-                </Link> */}
+                </Link>
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground transition-colors"

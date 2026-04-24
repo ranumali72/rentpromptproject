@@ -140,7 +140,7 @@ const AcademyPage = async () => {
       <WorkshopSection />
       <QuoteSection />
       <TestimonialsSection />
-      {/* <Forbusiness /> */}
+      <Forbusiness />
       <AcademyCta />
       <AcademyFooter />
     </>

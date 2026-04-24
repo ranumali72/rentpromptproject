@@ -48,7 +48,7 @@ const Forbusiness: React.FC = () => {
           </p>
         </div>
    
-            {/* <Button
+            <Button
                       variant="outline"
                       size="lg"
                       asChild
@@ -58,7 +58,7 @@ const Forbusiness: React.FC = () => {
                           Upgrade Your Team
                           <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
                         </a>
-                      </Button> */}
+                      </Button>
       </div>
 
       {/* Features Section */}

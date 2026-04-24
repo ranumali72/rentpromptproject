@@ -7,73 +7,98 @@ import { useEffect, useRef, useState } from "react";
 const testimonials = [
   {
     id: "1",
-    name: "DIPTI ",
-    rating: 4.8,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Screenshot 2026-04-24 at 3-7dd5a5775f7a.webp`,
-    text: `RentPrompts provided me with hands-on experience in AI, enhancing my skills in prompt engineering and AI research. The supportive team and real-world projects helped me grow in problem-solving and teamwork. This internship boosted my confidence and prepared me for future opportunities in AI. I highly recommend it to anyone passionate about AI and technology!`,
+    name: "DIPTI- Pune, Maharashtra · Product Owner ",
+    rating: 4.1,
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-481c32dabe7b.webp`,
+    text: `I joined knowing the basics — what prompts are, how ChatGPT works, the surface-level stuff
+everyone knows. What I didn't know was how to actually build something useful with it. The
+GenAI Generalist work here in RentPrompts was different from any other internship. It was real
+tasks, real deadlines, real users.`,
   },
   {
     id: "2",
-    name: "KRATIKA ",
-    rating: 4.9,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/my-image-1776685896950-369af3466aa7.webp`,
-    text: `RentPrompts provided the perfect platform to explore, innovate, and master generative AI in a real-world setting. The mentorship and hands-on projects enhanced my skills in prompt engineering, AI-driven applications, and problem-solving. The supportive environment helped me grow both technically and creatively. I highly recommend this internship to anyone passionate about AI and innovation!`,
+    name: "KRATIKA- Indore, Madhya Pradesh · AI Application Developer ",
+    rating: 4.5,
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-b83fe178412a.webp`,
+    text: `Before this, 'generative AI' was a buzzword I'd throw around in conversations without really
+understanding what I was saying. RentPrompts gave me actual projects — not demos, actual
+things people use. Building AI-driven applications when there's a real deadline and a real user
+waiting on the other end teaches things no course covers.`,
   },
   {
     id: "3",
-    name: "PRIYA ",
-    rating: 4.3,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/my-image-1776685896950-369af3466aa7.webp`,
-    text: `RentPrompts has empowered me with cutting-edge AI skills, paving the way for my future in AI innovation! The hands-on experience in prompt engineering, research, and AI content optimization expanded my technical expertise. Collaborating with industry experts in a dynamic environment strengthened my problem-solving and research capabilities. I highly recommend this internship to anyone eager to dive into AI and innovation!`,
+    name: "PRIYA- Indore, Madhya Pradesh · AI Research & Content Specialist  ",
+    rating: 4.4,
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-621c40718d11.webp`,
+    text: `I came from a non-CS background so everything felt intimidating at first. The research work here
+pushed me into areas I wouldn't have explored on my own — AI content optimization, prompt
+engineering for specific use cases, things I didn't even know existed as skills. What changed is
+how I think about problems now. Before RentPrompts I'd Google solutions. Now I build them.
+That shift happened here, not in any classroom.`,
   },
   {
     id: "4",
-    name: "PURVI ",
-    rating: 4.9,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Screenshot 2026-04-24 at 3-7dd5a5775f7a.webp`,
-    text: `RentPrompts provided an incredible learning journey, blending creativity, problem-solving, and hands-on AI experience. Working on real-world projects like the Email Generator RAP and Stanza Studio sharpened my skills in prompt engineering and AI research. The supportive mentorship and innovative environment boosted my confidence and career growth. I highly recommend this internship to anyone eager to explore AI-driven solutions!`,
+    name: "KANAK- Indore, Madhya Pradesh · AI Product Builder ",
+    rating: 3.4,
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-de6775ae8319.webp`,
+    text: `Built the Email Generator RAP and worked on Stanza Studio here. Those aren't course projects
+sitting in a folder — they're real products. The Email Generator actually works, people actually
+use it. There's a huge difference between 'I learned prompt engineering' and 'I built a product
+with prompt engineering that people pay to use.' RentPrompts gave me the second one. That's
+what goes on the portfolio. That's what gets noticed.`,
   },
   {
     id: "5",
-    name: "AYUSHI ",
+    name: "MAHAK- Nagpur, Maharashtra · BCA Fresher ",
     rating: 4.5,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/my-image-1776685896950-369af3466aa7.webp`,
-    text: `RentPrompts has been an enriching journey where I gained hands-on experience with NestJS, Payload CMS, and AI model integration. The supportive and collaborative culture empowered my leadership and technical skills. Real-world challenges enhanced my problem-solving abilities and career growth. I felt truly valued as part of the team. "a RARE space where ideas ignite — RentPrompts fuels innovation and growth."`,
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-16d350705ebf.webp`,
+    text: `I'd been applying to jobs for five months straight. Nothing. Not even rejections — just silence.
+Nagpur mein tech jobs are almost non-existent. Did the workshop mostly because a friend
+shared the link. The bounty thing on the platform caught my attention after. Submitted for one,
+didn't expect to win. Got selected. ₹12,000 for a text summarizer. It's not a salary but it's the first
+time someone paid me for my brain, not my attendance. Currently doing my third bounty.`
   },
   {
     id: "6",
-    name: "SHRAJIK ",
+    name: "SHRAJIK- Pune, Maharashtra · AI Developer & LangChain Builder ",
     rating: 4.5,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/generation-164163f9-5b36-4a3d-820f-2630ce76cb35-26b9840c9ec1.webp`,
-    text: `I joined RentPrompts in May 2024 to explore AI-driven solutions and cutting-edge prompt engineering. The opportunity to work with LangChain and contribute to impactful projects in a supportive environment was truly exciting. Collaborating with talented individuals helped me grow both technically and professionally. RentPrompts has been a game-changer in my AI journey!`,
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-fa338e794ff5.webp`,
+    text: `Joined in May 2024 specifically to get hands-on with LangChain. Every other resource was
+either too theoretical or too advanced with no middle ground. RentPrompts had that middle
+ground. Worked on real projects with people who actually know what they're doing. The biggest
+thing I took away isn't a specific skill — it's the habit of building. Before this, I'd read
+documentation for weeks before starting anything. Now I just start. Build something ugly, make it
+better, ship it. That mindset came from here.`,
   },
   {
     id: "7",
-    name: "Alex ",
-    rating: 4.6,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/output (14)-043f25e4889c.webp`,
-    text: `I've taken plenty of courses, but this one gave me actionable skills I use every day.`,
+    name: "SAKSHI- Udaipur, Rajasthan · Full-Stack AI Developer",
+    rating: 4.2,
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-ab3990f935c0.webp`,
+    text: `I worked on NestJS, Payload CMS, and AI model integration here. Technical stuff that sounds
+intimidating written down but made sense when I was building it piece by piece with the team.
+What I didn't expect was how much the collaborative culture would matter. It's not a 'do this task
+and submit' environment. People actually sit with each other and figure things out together.
+Came in as someone who coded alone in her room. Left as someone who knows how to build
+with a team. Udaipur doesn't have many places that teach that.`
   },
   {
     id: "8",
-    name: "Priya ",
-    rating: 4.4,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/chat-input-02231d80-1507-44c4-9b1e-99385972b478-666436212c3e.webp`,
-    text: `The real-life examples made the lessons click instantly.`,
-  },
-  {
-    id: "9",
-    name: "Chris ",
-    rating: 4.8,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/generation-164163f9-5b36-4a3d-820f-2630ce76cb35-26b9840c9ec1.webp`,
-    text: `I landed a new job just weeks after finishing the course.`,
+    name: "SANKALP- Muzaffarpur, Bihar · BA Graduate",
+    rating: 3.1,
+    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-ab14517f4629.webp`,
+    text: `Everyone here wants a sarkari naukri. My parents definitely do. But the competition is insane. I
+didn't know what else to do. Found the workshop through an Instagram ad at like 1 AM. Joined.
+Built a price comparison tool for vegetables — sounds silly but my family sells produce so I
+know the problem. A local cooperative uses it now. The money isn't huge — ₹8-10K a month —
+but in Muzaffarpur that means something.`,
   },
 ];
 
 const StarRating = ({ rating }: { rating: number }) => {
   const percentage = (rating / 5) * 100;
   return (
-    <div className="relative flex gap-0.5 mt-0.5 sm:mt-1">
+    <div className="relative inline-flex mt-0.5 sm:mt-1">
       {/* empty gray stars */}
       <div className="flex gap-0.5">
         {[...Array(5)].map((_, i) => (
@@ -82,7 +107,7 @@ const StarRating = ({ rating }: { rating: number }) => {
       </div>
       {/* filled primary stars clipped to rating % */}
       <div
-        className="absolute inset-0 flex gap-0.5 overflow-hidden"
+        className="absolute left-0 top-0 h-full flex gap-0.5 overflow-hidden"
         style={{ width: `${percentage}%` }}
       >
         {[...Array(5)].map((_, i) => (
