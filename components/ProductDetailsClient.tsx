@@ -33,7 +33,7 @@ const ProductTotalRating = dynamic(() => import("./ProductTotalRating"), {
 });
 const ProductCommentsSection = dynamic(
   () => import("./ProductCommentsSection"),
-  { ssr: false }
+  { ssr: false },
 );
 const ImageSlider = dynamic(() => import("@/components/ImageSlider"), {
   ssr: false,
@@ -48,7 +48,7 @@ const ProductLikeButton = dynamic(
     loading: () => (
       <div className="w-24 h-8 bg-gray-300 rounded animate-pulse" />
     ),
-  }
+  },
 );
 const StarRating = dynamic(() => import("@/components/RatingStar"), {
   ssr: false,
@@ -61,7 +61,7 @@ const BuyNowProductWrapper = dynamic(
     loading: () => (
       <div className="w-32 h-10 bg-gray-300 rounded animate-pulse" />
     ),
-  }
+  },
 );
 const DescriptionToggle = dynamic(() => import("./DescriptionToggle"), {
   ssr: false,
@@ -102,8 +102,8 @@ const ProductDetailsClient = ({
   // Analytics: Track Views (Safe, Deduplicated)
   useTrackView({
     targetId: product.id,
-    type: 'products',
-    enabled: !isOwner // Don't track owner's own views
+    type: "products",
+    enabled: !isOwner, // Don't track owner's own views
   });
 
   const normalizeCategoryValue = (value: unknown): string | null => {
@@ -146,12 +146,11 @@ const ProductDetailsClient = ({
         productAny?.categories,
         product.productCategory,
         product.listingCategory,
-        product.product_type,
         label,
       ]
         .flatMap((candidate) => gatherCategoryLabels(candidate))
-        .filter((item): item is string => Boolean(item))
-    )
+        .filter((item): item is string => Boolean(item)),
+    ),
   );
   const categoryDisplay = categoryLabels.length
     ? categoryLabels.join(", ")
@@ -162,7 +161,7 @@ const ProductDetailsClient = ({
       setLikeCount(nextLikes);
       setIsLiked(likeStatus);
     },
-    []
+    [],
   );
 
   return (
@@ -214,10 +213,11 @@ const ProductDetailsClient = ({
                             key={i}
                             // type="button"
                             onClick={() => setSelectedImageIndex(i)}
-                            className={`w-16 h-16 bg-accent rounded overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 ${selectedImageIndex === i
-                              ? "ring-2 ring-primary/20"
-                              : ""
-                              }`}
+                            className={`w-16 h-16 bg-accent rounded overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 ${
+                              selectedImageIndex === i
+                                ? "ring-2 ring-primary/20"
+                                : ""
+                            }`}
                           >
                             <Image
                               src={url}
@@ -317,8 +317,12 @@ const ProductDetailsClient = ({
                     {/* Signup credits text - below price and button */}
                     {!user && !isOwner && (
                       <div className="flex items-center gap-1 -mt-1">
-                        <span className="text-sm text-green-500 font-semibold">Free</span>
-                        <span className="text-base text-white font-bold animate-pulse">25</span>
+                        <span className="text-sm text-green-500 font-semibold">
+                          Free
+                        </span>
+                        <span className="text-base text-white font-bold animate-pulse">
+                          25
+                        </span>
                         <Image
                           src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                           alt="Joules"
@@ -326,7 +330,9 @@ const ProductDetailsClient = ({
                           height={18}
                           className="animate-bounce"
                         />
-                        <span className="text-sm text-green-500 font-semibold">with Signup</span>
+                        <span className="text-sm text-green-500 font-semibold">
+                          with Signup
+                        </span>
                       </div>
                     )}
 
@@ -423,14 +429,18 @@ const ProductDetailsClient = ({
                         <ProductTotalRating
                           productId={product?.id}
                           user={user}
-                          onRatingFetched={() => { }}
+                          onRatingFetched={() => {}}
                         />
                         <div className="text-sm text-muted-foreground">
                           Rate this product
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <StarRating user={user} productId={product?.id} initialRating={initialUserRating} />
+                        <StarRating
+                          user={user}
+                          productId={product?.id}
+                          initialRating={initialUserRating}
+                        />
                         <span className="text-sm text-muted-foreground">
                           {user ? "Click to rate" : "Login to rate"}
                         </span>
@@ -520,6 +530,14 @@ const ProductDetailsClient = ({
                           {categoryDisplay}
                         </dd>
                       </div>
+                      {productAny?.bundleType && (
+                        <div className="flex justify-between">
+                          <dt>Bundle Type:</dt>
+                          <dd className="text-foreground font-medium uppercase ml-1">
+                            {String(productAny.bundleType)}
+                          </dd>
+                        </div>
+                      )}
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Created:</span>
                         <span className="text-foreground">
