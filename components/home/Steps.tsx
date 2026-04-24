@@ -162,7 +162,7 @@ export default function FourStepsSection() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -16 }}
               transition={{ duration: 0.3, ease: "easeOut" }}
-              className="relative rounded-3xl border border-white/10 bg-[#0f0a1e] p-8 md:p-12 overflow-hidden min-h-[260px]"
+              className="relative rounded-3xl border border-white/10 bg-[#0f0a1e] p-8 md:p-12 overflow-hidden min-h-[360px] md:min-h-[320px]"
             >
               {/* Background glow top-right */}
               <div
@@ -189,7 +189,7 @@ export default function FourStepsSection() {
                     {step.title}
                   </h3>
 
-                  <p className="text-gray-400 text-sm md:text-base leading-relaxed max-w-md">
+                  <p className="text-gray-400 text-sm md:text-base leading-relaxed max-w-md line-clamp-3">
                     {step.desc}
                   </p>
 
