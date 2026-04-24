@@ -12,10 +12,10 @@ export default function AcademyCta() {
   const [queryModalOpen, setQueryModalOpen] = useState(false);
 
   return (
-    <div className="relative flex flex-col items-center mt-16 mx-auto overflow-hidden">
+    <div className="relative flex flex-col items-center mt-4 mx-auto overflow-hidden">
       
       {/* Content */}
-      <div className="relative z-10 flex flex-col items-center justify-center px-4 py-16 sm:py-20 md:py-24 lg:py-32 text-center max-w-5xl mx-auto">
+      <div className="relative z-10 flex flex-col items-center justify-center px-4 py-10 sm:py-12 md:py-16 lg:py-20 text-center max-w-5xl mx-auto">
         {/* Headline */}
         <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
           Ready to Master AI?
