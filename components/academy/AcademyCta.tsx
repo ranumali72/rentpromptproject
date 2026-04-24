@@ -55,7 +55,7 @@ export default function AcademyCta() {
         
         {/* CTA Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 items-center justify-center">
-          <Link href="#courses" className="w-full sm:w-auto">
+          <Link href="#workshops" className="w-full sm:w-auto">
             <Button
               size="lg"
               className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-8 py-3 text-base transition-all duration-200 ease-in-out transform hover:-translate-y-1"
