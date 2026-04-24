@@ -13,6 +13,13 @@ import { Testimonials } from "@/components/home/testimonials";
 import Cta from "@/components/home/Cta";
 import FloatingIconsSection from "@/components/home/providers";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
+import Testimonial from "@/components/aboutus/testimonial";
+import DiffPeople from "@/components/home/DiffPeople";
+import FixesSection from "@/components/home/FixesSection";
+import ProblemSection from "@/components/home/ProblemSection";
+import Steps from "@/components/home/Steps";
+import UnfairAdvantageSection from "@/components/home/UnfairAdvantageSection";
+import YourMoveSection from "@/components/home/YourMoveSection";
 
 // Dynamically import heavy components
 const RappReel = dynamic(() => import("@/components/Rappreel"), { ssr: false });
@@ -218,19 +225,25 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
+const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://testassets.rentprompts.com";
+
 const Home = async () => {
   const nextCookies = cookies();
   const response = await getServerSideUser(nextCookies);
   const { user } = response;
   return (
     <>
-      <div className="relative isolate container mx-auto w-full py-32 md:py-32 lg:py-40">
-        <Herobg className="absolute left-0 top-96 sm:top-64 lg:top-24 w-full -z-20" />
+      <div className="relative isolate container mx-auto w-full pt-32 pb-[38px] md:pt-32 md:pb-20 lg:pt-40 lg:pb-24">
+        <Herobg className="absolute left-0 top-[21.5rem] sm:top-64 lg:top-24 w-full -z-20" />
         <Hero isLoggedIn={Boolean(user)} />
       </div>
-      <BentoGridSecond />
-      <div className="w-full pt-20 md:pt-32 space-y-4 mx-4">
+      <div className="my-[38px] md:my-14">
+        <BentoGridSecond />
+      </div>
+      
+      <div className="my-[38px] md:my-14 w-full space-y-4">
         <div className="relative space-y-4">
+            <Steps />
           <RappReel
             query={{ limit: 8, sort: "likes" }}
             href="/marketplace"
@@ -241,7 +254,7 @@ const Home = async () => {
           />
           <ProductReel
             query={{ sort: "-likes", limit: 8 }}
-            href="/marketplace"
+            href="/products"
             title="Trending Products"
             subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
             user={user}
@@ -249,20 +262,45 @@ const Home = async () => {
           />
         </div>
       </div>
-      <Why />
-      <HowSection />
-      <Counter
-        value={286743}
-        places={[100000, 10000, 1000, 100, 10, 1]}
-        fontSize={150}
-        padding={5}
-        gap={10}
-        textColor="white"
-        fontWeight={900}
-      />
-      <Testimonials />
+     
+
+
+ {/* <HowSection /> */}
+     
+ {/* <Why /> */}
+      <ProblemSection />
+      {/* <Testimonials /> */}
       <FloatingIconsSection />
-      <Cta isLoggedIn={Boolean(user)} />
+
+     
+      <FixesSection videoUrls={{
+        card2: `${R2_BASE}/2ndvideohomepage-18bc5587322c.mp4`,
+        card3: `${R2_BASE}/3rdvideohomepage-2877a0b00e1f.mp4`,
+        card4: `${R2_BASE}/4thvideohomepage-fd4252e16b76.mp4`,
+      }} />
+    
+      <DiffPeople />
+      <UnfairAdvantageSection />
+      {/* <YourMoveSection /> */}
+      {/* <Testimonial /> */}
+
+      <div className="my-[38px] md:my-14">
+        <Counter
+          value={286743}
+          places={[100000, 10000, 1000, 100, 10, 1]}
+          fontSize={150}
+          padding={5}
+          gap={10}
+          textColor="white"
+          fontWeight={900}
+        />
+      </div>
+
+      <div className="my-[38px] md:my-14">
+        <Cta isLoggedIn={Boolean(user)} />
+      </div>
+
+
     </>
   );
 };

@@ -204,7 +204,7 @@ export default function Counter({
 
   return (
     <Container>
-    <div style={{ ...defaultContainerStyle, ...containerStyle }} className='w-full mt-16'>
+    <div style={{ ...defaultContainerStyle, ...containerStyle }} className='w-full'>
       <div style={{ ...defaultCounterStyle, ...counterStyle }}>
         <div style={dollarSignStyle}>$</div>
         {places.map(place => (

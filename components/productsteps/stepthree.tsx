@@ -2,49 +2,28 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Input } from "../ui/input";
-import { useRouter } from "next/navigation";
-import ConfirmationModal from "../ui/dashboard/confirmdelete";
 import Select from "react-select";
-
 import Image from "next/image";
-import { Button } from "../ui/button";
-
 import axios from "axios";
 import {
   handleRemoveFile,
   handleUploadFile,
 } from "@/app/utils/fileuploadhelper";
-import { X } from "lucide-react";
-type ValidationErrors = {
-  images?: string;
-  affiliated_with?: string;
-  listingCategory?: string;
-  category?: string;
-  product_files?: string;
-};
+import { X, UploadCloud, ImageIcon, FileCode2, CheckCircle2 } from "lucide-react";
+import { motion } from "framer-motion";
 
-export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+export const Step3 = ({ prevStep, formData, setFormData }) => {
   const [images, setImages] = useState(formData.images || []);
-  const [affiliated_with, setaffiliated_with] = useState(
-    formData.affiliated_with || ""
-  );
   const [loading, setLoading] = useState(false);
   const [fileLoading, setFileLoading] = useState(false);
 
-  const [category, setCategory] = useState(formData.category || "");
-  // const [approval, setApproval] = useState(formData.needsApproval || false);
-  const [listingCategory, setListingCategory] = useState(
-    formData.listingCategory || "asset"
-  );
-  const [productFile, setProductFile] = useState(
-    formData?.product_files || null
-  );
-  const [errors, setErrors] = useState<ValidationErrors>({});
+  const [productFile, setProductFile] = useState(formData?.product_files || null);
+  const [errors, setErrors] = useState({});
   const fileInputRef = useRef(null);
   const ImageRef = useRef(null);
 
-  const router = useRouter();
+  const [isDragImg, setIsDragImg] = useState(false);
+  const [isDragFile, setIsDragFile] = useState(false);
 
   const [productCategory, setProductCategory] = useState([]);
   const [productCategories, setProductCategories] = useState([]);
@@ -60,19 +39,16 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           label: cat.label,
           value: cat.value,
         }));
-
         setProductCategories(categories);
       } catch (error) {
         console.error("Error fetching categories:", error);
       }
     };
-
     fetchCategories();
   }, []);
 
   const handleProductChange = (selectedOption) => {
     setProductCategory(selectedOption || null);
-
     setFormData((prev) => ({
       ...prev,
       productCategory: selectedOption,
@@ -89,56 +65,33 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             ? formData.productCategory.id
             : formData.productCategory)
       );
-
       if (selectedCategory) {
         setProductCategory(selectedCategory);
       }
     }
   }, [formData.productCategory, productCategories]);
 
-  const validateFields = () => {
-    const newErrors: ValidationErrors = {};
-
-    if (formData.images.length === 0) {
-      newErrors.images = "Please upload at least one image.";
-    }
-
-    if (!formData.listingCategory) {
-      newErrors.listingCategory = "Please select a listing category.";
-    }
-
-    if (!productFile) {
-      newErrors.product_files = "Please upload a product file.";
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e) => {
     const files = e.target.files;
-
     if (!files || files.length === 0) {
       setErrors({ images: "No files selected." });
       return;
     }
     if (formData?.images?.length >= 4) {
       setErrors({ images: "You have already uploaded 4 images." });
-      e.target.value = ""; // Reset file input
+      if (e.target.value !== undefined) e.target.value = "";
       return;
     }
     if (formData?.images?.length + files.length > 4) {
       setErrors({ images: "You can only upload up to 4 images in total." });
-      e.target.value = "";
+      if (e.target.value !== undefined) e.target.value = "";
       return;
     }
 
     const validFiles = Array.from(files);
-
     if (validFiles.length > 0) {
       setLoading(true);
-      let uploadedImages: { id: string; image: string; filename: string }[] =
-        [];
+      let uploadedImages = [];
       try {
         for (const file of validFiles) {
           const fileFormData = new FormData();
@@ -169,7 +122,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           setFormData((prevData) => ({
             ...prevData,
             images: [...(prevData.images || []), ...uploadedImages],
-          })); // Replace old images
+          }));
           setErrors({ images: "" });
         } else {
           setErrors({ images: "No images were uploaded." });
@@ -179,387 +132,235 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         setErrors({ images: "Media upload failed." });
       } finally {
         setLoading(false);
-        e.target.value = ""; // Reset file input
+        if (e.target.value !== undefined) e.target.value = "";
       }
     }
   };
 
-  const removeImages = (indexToRemove: number) => {
+  const removeImages = (indexToRemove) => {
     setFormData((prevData) => ({
       ...prevData,
       images: prevData.images.filter((_, index) => index !== indexToRemove),
     }));
   };
 
-  useEffect(() => {
-    return () => {
-      images.forEach((image) => URL.revokeObjectURL(image));
-    };
-  }, [images]);
-
-  const handleNext = () => {
-    if (validateFields()) {
-      setFormData((prevData) => ({
-        ...prevData,
-        // affiliated_with,
-        // needsApproval: approval,
-        listingCategory,
-        product_files: productFile,
-      }));
-      nextStep();
-    }
-  };
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setFormData((prev) => {
-      const updated = { ...prev, [name]: value };
-
-      return updated;
-    });
-
-    // Validate the field, and if the field is now valid, remove the error
-    if (value.trim() !== "") {
-      setErrors((prevErrors) => ({ ...prevErrors, [name]: "" }));
-    }
-  };
-  const handleListingCategoryChange = (value: string) => {
-    setListingCategory(value);
-    setFormData((prevData) => ({
-      ...prevData,
-      listingCategory: value,
-    }));
-    if (value.trim() !== "") {
-      setErrors((prevErrors) => ({ ...prevErrors, listingCategory: "" }));
-    }
-  };
-
-  const handleCategoryChange = (value: string) => {
-    setCategory(value);
-    setFormData((prevData) => ({
-      ...prevData,
-      category: value,
-    }));
-    if (value.trim() !== "") {
-      setErrors((prevErrors) => ({ ...prevErrors, category: "" }));
-    }
-  };
-  const confirmDelete = () => {
-    localStorage.removeItem("productFormData");
-    localStorage.removeItem("productFormStep");
-    router.push("/dashboard");
-  };
-
-  const closeModal = () => setIsModalOpen(false);
-
   return (
-    <>
-      <div className="mx-auto text-white">
-        <div className="mb-6">
-          <h2 className="text-2xl md:text-3xl font-bold text-[hsl(var(--card-foreground))]">
-            Media & Files
-          </h2>
-          <p className="text-sm md:text-base text-[hsl(var(--muted-foreground))] mt-1">
-            Upload engaging visuals and attach your product file. Great media
-            improves conversion.
-          </p>
-        </div>
-        <div className="mb-5">
-          <label
-            htmlFor="productCategory"
-            className="block text-sm font-medium mb-1 text-white"
+    <motion.div 
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -20 }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
+      className="rounded-lg mx-auto text-gray-100 w-full max-w-full"
+    >
+      <div className="mb-8 border-b border-[hsl(var(--border))]/50 pb-6">
+        <div className="flex items-center gap-4">
+          <button 
+            onClick={prevStep}
+            className="flex items-center justify-center w-10 h-10 rounded-full bg-[hsl(var(--muted))] hover:bg-[hsl(var(--primary))]/20 hover:text-[hsl(var(--primary))] transition-colors border border-[hsl(var(--border))]"
           >
-            Product Categories
-          </label>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div>
+            <h2 className="text-2xl md:text-3xl font-extrabold text-[hsl(var(--card-foreground))]">
+              Media & Files
+            </h2>
+            <p className="text-sm md:text-base text-[hsl(var(--muted-foreground))] mt-1 font-medium">
+              Upload engaging visuals and attach your secure delivery file.
+            </p>
+          </div>
+        </div>
+      </div>
 
+      <div className="space-y-8">
+        <div className="group">
+          <label className="block text-sm font-semibold mb-2 text-[hsl(var(--card-foreground))]">
+            Select a Sub-category
+          </label>
           <Select
             options={productCategories}
-            className="w-full rounded-lg"
+            className="w-full text-base rounded-lg"
             getOptionLabel={(e) => e.label}
             getOptionValue={(e) => String(e.id)}
             value={productCategory}
             onChange={handleProductChange}
             isLoading={productCategories.length === 0}
+            placeholder="Choose the closest match..."
             styles={{
-              control: (base, state) => ({
-                ...base,
-                backgroundColor: "hsl(var(--card))",
-                color: "hsl(var(--card-foreground))",
-                borderColor: "hsl(var(--border))",
-                borderRadius: "50px",
-                height: "2.5rem",
-                boxShadow: state.isFocused
-                  ? "0 0 0 1px hsl(var(--ring))"
-                  : base.boxShadow,
-              }),
-              singleValue: (base) => ({
-                ...base,
-                color: "hsl(var(--card-foreground))",
-              }),
-              multiValueLabel: (base) => ({
-                ...base,
-                color: "hsl(var(--card-foreground))",
-              }),
-              placeholder: (base) => ({
-                ...base,
-                color: "hsl(var(--muted-foreground))",
-              }),
-              input: (base) => ({
-                ...base,
-                color: "hsl(var(--card-foreground))",
-              }),
-              menu: (base) => ({
-                ...base,
-                backgroundColor: "hsl(var(--card))",
-                border: "1px solid hsl(var(--border))",
-              }),
-              option: (base, state) => ({
-                ...base,
-                backgroundColor: state.isFocused
-                  ? "hsl(var(--accent))"
-                  : "hsl(var(--card))",
-                color: state.isFocused
-                  ? "hsl(var(--accent-foreground))"
-                  : "hsl(var(--card-foreground))",
-              }),
-            }}
+                control: (base, state) => ({
+                  ...base,
+                  backgroundColor: "hsl(var(--card) / 0.3)",
+                  color: "hsl(var(--card-foreground))",
+                  borderColor: state.isFocused ? "hsl(var(--primary))" : "hsl(var(--border))",
+                  borderRadius: "0.75rem",
+                  padding: "0.25rem",
+                  boxShadow: state.isFocused ? "0 0 0 2px hsl(var(--primary) / 0.2)" : "none",
+                  transition: "all 0.2s ease",
+                  "&:hover": { borderColor: "hsl(var(--primary) / 0.5)" }
+                }),
+                singleValue: (base) => ({ ...base, color: "hsl(var(--card-foreground))", fontWeight: 500 }),
+                menu: (base) => ({
+                  ...base, backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))",
+                  borderRadius: "0.75rem", overflow: "hidden", boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.3)",
+                }),
+                option: (base, state) => ({
+                  ...base, backgroundColor: state.isFocused ? "hsl(var(--primary) / 0.1)" : "transparent",
+                  color: state.isFocused ? "hsl(var(--primary))" : "hsl(var(--card-foreground))",
+                  cursor: "pointer", fontWeight: state.isFocused ? 600 : 400,
+                  "&:hover": { backgroundColor: "hsl(var(--primary) / 0.1)", color: "hsl(var(--primary))" }
+                }),
+              }}
           />
-          <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
-            Choose the most relevant category to help users discover your
-            product.
-          </p>
         </div>
 
-        <div className="mb-5">
-          <label htmlFor="images" className="block text-sm font-medium mb-1">
-            Product Thumbnail Images <span className="text-red-500">*</span>
-          </label>
-          <Input
-            type="text"
-            // className="w-full mx-auto border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
-            value={
-              formData.images.length === 1
-                ? formData.images[0]?.filename
-                  ? formData.images[0]?.filename
-                  : formData.images[0]?.image?.filename || "1 image selected"
-                : formData.images.length > 1
-                ? `${formData.images.length} images selected`
-                : "Click here to upload images"
-            }
-            readOnly
-            onClick={() => ImageRef.current?.click()} // Clicking will trigger file input
-          />
-          <input
-            type="file"
-            id="images"
-            ref={ImageRef}
-            accept="image/*"
-            multiple
-            onChange={handleFileChange}
-            className="hidden w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
-          />
-          {errors.images && (
-            <p className="mt-1 text-sm text-red-400">{errors.images}</p>
-          )}
-
-          <div className="flex items-center mt-2">
-            {!loading && formData.images.length > 0 && (
-              <span className="text-green-500 font-medium">
-                ✅ Image uploaded!
-              </span>
-            )}
+        <div className="group">
+          <div className="flex justify-between items-end mb-2">
+            <label className="block text-sm font-semibold text-[hsl(var(--card-foreground))]">
+              Upload Media / Screenshots <span className="text-red-500">*</span>
+            </label>
+            <span className="text-xs text-muted-foreground font-medium">Max 4 images</span>
           </div>
-
-          {/* Image Preview */}
-          {formData.images.length > 0 && (
-            <div className="mt-3 flex gap-2 overflow-x-auto scrollbar-hide">
-              {formData.images.map((img, index) => (
-                <div
-                  key={index}
-                  className="relative rounded-lg overflow-hidden border border-muted shadow-sm flex-none"
-                >
-                  <div className=" w-32 h-32">
-                    <Image
-    src={img?.url || img?.image}
-    alt="Uploaded"
-    className="w-full h-full object-cover rounded-lg"
-    width={128}
-    height={128}
-  />
-                  </div>
-                  <div
-                    className="
-            absolute top-1 right-1
-            flex items-center justify-center
-          w-7 h-7
-            bg-red-500 text-white
-            rounded-full
-            hover:scale-110 transition-transform duration-200 hover:bg-red-700
-            shadow
-          "
-                    onClick={() => removeImages(index)}
-                  >
-                    <span className="p-1">
-                      <X size={10} className="h-full w-full" />
-                    </span>
-                  </div>
+          
+          <div
+            onDragOver={(e) => { e.preventDefault(); setIsDragImg(true); }}
+            onDragLeave={() => setIsDragImg(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDragImg(false);
+              handleFileChange({ target: { files: e.dataTransfer.files } });
+            }}
+            onClick={() => ImageRef.current?.click()}
+            className={`relative flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-xl cursor-pointer transition-all duration-300 ${
+              isDragImg ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))]/10 scale-[1.02]" : "border-[hsl(var(--border))] bg-[hsl(var(--card))]/30 hover:bg-[hsl(var(--muted))]"
+            }`}
+          >
+            {loading ? (
+              <div className="flex flex-col items-center">
+                <span className="loader border-4 border-t-[hsl(var(--primary))] border-[hsl(var(--muted))] rounded-full w-10 h-10 animate-spin mb-3"></span>
+                <span className="text-[hsl(var(--muted-foreground))] font-medium">Uploading media...</span>
+              </div>
+            ) : (
+              <>
+                <div className="p-4 bg-[hsl(var(--card))] rounded-full mb-3 shadow-sm">
+                  <ImageIcon className="w-8 h-8 text-[hsl(var(--primary))]" />
                 </div>
+                <div className="flex flex-col items-center text-center px-4">
+                  <p className="text-base font-semibold text-[hsl(var(--card-foreground))]">
+                    <span className="text-[hsl(var(--primary))]">Click to wrap</span> or drag and drop
+                  </p>
+                  <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
+                    SVG, PNG, JPG (800x400px recommended)
+                  </p>
+                </div>
+              </>
+            )}
+            <input type="file" ref={ImageRef} accept="image/*" multiple onChange={handleFileChange} className="hidden" />
+          </div>
+          {errors.images && <p className="mt-2 text-sm text-red-500 font-medium">{errors.images}</p>}
+
+          {/* Image Preview Area */}
+          {formData?.images?.length > 0 && (
+            <div className="mt-4 flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+              {formData.images.map((img, index) => (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
+                  key={index}
+                  className="relative flex-none w-32 h-32 rounded-xl overflow-hidden border-2 border-[hsl(var(--border))] shadow-sm group hover:border-[hsl(var(--primary))] transition-colors"
+                >
+                  <Image src={img?.url || img?.image} alt="Uploaded preview" className="w-full h-full object-cover" width={128} height={128} />
+                  <button
+                    onClick={(e) => { e.stopPropagation(); removeImages(index); }}
+                    className="absolute top-2 right-2 bg-black/60 backdrop-blur-md text-white p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-red-500 hover:scale-110"
+                  >
+                    <X size={14} strokeWidth={3} />
+                  </button>
+                  {index === 0 && (
+                     <div className="absolute bottom-0 left-0 right-0 bg-black/60 backdrop-blur-md p-1.5 text-center">
+                        <span className="text-[10px] uppercase font-bold tracking-wider text-white">Thumbnail</span>
+                     </div>
+                  )}
+                </motion.div>
               ))}
             </div>
           )}
-          <div className="flex items-center mt-2 gap-2">
-            {loading && (
-              <span className="loader border-2 mr-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
-            )}
-            <p className="text-sm text-[hsl(var(--muted-foreground))] break-words">
-              You can upload up to 4 images max. Your first image will be your
-              thumbnail image and else your output image.
-            </p>
-          </div>
         </div>
 
-        <div className="mb-5">
-          <label
-            htmlFor="product_files"
-            className="block text-sm font-medium mb-1"
-          >
-            Product File <span className="text-red-500">*</span>
+        <div className="group pb-6">
+          <label className="block text-sm font-semibold mb-2 text-[hsl(var(--card-foreground))]">
+            Secure Delivery File <span className="text-red-500">*</span>
           </label>
-          <Input
-            type="text"
-            className="cursor-pointer w-full mx-auto border p-2 text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
-            // className="w-full mx-auto border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
-            value={
-              productFile
-                ? productFile.filename
-                  ? productFile?.filename
-                  : productFile?.name
-                : "Click here to upload a file"
-            }
-            readOnly
-            onClick={() => fileInputRef.current?.click()} // Clicking will trigger file input
-          />
-          <Input
-            type="file"
-            id="product_files"
-            ref={fileInputRef}
-            accept="application/pdf, application/zip, application/octet-stream"
-            // onChange={handleProductFileChange}
-            onChange={(e) =>
-              handleUploadFile({
-                event: e,
-                updateFileState: setProductFile,
-                setLoading: setFileLoading,
-                updateFormData: setFormData,
-                updateErrors: setErrors,
-                // allowedFileTypes: ["application/pdf, application/zip, application/octet-stream"], // Only PDF allowed
-              })
-            }
-            className="hidden w-full border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-white"
-          />
-          {errors.product_files && (
-            <p className="mt-2 text-sm text-red-400">{errors.product_files}</p>
-          )}
-          <div className="flex items-center mt-2">
-            {fileLoading && (
-              <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin me-1"></span>
-            )}
-            {!fileLoading && productFile ? (
-              <span className="text-green-500 font-medium">
-                ✅ File uploaded!
-              </span>
-            ) : (
-              <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1 ms-1">
-                Please upload your{" "}
-                {formData.listingCategory === "prompt"
-                  ? "Prompt"
-                  : "Asset or any Related File"}{" "}
-                here.
-              </p>
-            )}
-          </div>
-
-          {formData?.product_files?.url && (
-            <div className="flex gap-2 items-center mt-2">
-              <div className="relative">
-                <Link href={formData?.product_files?.url} target="_blank">
-                  <Image
-                    alt="pdf"
-                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/PDF-icon.svg.webp`}
-                    width={30}
-                    height={40}
-                  />
-                </Link>
-
-                <div
-                  className="
-    absolute top-0 right-0 
-    translate-x-1/3 -translate-y-1/3
-    bg-red-500 hover:bg-red-600 
-    text-white rounded-full 
-     w-7 h-7 sm:w-5 sm:h-5 
-    flex items-center justify-center 
-    text-[10px] sm:text-[12px] 
-    shadow-md transition"
-                  onClick={() =>
-                    handleRemoveFile({
-                      updateFileState: setProductFile,
-                      updateFormData: setFormData,
-                    })
-                  }
-                >
-                  <span className="p-1">
-                    <X size={10} className="h-full w-full" />
-                  </span>
+          
+          {!productFile && !formData?.product_files?.url ? (
+             <div
+               onDragOver={(e) => { e.preventDefault(); setIsDragFile(true); }}
+               onDragLeave={() => setIsDragFile(false)}
+               onDrop={(e) => {
+                 e.preventDefault();
+                 setIsDragFile(false);
+                 handleUploadFile({
+                   event: { target: { files: e.dataTransfer.files } },
+                   updateFileState: setProductFile,
+                   setLoading: setFileLoading,
+                   updateFormData: setFormData,
+                   updateErrors: setErrors,
+                 });
+               }}
+               onClick={() => fileInputRef.current?.click()}
+               className={`relative flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-xl cursor-pointer transition-all duration-300 ${
+                 isDragFile ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))]/10 scale-[1.02]" : "border-[hsl(var(--border))] bg-[hsl(var(--card))]/30 hover:bg-[hsl(var(--muted))]"
+               }`}
+             >
+               {fileLoading ? (
+                 <div className="flex flex-col items-center">
+                   <span className="loader border-4 border-t-[hsl(var(--primary))] border-[hsl(var(--muted))] rounded-full w-10 h-10 animate-spin mb-3"></span>
+                   <span className="text-[hsl(var(--muted-foreground))] font-medium">Encrypting and uploading file...</span>
+                 </div>
+               ) : (
+                 <>
+                   <div className="p-4 bg-[hsl(var(--card))] rounded-full mb-3 shadow-sm">
+                     <UploadCloud className="w-8 h-8 text-[hsl(var(--primary))]" />
+                   </div>
+                   <div className="flex flex-col items-center text-center px-4">
+                     <p className="text-base font-semibold text-[hsl(var(--card-foreground))]">
+                       <span className="text-[hsl(var(--primary))]">Click to upload</span> or drag and drop
+                     </p>
+                     <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
+                       ZIP, PDF, or related asset files
+                     </p>
+                   </div>
+                 </>
+               )}
+               <input type="file" ref={fileInputRef} onChange={(e) => handleUploadFile({ event: e, updateFileState: setProductFile, setLoading: setFileLoading, updateFormData: setFormData, updateErrors: setErrors })} className="hidden" />
+             </div>
+          ) : (
+             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="p-4 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/50 flex items-center justify-between">
+                <div className="flex items-center gap-4 overflow-hidden">
+                   <div className="bg-[hsl(var(--primary))]/10 p-3 rounded-lg text-[hsl(var(--primary))] shrink-0">
+                      <FileCode2 className="w-6 h-6" />
+                   </div>
+                   <div className="overflow-hidden">
+                      <p className="font-semibold text-sm text-[hsl(var(--card-foreground))] truncate max-w-xs sm:max-w-md">
+                         {formData?.product_files?.filename || productFile?.filename || productFile?.name}
+                      </p>
+                      <p className="text-xs text-green-500 font-bold flex items-center gap-1 mt-1">
+                         <CheckCircle2 size={12}/> Securely attached
+                      </p>
+                   </div>
                 </div>
-              </div>
-              <Link href={formData?.product_files?.url} target="_blank">
-                <p className="text-gray-500">
-                  {formData.product_files?.filename
-                    ? formData.product_files?.filename
-                    : formData.product_files?.name}
-                </p>
-                Click here to view the PDF file.
-              </Link>
-            </div>
+                <button 
+                  onClick={() => handleRemoveFile({ updateFileState: setProductFile, updateFormData: setFormData })}
+                  className="p-2 ml-4 hover:bg-red-500 hover:text-white text-muted-foreground rounded-full transition-colors shrink-0 bg-[hsl(var(--card))]"
+                >
+                   <X size={16} strokeWidth={2.5}/>
+                </button>
+             </motion.div>
           )}
 
-          <div className="flex flex-wrap justify-between mt-8 gap-3">
-            <div className="flex gap-3 flex-shrink-0">
-              <Button
-                variant="secondary"
-                onClick={prevStep}
-                className="px-2 py-1 text-xs sm:px-3 sm:py-2 sm:text-sm"
-              >
-                Previous
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() => setIsModalOpen(true)}
-                className="px-2 py-1 text-xs sm:px-3 sm:py-2 sm:text-sm"
-              >
-                Cancel
-              </Button>
-            </div>
-            <div className="flex-shrink-0">
-              <Button
-                onClick={handleNext}
-                className="px-2 py-1 text-xs sm:px-3 sm:py-2 sm:text-sm"
-              >
-                Save & Next
-              </Button>
-            </div>
-          </div>
+          {errors.product_files && <p className="mt-2 text-sm text-red-500 font-medium">{errors.product_files}</p>}
+          <p className="text-sm text-[hsl(var(--muted-foreground))] mt-3 font-medium flex items-center gap-1.5">
+            This file will only be accessible to buyers who have successfully purchased your product.
+          </p>
         </div>
       </div>
-      <ConfirmationModal
-        component="prod3rd"
-        isOpen={isModalOpen}
-        onConfirm={confirmDelete}
-        onCancel={closeModal}
-        title="Confirm Cancel"
-        message={`Are you sure want to cancel?`}
-      />
-    </>
+    </motion.div>
   );
 };

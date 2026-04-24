@@ -93,7 +93,7 @@ export default function ProductMultiStepForm() {
       try {
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          { credentials: "include" }
+          { credentials: "include" },
         );
         if (!response.ok) throw new Error("Network response was not ok");
         const data = await response.json();
@@ -124,7 +124,7 @@ export default function ProductMultiStepForm() {
                 "Content-Type": "application/json",
               },
               credentials: "include",
-            }
+            },
           );
 
           if (response.ok) {
@@ -207,21 +207,21 @@ export default function ProductMultiStepForm() {
               setFormData={setFormData}
             />
           )}
-          {step === 3 && (
+          {/* {step === 3 && (
             <Step3
               nextStep={nextStep}
               prevStep={prevStep}
               formData={formData}
               setFormData={setFormData}
             />
-          )}
-          {step === 4 && (
+          )} */}
+          {/* {step === 4 && (
             <Step4
               prevStep={prevStep}
               formData={formData}
               setFormData={setFormData}
             />
-          )}
+          )} */}
         </div>
       </div>
     </>

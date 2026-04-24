@@ -41,7 +41,7 @@ const SpaceModal = dynamic(
   {
     loading: () => <div className="w-full h-20  animate-pulse rounded" />,
     ssr: false,
-  }
+  },
 );
 
 // Types for better performance and type safety
@@ -52,7 +52,7 @@ interface Product {
   description?: string;
   price: number;
   category?: string;
-  product_type?: string;
+  // product_type?: string;
   approvedForSale?: string;
   adminReview?: string;
   createdAt: string;
@@ -106,9 +106,15 @@ const ProductCard = memo(
     }, [product.name]);
 
     const truncatedDescription = useMemo(() => {
-      return product.description
-        ? `${product.description.substring(0, 250)}...`
-        : "No description Available";
+      if (!product.description) return "No description Available";
+      const cleanDesc = product.description
+        .replace(/<[^>]*>?/gm, "")
+        .replace(/&nbsp;/g, " ")
+        .replace(/\u00A0/g, " ")
+        .replace(/&amp;nbsp;/g, " ");
+      return cleanDesc.length > 250
+        ? `${cleanDesc.substring(0, 250)}...`
+        : cleanDesc;
     }, [product.description]);
 
     const statusColorClass = useMemo(() => {
@@ -122,7 +128,7 @@ const ProductCard = memo(
           onProductClick(product.slug);
         }
       },
-      [product.slug, onProductClick]
+      [product.slug, onProductClick],
     );
 
     const handleBellClickLocal = useCallback(
@@ -131,7 +137,7 @@ const ProductCard = memo(
           onBellClick(e, product.adminReview, product.approvedForSale);
         }
       },
-      [product.adminReview, product.approvedForSale, onBellClick]
+      [product.adminReview, product.approvedForSale, onBellClick],
     );
 
     const OpenThreeDots = (e) => {
@@ -146,7 +152,11 @@ const ProductCard = memo(
       >
         {/* Left Image Section */}
         <div className="w-full md:w-1/4 h-48 md:h-auto flex-shrink-0">
-          <ImageSlider urls={imageUrls} onArrowClick={onArrowClick} rounded={false} />
+          <ImageSlider
+            urls={imageUrls}
+            onArrowClick={onArrowClick}
+            rounded={false}
+          />
         </div>
 
         {/* Right Content Section */}
@@ -174,18 +184,18 @@ const ProductCard = memo(
                       <Pencil className="text-muted-foreground h-4 w-4 mr-2" />
                       Edit
                     </Link>
-{product.approvedForSale !== "approved" && (
-                    <div className="flex items-center space-x-2 hover:bg-accent/30 rounded-b-lg">
-                      {/* <Trash className="text-gray-400 h-4" />  */}
-                      <ActionBtn
-                        slug={product.id}
-                        collectionName="products"
-                        pageName="product"
-                        className="flex gap-2 items-center .prevent-navigation w-full p-2"
-                        onClick={(e) => e.stopPropagation()}
-                        onDeleteSuccess={() => onDeleteSuccess(product.id)}
-                      />
-                    </div>
+                    {product.approvedForSale !== "approved" && (
+                      <div className="flex items-center space-x-2 hover:bg-accent/30 rounded-b-lg">
+                        {/* <Trash className="text-gray-400 h-4" />  */}
+                        <ActionBtn
+                          slug={product.id}
+                          collectionName="products"
+                          pageName="product"
+                          className="flex gap-2 items-center .prevent-navigation w-full p-2"
+                          onClick={(e) => e.stopPropagation()}
+                          onDeleteSuccess={() => onDeleteSuccess(product.id)}
+                        />
+                      </div>
                     )}
                   </div>
                 )}
@@ -230,11 +240,11 @@ const ProductCard = memo(
                   {capitalizeFirstLetter(product.category)}
                 </Badge>
               )}
-              {product.product_type && (
+              {/* {product.product_type && (
                 <Badge className="bg-primary text-primary-foreground text-sm font-medium py-1 px-2 rounded-lg">
                   {capitalizeFirstLetter(product.product_type)}
                 </Badge>
-              )}
+              )} */}
             </div>
 
             <Badge className={`${statusColorClass} px-3 py-1 rounded-md`}>
@@ -246,7 +256,7 @@ const ProductCard = memo(
         </div>
       </article>
     );
-  }
+  },
 );
 
 ProductCard.displayName = "ProductCard";
@@ -257,7 +267,10 @@ const ProductsList = ({
   userId,
   limit = 10,
 }: ProductsListProps) => {
-  const [adminReview, setAdminReview] = useState<{review: string, status?: string} | null>(null);
+  const [adminReview, setAdminReview] = useState<{
+    review: string;
+    status?: string;
+  } | null>(null);
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [total, setTotal] = useState(totalDocs);
   const [disableFetch, setDisableFetch] = useState(false);
@@ -273,7 +286,7 @@ const ProductsList = ({
           {
             method: "GET",
             credentials: "include",
-          }
+          },
         );
 
         if (!res.ok) {
@@ -295,13 +308,16 @@ const ProductsList = ({
         return { items: [], total: 0 };
       }
     },
-    [userId, disableFetch]
+    [userId, disableFetch],
   );
 
-  const handleBellClick = useCallback((e: React.MouseEvent, review: string, status?: string) => {
-    e.stopPropagation();
-    setAdminReview({ review, status });
-  }, []);
+  const handleBellClick = useCallback(
+    (e: React.MouseEvent, review: string, status?: string) => {
+      e.stopPropagation();
+      setAdminReview({ review, status });
+    },
+    [],
+  );
 
   const closeModal = useCallback(() => {
     setAdminReview(null);
@@ -315,7 +331,7 @@ const ProductsList = ({
     (slug: string) => {
       router.push(`/product/${slug}`);
     },
-    [router]
+    [router],
   );
   const handleDeleteSuccess = useCallback((id: string) => {
     setProducts((prev) => prev.filter((p) => p.id !== id));
@@ -333,7 +349,12 @@ const ProductsList = ({
         onDeleteSuccess={handleDeleteSuccess}
       />
     ),
-    [handleBellClick, handleArrowClick, handleProductClick, handleDeleteSuccess]
+    [
+      handleBellClick,
+      handleArrowClick,
+      handleProductClick,
+      handleDeleteSuccess,
+    ],
   );
 
   // Memoize the empty state component
@@ -345,7 +366,7 @@ const ProductsList = ({
         moduleName="Product"
       />
     ),
-    []
+    [],
   );
 
   return (
@@ -372,23 +393,29 @@ const ProductsList = ({
         isOpen={!!adminReview}
         onClose={closeModal}
       >
-        {adminReview?.review && (() => {
-          const parts = adminReview.review.split(/\nSuggestion:/i);
-          const reason = parts[0];
-          const suggestion = parts[1];
-          return (
-            <>
-              <span className="font-light text-sm">{reason}</span>
-              {suggestion && (
-                <>
-                  <br /><br />
-                  <strong className="font-extrabold text-base uppercase tracking-wide">Suggestion:</strong>{" "}
-                  <span className="font-light text-sm">{suggestion.trim()}</span>
-                </>
-              )}
-            </>
-          );
-        })()}
+        {adminReview?.review &&
+          (() => {
+            const parts = adminReview.review.split(/\nSuggestion:/i);
+            const reason = parts[0];
+            const suggestion = parts[1];
+            return (
+              <>
+                <span className="font-light text-sm">{reason}</span>
+                {suggestion && (
+                  <>
+                    <br />
+                    <br />
+                    <strong className="font-extrabold text-base uppercase tracking-wide">
+                      Suggestion:
+                    </strong>{" "}
+                    <span className="font-light text-sm">
+                      {suggestion.trim()}
+                    </span>
+                  </>
+                )}
+              </>
+            );
+          })()}
       </SpaceModal>
     </div>
   );

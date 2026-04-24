@@ -95,11 +95,6 @@ const RentReel: React.FC<RentReelProps> = ({
           : queryParams.price
           ? [queryParams.price]
           : [],
-        product_type: Array.isArray(queryParams.product_type)
-          ? queryParams.product_type
-          : queryParams.product_type
-          ? [queryParams.product_type]
-          : [],
         name: Array.isArray(queryParams.name)
           ? queryParams.name
           : queryParams.name

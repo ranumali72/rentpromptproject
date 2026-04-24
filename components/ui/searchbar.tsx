@@ -38,11 +38,10 @@ const SearchBar = ({ mainheader, onSearch, query = "" }: MenuItemProps) => {
   return (
     <>
       <div
-        className={`flex  rounded-lg  ${
-          mainheader
+        className={`flex  rounded-lg  ${mainheader
             ? "mt-0 hidden md:block md:w-80 lg:w-60 mx-6"
             : "w-full md:w-[50%] flex-shrink-0 min-w-[500px] justify-between md:mt-6"
-        }`}
+          }`}
       >
         <div className="relative w-full">
           <input
@@ -53,7 +52,7 @@ const SearchBar = ({ mainheader, onSearch, query = "" }: MenuItemProps) => {
             placeholder="Search..."
             value={inputValue}
             // onChange={handleSearch}
-             autoComplete="off"
+            autoComplete="off"
             onChange={handleChange}
           />
 
