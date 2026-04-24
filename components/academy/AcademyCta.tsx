@@ -1,10 +1,16 @@
+"use client";
+
 import Link from "next/link";
 import { Button } from "../ui/button";
 import { ArrowRight, BookOpen, Users, Award } from "lucide-react";
 import CtaBg from "../main/background/testimonialbg";
 import CurvedLoop from "../home/CurvedLoop";
+import { useState } from "react";
+import CourseQueryModal from "./CourseQueryModal";
 
 export default function AcademyCta() {
+  const [queryModalOpen, setQueryModalOpen] = useState(false);
+
   return (
     <div className="relative flex flex-col items-center mt-16 mx-auto overflow-hidden">
       
@@ -59,15 +65,14 @@ export default function AcademyCta() {
             </Button>
           </Link>
           
-          <Link href="/aboutus#write-to-us" className="w-full sm:w-auto">
-            <Button
-              variant="outline"
-              size="lg"
-              className="w-full sm:w-auto border-border text-white hover:bg-white hover:text-primary font-semibold px-8 py-3 text-base transition-all duration-200 ease-in-out"
-            >
-              Contact Us
-            </Button>
-          </Link>
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={() => setQueryModalOpen(true)}
+            className="w-full sm:w-auto border-border text-white hover:bg-white hover:text-primary font-semibold px-8 py-3 text-base transition-all duration-200 ease-in-out"
+          >
+            Contact Us
+          </Button>
         </div>
         
         {/* Additional info */}
@@ -75,6 +80,17 @@ export default function AcademyCta() {
        Whether you’re searching for free AI courses, a structured ai course for beginners, or an advanced ai prompt engineering course, RentPrompts Academy is built to help you learn, build, and grow — all in one place.
         </p>
       </div>
+
+      {/* Query Modal */}
+      <CourseQueryModal
+        isOpen={queryModalOpen}
+        onClose={() => setQueryModalOpen(false)}
+        course={{
+          id: "general",
+          title: "Academy Support",
+        }}
+        onSuccess={() => setQueryModalOpen(false)}
+      />
     </div>
   );
 }

@@ -43,7 +43,7 @@ const HeroSection = () => {
                         Explore Courses
                       </Button>
                 </Link> 
-                <Link href={"#business"}>
+                {/* <Link href={"#business"}>
                       <Button
                       variant="outline"
                       size="lg"
@@ -52,7 +52,7 @@ const HeroSection = () => {
                         For Business
                         <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
                       </Button>
-                  </Link>
+                  </Link> */}
               </div>
             </div>
           </div>
