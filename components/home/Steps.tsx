@@ -104,15 +104,15 @@ export default function FourStepsSection() {
       </div>
 
       {/* Two-column layout */}
-      <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-10 md:gap-16 items-stretch">
+      <div className="max-w-6xl mx-auto flex flex-col gap-10 lg:flex-row lg:gap-16 items-stretch">
 
         {/* Left: Vertical step list */}
-        <div className="flex flex-row md:flex-col gap-0 w-full md:w-52 shrink-0">
+        <div className="flex w-full flex-row gap-0 shrink-0 lg:w-52 lg:flex-col">
           {STEPS.map((s, i) => (
             <button
               key={s.id}
               onClick={() => goToStep(i)}
-              className="flex flex-col md:flex-row items-center md:items-start gap-3 md:gap-5 text-left w-full group flex-1 md:flex-none"
+              className="flex w-full flex-col items-center gap-3 text-left group flex-1 lg:flex-none lg:flex-row lg:items-start lg:gap-5"
             >
               {/* Number circle + connector line */}
               <div className="flex flex-col items-center">
@@ -137,7 +137,7 @@ export default function FourStepsSection() {
                           : "#1f2937",
                     }}
                     transition={{ duration: 0.4 }}
-                    className="w-px flex-1 min-h-[40px] md:min-h-[52px]"
+                    className="w-px flex-1 min-h-[40px] lg:min-h-[52px]"
                   />
                 )}
               </div>
@@ -145,7 +145,7 @@ export default function FourStepsSection() {
               {/* Label */}
               <span
                 style={{ color: current === i ? s.color : "#6b7280" }}
-                className="text-base font-semibold mt-2.5 md:mt-2.5 hidden md:block transition-colors duration-300"
+                className="mt-2.5 hidden text-base font-semibold transition-colors duration-300 lg:block"
               >
                 {s.label}
               </span>
@@ -162,7 +162,7 @@ export default function FourStepsSection() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -16 }}
               transition={{ duration: 0.3, ease: "easeOut" }}
-              className="relative rounded-3xl border border-white/10 bg-[#0f0a1e] p-8 md:p-12 overflow-hidden min-h-[360px] md:min-h-[320px]"
+              className="relative rounded-3xl border border-white/10 bg-[#0f0a1e] p-8 md:p-12 overflow-hidden min-h-[460px] sm:min-h-[430px] md:min-h-[360px] lg:min-h-[320px]"
             >
               {/* Background glow top-right */}
               <div
@@ -175,9 +175,9 @@ export default function FourStepsSection() {
                 style={{ background: `linear-gradient(to right, transparent, ${step.color}, transparent)` }}
               />
 
-              <div className="flex flex-col sm:flex-row gap-8 items-start">
+              <div className="flex h-full flex-col gap-8 sm:flex-row items-start">
                 {/* Text content */}
-                <div className="flex-1 min-w-0 space-y-4">
+                <div className="flex flex-1 min-w-0 flex-col">
                   <span
                     className="text-[11px] font-bold uppercase tracking-[0.2em]"
                     style={{ color: step.color }}
@@ -185,17 +185,17 @@ export default function FourStepsSection() {
                     {step.tag}
                   </span>
 
-                  <h3 className="text-2xl md:text-3xl font-bold text-white leading-snug">
+                  <h3 className="mt-4 min-h-[5rem] text-2xl font-bold leading-snug text-white sm:min-h-[5.5rem] md:min-h-[4.5rem] md:text-3xl">
                     {step.title}
                   </h3>
 
-                  <p className="text-gray-400 text-sm md:text-base leading-relaxed max-w-md line-clamp-3">
+                  <p className="mt-4 min-h-[4.5rem] max-w-md text-sm leading-relaxed text-gray-400 line-clamp-3 md:min-h-[4.75rem] md:text-base">
                     {step.desc}
                   </p>
 
                   <Link
                     href={step.href}
-                    className="inline-flex items-center gap-2 mt-3 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-80"
+                    className="mt-6 inline-flex w-fit items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-80"
                     style={{ backgroundColor: `${step.color}dd` }}
                   >
                     <ShieldCheck className="w-4 h-4" />
