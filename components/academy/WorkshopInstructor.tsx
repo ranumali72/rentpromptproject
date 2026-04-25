@@ -43,18 +43,17 @@ const WorkshopInstructor = ({ instructor, workshopTitle }: WorkshopInstructorPro
 
         <div className="grid lg:grid-cols-[auto_1fr] gap-6 lg:gap-14 items-start font-inter">
           {/* Left Column: Image */}
-          <div className="relative group w-[380px] h-[380px] flex-shrink-0 mx-auto lg:mx-0 instructor-image-container">
-            {/* Pulsating Aura Glow */}
-            <div className="aura-glow" />
+          <div className="relative group w-[280px] h-[280px] sm:w-[320px] sm:h-[320px] md:w-[380px] md:h-[380px] flex-shrink-0 mx-auto lg:mx-0 instructor-image-container mb-8 lg:mb-0">
+            {/* Hover Effects completely removed */}
 
             {/* Main Image Container - Circular Shape */}
-            <div className="relative w-full h-full overflow-hidden bg-neutral-900 border border-white/5 rounded-full shadow-[0_0_40px_rgba(255,255,255,0.03)] transition-all duration-700 cubic-bezier(0.4, 0, 0.2, 1) group-hover:border-white/40 group-hover:shadow-[0_0_80px_rgba(255,255,255,0.12)] group-hover:scale-[1.02] z-10">
+            <div className="relative w-full h-full overflow-hidden border border-white/5 rounded-full shadow-[0_0_40px_rgba(255,255,255,0.03)] transition-all duration-700 cubic-bezier(0.4, 0, 0.2, 1) z-10">
               {imageUrl ? (
                 <Image 
                   src={imageUrl} 
                   alt={instructor.name}
                   fill
-                  className="object-cover transition-transform duration-1000 cubic-bezier(0.4, 0, 0.2, 1) group-hover:scale-110"
+                  className="object-cover transition-transform duration-1000 cubic-bezier(0.4, 0, 0.2, 1)"
                   sizes="(max-width: 768px) 100vw, 380px"
                   priority
                 />
@@ -65,18 +64,15 @@ const WorkshopInstructor = ({ instructor, workshopTitle }: WorkshopInstructorPro
               )}
               
               {/* Premium Overlay Effects */}
-              <div className="absolute inset-0 bg-gradient-to-tr from-black/60 via-transparent to-white/10 opacity-60 group-hover:opacity-30 transition-opacity duration-700 rounded-full" />
-              
-              {/* Reflective Flash on Hover - Enhanced */}
-              <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 cubic-bezier(0.4, 0, 0.2, 1) pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-tr from-black/60 via-transparent to-white/10 opacity-60 transition-opacity duration-700 rounded-full" />
               
               {/* Bottom Info Gradient */}
-              <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-90 rounded-b-full group-hover:opacity-70 transition-opacity duration-700" />
+              <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-90 rounded-b-full transition-opacity duration-700" />
             </div>
  
-            {/* Accent Border Frame (floating effect) - Enhanced */}
-            <div className="absolute -inset-3 border border-white/10 opacity-30 group-hover:opacity-100 group-hover:-inset-5 transition-all duration-700 cubic-bezier(0.4, 0, 0.2, 1) -z-10 pointer-events-none rounded-full blur-[1px] group-hover:blur-0" />
-            <div className="absolute -inset-1 border border-white/5 opacity-50 group-hover:opacity-80 transition-all duration-700 -z-5 pointer-events-none rounded-full" />
+            {/* Accent Border Frame (floating effect) - Adjusted for mobile */}
+            <div className="absolute -inset-2 md:-inset-3 border border-white/10 opacity-30 transition-all duration-700 cubic-bezier(0.4, 0, 0.2, 1) -z-10 pointer-events-none rounded-full blur-[1px]" />
+            <div className="absolute -inset-1 border border-white/5 opacity-50 transition-all duration-700 -z-5 pointer-events-none rounded-full" />
           </div>
 
           {/* Right Column: Details */}
@@ -167,46 +163,11 @@ const WorkshopInstructor = ({ instructor, workshopTitle }: WorkshopInstructorPro
           font-family: 'Inter', sans-serif;
         }
 
-        .instructor-image-container::before {
-          content: '';
-          position: absolute;
-          inset: -3px;
-          background: conic-gradient(from 0deg, transparent, #FFFFFF, transparent 30%, #FFFFFF, transparent);
-          border-radius: 50%;
-          animation: rotate 4s linear infinite;
-          opacity: 0;
-          transition: opacity 0.5s ease;
-          z-index: -1;
-        }
-
         .instructor-image-container:hover::before {
-          opacity: 0.8;
+          display: none;
         }
 
         .aura-glow {
-          position: absolute;
-          inset: -20px;
-          background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
-          border-radius: 50%;
-          opacity: 0;
-          transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-          z-index: -2;
-          filter: blur(20px);
-        }
-
-        .instructor-image-container:hover .aura-glow {
-          opacity: 1;
-          transform: scale(1.1);
-          background: radial-gradient(circle, rgba(255,255,255,0.25) 0%, transparent 70%);
-        }
-
-        @keyframes rotate {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-
-        @keyframes pulse-glow {
-          0%, 100% { opacity: 0.5; transform: scale(1); }
           50% { opacity: 0.8; transform: scale(1.05); }
         }
       `}</style>

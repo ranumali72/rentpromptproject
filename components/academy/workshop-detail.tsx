@@ -521,7 +521,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
           </p>
 
           {/* Stats Row - only show if something is available */}
-          <div className="flex flex-wrap items-center gap-6 sm:gap-10 pt-1">
+          <div className="">
             {/* Rating REMOVED as per requirement */}
 
             {/* Students Enrolled - COMMENTED OUT, will show countdown instead */}

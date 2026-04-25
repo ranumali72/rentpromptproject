@@ -384,7 +384,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           output?.Url ||
           output?.audioUrl ||
           output?.rawResponse?.data?.audio?.url ||
-          output?.rawResponse?.data?.audio_file?.url
+          output?.rawResponse?.data?.audio_file?.url ||
+          (typeof output === 'string' && (output.startsWith('data:audio') || output.startsWith('http')) ? output : null) ||
+          (typeof output?.result === 'string' && (output.result.startsWith('data:audio') || output.result.startsWith('http')) ? output.result : null);
         setAudioFile(null);
         setAudioFile(newAudioFile);
         setAudioKey((prevKey) => prevKey + 1);
