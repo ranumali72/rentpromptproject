@@ -729,24 +729,26 @@ export const MultiGenChatbot = ({
       const data = await fetchModelBySlug(slug);
       if (data?.data) {
         setSelectedModel(data.data);
-
-        // Initialize settings with default values from model.settings array
-        if (data.data.settings && Array.isArray(data.data.settings)) {
-          const defaults: Record<string, any> = {};
-          data.data.settings.forEach((setting: any) => {
-            if (setting.name && setting.defaultValue !== undefined) {
-              defaults[setting.name] = setting.defaultValue;
-            }
-          });
-          setModelSettings(defaults);
-        } else {
-          // Reset settings if model has no settings array
-          setModelSettings({});
-        }
+        applyModelDefaults(data.data);
       }
     } catch (error) {
       console.error("Failed to fetch full model details", error);
     }
+  };
+
+  const applyModelDefaults = (model: any) => {
+    if (model?.settings && Array.isArray(model.settings)) {
+      const defaults: Record<string, any> = {};
+      model.settings.forEach((setting: any) => {
+        if (setting.name && setting.defaultValue !== undefined) {
+          defaults[setting.name] = setting.defaultValue;
+        }
+      });
+      setModelSettings(defaults);
+      return;
+    }
+
+    setModelSettings({});
   };
 
   const [modelSearch, setModelSearch] = useState("");
@@ -769,7 +771,14 @@ export const MultiGenChatbot = ({
   }, [chats, searchQuery]);
 
   const handleModelSelect = (model: any) => {
-    fetchFullModelDetails(model.slug);
+    // Apply the model from the already-loaded list immediately so selection
+    // doesn't depend entirely on the follow-up slug fetch succeeding.
+    setSelectedModel(model);
+    applyModelDefaults(model);
+
+    if (model?.slug) {
+      fetchFullModelDetails(model.slug);
+    }
   };
 
   const handleSettingsChange = (updatedSettings: Record<string, any>) => {

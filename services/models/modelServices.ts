@@ -14,7 +14,9 @@ export const fetchModelsByType = async (type: string, page = 1, limit = 0) => {
 // fetch model by slug
 export const fetchModelBySlug = async (slug: any) => {
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getBySlug/${slug}`,
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getBySlug/${encodeURIComponent(
+      slug,
+    )}`,
     { cache: "no-store" }
   );
 
