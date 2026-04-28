@@ -1,13 +1,13 @@
 "use client";
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Copy, Sparkles, Heart, Loader2, Maximize2, Info, Zap, LogIn, User, ChevronDown, Trophy } from 'lucide-react';
+import { X, Sparkles, Loader2, Maximize2, Info, ChevronDown, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { fetchCommunityGenerations, fetchTrendingGenerations, CommunityGeneration, getMyRemixes } from '@/services/community/communityServices';
 import { toast } from 'sonner';
-import Link from 'next/link';
+import { useAuthModal } from '@/components/Auth/AuthModal';
 
 interface CommunityRemixGalleryProps {
   isOpen: boolean;
@@ -17,10 +17,10 @@ interface CommunityRemixGalleryProps {
 }
 
 export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: CommunityRemixGalleryProps) => {
+  const { openModal } = useAuthModal();
   const [items, setItems] = useState<CommunityGeneration[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedImage, setSelectedImage] = useState<CommunityGeneration | null>(null);
-  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const [remixingId, setRemixingId] = useState<string | null>(null); // Track which item is being remixed
 
   /* Newest (Default), Trending (Likes), Top Rated (Votes), My Remixes */
@@ -75,8 +75,7 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
 
   const handleRemixClick = async (prompt: string, model: string, id: string) => {
     if (!user?.id) {
-      toast.error("Please login to remix this prompt");
-      window.location.href = `/sign-in?from=${encodeURIComponent('/generate/ai-chat?mode=remix')}`;
+      openModal("signin");
       return;
     }
     
@@ -407,52 +406,6 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
         )}
       </AnimatePresence>
 
-      {/* Login Prompt Modal */}
-      <AnimatePresence>
-        {showLoginPrompt && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
-            onClick={() => setShowLoginPrompt(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              onClick={e => e.stopPropagation()}
-              className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 border border-border/50 rounded-2xl p-6 max-w-sm w-full shadow-2xl"
-            >
-              <div className="text-center space-y-4">
-                <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
-                  <LogIn className="w-8 h-8 text-primary" />
-                </div>
-                <h3 className="text-xl font-bold text-white">Login Required</h3>
-                <p className="text-muted-foreground text-sm">
-                  Please login to remix prompts and earn rewards. Creators get +2 Joules when you remix their work!
-                </p>
-                <div className="flex gap-3 pt-2">
-                  <Button
-                    variant="outline"
-                    onClick={() => setShowLoginPrompt(false)}
-                    className="flex-1"
-                  >
-                    Cancel
-                  </Button>
-                  <Link href="/sign-in" className="flex-1">
-                    <Button className="w-full bg-primary hover:bg-primary/90">
-                      <LogIn className="w-4 h-4 mr-2" />
-                      Login
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </AnimatePresence>
   );
 };
-

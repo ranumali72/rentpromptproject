@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 import { fetchModelBySlug } from "@/services/models/modelServices";
 
 interface Model {
@@ -49,6 +50,7 @@ const AudioModelDetails = () => {
   const [audioFile, setAudioFile] = useState<string | null>(null);
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
   const router = useRouter();
+  const { openModal } = useAuthModal();
   const [audioKey, setAudioKey] = useState(0);
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
@@ -164,9 +166,7 @@ const AudioModelDetails = () => {
     setAudioFile(null);
 
     if (!checkUser) {
-      toast.error("Please login to continue.");
-      const currentPath = window.location.pathname;
-      router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+      openModal("signin");
       return;
     }
 

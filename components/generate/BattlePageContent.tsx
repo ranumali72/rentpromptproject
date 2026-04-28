@@ -13,6 +13,7 @@ import { fetchBattlePairs, voteBattle, fetchLeaderboardStats, getMyRank, fetchBa
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import TopGenerationsCarousel from '@/components/shared/TopGenerationsCarousel';
+import { useAuthModal } from '@/components/Auth/AuthModal';
 
 interface BattlePair {
     left: any;
@@ -26,6 +27,7 @@ interface BattlePageContentProps {
 
 export default function BattlePage({ topGenerationsLabel = 'Top Generations', withTopPadding = false }: BattlePageContentProps = {}) {
     const router = useRouter();
+    const { openModal } = useAuthModal();
     // User state - fetch same way as MultiGenChatbot
     const [user, setUser] = useState<any>(null);
     const [userLoading, setUserLoading] = useState(true);
@@ -299,8 +301,7 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
     const handleVote = async (side: "left" | "right") => {
         // Guest Guard - EXACT same as modal
         if (!user) {
-            toast.error("Please login to vote in battle");
-            window.location.href = `/sign-in?from=${encodeURIComponent('/generate/ai-chat/prompt-battle')}`;
+            openModal("signin");
             return;
         }
 

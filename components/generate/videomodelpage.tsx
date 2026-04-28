@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 import { set } from "zod";
 import { fetchModelBySlug } from "@/services/models/modelServices";
 import { BackButton } from "@/components/ui/helper/backbutton";
@@ -54,6 +55,7 @@ const VideoModelDetails = () => {
 
   const toggleAdvancedSettings = () => setShowAdvanced((prev) => !prev);
   const router = useRouter();
+  const { openModal } = useAuthModal();
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
   >({});
@@ -203,9 +205,7 @@ const VideoModelDetails = () => {
     setOutput("");
 
     if (!checkUser) {
-      toast.error("Please login to continue.");
-      const currentPath = window.location.pathname;
-      router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+      openModal("signin");
       return;
     }
 

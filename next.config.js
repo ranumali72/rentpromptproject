@@ -3,8 +3,7 @@
 const nextConfig = {
   transpilePackages: ['@radix-ui/react-slider'],
   experimental: {
-    esmExternals: 'loose', // allow ESM packages like @xenova/transformers
-    // Optimize large packages
+    esmExternals: 'loose',
     optimizePackageImports: [
       'lucide-react',
       'date-fns',
@@ -15,10 +14,8 @@ const nextConfig = {
       'react-icons'
     ],
   },
-  // Externalize native/ESM-only packages from webpack bundling
   webpack: (config, { isServer }) => {
     if (isServer) {
-      // These packages run in Node.js natively — do not bundle them
       config.externals = [
         ...(Array.isArray(config.externals) ? config.externals : config.externals ? [config.externals] : []),
         '@xenova/transformers',
@@ -35,7 +32,7 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "testassets.rentprompts.com", // Your Cloudflare bucket
+        hostname: "testassets.rentprompts.com",
       },
       {
         protocol: "https",
@@ -48,19 +45,18 @@ const nextConfig = {
       {
         protocol: "http",
         hostname: "localhost",
-        port: "3001", // Your local API server port
+        port: "3001",
       },
     ],
+    // Prefer AVIF → WebP — Next.js serves best format the browser supports
     formats: ['image/avif', 'image/webp'],
-
-    // Image optimization settings
+    // Cache optimized images server-side for 7 days (Cloudflare CDN caches further)
+    minimumCacheTTL: 60 * 60 * 24 * 7,
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    minimumCacheTTL: 0, // No server cache - Cloudflare handles all caching
     dangerouslyAllowSVG: true,
-
-    // Using Next.js built-in optimization (no custom loader needed)
-    // Next.js will automatically optimize all images based on remotePatterns above
+    contentDispositionType: 'attachment',
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
 
   compiler: {
@@ -74,18 +70,8 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
   swcMinify: true,
-  // Optimize on-demand entries
   onDemandEntries: {
-    maxInactiveAge: 60 * 1000, // 60 seconds
-    pagesBufferLength: 4,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  swcMinify: true,
-  // Optimize on-demand entries
-  onDemandEntries: {
-    maxInactiveAge: 60 * 1000, // 60 seconds
+    maxInactiveAge: 60 * 1000,
     pagesBufferLength: 4,
   },
 
@@ -103,7 +89,6 @@ const nextConfig = {
       },
     ];
   },
-
 };
 
 module.exports = nextConfig;

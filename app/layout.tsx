@@ -61,6 +61,18 @@ export default async function RootLayout({
   return (
     <html lang="en" className="no-scrollbar">
       <head>
+        {/* ── Performance: preload critical auth image (LCP on sign-in/up page) ── */}
+        <link
+          rel="preload"
+          href="/images/auth/slide-1.jpg"
+          as="image"
+          type="image/jpeg"
+          fetchPriority="high"
+        />
+        {/* ── Performance: early DNS + connection to Cloudflare R2 CDN ── */}
+        <link rel="preconnect" href={process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 ?? "https://testassets.rentprompts.com"} crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 ?? "https://testassets.rentprompts.com"} />
+
         {/* ✅ Organization Schema */}
         <script
           type="application/ld+json"

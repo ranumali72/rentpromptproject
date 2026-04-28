@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/Icons";
 import Link from "next/link";
 import ReferralBanner from "../ui/dashboard/ReferralBanner";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 
 interface Plan {
   id: string;
@@ -41,6 +42,7 @@ declare global {
 
 const PricingPage: React.FC = () => {
   const router = useRouter();
+  const { openModal } = useAuthModal();
   const [plans, setPlans] = useState<Plan[]>([]);
   const [topUp, setTopUp] = useState<TopUp[]>([]);
   const [loading, setLoading] = useState(true);
@@ -163,7 +165,7 @@ const PricingPage: React.FC = () => {
 
   const handlePayClick = (plan: Plan | TopUp) => {
     if (!user) {
-      router.push(`/sign-in?from=/pricing`);
+      openModal("signin");
       return;
     }
 
@@ -281,7 +283,7 @@ const PricingPage: React.FC = () => {
               if (user) {
                 router.push("/dashboard/refer-and-earn");
               } else {
-                router.push("/sign-in?from=/dashboard/refer-and-earn");
+                openModal("signin");
               }
             }}
           />
@@ -342,7 +344,7 @@ const PricingPage: React.FC = () => {
                 <Button
                   onClick={() => {
                     if (!user) {
-                      router.push("/sign-in?from=/pricing");
+                      openModal("signin");
                     } else {
                       router.push("/marketplace");
                     }
@@ -705,7 +707,7 @@ const PricingPage: React.FC = () => {
                           {(
                             Number(starterTier.priceInDollars) ||
                             starterTier.numberOfCoins /
-                              (starterTier.rate || rupeesToDollarsRate)
+                            (starterTier.rate || rupeesToDollarsRate)
                           ).toFixed(2)}
                         </span>
                         <span className="text-2xl md:text-3xl font-bold text-secondary-foreground">
@@ -721,7 +723,7 @@ const PricingPage: React.FC = () => {
                         {(
                           Number(starterTier.priceInDollars) ||
                           starterTier.numberOfCoins /
-                            (starterTier.rate || rupeesToDollarsRate)
+                          (starterTier.rate || rupeesToDollarsRate)
                         ).toFixed(2)}
                       </span>
                     )}
@@ -793,7 +795,7 @@ const PricingPage: React.FC = () => {
                           {(
                             Number(creatorTier.priceInDollars) ||
                             creatorTier.numberOfCoins /
-                              (creatorTier.rate || rupeesToDollarsRate)
+                            (creatorTier.rate || rupeesToDollarsRate)
                           ).toFixed(2)}
                         </span>
                         <span className="text-2xl md:text-3xl font-bold text-secondary-foreground">
@@ -809,7 +811,7 @@ const PricingPage: React.FC = () => {
                         {(
                           Number(creatorTier.priceInDollars) ||
                           creatorTier.numberOfCoins /
-                            (creatorTier.rate || rupeesToDollarsRate)
+                          (creatorTier.rate || rupeesToDollarsRate)
                         ).toFixed(2)}
                       </span>
                     )}
@@ -872,7 +874,7 @@ const PricingPage: React.FC = () => {
                           {(
                             Number(enterpriseTier.priceInDollars) ||
                             enterpriseTier.numberOfCoins /
-                              (enterpriseTier.rate || rupeesToDollarsRate)
+                            (enterpriseTier.rate || rupeesToDollarsRate)
                           ).toFixed(2)}
                         </span>
                         <span className="text-2xl md:text-3xl font-bold text-secondary-foreground">
@@ -888,7 +890,7 @@ const PricingPage: React.FC = () => {
                         {(
                           Number(enterpriseTier.priceInDollars) ||
                           enterpriseTier.numberOfCoins /
-                            (enterpriseTier.rate || rupeesToDollarsRate)
+                          (enterpriseTier.rate || rupeesToDollarsRate)
                         ).toFixed(2)}
                       </span>
                     )}

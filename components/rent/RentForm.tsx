@@ -23,6 +23,7 @@ import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import { cn } from "@/lib/utils";
 import dynamic from "next/dynamic";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 const ReactMarkdown = dynamic(() => import("react-markdown"), {
   ssr: false,
 });
@@ -64,6 +65,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   >({});
 
   const setCoinBalance = useSetCoinBalance();
+  const { openModal } = useAuthModal();
 
   const rappsPurchasesCount = rapp?.purchases?.length;
 
@@ -219,7 +221,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     e.preventDefault();
     setOutput("");
     if (!user) {
-      toast.error("Please login to use this app");
+      openModal("signin");
       return;
     }
     // Validate required media before submitting

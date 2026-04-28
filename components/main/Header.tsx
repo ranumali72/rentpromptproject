@@ -120,6 +120,9 @@ const Navbar = ({ user }) => {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Guard: some synthetic/IME events may have undefined e.key
+      if (!e.key) return;
+
       // 1. Check for Cmd+K (Mac) or Ctrl+K (Other)
       const isK = e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey);
       // 2. Check for "/" if not typing in an input

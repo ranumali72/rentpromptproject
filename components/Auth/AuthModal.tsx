@@ -1,0 +1,574 @@
+"use client";
+
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+import Image from "next/image";
+import Link from "next/link";
+import { Icons } from "@/components/Icons";
+import { toast } from "sonner";
+import { Loader2, Eye, EyeOff, ArrowLeft, Mail, X, CheckCircle2 } from "lucide-react";
+import { signIn } from "next-auth/react";
+import axios from "axios";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  AuthCredentialsValidator,
+  TAuthCredentialsValidator,
+} from "@/lib/validators/account-credentials-validator.ts";
+import { ForgotPasswordValidator, TForgotPasswordValidator } from "@/lib/validators/forgot-password-validator";
+
+// ─────────────────────────────────────────────
+// Slide data (shared with AuthSplitShell)
+// ─────────────────────────────────────────────
+const MODAL_SLIDES = [
+  {
+    id: 0,
+    label: "AI Prompt Studio",
+    title: "Create, Sell & Monetize AI Prompts",
+    subtitle: "The premier marketplace for AI prompt creators.",
+    image: "/images/auth/slide-1.jpg",
+  },
+  {
+    id: 1,
+    label: "Marketplace",
+    title: "Discover Premium Prompts",
+    subtitle: "Browse thousands of curated prompts across all AI models.",
+    image: "/images/auth/slide-2.jpg",
+  },
+  {
+    id: 2,
+    label: "AI Generation",
+    title: "Generate With Any AI Model",
+    subtitle: "Run prompts on GPT-4o, Claude, Midjourney & more.",
+    image: "/images/auth/slide-3.jpg",
+  },
+  {
+    id: 3,
+    label: "Creator Tools",
+    title: "Build Your Creator Business",
+    subtitle: "Analytics, payouts, and tools to grow your prompt empire.",
+    image: "/images/auth/slide-4.jpg",
+  },
+];
+const SLIDE_DURATION = 5000;
+
+// ─────────────────────────────────────────────
+// Context
+// ─────────────────────────────────────────────
+type AuthModalView = "welcome" | "signin-email" | "signup-email" | "forgot-password";
+
+interface AuthModalContextType {
+  isOpen: boolean;
+  openModal: (defaultView?: "signin" | "signup") => void;
+  closeModal: () => void;
+}
+
+const AuthModalContext = createContext<AuthModalContextType>({
+  isOpen: false,
+  openModal: () => {},
+  closeModal: () => {},
+});
+
+export const useAuthModal = () => useContext(AuthModalContext);
+
+// ─────────────────────────────────────────────
+// Inline icons
+// ─────────────────────────────────────────────
+const GoogleIcon = () => (
+  <svg className="w-4 h-4" viewBox="0 0 24 24">
+    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+  </svg>
+);
+
+const GithubIcon = () => (
+  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+  </svg>
+);
+
+// ─────────────────────────────────────────────
+// Modal inner content
+// ─────────────────────────────────────────────
+function AuthModalContent({
+  initialSignup,
+  onClose,
+}: {
+  initialSignup: boolean;
+  onClose: () => void;
+}) {
+  const [view, setView] = useState<AuthModalView>("welcome");
+  const [isSignup, setIsSignup] = useState(initialSignup);
+  const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [forgotEmailSent, setForgotEmailSent] = useState(false);
+
+  // Slideshow
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  const goToSlide = useCallback(
+    (index: number) => {
+      if (index === activeSlide) return;
+      setIsTransitioning(true);
+      setTimeout(() => {
+        setActiveSlide(index);
+        setIsTransitioning(false);
+      }, 350);
+    },
+    [activeSlide]
+  );
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      goToSlide((activeSlide + 1) % MODAL_SLIDES.length);
+    }, SLIDE_DURATION);
+    return () => clearInterval(timer);
+  }, [activeSlide, goToSlide]);
+
+  const slide = MODAL_SLIDES[activeSlide];
+
+  // Sign in form
+  const {
+    register: registerSignIn,
+    handleSubmit: handleSignIn,
+    formState: { errors: signInErrors },
+    setValue: setSignInValue,
+  } = useForm<TAuthCredentialsValidator>({
+    resolver: zodResolver(AuthCredentialsValidator),
+  });
+
+  // Sign up form
+  const {
+    register: registerSignUp,
+    handleSubmit: handleSignUp,
+    formState: { errors: signUpErrors },
+  } = useForm<TAuthCredentialsValidator>({
+    resolver: zodResolver(AuthCredentialsValidator),
+  });
+
+  // Forgot password form
+  const {
+    register: registerForgot,
+    handleSubmit: handleForgot,
+    formState: { errors: forgotErrors },
+  } = useForm<TForgotPasswordValidator>({
+    resolver: zodResolver(ForgotPasswordValidator),
+  });
+
+  const onSignIn = async ({ email, password }: TAuthCredentialsValidator) => {
+    setIsLoading(true);
+    try {
+      const { data }: { data: CustomEndPointResponse } = await axios.post(`/api/auth/login`, { email, password });
+      if (data.success === false) {
+        toast.error(data.message);
+        setIsLoading(false);
+        return;
+      }
+      toast.success("Signed in successfully");
+      onClose();
+      setTimeout(() => window.location.reload(), 300);
+    } catch (e: any) {
+      toast.error(e.response?.data?.errors?.[0]?.message || "Invalid email or password");
+      setSignInValue("password", "");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const onSignUp = async ({ email, password }: TAuthCredentialsValidator) => {
+    setIsLoading(true);
+    const nameFromEmail = `${email.split("@")[0]}-${Date.now()}`;
+    try {
+      const { data }: { data: CustomEndPointResponse } = await axios.post(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users`,
+        { email, password, user_name: nameFromEmail, role: "user" },
+        { headers: { "Content-Type": "application/json" } }
+      );
+      if (data.success === false) {
+        toast.error(data.message);
+        setIsLoading(false);
+        return;
+      }
+      const loginResponse = await axios.post('/api/auth/login', { email, password });
+      if (loginResponse.data.success) {
+        toast.success("Account created! Welcome to RentPrompts.");
+        onClose();
+        setTimeout(() => window.location.replace('/onboarding/welcome'), 300);
+      }
+    } catch (e: any) {
+      toast.error(e.response?.data?.errors?.[0]?.message || "Something went wrong.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const onForgotPassword = async ({ email }: TForgotPasswordValidator) => {
+    setIsLoading(true);
+    try {
+      const { data } = await axios.post(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/forgot-password?depth=0`,
+        { email }
+      );
+      if (data?.message === "Success") {
+        setForgotEmailSent(true);
+      } else {
+        toast.error("Failed to send reset email. Please try again.");
+      }
+    } catch {
+      toast.error("Email is incorrect. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Helper: which title/subtitle to show
+  const headingMap: Record<AuthModalView, { title: string; subtitle: string }> = {
+    welcome: {
+      title: isSignup ? "Create an account" : "Welcome back",
+      subtitle: isSignup
+        ? "Sign up and generate for free"
+        : "Sign in and continue creating",
+    },
+    "signin-email": { title: "Sign in", subtitle: "Enter your credentials below" },
+    "signup-email": { title: "Create an account", subtitle: "Fill in your details to get started" },
+    "forgot-password": { title: "Forgot password?", subtitle: "We'll send you reset instructions" },
+  };
+
+  const { title, subtitle } = headingMap[view];
+
+  return (
+    <div className="relative flex h-full min-h-[520px]">
+      {/* Close button — bare X on mobile, styled circle on desktop */}
+      <button
+        type="button"
+        onClick={onClose}
+        className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-all hover:text-foreground sm:bg-background/80 sm:ring-1 sm:ring-border/60 sm:backdrop-blur-sm sm:hover:bg-accent sm:hover:ring-border"
+        aria-label="Close"
+      >
+        <X className="h-4 w-4" />
+      </button>
+      {/* ── LEFT ── */}
+      <div className="flex w-full flex-col justify-between p-6 sm:flex-[1] sm:shrink-0">
+        {/* Logo + Heading */}
+        <div>
+          <div className="mb-6 flex flex-col items-center text-center">
+            <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-primary p-2 text-primary-foreground shadow-[0_8px_24px_hsl(var(--primary)/0.38)]">
+              <Icons.logo className="h-full w-full fill-current" />
+            </div>
+            <h2 className="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-foreground">
+              {title}
+            </h2>
+            <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
+          </div>
+
+          {/* ── WELCOME view ── */}
+          {view === "welcome" && (
+            <div className="space-y-2.5">
+              <Button
+                type="button"
+                onClick={() => signIn("google")}
+                variant="secondary"
+                className="h-10 w-full rounded-lg border border-border/70 bg-card/40 font-medium text-sm text-foreground hover:bg-accent/60 flex items-center justify-center gap-2.5"
+              >
+                <GoogleIcon />
+                Continue with Google
+              </Button>
+
+              <Button
+                type="button"
+                onClick={() => signIn("github")}
+                variant="secondary"
+                className="h-10 w-full rounded-lg border border-border/70 bg-card/40 font-medium text-sm text-foreground hover:bg-accent/60 flex items-center justify-center gap-2.5"
+              >
+                <GithubIcon />
+                Continue with GitHub
+              </Button>
+
+              <div className="relative flex items-center py-1">
+                <span className="absolute inset-x-0 top-1/2 h-px bg-border" />
+                <span className="relative mx-auto bg-background px-3 text-[11px] text-muted-foreground uppercase tracking-wide">or</span>
+              </div>
+
+              <Button
+                type="button"
+                onClick={() => setView(isSignup ? "signup-email" : "signin-email")}
+                variant="secondary"
+                className="h-10 w-full rounded-lg border border-border/70 bg-card/40 font-medium text-sm text-foreground hover:bg-accent/60 flex items-center justify-center gap-2.5"
+              >
+                <Mail className="w-4 h-4" />
+                Continue with Email
+              </Button>
+
+              {/* Switch mode */}
+              <p className="pt-1 text-center text-[13px] text-muted-foreground">
+                {isSignup ? "Already have an account? " : "Don't have an account? "}
+                <button
+                  type="button"
+                  onClick={() => { setIsSignup(!isSignup); setView("welcome"); }}
+                  className="font-medium text-primary underline underline-offset-4 hover:text-primary/80 transition-colors"
+                >
+                  {isSignup ? "Sign in" : "Sign up"}
+                </button>
+              </p>
+            </div>
+          )}
+
+          {/* ── SIGN IN EMAIL view ── */}
+          {view === "signin-email" && (
+            <form onSubmit={handleSignIn(onSignIn)} className="space-y-3">
+              <div className="grid gap-1">
+                <Label htmlFor="modal-signin-email" className="text-sm">Email</Label>
+                <Input
+                  id="modal-signin-email"
+                  {...registerSignIn("email")}
+                  type="email"
+                  placeholder="you@example.com"
+                  autoFocus
+                  className={cn("h-10 border-border/70 bg-background/90 text-foreground placeholder:text-muted-foreground text-sm", { "focus-visible:ring-destructive": signInErrors?.email })}
+                />
+                {signInErrors?.email && <p className="text-xs text-destructive">{signInErrors.email.message}</p>}
+              </div>
+
+              <div className="grid gap-1">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="modal-signin-password" className="text-sm">Password</Label>
+                  <button type="button" onClick={() => setView("forgot-password")} className="text-xs text-muted-foreground hover:text-primary transition-colors">
+                    Forgot?
+                  </button>
+                </div>
+                <div className="relative">
+                  <Input
+                    id="modal-signin-password"
+                    {...registerSignIn("password")}
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Password"
+                    className={cn("h-10 border-border/70 bg-background/90 pr-10 text-foreground placeholder:text-muted-foreground text-sm", { "focus-visible:ring-destructive": signInErrors?.password })}
+                  />
+                  <button type="button" className="absolute inset-y-0 right-0 px-3 flex items-center text-muted-foreground hover:text-foreground" onClick={() => setShowPassword(!showPassword)}>
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <Button disabled={isLoading} className="h-10 w-full rounded-lg border border-primary/40 !bg-primary font-semibold !text-primary-foreground hover:!bg-primary/90">
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Sign in
+              </Button>
+
+              <button type="button" onClick={() => setView("welcome")} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                <ArrowLeft className="h-3.5 w-3.5" /> Back
+              </button>
+            </form>
+          )}
+
+          {/* ── SIGN UP EMAIL view ── */}
+          {view === "signup-email" && (
+            <form onSubmit={handleSignUp(onSignUp)} className="space-y-3">
+              <div className="grid gap-1">
+                <Label htmlFor="modal-signup-email" className="text-sm">Email</Label>
+                <Input
+                  id="modal-signup-email"
+                  {...registerSignUp("email")}
+                  type="email"
+                  placeholder="you@example.com"
+                  autoFocus
+                  className={cn("h-10 border-border/70 bg-background/90 text-foreground placeholder:text-muted-foreground text-sm", { "focus-visible:ring-destructive": signUpErrors?.email })}
+                />
+                {signUpErrors?.email && <p className="text-xs text-destructive">{signUpErrors.email.message}</p>}
+              </div>
+
+              <div className="grid gap-1">
+                <Label htmlFor="modal-signup-password" className="text-sm">Password</Label>
+                <div className="relative">
+                  <Input
+                    id="modal-signup-password"
+                    {...registerSignUp("password")}
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Password"
+                    className={cn("h-10 border-border/70 bg-background/90 pr-10 text-foreground placeholder:text-muted-foreground text-sm", { "focus-visible:ring-destructive": signUpErrors?.password })}
+                  />
+                  <button type="button" className="absolute inset-y-0 right-0 px-3 flex items-center text-muted-foreground hover:text-foreground" onClick={() => setShowPassword(!showPassword)}>
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+                {signUpErrors?.password && <p className="text-xs text-destructive">{signUpErrors.password.message}</p>}
+              </div>
+
+              <Button disabled={isLoading} className="h-10 w-full rounded-lg border border-primary/40 !bg-primary font-semibold !text-primary-foreground hover:!bg-primary/90">
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Create account
+              </Button>
+
+              <button type="button" onClick={() => setView("welcome")} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                <ArrowLeft className="h-3.5 w-3.5" /> Back
+              </button>
+            </form>
+          )}
+
+          {/* ── FORGOT PASSWORD view ── */}
+          {view === "forgot-password" && (
+            <div className="space-y-3">
+              {forgotEmailSent ? (
+                <div className="flex flex-col items-center gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-center">
+                  <CheckCircle2 className="h-8 w-8 text-emerald-500" />
+                  <div>
+                    <p className="font-semibold text-sm text-foreground">Check your inbox</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Reset link has been sent.</p>
+                  </div>
+                  <button type="button" onClick={() => setView("signin-email")} className="text-xs text-primary underline underline-offset-4 hover:text-primary/80">
+                    Back to sign in
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleForgot(onForgotPassword)} className="space-y-3">
+                  <div className="grid gap-1">
+                    <Label htmlFor="modal-forgot-email" className="text-sm">Email</Label>
+                    <Input
+                      id="modal-forgot-email"
+                      {...registerForgot("email")}
+                      type="email"
+                      placeholder="you@example.com"
+                      autoFocus
+                      className={cn("h-10 border-border/70 bg-background/90 text-foreground placeholder:text-muted-foreground text-sm", { "focus-visible:ring-destructive": forgotErrors?.email })}
+                    />
+                    {forgotErrors?.email && <p className="text-xs text-destructive">{forgotErrors.email.message}</p>}
+                  </div>
+                  <Button disabled={isLoading} className="h-10 w-full rounded-lg border border-primary/40 !bg-primary font-semibold !text-primary-foreground hover:!bg-primary/90">
+                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Send reset link
+                  </Button>
+                </form>
+              )}
+
+              {!forgotEmailSent && (
+                <button type="button" onClick={() => setView("signin-email")} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                  <ArrowLeft className="h-3.5 w-3.5" /> Back
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Legal */}
+        <p className="pt-4 text-center text-[11px] leading-5 text-muted-foreground/60">
+          By continuing, you agree to the{" "}
+          <Link href="/termsandconditions" className="underline underline-offset-4 hover:text-primary transition-colors" onClick={onClose}>Terms of Use</Link>
+          {" "}and{" "}
+          <Link href="/privacypolicy" className="underline underline-offset-4 hover:text-primary transition-colors" onClick={onClose}>Privacy Policy</Link>.
+        </p>
+      </div>
+
+      {/* ── RIGHT — Animated slideshow ── */}
+      <div className="relative hidden overflow-hidden sm:block sm:flex-[2]">
+        {MODAL_SLIDES.map((s, i) => (
+          <div
+            key={s.id}
+            className={cn(
+              "absolute inset-0 transition-opacity duration-700 ease-in-out",
+              activeSlide === i ? "opacity-100" : "opacity-0"
+            )}
+          >
+            <Image
+              src={s.image}
+              alt={s.label}
+              fill
+              sizes="(min-width: 640px) 40vw, 0vw"
+              priority={i === 0}
+              className="object-cover"
+            />
+          </div>
+        ))}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+
+        {/* Bottom overlay */}
+        <div className={cn("absolute bottom-0 left-0 right-0 p-6 transition-all duration-500", isTransitioning ? "opacity-0 translate-y-2" : "opacity-100 translate-y-0")}>
+          <h3 className="text-[20px] font-bold leading-tight text-white">{slide.title}</h3>
+          <p className="mt-1.5 text-xs leading-5 text-white/60">{slide.subtitle}</p>
+
+          {/* Tab indicators */}
+          <div className="mt-5 flex items-center gap-1.5">
+            {MODAL_SLIDES.map((s, i) => (
+              <button
+                key={s.id}
+                onClick={() => goToSlide(i)}
+                className="group flex flex-1 flex-col gap-1.5 outline-none"
+              >
+                <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-white/15">
+                  {activeSlide === i && (
+                    <div
+                      key={`progress-${activeSlide}`}
+                      className="absolute inset-0 h-full w-full rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.8)]"
+                      style={{
+                        animation: `slideProgressRTL ${SLIDE_DURATION}ms linear forwards`,
+                        transformOrigin: 'right center',
+                      }}
+                    />
+                  )}
+                  {activeSlide > i && (
+                    <div className="absolute inset-0 h-full w-full rounded-full bg-white/50" />
+                  )}
+                </div>
+                <span className={cn("text-[9px] font-medium tracking-wide", activeSlide === i ? "text-white" : "text-white/30 group-hover:text-white/50")}>
+                  {s.label}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <style jsx global>{`
+        @keyframes slideProgressRTL {
+          from { transform: scaleX(1); }
+          to   { transform: scaleX(0); }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// Provider
+// ─────────────────────────────────────────────
+export function AuthModalProvider({ children }: { children: React.ReactNode }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [initialSignup, setInitialSignup] = useState(false);
+
+  const openModal = useCallback((defaultView: "signin" | "signup" = "signin") => {
+    setInitialSignup(defaultView === "signup");
+    setIsOpen(true);
+  }, []);
+
+  const closeModal = useCallback(() => {
+    setIsOpen(false);
+  }, []);
+
+  return (
+    <AuthModalContext.Provider value={{ isOpen, openModal, closeModal }}>
+      {children}
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogContent
+          className="max-w-[900px] p-0 gap-0 overflow-hidden rounded-2xl border border-border/60 bg-background shadow-2xl [&>button]:hidden"
+          aria-label="Authentication modal"
+          style={{ zIndex: 200 }}
+        >
+          <AuthModalContent initialSignup={initialSignup} onClose={closeModal} />
+        </DialogContent>
+      </Dialog>
+    </AuthModalContext.Provider>
+  );
+}

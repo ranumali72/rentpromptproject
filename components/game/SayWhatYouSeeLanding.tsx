@@ -11,6 +11,7 @@ import { BackButton } from "@/components/ui/helper/backbutton"
 
 import { buildLeaderboardChallengeMessage } from "@/lib/gameShare"
 import { fetchGameDashboardStats, startGameRound } from "@/services/game/gameService"
+import { useAuthModal } from "@/components/Auth/AuthModal"
 
 type Difficulty = "easy" | "medium" | "hard"
 
@@ -109,6 +110,7 @@ function AutoStartCountdown() {
 export default function SayWhatYouSeeLanding({ className = "" }: { className?: string }) {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { openModal } = useAuthModal()
   const [loading, setLoading] = useState<Difficulty | null>(null)
   const [playingNow, setPlayingNow] = useState<number | null>(null)
   const [topUser, setTopUser] = useState<{ username: string; totalEarned: number } | null>(null)
@@ -210,8 +212,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
       const userData = await userRes.json()
 
       if (!userRes.ok || (!userData.data && !userData.user)) {
-        toast.error("Please login to start the game")
-        router.push("/sign-in?from=/ai-games/say-what-you-see")
+        openModal("signin")
         setLoading(null)
         return
       }
@@ -232,7 +233,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
       toast.error(error.message || "Failed to start game")
       setAutoStarting(false)
       if (error.message?.toLowerCase().includes("unauthorized") || error.message?.toLowerCase().includes("login")) {
-        router.push("/sign-in?from=/ai-games/say-what-you-see")
+        openModal("signin")
       }
       setLoading(null)
     }

@@ -48,6 +48,7 @@ import { Icons } from "@/components/Icons";
 import TextareaAutosize from "react-textarea-autosize";
 import HistorySidebar from "@/components/chat/history-sidebar";
 import { BackButton } from "@/components/ui/helper/backbutton";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 
 export interface Model {
   id: string;
@@ -105,6 +106,8 @@ const MultiModelInterface = () => {
   const [checkUser, setCheckUser] = useState<any>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true); // true until fetchUser resolves
   const router = useRouter();
+  const { openModal } = useAuthModal();
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
@@ -598,9 +601,7 @@ const MultiModelInterface = () => {
     // Wait silently while auth is still loading — don't treat loading as 'logged out'
     if (isAuthLoading) return;
     if (!checkUser) {
-      toast.error("Please login to continue.");
-      const currentPath = window.location.pathname;
-      router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+      openModal("signin");
       return;
     }
     setIsHistorySidebarOpen(!isHistorySidebarOpen);
@@ -756,9 +757,7 @@ const MultiModelInterface = () => {
     // Check authentication
     if (isAuthLoading) return; // Still loading — wait, don't redirect
     if (!checkUser) {
-      toast.error("Please login to continue.");
-      const currentPath = window.location.pathname;
-      router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+      openModal("signin");
       return;
     }
 
@@ -1841,9 +1840,7 @@ const MultiModelInterface = () => {
     // Check authentication first
     if (isAuthLoading) return; // Still loading — wait, don't redirect
     if (!checkUser) {
-      toast.error("Please login to continue.");
-      const currentPath = window.location.pathname;
-      router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+      openModal("signin");
       return;
     }
 

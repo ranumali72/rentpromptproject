@@ -70,10 +70,9 @@ const AccountDropdown4 = ({ user }) => {
 
   // After sign-out, it returns to the previous path
   const handleSignOut = async () => {
-    const currentPath = window.location.pathname + window.location.search; // Include the search parameters
     await signOut();
     localStorage.removeItem("token");
-    router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+    router.push("/");
   };
 
   // Close dropdown automatically on route change
@@ -268,7 +267,7 @@ const AccountDropdown4 = ({ user }) => {
                 Notifications
               </span>
             </Link>
-            
+
           </div>
           <div>
             <Link
@@ -281,7 +280,7 @@ const AccountDropdown4 = ({ user }) => {
                 My Assets
               </span>
             </Link>
-            
+
             <Link
               prefetch={true}
               href="/purchases"

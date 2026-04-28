@@ -8,6 +8,7 @@ import Image from 'next/image';
 import confetti from 'canvas-confetti';
 import { fetchBattlePairs, voteBattle } from '@/services/community/communityServices';
 import { toast } from 'sonner';
+import { useAuthModal } from '@/components/Auth/AuthModal';
 
 interface PromptBattleArenaProps {
   isOpen: boolean;
@@ -21,6 +22,7 @@ interface BattlePair {
 }
 
 export const PromptBattleArena = ({ isOpen, onClose, user }: PromptBattleArenaProps) => {
+  const { openModal } = useAuthModal();
   const [hasVoted, setHasVoted] = useState<"left" | "right" | null>(null);
   const [battlePair, setBattlePair] = useState<BattlePair | null>(null);
   const [loading, setLoading] = useState(false);
@@ -92,8 +94,7 @@ export const PromptBattleArena = ({ isOpen, onClose, user }: PromptBattleArenaPr
     // Guest Guard
     if (!user) {
         toast.error("Please login to vote in battle");
-        // Immediate redirect
-        window.location.href = `/sign-in?from=${encodeURIComponent('/generate/ai-chat?mode=battle')}`;
+        openModal("signin");
         return;
     }
 

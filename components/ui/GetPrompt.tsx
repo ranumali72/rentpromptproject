@@ -12,6 +12,7 @@ import { Copy } from "lucide-react";
 import { useSetCoinBalance } from "@/lib/userStore";
 import Image from "next/image";
 import RappEnrollmentModal from "@/components/RappEnrollmentModal";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 
 interface BuyNowPromptProps {
   rapp: Rapp;
@@ -41,6 +42,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [data, setData] = useState<any>();
   const setCoinBalance = useSetCoinBalance();
+  const { openModal } = useAuthModal();
 
   //----------------- Fetching Rapp prompt -----------------
   const fetchPrompts = async () => {
@@ -79,7 +81,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
       fetchPrompts();
       setPromptIsModalOpen(true);
     } else {
-      toast.error("Please login to view prompt");
+      openModal("signin");
     }
   };
 

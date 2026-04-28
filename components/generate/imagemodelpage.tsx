@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 import { fetchModelBySlug } from "@/services/models/modelServices";
 import dynamic from "next/dynamic";
 import { BackButton } from "@/components/ui/helper/backbutton";
@@ -60,6 +61,7 @@ const ImageModelDetails = () => {
     Record<string, number | string>
   >({});
   const router = useRouter();
+  const { openModal } = useAuthModal();
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
 
   const setCoinBalance = useSetCoinBalance();
@@ -157,9 +159,7 @@ const ImageModelDetails = () => {
     setOutput("");
 
     if (!checkUser) {
-      toast.error("Please login to continue.");
-      const currentPath = window.location.pathname;
-      router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+      openModal("signin");
       return;
     }
 

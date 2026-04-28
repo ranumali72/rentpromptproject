@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Play } from "lucide-react";
 import Image from "next/image";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 
 interface RunRappProps {
   rentproduct: Rapp;
@@ -25,6 +26,7 @@ const RunRapp = ({ rentproduct }: RunRappProps) => {
   const [user, setUser] = useState<User | null>(null);
 
   const router = useRouter();
+  const { openModal } = useAuthModal();
 
   // get the login user
   useEffect(() => {
@@ -59,7 +61,7 @@ const RunRapp = ({ rentproduct }: RunRappProps) => {
         toast.error("Insufficient Credits to buy the product");
       }
     } else {
-      toast.error("Please login to Buy Product");
+      openModal("signin");
     }
   };
 

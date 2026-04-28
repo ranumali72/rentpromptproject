@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 import { motion, AnimatePresence } from "framer-motion";
 import { surprisePromptsData } from "./surprisePromptsData";
 import {
@@ -217,6 +218,7 @@ export const MultiGenChatbot = ({
   const [publishData, setPublishData] = useState<any>(null);
 
   const router = useRouter();
+  const { openModal } = useAuthModal();
 
   // Generation State
   const [prompt, setPrompt] = useState("");
@@ -1047,11 +1049,8 @@ export const MultiGenChatbot = ({
     overrideWebSearch?: boolean,
   ) => {
     if (!checkUser) {
-      // Show toast then redirect to sign-in with return URL
-      toast.error("Please login to continue");
-      setTimeout(() => {
-        router.push(`/sign-in?from=${encodeURIComponent("/generate/ai-chat")}`);
-      }, 1500);
+      // Show modal instead of redirecting
+      openModal("signin");
       return;
     }
     if (!selectedModel) return;
@@ -2228,8 +2227,7 @@ export const MultiGenChatbot = ({
           JSON.stringify(pendingData),
         );
 
-        toast.error("Please login to continue");
-        router.push(`/sign-in?from=${encodeURIComponent("/generate/ai-chat")}`);
+        openModal("signin");
         return;
       }
 

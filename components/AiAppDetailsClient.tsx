@@ -19,6 +19,7 @@ import dynamic from "next/dynamic";
 import BuyPrompt from "@/components/ui/GetPrompt";
 import { BackButton } from "./ui/helper/backbutton";
 import { useTrackView } from "@/app/hooks/use-track-view";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 
 // Skeleton loader component for RentForm
 const RentFormSkeleton = () => (
@@ -121,6 +122,7 @@ const AiAppDetailsClient = ({
   const generateSectionRef = useRef<HTMLDivElement | null>(null);
   const creatorSectionRef = useRef<HTMLDivElement | null>(null);
   const router = useRouter();
+  const { openModal } = useAuthModal();
 
   // Analytics: Track Views
   useTrackView({
@@ -343,12 +345,7 @@ const AiAppDetailsClient = ({
 
   const handleTryNowClick = useCallback(() => {
     if (!user) {
-      if (typeof window !== "undefined") {
-        const currentPath = window.location.pathname + window.location.search;
-        router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
-      } else {
-        router.push("/sign-in");
-      }
+      openModal("signin");
       return;
     }
 

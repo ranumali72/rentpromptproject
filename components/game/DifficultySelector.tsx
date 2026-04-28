@@ -10,8 +10,7 @@ import { buildLeaderboardChallengeMessage, copyLeaderboardShareLink, shareLeader
 import { toast } from "sonner"
 import { Zap, Brain, Flame, Clock, ChevronRight, Trophy, Star, Bolt, User, Sparkles, Share2, Copy, Swords, LayoutGrid } from "lucide-react"
 import { Button } from "@/components/ui/button"
-// import StreakCard from "./StreakCard"
-// import LivePlayersCard from "./LivePlayersCard"
+import { useAuthModal } from "@/components/Auth/AuthModal"
 
 type Difficulty = 'easy' | 'medium' | 'hard'
 
@@ -72,6 +71,7 @@ const getRandomPlayingNow = () => Math.floor(Math.random() * (120 - 5 + 1)) + 5
 export default function DifficultySelector() {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { openModal } = useAuthModal()
   const [loading, setLoading] = useState<Difficulty | null>(null)
   const [livePlayers, setLivePlayers] = useState({ easy: 0, medium: 0, hard: 0, total: 0 })
   const [playingNow, setPlayingNow] = useState<number | null>(null)
@@ -165,8 +165,7 @@ export default function DifficultySelector() {
       const userData = await userRes.json();
       
       if (!userRes.ok || (!userData.data && !userData.user)) {
-        toast.error("Please login to start the game")
-        router.push(`/sign-in?from=/ai-games/say-what-you-see`)
+        openModal("signin")
         setLoading(null)
         return
       }
@@ -183,7 +182,7 @@ export default function DifficultySelector() {
     } catch (err: any) {
       toast.error(err.message || "Failed to start game")
       if (err.message?.toLowerCase().includes("unauthorized") || err.message?.toLowerCase().includes("login")) {
-        router.push(`/sign-in?from=/ai-games/say-what-you-see`)
+        openModal("signin")
       }
       setLoading(null)
     }
