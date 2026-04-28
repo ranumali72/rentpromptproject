@@ -32,10 +32,9 @@ export function SidebarComponent() {
 
   const handleLogout = async () => {
     try {
-      const currentPath = window.location.pathname + window.location.search;
       await signOut();
       localStorage.removeItem("token");
-      router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+      router.push("/");
     } catch (error) {
       console.log("Logout error:", error);
     }

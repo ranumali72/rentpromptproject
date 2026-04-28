@@ -17,11 +17,11 @@ import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
-import { useUser } from "@/provider/User";
+import { useUser } from "@/app/context/UserContext";
 import { useCoinBalance, useSetCoinBalance } from "@/lib/userStore";
 import { useCounterAnimation } from "@/app/hooks/use-counter-animation";
 
-const AccountDropdown4 = ({ user }) => {
+const AccountDropdown4 = ({ user: serverUser }) => {
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
   const [isFetching, setIsFetching] = useState<boolean>(false);
   const router = useRouter();
@@ -32,6 +32,9 @@ const AccountDropdown4 = ({ user }) => {
   const balance = useCoinBalance();
   const [previousBalance, setPreviousBalance] = useState<number>(balance);
   const [balanceDirection, setBalanceDirection] = useState<'up' | 'down' | null>(null);
+
+  // Use context user directly. It is seeded with serverUser during SSR, and updates reactively.
+  const { user } = useUser();
 
   // Animated counter - smoothly transitions between values
   const animatedBalance = useCounterAnimation(balance, 600);
@@ -157,8 +160,6 @@ const AccountDropdown4 = ({ user }) => {
         )}
         <div
           ref={dropdown}
-          onFocus={() => setDropdownOpen(true)}
-          onBlur={() => setDropdownOpen(false)}
           className={`absolute right-0 top-full mt-2 w-[240px] divide-y divide-stroke overflow-hidden rounded-lg bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 shadow-lg dark:divide-dark-3 dark:bg-dark-2 ${dropdownOpen ? "block" : "hidden"
             }`}
         >

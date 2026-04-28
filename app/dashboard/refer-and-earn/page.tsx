@@ -19,6 +19,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useRouter } from "next/navigation";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 
 // Type definitions for config from backend
 interface Milestone {
@@ -115,6 +116,7 @@ function StatsCard({ title, value, icon: Icon, className, suffix = "", showCoin 
 export default function ReferAndEarnPage() {
    const [user, setUser] = useState(null);
    const router = useRouter();
+   const { openModal } = useAuthModal();
   const [stats, setStats] = useState<ReferralStats>({
     referralCode: "LOADING...",
     totalReferred: 0,
@@ -159,7 +161,7 @@ export default function ReferAndEarnPage() {
           setUser(data.data);
         } catch (error) {
           console.error("Error fetching user data:", error);
-          router.push("/sign-in");
+          openModal('signin');
         }
       };
   

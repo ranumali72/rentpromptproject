@@ -83,9 +83,11 @@ import StepNavigation from "../ui/dashboard/StepNavigation";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
 import { Maximize2, Minimize2 } from "lucide-react";
 import Image from "next/image";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 
 const BlogMultiStepForm = ({ user }) => {
   const router = useRouter();
+  const { openModal } = useAuthModal();
   const searchParams = useSearchParams();
   const id = searchParams.get("Id");
   const [step, setStep] = useState(1);
@@ -410,7 +412,7 @@ const payloadRichTextToHTML = (richText: any): string => {
 
   useEffect(() => {
     if (!user) {
-      router.push("/sign-in");
+      openModal("signin");
     }
   }, [user]);
 

@@ -969,7 +969,7 @@ const MultiModelInterface = () => {
         // 401 = session expired
         if (response.status === 401) {
           toast.error("Session expired. Please log in again.");
-          router.push("/sign-in");
+          openModal("signin");
           return;
         }
         throw new Error(`HTTP error! status: ${response.status}`);

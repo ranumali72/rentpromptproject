@@ -19,6 +19,9 @@ import { Icons } from "@/components/Icons";
 import { toast } from "sonner";
 import { Loader2, Eye, EyeOff, ArrowLeft, Mail, X, CheckCircle2 } from "lucide-react";
 import { signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { useUser } from "@/app/context/UserContext";
+import { useAuth } from "@/app/context/AuthContext";
 import axios from "axios";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -110,6 +113,9 @@ function AuthModalContent({
   initialSignup: boolean;
   onClose: () => void;
 }) {
+  const router = useRouter();
+  const { refreshUser, setUser } = useUser();
+  const { setToken } = useAuth();
   const [view, setView] = useState<AuthModalView>("welcome");
   const [isSignup, setIsSignup] = useState(initialSignup);
   const [isLoading, setIsLoading] = useState(false);
@@ -172,15 +178,29 @@ function AuthModalContent({
   const onSignIn = async ({ email, password }: TAuthCredentialsValidator) => {
     setIsLoading(true);
     try {
-      const { data }: { data: CustomEndPointResponse } = await axios.post(`/api/auth/login`, { email, password });
+      const response = await axios.post(`/api/auth/login`, { email, password });
+      const data = response.data;
       if (data.success === false) {
         toast.error(data.message);
         setIsLoading(false);
         return;
       }
-      toast.success("Signed in successfully");
+      // Update token directly to mark user as authenticated
+      if (data.token) {
+        setToken(data.token);
+        localStorage.setItem("token", data.token);
+      }
+      
+      // Update user directly to populate the UI (fallback to refresh)
+      if (data.data) {
+        setUser(data.data);
+      } else {
+        await refreshUser();
+      }
+
+      // Close modal first so user sees their page immediately
       onClose();
-      setTimeout(() => window.location.reload(), 300);
+      toast.success("Signed in successfully");
     } catch (e: any) {
       toast.error(e.response?.data?.errors?.[0]?.message || "Invalid email or password");
       setSignInValue("password", "");
@@ -204,10 +224,23 @@ function AuthModalContent({
         return;
       }
       const loginResponse = await axios.post('/api/auth/login', { email, password });
-      if (loginResponse.data.success) {
+      const loginData = loginResponse.data;
+      if (loginData.success) {
+        // Update token and user contexts
+        if (loginData.token) {
+          setToken(loginData.token);
+          localStorage.setItem("token", loginData.token);
+        }
+        if (loginData.data) {
+          setUser(loginData.data);
+        } else {
+          await refreshUser();
+        }
+
         toast.success("Account created! Welcome to RentPrompts.");
         onClose();
-        setTimeout(() => window.location.replace('/onboarding/welcome'), 300);
+        // Navigate to onboarding — router.push preserves the app shell
+        router.push('/onboarding/welcome');
       }
     } catch (e: any) {
       toast.error(e.response?.data?.errors?.[0]?.message || "Something went wrong.");

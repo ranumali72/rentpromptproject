@@ -5,6 +5,7 @@ import Image from "next/image";
 
 import LikeButton from "@/components/RappLikeButton";
 import AiAppShareButton from "@/components/AiAppShareButton";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 
 interface AiAppStickyHeaderProps {
   appId: string;
@@ -36,6 +37,7 @@ const AiAppStickyHeader = ({
   const [likeCount, setLikeCount] = useState(likes);
   const [liked, setLiked] = useState(isInitiallyLiked);
   const lastScrollYRef = useRef(0);
+  const { openModal } = useAuthModal();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -71,9 +73,13 @@ const AiAppStickyHeader = ({
       return;
     }
 
+    if (!userId) {
+      openModal("signin");
+      return;
+    }
+
     if (typeof window !== "undefined") {
-      const destination = userId ? `/ai-apps/${appSlug}?run=true` : "/sign-in";
-      window.location.href = destination;
+      window.location.href = `/ai-apps/${appSlug}?run=true`;
     }
   };
 

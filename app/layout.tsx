@@ -190,7 +190,7 @@ export default async function RootLayout({
     
         <TopLoadingBar />
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
-          <Providers>
+          <Providers initialUser={user}>
             <LayoutWrapper user={user}>
               {children}
             </LayoutWrapper>

@@ -12,6 +12,7 @@ import NavLoginButtonWrapper from "./NavLoginButtonWrapper";
 import { Button } from "../ui/button";
 import { NotificationProvider } from "@/app/context/NotificationContext";
 import NotificationBell from "../notification/NotificationBell";
+import { useUser } from "@/app/context/UserContext";
 
 const PHRASES = [
   "How do developers earn from Bounties?",
@@ -90,13 +91,16 @@ const ShortcutHint = () => {
   );
 };
 
-const Navbar = ({ user }) => {
+const Navbar = ({ user: serverUser }) => {
   const router = useRouter();
   const pathname = usePathname();
   const isAiChat = pathname.startsWith("/generate/ai-chat");
   const [menuOpen, setMenuOpen] = useState(false);
   const searchParams = useSearchParams();
   const [searchOpen, setSearchOpen] = useState(false);
+
+  // Use context user directly. It is seeded with serverUser during SSR, and updates reactively.
+  const { user } = useUser();
 
   // Handle URL-driven search trigger
   useEffect(() => {
