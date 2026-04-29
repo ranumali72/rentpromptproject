@@ -82,12 +82,15 @@ interface ConversationTurn {
 const Chatgpt = () => {
   const router = useRouter();
   const setCoinBalance = useSetCoinBalance();
-  const { user, setUser } = useUser();
+  const { user, setUser, isLoadingUser } = useUser();
   const { openModal } = useAuthModal();
 
   // Free tier tracking - 2 inputs for text arena
   const [freeInputsRemaining, setFreeInputsRemaining] = useState<number>(2);
   const checkAuth = () => {
+    // If user data is still loading (meapi in-flight), don't open the modal yet.
+    // The user might already be logged in — we just don't know yet.
+    if (isLoadingUser) return false;
     if (!user) {
       openModal("signin");
       return false;

@@ -2,7 +2,7 @@
 "use client";
 
 import { User } from "../../server/payload-types";
-import React, { createContext, useCallback, useContext, useState, useEffect } from "react";
+import React, { createContext, useCallback, useContext, useRef, useState, useEffect } from "react";
 
 interface UserContextType {
   user: User | null;
@@ -20,22 +20,45 @@ export const UserProvider: React.FC<{
 }> = ({ children, initialUser = null }) => {
   const [user, setUser] = useState<User | null>(initialUser);
   const [isLoadingUser, setIsLoadingUser] = useState(!initialUser);
+  // Guard against concurrent refreshes
+  const isRefreshingRef = useRef(false);
+  // Keep a ref to latest user so refreshUser closure can read it
+  const userRef = useRef<User | null>(initialUser);
+
+  // Keep userRef in sync
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
 
   const refreshUser = useCallback(async () => {
+    // Prevent concurrent in-flight refreshes
+    if (isRefreshingRef.current) return;
+    isRefreshingRef.current = true;
+
     try {
+      // Try to include the JWT in the Authorization header as a fallback
+      // (useful when HttpOnly cookie hasn't propagated yet on client-side navigation)
+      const storedToken = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (storedToken) {
+        headers["Authorization"] = `Bearer ${storedToken}`;
+      }
+
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
         {
           credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          // No-cache so we always get the freshest session data
+          headers,
           cache: "no-store",
         }
       );
 
       if (!response.ok) {
-        // Not authenticated — clear user silently
-        setUser(null);
+        // Only clear user if we DON'T already have one set from a direct login.
+        // This prevents a slow/failed meapi from overwriting a freshly authenticated user.
+        if (!userRef.current) {
+          setUser(null);
+        }
         return;
       }
 
@@ -50,8 +73,10 @@ export const UserProvider: React.FC<{
       }
     } catch (error) {
       console.error("Failed to fetch user:", error);
+      // On network error, do NOT clear an already-authenticated user
     } finally {
       setIsLoadingUser(false);
+      isRefreshingRef.current = false;
     }
   }, []);
 
@@ -59,6 +84,9 @@ export const UserProvider: React.FC<{
   useEffect(() => {
     if (!initialUser) {
       refreshUser();
+    } else {
+      // initialUser was seeded from SSR — mark loading done immediately
+      setIsLoadingUser(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

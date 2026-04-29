@@ -40,8 +40,8 @@ const AccountDropdown4 = ({ user: serverUser }) => {
   const animatedBalance = useCounterAnimation(balance, 600);
 
   const profileImage =
-    user?.profileImage ??
-    `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`;
+    user?.profileImage ||
+    `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user?.email || user?.name || 'user')}&backgroundColor=6366f1&textColor=ffffff`;
 
   // close on click outside
   useEffect(() => {
@@ -152,7 +152,11 @@ const AccountDropdown4 = ({ user: serverUser }) => {
                 // src="https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain"
                 />
                 <AvatarFallback>
-                  {user?.email ? user.email.slice(0, 2) : "NA"}
+                  {user?.name
+                    ? user.name.slice(0, 2).toUpperCase()
+                    : user?.email
+                    ? user.email.slice(0, 2).toUpperCase()
+                    : "RP"}
                 </AvatarFallback>
               </Avatar>
             </div>
@@ -175,10 +179,10 @@ const AccountDropdown4 = ({ user: serverUser }) => {
             </div>
             <div>
               <p className="text-sm font-semibold text-dark dark:text-white">
-                {user?.name}
+                {user?.name || user?.email?.split("@")[0] || "User"}
               </p>
               <p className="text-sm text-body-color dark:text-dark-6">
-                {user?.email ? user.email : "NA"}
+                {user?.email || ""}
               </p>
             </div>
           </div>

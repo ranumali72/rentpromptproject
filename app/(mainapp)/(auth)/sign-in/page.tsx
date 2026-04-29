@@ -169,7 +169,7 @@ const SignInContent = () => {
       setUser(userData);
       if (shouldShowOnboarding(userData)) {
         toast.success("Welcome! Let's set up your profile.");
-        setTimeout(() => window.location.replace('/onboarding/welcome'), 500);
+        setTimeout(() => window.location.replace(`/onboarding/welcome?from=${encodeURIComponent(redirectTo)}`), 500);
       } else {
         toast.success('Signed in successfully');
         setTimeout(() => window.location.replace(redirectTo), 500);
@@ -196,7 +196,7 @@ const SignInContent = () => {
       if (shouldShowOnboarding(userData)) {
         setIsLoading(false);
         toast.success("Welcome! Let's set up your profile.");
-        window.location.replace('/onboarding/welcome');
+        window.location.replace(`/onboarding/welcome?from=${encodeURIComponent(redirectTo)}`);
       } else {
         setIsLoading(false);
         toast.success("Signed in successfully");

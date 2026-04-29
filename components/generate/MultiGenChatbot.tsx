@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useUser } from "@/app/context/UserContext";
+import { useAuthGuard } from "@/app/hooks/use-auth-guard";
 import { motion, AnimatePresence } from "framer-motion";
 import { surprisePromptsData } from "./surprisePromptsData";
 import {
@@ -238,6 +240,8 @@ export const MultiGenChatbot = ({
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
   const [checkUser, setCheckUser] = useState<any>(null);
+  const { user: ctxUser, isLoadingUser } = useUser();
+  const { requireAuth } = useAuthGuard();
 
   // Chat History State
   const [chats, setChats] = useState<MultiGenChat[]>([]);
@@ -672,24 +676,16 @@ export const MultiGenChatbot = ({
     }
   }, [onTabChange]);
 
-  // Fetch User
+  // Sync checkUser from UserContext (avoids separate meapi fetch & race conditions)
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          { credentials: "include" },
-        );
-        if (res.ok) {
-          const data = await res.json();
-          setCheckUser(data.data);
-        }
-      } catch (err) {
-        console.error("Failed to fetch user:", err);
-      }
-    };
-    fetchUser();
-  }, []);
+    if (ctxUser) {
+      setCheckUser(ctxUser);
+    } else if (!isLoadingUser) {
+      // Only clear when we KNOW the user is logged out (not while loading)
+      setCheckUser(null);
+    }
+  }, [ctxUser, isLoadingUser]);
+
 
   // Fetch Models when Tab Changes
   useEffect(() => {
@@ -1048,11 +1044,8 @@ export const MultiGenChatbot = ({
     overridePrompt?: string,
     overrideWebSearch?: boolean,
   ) => {
-    if (!checkUser) {
-      // Show modal instead of redirecting
-      openModal("signin");
-      return;
-    }
+    // Guard: still loading or localStorage token present → don't show modal
+    if (!requireAuth("signin")) return;
     if (!selectedModel) return;
 
     // Prevent multiple concurrent generations
@@ -2214,7 +2207,7 @@ export const MultiGenChatbot = ({
   const handleGenerateWrapper = async () => {
     if (!isChatActive) {
       // Check if user is authenticated before redirecting
-      if (!checkUser) {
+      if (!checkUser && !isLoadingUser && !localStorage.getItem("token")) {
         // Store prompt and context in sessionStorage for retrieval after sign-in
         const pendingData = {
           prompt: prompt,

@@ -59,6 +59,14 @@ const Page = () => {
 
   const router = useRouter();
 
+  const getRedirectUrl = () => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("from") || params.get("redirect") || "/";
+    }
+    return "/";
+  };
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const ref = params.get("ref");
@@ -136,7 +144,9 @@ const Page = () => {
       const loginResponse = await axios.post('/api/auth/login', { email, password });
       if (loginResponse.data.success) {
         toast.success('Account created! Verify your email to receive 25 credits.', { duration: 5000 });
-        window.location.replace('/onboarding/welcome');
+        const params = new URLSearchParams(window.location.search);
+        const redirectUrl = params.get("from") || params.get("redirect") || "/";
+        window.location.replace(`/onboarding/welcome?from=${encodeURIComponent(redirectUrl)}`);
       } else {
         toast.success(`Verification email sent to ${email}.`);
         router.push("/sign-in");
@@ -174,7 +184,7 @@ const Page = () => {
             {/* Google */}
             <Button
               type="button"
-              onClick={() => signIn("google")}
+              onClick={() => signIn("google", { callbackUrl: getRedirectUrl() })}
               variant="secondary"
               className="h-11 w-full rounded-lg border border-border/70 bg-card/40 font-semibold text-foreground transition-all hover:bg-accent/60 hover:border-border flex items-center justify-center gap-2.5"
             >
@@ -185,7 +195,7 @@ const Page = () => {
             {/* GitHub */}
             <Button
               type="button"
-              onClick={() => signIn("github")}
+              onClick={() => signIn("github", { callbackUrl: getRedirectUrl() })}
               variant="secondary"
               className="h-11 w-full rounded-lg border border-border/70 bg-card/40 font-semibold text-foreground transition-all hover:bg-accent/60 hover:border-border flex items-center justify-center gap-2.5"
             >

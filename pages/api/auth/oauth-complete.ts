@@ -36,20 +36,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     );
 
     // Determine redirect destination
+    const callbackUrl = req.cookies['next-auth.callback-url'] || '/';
+    // Prevent redirect loop to sign-in page
+    const finalCallbackUrl = (callbackUrl.includes('/sign-in') || callbackUrl.includes('/sign-up')) ? '/' : callbackUrl;
+    
     let redirectUrl = '/';
     
     if (isNewUser || !onboardingCompleted) {
       // New user OR user hasn't completed onboarding
-      redirectUrl = '/onboarding/welcome';
+      redirectUrl = `/onboarding/welcome?from=${encodeURIComponent(finalCallbackUrl)}`;
     } else {
       // Existing user with completed onboarding - go to callback URL or home
-      const callbackUrl = req.cookies['next-auth.callback-url'] || '/';
-      redirectUrl = callbackUrl;
-      
-      // Prevent redirect loop to sign-in page
-      if (redirectUrl.includes('/sign-in') || redirectUrl.includes('/sign-up')) {
-        redirectUrl = '/';
-      }
+      redirectUrl = finalCallbackUrl;
     }
 
     return res.redirect(redirectUrl);

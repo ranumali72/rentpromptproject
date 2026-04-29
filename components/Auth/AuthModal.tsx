@@ -19,7 +19,7 @@ import { Icons } from "@/components/Icons";
 import { toast } from "sonner";
 import { Loader2, Eye, EyeOff, ArrowLeft, Mail, X, CheckCircle2 } from "lucide-react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useUser } from "@/app/context/UserContext";
 import { useAuth } from "@/app/context/AuthContext";
 import axios from "axios";
@@ -114,6 +114,15 @@ function AuthModalContent({
   onClose: () => void;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  
+  // Determine current URL to return to after auth
+  const isAuthPage = pathname === "/sign-in" || pathname === "/sign-up";
+  const currentUrl = isAuthPage 
+    ? "/" 
+    : pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : "");
+
   const { refreshUser, setUser } = useUser();
   const { setToken } = useAuth();
   const [view, setView] = useState<AuthModalView>("welcome");
@@ -213,24 +222,42 @@ function AuthModalContent({
     setIsLoading(true);
     const nameFromEmail = `${email.split("@")[0]}-${Date.now()}`;
     try {
-      const { data }: { data: CustomEndPointResponse } = await axios.post(
+      const signupRes = await axios.post(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users`,
         { email, password, user_name: nameFromEmail, role: "user" },
         { headers: { "Content-Type": "application/json" } }
       );
-      if (data.success === false) {
-        toast.error(data.message);
+      const signupData = signupRes.data;
+
+      // Payload v3 returns { errors: [...] } on failure (not success: false)
+      if (signupData?.errors?.length > 0) {
+        toast.error(signupData.errors[0]?.message || "Sign up failed.");
         setIsLoading(false);
         return;
       }
+
+      // Kick off Dify account setup in the background (non-blocking)
+      try {
+        await fetch(`${process.env.NEXT_PUBLIC_API_PREFIX}/setup`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: nameFromEmail, email, password }),
+        });
+      } catch (difyErr) {
+        console.error("Dify setup error:", difyErr);
+      }
+
+      // Log the user in via the Next.js proxy (sets the HttpOnly cookie)
       const loginResponse = await axios.post('/api/auth/login', { email, password });
       const loginData = loginResponse.data;
+
       if (loginData.success) {
-        // Update token and user contexts
+        // Persist token in localStorage (for non-cookie paths)
         if (loginData.token) {
           setToken(loginData.token);
           localStorage.setItem("token", loginData.token);
         }
+        // Immediately hydrate UserContext so the profile box shows up
         if (loginData.data) {
           setUser(loginData.data);
         } else {
@@ -239,11 +266,18 @@ function AuthModalContent({
 
         toast.success("Account created! Welcome to RentPrompts.");
         onClose();
-        // Navigate to onboarding — router.push preserves the app shell
-        router.push('/onboarding/welcome');
+        // Use location.replace so the browser reloads with the fresh cookie
+        // (prevents the profile box from showing stale/logged-out state)
+        window.location.replace(`/onboarding/welcome?from=${encodeURIComponent(currentUrl)}`);
+      } else {
+        toast.error(loginData.message || "Account created but sign-in failed. Please sign in.");
       }
     } catch (e: any) {
-      toast.error(e.response?.data?.errors?.[0]?.message || "Something went wrong.");
+      const errMsg =
+        e.response?.data?.errors?.[0]?.message ||
+        e.response?.data?.message ||
+        "Something went wrong. Please try again.";
+      toast.error(errMsg);
     } finally {
       setIsLoading(false);
     }
@@ -313,7 +347,7 @@ function AuthModalContent({
             <div className="space-y-2.5">
               <Button
                 type="button"
-                onClick={() => signIn("google")}
+                onClick={() => signIn("google", { callbackUrl: currentUrl })}
                 variant="secondary"
                 className="h-10 w-full rounded-lg border border-border/70 bg-card/40 font-medium text-sm text-foreground hover:bg-accent/60 flex items-center justify-center gap-2.5"
               >
@@ -323,7 +357,7 @@ function AuthModalContent({
 
               <Button
                 type="button"
-                onClick={() => signIn("github")}
+                onClick={() => signIn("github", { callbackUrl: currentUrl })}
                 variant="secondary"
                 className="h-10 w-full rounded-lg border border-border/70 bg-card/40 font-medium text-sm text-foreground hover:bg-accent/60 flex items-center justify-center gap-2.5"
               >
