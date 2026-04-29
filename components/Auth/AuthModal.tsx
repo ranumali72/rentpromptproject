@@ -457,9 +457,21 @@ function AuthModalContent({
                 Sign in
               </Button>
 
-              <button type="button" onClick={() => setView("welcome")} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-                <ArrowLeft className="h-3.5 w-3.5" /> Back
-              </button>
+              <div className="flex items-center justify-between pt-1">
+                <button type="button" onClick={() => setView("welcome")} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                  <ArrowLeft className="h-3.5 w-3.5" /> Back
+                </button>
+                <p className="text-[13px] text-muted-foreground">
+                  Don&apos;t have an account?{" "}
+                  <button
+                    type="button"
+                    onClick={() => { setIsSignup(true); setView("signup-email"); }}
+                    className="font-medium text-primary underline underline-offset-4 hover:text-primary/80 transition-colors"
+                  >
+                    Sign up
+                  </button>
+                </p>
+              </div>
             </form>
           )}
 
@@ -503,9 +515,21 @@ function AuthModalContent({
                 Create account
               </Button>
 
-              <button type="button" onClick={() => setView("welcome")} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-                <ArrowLeft className="h-3.5 w-3.5" /> Back
-              </button>
+              <div className="flex items-center justify-between pt-1">
+                <button type="button" onClick={() => setView("welcome")} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                  <ArrowLeft className="h-3.5 w-3.5" /> Back
+                </button>
+                <p className="text-[13px] text-muted-foreground">
+                  Already have an account?{" "}
+                  <button
+                    type="button"
+                    onClick={() => { setIsSignup(false); setView("signin-email"); }}
+                    className="font-medium text-primary underline underline-offset-4 hover:text-primary/80 transition-colors"
+                  >
+                    Sign in
+                  </button>
+                </p>
+              </div>
             </form>
           )}
 

@@ -71,8 +71,8 @@ const AccountDropdown4 = ({ user: serverUser }) => {
 
   const { signOut } = useAuth();
 
-  // After sign-out, it returns to the previous path
   const handleSignOut = async () => {
+    setDropdownOpen(false);
     await signOut();
     localStorage.removeItem("token");
     router.push("/");

@@ -163,7 +163,9 @@ const Page = () => {
     <AuthSplitShell
       title="Create an account"
       subtitle="Start building, buying, and selling AI prompts with RentPrompts."
-      hideSwitchLink
+      switchText="Already have an account?"
+      switchHref="/sign-in"
+      switchLabel="Sign in"
     >
       <div className="space-y-3">
         {view === "oauth" ? (
