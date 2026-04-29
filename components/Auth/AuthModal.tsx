@@ -405,7 +405,7 @@ function AuthModalContent({
                 <button
                   type="button"
                   onClick={() => { setIsSignup(!isSignup); setView("welcome"); }}
-                  className="font-medium text-primary underline underline-offset-4 hover:text-primary/80 transition-colors"
+                  className="font-semibold text-foreground hover:text-foreground/80 transition-colors"
                 >
                   {isSignup ? "Sign in" : "Sign up"}
                 </button>
@@ -466,7 +466,7 @@ function AuthModalContent({
                   <button
                     type="button"
                     onClick={() => { setIsSignup(true); setView("signup-email"); }}
-                    className="font-medium text-primary underline underline-offset-4 hover:text-primary/80 transition-colors"
+                    className="font-semibold text-foreground hover:text-foreground/80 transition-colors"
                   >
                     Sign up
                   </button>
@@ -524,7 +524,7 @@ function AuthModalContent({
                   <button
                     type="button"
                     onClick={() => { setIsSignup(false); setView("signin-email"); }}
-                    className="font-medium text-primary underline underline-offset-4 hover:text-primary/80 transition-colors"
+                    className="font-semibold text-foreground hover:text-foreground/80 transition-colors"
                   >
                     Sign in
                   </button>

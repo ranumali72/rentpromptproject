@@ -116,7 +116,7 @@ export default function AuthSplitShell({
                 <Link
                   prefetch={true}
                   href={switchHref}
-                  className="font-medium text-primary underline underline-offset-4 transition-colors hover:text-primary/80"
+                  className="font-semibold text-foreground transition-colors hover:text-foreground/80"
                 >
                   {switchLabel}
                 </Link>
