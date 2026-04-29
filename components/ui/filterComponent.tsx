@@ -122,8 +122,17 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
 
       {/* Popover for medium and small devices */}
       {isOpen && (
-        <div className="lg:hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-background text-muted-foreground p-4 rounded-md w-11/12 max-w-lg">
+        <div className="lg:hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[110]">
+          <style dangerouslySetInnerHTML={{__html: `
+            .mobile-no-scrollbar::-webkit-scrollbar {
+              display: none;
+            }
+            .mobile-no-scrollbar {
+              -ms-overflow-style: none;
+              scrollbar-width: none;
+            }
+          `}} />
+          <div className="bg-background text-muted-foreground p-4 rounded-md w-11/12 max-w-lg max-h-[90vh] overflow-y-auto mobile-no-scrollbar">
             <div className="flex justify-between gap-4">
               <Button
               variant="default"
@@ -193,7 +202,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
             </div> */}
 
             <div>
-              <style jsx>{`
+              <style dangerouslySetInnerHTML={{__html: `
                 .filter-scroll::-webkit-scrollbar {
                   width: 8px;
                 }
@@ -207,7 +216,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                 .filter-scroll::-webkit-scrollbar-thumb:hover {
                   background: #4b5563;
                 }
-              `}</style>
+              `}} />
               {/* <div className="grid grid-cols-2 gap-4">
                 {sections.map((section) => (
                   <div className="mb-4" key={section.title}>
@@ -248,7 +257,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
       </Heading>
       <div
         id="filterScroll"
-        className="h-36 overflow-y-auto no-scrollbar hide-scrollbar"
+        className="h-36 overflow-y-auto no-scrollbar hide-scrollbar mobile-no-scrollbar"
       >
         {section.options.map((option) => (
           <label className="flex items-center gap-2 mb-2" key={option.value}>

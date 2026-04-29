@@ -29,43 +29,64 @@ const PHRASES = [
 ];
 
 const TypingPlaceholder = () => {
-  const [text, setText] = useState("");
-  const [index, setIndex] = useState(0);
-  const [phraseIndex, setPhraseIndex] = useState(0);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [state, setState] = useState({
+    text: "",
+    isDeleting: false,
+    phraseIndex: 0
+  });
   const spanRef = React.useRef<HTMLSpanElement>(null);
-  const currentPhrase = PHRASES[phraseIndex];
-  const typingSpeed = isDeleting ? 50 : 100;
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      if (!isDeleting && index < currentPhrase.length) {
-        setText(currentPhrase.slice(0, index + 1));
-        setIndex(index + 1);
-      } else if (isDeleting && index > 0) {
-        setText(currentPhrase.slice(0, index - 1));
-        setIndex(index - 1);
-      } else if (index === currentPhrase.length) {
-        // Pause before deleting
-        setTimeout(() => setIsDeleting(true), 2000);
-      } else if (index === 0 && isDeleting) {
-        setIsDeleting(false);
-        setPhraseIndex((prev) => (prev + 1) % PHRASES.length);
-      }
-    }, typingSpeed);
+    let timeout: NodeJS.Timeout;
+
+    const tick = () => {
+      setState((prev) => {
+        const { text, isDeleting, phraseIndex } = prev;
+        const currentPhrase = PHRASES[phraseIndex];
+        let nextIsDeleting = isDeleting;
+        let nextPhraseIndex = phraseIndex;
+        let nextText = text;
+
+        if (!isDeleting && text === currentPhrase) {
+          timeout = setTimeout(() => {
+            setState((s) => ({ ...s, isDeleting: true }));
+          }, 2000);
+          return prev; 
+        } else if (isDeleting && text === "") {
+          nextIsDeleting = false;
+          nextPhraseIndex = (phraseIndex + 1) % PHRASES.length;
+        } else {
+          nextText = isDeleting
+            ? currentPhrase.slice(0, text.length - 1)
+            : currentPhrase.slice(0, text.length + 1);
+        }
+
+        const typingSpeed = nextIsDeleting ? 50 : 100;
+        timeout = setTimeout(tick, typingSpeed);
+
+        return {
+          text: nextText,
+          isDeleting: nextIsDeleting,
+          phraseIndex: nextPhraseIndex
+        };
+      });
+    };
+
+    timeout = setTimeout(tick, 100);
+
     return () => clearTimeout(timeout);
-  }, [index, isDeleting, typingSpeed, currentPhrase]);
+  }, []);
 
   useEffect(() => {
     if (spanRef.current && spanRef.current.parentElement) {
       const parent = spanRef.current.parentElement;
       parent.scrollLeft = parent.scrollWidth;
     }
-  }, [text]);
+  }, [state.text]);
 
   return (
     <span ref={spanRef} className="text-[#a1a1aa] text-sm max-sm:text-xs font-semibold whitespace-nowrap">
-      {text}
+      {state.text}
       <span className="animate-pulse ml-0.5 text-[#a1a1aa]">|</span>
     </span>
   );

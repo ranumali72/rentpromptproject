@@ -5,7 +5,10 @@ import { Product, User } from "@/server/payload-types";
 import GlobalCard from "@/app/card";
 import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
-import { Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
+import HorizontalScrollContainer from "@/components/ui/HorizontalScrollContainer";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 interface ProductReelProps {
   title: string;
@@ -17,12 +20,46 @@ interface ProductReelProps {
   user: User;
   component?: string;
   handleClearFilters?: () => void;
+  horizontal?: boolean;
+  paginate?: boolean;
+  hideWhenEmpty?: boolean;
+  viewAllHref?: string;
 }
 
 const FALLBACK_LIMIT = 10;
+const HORIZONTAL_PRODUCT_CARD_CLASSNAME =
+  "horizontal-scroll-item flex-none w-[var(--marketplace-track-width)] min-w-[var(--marketplace-track-width)] max-w-[var(--marketplace-track-width)] sm:w-[calc((var(--marketplace-track-width)-0.75rem)/2)] sm:min-w-[calc((var(--marketplace-track-width)-0.75rem)/2)] sm:max-w-[calc((var(--marketplace-track-width)-0.75rem)/2)] md:w-[calc((var(--marketplace-track-width)-1.5rem)/3)] md:min-w-[calc((var(--marketplace-track-width)-1.5rem)/3)] md:max-w-[calc((var(--marketplace-track-width)-1.5rem)/3)] xl:w-[calc((var(--marketplace-track-width)-2.25rem)/4)] xl:min-w-[calc((var(--marketplace-track-width)-2.25rem)/4)] xl:max-w-[calc((var(--marketplace-track-width)-2.25rem)/4)]";
+const VIEW_ALL_BUTTON_CLASSNAME =
+  "h-8 gap-1.5 border-white/15 bg-transparent px-3 text-xs !text-white hover:border-white/30 hover:bg-white/5 hover:!text-white [&_svg]:text-white";
+
+function normalizeFilters(filters: { [key: string]: string[] | undefined }) {
+  const copy: { [key: string]: string[] } = {};
+
+  Object.entries(filters).forEach(([key, values]) => {
+    const normalizedValues = Array.isArray(values) ? values.filter(Boolean) : [];
+
+    if (normalizedValues.length > 0) {
+      copy[key] = normalizedValues;
+    }
+  });
+
+  return copy;
+}
 
 const ProductReel = (props: ProductReelProps) => {
-  const { title, subtitle, query, filters = {}, sort, user, component } = props;
+  const {
+    title,
+    subtitle,
+    query,
+    filters = {},
+    sort,
+    user,
+    component,
+    horizontal = false,
+    paginate = true,
+    hideWhenEmpty = false,
+    viewAllHref,
+  } = props;
 
   const [data, setData] = useState<{ items: Product[] } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -31,43 +68,67 @@ const ProductReel = (props: ProductReelProps) => {
   const [hasInitiallyLoaded, setHasInitiallyLoaded] = useState(false);
 
   const observerRef = useRef<HTMLDivElement | null>(null);
+  const prevRequestKeyRef = useRef("");
 
-  const normalizedFilters = useMemo(() => {
-    const copy: { [key: string]: string[] } = {};
-    Object.entries(filters).forEach(([key, values]) => {
-      copy[key] = Array.isArray(values) ? values.filter(Boolean) : [];
-    });
-    return copy;
-  }, [filters]);
-
-  // Reset state on filter/query/sort change
-  useEffect(() => {
-    setPage(1);
-    setData(null);
-    setHasNextPage(false);
-    setHasInitiallyLoaded(false);
-  }, [JSON.stringify(query), JSON.stringify(normalizedFilters), sort]);
+  const requestKey = useMemo(
+    () =>
+      JSON.stringify({
+        query,
+        filters: normalizeFilters(filters),
+        sort: sort ?? "",
+      }),
+    [filters, query, sort]
+  );
+  const requestConfig = useMemo(
+    () =>
+      JSON.parse(requestKey) as {
+        query: TQueryValidator;
+        filters: { [key: string]: string[] };
+        sort: string;
+      },
+    [requestKey]
+  );
 
   // Fetch products
   useEffect(() => {
+    const isRequestChange =
+      prevRequestKeyRef.current !== requestKey && prevRequestKeyRef.current !== "";
+
+    if (isRequestChange) {
+      setData(null);
+      setHasNextPage(false);
+      setHasInitiallyLoaded(false);
+
+      if (page !== 1) {
+        prevRequestKeyRef.current = requestKey;
+        setPage(1);
+        return;
+      }
+    }
+
+    prevRequestKeyRef.current = requestKey;
+
     const controller = new AbortController();
     const signal = controller.signal;
+    const currentQuery = requestConfig.query;
+    const currentFilters = requestConfig.filters;
+    const currentSort = requestConfig.sort;
 
     const fetchProducts = async () => {
       setIsLoading(true);
       try {
         const params = new URLSearchParams();
         params.append("page", page.toString());
-        params.append("limit", (query.limit ?? FALLBACK_LIMIT).toString());
+        params.append("limit", (currentQuery.limit ?? FALLBACK_LIMIT).toString());
 
         const resolvedSort =
-          typeof sort === "string" && sort.trim().length > 0
-            ? sort.trim()
-            : query.sort ?? undefined;
+          typeof currentSort === "string" && currentSort.trim().length > 0
+            ? currentSort.trim()
+            : currentQuery.sort ?? undefined;
         if (resolvedSort) params.append("sort", resolvedSort);
 
         // Filters
-        Object.entries(filters).forEach(([key, values]) => {
+        Object.entries(currentFilters).forEach(([key, values]) => {
           if (Array.isArray(values)) {
             values.forEach((v) => {
               if (v && v !== "all") params.append(key, v);
@@ -76,7 +137,7 @@ const ProductReel = (props: ProductReelProps) => {
         });
 
         // Other query params
-        Object.entries(query).forEach(([key, value]) => {
+        Object.entries(currentQuery).forEach(([key, value]) => {
           if (!["sort", "limit", "page", "filters"].includes(key) && value != null) {
             params.append(key, value.toString());
           }
@@ -109,11 +170,11 @@ const ProductReel = (props: ProductReelProps) => {
 
     fetchProducts();
     return () => controller.abort();
-  }, [page, JSON.stringify(query), JSON.stringify(filters), sort]);
+  }, [page, requestConfig, requestKey]);
 
   // Infinite scroll observer
   useEffect(() => {
-    if (!observerRef.current || !hasNextPage || isLoading) return;
+    if (!paginate || !observerRef.current || !hasNextPage || isLoading) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -124,69 +185,176 @@ const ProductReel = (props: ProductReelProps) => {
 
     observer.observe(observerRef.current);
     return () => observer.disconnect();
-  }, [observerRef.current, hasNextPage, isLoading]);
+  }, [hasNextPage, isLoading, paginate]);
 
   const products = data?.items || [];
+  const requestLimit = requestConfig.query.limit ?? FALLBACK_LIMIT;
   const isFirstLoad = isLoading && page === 1;
   const productsToRender = isFirstLoad
-    ? new Array(query.limit ?? FALLBACK_LIMIT).fill(null)
+    ? new Array(requestLimit).fill(null)
     : products;
 
   const isCompactLayout = component === "rentplacePro" || component === "marketplace";
 
   if (!isLoading && hasInitiallyLoaded && productsToRender.length === 0) {
+    if (hideWhenEmpty) {
+      return null;
+    }
+
     return <div className="text-center text-white py-6">No items available, try another filter.</div>;
   }
+
+  const resolveCreatorData = (product: Product) => {
+    const productData = product as any;
+    const creatorSource =
+      typeof productData.user === "object" && productData.user
+        ? productData.user
+        : typeof productData.creator === "object" && productData.creator
+          ? productData.creator
+          : null;
+
+    const userName =
+      creatorSource?.user_name ??
+      creatorSource?.username ??
+      creatorSource?.name;
+
+    if (!userName) {
+      return undefined;
+    }
+
+    return {
+      user_name: userName,
+      id:
+        typeof creatorSource?.id === "string"
+          ? creatorSource.id
+          : undefined,
+    };
+  };
+
+  const resolveTagsData = (product: Product) => {
+    const productData = product as any;
+
+    if (!Array.isArray(productData.tags)) {
+      return [] as string[];
+    }
+
+    return productData.tags
+      .map((tag: any) =>
+        typeof tag === "string" ? tag : tag?.name || tag?.value
+      )
+      .filter((tag: any): tag is string => typeof tag === "string" && tag.length > 0);
+  };
 
   return (
     <>
       <section className={`${isCompactLayout ? "md:py-0 py-0" : "md:py-14 py-10"} w-full max-w-full`}>
-        <div className="mb-6">
-          {title && <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">{title}</h3>}
-          {subtitle && <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full min-w-0 sm:px-0 place-items-center sm:place-items-start">
-          {productsToRender.map((product, i) =>
-            !product ? (
-              <div key={`placeholder-${i}`} className="h-[350px] w-full bg-secondary/20 animate-pulse rounded-lg" />
-            ) : (
-              <GlobalCard
-                key={product.id}
-                id={product.id}
-                isProd
-                name={product.name}
-                description={product.description}
-                price={product.price}
-                images={product.images}
-                listingCategory={product.listingCategory}
-                productCategory={product.productCategory}
-                isFeatured={product.isFeatured}
-                likes={product.likes_length}
-                likes_user_id={product.likes_user_id}
-                rating={product.rating}
-                href={`/product/${product.slug}`}
-                user={user}
-                buybtn
-                // profilecard
-                productUserId={product.user_id}
-                className="bg-card-responsive"
-                productCard={true}
-              />
-            )
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <div>
+            {title && <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">{title}</h3>}
+            {subtitle && <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>}
+          </div>
+          {viewAllHref && (
+            <Link href={viewAllHref} prefetch={true}>
+              <Button variant="secondaryContrast" size="sm" className={VIEW_ALL_BUTTON_CLASSNAME}>
+                View all
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </Link>
           )}
         </div>
+
+        {horizontal ? (
+          <HorizontalScrollContainer
+            cardWidth={280}
+            gap={12}
+            showGradients={true}
+            autoScroll={false}
+            pauseOnHover={true}
+            matchMarketplaceGridCardWidth={true}
+            showScrollButtons={true}
+            className="relative mt-6"
+          >
+            {productsToRender.map((product, i) =>
+              !product ? (
+                <div
+                  key={`placeholder-${i}`}
+                  className={`${HORIZONTAL_PRODUCT_CARD_CLASSNAME} h-[350px] bg-secondary/20 animate-pulse rounded-lg`}
+                />
+              ) : (
+                <div key={product.id} className={HORIZONTAL_PRODUCT_CARD_CLASSNAME}>
+                  <GlobalCard
+                    id={product.id}
+                    isProd
+                    name={product.name}
+                    description={product.description}
+                    price={product.price}
+                    images={product.images}
+                    listingCategory={product.listingCategory}
+                    productCategory={product.productCategory}
+                    isFeatured={product.isFeatured}
+                    likes={product.likes_length}
+                    likes_user_id={product.likes_user_id}
+                    rating={product.rating}
+                    href={`/product/${product.slug}`}
+                    user={user}
+                    buybtn
+                    creator={resolveCreatorData(product)}
+                    createdAt={product.createdAt}
+                    productUserId={product.user_id}
+                    tags={resolveTagsData(product)}
+                    className="bg-card-responsive"
+                    productCard={true}
+                  />
+                </div>
+              )
+            )}
+          </HorizontalScrollContainer>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full min-w-0 sm:px-0 place-items-center sm:place-items-start">
+            {productsToRender.map((product, i) =>
+              !product ? (
+                <div key={`placeholder-${i}`} className="h-[350px] w-full bg-secondary/20 animate-pulse rounded-lg" />
+              ) : (
+                <GlobalCard
+                  key={product.id}
+                  id={product.id}
+                  isProd
+                  name={product.name}
+                  description={product.description}
+                  price={product.price}
+                  images={product.images}
+                  listingCategory={product.listingCategory}
+                  productCategory={product.productCategory}
+                  isFeatured={product.isFeatured}
+                  likes={product.likes_length}
+                  likes_user_id={product.likes_user_id}
+                  rating={product.rating}
+                  href={`/product/${product.slug}`}
+                  user={user}
+                  buybtn
+                  creator={resolveCreatorData(product)}
+                  createdAt={product.createdAt}
+                  // profilecard
+                  productUserId={product.user_id}
+                  tags={resolveTagsData(product)}
+                  className="bg-card-responsive"
+                  productCard={true}
+                />
+              )
+            )}
+          </div>
+        )}
       </section>
 
-      {isLoading && page > 1 && (
+      {paginate && isLoading && page > 1 && (
         <div className="flex justify-center items-center py-6">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
       )}
 
-      {hasNextPage && !isLoading && <div ref={observerRef} className="h-10" />}
+      {paginate && hasNextPage && !isLoading && <div ref={observerRef} className="h-10" />}
 
-      {!hasNextPage && hasInitiallyLoaded && productsToRender.length > 0 && (
+      {paginate && !hasNextPage && hasInitiallyLoaded && productsToRender.length > 0 && (
         <div className="col-span-full w-full">
           <div className="flex justify-center items-center py-4">
             <p>No more products to load.</p>

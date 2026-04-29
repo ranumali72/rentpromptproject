@@ -1309,7 +1309,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                 accept="image/*"
                 onChange={handleImageFileChange}
                 className={cn(
-                  "w-full rounded-lg border p-3 text-sm text-foreground bg-background/40",
+                  "flex items-center w-full rounded-lg border h-11 px-3 py-2 text-sm text-foreground bg-background/40",
+                  "cursor-pointer file:cursor-pointer file:h-full file:mr-4 file:py-1 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-gray-700 file:text-white hover:file:bg-gray-600",
                   imageError ? "border-red-500" : "border-border/60",
                 )}
                 placeholder="Add image"

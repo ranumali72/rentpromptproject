@@ -1,6 +1,7 @@
 "use client";
 
-import { ReactNode, useRef, useState, useEffect } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 interface HorizontalScrollContainerProps {
   children: ReactNode;
@@ -11,7 +12,9 @@ interface HorizontalScrollContainerProps {
   autoScroll?: boolean; // Enable continuous marquee-style auto scroll
   autoScrollSpeed?: number; // Pixels per frame at ~60fps
   pauseOnHover?: boolean; // Pause auto scroll on hover
-   infiniteScroll?: boolean;
+  infiniteScroll?: boolean;
+  matchMarketplaceGridCardWidth?: boolean;
+  showScrollButtons?: boolean;
 }
 
 const HorizontalScrollContainer = ({
@@ -23,7 +26,9 @@ const HorizontalScrollContainer = ({
   autoScroll = false,
   autoScrollSpeed = 0.8,
   pauseOnHover = true,
-  infiniteScroll= false
+  infiniteScroll = false,
+  matchMarketplaceGridCardWidth = false,
+  showScrollButtons = false,
 }: HorizontalScrollContainerProps) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -31,28 +36,38 @@ const HorizontalScrollContainer = ({
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(false);
   const [sidePadding, setSidePadding] = useState(0);
+  const [trackWidth, setTrackWidth] = useState(0);
 
   // Calculate scroll amount - scroll by 3 cards at a time for better UX
-  const scrollAmount = (cardWidth + gap) * 3;
+  const activeCardWidth = cardWidth;
+  const scrollAmount = (activeCardWidth + gap) * 3;
 
-  const computeSidePadding = () => {
+  const computeSidePadding = useCallback(() => {
     if (scrollContainerRef.current) {
       const containerWidth = scrollContainerRef.current.clientWidth;
+      setTrackWidth(containerWidth);
+
+      if (matchMarketplaceGridCardWidth) {
+        setSidePadding(0);
+        return;
+      }
+
       // Always add some padding to ensure first card is fully visible
       const visibleCount = Math.floor((containerWidth + gap) / (cardWidth + gap));
-      const pad = visibleCount <= 1 ? Math.max((containerWidth - cardWidth) / 2, 16) : 16;
+      const pad =
+        visibleCount <= 1 ? Math.max((containerWidth - cardWidth) / 2, 16) : 16;
       setSidePadding(pad);
     }
-  };
+  }, [cardWidth, gap, matchMarketplaceGridCardWidth]);
 
-  const checkScrollButtons = () => {
+  const checkScrollButtons = useCallback(() => {
     if (scrollContainerRef.current) {
       const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current;
 
       setShowLeftArrow(scrollLeft > 5); // Small threshold to avoid flickering
       setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 5);
     }
-  };
+  }, []);
 
   const scrollLeft = () => {
     if (scrollContainerRef.current) {
@@ -93,7 +108,7 @@ const HorizontalScrollContainer = ({
         window.removeEventListener("resize", handleResize);
       };
     }
-  }, [children, cardWidth, gap]);
+  }, [children, checkScrollButtons, computeSidePadding]);
 
   // Continuous marquee-style auto-scroll using transform for smoothness
   useEffect(() => {
@@ -121,7 +136,7 @@ const HorizontalScrollContainer = ({
 
 
   return (
-    <div className={`relative ${className}`}>
+    <div className={`group relative ${className}`}>
 
 
       {/* Scrollable Container with Gradients */}
@@ -142,6 +157,35 @@ const HorizontalScrollContainer = ({
           </>
         )}
 
+        {showScrollButtons && (
+          <>
+            <button
+              type="button"
+              onClick={scrollLeft}
+              aria-label="Scroll left"
+              className={`absolute left-2 top-1/2 z-20 hidden -translate-y-1/2 items-center justify-center rounded-full border border-white/12 bg-black/45 p-2 text-white/90 backdrop-blur-md transition-all duration-200 md:flex ${
+                showLeftArrow
+                  ? "pointer-events-auto opacity-0 shadow-[0_0_18px_rgba(0,0,0,0.25)] group-hover:opacity-100"
+                  : "pointer-events-none opacity-0"
+              }`}
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={scrollRight}
+              aria-label="Scroll right"
+              className={`absolute right-2 top-1/2 z-20 hidden -translate-y-1/2 items-center justify-center rounded-full border border-white/12 bg-black/45 p-2 text-white/90 backdrop-blur-md transition-all duration-200 md:flex ${
+                showRightArrow
+                  ? "pointer-events-auto opacity-0 shadow-[0_0_18px_rgba(0,0,0,0.25)] group-hover:opacity-100"
+                  : "pointer-events-none opacity-0"
+              }`}
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </>
+        )}
+
         {/* Scrollable Container */}
         <div
           ref={scrollContainerRef}
@@ -156,6 +200,7 @@ const HorizontalScrollContainer = ({
             scrollbarWidth: 'none',
             msOverflowStyle: 'none',
             WebkitOverflowScrolling: 'touch',
+            ["--marketplace-track-width" as string]: `${trackWidth || 0}px`,
           }}
         >
           <div
