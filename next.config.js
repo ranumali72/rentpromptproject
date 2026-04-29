@@ -36,6 +36,10 @@ const nextConfig = {
       },
       {
         protocol: "https",
+        hostname: "assets.rentprompts.com",
+      },
+      {
+        protocol: "https",
         hostname: "**",
       },
       {
