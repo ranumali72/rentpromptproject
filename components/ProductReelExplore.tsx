@@ -253,7 +253,7 @@ const ProductReel = (props: ProductReelProps) => {
             {title && <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">{title}</h3>}
             {subtitle && <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>}
           </div>
-          {viewAllHref && (
+          {viewAllHref && (!hasInitiallyLoaded || products.length > 4) && (
             <Link href={viewAllHref} prefetch={true}>
               <Button variant="secondaryContrast" size="sm" className={VIEW_ALL_BUTTON_CLASSNAME}>
                 View all

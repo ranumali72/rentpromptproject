@@ -24,6 +24,7 @@ interface RentReelProps {
   itemsPerPage?: number;
   isProduct?: boolean;
   preserveWrapperSizing?: boolean;
+  onDataLoad?: (count: number) => void;
 }
 
 function serializeRequestParams(params: Record<string, unknown>) {
@@ -43,6 +44,7 @@ const RentReel: React.FC<RentReelProps> = ({
   itemsPerPage = 12,
   isProduct = false,
   preserveWrapperSizing = false,
+  onDataLoad,
 }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [data, setData] = useState<{ items: any[] } | null>(null);
@@ -150,6 +152,10 @@ const RentReel: React.FC<RentReelProps> = ({
       // Only update state if this is still the latest request
       if (requestId === latestRequestIdRef.current) {
         if (data && data.items) {
+          if (pageToFetch === 1 && onDataLoad) {
+            onDataLoad(data.items.length);
+          }
+
           setData((prevData) => {
             if (pageToFetch === 1) {
               return { items: data.items };
@@ -168,6 +174,9 @@ const RentReel: React.FC<RentReelProps> = ({
           setHasMore(data.nextPage !== null);
           setNoMoreData(data.items.length < limit);
         } else {
+          if (pageToFetch === 1 && onDataLoad) {
+            onDataLoad(0);
+          }
           setHasMore(false);
           setNoMoreData(true);
         }
@@ -180,6 +189,9 @@ const RentReel: React.FC<RentReelProps> = ({
       
       // Only update state if this is still the latest request
       if (requestId === latestRequestIdRef.current) {
+        if (pageToFetch === 1 && onDataLoad) {
+          onDataLoad(0);
+        }
         console.error('Error fetching rental items:', error.response?.data || error.message);
         setHasMore(false);
         setNoMoreData(true);

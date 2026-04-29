@@ -593,6 +593,14 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
   const [selectedUseCase, setSelectedUseCase] = useState<string | null>(null);
   // When a use case is active, null = use all matched categories; array = user's manual override
   const [useCaseManualCategories, setUseCaseManualCategories] = useState<string[] | null>(null);
+  const [categoryItemCounts, setCategoryItemCounts] = useState<Record<string, number>>({});
+
+  const handleDataLoad = useCallback((categoryValue: string, count: number) => {
+    setCategoryItemCounts((prev) => {
+      if (prev[categoryValue] === count) return prev;
+      return { ...prev, [categoryValue]: count };
+    });
+  }, []);
 
   useEffect(() => {
     let ticking = false;
@@ -1480,61 +1488,65 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
             </div>
           )}
 
-          <div className="flex items-start justify-between gap-2 py-3">
-            <div className="flex flex-1 flex-wrap items-center gap-2 min-w-0">
-              <Button
-                variant="secondaryContrast"
-                className="flex items-center gap-2"
-                onClick={() => {
-                  setShowFilters((previous) => !previous);
-                  setShowMobileFilters((previous) => !previous);
-                }}
-              >
-                <SlidersHorizontal className="h-4 w-4" />
-                All Filters
-              </Button>
+          <div className="flex flex-wrap items-start gap-2 py-3">
+            <Button
+              variant="secondaryContrast"
+              className="order-1 flex items-center gap-2 flex-shrink-0"
+              onClick={() => {
+                setShowFilters((previous) => !previous);
+                setShowMobileFilters((previous) => !previous);
+              }}
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              All Filters
+            </Button>
 
-              {appliedFilterChips.map((chip) => (
-                <button
-                  key={`${chip.key}:${chip.value}`}
-                  onClick={() => handleAppliedFilterRemove(chip.key, chip.value)}
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-background/70 px-2.5 py-1 text-xs text-foreground transition-colors hover:border-[#7c3aed]/50 hover:text-[#7c3aed]"
-                  title={`Remove ${chip.label}`}
-                >
-                  <span>{chip.label}</span>
-                  <X className="h-3 w-3" />
-                </button>
-              ))}
+            <div className="order-2 lg:order-3 ml-auto lg:ml-0 flex-shrink-0">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="secondaryContrast" className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4" />
+                    {sortLabel}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-44">
+                  <DropdownMenuLabel>Sort by</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {[
+                    { label: "Most relevant", value: "" },
+                    { label: "Featured", value: "isFeatured" },
+                    { label: "Most liked", value: "likes" },
+                    { label: "Most popular", value: "purchases" },
+                  ].map((option) => (
+                    <DropdownMenuItem
+                      key={option.value}
+                      onClick={() => handleSortSelection(option.value || undefined)}
+                      className={cn(
+                        sortValue === option.value && "text-[#7c3aed] font-semibold"
+                      )}
+                    >
+                      {option.label}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
 
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="secondaryContrast" className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4" />
-                  {sortLabel}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-44">
-                <DropdownMenuLabel>Sort by</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {[
-                  { label: "Most relevant", value: "" },
-                  { label: "Featured", value: "isFeatured" },
-                  { label: "Most liked", value: "likes" },
-                  { label: "Most popular", value: "purchases" },
-                ].map((option) => (
-                  <DropdownMenuItem
-                    key={option.value}
-                    onClick={() => handleSortSelection(option.value || undefined)}
-                    className={cn(
-                      sortValue === option.value && "text-[#7c3aed] font-semibold"
-                    )}
+            {appliedFilterChips.length > 0 && (
+              <div className="order-3 lg:order-2 flex w-full lg:w-auto flex-1 flex-wrap items-center gap-2 mt-2 lg:mt-0">
+                {appliedFilterChips.map((chip) => (
+                  <button
+                    key={`${chip.key}:${chip.value}`}
+                    onClick={() => handleAppliedFilterRemove(chip.key, chip.value)}
+                    className="inline-flex items-center gap-1 rounded-full border border-border bg-background/70 px-2.5 py-1 text-xs text-foreground transition-colors hover:border-[#7c3aed]/50 hover:text-[#7c3aed]"
+                    title={`Remove ${chip.label}`}
                   >
-                    {option.label}
-                  </DropdownMenuItem>
+                    <span>{chip.label}</span>
+                    <X className="h-3 w-3" />
+                  </button>
                 ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </div>
+            )}
           </div>
 
           <div
@@ -1548,29 +1560,39 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                       <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl text-white">
                         AI Apps
                       </h3>
-                      <Link href={buildMarketplaceHref({ nextTab: "ai-apps" })} prefetch={true}>
-                        <Button variant="secondaryContrast" size="sm" className={VIEW_ALL_BUTTON_CLASSNAME}>
-                          View all
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </Button>
-                      </Link>
+                      {(categoryItemCounts["main-ai-apps"] === undefined || categoryItemCounts["main-ai-apps"] > 4) && (
+                        <Link href={buildMarketplaceHref({ nextTab: "ai-apps" })} prefetch={true}>
+                          <Button variant="secondaryContrast" size="sm" className={VIEW_ALL_BUTTON_CLASSNAME}>
+                            View all
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </Button>
+                        </Link>
+                      )}
                     </div>
                   )}
                   {shouldShowGroupedAiApps ? (
                     <div className="flex flex-col gap-7">
-                      {selectedUseCaseCategories.map((categoryOption) => (
-                        <section key={`all-ai-shelf-${categoryOption.value}`} className="w-full">
+                      {selectedUseCaseCategories.map((categoryOption) => {
+                        const count = categoryItemCounts[categoryOption.value];
+                        const isLoaded = count !== undefined;
+                        const isEmpty = isLoaded && count === 0;
+                        const showViewAll = !isLoaded || count > 4;
+
+                        return (
+                        <section key={`all-ai-shelf-${categoryOption.value}`} className={cn("w-full", isEmpty && "hidden")}>
                           <div className="px-1 mb-3">
                             <div className="flex items-center justify-between gap-3">
                               <h3 className="text-base sm:text-lg font-bold text-white">
                                 {categoryOption.label}
                               </h3>
-                              <Link href={buildMarketplaceHref({ nextTab: "ai-apps", categoryValue: categoryOption.value })} prefetch={true}>
-                                <Button variant="secondaryContrast" size="sm" className={VIEW_ALL_BUTTON_CLASSNAME}>
-                                  View all
-                                  <ArrowRight className="h-3.5 w-3.5" />
-                                </Button>
-                              </Link>
+                              {showViewAll && (
+                                <Link href={buildMarketplaceHref({ nextTab: "ai-apps", categoryValue: categoryOption.value })} prefetch={true}>
+                                  <Button variant="secondaryContrast" size="sm" className={VIEW_ALL_BUTTON_CLASSNAME}>
+                                    View all
+                                    <ArrowRight className="h-3.5 w-3.5" />
+                                  </Button>
+                                </Link>
+                              )}
                             </div>
                           </div>
 
@@ -1600,10 +1622,11 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                               paginate={false}
                               isProduct={false}
                               preserveWrapperSizing={true}
+                              onDataLoad={(count) => handleDataLoad(categoryOption.value, count)}
                             />
                           </HorizontalScrollContainer>
                         </section>
-                      ))}
+                      )})}
                     </div>
                   ) : (
                     <>
@@ -1630,6 +1653,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                           paginate={false}
                           isProduct={false}
                           preserveWrapperSizing={true}
+                          onDataLoad={(count) => handleDataLoad("main-ai-apps", count)}
                         />
                       </HorizontalScrollContainer>
                     </>
@@ -1705,19 +1729,27 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
               <div className="flex flex-col gap-6 mt-6">
                 {shouldShowGroupedAiApps ? (
                   <div className="flex flex-col gap-7">
-                    {selectedUseCaseCategories.map((categoryOption) => (
-                      <section key={`ai-shelf-${categoryOption.value}`} className="w-full">
+                    {selectedUseCaseCategories.map((categoryOption) => {
+                      const count = categoryItemCounts[categoryOption.value];
+                      const isLoaded = count !== undefined;
+                      const isEmpty = isLoaded && count === 0;
+                      const showViewAll = !isLoaded || count > 4;
+
+                      return (
+                      <section key={`ai-shelf-${categoryOption.value}`} className={cn("w-full", isEmpty && "hidden")}>
                         <div className="px-1 mb-3">
                           <div className="flex items-center justify-between gap-3">
                             <h3 className="text-base sm:text-lg font-bold text-white">
                               {categoryOption.label}
                             </h3>
-                            <Link href={buildMarketplaceHref({ nextTab: "ai-apps", categoryValue: categoryOption.value })} prefetch={true}>
-                              <Button variant="secondaryContrast" size="sm" className={VIEW_ALL_BUTTON_CLASSNAME}>
-                                View all
-                                <ArrowRight className="h-3.5 w-3.5" />
-                              </Button>
-                            </Link>
+                            {showViewAll && (
+                              <Link href={buildMarketplaceHref({ nextTab: "ai-apps", categoryValue: categoryOption.value })} prefetch={true}>
+                                <Button variant="secondaryContrast" size="sm" className={VIEW_ALL_BUTTON_CLASSNAME}>
+                                  View all
+                                  <ArrowRight className="h-3.5 w-3.5" />
+                                </Button>
+                              </Link>
+                            )}
                           </div>
                         </div>
 
@@ -1747,10 +1779,11 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                             paginate={false}
                             isProduct={false}
                             preserveWrapperSizing={true}
+                            onDataLoad={(count) => handleDataLoad(categoryOption.value, count)}
                           />
                         </HorizontalScrollContainer>
                       </section>
-                    ))}
+                    )})}
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-3 gap-y-5 w-full place-items-center sm:place-items-start">

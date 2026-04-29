@@ -89,23 +89,32 @@ const HorizontalScrollContainer = ({
 
   useEffect(() => {
     const scrollContainer = scrollContainerRef.current;
-    if (scrollContainer) {
+    const contentContainer = contentRef.current;
+
+    if (scrollContainer && contentContainer) {
       computeSidePadding();
       checkScrollButtons();
       scrollContainer.addEventListener("scroll", checkScrollButtons);
 
-      // Check on resize and recompute padding
+      // Check on window resize
       const handleResize = () => {
-        setTimeout(() => {
-          computeSidePadding();
-          checkScrollButtons();
-        }, 100);
+        computeSidePadding();
+        checkScrollButtons();
       };
       window.addEventListener("resize", handleResize);
+
+      // Observe content size changes (e.g. async data loading replacing skeletons)
+      const resizeObserver = new ResizeObserver(() => {
+        computeSidePadding();
+        checkScrollButtons();
+      });
+      resizeObserver.observe(contentContainer);
+      resizeObserver.observe(scrollContainer);
 
       return () => {
         scrollContainer.removeEventListener("scroll", checkScrollButtons);
         window.removeEventListener("resize", handleResize);
+        resizeObserver.disconnect();
       };
     }
   }, [children, checkScrollButtons, computeSidePadding]);
