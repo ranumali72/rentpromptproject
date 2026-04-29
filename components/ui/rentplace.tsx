@@ -1488,20 +1488,8 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
             </div>
           )}
 
-          <div className="flex flex-wrap items-start gap-2 py-3">
-            <Button
-              variant="secondaryContrast"
-              className="order-1 flex items-center gap-2 flex-shrink-0"
-              onClick={() => {
-                setShowFilters((previous) => !previous);
-                setShowMobileFilters((previous) => !previous);
-              }}
-            >
-              <SlidersHorizontal className="h-4 w-4" />
-              All Filters
-            </Button>
-
-            <div className="order-2 lg:order-3 ml-auto lg:ml-0 flex-shrink-0">
+          <div className="py-3">
+            <div className="float-right ml-2 mb-2 relative z-10">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="secondaryContrast" className="flex items-center gap-2">
@@ -1532,11 +1520,24 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
               </DropdownMenu>
             </div>
 
-            {appliedFilterChips.length > 0 && (
-              <div className="order-3 lg:order-2 flex w-full lg:w-auto flex-1 flex-wrap items-center gap-2 mt-2 lg:mt-0">
-                {appliedFilterChips.map((chip) => (
+            <div className="-mb-2">
+              <div className="inline-block mr-2 mb-2 align-middle">
+                <Button
+                  variant="secondaryContrast"
+                  className="flex items-center gap-2"
+                  onClick={() => {
+                    setShowFilters((previous) => !previous);
+                    setShowMobileFilters((previous) => !previous);
+                  }}
+                >
+                  <SlidersHorizontal className="h-4 w-4" />
+                  All Filters
+                </Button>
+              </div>
+
+              {appliedFilterChips.length > 0 && appliedFilterChips.map((chip) => (
+                <div key={`${chip.key}:${chip.value}`} className="inline-block mr-2 mb-2 align-middle">
                   <button
-                    key={`${chip.key}:${chip.value}`}
                     onClick={() => handleAppliedFilterRemove(chip.key, chip.value)}
                     className="inline-flex items-center gap-1 rounded-full border border-border bg-background/70 px-2.5 py-1 text-xs text-foreground transition-colors hover:border-[#7c3aed]/50 hover:text-[#7c3aed]"
                     title={`Remove ${chip.label}`}
@@ -1544,9 +1545,11 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                     <span>{chip.label}</span>
                     <X className="h-3 w-3" />
                   </button>
-                ))}
-              </div>
-            )}
+                </div>
+              ))}
+            </div>
+            
+            <div className="clear-both" />
           </div>
 
           <div
