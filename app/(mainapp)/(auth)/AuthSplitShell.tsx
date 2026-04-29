@@ -12,7 +12,7 @@ const SLIDES = [
     label: "Community",
     title: "Community",
     subtitle: "Collab and Earn Rewards",
-    image: "https://assets.rentprompts.com/Celestial%20Laptop%20Mockup-cb3adf3d5af1.webp",
+    image: "https://assets.rentprompts.com/Celestial%20Laptop%20Mockup-344f611a4b7c.webp",
     badge: "✦ Community",
   },
   {
@@ -158,7 +158,7 @@ export default function AuthSplitShell({
                   priority={true}
                   fetchPriority={i === 0 ? "high" : "auto"}
                   unoptimized
-                  className="object-cover"
+                  className="object-cover object-center"
                 />
               </div>
             ))}
