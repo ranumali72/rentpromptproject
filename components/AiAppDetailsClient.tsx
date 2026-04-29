@@ -20,6 +20,7 @@ import BuyPrompt from "@/components/ui/GetPrompt";
 import { BackButton } from "./ui/helper/backbutton";
 import { useTrackView } from "@/app/hooks/use-track-view";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useAuthGuard } from "@/app/hooks/use-auth-guard";
 
 // Skeleton loader component for RentForm
 const RentFormSkeleton = () => (
@@ -123,6 +124,7 @@ const AiAppDetailsClient = ({
   const creatorSectionRef = useRef<HTMLDivElement | null>(null);
   const router = useRouter();
   const { openModal } = useAuthModal();
+  const { requireAuth } = useAuthGuard();
 
   // Analytics: Track Views
   useTrackView({
@@ -344,10 +346,7 @@ const AiAppDetailsClient = ({
   ]);
 
   const handleTryNowClick = useCallback(() => {
-    if (!user) {
-      openModal("signin");
-      return;
-    }
+    if (!requireAuth("signin")) return;
 
     const generateSection = generateSectionRef.current;
     if (generateSection && typeof window !== "undefined") {

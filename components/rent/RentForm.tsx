@@ -24,6 +24,7 @@ import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import { cn } from "@/lib/utils";
 import dynamic from "next/dynamic";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useAuthGuard } from "@/app/hooks/use-auth-guard";
 const ReactMarkdown = dynamic(() => import("react-markdown"), {
   ssr: false,
 });
@@ -66,6 +67,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
   const setCoinBalance = useSetCoinBalance();
   const { openModal } = useAuthModal();
+  const { requireAuth } = useAuthGuard();
 
   const rappsPurchasesCount = rapp?.purchases?.length;
 
@@ -220,10 +222,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const handleOnSubmit = async (e: any) => {
     e.preventDefault();
     setOutput("");
-    if (!user) {
-      openModal("signin");
-      return;
-    }
+    if (!requireAuth("signin")) return;
     // Validate required media before submitting
     let hasError = false;
     const isOptionalImage = rapp.imageinputopt;
