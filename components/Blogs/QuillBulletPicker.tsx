@@ -114,8 +114,21 @@ const QuillBulletPicker: React.FC<QuillBulletPickerProps> = ({
         });
       }
 
-      // Notify Quill about the DOM change so onChange fires
+      // Notify Quill about the DOM change
       quill.update("user");
+      
+      // Force ReactQuill to recognize the change and trigger its onChange prop.
+      // We do this by making a completely invisible text edit (inserting then deleting a space)
+      // which forces Quill's core to emit a standard text-change event.
+      const sel = quill.getSelection();
+      if (sel) {
+        quill.insertText(sel.index, " ", "silent");
+        quill.deleteText(sel.index, 1, "user");
+      } else {
+        const len = quill.getLength();
+        quill.insertText(len, " ", "silent");
+        quill.deleteText(len, 1, "user");
+      }
     });
 
     setOpen(false);

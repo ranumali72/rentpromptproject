@@ -439,20 +439,28 @@ const BlogMultiStepForm = ({ user }) => {
 
         case "list": {
           const listTag = node.listType === "number" ? "ol" : "ul";
-          // Preserve custom list-style-type if stored
-          const listStyleType = node.listStyleType;
-          const listStyle = listStyleType
-            ? `list-style-type:${listStyleType};padding-left:20px;`
-            : `list-style:${node.listType === "number" ? "decimal" : "disc"};padding-left:20px;`;
+          // Prefer bulletType (custom style) over legacy listStyleType
+          const bulletType = node.bulletType as string | undefined;
+          const listStyleType = node.listStyleType as string | undefined;
+          const listStyle = bulletType
+            ? `list-style:none;padding-left:20px;`
+            : listStyleType
+              ? `list-style-type:${listStyleType};padding-left:20px;`
+              : `list-style:${node.listType === "number" ? "decimal" : "disc"};padding-left:20px;`;
+          const bulletAttr = bulletType
+            ? ` data-bullet-type="${bulletType}"`
+            : "";
           const items = node.children
             ?.map((li: any) => {
-              const liStyle = li.listStyleType
-                ? ` style="list-style-type:${li.listStyleType};"`
-                : "";
+              const liStyle = bulletType
+                ? ` style="padding-left:1.4em;position:relative;"`
+                : li.listStyleType
+                  ? ` style="list-style-type:${li.listStyleType};"`
+                  : "";
               return `<li${liStyle}>${li.children?.map(renderNode).join("") || ""}</li>`;
             })
             .join("");
-          return `<${listTag} style="${listStyle}">${items}</${listTag}>`;
+          return `<${listTag}${bulletAttr} style="${listStyle}">${items}</${listTag}>`;
         }
 
         case "image":
@@ -1147,6 +1155,9 @@ const BlogMultiStepForm = ({ user }) => {
               const listStyleType = listStyleMatch
                 ? listStyleMatch[1].trim()
                 : undefined;
+              // Capture custom bullet type stored as data-bullet-type attribute
+              const bulletType =
+                element.getAttribute("data-bullet-type") || undefined;
 
               const listItems = Array.from(element.children)
                 .filter((li) => li.tagName.toLowerCase() === "li")
@@ -1177,6 +1188,7 @@ const BlogMultiStepForm = ({ user }) => {
                 type: "list",
                 listType: tag === "ol" ? "number" : "bullet",
                 ...(listStyleType ? { listStyleType } : {}),
+                ...(bulletType ? { bulletType } : {}),
                 version: 1,
               });
             } else if (tag === "img") {
@@ -1608,6 +1620,21 @@ const BlogMultiStepForm = ({ user }) => {
   .ql-editor ul, ul { list-style-type: disc; padding-left: 1.5em; margin: 0; }
   .ql-editor ol, ol { list-style-type: decimal; padding-left: 1.5em; margin: 0; counter-reset: list-0; }
   .ql-editor li, li { padding-left: 0; line-height: 1.42; }
+  /* Custom bullet styles — unscoped for preview panel */
+  ul[data-bullet-type] { list-style: none !important; padding-left: 1.5em; }
+  ul[data-bullet-type] > li { padding-left: 1.4em; position: relative; }
+  ul[data-bullet-type] > li::before { position: absolute; left: 0; width: 1.2em; text-align: center; }
+  ul[data-bullet-type="circle"] > li::before  { content: "○"; }
+  ul[data-bullet-type="square"] > li::before  { content: "■"; }
+  ul[data-bullet-type="disclosure"] > li::before { content: "▸"; }
+  ul[data-bullet-type="arrow"] > li::before   { content: "→"; }
+  ul[data-bullet-type="star"] > li::before    { content: "★"; }
+  ul[data-bullet-type="check"] > li::before   { content: "✓"; }
+  ul[data-bullet-type="cross"] > li::before   { content: "✗"; }
+  ul[data-bullet-type="dash"] > li::before    { content: "–"; }
+  ul[data-bullet-type="diamond"] > li::before { content: "◆"; }
+  ul[data-bullet-type="smiley"] > li::before  { content: "☺"; }
+  ul[data-bullet-type="solidarrow"] > li::before { content: "➤"; }
   .ql-editor li:not(.ql-direction-rtl), li:not(.ql-direction-rtl) { padding-left: 0; }
   .ql-editor strong, strong { font-weight: bold; }
   .ql-editor em, em { font-style: italic; }
@@ -1787,199 +1814,211 @@ const BlogMultiStepForm = ({ user }) => {
 
             {step === 2 && (
               <div>
-                {isEditorFullScreen ? createPortal(
+                {isEditorFullScreen ? (
+                  createPortal(
                     <div className="fixed inset-0 z-[9999] bg-[#0f0b1b] p-6 flex flex-col overflow-hidden">
-                    <div className="flex justify-between items-center mb-2">
-                      <label className="block text-sm font-medium text-card-foreground">
-                        Blog Content <span className="text-red-500">*</span> :
-                      </label>
-                      <button
-                        type="button"
-                        onClick={toggleEditorFullScreen}
-                        className="p-2 rounded-md hover:bg-slate-700 transition-colors text-white"
-                        aria-label="Exit full screen"
-                        title="Exit full screen"
-                      >
-                        <Minimize2 size={18} />
-                      </button>
-                    </div>
+                      <div className="flex justify-between items-center mb-2">
+                        <label className="block text-sm font-medium text-card-foreground">
+                          Blog Content <span className="text-red-500">*</span> :
+                        </label>
+                        <button
+                          type="button"
+                          onClick={toggleEditorFullScreen}
+                          className="p-2 rounded-md hover:bg-slate-700 transition-colors text-white"
+                          aria-label="Exit full screen"
+                          title="Exit full screen"
+                        >
+                          <Minimize2 size={18} />
+                        </button>
+                      </div>
 
-                    <div
-                      id={TOOLBAR_FULLSCREEN_ID}
-                      className="ql-toolbar ql-snow gap-1 lg:gap-3"
-                      onMouseDown={(e) => {
-                        const tag = (e.target as HTMLElement).tagName;
-                        if (tag !== "INPUT" && tag !== "TEXTAREA") {
-                          e.preventDefault();
-                        }
-                      }}
-                      style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        alignItems: "center",
-                        padding: "4px 10px",
-                        background: "transparent",
-                        border: "1px solid #ccc",
-                        borderBottom: "none",
-                        borderTopLeftRadius: "0.5rem",
-                        borderTopRightRadius: "0.5rem",
-                      }}
-                    >
-                      <select
-                        className="ql-font border border-[#444] rounded px-1"
-                        defaultValue=""
-                        onChange={(e) => {
-                          const container = quillFullscreenContainerRef.current;
-                          const qlContainer = container?.querySelector(
-                            ".ql-container",
-                          ) as any;
-                          const quill = qlContainer?.__quill;
-                          if (quill)
-                            quill.format("font", e.target.value || false);
+                      <div
+                        id={TOOLBAR_FULLSCREEN_ID}
+                        className="ql-toolbar ql-snow gap-1 lg:gap-3"
+                        onMouseDown={(e) => {
+                          const tag = (e.target as HTMLElement).tagName;
+                          if (tag !== "INPUT" && tag !== "TEXTAREA") {
+                            e.preventDefault();
+                          }
                         }}
-                      >
-                        <option value="Aptos">Aptos</option>
-                        <option value="Arial">Arial</option>
-                        <option value="Georgia">Georgia</option>
-                        <option value="Times New Roman">Times New Roman</option>
-                        <option value="Verdana">Verdana</option>
-                        <option value="Open Sans">Open Sans</option>
-                        <option value="Roboto">Roboto</option>
-                        <option value="Montserrat">Montserrat</option>
-                        <option value="Nunito">Nunito</option>
-                        <option value="DM Sans">DM Sans</option>
-                        <option value="Merriweather">Merriweather</option>
-                        <option value="EB Garamond">Garamond</option>
-                        <option value="Playfair Display">
-                          Playfair Display
-                        </option>
-                        <option value="Cormorant">Cormorant</option>
-                        <option value="Cinzel">Cinzel</option>
-                        <option value="Pacifico">Pacifico</option>
-                        <option value="Dancing Script">Dancing Script</option>
-                        <option value="Great Vibes">Great Vibes</option>
-                        <option value="Lobster">Lobster</option>
-                        <option value="Raleway">Raleway</option>
-                        <option value="Poppins">Poppins</option>
-                        <option value="Bebas Neue">Bebas Neue</option>
-                        <option value="Anton">Anton</option>
-                        <option value="Abril Fatface">Abril Fatface</option>
-                        <option value="">Normal</option>
-                      </select>
-                      <select
-                        className="ql-header border border-[#444] rounded px-1"
-                        defaultValue=""
-                        onChange={(e) => e.persist()}
-                      >
-                        <option value="1">H1</option>
-                        <option value="2">H2</option>
-                        <option value="3">H3</option>
-                        <option value="4">H4</option>
-                        <option value="5">H5</option>
-                        <option value="6">H6</option>
-                        <option value="">Normal</option>
-                      </select>
-                      <select
-                        className="ql-align"
-                        defaultValue=""
-                        onChange={(e) => {
-                          const container = quillFullscreenContainerRef.current;
-                          const qlContainer = container?.querySelector(
-                            ".ql-container",
-                          ) as any;
-                          const quill = qlContainer?.__quill;
-                          if (quill)
-                            quill.format("align", e.target.value || false);
-                        }}
-                      >
-                        <option value=""></option>
-                        <option value="center"></option>
-                        <option value="right"></option>
-                        <option value="justify"></option>
-                      </select>
-
-                      <button
-                        className="ql-list min-h-0"
-                        value="ordered"
-                        type="button"
-                      />
-                      <button
-                        className="ql-list min-h-0"
-                        value="bullet"
-                        type="button"
-                      />
-                      <button
-                        className="ql-indent min-h-0"
-                        value="-1"
-                        type="button"
-                      />
-                      <button
-                        className="ql-indent min-h-0"
-                        value="+1"
-                        type="button"
-                      />
-                      <QuillBulletPicker
-                        containerRef={quillFullscreenContainerRef}
-                      />
-
-                      <button className="ql-bold min-h-0 ms-2" type="button" />
-                      <button className="ql-italic min-h-0" type="button" />
-                      <button className="ql-underline min-h-0" type="button" />
-                      <QuillColorPicker
-                        type="color"
-                        icon={
-                          <span style={{ fontWeight: 700, fontSize: 13 }}>
-                            A
-                          </span>
-                        }
-                        containerRef={quillFullscreenContainerRef}
-                      />
-                      <QuillColorPicker
-                        type="background"
-                        icon={
-                          <span
-                            style={{
-                              fontWeight: 700,
-                              fontSize: 13,
-                              background: "linear-gradient(90deg,#ff6,#6ff)",
-                              WebkitBackgroundClip: "text",
-                              WebkitTextFillColor: "transparent",
-                            }}
-                          >
-                            A
-                          </span>
-                        }
-                        containerRef={quillFullscreenContainerRef}
-                      />
-                      <button className="ql-link !min-h-0" type="button" />
-                      <button className="ql-image !min-h-0" type="button" />
-                      <button className="ql-clean !min-h-0" type="button" />
-                    </div>
-                    <div
-                      ref={quillFullscreenContainerRef}
-                      onPasteCapture={handleQuillPaste}
-                      className="flex-grow w-full flex flex-col"
-                    >
-                      <ReactQuill
-                        key="fullscreen-quill"
-                        theme="snow"
-                        value={formData.richText}
-                        onChange={(value) =>
-                          handleInputChange("richText", value)
-                        }
-                        scrollingContainer="#dashboard-scroll-container"
-                        placeholder="Enter blog content."
-                        className="text-white rounded-lg flex-grow flex flex-col"
                         style={{
-                          height: "calc(100vh - 200px)",
-                          marginBottom: "0px",
+                          display: "flex",
+                          flexWrap: "wrap",
+                          alignItems: "center",
+                          padding: "4px 10px",
+                          background: "transparent",
+                          border: "1px solid #ccc",
+                          borderBottom: "none",
+                          borderTopLeftRadius: "0.5rem",
+                          borderTopRightRadius: "0.5rem",
                         }}
-                        modules={modulesFullscreen}
-                        formats={formats}
-                      />
-                    </div>
-                  </div>,
-                  document.body
+                      >
+                        <select
+                          className="ql-font border border-[#444] rounded px-1"
+                          defaultValue=""
+                          onChange={(e) => {
+                            const container =
+                              quillFullscreenContainerRef.current;
+                            const qlContainer = container?.querySelector(
+                              ".ql-container",
+                            ) as any;
+                            const quill = qlContainer?.__quill;
+                            if (quill)
+                              quill.format("font", e.target.value || false);
+                          }}
+                        >
+                          <option value="Aptos">Aptos</option>
+                          <option value="Arial">Arial</option>
+                          <option value="Georgia">Georgia</option>
+                          <option value="Times New Roman">
+                            Times New Roman
+                          </option>
+                          <option value="Verdana">Verdana</option>
+                          <option value="Open Sans">Open Sans</option>
+                          <option value="Roboto">Roboto</option>
+                          <option value="Montserrat">Montserrat</option>
+                          <option value="Nunito">Nunito</option>
+                          <option value="DM Sans">DM Sans</option>
+                          <option value="Merriweather">Merriweather</option>
+                          <option value="EB Garamond">Garamond</option>
+                          <option value="Playfair Display">
+                            Playfair Display
+                          </option>
+                          <option value="Cormorant">Cormorant</option>
+                          <option value="Cinzel">Cinzel</option>
+                          <option value="Pacifico">Pacifico</option>
+                          <option value="Dancing Script">Dancing Script</option>
+                          <option value="Great Vibes">Great Vibes</option>
+                          <option value="Lobster">Lobster</option>
+                          <option value="Raleway">Raleway</option>
+                          <option value="Poppins">Poppins</option>
+                          <option value="Bebas Neue">Bebas Neue</option>
+                          <option value="Anton">Anton</option>
+                          <option value="Abril Fatface">Abril Fatface</option>
+                          <option value="">Normal</option>
+                        </select>
+                        <select
+                          className="ql-header border border-[#444] rounded px-1"
+                          defaultValue=""
+                          onChange={(e) => e.persist()}
+                        >
+                          <option value="1">H1</option>
+                          <option value="2">H2</option>
+                          <option value="3">H3</option>
+                          <option value="4">H4</option>
+                          <option value="5">H5</option>
+                          <option value="6">H6</option>
+                          <option value="">Normal</option>
+                        </select>
+                        <select
+                          className="ql-align"
+                          defaultValue=""
+                          onChange={(e) => {
+                            const container =
+                              quillFullscreenContainerRef.current;
+                            const qlContainer = container?.querySelector(
+                              ".ql-container",
+                            ) as any;
+                            const quill = qlContainer?.__quill;
+                            if (quill)
+                              quill.format("align", e.target.value || false);
+                          }}
+                        >
+                          <option value=""></option>
+                          <option value="center"></option>
+                          <option value="right"></option>
+                          <option value="justify"></option>
+                        </select>
+
+                        <button
+                          className="ql-list min-h-0"
+                          value="ordered"
+                          type="button"
+                        />
+                        <button
+                          className="ql-list min-h-0"
+                          value="bullet"
+                          type="button"
+                        />
+                        <button
+                          className="ql-indent min-h-0"
+                          value="-1"
+                          type="button"
+                        />
+                        <button
+                          className="ql-indent min-h-0"
+                          value="+1"
+                          type="button"
+                        />
+                        <QuillBulletPicker
+                          containerRef={quillFullscreenContainerRef}
+                        />
+
+                        <button
+                          className="ql-bold min-h-0 ms-2"
+                          type="button"
+                        />
+                        <button className="ql-italic min-h-0" type="button" />
+                        <button
+                          className="ql-underline min-h-0"
+                          type="button"
+                        />
+                        <QuillColorPicker
+                          type="color"
+                          icon={
+                            <span style={{ fontWeight: 700, fontSize: 13 }}>
+                              A
+                            </span>
+                          }
+                          containerRef={quillFullscreenContainerRef}
+                        />
+                        <QuillColorPicker
+                          type="background"
+                          icon={
+                            <span
+                              style={{
+                                fontWeight: 700,
+                                fontSize: 13,
+                                background: "linear-gradient(90deg,#ff6,#6ff)",
+                                WebkitBackgroundClip: "text",
+                                WebkitTextFillColor: "transparent",
+                              }}
+                            >
+                              A
+                            </span>
+                          }
+                          containerRef={quillFullscreenContainerRef}
+                        />
+                        <button className="ql-link !min-h-0" type="button" />
+                        <button className="ql-image !min-h-0" type="button" />
+                        <button className="ql-clean !min-h-0" type="button" />
+                      </div>
+                      <div
+                        ref={quillFullscreenContainerRef}
+                        onPasteCapture={handleQuillPaste}
+                        className="flex-grow w-full flex flex-col"
+                      >
+                        <ReactQuill
+                          key="fullscreen-quill"
+                          theme="snow"
+                          value={formData.richText}
+                          onChange={(value) =>
+                            handleInputChange("richText", value)
+                          }
+                          scrollingContainer="#dashboard-scroll-container"
+                          placeholder="Enter blog content."
+                          className="text-white rounded-lg flex-grow flex flex-col"
+                          style={{
+                            height: "calc(100vh - 200px)",
+                            marginBottom: "0px",
+                          }}
+                          modules={modulesFullscreen}
+                          formats={formats}
+                        />
+                      </div>
+                    </div>,
+                    document.body,
+                  )
                 ) : (
                   <div className="mb-4 relative">
                     <div className="z-20">
@@ -2172,7 +2211,7 @@ const BlogMultiStepForm = ({ user }) => {
                         placeholder="Enter blog content."
                         className="shadow-md bg-transparent no-scrollbar"
                         style={{
-                          height: "450px",
+                          height: "350px",
                           overflowY: "auto",
                         }}
                         modules={modules}
@@ -2195,7 +2234,8 @@ const BlogMultiStepForm = ({ user }) => {
                       htmlFor="image"
                       className="block text-card-foreground text-sm font-medium mb-1"
                     >
-                      Add a Blog Banner Image <span className="text-red-500">*</span>
+                      Add a Blog Banner Image{" "}
+                      <span className="text-red-500">*</span>
                     </label>
                     <Input
                       type="text"
