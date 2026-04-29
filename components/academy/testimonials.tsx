@@ -11,7 +11,7 @@ const testimonials = [
     location: "Kota, Rajasthan",
     role: "Tuition Teacher",
     rating: 4.8,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-16d350705ebf.webp`,
+    img: `https://assets.rentprompts.com/testm1-f882dd6cd878.webp`,
     text: "Honestly joined because it was ₹99 and I had nothing going on that weekend. Didn't think much would come of it. But I actually built something in that session — like a working thing, not a demo. After the cohort I made a quiz tool for a coaching center here in Kota. They paid me ₹20,000 for it. That was more than I made in two months of tuition. I'm not going to say it changed my life overnight because it didn't. But it changed what I thought was possible for me. That's new.",
   },
   {
@@ -29,6 +29,7 @@ const testimonials = [
     location: "Indore",
     role: "Stay-at-Home Mom",
     rating: 4.7,
+    img: `https://assets.rentprompts.com/testm8-37fd083c57b7.webp`,
     text: "I used to work in marketing before kids. After a four-year gap nobody wants to hire you, that's just the reality. Tried freelancing on Fiverr — made almost nothing. The Learn-Create-Earn program taught me to build a prompt tool instead of selling my time. I made a social media caption generator. It's not making me lakhs but it makes ₹8-10K a month consistently. For someone who had zero income for four years, that matters more than any amount looks on paper.",
   },
   {
@@ -37,6 +38,7 @@ const testimonials = [
     location: "Bhopal, MP",
     role: "Software Developer",
     rating: 4.9,
+    img: `https://assets.rentprompts.com/testm2-338fc0242a48.webp`,
     text: "I wasn't trying to switch careers or anything dramatic. Just wanted to learn what AI can actually do beyond ChatGPT. During the cohort I built a small automation for something my team does manually every Monday. Showed it to my lead casually. He showed it to the manager. Long story short, now the whole department uses it and my name comes up in meetings I wasn't even invited to before. Got a role upgrade last quarter. Can't say it's 100% because of this but it definitely helped.",
   },
   {
@@ -45,6 +47,7 @@ const testimonials = [
     location: "Aurangabad, Maharashtra",
     role: "Freelancer",
     rating: 4.6,
+    img: `https://assets.rentprompts.com/testm4-9ce38e2a0e47.webp`,
     text: "I dropped out of engineering. Not a proud story, it just happened — couldn't manage fees. Was doing data entry work. Someone on Reddit mentioned this workshop. ₹99 so I figured why not. The weird part is — I actually built something that worked. A chatbot. In two hours. That messed with my head because I'd spent three years in engineering feeling like I couldn't build anything. Now I take small projects — nothing fancy — chatbots, form automations. Making around ₹30-40K most months. Some months less. But it's mine.",
   },
   {
@@ -53,6 +56,7 @@ const testimonials = [
     location: "Ajmer, Rajasthan",
     role: "BCom Graduate",
     rating: 4.8,
+    img: 'https://assets.rentprompts.com/testm3-714cb48834a5.webp',
     text: "Not going to lie, I cried the first week of the cohort because I didn't understand half the things. I have a BCom degree, not CS. But the mentors were patient and the Vibe Coding thing is real — I described what I wanted and AI helped me build it. Made an invoice tool for a CA uncle's office. He tells his CA friends about it. That's my marketing — uncle network. It brings in ₹12-15K a month. My family doesn't fully get what I do but the money is real and that's enough for now.",
   },
   {
@@ -61,6 +65,7 @@ const testimonials = [
     location: "Hubli, Karnataka",
     role: "Mechanical Engineer",
     rating: 4.3,
+    img:'https://assets.rentprompts.com/testm6-b01793b57602.webp',
     text: "I work in a manufacturing plant. Nothing about my life screams 'tech.' But I know factory problems really well. Built a simple quality checklist tool during the cohort using that knowledge. My supervisor at work uses it now. Also listed a prompt pack on the marketplace — maintenance-related stuff. Nobody else is making those because nobody in AI comes from a factory floor. Not quitting my job or anything but it feels good to have something that's just mine.",
   },
   {
@@ -69,6 +74,7 @@ const testimonials = [
     location: "Warangal, Telangana",
     role: "Freelance Designer",
     rating: 4.7,
+    img:'https://assets.rentprompts.com/testm7-6f20a7743de7.webp',
     text: "I was doing ₹500 logos on Fiverr and hating every minute. Made an AI brand kit generator — it does in minutes what used to take me days. I charge ₹1,500-2,000 now and clients are happier because it's faster. I'm not rich but I'm not doing ₹500 logos anymore and my back doesn't hurt from 14-hour Illustrator sessions. That's the win.",
   },
   {
@@ -86,7 +92,7 @@ const testimonials = [
     location: "Dehradun, Uttarakhand",
     role: "Final Year B.Sc. Student",
     rating: 4.8,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/ChatGPT Image Apr 28, 2026, 01_24_57 PM-7d9170181b20.webp`,
+    img: `https://assets.rentprompts.com/ChatGPT%20Image%20Apr%2028,%202026,%2001_24_57%20PM-163dfcc1e304.webp`,
     text: "Everyone in my batch is preparing for entrance exams or hoping for campus placement. I built a study planner tool during the GenAI Generalist program and my roommates started using it. That's literally how it started. Put it on the marketplace mostly to see what would happen. Started an AI interest group in college — 23 people showed up to the first meetup which honestly surprised me.",
   },
   {

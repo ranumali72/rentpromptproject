@@ -29,7 +29,7 @@ const WorkshopInstructor = ({ instructor, workshopTitle }: WorkshopInstructorPro
     : [];
 
   return (
-    <section id="mentor" className="relative z-10 bg-[#050505]">
+    <section id="mentor" className="relative z-10">
       <div className="max-w-[1400px] ">
         {/* Section Heading - Matches Prerequisites Style */}
         <div className="flex flex-col items-center mb-16 md:mb-20">
@@ -126,7 +126,7 @@ const WorkshopInstructor = ({ instructor, workshopTitle }: WorkshopInstructorPro
                     {instructor.instructorOverview}
 
                     {!isExpanded && instructor.instructorOverview.length > 300 && (
-                      <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#050505] to-transparent pointer-events-none" />
+                      <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-background to-transparent pointer-events-none" />
                     )}
                   </div>
 
