@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import TopGenerationsCarousel from '@/components/shared/TopGenerationsCarousel';
 import { useAuthModal } from '@/components/Auth/AuthModal';
+import { useAuthGuard } from '@/app/hooks/use-auth-guard';
 
 interface BattlePair {
     left: any;
@@ -28,6 +29,7 @@ interface BattlePageContentProps {
 export default function BattlePage({ topGenerationsLabel = 'Top Generations', withTopPadding = false }: BattlePageContentProps = {}) {
     const router = useRouter();
     const { openModal } = useAuthModal();
+    const { requireAuth } = useAuthGuard();
     // User state - fetch same way as MultiGenChatbot
     const [user, setUser] = useState<any>(null);
     const [userLoading, setUserLoading] = useState(true);
@@ -300,10 +302,7 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
     // EXACT same handleVote as modal
     const handleVote = async (side: "left" | "right") => {
         // Guest Guard - EXACT same as modal
-        if (!user) {
-            openModal("signin");
-            return;
-        }
+        if (!requireAuth("signin")) return;
 
         if (hasVoted || !battlePair || submittingVote) return;
 

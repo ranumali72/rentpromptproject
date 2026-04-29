@@ -9,6 +9,7 @@ import confetti from 'canvas-confetti';
 import { fetchBattlePairs, voteBattle } from '@/services/community/communityServices';
 import { toast } from 'sonner';
 import { useAuthModal } from '@/components/Auth/AuthModal';
+import { useAuthGuard } from '@/app/hooks/use-auth-guard';
 
 interface PromptBattleArenaProps {
   isOpen: boolean;
@@ -23,6 +24,7 @@ interface BattlePair {
 
 export const PromptBattleArena = ({ isOpen, onClose, user }: PromptBattleArenaProps) => {
   const { openModal } = useAuthModal();
+  const { requireAuth } = useAuthGuard();
   const [hasVoted, setHasVoted] = useState<"left" | "right" | null>(null);
   const [battlePair, setBattlePair] = useState<BattlePair | null>(null);
   const [loading, setLoading] = useState(false);
@@ -92,11 +94,7 @@ export const PromptBattleArena = ({ isOpen, onClose, user }: PromptBattleArenaPr
 
   const handleVote = async (side: "left" | "right") => {
     // Guest Guard
-    if (!user) {
-        toast.error("Please login to vote in battle");
-        openModal("signin");
-        return;
-    }
+    if (!requireAuth("signin")) return;
 
     if (hasVoted || !battlePair || submittingVote) return;
     

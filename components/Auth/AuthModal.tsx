@@ -555,6 +555,7 @@ function AuthModalContent({
               fill
               sizes="(min-width: 640px) 40vw, 0vw"
               priority={i === 0}
+              unoptimized
               className="object-cover"
             />
           </div>

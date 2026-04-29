@@ -14,6 +14,7 @@ import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useAuthGuard } from "@/app/hooks/use-auth-guard";
 import { fetchModelBySlug } from "@/services/models/modelServices";
 import dynamic from "next/dynamic";
 import { BackButton } from "@/components/ui/helper/backbutton";
@@ -62,6 +63,7 @@ const ImageModelDetails = () => {
   >({});
   const router = useRouter();
   const { openModal } = useAuthModal();
+  const { requireAuth } = useAuthGuard();
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
 
   const setCoinBalance = useSetCoinBalance();
@@ -158,10 +160,7 @@ const ImageModelDetails = () => {
     e.preventDefault();
     setOutput("");
 
-    if (!checkUser) {
-      openModal("signin");
-      return;
-    }
+    if (!requireAuth("signin")) return;
 
     // Validate required image input before submitting
     const isImageRequired = model?.imageinput && !model?.imageinputopt;
