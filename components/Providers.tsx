@@ -7,6 +7,7 @@ import { UserProvider } from '@/app/context/UserContext';
 import { isTokenExpired } from '@/payload/utilities/isTokenExpired';
 import { SessionProvider } from 'next-auth/react';
 import { AuthModalProvider, useAuthModal } from '@/components/Auth/AuthModal';
+import { restoreAuthFormSnapshot } from '@/lib/authFormPersistence';
 
 export const Providers: React.FC<{
   children: React.ReactNode;
@@ -20,6 +21,7 @@ export const Providers: React.FC<{
         <UserProvider initialUser={initialUser}>
           <QueryClientProvider client={queryClient}>
             <AuthModalProvider>
+              <AuthFormSnapshotRestorer />
               <TokenExpirationChecker>{children}</TokenExpirationChecker>
             </AuthModalProvider>
           </QueryClientProvider>
@@ -27,6 +29,14 @@ export const Providers: React.FC<{
       </AuthProvider>
     </SessionProvider>
   );
+};
+
+const AuthFormSnapshotRestorer: React.FC = () => {
+  useEffect(() => {
+    restoreAuthFormSnapshot();
+  }, []);
+
+  return null;
 };
 
 // TokenExpirationChecker component to handle token expiration globally

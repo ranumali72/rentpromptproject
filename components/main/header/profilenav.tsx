@@ -39,9 +39,16 @@ const AccountDropdown4 = ({ user: serverUser }) => {
   // Animated counter - smoothly transitions between values
   const animatedBalance = useCounterAnimation(balance, 600);
 
-  const profileImage =
-    user?.profileImage ||
-    `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user?.email || user?.name || 'user')}&backgroundColor=6366f1&textColor=ffffff`;
+  const getProfileImage = () => {
+    const image = user?.profileImage;
+
+    if (typeof image === "string" && image.trim()) return image;
+    if (image && typeof image === "object" && "url" in image && image.url) return image.url;
+
+    return `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user?.email || user?.name || "user")}&backgroundColor=6366f1&textColor=ffffff`;
+  };
+
+  const profileImage = getProfileImage();
 
   // close on click outside
   useEffect(() => {

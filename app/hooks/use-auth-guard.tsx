@@ -47,7 +47,10 @@ export function useAuthGuard() {
    * - Returns `false` if the user is NOT authenticated (modal opened).
    * - Returns `false` silently if auth state is still loading (don't open modal yet).
    */
-  const requireAuth = (view: "signin" | "signup" = "signin"): boolean => {
+  const requireAuth = (
+    view: "signin" | "signup" = "signin",
+    onLoginSuccess?: () => void
+  ): boolean => {
     // 1. User is confirmed authenticated via context
     if (user) return true;
 
@@ -59,7 +62,7 @@ export function useAuthGuard() {
     if (isLoadingUser) return false;
 
     // 4. Definitively not authenticated — open modal.
-    openModal(view);
+    openModal(view, onLoginSuccess);
     return false;
   };
 

@@ -53,6 +53,7 @@ const SignInContent = () => {
   const authError = searchParams.get("error");
   const errorEmail = searchParams.get("email");
   const hasRun = useRef(false);
+  const [lockoutError, setLockoutError] = useState<{ type: string; email: string } | null>(null);
 
   const {
     register,
@@ -86,17 +87,12 @@ const SignInContent = () => {
   // Handle auth errors
   useEffect(() => {
     if (errorEmail) setValue("email", errorEmail);
-    const timer = setTimeout(() => {
+    if (authError && errorEmail) {
+      setLockoutError({ type: authError, email: errorEmail });
       if (authError === 'email_account') {
-        toast.error(`This email is registered with password. Please enter your password to login.`, { duration: 5000 });
-      } else if (authError === 'use_google') {
-        toast.error(`This email is registered with Google. Please login with Google.`, { duration: 5000 });
-      } else if (authError && authError.startsWith('use_')) {
-        const provider = authError.replace('use_', '');
-        toast.error(`This email is registered with ${provider}. Please login with ${provider}.`, { duration: 5000 });
+        setView("email-form");
       }
-    }, 100);
-    return () => clearTimeout(timer);
+    }
   }, [authError, errorEmail, setValue]);
 
   // Handle OAuth callback with migration logic
@@ -218,7 +214,22 @@ const SignInContent = () => {
       switchHref="/sign-up"
       switchLabel="Sign up"
     >
-      <div className="space-y-3">
+      <div className="space-y-4">
+        {/* Lockout Alert */}
+        {lockoutError && (
+          <div className="flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-amber-200/90 shadow-sm animate-in fade-in slide-in-from-top-2 duration-300">
+            <Mail className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+            <div className="flex-1 text-xs leading-relaxed">
+              <p className="font-semibold text-amber-500 mb-0.5 text-sm">Authentication Conflict</p>
+              {lockoutError.type === 'email_account' ? (
+                <p>The email <span className="font-medium text-foreground">{lockoutError.email}</span> is registered with a password. Please sign in using your credentials below.</p>
+              ) : (
+                <p>This account is linked with <span className="font-medium capitalize text-foreground">{lockoutError.type.replace('use_', '')}</span>. Please use that provider to continue.</p>
+              )}
+            </div>
+          </div>
+        )}
+        <div className="space-y-3">
         {view === "oauth" ? (
           <>
             {/* Google */}
@@ -338,7 +349,8 @@ const SignInContent = () => {
           </div>
         )}
       </div>
-    </AuthSplitShell>
+    </div>
+  </AuthSplitShell>
   );
 };
 

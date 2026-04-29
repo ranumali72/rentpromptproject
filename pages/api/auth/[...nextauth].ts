@@ -56,11 +56,17 @@ export default async function auth(req: any, res: any) {
             }
   
             // Case 3: Same OAuth provider - DIRECT SIGN-IN
+            // Update external profile image in background
+            axios.patch(`${payloadApiUrl}/api/users/${users.id}`, {
+              externalProfileImage: user.image
+            }).catch(e => console.error("Failed to update profile image", e));
+
             const loginData = {
               email: user.email,
               password: oauthPassword,
               userId: users.id,
               isNewUser: false,
+              image: user.image,
               onboardingCompleted: users.onboardingCompleted || false,
             };
             const encodedData = encodeURIComponent(JSON.stringify(loginData));
@@ -84,6 +90,7 @@ export default async function auth(req: any, res: any) {
                 AuthProvider: account.provider,
                 tokens: 0,
                 onboardingCompleted: false,
+                externalProfileImage: user.image,
                 // Pass the referral code we captured from cookies 
                 referralCookieValue: referralCode,
               },
@@ -123,6 +130,7 @@ export default async function auth(req: any, res: any) {
               password: oauthPassword,
               userId: newUser?.doc?.id,
               isNewUser: true,
+              image: user.image,
               onboardingCompleted: false,
             };
             const encodedData = encodeURIComponent(JSON.stringify(loginData));

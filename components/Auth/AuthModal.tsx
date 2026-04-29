@@ -30,6 +30,7 @@ import {
   TAuthCredentialsValidator,
 } from "@/lib/validators/account-credentials-validator.ts";
 import { ForgotPasswordValidator, TForgotPasswordValidator } from "@/lib/validators/forgot-password-validator";
+import { persistAuthFormSnapshot } from "@/lib/authFormPersistence";
 
 // ─────────────────────────────────────────────
 // Slide data (shared with AuthSplitShell)
@@ -73,7 +74,7 @@ type AuthModalView = "welcome" | "signin-email" | "signup-email" | "forgot-passw
 
 interface AuthModalContextType {
   isOpen: boolean;
-  openModal: (defaultView?: "signin" | "signup") => void;
+  openModal: (defaultView?: "signin" | "signup", onLoginSuccess?: () => void) => void;
   closeModal: () => void;
 }
 
@@ -109,9 +110,11 @@ const GithubIcon = () => (
 function AuthModalContent({
   initialSignup,
   onClose,
+  onLoginSuccess,
 }: {
   initialSignup: boolean;
   onClose: () => void;
+  onLoginSuccess?: () => void;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -131,6 +134,7 @@ function AuthModalContent({
   const [isLoadingOAuth, setIsLoadingOAuth] = useState<"google" | "github" | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [forgotEmailSent, setForgotEmailSent] = useState(false);
+  const [lockoutError, setLockoutError] = useState<{ type: string; email: string } | null>(null);
 
   // Slideshow
   const [activeSlide, setActiveSlide] = useState(0);
@@ -161,6 +165,7 @@ function AuthModalContent({
     }
   }, [view, router, currentUrl]);
 
+
   const slide = MODAL_SLIDES[activeSlide];
 
   // Sign in form
@@ -182,7 +187,6 @@ function AuthModalContent({
     resolver: zodResolver(AuthCredentialsValidator),
   });
 
-  // Forgot password form
   const {
     register: registerForgot,
     handleSubmit: handleForgot,
@@ -190,6 +194,19 @@ function AuthModalContent({
   } = useForm<TForgotPasswordValidator>({
     resolver: zodResolver(ForgotPasswordValidator),
   });
+
+  // Handle OAuth lockout errors
+  useEffect(() => {
+    const error = searchParams?.get("error");
+    const email = searchParams?.get("email");
+    if (error && email) {
+      setLockoutError({ type: error, email });
+      if (error === "email_account") {
+        setView("signin-email");
+        setSignInValue("email", email);
+      }
+    }
+  }, [searchParams, setSignInValue]);
 
   const onSignIn = async ({ email, password }: TAuthCredentialsValidator) => {
     setIsLoading(true);
@@ -217,8 +234,12 @@ function AuthModalContent({
       // Close modal first so user sees their page immediately
       onClose();
       toast.success("Signed in successfully");
-      // Invalidate Next.js router cache so Server Components (like Header) update instantly
-      router.refresh();
+      
+      // Execute post-login action if provided
+      if (onLoginSuccess) {
+        onLoginSuccess();
+      }
+
     } catch (e: any) {
       toast.error(e.response?.data?.errors?.[0]?.message || "Invalid email or password");
       setSignInValue("password", "");
@@ -245,19 +266,6 @@ function AuthModalContent({
         return;
       }
 
-      // Kick off Dify account setup in the background (truly non-blocking)
-      /* 
-      try {
-        fetch(`${process.env.NEXT_PUBLIC_API_PREFIX}/setup`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: nameFromEmail, email, password }),
-        }).catch((err) => console.error("Dify setup async error:", err));
-      } catch (difyErr) {
-        console.error("Dify setup error:", difyErr);
-      }
-      */
-
       // Log the user in via the Next.js proxy (sets the HttpOnly cookie)
       const loginResponse = await axios.post('/api/auth/login', { email, password });
       const loginData = loginResponse.data;
@@ -277,9 +285,13 @@ function AuthModalContent({
 
         toast.success("Account created! Welcome to RentPrompts.");
         onClose();
-        // Use fast client-side navigation instead of hard reload, then refresh cache
+
+        // Execute post-login action if provided
+        if (onLoginSuccess) {
+          onLoginSuccess();
+        }
+
         router.push(`/onboarding/welcome?from=${encodeURIComponent(currentUrl)}`);
-        router.refresh();
       } else {
         toast.error(loginData.message || "Account created but sign-in failed. Please sign in.");
       }
@@ -353,12 +365,34 @@ function AuthModalContent({
             <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
           </div>
 
+          {/* Lockout Alert */}
+          {lockoutError && (
+            <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-amber-200/90 shadow-sm animate-in fade-in slide-in-from-top-2 duration-300">
+              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+              <div className="flex-1 text-xs leading-relaxed">
+                <p className="font-semibold text-amber-500 mb-0.5">Authentication Conflict</p>
+                {lockoutError.type === 'email_account' ? (
+                  <p>The email <span className="font-medium text-foreground">{lockoutError.email}</span> is registered with a password. Please sign in using your credentials.</p>
+                ) : (
+                  <p>This account is linked with <span className="font-medium capitalize text-foreground">{lockoutError.type.replace('use_', '')}</span>. Please use that to continue.</p>
+                )}
+              </div>
+              <button 
+                onClick={() => setLockoutError(null)}
+                className="hover:text-amber-400 transition-colors"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
           {/* ── WELCOME view ── */}
           {view === "welcome" && (
             <div className="space-y-2.5">
               <Button
                 type="button"
                 onClick={() => {
+                  persistAuthFormSnapshot();
                   setIsLoadingOAuth("google");
                   signIn("google", { callbackUrl: currentUrl });
                 }}
@@ -373,6 +407,7 @@ function AuthModalContent({
               <Button
                 type="button"
                 onClick={() => {
+                  persistAuthFormSnapshot();
                   setIsLoadingOAuth("github");
                   signIn("github", { callbackUrl: currentUrl });
                 }}
@@ -664,14 +699,17 @@ function AuthModalContent({
 export function AuthModalProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [initialSignup, setInitialSignup] = useState(false);
+  const [onLoginSuccess, setOnLoginSuccess] = useState<(() => void) | undefined>(undefined);
 
-  const openModal = useCallback((defaultView: "signin" | "signup" = "signin") => {
+  const openModal = useCallback((defaultView: "signin" | "signup" = "signin", callback?: () => void) => {
     setInitialSignup(defaultView === "signup");
+    setOnLoginSuccess(() => callback); // Wrapped in a function because it's a function state
     setIsOpen(true);
   }, []);
 
   const closeModal = useCallback(() => {
     setIsOpen(false);
+    setOnLoginSuccess(undefined);
   }, []);
 
   return (
@@ -683,7 +721,11 @@ export function AuthModalProvider({ children }: { children: React.ReactNode }) {
           aria-label="Authentication modal"
           style={{ zIndex: 200 }}
         >
-          <AuthModalContent initialSignup={initialSignup} onClose={closeModal} />
+          <AuthModalContent 
+            initialSignup={initialSignup} 
+            onClose={closeModal} 
+            onLoginSuccess={onLoginSuccess}
+          />
         </DialogContent>
       </Dialog>
     </AuthModalContext.Provider>

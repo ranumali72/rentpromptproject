@@ -14,7 +14,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const { email, password, isNewUser, onboardingCompleted } = loginData;
 
     // Call Payload CMS login API
-    const loginResponse = await fetch(`${PAYLOAD_URL}/api/users/login?depth=0`, {
+    const loginResponse = await fetch(`${PAYLOAD_URL}/api/users/login?depth=1`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
@@ -24,6 +24,22 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     if (!loginResponse.ok || !loginResult.token) {
       return res.redirect('/sign-in?error=login_failed');
+    }
+
+    // Update external profile image if provided
+    if (loginData.image) {
+      try {
+        await fetch(`${PAYLOAD_URL}/api/users/${loginResult.user.id}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `JWT ${loginResult.token}`
+          },
+          body: JSON.stringify({ externalProfileImage: loginData.image })
+        });
+      } catch (e) {
+        console.error("Failed to update external profile image:", e);
+      }
     }
 
     // Set the JWT cookie
@@ -36,7 +52,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     );
 
     // Determine redirect destination
-    const callbackUrl = req.cookies['next-auth.callback-url'] || '/';
+    const callbackUrl = req.cookies['next-auth.callback-url'] || req.cookies['__Secure-next-auth.callback-url'] || '/';
     // Prevent redirect loop to sign-in page
     const finalCallbackUrl = (callbackUrl.includes('/sign-in') || callbackUrl.includes('/sign-up')) ? '/' : callbackUrl;
     

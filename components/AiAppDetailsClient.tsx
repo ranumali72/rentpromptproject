@@ -346,37 +346,40 @@ const AiAppDetailsClient = ({
   ]);
 
   const handleTryNowClick = useCallback(() => {
-    if (!requireAuth("signin")) return;
+    const doScroll = () => {
+      const generateSection = generateSectionRef.current;
+      if (generateSection && typeof window !== "undefined") {
+        const headerOffset = 120;
+        const extraPadding = 16;
+        const rect = generateSection.getBoundingClientRect();
+        const elementTop = rect.top + window.scrollY;
+        const elementHeight = rect.height;
+        const viewportHeight = window.innerHeight;
 
-    const generateSection = generateSectionRef.current;
-    if (generateSection && typeof window !== "undefined") {
-      const headerOffset = 120;
-      const extraPadding = 16;
-      const rect = generateSection.getBoundingClientRect();
-      const elementTop = rect.top + window.scrollY;
-      const elementHeight = rect.height;
-      const viewportHeight = window.innerHeight;
+        let targetScrollTop = elementTop - headerOffset;
+        if (elementHeight + headerOffset > viewportHeight) {
+          const overflowAmount = elementHeight + headerOffset - viewportHeight;
+          targetScrollTop -= overflowAmount;
+        }
 
-      let targetScrollTop = elementTop - headerOffset;
-      if (elementHeight + headerOffset > viewportHeight) {
-        const overflowAmount = elementHeight + headerOffset - viewportHeight;
-        targetScrollTop -= overflowAmount;
+        const elementBottomPosition = elementTop + elementHeight;
+        const projectedViewportBottom = targetScrollTop + viewportHeight;
+        if (elementBottomPosition + extraPadding > projectedViewportBottom) {
+          const adjustment =
+            elementBottomPosition + extraPadding - projectedViewportBottom;
+          targetScrollTop += adjustment;
+        }
+
+        window.scrollTo({
+          top: targetScrollTop >= 0 ? targetScrollTop : 0,
+          behavior: "smooth",
+        });
       }
+    };
 
-      const elementBottomPosition = elementTop + elementHeight;
-      const projectedViewportBottom = targetScrollTop + viewportHeight;
-      if (elementBottomPosition + extraPadding > projectedViewportBottom) {
-        const adjustment =
-          elementBottomPosition + extraPadding - projectedViewportBottom;
-        targetScrollTop += adjustment;
-      }
-
-      window.scrollTo({
-        top: targetScrollTop >= 0 ? targetScrollTop : 0,
-        behavior: "smooth",
-      });
-    }
-  }, [router, user]);
+    if (!requireAuth("signin", doScroll)) return;
+    doScroll();
+  }, [requireAuth]);
 
   return (
     <>
