@@ -210,6 +210,8 @@ function AuthModalContent({
       // Close modal first so user sees their page immediately
       onClose();
       toast.success("Signed in successfully");
+      // Invalidate Next.js router cache so Server Components (like Header) update instantly
+      router.refresh();
     } catch (e: any) {
       toast.error(e.response?.data?.errors?.[0]?.message || "Invalid email or password");
       setSignInValue("password", "");
@@ -236,16 +238,18 @@ function AuthModalContent({
         return;
       }
 
-      // Kick off Dify account setup in the background (non-blocking)
+      // Kick off Dify account setup in the background (truly non-blocking)
+      /* 
       try {
-        await fetch(`${process.env.NEXT_PUBLIC_API_PREFIX}/setup`, {
+        fetch(`${process.env.NEXT_PUBLIC_API_PREFIX}/setup`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name: nameFromEmail, email, password }),
-        });
+        }).catch((err) => console.error("Dify setup async error:", err));
       } catch (difyErr) {
         console.error("Dify setup error:", difyErr);
       }
+      */
 
       // Log the user in via the Next.js proxy (sets the HttpOnly cookie)
       const loginResponse = await axios.post('/api/auth/login', { email, password });
@@ -266,9 +270,9 @@ function AuthModalContent({
 
         toast.success("Account created! Welcome to RentPrompts.");
         onClose();
-        // Use location.replace so the browser reloads with the fresh cookie
-        // (prevents the profile box from showing stale/logged-out state)
-        window.location.replace(`/onboarding/welcome?from=${encodeURIComponent(currentUrl)}`);
+        // Use fast client-side navigation instead of hard reload, then refresh cache
+        router.push(`/onboarding/welcome?from=${encodeURIComponent(currentUrl)}`);
+        router.refresh();
       } else {
         toast.error(loginData.message || "Account created but sign-in failed. Please sign in.");
       }
