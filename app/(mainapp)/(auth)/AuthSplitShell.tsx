@@ -9,35 +9,35 @@ import { cn } from "@/lib/utils";
 const SLIDES = [
   {
     id: 0,
-    label: "AI Prompt Studio",
-    title: "Create, Sell & Monetize AI Prompts",
-    subtitle: "The premier marketplace for AI prompt creators and buyers.",
-    image: "/images/auth/slide-1.jpg",
-    badge: "✦ Prompt Creator",
+    label: "Community",
+    title: "Community",
+    subtitle: "Collab and Earn Rewards",
+    image: "https://assets.rentprompts.com/Celestial%20Laptop%20Mockup-cb3adf3d5af1.webp",
+    badge: "✦ Community",
   },
   {
     id: 1,
     label: "Marketplace",
-    title: "Discover Premium AI Prompts",
-    subtitle: "Browse thousands of curated prompts across all AI models.",
-    image: "/images/auth/slide-2.jpg",
+    title: "Marketplace",
+    subtitle: "Discover premium AI apps, agents and assets at one place",
+    image: "https://assets.rentprompts.com/Celestial%20Laptop%20Mockup%20(1)-3d1e79a9d92e.webp",
     badge: "⊞ Marketplace",
   },
   {
     id: 2,
-    label: "AI Generation",
-    title: "Generate With Any AI Model",
-    subtitle: "Run prompts on GPT-4o, Claude, Midjourney & more in one place.",
-    image: "/images/auth/slide-3.jpg",
+    label: "Generate",
+    title: "Generate",
+    subtitle: "Unlimited access to all AI models without any subscriptions",
+    image: "https://assets.rentprompts.com/Celestial%20Laptop%20Mockup%20(2)-4b4618ed24f1.webp",
     badge: "◈ AI Engine",
   },
   {
     id: 3,
-    label: "Creator Tools",
-    title: "Build Your Creator Business",
-    subtitle: "Analytics, payouts, and tools to grow your prompt empire.",
-    image: "/images/auth/slide-4.jpg",
-    badge: "▲ Creator Tools",
+    label: "Latest Release",
+    title: "Latest Release",
+    subtitle: "GPT Image 2 is now available!",
+    image: "https://assets.rentprompts.com/ChatGPT%20Image%20Apr%2029%202026%20from%20macOS%20tips-53c8aefef937.webp",
+    badge: "▲ New Feature",
   },
 ];
 
@@ -98,8 +98,8 @@ export default function AuthSplitShell({
           <div className="mx-auto flex w-full max-w-[370px] flex-1 flex-col justify-center py-6 pb-20 sm:py-8 sm:pb-20">
             {/* Logo + Heading */}
             <div className="mb-6 flex flex-col items-center text-center">
-              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-primary p-2.5 text-primary-foreground shadow-[0_10px_30px_hsl(var(--primary)/0.4)]">
-                <Icons.logo className="h-full w-full fill-current" />
+              <div className="mb-4 flex items-center justify-center">
+                <Icons.logo className="h-12 w-12 text-foreground fill-current drop-shadow-[0_0_12px_rgba(255,255,255,0.2)]" />
               </div>
               <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.01em] text-foreground sm:text-[30px]">
                 {title}
@@ -155,7 +155,9 @@ export default function AuthSplitShell({
                   alt={s.label}
                   fill
                   sizes="(min-width: 1024px) 58vw, 100vw"
-                  priority={i === 0}
+                  priority={true}
+                  fetchPriority={i === 0 ? "high" : "auto"}
+                  unoptimized
                   className="object-cover"
                 />
               </div>

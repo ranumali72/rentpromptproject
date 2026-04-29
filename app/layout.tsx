@@ -64,7 +64,7 @@ export default async function RootLayout({
         {/* ── Performance: preload critical auth image (LCP on sign-in/up page) ── */}
         <link
           rel="preload"
-          href="https://assets.rentprompts.com/slide-1-bfcb4752fb94.webp"
+          href="https://assets.rentprompts.com/Celestial%20Laptop%20Mockup-cb3adf3d5af1.webp"
           as="image"
           type="image/webp"
           fetchPriority="high"

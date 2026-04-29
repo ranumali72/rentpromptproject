@@ -155,8 +155,8 @@ const AccountDropdown4 = ({ user: serverUser }) => {
                   {user?.name
                     ? user.name.slice(0, 2).toUpperCase()
                     : user?.email
-                    ? user.email.slice(0, 2).toUpperCase()
-                    : "RP"}
+                      ? user.email.slice(0, 2).toUpperCase()
+                      : "RP"}
                 </AvatarFallback>
               </Avatar>
             </div>

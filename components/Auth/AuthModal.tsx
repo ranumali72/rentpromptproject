@@ -37,31 +37,31 @@ import { ForgotPasswordValidator, TForgotPasswordValidator } from "@/lib/validat
 const MODAL_SLIDES = [
   {
     id: 0,
-    label: "AI Prompt Studio",
-    title: "Create, Sell & Monetize AI Prompts",
-    subtitle: "The premier marketplace for AI prompt creators.",
-    image: "https://assets.rentprompts.com/slide-1-bfcb4752fb94.webp",
+    label: "Community",
+    title: "Community",
+    subtitle: "Collab and Earn Rewards",
+    image: "https://assets.rentprompts.com/Celestial%20Laptop%20Mockup-cb3adf3d5af1.webp",
   },
   {
     id: 1,
     label: "Marketplace",
-    title: "Discover Premium Prompts",
-    subtitle: "Browse thousands of curated prompts across all AI models.",
-    image: "https://assets.rentprompts.com/slide-2-b167076a3eeb.webp",
+    title: "Marketplace",
+    subtitle: "Discover premium AI apps, agents and assets at one place",
+    image: "https://assets.rentprompts.com/Celestial%20Laptop%20Mockup%20(1)-3d1e79a9d92e.webp",
   },
   {
     id: 2,
-    label: "AI Generation",
-    title: "Generate With Any AI Model",
-    subtitle: "Run prompts on GPT-4o, Claude, Midjourney & more.",
-    image: "https://assets.rentprompts.com/slide-3-708adb40765e.webp",
+    label: "Generate",
+    title: "Generate",
+    subtitle: "Unlimited access to all AI models without any subscriptions",
+    image: "https://assets.rentprompts.com/Celestial%20Laptop%20Mockup%20(2)-4b4618ed24f1.webp",
   },
   {
     id: 3,
-    label: "Creator Tools",
-    title: "Build Your Creator Business",
-    subtitle: "Analytics, payouts, and tools to grow your prompt empire.",
-    image: "https://assets.rentprompts.com/slide-4-6b4775717f90.webp",
+    label: "Latest Release",
+    title: "Latest Release",
+    subtitle: "GPT Image 2 is now available!",
+    image: "https://assets.rentprompts.com/ChatGPT%20Image%20Apr%2029%202026%20from%20macOS%20tips-53c8aefef937.webp",
   },
 ];
 const SLIDE_DURATION = 5000;
@@ -128,6 +128,7 @@ function AuthModalContent({
   const [view, setView] = useState<AuthModalView>("welcome");
   const [isSignup, setIsSignup] = useState(initialSignup);
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingOAuth, setIsLoadingOAuth] = useState<"google" | "github" | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [forgotEmailSent, setForgotEmailSent] = useState(false);
 
@@ -153,6 +154,12 @@ function AuthModalContent({
     }, SLIDE_DURATION);
     return () => clearInterval(timer);
   }, [activeSlide, goToSlide]);
+
+  useEffect(() => {
+    if (view === "signup-email") {
+      router.prefetch(`/onboarding/welcome?from=${encodeURIComponent(currentUrl)}`);
+    }
+  }, [view, router, currentUrl]);
 
   const slide = MODAL_SLIDES[activeSlide];
 
@@ -337,8 +344,8 @@ function AuthModalContent({
         {/* Logo + Heading */}
         <div>
           <div className="mb-6 flex flex-col items-center text-center">
-            <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-primary p-2 text-primary-foreground shadow-[0_8px_24px_hsl(var(--primary)/0.38)]">
-              <Icons.logo className="h-full w-full fill-current" />
+            <div className="mb-4 flex items-center justify-center">
+              <Icons.logo className="h-10 w-10 text-foreground fill-current drop-shadow-[0_0_12px_rgba(255,255,255,0.2)]" />
             </div>
             <h2 className="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-foreground">
               {title}
@@ -351,21 +358,29 @@ function AuthModalContent({
             <div className="space-y-2.5">
               <Button
                 type="button"
-                onClick={() => signIn("google", { callbackUrl: currentUrl })}
+                onClick={() => {
+                  setIsLoadingOAuth("google");
+                  signIn("google", { callbackUrl: currentUrl });
+                }}
+                disabled={isLoading || isLoadingOAuth !== null}
                 variant="secondary"
                 className="h-10 w-full rounded-lg border border-border/70 bg-card/40 font-medium text-sm text-foreground hover:bg-accent/60 flex items-center justify-center gap-2.5"
               >
-                <GoogleIcon />
+                {isLoadingOAuth === "google" ? <Loader2 className="w-4 h-4 animate-spin" /> : <GoogleIcon />}
                 Continue with Google
               </Button>
 
               <Button
                 type="button"
-                onClick={() => signIn("github", { callbackUrl: currentUrl })}
+                onClick={() => {
+                  setIsLoadingOAuth("github");
+                  signIn("github", { callbackUrl: currentUrl });
+                }}
+                disabled={isLoading || isLoadingOAuth !== null}
                 variant="secondary"
                 className="h-10 w-full rounded-lg border border-border/70 bg-card/40 font-medium text-sm text-foreground hover:bg-accent/60 flex items-center justify-center gap-2.5"
               >
-                <GithubIcon />
+                {isLoadingOAuth === "github" ? <Loader2 className="w-4 h-4 animate-spin" /> : <GithubIcon />}
                 Continue with GitHub
               </Button>
 
@@ -409,6 +424,7 @@ function AuthModalContent({
                   type="email"
                   placeholder="you@example.com"
                   autoFocus
+                  disabled={isLoading}
                   className={cn("h-10 border-border/70 bg-background/90 text-foreground placeholder:text-muted-foreground text-sm", { "focus-visible:ring-destructive": signInErrors?.email })}
                 />
                 {signInErrors?.email && <p className="text-xs text-destructive">{signInErrors.email.message}</p>}
@@ -427,6 +443,7 @@ function AuthModalContent({
                     {...registerSignIn("password")}
                     type={showPassword ? "text" : "password"}
                     placeholder="Password"
+                    disabled={isLoading}
                     className={cn("h-10 border-border/70 bg-background/90 pr-10 text-foreground placeholder:text-muted-foreground text-sm", { "focus-visible:ring-destructive": signInErrors?.password })}
                   />
                   <button type="button" className="absolute inset-y-0 right-0 px-3 flex items-center text-muted-foreground hover:text-foreground" onClick={() => setShowPassword(!showPassword)}>
@@ -457,6 +474,7 @@ function AuthModalContent({
                   type="email"
                   placeholder="you@example.com"
                   autoFocus
+                  disabled={isLoading}
                   className={cn("h-10 border-border/70 bg-background/90 text-foreground placeholder:text-muted-foreground text-sm", { "focus-visible:ring-destructive": signUpErrors?.email })}
                 />
                 {signUpErrors?.email && <p className="text-xs text-destructive">{signUpErrors.email.message}</p>}
@@ -470,6 +488,7 @@ function AuthModalContent({
                     {...registerSignUp("password")}
                     type={showPassword ? "text" : "password"}
                     placeholder="Password"
+                    disabled={isLoading}
                     className={cn("h-10 border-border/70 bg-background/90 pr-10 text-foreground placeholder:text-muted-foreground text-sm", { "focus-visible:ring-destructive": signUpErrors?.password })}
                   />
                   <button type="button" className="absolute inset-y-0 right-0 px-3 flex items-center text-muted-foreground hover:text-foreground" onClick={() => setShowPassword(!showPassword)}>
@@ -514,6 +533,7 @@ function AuthModalContent({
                       type="email"
                       placeholder="you@example.com"
                       autoFocus
+                      disabled={isLoading}
                       className={cn("h-10 border-border/70 bg-background/90 text-foreground placeholder:text-muted-foreground text-sm", { "focus-visible:ring-destructive": forgotErrors?.email })}
                     />
                     {forgotErrors?.email && <p className="text-xs text-destructive">{forgotErrors.email.message}</p>}
@@ -558,7 +578,8 @@ function AuthModalContent({
               alt={s.label}
               fill
               sizes="(min-width: 640px) 40vw, 0vw"
-              priority={i === 0}
+              priority={true}
+              fetchPriority={i === 0 ? "high" : "auto"}
               unoptimized
               className="object-cover"
             />
