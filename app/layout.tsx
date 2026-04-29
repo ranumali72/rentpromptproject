@@ -64,9 +64,9 @@ export default async function RootLayout({
         {/* ── Performance: preload critical auth image (LCP on sign-in/up page) ── */}
         <link
           rel="preload"
-          href="/images/auth/slide-1.jpg"
+          href="https://assets.rentprompts.com/slide-1-bfcb4752fb94.webp"
           as="image"
-          type="image/jpeg"
+          type="image/webp"
           fetchPriority="high"
         />
         {/* ── Performance: early DNS + connection to Cloudflare R2 CDN ── */}

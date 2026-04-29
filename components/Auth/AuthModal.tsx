@@ -40,28 +40,28 @@ const MODAL_SLIDES = [
     label: "AI Prompt Studio",
     title: "Create, Sell & Monetize AI Prompts",
     subtitle: "The premier marketplace for AI prompt creators.",
-    image: "/images/auth/slide-1.jpg",
+    image: "https://assets.rentprompts.com/slide-1-bfcb4752fb94.webp",
   },
   {
     id: 1,
     label: "Marketplace",
     title: "Discover Premium Prompts",
     subtitle: "Browse thousands of curated prompts across all AI models.",
-    image: "/images/auth/slide-2.jpg",
+    image: "https://assets.rentprompts.com/slide-2-b167076a3eeb.webp",
   },
   {
     id: 2,
     label: "AI Generation",
     title: "Generate With Any AI Model",
     subtitle: "Run prompts on GPT-4o, Claude, Midjourney & more.",
-    image: "/images/auth/slide-3.jpg",
+    image: "https://assets.rentprompts.com/slide-3-708adb40765e.webp",
   },
   {
     id: 3,
     label: "Creator Tools",
     title: "Build Your Creator Business",
     subtitle: "Analytics, payouts, and tools to grow your prompt empire.",
-    image: "/images/auth/slide-4.jpg",
+    image: "https://assets.rentprompts.com/slide-4-6b4775717f90.webp",
   },
 ];
 const SLIDE_DURATION = 5000;
