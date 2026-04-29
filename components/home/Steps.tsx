@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useLayoutEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { User, Wallet, Rocket, Trophy, ShieldCheck } from "lucide-react";
@@ -57,6 +57,8 @@ const STEPS = [
 export default function FourStepsSection() {
   const [current, setCurrent] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [cardHeight, setCardHeight] = useState<number | null>(null);
+  const measureRefs = useRef<(HTMLDivElement | null)[]>([]);
   const step = STEPS[current];
 
   const goToStep = useCallback((i: number) => {
@@ -84,6 +86,79 @@ export default function FourStepsSection() {
       clearTimeout(advance);
     };
   }, [current]);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const heights = measureRefs.current
+        .map((node) => node?.offsetHeight ?? 0)
+        .filter((height) => height > 0);
+
+      if (heights.length) {
+        setCardHeight(Math.max(...heights));
+      }
+    };
+
+    measure();
+
+    const observer = new ResizeObserver(measure);
+    measureRefs.current.forEach((node) => {
+      if (node) observer.observe(node);
+    });
+
+    window.addEventListener("resize", measure);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
+  const renderCardContent = (item: (typeof STEPS)[number]) => (
+    <div className="flex h-full flex-col items-start gap-8 sm:flex-row">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span
+          className="text-[11px] font-bold uppercase tracking-[0.2em]"
+          style={{ color: item.color }}
+        >
+          {item.tag}
+        </span>
+
+        <h3 className="mt-4 text-2xl font-bold leading-snug text-white md:text-3xl">
+          {item.title}
+        </h3>
+
+        <p className="mt-4 max-w-md text-sm leading-relaxed text-gray-400 md:text-base">
+          {item.desc}
+        </p>
+
+        <Link
+          href={item.href}
+          className="mt-6 inline-flex w-fit max-w-full items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold leading-tight text-white transition-opacity hover:opacity-80 sm:px-5 sm:py-2.5 sm:text-sm"
+          style={{ backgroundColor: `${item.color}dd` }}
+        >
+          <ShieldCheck className="h-4 w-4 shrink-0" />
+          <span className="break-words">{item.highlight}</span>
+        </Link>
+      </div>
+
+      <div
+        className="flex h-28 w-28 shrink-0 items-center justify-center self-center rounded-3xl sm:h-36 sm:w-36 sm:self-start md:h-44 md:w-44"
+        style={{
+          background: `radial-gradient(circle at 40% 40%, ${item.color}40, ${item.color}10)`,
+          border: `1.5px solid ${item.color}40`,
+          boxShadow: `0 0 60px ${item.color}30`,
+        }}
+      >
+        <item.Icon
+          className="h-12 w-12 sm:h-16 sm:w-16 md:h-20 md:w-20"
+          style={{
+            color: item.color,
+            filter: `drop-shadow(0 0 16px ${item.color}88)`,
+          }}
+        />
+      </div>
+    </div>
+  );
 
   return (
     <section className="w-full px-6 py-16 text-white md:px-20 md:py-24">
@@ -155,86 +230,55 @@ export default function FourStepsSection() {
 
         {/* Right: Content card */}
         <div className="flex-1 w-full">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={current}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -16 }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-              className="relative rounded-3xl border border-white/10 bg-[#0f0a1e] p-8 md:p-12 overflow-hidden min-h-[460px] sm:min-h-[430px] md:min-h-[360px] lg:min-h-[320px]"
+          <div className="relative w-full">
+            <div
+              className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0f0a1e] min-h-[360px] sm:min-h-[400px]"
+              style={cardHeight ? { height: `${cardHeight}px` } : undefined}
             >
-              {/* Background glow top-right */}
-              <div
-                className="absolute -top-20 -right-20 w-72 h-72 rounded-full blur-3xl opacity-20 pointer-events-none"
-                style={{ background: step.color }}
-              />
-              {/* Subtle bottom glow */}
-              <div
-                className="absolute bottom-0 left-0 w-full h-1 opacity-40 pointer-events-none"
-                style={{ background: `linear-gradient(to right, transparent, ${step.color}, transparent)` }}
-              />
-
-              <div className="flex h-full flex-col gap-8 sm:flex-row items-start">
-                {/* Text content */}
-                <div className="flex flex-1 min-w-0 flex-col">
-                  <span
-                    className="text-[11px] font-bold uppercase tracking-[0.2em]"
-                    style={{ color: step.color }}
-                  >
-                    {step.tag}
-                  </span>
-
-                  <h3 className="mt-4 min-h-[5rem] text-2xl font-bold leading-snug text-white sm:min-h-[5.5rem] md:min-h-[4.5rem] md:text-3xl">
-                    {step.title}
-                  </h3>
-
-                  <p className="mt-4 min-h-[4.5rem] max-w-md text-sm leading-relaxed text-gray-400 line-clamp-3 md:min-h-[4.75rem] md:text-base">
-                    {step.desc}
-                  </p>
-
-                  <Link
-                    href={step.href}
-                    className="mt-6 inline-flex w-fit items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-80"
-                    style={{ backgroundColor: `${step.color}dd` }}
-                  >
-                    <ShieldCheck className="w-4 h-4" />
-                    {step.highlight}
-                  </Link>
-                </div>
-
-                {/* Icon illustration */}
+              <AnimatePresence mode="wait">
                 <motion.div
                   key={current}
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ duration: 0.35, ease: "easeOut" }}
-                  className="shrink-0 w-36 h-36 md:w-44 md:h-44 rounded-3xl flex items-center justify-center self-center sm:self-start"
-                  style={{
-                    background: `radial-gradient(circle at 40% 40%, ${step.color}40, ${step.color}10)`,
-                    border: `1.5px solid ${step.color}40`,
-                    boxShadow: `0 0 60px ${step.color}30`,
-                  }}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -16 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  className="absolute inset-0 p-8 md:p-12"
                 >
-                  <step.Icon
-                    className="w-16 h-16 md:w-20 md:h-20"
-                    style={{
-                      color: step.color,
-                      filter: `drop-shadow(0 0 16px ${step.color}88)`,
-                    }}
+                  <div
+                    className="absolute -top-20 -right-20 h-72 w-72 rounded-full opacity-20 blur-3xl pointer-events-none"
+                    style={{ background: step.color }}
                   />
-                </motion.div>
-              </div>
+                  <div
+                    className="absolute bottom-0 left-0 h-1 w-full opacity-40 pointer-events-none"
+                    style={{ background: `linear-gradient(to right, transparent, ${step.color}, transparent)` }}
+                  />
 
-              {/* Auto-advance progress bar */}
+                  {renderCardContent(step)}
+                </motion.div>
+              </AnimatePresence>
+
               <div className="absolute bottom-0 left-0 w-full h-1 rounded-b-3xl overflow-hidden bg-white/5">
                 <div
                   className="h-full transition-none rounded-b-3xl"
                   style={{ width: `${progress}%`, backgroundColor: step.color }}
                 />
               </div>
-            </motion.div>
-          </AnimatePresence>
+            </div>
+
+            <div className="pointer-events-none absolute left-0 top-0 -z-10 w-full opacity-0" aria-hidden="true">
+              {STEPS.map((item, index) => (
+                <div
+                  key={item.id}
+                  ref={(node) => {
+                    measureRefs.current[index] = node;
+                  }}
+                  className="rounded-3xl border border-white/10 bg-[#0f0a1e] p-8 md:p-12"
+                >
+                  {renderCardContent(item)}
+                </div>
+              ))}
+            </div>
+          </div>
 
           
         </div>
