@@ -414,9 +414,12 @@ const BlogMultiStepForm = ({ user }) => {
           if (node.format & 2) formatted = `<i>${formatted}</i>`;
           if (node.format & 4) formatted = `<u>${formatted}</u>`;
 
-          // Apply inline styles (color, background-color) if present
+          // Apply inline styles (color, background-color, font-family) if present
           if (node.style && node.style.trim()) {
-            formatted = `<span style="${node.style}">${formatted}</span>`;
+            // Quill's whitelist matcher fails if the font-family has quotes (e.g. "Dancing Script")
+            // We must strip quotes/&quot; so it becomes exactly: font-family: Dancing Script
+            const cleanStyle = node.style.replace(/font-family:\s*(?:["']|&quot;)([^"']+?)(?:["']|&quot;)/g, 'font-family: $1');
+            formatted = `<span style="${cleanStyle}">${formatted}</span>`;
           }
 
           return formatted;
@@ -626,6 +629,50 @@ const BlogMultiStepForm = ({ user }) => {
       fetchBlogs();
     }
   }, [id]);
+
+  // Restore custom DOM attributes (like data-bullet-type) that Quill strips on initial load
+  useEffect(() => {
+    if (!isClient || !formData.richText) return;
+
+    const activeContainerRef = isEditorFullScreen ? quillFullscreenContainerRef : quillContainerRef;
+    
+    const syncBullets = () => {
+      if (!activeContainerRef.current) return;
+      const qlEditor = activeContainerRef.current.querySelector(".ql-editor");
+      if (!qlEditor) return;
+
+      const dummy = document.createElement("div");
+      dummy.innerHTML = formData.richText;
+      const originalUls = Array.from(dummy.querySelectorAll("ul"));
+      const editorUls = Array.from(qlEditor.querySelectorAll("ul"));
+      
+      let changed = false;
+      originalUls.forEach((origUl, index) => {
+        const bulletType = origUl.getAttribute("data-bullet-type");
+        if (bulletType && editorUls[index]) {
+          if (editorUls[index].getAttribute("data-bullet-type") !== bulletType) {
+            editorUls[index].setAttribute("data-bullet-type", bulletType);
+            changed = true;
+          }
+        }
+      });
+      
+      if (changed) {
+         const quillRef = isEditorFullScreen ? quillFsRef : quillNormalRef;
+         if (quillRef.current) {
+            const quill = quillRef.current.getEditor();
+            if (quill && quill.update) quill.update("user");
+         }
+      }
+    };
+
+    // ReactQuill renders the DOM asynchronously. We run this immediately
+    // and also schedule a few retries to guarantee we catch the DOM after it updates.
+    syncBullets();
+    const timeouts = [10, 50, 150, 300, 500].map(ms => setTimeout(syncBullets, ms));
+
+    return () => timeouts.forEach(clearTimeout);
+  }, [formData.richText, isEditorFullScreen, isClient]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -1079,26 +1126,26 @@ const BlogMultiStepForm = ({ user }) => {
 
             const elementChildren = processNode(element, currentFormat);
 
-            // Handle elements with inline styles (span, strong, em, etc.)
+            // Handle elements with inline styles (span, strong, b, em, i, u)
             if (["span", "strong", "b", "em", "i", "u"].includes(tag)) {
               const style = element.getAttribute("style") || "";
-              const colorMatch = style.match(/color:\s*([^;]+)/);
-              const bgColorMatch = style.match(/background-color:\s*([^;]+)/);
 
-              if (colorMatch || bgColorMatch) {
-                // Wrap children with style information
+              if (style.trim()) {
+                // Preserve ALL inline styles (color, background-color, font-family, etc.)
                 const styledChildren = elementChildren.map((child) => {
                   if (child.type === "text") {
-                    return {
-                      ...child,
-                      style: style.trim(),
-                    };
+                    // Merge with any existing style the child may already have
+                    const existingStyle = child.style ? child.style.trim() : "";
+                    const merged = existingStyle
+                      ? `${existingStyle}; ${style.trim()}`
+                      : style.trim();
+                    return { ...child, style: merged };
                   }
                   return child;
                 });
                 results.push(...styledChildren);
               } else {
-                // If no color styles, just return children (preserving formatting)
+                // No inline styles — just pass children through (preserving bold/italic format bits)
                 results.push(...elementChildren);
               }
             } else if (tag === "p") {
@@ -1767,7 +1814,7 @@ const BlogMultiStepForm = ({ user }) => {
         <div className="md:flex mt-6 relative items-start">
           {/* Left Panel */}
           <div
-            className={`md:w-1/2 px-4 md:px-6 ${step === 2 ? "sticky top-[76px] self-start" : ""}`}
+            className={`md:w-1/2 px-4 md:px-6 ${step === 2 ? "md:sticky md:top-[76px] md:self-start" : ""}`}
           >
             {step === 1 && (
               <div>
