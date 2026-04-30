@@ -102,7 +102,7 @@ export default function AuthSplitShell({
           <button
             type="button"
             onClick={() => router.push("/")}
-            className="absolute right-4 top-4 z-50 p-1 text-muted-foreground transition-colors hover:text-foreground sm:right-6 sm:top-6"
+            className="absolute right-4 top-4 z-50 p-1 text-muted-foreground transition-colors hover:text-foreground lg:hidden"
             aria-label="Close"
           >
             <X className="h-6 w-6" />
