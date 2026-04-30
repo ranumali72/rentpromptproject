@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { ArrowRight, SlidersHorizontal, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import Loader from "@/components/Loader";
@@ -175,6 +175,62 @@ function MarketplaceTabIcon({
     default:
       return null;
   }
+}
+
+function SortByIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        d="M5 7.25h11.4M5 12h8.2M5 16.75h5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M18.5 5.5v12.2m0 0-2.45-2.45m2.45 2.45 2.45-2.45"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function FreeFilterIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        d="M12 3.8c4.2 0 7.7 3.1 8.25 7.15.14 1.04-.67 1.95-1.72 1.95h-.4c-.97 0-1.78.73-1.89 1.69l-.1.89a4.16 4.16 0 0 1-8.28 0l-.1-.89a1.9 1.9 0 0 0-1.89-1.69h-.4c-1.05 0-1.86-.91-1.72-1.95C4.3 6.9 7.8 3.8 12 3.8Z"
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9.35 10.55h5.3M10.15 8.1h3.7M10.15 13h2.6"
+        stroke="currentColor"
+        strokeWidth="1.55"
+        strokeLinecap="round"
+      />
+      <path
+        d="M17.55 5.25v1.35M16.88 5.93h1.34"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        opacity="0.9"
+      />
+    </svg>
+  );
 }
 
 const PRODUCT_TAB_VALUES = ["bundles", "ebook", "courses", "code", "other"] as const;
@@ -1077,6 +1133,8 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
 
   const sortValue = queryParams.sort?.[0] || "";
   const sortLabel = useMemo(() => getSortLabel(sortValue), [sortValue]);
+  const shouldShowFreeShortcut = isProductTab(tab);
+  const isFreeFilterActive = queryParams.price?.includes("0") ?? false;
   const activeCount = useMemo(
     () => countActiveFilters(queryParams, activeCategories),
     [activeCategories, queryParams]
@@ -1177,6 +1235,10 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
       }
 
       uniqueValues(values).forEach((value) => {
+        if (key === "price" && value === "0" && shouldShowFreeShortcut) {
+          return;
+        }
+
         chips.push({
           key,
           value,
@@ -1187,7 +1249,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
     });
 
     return chips;
-  }, [activeCategories, filterLabelLookup, filterPanelActiveCategories, queryParams, selectedUseCase]);
+  }, [activeCategories, filterLabelLookup, filterPanelActiveCategories, queryParams, selectedUseCase, shouldShowFreeShortcut]);
 
   const useCaseCategoryValues = useMemo(() => {
     // If a use case is active, prefer the user's manual filter-panel selection
@@ -1489,42 +1551,12 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
           )}
 
           <div className="py-3">
-            <div className="float-right ml-2 mb-2 relative z-10">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="secondaryContrast" className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4" />
-                    {sortLabel}
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-44">
-                  <DropdownMenuLabel>Sort by</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  {[
-                    { label: "Most relevant", value: "" },
-                    { label: "Featured", value: "isFeatured" },
-                    { label: "Most liked", value: "likes" },
-                    { label: "Most popular", value: "purchases" },
-                  ].map((option) => (
-                    <DropdownMenuItem
-                      key={option.value}
-                      onClick={() => handleSortSelection(option.value || undefined)}
-                      className={cn(
-                        sortValue === option.value && "text-[#7c3aed] font-semibold"
-                      )}
-                    >
-                      {option.label}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-
-            <div className="-mb-2">
-              <div className="inline-block mr-2 mb-2 align-middle">
+            <div className="flex min-w-0 flex-col gap-2 lg:flex-row lg:items-center lg:gap-2">
+              <div className="flex items-center justify-between gap-2 lg:contents">
                 <Button
+                  size="sm"
                   variant="secondaryContrast"
-                  className="flex items-center gap-2"
+                  className="shrink-0 gap-1.5 lg:order-1"
                   onClick={() => {
                     setShowFilters((previous) => !previous);
                     setShowMobileFilters((previous) => !previous);
@@ -1533,23 +1565,72 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   <SlidersHorizontal className="h-4 w-4" />
                   All Filters
                 </Button>
+
+                <div className="relative z-10 flex shrink-0 items-center gap-2 lg:order-3">
+                  {shouldShowFreeShortcut && (
+                    <Button
+                      size="sm"
+                      variant={isFreeFilterActive ? "default" : "secondaryContrast"}
+                      className="flex items-center gap-1.5"
+                      onClick={() =>
+                        handleOptionChange("price", "0", !isFreeFilterActive)
+                      }
+                    >
+                      <FreeFilterIcon className="h-4 w-4" />
+                      Free
+                    </Button>
+                  )}
+
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        size="sm"
+                        variant="secondaryContrast"
+                        className="flex items-center gap-1.5"
+                        title={`Current sort: ${sortLabel}`}
+                      >
+                        <SortByIcon className="h-4 w-4" />
+                        Sort By
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-44">
+                      <DropdownMenuLabel>Sort by</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      {[
+                        { label: "Most relevant", value: "" },
+                        { label: "Featured", value: "isFeatured" },
+                        { label: "Most liked", value: "likes" },
+                        { label: "Most popular", value: "purchases" },
+                      ].map((option) => (
+                        <DropdownMenuItem
+                          key={option.value}
+                          onClick={() => handleSortSelection(option.value || undefined)}
+                          className={cn(
+                            sortValue === option.value && "text-[#7c3aed] font-semibold"
+                          )}
+                        >
+                          {option.label}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
               </div>
 
-              {appliedFilterChips.length > 0 && appliedFilterChips.map((chip) => (
-                <div key={`${chip.key}:${chip.value}`} className="inline-block mr-2 mb-2 align-middle">
+              <div className="flex min-w-0 w-full items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 lg:order-2 lg:w-auto lg:flex-1 lg:gap-2 lg:py-1">
+                {appliedFilterChips.map((chip) => (
                   <button
+                    key={`${chip.key}:${chip.value}`}
                     onClick={() => handleAppliedFilterRemove(chip.key, chip.value)}
-                    className="inline-flex items-center gap-1 rounded-full border border-border bg-background/70 px-2.5 py-1 text-xs text-foreground transition-colors hover:border-[#7c3aed]/50 hover:text-[#7c3aed]"
+                    className="inline-flex h-5 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-border bg-background/70 px-2 py-0 text-[10px] leading-none text-foreground transition-colors hover:border-[#7c3aed]/50 hover:text-[#7c3aed] lg:h-auto lg:px-2.5 lg:py-1 lg:text-xs"
                     title={`Remove ${chip.label}`}
                   >
                     <span>{chip.label}</span>
-                    <X className="h-3 w-3" />
+                    <X className="h-2.5 w-2.5 lg:h-3 lg:w-3" />
                   </button>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-            
-            <div className="clear-both" />
           </div>
 
           <div

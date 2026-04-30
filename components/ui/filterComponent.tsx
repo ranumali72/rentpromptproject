@@ -107,7 +107,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                   key={option.value}
                   variant={`${option.checked ? "default" : "secondary"}`}
                   size="sm"
-                  className="h-1.5 sm:h-7 px-3 sm:px-2 text-xs sm:text-[11px] leading-tight rounded-md"
+                  className="h-7 px-3 sm:px-2 text-xs sm:text-[11px] leading-tight rounded-md"
                   onClick={() =>
                     handleCheckboxChange(section.key, option.value, !option.checked)
                   }
