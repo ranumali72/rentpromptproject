@@ -23,11 +23,18 @@ export default function LayoutWrapper({
     pathname.startsWith("/thank-you/course-coming-soon") ||
     pathname.startsWith("/thank-you/brochure-download");
   const isDashboard = pathname.startsWith("/dashboard");
+  const isAuth =
+    pathname.startsWith("/sign-in") ||
+    pathname.startsWith("/sign-up") ||
+    pathname.startsWith("/forgot-password") ||
+    pathname.startsWith("/reset-password") ||
+    pathname.startsWith("/verify-email");
+  const useBareLayout = isAcademy || isDashboard || isAuth;
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
       {/* Header */}
-      {!isAcademy && !isDashboard && (
+      {!useBareLayout && (
         <div className="sticky top-0 z-[100]">
           <HeaderItems user={user} />
         </div>
@@ -36,7 +43,7 @@ export default function LayoutWrapper({
       {/* Main Layout with Sidebar */}
       <div className="flex flex-1 w-full">
         {/* Sidebar */}
-        {!isAcademy && !isDashboard && (
+        {!useBareLayout && (
           <div className="hidden lg:flex lg:shrink-0 lg:self-stretch">
             <SidebarComponent />
           </div>
@@ -47,12 +54,12 @@ export default function LayoutWrapper({
           <main className="flex-1 w-full ">{children}</main>
 
           {/* Footer */}
-          {!isAcademy && !isDashboard && <FooterItems />}
+          {!useBareLayout && <FooterItems />}
         </div>
       </div>
 
       {/* Global Background Generation Banner */}
-      <BackgroundGenerationBanner />
+      {!isAuth && <BackgroundGenerationBanner />}
     </div>
   );
 }

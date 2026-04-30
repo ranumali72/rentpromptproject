@@ -61,6 +61,18 @@ export default async function RootLayout({
   return (
     <html lang="en" className="no-scrollbar">
       <head>
+        {/* ── Performance: preload critical auth image (LCP on sign-in/up page) ── */}
+        <link
+          rel="preload"
+          href="https://assets.rentprompts.com/Celestial%20Laptop%20Mockup-cb3adf3d5af1.webp"
+          as="image"
+          type="image/webp"
+          fetchPriority="high"
+        />
+        {/* ── Performance: early DNS + connection to Cloudflare R2 CDN ── */}
+        <link rel="preconnect" href={process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 ?? "https://testassets.rentprompts.com"} crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 ?? "https://testassets.rentprompts.com"} />
+
         {/* ✅ Organization Schema */}
         <script
           type="application/ld+json"
@@ -185,7 +197,7 @@ export default async function RootLayout({
     
         <TopLoadingBar />
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
-          <Providers>
+          <Providers initialUser={user}>
             <LayoutWrapper user={user}>
               {children}
             </LayoutWrapper>

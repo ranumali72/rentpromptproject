@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { ImageIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
+import { useUser } from "@/app/context/UserContext";
+import { Loader2 } from "lucide-react";
 
 const Step1 = dynamic(
   () => import("@/components/productsteps/stepfirst").then((mod) => mod.Step1),
@@ -297,6 +299,7 @@ export default function MultiStepForm() {
   };
 
   const [step, setStep] = useState(1);
+  const { user: contextUser, isLoadingUser } = useUser();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -596,6 +599,23 @@ export default function MultiStepForm() {
   };
 
   if (!isClient) return null;
+
+  if (isLoadingUser) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-dash">
+        <Loader2 className="h-8 w-8 animate-spin text-white" />
+      </div>
+    );
+  }
+
+  if (!contextUser) {
+    return (
+      <div className="min-h-screen bg-dash w-full flex flex-col">
+        <TopHeader user={null} title="Create Product" buttonName="Products" />
+        <div className="flex-1" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-dash">

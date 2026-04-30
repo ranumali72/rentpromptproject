@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 
 const features = [
   {
@@ -207,6 +207,7 @@ function FeaturePanel({ feature }) {
 }
 
 const UnfairAdvantageSection = () => {
+  const { openModal } = useAuthModal();
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -411,14 +412,14 @@ const UnfairAdvantageSection = () => {
 
           <div className="mt-12 flex items-center justify-center gap-3">
             <p className="text-base text-white/42">Already have an account?</p>
-            <Link href="/sign-in">
+            <button onClick={() => openModal("signin")}>
               <Badge
                 className="flex cursor-pointer items-center gap-1 px-4 py-1.5 text-sm font-medium shadow-sm"
                 variant="default"
               >
                 Sign in <ChevronRight className="h-4 w-4" />
               </Badge>
-            </Link>
+            </button>
           </div>
         </div>
       </section>

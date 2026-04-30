@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Bookmark, Loader2 } from "lucide-react";
 import { StoragePurchaseModal } from "./StoragePurchaseModal";
 import { DropdownMenuItem } from "./ui/dropdown-menu";
+import { useUser } from "@/app/context/UserContext";
 
 
 interface SaveMediaButtonProps {
@@ -36,6 +37,7 @@ export const SaveMediaButton = ({
   const [showStorageModal, setShowStorageModal] = useState(false);
   const [storageModalKey, setStorageModalKey] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
+  const { refreshUser } = useUser();
   const MAX_SIZE_MB = 10;
 
   const handleStoragePurchaseSuccess = (newLimit: number) => {
@@ -153,10 +155,13 @@ export const SaveMediaButton = ({
        if (onSuccessfulSave) {
         onSuccessfulSave();
       }
-      // Update user data if provided
+      // Update user data globally
+      await refreshUser();
+      
       if (user && setUser) {
+        // Fallback for backwards compatibility
         const updatedUser = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`).then(res => res.json());
-        setUser(updatedUser.user);
+        setUser(updatedUser.user || updatedUser.data);
       }
 
     } catch (error) {

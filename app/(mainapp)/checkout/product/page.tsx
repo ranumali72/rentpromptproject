@@ -4,10 +4,12 @@ import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 
 const ProductCheckout = () => {
     const searchParams = useSearchParams();
     const router = useRouter();
+    const { openModal } = useAuthModal();
 
     const productId = searchParams.get("productId");
     const productName = searchParams.get("productName");
@@ -223,9 +225,12 @@ const ProductCheckout = () => {
                 <div className="text-center">
                     <p className="text-sm text-muted-foreground">
                         Already have an account?{" "}
-                        <a href="/sign-in" className="text-primary hover:underline">
+                        <button
+                          onClick={() => openModal("signin")}
+                          className="text-primary hover:underline cursor-pointer border-0 bg-transparent p-0"
+                        >
                             Login
-                        </a>{" "}
+                        </button>{" "}
                         to use your credits instead.
                     </p>
                     <p className="text-xs text-muted-foreground mt-2">
