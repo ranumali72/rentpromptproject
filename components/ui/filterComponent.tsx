@@ -132,7 +132,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
               scrollbar-width: none;
             }
           `}} />
-          <div className="bg-background text-muted-foreground p-4 rounded-md w-11/12 max-w-lg max-h-[90vh] overflow-y-auto mobile-no-scrollbar">
+          <div className="bg-background text-muted-foreground p-4 w-full h-full overflow-y-auto mobile-no-scrollbar">
             <div className="flex justify-between gap-4">
               <Button
               variant="default"

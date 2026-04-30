@@ -1471,7 +1471,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
               scrollbar-width: none;
             }
           `}} />
-          <div className="absolute top-4 left-4 right-4 bottom-4 bg-sidebar shadow-xl rounded-md overflow-y-auto p-3 mobile-no-scrollbar">
+          <div className="absolute inset-0 bg-sidebar shadow-xl overflow-y-auto p-4 mobile-no-scrollbar">
             {isFilterOptionsLoaded ? (
               <FilterComponent
                 sections={filters}
