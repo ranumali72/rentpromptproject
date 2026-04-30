@@ -1,8 +1,16 @@
-// /app/context/UserContext.tsx
 "use client";
 
 import { User } from "../../server/payload-types";
-import React, { createContext, useCallback, useContext, useRef, useState, useEffect } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useRef,
+  useState,
+  useEffect,
+} from "react";
+import { usePathname } from "next/navigation";
+import EmailVerificationModal from "@/components/EmailVerificationModal";
 
 interface UserContextType {
   user: User | null;
@@ -13,33 +21,68 @@ interface UserContextType {
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
+/**
+ * Track login analytics + check if verification modal should show
+ */
+async function recordLoginAndCheck(
+  serverUrl: string,
+): Promise<{ isFirstLoginToday: boolean; authProvider: string } | null> {
+  try {
+    const res = await fetch(`${serverUrl}/api/users/record-login`, {
+      method: "POST",
+      credentials: "include",
+    });
+
+    if (!res.ok) return null;
+
+    const data = await res.json();
+
+    return {
+      isFirstLoginToday: data.isFirstLoginToday === true,
+      authProvider: data.authProvider ?? "email",
+    };
+  } catch {
+    return null;
+  }
+}
+
 export const UserProvider: React.FC<{
   children: React.ReactNode;
-  /** Optional server-side user to seed on first render — avoids flash of "logged out" state */
   initialUser?: User | null;
 }> = ({ children, initialUser = null }) => {
   const [user, setUser] = useState<User | null>(initialUser);
   const [isLoadingUser, setIsLoadingUser] = useState(!initialUser);
-  // Guard against concurrent refreshes
-  const isRefreshingRef = useRef(false);
-  // Keep a ref to latest user so refreshUser closure can read it
-  const userRef = useRef<User | null>(initialUser);
+  const [showVerificationModal, setShowVerificationModal] = useState(false);
 
-  // Keep userRef in sync
+  const pathname = usePathname();
+  const isOnboarding = pathname?.startsWith("/onboarding");
+
+  const isRefreshingRef = useRef(false);
+  const userRef = useRef<User | null>(initialUser);
+  const hasRecordedLogin = useRef(false);
+
+  // Keep ref in sync
   useEffect(() => {
     userRef.current = user;
   }, [user]);
 
+  /**
+   * Safe refresh user (no race conditions)
+   */
   const refreshUser = useCallback(async () => {
-    // Prevent concurrent in-flight refreshes
     if (isRefreshingRef.current) return;
     isRefreshingRef.current = true;
 
     try {
-      // Try to include the JWT in the Authorization header as a fallback
-      // (useful when HttpOnly cookie hasn't propagated yet on client-side navigation)
-      const storedToken = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      const storedToken =
+        typeof window !== "undefined"
+          ? localStorage.getItem("token")
+          : null;
+
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+
       if (storedToken) {
         headers["Authorization"] = `Bearer ${storedToken}`;
       }
@@ -50,12 +93,10 @@ export const UserProvider: React.FC<{
           credentials: "include",
           headers,
           cache: "no-store",
-        }
+        },
       );
 
       if (!response.ok) {
-        // Only clear user if we DON'T already have one set from a direct login.
-        // This prevents a slow/failed meapi from overwriting a freshly authenticated user.
         if (!userRef.current) {
           setUser(null);
         }
@@ -64,43 +105,76 @@ export const UserProvider: React.FC<{
 
       const data = await response.json();
 
-      if (data.data) {
-        setUser(data.data);
-      } else if (data.user) {
-        setUser(data.user);
-      } else {
-        setUser(data);
-      }
+      if (data.data) setUser(data.data);
+      else if (data.user) setUser(data.user);
+      else setUser(data);
     } catch (error) {
       console.error("Failed to fetch user:", error);
-      // On network error, do NOT clear an already-authenticated user
     } finally {
       setIsLoadingUser(false);
       isRefreshingRef.current = false;
     }
   }, []);
 
-  // On mount: if no server-side user was seeded, do a client-side fetch
+  /**
+   * Initial fetch
+   */
   useEffect(() => {
     if (!initialUser) {
       refreshUser();
     } else {
-      // initialUser was seeded from SSR — mark loading done immediately
       setIsLoadingUser(false);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /**
+   * Login tracking + verification modal logic
+   */
+  useEffect(() => {
+    const userId = (user as any)?.id;
+    if (!userId) return;
+
+    if (hasRecordedLogin.current) return;
+    hasRecordedLogin.current = true;
+
+    const serverUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL ?? "";
+
+    recordLoginAndCheck(serverUrl).then((result) => {
+      if (!result) return;
+
+      const { isFirstLoginToday, authProvider } = result;
+      const isVerified = (user as any)?.isVerified;
+      const isEmailUser = !authProvider || authProvider === "email";
+
+      if (isFirstLoginToday && !isVerified && isEmailUser) {
+        setShowVerificationModal(true);
+      }
+    });
+  }, [(user as any)?.id]);
+
   return (
-    <UserContext.Provider value={{ user, setUser, refreshUser, isLoadingUser }}>
+    <UserContext.Provider
+      value={{ user, setUser, refreshUser, isLoadingUser }}
+    >
       {children}
+
+      {!isOnboarding &&
+        showVerificationModal &&
+        (user as any)?.id &&
+        !(user as any)?.isVerified && (
+          <EmailVerificationModal
+            isOpen={showVerificationModal}
+            email={(user as any)?.email}
+            onClose={() => setShowVerificationModal(false)}
+          />
+        )}
     </UserContext.Provider>
   );
 };
 
 export const useUser = () => {
   const context = useContext(UserContext);
-  if (context === undefined) {
+  if (!context) {
     throw new Error("useUser must be used within a UserProvider");
   }
   return context;

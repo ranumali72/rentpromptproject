@@ -2,76 +2,150 @@
 
 import "../../components/Render/global.css";
 import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
+import QuillColorPicker from "./QuillColorPicker";
+import QuillBulletPicker from "./QuillBulletPicker";
 
 const ReactQuill = dynamic(
   async () => {
     await import("react-quill/dist/quill.snow.css");
-    
-    const ReactQuillModule = await import('react-quill');
-    
+
+    const ReactQuillModule = await import("react-quill");
+
     // Register image resize module
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       const Quill = ReactQuillModule.default.Quill;
-      
+
       if (Quill) {
         try {
-          const ImageResize = (await import('quill-resize-image')).default;
-          Quill.register('modules/imageResize', ImageResize);
+          const ImageResize = (await import("quill-resize-image")).default;
+          Quill.register("modules/imageResize", ImageResize);
         } catch (error) {
-          console.error('Failed to register image resize module:', error);
+          console.error("Failed to register image resize module:", error);
         }
         try {
-          const Parchment = Quill.import('parchment');
-          const BaseImage = Quill.import('formats/image');
+          const Parchment = Quill.import("parchment") as any;
+          const BaseImage = Quill.import("formats/image");
           class ExtendedImage extends BaseImage {
             static formats(domNode) {
-              const formats = (BaseImage.formats && BaseImage.formats(domNode)) || {};
-              if (domNode.getAttribute('width')) formats.width = domNode.getAttribute('width');
-              if (domNode.getAttribute('height')) formats.height = domNode.getAttribute('height');
-              if (domNode.style && domNode.style.float) formats.float = domNode.style.float;
-              if (domNode.style && domNode.style.display) formats.display = domNode.style.display;
-              if (domNode.style && domNode.style.margin) formats.margin = domNode.style.margin;
+              const formats =
+                (BaseImage.formats && BaseImage.formats(domNode)) || {};
+              if (domNode.getAttribute("width"))
+                formats.width = domNode.getAttribute("width");
+              if (domNode.getAttribute("height"))
+                formats.height = domNode.getAttribute("height");
+              if (domNode.style && domNode.style.float)
+                formats.float = domNode.style.float;
+              if (domNode.style && domNode.style.display)
+                formats.display = domNode.style.display;
+              if (domNode.style && domNode.style.margin)
+                formats.margin = domNode.style.margin;
               return formats;
             }
             format(name, value) {
-              if (name === 'width' || name === 'height') {
+              if (name === "width" || name === "height") {
                 if (value) this.domNode.setAttribute(name, value);
                 else this.domNode.removeAttribute(name);
-              } else if (name === 'float' || name === 'display' || name === 'margin') {
+              } else if (
+                name === "float" ||
+                name === "display" ||
+                name === "margin"
+              ) {
                 if (value) this.domNode.style[name] = value;
-                else this.domNode.style[name] = '';
+                else this.domNode.style[name] = "";
               } else {
                 super.format(name, value);
               }
             }
           }
-          ExtendedImage.tagName = 'IMG';
+          ExtendedImage.tagName = "IMG";
           Quill.register(ExtendedImage, true);
 
-          const FloatStyle = new Parchment.StyleAttributor('float', 'float', { scope: Parchment.Scope.INLINE, whitelist: ['left','right','none'] });
-          const DisplayStyle = new Parchment.StyleAttributor('display', 'display', { scope: Parchment.Scope.INLINE, whitelist: ['inline','inline-block','block'] });
-          const MarginStyle = new Parchment.StyleAttributor('margin', 'margin', { scope: Parchment.Scope.INLINE });
-          const WidthStyle = new Parchment.StyleAttributor('width', 'width', { scope: Parchment.Scope.INLINE });
-          const HeightStyle = new Parchment.StyleAttributor('height', 'height', { scope: Parchment.Scope.INLINE });
-          Quill.register({
-            'attributors/style/float': FloatStyle,
-            'attributors/style/display': DisplayStyle,
-            'attributors/style/margin': MarginStyle,
-            'attributors/style/width': WidthStyle,
-            'attributors/style/height': HeightStyle,
-          }, true);
+          const StyleAttributorClass =
+            Parchment?.Attributor?.Style ?? Parchment?.StyleAttributor;
+
+          // Register font & align as style-based (writes inline CSS, not classes)
+          const FontStyle = Quill.import("attributors/style/font") as any;
+          if (FontStyle) {
+            FontStyle.whitelist = [
+              "Aptos",
+              "Arial",
+              "Georgia",
+              "Times New Roman",
+              "Verdana",
+              "Open Sans",
+              "Roboto",
+              "Montserrat",
+              "Nunito",
+              "DM Sans",
+              "Merriweather",
+              "EB Garamond",
+              "Playfair Display",
+              "Cormorant",
+              "Cinzel",
+              "Pacifico",
+              "Dancing Script",
+              "Great Vibes",
+              "Lobster",
+              "Raleway",
+              "Poppins",
+              "Bebas Neue",
+              "Anton",
+              "Abril Fatface",
+            ];
+            Quill.register(FontStyle, true);
+          }
+
+          const AlignStyle = Quill.import("attributors/style/align");
+          if (AlignStyle) Quill.register(AlignStyle, true);
+
+          // Register image-related custom style attributors (float, display, margin, width, height)
+          // These are NOT built-in Quill attributors, so we must create them with StyleAttributor.
+          if (StyleAttributorClass && Parchment?.Scope) {
+            const FloatStyle = new StyleAttributorClass("float", "float", {
+              scope: Parchment.Scope.INLINE,
+              whitelist: ["left", "right", "none"],
+            });
+            const DisplayStyle = new StyleAttributorClass(
+              "display",
+              "display",
+              {
+                scope: Parchment.Scope.INLINE,
+                whitelist: ["inline", "inline-block", "block"],
+              },
+            );
+            const MarginStyle = new StyleAttributorClass("margin", "margin", {
+              scope: Parchment.Scope.INLINE,
+            });
+            const WidthStyle = new StyleAttributorClass("width", "width", {
+              scope: Parchment.Scope.INLINE,
+            });
+            const HeightStyle = new StyleAttributorClass("height", "height", {
+              scope: Parchment.Scope.INLINE,
+            });
+            Quill.register(
+              {
+                "attributors/style/float": FloatStyle,
+                "attributors/style/display": DisplayStyle,
+                "attributors/style/margin": MarginStyle,
+                "attributors/style/width": WidthStyle,
+                "attributors/style/height": HeightStyle,
+              },
+              true,
+            );
+          }
         } catch (error) {
-          console.error('Failed to extend Quill image formats:', error);
+          console.error("Failed to extend Quill image formats:", error);
         }
       }
     }
-    
+
     return ReactQuillModule;
   },
   {
     ssr: false,
-  }
+  },
 );
 
 import TopHeader from "@/components/ui/topheader";
@@ -96,6 +170,13 @@ const BlogMultiStepForm = ({ user }) => {
   const [isClient, setIsClient] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditorFullScreen, setIsEditorFullScreen] = useState(false);
+
+  // Container div refs — used by QuillColorPicker to grab the Quill instance via DOM
+  const quillContainerRef = useRef<HTMLDivElement>(null);
+  const quillFullscreenContainerRef = useRef<HTMLDivElement>(null);
+  // Direct ReactQuill refs — used to imperatively call quill.format() from custom toolbar
+  const quillNormalRef = useRef<any>(null);
+  const quillFsRef = useRef<any>(null);
 
   const toggleEditorFullScreen = () => {
     setIsEditorFullScreen(!isEditorFullScreen);
@@ -164,30 +245,34 @@ const BlogMultiStepForm = ({ user }) => {
 
   const validateStep3 = () => {
     let isValid = true;
-    
+
     // Reset errors
     setTagError("");
     setTimeError("");
     setError("");
-    
+
     // Validate tags
     if (!formData.tags || formData.tags.trim() === "") {
       setTagError("Please select a tag for your blog");
       isValid = false;
     }
-    
+
     // Validate reading time
-    if (!formData.time || formData.time === "" || parseInt(formData.time) <= 0) {
+    if (
+      !formData.time ||
+      formData.time === "" ||
+      parseInt(formData.time) <= 0
+    ) {
       setTimeError("Please enter a valid reading time (minimum 1 minute)");
       isValid = false;
     }
-    
+
     // Validate images
     if (!formData.images || formData.images.length === 0) {
       setError("Please upload at least one image for your blog");
       isValid = false;
     }
-    
+
     return isValid;
   };
 
@@ -196,6 +281,7 @@ const BlogMultiStepForm = ({ user }) => {
   const [tagError, setTagError] = useState("");
   const [timeError, setTimeError] = useState("");
   const [imageUpload, setImageUpload] = useState(false);
+  const [inlineImages, setInlineImages] = useState<any[]>([]);
   const fileInputRef = useRef(null);
 
   const [loading, setLoading] = useState(false);
@@ -237,53 +323,67 @@ const BlogMultiStepForm = ({ user }) => {
         // Extract text content from richText HTML (remove images and empty elements)
         const extractTextFromHTML = (html: string): string => {
           if (!html) return "";
-          
+
           // Create a temporary div to parse HTML
-          const tempDiv = document.createElement('div');
+          const tempDiv = document.createElement("div");
           tempDiv.innerHTML = html;
-          
+
           // Remove all img tags to prevent localStorage quota errors
-          const images = tempDiv.querySelectorAll('img');
-          images.forEach(img => img.remove());
-          
-          // Remove empty paragraphs and other empty elements
+          const images = tempDiv.querySelectorAll("img");
+          images.forEach((img) => img.remove());
+
+          // Remove empty paragraphs and other empty elements.
+          // IMPORTANT: Do NOT remove <br> elements — they represent intentional
+          // blank lines in Quill (<p><br></p>) and must be preserved.
           const removeEmptyElements = (element: HTMLElement) => {
             const children = Array.from(element.children);
             children.forEach((child) => {
+              const childTag = (child as HTMLElement).tagName?.toLowerCase();
+
+              // Never touch <br> — it's a meaningful blank-line marker in Quill
+              if (childTag === "br") return;
+
               // Recursively check children first
               removeEmptyElements(child as HTMLElement);
-              
-              // Remove if element is empty (no text content and no children)
-              if (child.textContent?.trim() === '' && child.children.length === 0) {
+
+              // Remove if element is truly empty (no text, no children including <br>)
+              if (
+                child.textContent?.trim() === "" &&
+                child.children.length === 0
+              ) {
                 child.remove();
               }
             });
           };
-          
+
           removeEmptyElements(tempDiv);
-          
+
           // If everything is empty, return empty string
           const finalContent = tempDiv.innerHTML.trim();
-          if (finalContent === '' || finalContent === '<p></p>' || finalContent === '<p><br></p>') {
+          if (
+            finalContent === "" ||
+            finalContent === "<p></p>" ||
+            finalContent === "<p><br></p>"
+          ) {
             return "";
           }
-          
+
           // Return the HTML without images and empty elements
           return finalContent;
         };
-        
+
         const textOnlyRichText = extractTextFromHTML(formData.richText);
-        
+
         // Save form data with text-only richText (no images)
         const formDataToSave = {
           ...formData,
-          richText: textOnlyRichText
+          richText: textOnlyRichText,
         };
-        
+
         localStorage.setItem(STORAGE_KEY_FORM, JSON.stringify(formDataToSave));
         localStorage.setItem(STORAGE_KEY_STEP, step.toString());
       } catch (error: any) {
-        console.error('Error saving to localStorage:', error);
+        console.error("Error saving to localStorage:", error);
       }
     }
   }, [formData, step, isClient, id]);
@@ -294,121 +394,151 @@ const BlogMultiStepForm = ({ user }) => {
       const updated = { ...prev, [field]: value };
       return updated;
     });
-    
+
     // Clear specific errors when user types
     if (field === "time") setTimeError("");
     if (field === "tags") setTagError("");
   };
 
-const payloadRichTextToHTML = (richText: any): string => {
-  if (!richText) return "";
+  const payloadRichTextToHTML = (richText: any): string => {
+    if (!richText) return "";
 
-  const root = richText.root || richText;
-  if (!Array.isArray(root.children)) return "";
+    const root = richText.root || richText;
+    if (!Array.isArray(root.children)) return "";
 
-  const renderNode = (node: any): string => {
-    if (!node) return "";
+    const renderNode = (node: any): string => {
+      if (!node) return "";
 
-    switch (node.type) {
-      case "text": {
-        let formatted = node.text || "";
-        if (node.format & 1) formatted = `<b>${formatted}</b>`;
-        if (node.format & 2) formatted = `<i>${formatted}</i>`;
-        if (node.format & 4) formatted = `<u>${formatted}</u>`;
-        
-        // Apply inline styles (color, background-color) if present
-        if (node.style && node.style.trim()) {
-          formatted = `<span style="${node.style}">${formatted}</span>`;
+      switch (node.type) {
+        case "text": {
+          let formatted = node.text || "";
+          if (node.format & 1) formatted = `<b>${formatted}</b>`;
+          if (node.format & 2) formatted = `<i>${formatted}</i>`;
+          if (node.format & 4) formatted = `<u>${formatted}</u>`;
+
+          // Apply inline styles (color, background-color, font-family) if present
+          if (node.style && node.style.trim()) {
+            // Quill's whitelist matcher fails if the font-family has quotes (e.g. "Dancing Script")
+            // We must strip quotes/&quot; so it becomes exactly: font-family: Dancing Script
+            const cleanStyle = node.style.replace(/font-family:\s*(?:["']|&quot;)([^"']+?)(?:["']|&quot;)/g, 'font-family: $1');
+            formatted = `<span style="${cleanStyle}">${formatted}</span>`;
+          }
+
+          return formatted;
         }
-        
-        return formatted;
+
+        case "linebreak":
+          // Lexical linebreak node = blank line in Quill (<br> inside a paragraph)
+          return "<br>";
+
+        case "link":
+          const url = node.fields?.url || node.url || "#";
+          const linkStyle =
+            node.style && node.style.trim() ? ` style="${node.style}"` : "";
+          return `<a href="${url}"${linkStyle}>${node.children?.map(renderNode).join("")}</a>`;
+
+        case "paragraph":
+          const pStyle =
+            node.style && node.style.trim() ? ` style="${node.style}"` : "";
+          return `<p${pStyle}>${node.children?.map(renderNode).join("") || ""}</p>`;
+
+        case "list": {
+          const listTag = node.listType === "number" ? "ol" : "ul";
+          // Prefer bulletType (custom style) over legacy listStyleType
+          const bulletType = node.bulletType as string | undefined;
+          const listStyleType = node.listStyleType as string | undefined;
+          const listStyle = bulletType
+            ? `list-style:none;padding-left:20px;`
+            : listStyleType
+              ? `list-style-type:${listStyleType};padding-left:20px;`
+              : `list-style:${node.listType === "number" ? "decimal" : "disc"};padding-left:20px;`;
+          const bulletAttr = bulletType
+            ? ` data-bullet-type="${bulletType}"`
+            : "";
+          const items = node.children
+            ?.map((li: any) => {
+              const liStyle = bulletType
+                ? ` style="padding-left:1.4em;position:relative;"`
+                : li.listStyleType
+                  ? ` style="list-style-type:${li.listStyleType};"`
+                  : "";
+              return `<li${liStyle}>${li.children?.map(renderNode).join("") || ""}</li>`;
+            })
+            .join("");
+          return `<${listTag}${bulletAttr} style="${listStyle}">${items}</${listTag}>`;
+        }
+
+        case "image":
+          return `<img src="${node.src}" alt="${node.alt || ""}" />`;
+
+        case "block":
+          // Handle Lexical block nodes (e.g., image blocks)
+          if (node.fields?.blockType === "image") {
+            // Extract image URL - handle both object and string formats
+            let imgSrc = "";
+            if (
+              typeof node.fields.image === "object" &&
+              node.fields.image?.url
+            ) {
+              imgSrc = node.fields.image.url;
+            } else if (typeof node.fields.image === "string") {
+              imgSrc = node.fields.image;
+            }
+
+            const imgAlt = node.fields.blockName || "";
+            const width = node.fields.width;
+            const height = node.fields.height;
+            const float = node.fields.float;
+            const display = node.fields.display;
+            const margin = node.fields.margin;
+
+            // Build style string and attributes
+            let styleStr = "";
+            let attrs = "";
+
+            if (width) {
+              styleStr += `width:${width};`;
+              // Also add as attribute if it's a pixel value for ReactQuill resizer
+              const widthNum = width.replace(/px$/, "");
+              if (/^\d+(\.\d+)?px$/.test(width)) {
+                attrs += ` width="${widthNum}"`;
+              }
+            }
+            if (height) {
+              styleStr += `height:${height};`;
+              const heightNum = height.replace(/px$/, "");
+              if (/^\d+(\.\d+)?px$/.test(height)) {
+                attrs += ` height="${heightNum}"`;
+              }
+            }
+            if (float) styleStr += `float:${float};`;
+            if (display) styleStr += `display:${display};`;
+            if (margin) styleStr += `margin:${margin};`;
+
+            return `<img src="${imgSrc}" alt="${imgAlt}"${attrs} ${styleStr ? `style="${styleStr}"` : ""} />`;
+          }
+          return node.children?.map(renderNode).join("") || "";
+
+        case "heading":
+          if (node.tag && node.tag.match(/^h[1-6]$/)) {
+            const hStyle =
+              node.style && node.style.trim() ? ` style="${node.style}"` : "";
+            return `<${node.tag}${hStyle}>${node.children?.map(renderNode).join("")}</${node.tag}>`;
+          }
+          return `<div>${node.children?.map(renderNode).join("")}</div>`;
+
+        default:
+          if (node.type?.match(/^h[1-6]$/)) {
+            const hStyle2 =
+              node.style && node.style.trim() ? ` style="${node.style}"` : "";
+            return `<${node.type}${hStyle2}>${node.children?.map(renderNode).join("")}</${node.type}>`;
+          }
+          return node.children?.map(renderNode).join("") || "";
       }
+    };
 
-      case "link":
-        const url = node.fields?.url || node.url || "#";
-        const linkStyle = node.style && node.style.trim() ? ` style="${node.style}"` : "";
-        return `<a href="${url}"${linkStyle}>${node.children?.map(renderNode).join("")}</a>`;
-
-      case "paragraph":
-        const pStyle = node.style && node.style.trim() ? ` style="${node.style}"` : "";
-        return `<p${pStyle}>${node.children?.map(renderNode).join("") || ""}</p>`;
-
-      case "list":
-        const listTag = node.listType === "number" ? "ol" : "ul";
-        const items = node.children
-          ?.map(
-            (li: any) =>
-              `<li>${li.children?.map(renderNode).join("") || ""}</li>`
-          )
-          .join("");
-        return `<${listTag} style="list-style:${node.listType === "number" ? "decimal" : "disc"};padding-left:20px;">${items}</${listTag}>`;
-
-      case "image":
-        return `<img src="${node.src}" alt="${node.alt || ""}" />`;
-
-      case "block":
-        // Handle Lexical block nodes (e.g., image blocks)
-        if (node.fields?.blockType === "image") {
-          // Extract image URL - handle both object and string formats
-          let imgSrc = "";
-          if (typeof node.fields.image === 'object' && node.fields.image?.url) {
-            imgSrc = node.fields.image.url;
-          } else if (typeof node.fields.image === 'string') {
-            imgSrc = node.fields.image;
-          }
-          
-          const imgAlt = node.fields.blockName || "";
-          const width = node.fields.width;
-          const height = node.fields.height;
-          const float = node.fields.float;
-          const display = node.fields.display;
-          const margin = node.fields.margin;
-          
-          // Build style string and attributes
-          let styleStr = "";
-          let attrs = "";
-          
-          if (width) {
-            styleStr += `width:${width};`;
-            // Also add as attribute if it's a pixel value for ReactQuill resizer
-            const widthNum = width.replace(/px$/, "");
-            if (/^\d+(\.\d+)?px$/.test(width)) {
-              attrs += ` width="${widthNum}"`;
-            }
-          }
-          if (height) {
-            styleStr += `height:${height};`;
-            const heightNum = height.replace(/px$/, "");
-            if (/^\d+(\.\d+)?px$/.test(height)) {
-              attrs += ` height="${heightNum}"`;
-            }
-          }
-          if (float) styleStr += `float:${float};`;
-          if (display) styleStr += `display:${display};`;
-          if (margin) styleStr += `margin:${margin};`;
-          
-          return `<img src="${imgSrc}" alt="${imgAlt}"${attrs} ${styleStr ? `style="${styleStr}"` : ""} />`;
-        }
-        return node.children?.map(renderNode).join("") || "";
-
-      case "heading":
-        if (node.tag && node.tag.match(/^h[1-6]$/)) {
-          const hStyle = node.style && node.style.trim() ? ` style="${node.style}"` : "";
-          return `<${node.tag}${hStyle}>${node.children?.map(renderNode).join("")}</${node.tag}>`;
-        }
-        return `<div>${node.children?.map(renderNode).join("")}</div>`;
-
-      default:
-        if (node.type?.match(/^h[1-6]$/)) {
-          const hStyle2 = node.style && node.style.trim() ? ` style="${node.style}"` : "";
-          return `<${node.type}${hStyle2}>${node.children?.map(renderNode).join("")}</${node.type}>`;
-        }
-        return node.children?.map(renderNode).join("") || "";
-    }
+    return root.children.map(renderNode).join("");
   };
-
-  return root.children.map(renderNode).join("");
-};
 
   useEffect(() => {
     if (!user) {
@@ -428,7 +558,7 @@ const payloadRichTextToHTML = (richText: any): string => {
                 "Content-Type": "application/json",
               },
               credentials: "include",
-            }
+            },
           );
 
           if (response.ok) {
@@ -439,34 +569,38 @@ const payloadRichTextToHTML = (richText: any): string => {
             const imageUrlToIdMap = new Map<string, string>();
             const extractImageMappings = (node: any) => {
               if (!node) return;
-              
-              if (node.type === 'block' && node.fields?.blockType === 'image') {
+
+              if (node.type === "block" && node.fields?.blockType === "image") {
                 const imageData = node.fields.image;
-                if (typeof imageData === 'object' && imageData?.url && imageData?.id) {
+                if (
+                  typeof imageData === "object" &&
+                  imageData?.url &&
+                  imageData?.id
+                ) {
                   imageUrlToIdMap.set(imageData.url, imageData.id);
                 }
               }
-              
+
               if (node.children && Array.isArray(node.children)) {
                 node.children.forEach(extractImageMappings);
               }
             };
-            
+
             if (blogsData?.richText?.root) {
               extractImageMappings(blogsData.richText.root);
             }
-            
+
             // Store the mapping in a ref or state for later use
             // We'll store it in sessionStorage with the blog ID as key
             if (imageUrlToIdMap.size > 0) {
               sessionStorage.setItem(
                 `blog-image-map-${id}`,
-                JSON.stringify(Array.from(imageUrlToIdMap.entries()))
+                JSON.stringify(Array.from(imageUrlToIdMap.entries())),
               );
             }
 
             const richTextHTML = payloadRichTextToHTML(
-              blogsData?.richText || {}
+              blogsData?.richText || {},
             );
             const blogStatus = blogsData.status;
 
@@ -498,6 +632,50 @@ const payloadRichTextToHTML = (richText: any): string => {
     }
   }, [id]);
 
+  // Restore custom DOM attributes (like data-bullet-type) that Quill strips on initial load
+  useEffect(() => {
+    if (!isClient || !formData.richText) return;
+
+    const activeContainerRef = isEditorFullScreen ? quillFullscreenContainerRef : quillContainerRef;
+    
+    const syncBullets = () => {
+      if (!activeContainerRef.current) return;
+      const qlEditor = activeContainerRef.current.querySelector(".ql-editor");
+      if (!qlEditor) return;
+
+      const dummy = document.createElement("div");
+      dummy.innerHTML = formData.richText;
+      const originalUls = Array.from(dummy.querySelectorAll("ul"));
+      const editorUls = Array.from(qlEditor.querySelectorAll("ul"));
+      
+      let changed = false;
+      originalUls.forEach((origUl, index) => {
+        const bulletType = origUl.getAttribute("data-bullet-type");
+        if (bulletType && editorUls[index]) {
+          if (editorUls[index].getAttribute("data-bullet-type") !== bulletType) {
+            editorUls[index].setAttribute("data-bullet-type", bulletType);
+            changed = true;
+          }
+        }
+      });
+      
+      if (changed) {
+         const quillRef = isEditorFullScreen ? quillFsRef : quillNormalRef;
+         if (quillRef.current) {
+            const quill = quillRef.current.getEditor();
+            if (quill && quill.update) quill.update("user");
+         }
+      }
+    };
+
+    // ReactQuill renders the DOM asynchronously. We run this immediately
+    // and also schedule a few retries to guarantee we catch the DOM after it updates.
+    syncBullets();
+    const timeouts = [10, 50, 150, 300, 500].map(ms => setTimeout(syncBullets, ms));
+
+    return () => timeouts.forEach(clearTimeout);
+  }, [formData.richText, isEditorFullScreen, isClient]);
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) {
@@ -525,7 +703,7 @@ const payloadRichTextToHTML = (richText: any): string => {
             method: "POST",
             credentials: "include",
             body: fileFormData,
-          }
+          },
         );
 
         const mediaData = await mediaRes.json();
@@ -536,7 +714,7 @@ const payloadRichTextToHTML = (richText: any): string => {
                   id: item?.id,
                   image: item?.url,
                   filename: item?.filename,
-                })
+                }),
               )
             : mediaData.doc?.url
               ? [
@@ -621,22 +799,156 @@ const payloadRichTextToHTML = (richText: any): string => {
     return () => clearTimeout(timer);
   }, []);
 
-  const modules = React.useMemo(() => ({
-    toolbar: [
-      [{ header: [1, 2, 3, 4, 5, 6, false] }],
-      [{ list: "bullet" }],
-      ["bold", "italic", "underline"],
-      [{ color: [] }, { background: [] }],
-      ["link", "image"],
-      ["clean"],
-    ],
-    imageResize: {},
-  }), []);
+  // Handle copying and pasting images into the editor
+  const handleQuillPaste = async (e: React.ClipboardEvent<HTMLDivElement>) => {
+    const clipboardData = e.clipboardData;
+    if (!clipboardData || !clipboardData.items) return;
+
+    let hasImage = false;
+    for (let i = 0; i < clipboardData.items.length; i++) {
+      if (clipboardData.items[i].type.indexOf("image") !== -1) {
+        hasImage = true;
+        break;
+      }
+    }
+
+    // Only intercept if there's an actual image file being pasted. Let text paste normally.
+    if (!hasImage) return;
+
+    // IMPORTANT: Both preventDefault AND stopPropagation are needed.
+    // - preventDefault: stops the browser from inserting raw clipboard content
+    // - stopPropagation: stops Quill's OWN clipboard module from also firing —
+    //   Quill reads clipboardData directly and does NOT check defaultPrevented,
+    //   so without stopPropagation it inserts a broken blob/file reference on top
+    //   of our uploaded image (causing the MP4 icon / invisible image bug).
+    e.preventDefault();
+    e.stopPropagation();
+
+    for (let i = 0; i < clipboardData.items.length; i++) {
+      const item = clipboardData.items[i];
+      if (item.type.indexOf("image") !== -1) {
+        const file = item.getAsFile();
+        if (file) {
+          await uploadPastedImage(file);
+        }
+      }
+    }
+  };
+
+  const uploadPastedImage = async (file: File) => {
+    const toastId = toast.loading("Uploading pasted image...");
+
+    // Get the Quill instance from the active container's .ql-container DOM element.
+    // ReactQuill (class component) stores the quill instance as __quill on .ql-container.
+    const activeContainerRef = isEditorFullScreen
+      ? quillFullscreenContainerRef
+      : quillContainerRef;
+    const container = activeContainerRef.current;
+    const qlContainer = container?.querySelector(".ql-container") as any;
+    const quill = qlContainer?.__quill;
+
+    if (!quill) {
+      toast.error("Editor instance not initialized.", { id: toastId });
+      return;
+    }
+
+    const fileFormData = new FormData();
+    fileFormData.append("file", file);
+
+    try {
+      const mediaRes = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media?depth=0`,
+        {
+          method: "POST",
+          credentials: "include",
+          body: fileFormData,
+        },
+      );
+
+      const mediaData = await mediaRes.json();
+      if (mediaRes.ok) {
+        // Handle payload array or object responses
+        const doc = Array.isArray(mediaData.doc)
+          ? mediaData.doc[0]
+          : mediaData.doc;
+        const url = doc?.url;
+        const id = doc?.id;
+        const filename = doc?.filename || file.name;
+
+        if (url) {
+          // Ensure the URL is absolute — Payload sometimes returns a relative path.
+          // Quill will insert it as-is into the <img src>, and we need the stored URL
+          // to exactly match imgSrc from getAttribute("src") in htmlToPayloadRichText.
+          const absoluteUrl = url.startsWith("http")
+            ? url
+            : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}${url}`;
+
+          // 1. Maintain in separate inline map so Payload compiler maps the ID properly on save.
+          // Key must be 'url' (not 'image') to match Structure 2 in htmlToPayloadRichText.
+          setInlineImages((prev) => [
+            ...prev,
+            { id, url: absoluteUrl, filename },
+          ]);
+
+          // 2. Insert into the editor with the absolute URL (ensures src matches dict lookup)
+          const range = quill.getSelection(true);
+          const index = range ? range.index : quill.getLength();
+          quill.insertEmbed(index, "image", absoluteUrl);
+          quill.setSelection(index + 1);
+
+          toast.success("Image added from clipboard!", { id: toastId });
+        } else {
+          throw new Error("Missing URL in server response");
+        }
+      } else {
+        throw new Error("Upload failed on server");
+      }
+    } catch (err) {
+      console.error("Paste upload error:", err);
+      toast.error("Failed to upload pasted image. Please try again.", {
+        id: toastId,
+      });
+    }
+  };
+
+  // Custom toolbar ID — Quill will attach to this container
+  const TOOLBAR_ID = "quill-custom-toolbar";
+  const TOOLBAR_FULLSCREEN_ID = "quill-custom-toolbar-fs";
+
+  const modules = React.useMemo(
+    () => ({
+      toolbar: {
+        container: `#${TOOLBAR_ID}`,
+      },
+      clipboard: {
+        matchVisual: false,
+      },
+      imageResize: {},
+    }),
+    [],
+  );
+
+  const modulesFullscreen = React.useMemo(
+    () => ({
+      toolbar: {
+        container: `#${TOOLBAR_FULLSCREEN_ID}`,
+      },
+      clipboard: {
+        matchVisual: false,
+      },
+      imageResize: {},
+    }),
+    [],
+  );
 
   const formats = [
     "header",
     "list",
     "bullet",
+    "ordered",
+    "indent",
+    "align",
+    "font",
     "bold",
     "italic",
     "underline",
@@ -651,68 +963,474 @@ const payloadRichTextToHTML = (richText: any): string => {
     "margin",
   ];
 
-// Helper function to check if image source is base64
-const isBase64Image = (src: string): boolean => {
-  return src.startsWith('data:image/');
-};
+  // Helper function to check if image source is base64
+  const isBase64Image = (src: string): boolean => {
+    return src.startsWith("data:image/");
+  };
 
-// Helper function to upload base64 image to media collection
-const uploadBase64Image = async (base64String: string): Promise<{ id: string; url: string } | null> => {
-  try {
-    // Extract the base64 data and mime type
-    const matches = base64String.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
-    if (!matches || matches.length !== 3) {
-      throw new Error('Invalid base64 string');
-    }
-
-    const mimeType = matches[1];
-    const base64Data = matches[2];
-
-    // Convert base64 to blob
-    const byteCharacters = atob(base64Data);
-    const byteNumbers = new Array(byteCharacters.length);
-    for (let i = 0; i < byteCharacters.length; i++) {
-      byteNumbers[i] = byteCharacters.charCodeAt(i);
-    }
-    const byteArray = new Uint8Array(byteNumbers);
-    const blob = new Blob([byteArray], { type: mimeType });
-
-    // Create a file from blob
-    const extension = mimeType.split('/')[1];
-    const fileName = `blog-image-${Date.now()}.${extension}`;
-    const file = new File([blob], fileName, { type: mimeType });
-
-    // Upload to media collection
-    const formData = new FormData();
-    formData.append('file', file);
-
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media?depth=0`,
-      {
-        method: 'POST',
-        credentials: 'include',
-        body: formData,
+  // Helper function to upload base64 image to media collection
+  const uploadBase64Image = async (
+    base64String: string,
+  ): Promise<{ id: string; url: string } | null> => {
+    try {
+      // Extract the base64 data and mime type
+      const matches = base64String.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
+      if (!matches || matches.length !== 3) {
+        throw new Error("Invalid base64 string");
       }
-    );
 
-    if (!response.ok) {
-      throw new Error('Failed to upload image');
+      const mimeType = matches[1];
+      const base64Data = matches[2];
+
+      // Convert base64 to blob
+      const byteCharacters = atob(base64Data);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: mimeType });
+
+      // Create a file from blob
+      const extension = mimeType.split("/")[1];
+      const fileName = `blog-image-${Date.now()}.${extension}`;
+      const file = new File([blob], fileName, { type: mimeType });
+
+      // Upload to media collection
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media?depth=0`,
+        {
+          method: "POST",
+          credentials: "include",
+          body: formData,
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to upload image");
+      }
+
+      const mediaData = await response.json();
+      return {
+        id: mediaData.doc?.id || "",
+        url: mediaData.doc?.url || "",
+      };
+    } catch (error) {
+      console.error("Error uploading base64 image:", error);
+      return null;
     }
+  };
 
-    const mediaData = await response.json();
-    return {
-      id: mediaData.doc?.id || '',
-      url: mediaData.doc?.url || ''
-    };
-  } catch (error) {
-    console.error('Error uploading base64 image:', error);
-    return null;
-  }
-};
+  const htmlToPayloadRichText = async (
+    htmlString: string,
+    images: any[] = [],
+    blogId?: string,
+  ): Promise<any> => {
+    try {
+      if (!htmlString || htmlString.trim() === "") {
+        return {
+          root: {
+            children: [],
+            direction: "ltr",
+            format: "",
+            indent: 0,
+            type: "root",
+            version: 1,
+          },
+        };
+      }
 
-const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blogId?: string): Promise<any> => {
-  try {
-    if (!htmlString || htmlString.trim() === "") {
+      // Safety check: if htmlString is already an object (Payload format), return it as-is
+      if (typeof htmlString === "object") {
+        console.warn(
+          "htmlToPayloadRichText received an object instead of HTML string, returning as-is",
+        );
+        return htmlString;
+      }
+
+      const isValidUrl = (url: string): boolean => {
+        try {
+          new URL(url);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      };
+
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlString, "text/html");
+
+      // Find all images with base64 sources and upload them
+      const imgElements = doc.querySelectorAll("img");
+      const base64UploadPromises: Promise<void>[] = [];
+
+      imgElements.forEach((img) => {
+        const src = img.getAttribute("src");
+        if (src && isBase64Image(src)) {
+          // Upload base64 image and replace src
+          const uploadPromise = uploadBase64Image(src)
+            .then((mediaData) => {
+              if (mediaData && mediaData.url) {
+                img.setAttribute("src", mediaData.url);
+                // Store media ID as a data attribute for later use
+                img.setAttribute("data-media-id", mediaData.id);
+              }
+            })
+            .catch((error) => {
+              console.error("Failed to upload base64 image:", error);
+              // Keep the base64 image if upload fails
+            });
+          base64UploadPromises.push(uploadPromise);
+        }
+      });
+
+      // Wait for all base64 images to be uploaded
+      await Promise.all(base64UploadPromises);
+
+      const processNode = (node: Node, inheritedFormat = 0): any[] => {
+        const results: any[] = [];
+
+        node.childNodes.forEach((childNode) => {
+          if (childNode.nodeType === Node.TEXT_NODE) {
+            const text = childNode.textContent;
+            if (text && text.trim() !== "") {
+              results.push({
+                detail: 0,
+                format: inheritedFormat,
+                mode: "normal",
+                style: "",
+                text,
+                type: "text",
+                version: 1,
+              });
+            } else if (text && text.includes(" ")) {
+              results.push({
+                detail: 0,
+                format: inheritedFormat,
+                mode: "normal",
+                style: "",
+                text: " ",
+                type: "text",
+                version: 1,
+              });
+            }
+          } else if (childNode.nodeType === Node.ELEMENT_NODE) {
+            const element = childNode as HTMLElement;
+            const tag = element.tagName.toLowerCase();
+
+            let currentFormat = inheritedFormat;
+            if (tag === "b" || tag === "strong") currentFormat |= 1;
+            if (tag === "i" || tag === "em") currentFormat |= 2;
+            if (tag === "u") currentFormat |= 4;
+
+            const elementChildren = processNode(element, currentFormat);
+
+            // Handle elements with inline styles (span, strong, b, em, i, u)
+            if (["span", "strong", "b", "em", "i", "u"].includes(tag)) {
+              const style = element.getAttribute("style") || "";
+
+              if (style.trim()) {
+                // Preserve ALL inline styles (color, background-color, font-family, etc.)
+                const styledChildren = elementChildren.map((child) => {
+                  if (child.type === "text") {
+                    // Merge with any existing style the child may already have
+                    const existingStyle = child.style ? child.style.trim() : "";
+                    const merged = existingStyle
+                      ? `${existingStyle}; ${style.trim()}`
+                      : style.trim();
+                    return { ...child, style: merged };
+                  }
+                  return child;
+                });
+                results.push(...styledChildren);
+              } else {
+                // No inline styles — just pass children through (preserving bold/italic format bits)
+                results.push(...elementChildren);
+              }
+            } else if (tag === "p") {
+              const style = element.getAttribute("style") || "";
+              results.push({
+                children: elementChildren,
+                direction: "ltr",
+                format: "",
+                indent: 0,
+                type: "paragraph",
+                style,
+                version: 1,
+              });
+            } else if (tag === "a") {
+              let href = element.getAttribute("href") || "#";
+              const target = element.getAttribute("target") || "_self";
+              const style = element.getAttribute("style") || "";
+
+              if (href !== "#" && !isValidUrl(href)) {
+                if (href.startsWith("www.")) {
+                  href = `https://${href}`;
+                } else if (
+                  !href.startsWith("http") &&
+                  href.includes(".") &&
+                  !href.includes(" ")
+                ) {
+                  href = `https://${href}`;
+                }
+
+                if (!isValidUrl(href)) {
+                  href = "";
+                }
+              }
+
+              results.push({
+                children: elementChildren,
+                direction: "ltr",
+                fields: {
+                  linkType: "custom",
+                  newTab: target === "_blank",
+                  url: href,
+                },
+                format: "",
+                indent: 0,
+                type: "link",
+                style,
+                version: 1,
+              });
+            } else if (["ul", "ol"].includes(tag)) {
+              const listStyle = element.getAttribute("style") || "";
+              const listStyleMatch = listStyle.match(
+                /list-style(?:-type)?:\s*([^;]+)/,
+              );
+              const listStyleType = listStyleMatch
+                ? listStyleMatch[1].trim()
+                : undefined;
+              // Capture custom bullet type stored as data-bullet-type attribute
+              const bulletType =
+                element.getAttribute("data-bullet-type") || undefined;
+
+              const listItems = Array.from(element.children)
+                .filter((li) => li.tagName.toLowerCase() === "li")
+                .map((li) => {
+                  const liStyle =
+                    (li as HTMLElement).getAttribute("style") || "";
+                  const liStyleMatch = liStyle.match(
+                    /list-style(?:-type)?:\s*([^;]+)/,
+                  );
+                  return {
+                    children: processNode(li, currentFormat),
+                    direction: "ltr",
+                    format: "",
+                    indent: 0,
+                    type: "listitem",
+                    ...(liStyleMatch
+                      ? { listStyleType: liStyleMatch[1].trim() }
+                      : {}),
+                    version: 1,
+                  };
+                });
+
+              results.push({
+                children: listItems,
+                direction: "ltr",
+                format: "",
+                indent: 0,
+                type: "list",
+                listType: tag === "ol" ? "number" : "bullet",
+                ...(listStyleType ? { listStyleType } : {}),
+                ...(bulletType ? { bulletType } : {}),
+                version: 1,
+              });
+            } else if (tag === "img") {
+              const imgSrc = element.getAttribute("src") || "";
+              const imgAlt = element.getAttribute("alt") || "";
+              const imgStyle = element.getAttribute("style") || "";
+
+              // Extract dimensions from style attribute
+              const widthMatch = imgStyle.match(/width:\s*([^;]+)/);
+              const heightMatch = imgStyle.match(/height:\s*([^;]+)/);
+              const floatMatch = imgStyle.match(/float:\s*([^;]+)/);
+              const displayMatch = imgStyle.match(/display:\s*([^;]+)/);
+              const marginMatch = imgStyle.match(/margin(?:-left)?:\s*([^;]+)/);
+
+              // Also check width/height attributes (used when dragging to resize)
+              const attrWidth = element.getAttribute("width");
+              const attrHeight = element.getAttribute("height");
+
+              // Prioritize style values, fallback to attributes, add 'px' if numeric
+              let finalWidth = widthMatch ? widthMatch[1].trim() : undefined;
+              let finalHeight = heightMatch ? heightMatch[1].trim() : undefined;
+
+              if (!finalWidth && attrWidth) {
+                finalWidth = /^\d+$/.test(attrWidth)
+                  ? `${attrWidth}px`
+                  : attrWidth;
+              }
+              if (!finalHeight && attrHeight) {
+                finalHeight = /^\d+$/.test(attrHeight)
+                  ? `${attrHeight}px`
+                  : attrHeight;
+              }
+
+              // For Lexical editor, create an upload block node with style info
+              // Check if we have a media ID (from uploaded base64 image)
+              let mediaId = element.getAttribute("data-media-id");
+
+              // If no media ID attribute, try to find the media ID from the images array by matching the URL
+              if (!mediaId && imgSrc) {
+                console.log("Looking up media ID for image URL:", imgSrc);
+
+                // First, try to get the mapping from sessionStorage (for edited blogs)
+                const storedMapping = blogId
+                  ? sessionStorage.getItem(`blog-image-map-${blogId}`)
+                  : null;
+                if (storedMapping) {
+                  try {
+                    const imageMap = new Map<string, string>(
+                      JSON.parse(storedMapping),
+                    );
+                    const mappedId = imageMap.get(imgSrc);
+                    if (mappedId) {
+                      mediaId = mappedId;
+                      console.log(
+                        "Found media ID from sessionStorage mapping:",
+                        mediaId,
+                      );
+                    }
+                  } catch (e) {
+                    console.error(
+                      "Error parsing image mapping from sessionStorage:",
+                      e,
+                    );
+                  }
+                }
+
+                // If still no media ID, try the images array (for new blogs or thumbnail)
+                if (!mediaId) {
+                  console.log("Available images array:", images);
+
+                  const matchingImage = images.find((img: any) => {
+                    // Handle different image data structures
+                    // Structure 1: { image: { url: "...", id: "..." } }
+                    if (img?.image?.url === imgSrc) {
+                      return true;
+                    }
+                    // Structure 2: { url: "..." }
+                    if (img?.url === imgSrc) {
+                      return true;
+                    }
+                    // Structure 3: Direct string URL
+                    if (typeof img === "string" && img === imgSrc) {
+                      return true;
+                    }
+                    return false;
+                  });
+
+                  if (matchingImage) {
+                    // Extract the media ID from the matching image
+                    mediaId = matchingImage?.image?.id || matchingImage?.id;
+                    console.log(
+                      "Found matching image from images array, media ID:",
+                      mediaId,
+                    );
+                  } else {
+                    console.warn("No matching image found for URL:", imgSrc);
+                    console.warn(
+                      "This will cause the URL to be saved instead of media ID",
+                    );
+                  }
+                }
+              }
+
+              results.push({
+                type: "block",
+                fields: {
+                  blockType: "image",
+                  blockName: imgAlt || "Image",
+                  image: mediaId || imgSrc, // Use media ID if available, otherwise URL
+                  width: finalWidth,
+                  height: finalHeight,
+                  float: floatMatch ? floatMatch[1].trim() : undefined,
+                  display: displayMatch ? displayMatch[1].trim() : undefined,
+                  margin: marginMatch ? marginMatch[1].trim() : undefined,
+                },
+                format: "",
+                version: 2,
+              });
+            } else if (/^h[1-6]$/.test(tag)) {
+              const style = element.getAttribute("style") || "";
+              results.push({
+                children: elementChildren,
+                direction: "ltr",
+                format: "",
+                indent: 0,
+                type: tag,
+                style,
+                version: 1,
+              });
+            } else if (tag === "br") {
+              // <br> inside a <p> = blank line in Quill.
+              // Convert to a Lexical linebreak node so Payload stores it correctly.
+              // Without this, empty paragraphs get children:[] which Payload may drop.
+              results.push({
+                type: "linebreak",
+                version: 1,
+              });
+            } else {
+              results.push(...elementChildren);
+            }
+          }
+        });
+
+        return results;
+      };
+
+      const bodyChildren = processNode(doc.body);
+
+      const finalChildren: any[] = [];
+      let currentTextChildren: any[] = [];
+
+      for (const child of bodyChildren) {
+        if (child.type === "text") {
+          currentTextChildren.push(child);
+        } else {
+          if (currentTextChildren.length > 0) {
+            finalChildren.push({
+              children: currentTextChildren,
+              direction: "ltr",
+              format: "",
+              indent: 0,
+              type: "paragraph",
+              version: 1,
+            });
+            currentTextChildren = [];
+          }
+          finalChildren.push(child);
+        }
+      }
+
+      if (currentTextChildren.length > 0) {
+        finalChildren.push({
+          children: currentTextChildren,
+          direction: "ltr",
+          format: "",
+          indent: 0,
+          type: "paragraph",
+          version: 1,
+        });
+      }
+
+      return {
+        root: {
+          children: finalChildren,
+          direction: "ltr",
+          format: "",
+          indent: 0,
+          type: "root",
+          version: 1,
+        },
+      };
+    } catch (error) {
+      console.error("Error converting HTML to Payload rich text:", error);
       return {
         root: {
           children: [],
@@ -724,356 +1442,7 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
         },
       };
     }
-
-    // Safety check: if htmlString is already an object (Payload format), return it as-is
-    if (typeof htmlString === 'object') {
-      console.warn('htmlToPayloadRichText received an object instead of HTML string, returning as-is');
-      return htmlString;
-    }
-
-    const isValidUrl = (url: string): boolean => {
-      try {
-        new URL(url);
-        return true;
-      } catch (e) {
-        return false;
-      }
-    };
-
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(htmlString, "text/html");
-
-    // Find all images with base64 sources and upload them
-    const imgElements = doc.querySelectorAll('img');
-    const base64UploadPromises: Promise<void>[] = [];
-    
-    imgElements.forEach((img) => {
-      const src = img.getAttribute('src');
-      if (src && isBase64Image(src)) {
-        // Upload base64 image and replace src
-        const uploadPromise = uploadBase64Image(src)
-          .then((mediaData) => {
-            if (mediaData && mediaData.url) {
-              img.setAttribute('src', mediaData.url);
-              // Store media ID as a data attribute for later use
-              img.setAttribute('data-media-id', mediaData.id);
-            }
-          })
-          .catch((error) => {
-            console.error('Failed to upload base64 image:', error);
-            // Keep the base64 image if upload fails
-          });
-        base64UploadPromises.push(uploadPromise);
-      }
-    });
-
-    // Wait for all base64 images to be uploaded
-    await Promise.all(base64UploadPromises);
-
-
-    const processNode = (node: Node, inheritedFormat = 0): any[] => {
-      const results: any[] = [];
-
-      node.childNodes.forEach((childNode) => {
-        if (childNode.nodeType === Node.TEXT_NODE) {
-          const text = childNode.textContent;
-          if (text && text.trim() !== "") {
-            results.push({
-              detail: 0,
-              format: inheritedFormat,
-              mode: "normal",
-              style: "",
-              text,
-              type: "text",
-              version: 1,
-            });
-          } else if (text && text.includes(" ")) {
-            results.push({
-              detail: 0,
-              format: inheritedFormat,
-              mode: "normal",
-              style: "",
-              text: " ",
-              type: "text",
-              version: 1,
-            });
-          }
-        } else if (childNode.nodeType === Node.ELEMENT_NODE) {
-          const element = childNode as HTMLElement;
-          const tag = element.tagName.toLowerCase();
-
-          let currentFormat = inheritedFormat;
-          if (tag === "b" || tag === "strong") currentFormat |= 1;
-          if (tag === "i" || tag === "em") currentFormat |= 2;
-          if (tag === "u") currentFormat |= 4;
-
-          const elementChildren = processNode(element, currentFormat);
-
-          // Handle elements with inline styles (span, strong, em, etc.)
-          if (["span", "strong", "b", "em", "i", "u"].includes(tag)) {
-            const style = element.getAttribute("style") || "";
-            const colorMatch = style.match(/color:\s*([^;]+)/);
-            const bgColorMatch = style.match(/background-color:\s*([^;]+)/);
-            
-            if (colorMatch || bgColorMatch) {
-              // Wrap children with style information
-              const styledChildren = elementChildren.map(child => {
-                if (child.type === "text") {
-                  return {
-                    ...child,
-                    style: style.trim()
-                  };
-                }
-                return child;
-              });
-              results.push(...styledChildren);
-            } else {
-              // If no color styles, just return children (preserving formatting)
-              results.push(...elementChildren);
-            }
-          } else if (tag === "p") {
-            const style = element.getAttribute("style") || "";
-            results.push({
-              children: elementChildren,
-              direction: "ltr",
-              format: "",
-              indent: 0,
-              type: "paragraph",
-              style,
-              version: 1,
-            });
-          } else if (tag === "a") {
-            let href = element.getAttribute("href") || "#";
-            const target = element.getAttribute("target") || "_self";
-            const style = element.getAttribute("style") || "";
-
-            if (href !== "#" && !isValidUrl(href)) {
-              if (href.startsWith("www.")) {
-                href = `https://${href}`;
-              } else if (
-                !href.startsWith("http") &&
-                href.includes(".") &&
-                !href.includes(" ")
-              ) {
-                href = `https://${href}`;
-              }
-
-              if (!isValidUrl(href)) {
-                href = "";
-              }
-            }
-
-            results.push({
-              children: elementChildren,
-              direction: "ltr",
-              fields: {
-                linkType: "custom",
-                newTab: target === "_blank",
-                url: href,
-              },
-              format: "",
-              indent: 0,
-              type: "link",
-              style,
-              version: 1,
-            });
-          } else if (["ul", "ol"].includes(tag)) {
-            const listItems = Array.from(element.children)
-              .filter((li) => li.tagName.toLowerCase() === "li")
-              .map((li) => ({
-                children: processNode(li, currentFormat),
-                direction: "ltr",
-                format: "",
-                indent: 0,
-                type: "listitem",
-                version: 1,
-              }));
-
-            results.push({
-              children: listItems,
-              direction: "ltr",
-              format: "",
-              indent: 0,
-              type: "list",
-              listType: tag === "ol" ? "number" : "bullet",
-              version: 1,
-            });
-          } else if (tag === "img") {
-            const imgSrc = element.getAttribute("src") || "";
-            const imgAlt = element.getAttribute("alt") || "";
-            const imgStyle = element.getAttribute("style") || "";
-            
-            // Extract dimensions from style attribute
-            const widthMatch = imgStyle.match(/width:\s*([^;]+)/);
-            const heightMatch = imgStyle.match(/height:\s*([^;]+)/);
-            const floatMatch = imgStyle.match(/float:\s*([^;]+)/);
-            const displayMatch = imgStyle.match(/display:\s*([^;]+)/);
-            const marginMatch = imgStyle.match(/margin(?:-left)?:\s*([^;]+)/);
-            
-            // Also check width/height attributes (used when dragging to resize)
-            const attrWidth = element.getAttribute("width");
-            const attrHeight = element.getAttribute("height");
-            
-            // Prioritize style values, fallback to attributes, add 'px' if numeric
-            let finalWidth = widthMatch ? widthMatch[1].trim() : undefined;
-            let finalHeight = heightMatch ? heightMatch[1].trim() : undefined;
-            
-            if (!finalWidth && attrWidth) {
-              finalWidth = /^\d+$/.test(attrWidth) ? `${attrWidth}px` : attrWidth;
-            }
-            if (!finalHeight && attrHeight) {
-              finalHeight = /^\d+$/.test(attrHeight) ? `${attrHeight}px` : attrHeight;
-            }
-            
-            // For Lexical editor, create an upload block node with style info
-            // Check if we have a media ID (from uploaded base64 image)
-            let mediaId = element.getAttribute("data-media-id");
-            
-            // If no media ID attribute, try to find the media ID from the images array by matching the URL
-            if (!mediaId && imgSrc) {
-              console.log('Looking up media ID for image URL:', imgSrc);
-              
-              // First, try to get the mapping from sessionStorage (for edited blogs)
-              const storedMapping = blogId ? sessionStorage.getItem(`blog-image-map-${blogId}`) : null;
-              if (storedMapping) {
-                try {
-                  const imageMap = new Map<string, string>(JSON.parse(storedMapping));
-                  const mappedId = imageMap.get(imgSrc);
-                  if (mappedId) {
-                    mediaId = mappedId;
-                    console.log('Found media ID from sessionStorage mapping:', mediaId);
-                  }
-                } catch (e) {
-                  console.error('Error parsing image mapping from sessionStorage:', e);
-                }
-              }
-              
-              // If still no media ID, try the images array (for new blogs or thumbnail)
-              if (!mediaId) {
-                console.log('Available images array:', images);
-                
-                const matchingImage = images.find((img: any) => {
-                  // Handle different image data structures
-                  // Structure 1: { image: { url: "...", id: "..." } }
-                  if (img?.image?.url === imgSrc) {
-                    return true;
-                  }
-                  // Structure 2: { url: "..." }
-                  if (img?.url === imgSrc) {
-                    return true;
-                  }
-                  // Structure 3: Direct string URL
-                  if (typeof img === 'string' && img === imgSrc) {
-                    return true;
-                  }
-                  return false;
-                });
-                
-                if (matchingImage) {
-                  // Extract the media ID from the matching image
-                  mediaId = matchingImage?.image?.id || matchingImage?.id;
-                  console.log('Found matching image from images array, media ID:', mediaId);
-                } else {
-                  console.warn('No matching image found for URL:', imgSrc);
-                  console.warn('This will cause the URL to be saved instead of media ID');
-                }
-              }
-            }
-            
-            results.push({
-              type: "block",
-              fields: {
-                blockType: "image",
-                blockName: imgAlt || "Image",
-                image: mediaId || imgSrc, // Use media ID if available, otherwise URL
-                width: finalWidth,
-                height: finalHeight,
-                float: floatMatch ? floatMatch[1].trim() : undefined,
-                display: displayMatch ? displayMatch[1].trim() : undefined,
-                margin: marginMatch ? marginMatch[1].trim() : undefined,
-              },
-              format: "",
-              version: 2,
-            });
-          } else if (/^h[1-6]$/.test(tag)) {
-            const style = element.getAttribute("style") || "";
-            results.push({
-              children: elementChildren,
-              direction: "ltr",
-              format: "",
-              indent: 0,
-              type: tag,
-              style,
-              version: 1,
-            });
-          } else {
-            results.push(...elementChildren);
-          }
-        }
-      });
-
-      return results;
-    };
-
-    const bodyChildren = processNode(doc.body);
-
-    const finalChildren: any[] = [];
-    let currentTextChildren: any[] = [];
-
-    for (const child of bodyChildren) {
-      if (child.type === "text") {
-        currentTextChildren.push(child);
-      } else {
-        if (currentTextChildren.length > 0) {
-          finalChildren.push({
-            children: currentTextChildren,
-            direction: "ltr",
-            format: "",
-            indent: 0,
-            type: "paragraph",
-            version: 1,
-          });
-          currentTextChildren = [];
-        }
-        finalChildren.push(child);
-      }
-    }
-
-    if (currentTextChildren.length > 0) {
-      finalChildren.push({
-        children: currentTextChildren,
-        direction: "ltr",
-        format: "",
-        indent: 0,
-        type: "paragraph",
-        version: 1,
-      });
-    }
-
-    return {
-      root: {
-        children: finalChildren,
-        direction: "ltr",
-        format: "",
-        indent: 0,
-        type: "root",
-        version: 1,
-      },
-    };
-  } catch (error) {
-    console.error("Error converting HTML to Payload rich text:", error);
-    return {
-      root: {
-        children: [],
-        direction: "ltr",
-        format: "",
-        indent: 0,
-        type: "root",
-        version: 1,
-      },
-    };
-  }
-};
+  };
 
   const handleSave = async () => {
     // Validate step 3 fields before saving
@@ -1081,28 +1450,31 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
       toast.error("Please fill in all required fields before saving.");
       return;
     }
-    
+
     setIsLoading(true);
-    
+
     // Determine if re-approval is needed based on current status
     let needsApproval = formData.needsApproval;
     let status = formData.status;
-    
+
     // If editing a denied blog, we should inform user it's sent for re-approval
-    // The status and needsApproval will be handled by the backend hooks 
+    // The status and needsApproval will be handled by the backend hooks
     // but we need to pass them correctly here to trigger moderation
-    if (id && (formData.status === "approved" || formData.status === "denied")) {
+    if (
+      id &&
+      (formData.status === "approved" || formData.status === "denied")
+    ) {
       needsApproval = true;
       status = "pending";
     }
-    
+
     await saveBlog(
       {
         ...formData,
         needsApproval: needsApproval,
         status: status,
       },
-      false
+      false,
     );
     setIsLoading(false);
   };
@@ -1117,7 +1489,7 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
     setisPublishLoading(true);
     await saveBlog(
       { ...formData, needsApproval: true, status: formData.status },
-      true
+      true,
     );
     setisPublishLoading(false);
   };
@@ -1135,11 +1507,19 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
           ? { image: item.image.id }
           : item.id
             ? { image: item.id }
-            : null
+            : null,
       )
       .filter(Boolean);
 
-    const richTextPayloadFormat = await htmlToPayloadRichText(data.richText, data.images, id);
+    // Merge thumbnail images and inline pasted images to act as a dictionary
+    // for the rich text parser to resolve any inline image URLs back to Payload media IDs
+    const dictionaryImages = [...(data.images || []), ...inlineImages];
+
+    const richTextPayloadFormat = await htmlToPayloadRichText(
+      data.richText,
+      dictionaryImages,
+      id,
+    );
 
     const validateLinks = (node: any): boolean => {
       if (node.type === "link" && node.fields?.url) {
@@ -1172,7 +1552,7 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
 
     if (!validateLinks(richTextPayloadFormat.root)) {
       toast.error(
-        "One or more links contain invalid URLs. Please check and try again."
+        "One or more links contain invalid URLs. Please check and try again.",
       );
       if (publishing) {
         setisPublishLoading(false);
@@ -1202,7 +1582,7 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
             credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(blogData),
-          }
+          },
         );
       } else {
         response = await fetch(
@@ -1212,7 +1592,7 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
             credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(blogData),
-          }
+          },
         );
       }
       if (response.ok) {
@@ -1221,7 +1601,10 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
 
         // Show different message based on whether re-approval was triggered
         if (id) {
-          if (data.status === "pending" && (formData.status === "approved" || formData.status === "denied")) {
+          if (
+            data.status === "pending" &&
+            (formData.status === "approved" || formData.status === "denied")
+          ) {
             toast.success("Blog Updated Successfully and Sent for Approval!");
           } else {
             toast.success("Blog Updated Successfully!");
@@ -1230,13 +1613,13 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
           toast.success(
             data.needsApproval
               ? "Blog Created Successfully and Sent for Approval"
-              : "Blog saved Successfully"
+              : "Blog saved Successfully",
           );
         }
 
         localStorage.removeItem("blogFormData");
         localStorage.removeItem("blogFormStep");
-        
+
         // Redirect to result page if publishing, otherwise go to blogs list
         if (data.needsApproval) {
           router.push(`/dashboard/blog/result?slug=${blogSlug}`);
@@ -1286,6 +1669,21 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
   .ql-editor ul, ul { list-style-type: disc; padding-left: 1.5em; margin: 0; }
   .ql-editor ol, ol { list-style-type: decimal; padding-left: 1.5em; margin: 0; counter-reset: list-0; }
   .ql-editor li, li { padding-left: 0; line-height: 1.42; }
+  /* Custom bullet styles — unscoped for preview panel */
+  ul[data-bullet-type] { list-style: none !important; padding-left: 1.5em; }
+  ul[data-bullet-type] > li { padding-left: 1.4em; position: relative; }
+  ul[data-bullet-type] > li::before { position: absolute; left: 0; width: 1.2em; text-align: center; }
+  ul[data-bullet-type="circle"] > li::before  { content: "○"; }
+  ul[data-bullet-type="square"] > li::before  { content: "■"; }
+  ul[data-bullet-type="disclosure"] > li::before { content: "▸"; }
+  ul[data-bullet-type="arrow"] > li::before   { content: "→"; }
+  ul[data-bullet-type="star"] > li::before    { content: "★"; }
+  ul[data-bullet-type="check"] > li::before   { content: "✓"; }
+  ul[data-bullet-type="cross"] > li::before   { content: "✗"; }
+  ul[data-bullet-type="dash"] > li::before    { content: "–"; }
+  ul[data-bullet-type="diamond"] > li::before { content: "◆"; }
+  ul[data-bullet-type="smiley"] > li::before  { content: "☺"; }
+  ul[data-bullet-type="solidarrow"] > li::before { content: "➤"; }
   .ql-editor li:not(.ql-direction-rtl), li:not(.ql-direction-rtl) { padding-left: 0; }
   .ql-editor strong, strong { font-weight: bold; }
   .ql-editor em, em { font-style: italic; }
@@ -1343,74 +1741,83 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
   if (!isClient) return null;
   return (
     <>
+      {/* Solid background mask for TopHeader to prevent scrolling text from showing above or below the glass effect.
+          Using -mb avoids pushing the TopHeader down, and leaves TopHeader's natural stickiness intact. */}
+      <div className="sticky top-0 z-30 w-full h-[80px] bg-dash pointer-events-none" />
+      <div className="-mb-[80px]" />
       <TopHeader user={user} title="Create Blog" buttonName="Blogs" />
-      <div className="bg-dash-foreground max-4 md:m-6 rounded-lg py-2">
+
+      <div className="bg-dash-foreground max-4 md:m-6 rounded-lg py-2 mt-4">
         <StepNavigation step={step} totalSteps={totalSteps} />
 
-        {/* Sticky navigation buttons for all steps */}
-        <div className="sticky top-0 z-10 bg-dash-foreground border-b border-[hsl(var(--border))] py-2 px-4 flex justify-between items-center">
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setIsModalOpen(true)}
-              className="py-2 px-3 rounded-md text-sm font-medium focus:outline-none border border-[hsl(var(--border))] bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--secondary-foreground))] transition-colors"
-            >
-              Cancel
-            </button>
-            {step > 1 && (
+        {/* Navigation buttons: these now scroll away naturally with the page */}
+        <div className="border-b border-[hsl(var(--border))] py-2 px-4 shadow-sm bg-dash-foreground/50 rounded-t-lg">
+          <div className="flex items-center space-x-2 w-full justify-between">
+            <div className="flex items-center space-x-2">
               <button
-                onClick={prevStep}
+                onClick={() => setIsModalOpen(true)}
                 className="py-2 px-3 rounded-md text-sm font-medium focus:outline-none border border-[hsl(var(--border))] bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--secondary-foreground))] transition-colors"
               >
-                Previous
+                Cancel
               </button>
-            )}
-          </div>
-          <div className="flex items-center space-x-2">
-            {step < totalSteps ? (
-              <button
-                onClick={() => {
-                  if (step === 1 && validateStep1()) {
-                    nextStep();
-                  } else if (step === 2 && validateStep2()) {
-                    nextStep();
-                  }
-                }}
-                className="py-2 px-3 rounded-md text-sm font-medium focus:outline-none border border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--secondary-foreground))] transition-colors"
-              >
-                Save & Next
-              </button>
-            ) : (
-              <div className="flex gap-2">
+              {step > 1 && (
                 <button
-                  onClick={handleSave}
-                  className="py-2 px-3 rounded-md text-sm font-medium focus:outline-none border border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--secondary-foreground))] transition-colors"
-                  disabled={isLoading || isPublishLoading}
+                  onClick={prevStep}
+                  className="py-2 px-3 rounded-md text-sm font-medium focus:outline-none border border-[hsl(var(--border))] bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--secondary-foreground))] transition-colors"
                 >
-                  {isLoading
-                    ? id
-                      ? "Updating..."
-                      : "Saving..."
-                    : id
-                      ? "Update"
-                      : "Save"}
+                  Previous
                 </button>
-                {!formData.needsApproval && (
+              )}
+            </div>
+            <div className="flex items-center space-x-2">
+              {step < totalSteps ? (
+                <button
+                  onClick={() => {
+                    if (step === 1 && validateStep1()) {
+                      nextStep();
+                    } else if (step === 2 && validateStep2()) {
+                      nextStep();
+                    }
+                  }}
+                  className="py-2 px-3 rounded-md text-sm font-medium focus:outline-none border border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--secondary-foreground))] transition-colors"
+                >
+                  Save & Next
+                </button>
+              ) : (
+                <div className="flex gap-2">
                   <button
-                    onClick={handlePublish}
-                    className="py-2 px-3 rounded-md text-white text-sm font-medium focus:outline-none bg-green-600 hover:bg-green-700 border border-green-600 transition-colors"
-                    disabled={isPublishLoading || isLoading}
+                    onClick={handleSave}
+                    className="py-2 px-3 rounded-md text-sm font-medium focus:outline-none border border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--secondary-foreground))] transition-colors"
+                    disabled={isLoading || isPublishLoading}
                   >
-                    {isPublishLoading ? "Publishing..." : "Publish"}
+                    {isLoading
+                      ? id
+                        ? "Updating..."
+                        : "Saving..."
+                      : id
+                        ? "Update"
+                        : "Save"}
                   </button>
-                )}
-              </div>
-            )}
+                  {!formData.needsApproval && (
+                    <button
+                      onClick={handlePublish}
+                      className="py-2 px-3 rounded-md text-white text-sm font-medium focus:outline-none bg-green-600 hover:bg-green-700 border border-green-600 transition-colors"
+                      disabled={isPublishLoading || isLoading}
+                    >
+                      {isPublishLoading ? "Publishing..." : "Publish"}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
-        <div className="md:flex mt-6">
+        <div className="md:flex mt-6 relative items-start">
           {/* Left Panel */}
-          <div className="md:w-1/2 px-4 md:px-6">
+          <div
+            className={`md:w-1/2 px-4 md:px-6 ${step === 2 ? "md:sticky md:top-[76px] md:self-start" : ""}`}
+          >
             {step === 1 && (
               <div>
                 <div className="mb-4">
@@ -1443,7 +1850,7 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
                     }
                     placeholder="Enter description"
                     className=" text-white bg-dash border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400 scrollbar-hide"
-                    style={{ overflow: "auto", resize: "none" }} 
+                    style={{ overflow: "auto", resize: "none" }}
                     rows={5}
                     cols={50}
                   />
@@ -1457,66 +1864,409 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
             {step === 2 && (
               <div>
                 {isEditorFullScreen ? (
-                  <div className="fixed inset-0 z-50 bg-slate-800 p-4 flex flex-col overflow-hidden">
-                    <div className="flex justify-between items-center mb-2">
-                      <label className="block text-sm font-medium text-card-foreground">
-                        Blog Content <span className="text-red-500">*</span> :
-                      </label>
-                      <button
-                        type="button"
-                        onClick={toggleEditorFullScreen}
-                        className="p-2 rounded-md hover:bg-slate-700 transition-colors text-white"
-                        aria-label="Exit full screen"
-                        title="Exit full screen"
-                      >
-                        <Minimize2 size={18} />
-                      </button>
-                    </div>
+                  createPortal(
+                    <div className="fixed inset-0 z-[9999] bg-[#0f0b1b] p-6 flex flex-col overflow-hidden">
+                      <div className="flex justify-between items-center mb-2">
+                        <label className="block text-sm font-medium text-card-foreground">
+                          Blog Content <span className="text-red-500">*</span> :
+                        </label>
+                        <button
+                          type="button"
+                          onClick={toggleEditorFullScreen}
+                          className="p-2 rounded-md hover:bg-slate-700 transition-colors text-white"
+                          aria-label="Exit full screen"
+                          title="Exit full screen"
+                        >
+                          <Minimize2 size={18} />
+                        </button>
+                      </div>
 
-                    <ReactQuill
-                      theme="snow"
-                      value={formData.richText}
-                      onChange={(value) => handleInputChange("richText", value)}
-                      placeholder="Enter blog content."
-                      className="text-white rounded-lg flex-grow"
-                      style={{
-                        height: "calc(100vh - 200px)",
-                        marginBottom: "40px",
-                      }}
-                      modules={modules}
-                      formats={formats}
-                    />
-                  </div>
+                      <div
+                        id={TOOLBAR_FULLSCREEN_ID}
+                        className="ql-toolbar ql-snow gap-1 lg:gap-3"
+                        onMouseDown={(e) => {
+                          const tag = (e.target as HTMLElement).tagName;
+                          if (tag !== "INPUT" && tag !== "TEXTAREA") {
+                            e.preventDefault();
+                          }
+                        }}
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          alignItems: "center",
+                          padding: "4px 10px",
+                          background: "transparent",
+                          border: "1px solid #ccc",
+                          borderBottom: "none",
+                          borderTopLeftRadius: "0.5rem",
+                          borderTopRightRadius: "0.5rem",
+                        }}
+                      >
+                        <select
+                          className="ql-font border border-[#444] rounded px-1"
+                          defaultValue=""
+                          onChange={(e) => {
+                            const container =
+                              quillFullscreenContainerRef.current;
+                            const qlContainer = container?.querySelector(
+                              ".ql-container",
+                            ) as any;
+                            const quill = qlContainer?.__quill;
+                            if (quill)
+                              quill.format("font", e.target.value || false);
+                          }}
+                        >
+                          <option value="Aptos">Aptos</option>
+                          <option value="Arial">Arial</option>
+                          <option value="Georgia">Georgia</option>
+                          <option value="Times New Roman">
+                            Times New Roman
+                          </option>
+                          <option value="Verdana">Verdana</option>
+                          <option value="Open Sans">Open Sans</option>
+                          <option value="Roboto">Roboto</option>
+                          <option value="Montserrat">Montserrat</option>
+                          <option value="Nunito">Nunito</option>
+                          <option value="DM Sans">DM Sans</option>
+                          <option value="Merriweather">Merriweather</option>
+                          <option value="EB Garamond">Garamond</option>
+                          <option value="Playfair Display">
+                            Playfair Display
+                          </option>
+                          <option value="Cormorant">Cormorant</option>
+                          <option value="Cinzel">Cinzel</option>
+                          <option value="Pacifico">Pacifico</option>
+                          <option value="Dancing Script">Dancing Script</option>
+                          <option value="Great Vibes">Great Vibes</option>
+                          <option value="Lobster">Lobster</option>
+                          <option value="Raleway">Raleway</option>
+                          <option value="Poppins">Poppins</option>
+                          <option value="Bebas Neue">Bebas Neue</option>
+                          <option value="Anton">Anton</option>
+                          <option value="Abril Fatface">Abril Fatface</option>
+                          <option value="">Normal</option>
+                        </select>
+                        <select
+                          className="ql-header border border-[#444] rounded px-1"
+                          defaultValue=""
+                          onChange={(e) => e.persist()}
+                        >
+                          <option value="1">H1</option>
+                          <option value="2">H2</option>
+                          <option value="3">H3</option>
+                          <option value="4">H4</option>
+                          <option value="5">H5</option>
+                          <option value="6">H6</option>
+                          <option value="">Normal</option>
+                        </select>
+                        <select
+                          className="ql-align"
+                          defaultValue=""
+                          onChange={(e) => {
+                            const container =
+                              quillFullscreenContainerRef.current;
+                            const qlContainer = container?.querySelector(
+                              ".ql-container",
+                            ) as any;
+                            const quill = qlContainer?.__quill;
+                            if (quill)
+                              quill.format("align", e.target.value || false);
+                          }}
+                        >
+                          <option value=""></option>
+                          <option value="center"></option>
+                          <option value="right"></option>
+                          <option value="justify"></option>
+                        </select>
+
+                        <button
+                          className="ql-list min-h-0"
+                          value="ordered"
+                          type="button"
+                        />
+                        <button
+                          className="ql-list min-h-0"
+                          value="bullet"
+                          type="button"
+                        />
+                        <button
+                          className="ql-indent min-h-0"
+                          value="-1"
+                          type="button"
+                        />
+                        <button
+                          className="ql-indent min-h-0"
+                          value="+1"
+                          type="button"
+                        />
+                        <QuillBulletPicker
+                          containerRef={quillFullscreenContainerRef}
+                        />
+
+                        <button
+                          className="ql-bold min-h-0 ms-2"
+                          type="button"
+                        />
+                        <button className="ql-italic min-h-0" type="button" />
+                        <button
+                          className="ql-underline min-h-0"
+                          type="button"
+                        />
+                        <QuillColorPicker
+                          type="color"
+                          icon={
+                            <span style={{ fontWeight: 700, fontSize: 13 }}>
+                              A
+                            </span>
+                          }
+                          containerRef={quillFullscreenContainerRef}
+                        />
+                        <QuillColorPicker
+                          type="background"
+                          icon={
+                            <span
+                              style={{
+                                fontWeight: 700,
+                                fontSize: 13,
+                                background: "linear-gradient(90deg,#ff6,#6ff)",
+                                WebkitBackgroundClip: "text",
+                                WebkitTextFillColor: "transparent",
+                              }}
+                            >
+                              A
+                            </span>
+                          }
+                          containerRef={quillFullscreenContainerRef}
+                        />
+                        <button className="ql-link !min-h-0" type="button" />
+                        <button className="ql-image !min-h-0" type="button" />
+                        <button className="ql-clean !min-h-0" type="button" />
+                      </div>
+                      <div
+                        ref={quillFullscreenContainerRef}
+                        onPasteCapture={handleQuillPaste}
+                        className="flex-grow w-full flex flex-col"
+                      >
+                        <ReactQuill
+                          key="fullscreen-quill"
+                          theme="snow"
+                          value={formData.richText}
+                          onChange={(value) =>
+                            handleInputChange("richText", value)
+                          }
+                          scrollingContainer="#dashboard-scroll-container"
+                          placeholder="Enter blog content."
+                          className="text-white rounded-lg flex-grow flex flex-col"
+                          style={{
+                            height: "calc(100vh - 200px)",
+                            marginBottom: "0px",
+                          }}
+                          modules={modulesFullscreen}
+                          formats={formats}
+                        />
+                      </div>
+                    </div>,
+                    document.body,
+                  )
                 ) : (
                   <div className="mb-4 relative">
-                    <div className="sticky top-0 z-10 bg-dash-foreground border-b border-indigo-400/30 flex justify-between items-center">
-                      <label className="block text-sm font-medium text-card-foreground">
-                        Blog Content <span className="text-red-500">*</span> :
-                      </label>
-                      <button
-                        type="button"
-                        onClick={toggleEditorFullScreen}
-                        className="p-2 rounded-md hover:bg-slate-700 transition-colors"
-                        aria-label="Enter full screen"
-                        title="Enter full screen"
+                    <div className="z-20">
+                      <div className="flex justify-between items-center pb-2">
+                        <label className="block text-sm font-medium text-[hsl(var(--card-foreground))]">
+                          Blog Content <span className="text-red-500">*</span> :
+                        </label>
+                        <button
+                          type="button"
+                          onClick={toggleEditorFullScreen}
+                          className="p-2 rounded-md hover:bg-slate-700 transition-colors"
+                          aria-label="Enter full screen"
+                          title="Enter full screen"
+                        >
+                          <Maximize2 size={18} />
+                        </button>
+                      </div>
+
+                      <div
+                        id={TOOLBAR_ID}
+                        className="ql-toolbar ql-snow gap-1 lg:gap-3"
+                        onMouseDown={(e) => {
+                          const tag = (e.target as HTMLElement).tagName;
+                          if (tag !== "INPUT" && tag !== "TEXTAREA") {
+                            e.preventDefault();
+                          }
+                        }}
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          alignItems: "center",
+                          padding: "4px 10px",
+                          background: "transparent",
+                          border: "1px solid #ccc",
+                          borderBottom: "none",
+                          // borderTopLeftRadius: "0.5rem",
+                          // borderTopRightRadius: "0.5rem",
+                        }}
                       >
-                        <Maximize2 size={18} />
-                      </button>
+                        <select
+                          className="ql-font border border-[#444] rounded px-1"
+                          defaultValue=""
+                          onChange={(e) => {
+                            const container = quillContainerRef.current;
+                            const qlContainer = container?.querySelector(
+                              ".ql-container",
+                            ) as any;
+                            const quill = qlContainer?.__quill;
+                            if (quill)
+                              quill.format("font", e.target.value || false);
+                          }}
+                        >
+                          <option value="Aptos">Aptos</option>
+                          <option value="Arial">Arial</option>
+                          <option value="Georgia">Georgia</option>
+                          <option value="Times New Roman">
+                            Times New Roman
+                          </option>
+                          <option value="Verdana">Verdana</option>
+                          <option value="Open Sans">Open Sans</option>
+                          <option value="Roboto">Roboto</option>
+                          <option value="Montserrat">Montserrat</option>
+                          <option value="Nunito">Nunito</option>
+                          <option value="DM Sans">DM Sans</option>
+                          <option value="Merriweather">Merriweather</option>
+                          <option value="EB Garamond">Garamond</option>
+                          <option value="Playfair Display">
+                            Playfair Display
+                          </option>
+                          <option value="Cormorant">Cormorant</option>
+                          <option value="Cinzel">Cinzel</option>
+                          <option value="Pacifico">Pacifico</option>
+                          <option value="Dancing Script">Dancing Script</option>
+                          <option value="Great Vibes">Great Vibes</option>
+                          <option value="Lobster">Lobster</option>
+                          <option value="Raleway">Raleway</option>
+                          <option value="Poppins">Poppins</option>
+                          <option value="Bebas Neue">Bebas Neue</option>
+                          <option value="Anton">Anton</option>
+                          <option value="Abril Fatface">Abril Fatface</option>
+                          <option value="">Normal</option>
+                        </select>
+                        <select
+                          className="ql-header border border-[#444] rounded px-1"
+                          defaultValue=""
+                          onChange={(e) => e.persist()}
+                        >
+                          <option value="1">H1</option>
+                          <option value="2">H2</option>
+                          <option value="3">H3</option>
+                          <option value="4">H4</option>
+                          <option value="5">H5</option>
+                          <option value="6">H6</option>
+                          <option value="">Normal</option>
+                        </select>
+                        <select
+                          className="ql-align"
+                          defaultValue=""
+                          onChange={(e) => {
+                            const container = quillContainerRef.current;
+                            const qlContainer = container?.querySelector(
+                              ".ql-container",
+                            ) as any;
+                            const quill = qlContainer?.__quill;
+                            if (quill)
+                              quill.format("align", e.target.value || false);
+                          }}
+                        >
+                          <option value=""></option>
+                          <option value="center"></option>
+                          <option value="right"></option>
+                          <option value="justify"></option>
+                        </select>
+
+                        <button
+                          className="ql-list min-h-0"
+                          value="ordered"
+                          type="button"
+                        />
+                        <button
+                          className="ql-list min-h-0"
+                          value="bullet"
+                          type="button"
+                        />
+                        <button
+                          className="ql-indent min-h-0"
+                          value="-1"
+                          type="button"
+                        />
+                        <button
+                          className="ql-indent min-h-0"
+                          value="+1"
+                          type="button"
+                        />
+                        <QuillBulletPicker containerRef={quillContainerRef} />
+
+                        <button
+                          className="ql-bold min-h-0 ms-2"
+                          type="button"
+                        />
+                        <button className="ql-italic min-h-0" type="button" />
+                        <button
+                          className="ql-underline min-h-0"
+                          type="button"
+                        />
+                        <QuillColorPicker
+                          type="color"
+                          icon={
+                            <span style={{ fontWeight: 700, fontSize: 13 }}>
+                              A
+                            </span>
+                          }
+                          containerRef={quillContainerRef}
+                        />
+                        <QuillColorPicker
+                          type="background"
+                          icon={
+                            <span
+                              style={{
+                                fontWeight: 700,
+                                fontSize: 13,
+                                background: "linear-gradient(90deg,#ff6,#6ff)",
+                                WebkitBackgroundClip: "text",
+                                WebkitTextFillColor: "transparent",
+                              }}
+                            >
+                              A
+                            </span>
+                          }
+                          containerRef={quillContainerRef}
+                        />
+                        <button className="ql-link min-h-0" type="button" />
+                        <button className="ql-image min-h-0" type="button" />
+                        <button className="ql-clean min-h-0" type="button" />
+                      </div>
+                    </div>{" "}
+                    {/* end sticky wrapper */}
+                    <div
+                      ref={quillContainerRef}
+                      onPasteCapture={handleQuillPaste}
+                      className="w-full h-full"
+                    >
+                      <ReactQuill
+                        key="normal-quill"
+                        theme="snow"
+                        value={formData.richText}
+                        onChange={(value) =>
+                          handleInputChange("richText", value)
+                        }
+                        placeholder="Enter blog content."
+                        className="shadow-md bg-transparent no-scrollbar"
+                        style={{
+                          height: "350px",
+                          overflowY: "auto",
+                        }}
+                        modules={modules}
+                        formats={formats}
+                      />
                     </div>
-
-                    <ReactQuill
-                      theme="snow"
-                      value={formData.richText}
-                      onChange={(value) => handleInputChange("richText", value)}
-                      placeholder="Enter blog content."
-                      className="rounded-lg shadow-md"
-                      style={{
-                        minHeight: "300px",
-                      }}
-                      modules={modules}
-                      formats={formats}
-                    />
-
                     <p className="text-sm text-gray-400 mt-1 ms-1">
                       Please write the blog here.
                     </p>
@@ -1533,7 +2283,8 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
                       htmlFor="image"
                       className="block text-card-foreground text-sm font-medium mb-1"
                     >
-                      Add a Blog Banner Image <span className="text-red-500">*</span>
+                      Add a Blog Banner Image{" "}
+                      <span className="text-red-500">*</span>
                     </label>
                     <Input
                       type="text"
@@ -1664,7 +2415,7 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
 
               <div className="w-full overflow-hidden">
                 <div className="mb-6">
-                      {formData.images.length > 0 ? (
+                  {formData.images.length > 0 ? (
                     <div className="mt-2">
                       <p className="text-sm text-gray-200">Image Previews:</p>
                       <div className="flex flex-wrap gap-3 mt-2">
@@ -1680,18 +2431,26 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
                               return image.url;
                             }
                             // If image.image is a string (media ID)
-                            if (typeof image?.image === 'string') {
+                            if (typeof image?.image === "string") {
                               // Check if it's already a URL
-                              if (image.image.startsWith('http://') || image.image.startsWith('https://') || image.image.startsWith('/')) {
+                              if (
+                                image.image.startsWith("http://") ||
+                                image.image.startsWith("https://") ||
+                                image.image.startsWith("/")
+                              ) {
                                 return image.image;
                               }
                               // Otherwise, construct the media URL
                               return `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media/file/${image.image}`;
                             }
                             // If image itself is a string (media ID)
-                            if (typeof image === 'string') {
+                            if (typeof image === "string") {
                               // Check if it's already a URL
-                              if (image.startsWith('http://') || image.startsWith('https://') || image.startsWith('/')) {
+                              if (
+                                image.startsWith("http://") ||
+                                image.startsWith("https://") ||
+                                image.startsWith("/")
+                              ) {
                                 return image;
                               }
                               // Otherwise, construct the media URL
@@ -1716,16 +2475,16 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
                     </div>
                   ) : (
                     <Image
-  src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp"
-  alt="Placeholder"
-  className="h-96 mx-auto mt-4 rounded-lg"
-  width={400}
-  height={384}
-/>
+                      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp"
+                      alt="Placeholder"
+                      className="h-96 mx-auto mt-4 rounded-lg"
+                      width={400}
+                      height={384}
+                    />
                   )}
                 </div>
               </div>
-              <div >
+              <div>
                 <div className="flex justify-between items-center mb-4">
                   <p className="text-md font-semibold">Content:</p>
 
@@ -1752,6 +2511,370 @@ const htmlToPayloadRichText = async (htmlString: string, images: any[] = [], blo
         title="Confirm Cancel"
         message={`Are you sure want to cancel?`}
       />
+      <style jsx global>{`
+        /* Hide scrollbars for editor while preserving scroll functionality */
+        .no-scrollbar::-webkit-scrollbar,
+        .ql-snow .ql-editor::-webkit-scrollbar,
+        .ql-snow .ql-container::-webkit-scrollbar {
+          display: none;
+        }
+        .no-scrollbar,
+        .ql-snow .ql-editor,
+        .ql-snow .ql-container {
+          -ms-overflow-style: none; /* IE and Edge */
+          scrollbar-width: none; /* Firefox */
+        }
+        .ql-snow .ql-picker.ql-font {
+          width: 150px !important;
+        }
+        .ql-snow .ql-picker {
+          color: #e2e8f0;
+          height: 24px;
+        }
+        .ql-snow .ql-stroke {
+          stroke: #e2e8f0;
+        }
+        .ql-snow .ql-fill,
+        .ql-snow .ql-stroke.ql-fill {
+          fill: #e2e8f0;
+        }
+        /* Style Quill svgs on hover to match theme */
+        .ql-snow .ql-toolbar button:hover .ql-stroke,
+        .ql-snow .ql-toolbar button:focus .ql-stroke,
+        .ql-snow .ql-toolbar button.ql-active .ql-stroke,
+        .ql-snow .ql-toolbar .ql-picker-label:hover .ql-stroke,
+        .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-stroke {
+          stroke: hsl(var(--primary)) !important;
+        }
+        .ql-snow .ql-toolbar button:hover .ql-fill,
+        .ql-snow .ql-toolbar button:focus .ql-fill,
+        .ql-snow .ql-toolbar button.ql-active .ql-fill,
+        .ql-snow .ql-toolbar .ql-picker-label:hover .ql-fill,
+        .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-fill {
+          fill: hsl(var(--primary)) !important;
+        }
+        .ql-snow .ql-picker.ql-font .ql-picker-options {
+          max-height: 250px;
+          overflow-y: auto;
+        }
+        .ql-snow .ql-picker.ql-font .ql-picker-options::-webkit-scrollbar {
+          width: 6px;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-options::-webkit-scrollbar-track {
+          background: #1e293b;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-options::-webkit-scrollbar-thumb {
+          background: #475569;
+          border-radius: 4px;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-options::-webkit-scrollbar-thumb:hover {
+          background: #64748b;
+        }
+        .ql-snow .ql-picker.ql-font .ql-picker-label {
+          padding-left: 8px;
+          padding-right: 24px;
+          display: block;
+          width: 100%;
+        }
+        .ql-snow .ql-picker.ql-font .ql-picker-label::before {
+          display: block;
+          width: 100%;
+          overflow: hidden;
+          white-space: nowrap;
+          text-overflow: ellipsis;
+        }
+        .ql-snow .ql-picker.ql-font .ql-picker-item.ql-selected {
+          background-color: hsla(var(--primary) / 0.15);
+          border-radius: 4px;
+        }
+        .ql-snow .ql-picker.ql-font .ql-picker-item.ql-selected::before {
+          color: hsl(var(--primary)) !important;
+          font-weight: 700;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Arial"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Arial"]::before {
+          content: "Arial";
+          font-family: "Arial", sans-serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Aptos"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Aptos"]::before {
+          content: "Aptos (Body)";
+          font-family: "Aptos", sans-serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Georgia"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Georgia"]::before {
+          content: "Georgia";
+          font-family: "Georgia", serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Times New Roman"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Times New Roman"]::before {
+          content: "Times New Roman";
+          font-family: "Times New Roman", serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Verdana"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Verdana"]::before {
+          content: "Verdana";
+          font-family: "Verdana", sans-serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Open Sans"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Open Sans"]::before {
+          content: "Open Sans";
+          font-family: "Open Sans", sans-serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Roboto"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Roboto"]::before {
+          content: "Roboto";
+          font-family: "Roboto", sans-serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Montserrat"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Montserrat"]::before {
+          content: "Montserrat";
+          font-family: "Montserrat", sans-serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Nunito"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Nunito"]::before {
+          content: "Nunito";
+          font-family: "Nunito", sans-serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="DM Sans"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="DM Sans"]::before {
+          content: "DM Sans";
+          font-family: "DM Sans", sans-serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Merriweather"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Merriweather"]::before {
+          content: "Merriweather";
+          font-family: "Merriweather", serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="EB Garamond"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="EB Garamond"]::before {
+          content: "Garamond";
+          font-family: "EB Garamond", serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Playfair Display"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Playfair Display"]::before {
+          content: "Playfair Display";
+          font-family: "Playfair Display", serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Cormorant"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Cormorant"]::before {
+          content: "Cormorant";
+          font-family: "Cormorant", serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Cinzel"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Cinzel"]::before {
+          content: "Cinzel";
+          font-family: "Cinzel", serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Pacifico"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Pacifico"]::before {
+          content: "Pacifico";
+          font-family: "Pacifico", cursive;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Dancing Script"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Dancing Script"]::before {
+          content: "Dancing Script";
+          font-family: "Dancing Script", cursive;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Great Vibes"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Great Vibes"]::before {
+          content: "Great Vibes";
+          font-family: "Great Vibes", cursive;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Lobster"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Lobster"]::before {
+          content: "Lobster";
+          font-family: "Lobster", cursive;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Raleway"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Raleway"]::before {
+          content: "Raleway";
+          font-family: "Raleway", sans-serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Poppins"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Poppins"]::before {
+          content: "Poppins";
+          font-family: "Poppins", sans-serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Bebas Neue"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Bebas Neue"]::before {
+          content: "Bebas Neue";
+          font-family: "Bebas Neue", sans-serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Anton"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Anton"]::before {
+          content: "Anton";
+          font-family: "Anton", sans-serif;
+        }
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-label[data-value="Abril Fatface"]::before,
+        .ql-snow
+          .ql-picker.ql-font
+          .ql-picker-item[data-value="Abril Fatface"]::before {
+          content: "Abril Fatface";
+          font-family: "Abril Fatface", serif;
+        }
+        .ql-snow .ql-picker.ql-font .ql-picker-label::before,
+        .ql-snow .ql-picker.ql-font .ql-picker-item::before {
+          content: "Normal";
+          font-family: "Inter", sans-serif;
+        }
+
+        /* Apply font-family when Quill sets the ql-font-* class on text */
+        .ql-font-arial {
+          font-family: "Arial", sans-serif;
+        }
+        .ql-font-aptos {
+          font-family: "Aptos", sans-serif;
+        }
+        .ql-font-georgia {
+          font-family: "Georgia", serif;
+        }
+        .ql-font-times-new-roman {
+          font-family: "Times New Roman", serif;
+        }
+        .ql-font-verdana {
+          font-family: "Verdana", sans-serif;
+        }
+
+        /* Custom bullet styles:
+           Quill v1 draws its own bullet via ::before (content: bullet char).
+           We override that content using a data-bullet-type attribute on <ul>.
+           Only the ::before content changes — no second marker appears.
+        */
+        .ql-editor ul[data-bullet-type="circle"] > li::before {
+          content: "○";
+        }
+        .ql-editor ul[data-bullet-type="square"] > li::before {
+          content: "■";
+        }
+        .ql-editor ul[data-bullet-type="disclosure"] > li::before {
+          content: "▸";
+        }
+        .ql-editor ul[data-bullet-type="arrow"] > li::before {
+          content: "→";
+        }
+        .ql-editor ul[data-bullet-type="star"] > li::before {
+          content: "★";
+        }
+        .ql-editor ul[data-bullet-type="check"] > li::before {
+          content: "✓";
+        }
+        .ql-editor ul[data-bullet-type="cross"] > li::before {
+          content: "✗";
+        }
+        .ql-editor ul[data-bullet-type="dash"] > li::before {
+          content: "–";
+        }
+        .ql-editor ul[data-bullet-type="diamond"] > li::before {
+          content: "◆";
+        }
+        .ql-editor ul[data-bullet-type="smiley"] > li::before {
+          content: "☺";
+        }
+        .ql-editor ul[data-bullet-type="solidarrow"] > li::before {
+          content: "➤";
+        }
+      `}</style>
     </>
   );
 };
