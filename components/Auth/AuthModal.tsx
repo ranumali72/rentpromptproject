@@ -850,6 +850,7 @@ export function AuthModalProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [initialSignup, setInitialSignup] = useState(false);
   const [onLoginSuccess, setOnLoginSuccess] = useState<(() => void) | undefined>(undefined);
+  const pathname = usePathname();
 
   // Preload all slide images on provider mount so they're cached when modal opens
   useEffect(() => {
@@ -860,15 +861,26 @@ export function AuthModalProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const openModal = useCallback((defaultView: "signin" | "signup" = "signin", callback?: () => void) => {
+    // Prevent modal from opening if we're already on a dedicated auth page
+    if (pathname === "/sign-in" || pathname === "/sign-up") {
+      return;
+    }
     setInitialSignup(defaultView === "signup");
     setOnLoginSuccess(() => callback); // Wrapped in a function because it's a function state
     setIsOpen(true);
-  }, []);
+  }, [pathname]);
 
   const closeModal = useCallback(() => {
     setIsOpen(false);
     setOnLoginSuccess(undefined);
   }, []);
+
+  // Auto-close modal if user navigates to dedicated auth pages while it's open
+  useEffect(() => {
+    if (isOpen && (pathname === "/sign-in" || pathname === "/sign-up")) {
+      closeModal();
+    }
+  }, [pathname, isOpen, closeModal]);
 
   return (
     <AuthModalContext.Provider value={{ isOpen, openModal, closeModal }}>
