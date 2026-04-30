@@ -56,17 +56,13 @@ export default async function auth(req: any, res: any) {
             }
   
             // Case 3: Same OAuth provider - DIRECT SIGN-IN
-            // Update external profile image in background
-            axios.patch(`${payloadApiUrl}/api/users/${users.id}`, {
-              externalProfileImage: user.image
-            }).catch(e => console.error("Failed to update profile image", e));
-
+            // Do NOT update externalProfileImage on every sign-in — the user may have
+            // set a custom profile image in the app that should take precedence.
             const loginData = {
               email: user.email,
               password: oauthPassword,
               userId: users.id,
               isNewUser: false,
-              image: user.image,
               onboardingCompleted: users.onboardingCompleted || false,
             };
             const encodedData = encodeURIComponent(JSON.stringify(loginData));

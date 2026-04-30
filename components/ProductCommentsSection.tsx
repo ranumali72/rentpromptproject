@@ -6,6 +6,7 @@ import { MessageCircle, Send, Edit, User, Plus, X } from "lucide-react";
 import { User as UserType } from "@/server/payload-types";
 import Image from "next/image";
 import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
+import { useUser } from "@/app/context/UserContext";
 
 interface Comment {
   id: string;
@@ -37,6 +38,8 @@ const ProductCommentsSection = ({
   const [isEditing, setIsEditing] = useState(false);
   const [editingComment, setEditingComment] = useState<string | null>(null);
   const [showCommentForm, setShowCommentForm] = useState(false);
+  const { user: contextUser } = useUser();
+  const activeUser = contextUser || user;
   const redirectToSignIn = useRedirectToSignIn();
 
   const fetchComments = async () => {
@@ -66,14 +69,14 @@ const ProductCommentsSection = ({
   }, [productId]);
 
   const sortedComments = [...comments].sort((a, b) => {
-    if (user?.id) {
-      if (a.user.id === user.id && b.user.id !== user.id) return -1;
-      if (a.user.id !== user.id && b.user.id === user.id) return 1;
+    if (activeUser?.id) {
+      if (a.user.id === activeUser.id && b.user.id !== activeUser.id) return -1;
+      if (a.user.id !== activeUser.id && b.user.id === activeUser.id) return 1;
     }
     return 0;
   });
   const handleAddComment = async () => {
-    if (!user?.id) {
+    if (!activeUser?.id) {
       toast.error("Please log in to add a comment");
       redirectToSignIn();
 
@@ -116,7 +119,7 @@ const ProductCommentsSection = ({
   };
 
   const handleAddReviewClick = () => {
-    if (!user) {
+    if (!activeUser) {
       toast.error("Please log in to add a review");
       redirectToSignIn();
 
@@ -202,7 +205,7 @@ const ProductCommentsSection = ({
       </div>
 
       {/* Add Comment Form */}
-      {user && showCommentForm && (
+      {activeUser && showCommentForm && (
         <div className="mb-6 p-4 bg-accent/50 rounded-lg">
           <div className="flex gap-2 sm:gap-3">
             <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center">
@@ -297,7 +300,7 @@ const ProductCommentsSection = ({
                       comment.user.email?.split("@")[0] ||
                       "Anonymous"}
                   </h4>
-                  {user?.id === comment.user.id && (
+                  {activeUser?.id === comment.user.id && (
                     <div className="flex gap-1">
                       <button
                         onClick={() =>
@@ -317,7 +320,7 @@ const ProductCommentsSection = ({
         )}
       </div>
 
-      {!user && (
+      {!activeUser && (
         <div className="text-center py-4 text-muted-foreground">
           <p>Please log in to add comments and reviews</p>
         </div>

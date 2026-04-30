@@ -26,22 +26,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.redirect('/sign-in?error=login_failed');
     }
 
-    // Update external profile image if provided
-    if (loginData.image) {
-      try {
-        await fetch(`${PAYLOAD_URL}/api/users/${loginResult.user.id}`, {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `JWT ${loginResult.token}`
-          },
-          body: JSON.stringify({ externalProfileImage: loginData.image })
-        });
-      } catch (e) {
-        console.error("Failed to update external profile image:", e);
-      }
-    }
-
     // Set the JWT cookie
     const isProd = process.env.NODE_ENV === "production";
     res.setHeader(

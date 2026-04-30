@@ -405,10 +405,10 @@ function AuthModalContent({
       <button
         type="button"
         onClick={onClose}
-        className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-all hover:text-foreground sm:bg-background/80 sm:ring-1 sm:ring-border/60 sm:backdrop-blur-sm sm:hover:bg-accent sm:hover:ring-border"
+        className="absolute right-4 top-4 z-50 p-1 text-muted-foreground transition-colors hover:text-foreground sm:right-3 sm:top-3"
         aria-label="Close"
       >
-        <X className="h-4 w-4" />
+        <X className="h-6 w-6" />
       </button>
       {/* ── LEFT ── */}
       <div className="flex w-full flex-col justify-between p-6 sm:flex-[1] sm:shrink-0">

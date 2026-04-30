@@ -11,6 +11,7 @@ import { Icons } from "@/components/Icons";
 import Link from "next/link";
 import ReferralBanner from "../ui/dashboard/ReferralBanner";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useUser } from "@/app/context/UserContext";
 
 interface Plan {
   id: string;
@@ -43,11 +44,10 @@ declare global {
 const PricingPage: React.FC = () => {
   const router = useRouter();
   const { openModal } = useAuthModal();
+  const { user, isLoadingUser: userLoading } = useUser();
   const [plans, setPlans] = useState<Plan[]>([]);
   const [topUp, setTopUp] = useState<TopUp[]>([]);
   const [loading, setLoading] = useState(true);
-  const [userLoading, setUserLoading] = useState(false);
-  const [user, setUser] = useState<any>(null);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
 
   // Tier Benefits Data
@@ -137,31 +137,7 @@ const PricingPage: React.FC = () => {
     fetchPrices();
   }, []);
 
-  //----------------- Fetching Logged in User -----------------
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        setUserLoading(true);
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          {
-            method: "GET",
-            credentials: "include",
-          }
-        );
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-        const data = await response.json();
-        setUser(data.data);
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-      } finally {
-        setUserLoading(false);
-      }
-    };
-    fetchUserData();
-  }, []);
+
 
   const handlePayClick = (plan: Plan | TopUp) => {
     if (!user) {

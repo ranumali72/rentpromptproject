@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 import dynamic from "next/dynamic";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useAuthGuard } from "@/app/hooks/use-auth-guard";
+import { useUser } from "@/app/context/UserContext";
 const ReactMarkdown = dynamic(() => import("react-markdown"), {
   ssr: false,
 });
@@ -65,9 +66,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     Record<string, number | string>
   >({});
 
-  const setCoinBalance = useSetCoinBalance();
   const { openModal } = useAuthModal();
   const { requireAuth } = useAuthGuard();
+  const { user: contextUser } = useUser();
+  const activeUser = contextUser || user;
   const formRef = useRef<HTMLFormElement>(null);
 
   // Recovery logic for OAuth reloads
@@ -78,10 +80,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     if (savedState) {
       try {
         const { selectedOptions: savedOptions, formValues, pendingSubmit } = JSON.parse(savedState);
-        
+
         // Restore options
         setSelectedOptions(savedOptions);
-        
+
         // Restore form fields after a short delay to ensure DOM is ready
         setTimeout(() => {
           if (formRef.current) {
@@ -91,11 +93,11 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                 input.value = value as string;
               }
             });
-            
+
             // Clear storage if we're not pending or if we've successfully restored
             if (!pendingSubmit) {
               sessionStorage.removeItem(`rent-form-${rapp.id}`);
-            } else if (user) {
+            } else if (activeUser) {
               // Auto-submit if it was pending and user is now logged in
               sessionStorage.removeItem(`rent-form-${rapp.id}`);
               formRef.current.requestSubmit();
@@ -110,13 +112,13 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
   const saveFormState = (pendingSubmit = false) => {
     if (typeof window === "undefined" || !formRef.current) return;
-    
+
     const formData = new FormData(formRef.current);
     const formValues: Record<string, string> = {};
     formData.forEach((value, key) => {
       if (typeof value === "string") formValues[key] = value;
     });
-    
+
     sessionStorage.setItem(`rent-form-${rapp.id}`, JSON.stringify({
       selectedOptions,
       formValues,
@@ -303,7 +305,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       setVideoError(null);
     }
     if (hasError) return;
-    if (user?.coinBalance <= rapp?.totalCost) {
+    if (activeUser?.coinBalance <= rapp?.totalCost) {
       toast.error("Insufficient Credits to Run this app");
       return;
     }
@@ -1136,8 +1138,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                                   selectedOptions[variable.name],
                                 )
                                   ? selectedOptions[variable.name].includes(
-                                      option,
-                                    )
+                                    option,
+                                  )
                                   : selectedOptions[variable.name] === option;
                                 return (
                                   <button
@@ -1227,8 +1229,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                                   selectedOptions[variable.name],
                                 )
                                   ? selectedOptions[variable.name].includes(
-                                      option,
-                                    )
+                                    option,
+                                  )
                                   : selectedOptions[variable.name] === option;
                                 return (
                                   <button
@@ -1318,8 +1320,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                                   selectedOptions[variable.name],
                                 )
                                   ? selectedOptions[variable.name].includes(
-                                      option,
-                                    )
+                                    option,
+                                  )
                                   : selectedOptions[variable.name] === option;
                                 return (
                                   <button

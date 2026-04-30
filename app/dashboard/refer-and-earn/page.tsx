@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useRouter } from "next/navigation";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useUser } from "@/app/context/UserContext";
 
 // Type definitions for config from backend
 interface Milestone {
@@ -114,7 +115,7 @@ function StatsCard({ title, value, icon: Icon, className, suffix = "", showCoin 
 }
 
 export default function ReferAndEarnPage() {
-   const [user, setUser] = useState(null);
+   const { user, isLoadingUser } = useUser();
    const router = useRouter();
    const { openModal } = useAuthModal();
   const [stats, setStats] = useState<ReferralStats>({
@@ -146,27 +147,10 @@ export default function ReferAndEarnPage() {
   const config = stats.config || DEFAULT_CONFIG;
 
     useEffect(() => {
-      const fetchUserData = async () => {
-        try {
-          const response = await fetch(
-            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include'}
-          );
-          if (!response.ok) {
-             throw new Error("Unauthorized");
-          }
-          const data = await response.json();
-          if (!data.data) {
-             throw new Error("No user data");
-          }
-          setUser(data.data);
-        } catch (error) {
-          console.error("Error fetching user data:", error);
-          openModal('signin');
-        }
-      };
-  
-      fetchUserData();
-    }, [router]);
+      if (!isLoadingUser && !user) {
+        openModal('signin');
+      }
+    }, [user, isLoadingUser, openModal]);
 
   useEffect(() => {
     const fetchReferralData = async () => {

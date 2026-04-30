@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useEffect, useState, useCallback } from "react";
 import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
+import { X } from "lucide-react";
 
 const SLIDES = [
   {
@@ -62,6 +64,7 @@ export default function AuthSplitShell({
   switchLabel,
   hideSwitchLink = false,
 }: AuthSplitShellProps) {
+  const router = useRouter();
   const [activeSlide, setActiveSlide] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
 
@@ -95,6 +98,16 @@ export default function AuthSplitShell({
       <div className="relative grid min-h-screen lg:grid-cols-[minmax(360px,1fr)_minmax(0,2fr)]">
         {/* ── LEFT PANEL ── */}
         <section className="relative flex min-h-screen flex-col bg-[radial-gradient(circle_at_0%_0%,hsl(var(--primary)/0.18),transparent_42%),linear-gradient(180deg,hsl(var(--background)/0.99),hsl(var(--background)/0.97))] px-6 py-8 sm:px-10 lg:px-14">
+          {/* Close button */}
+          <button
+            type="button"
+            onClick={() => router.push("/")}
+            className="absolute right-4 top-4 z-50 p-1 text-muted-foreground transition-colors hover:text-foreground sm:right-6 sm:top-6"
+            aria-label="Close"
+          >
+            <X className="h-6 w-6" />
+          </button>
+
           <div className="mx-auto flex w-full max-w-[370px] flex-1 flex-col justify-center py-6 pb-20 sm:py-8 sm:pb-20">
             {/* Logo + Heading */}
             <div className="mb-6 flex flex-col items-center text-center">
