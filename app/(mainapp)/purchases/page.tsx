@@ -1,5 +1,6 @@
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import Loader from "@/components/Loader";
 import PurchaseProduct from "@/components/PurchaseProduct";
 import PurchaseCourse from "@/components/PurchaseCourse";
@@ -17,6 +18,7 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
   const token = nextCookies.get("payload-token");
   const { user } = response;
 
+  if (!user) redirect("/sign-in");
   // Get page and type from searchParams
   const page = searchParams.page ? parseInt(searchParams.page as string) : 1;
   const purchaseType = (searchParams.type as string) || "assets"; // Default to assets

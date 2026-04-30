@@ -195,10 +195,19 @@ export default function SavedImagesPage() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
   };
 
-  if (loading) {
+  if (loading || isLoadingUser) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-screen bg-dash">
         <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="flex flex-col min-h-screen bg-dash w-full">
+        <TopHeader user={null} title="My Assets" buttonName="My Assets" />
+        <div className="flex-1" />
       </div>
     );
   }

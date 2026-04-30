@@ -258,6 +258,26 @@ export default function ReferAndEarnPage() {
     ? config.milestones[config.milestones.length - 1].referralCount 
     : 10;
 
+  if (isLoadingUser) {
+    return (
+        <div className="min-h-screen flex flex-col w-full">
+            <TopHeader user={null} title="Refer & Earn" buttonName="Refer & Earn" />
+            <div className="flex-1 flex items-center justify-center">
+                <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
+            </div>
+        </div>
+    );
+  }
+
+  if (!user) {
+    return (
+        <div className="min-h-screen flex flex-col w-full">
+            <TopHeader user={null} title="Refer & Earn" buttonName="Refer & Earn" />
+            <div className="flex-1" />
+        </div>
+    );
+  }
+
   return (
    <>
    <TopHeader user={user} title="Refer & Earn" buttonName="Refer & Earn" />
