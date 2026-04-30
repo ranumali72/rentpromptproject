@@ -18,6 +18,7 @@ import {
 import { ShoppingCartIcon } from "@heroicons/react/outline";
 import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
 import ProductEnrollmentModal from "@/components/ProductEnrollmentModal";
+import { useUser } from "@/app/context/UserContext";
 
 type BuyNowButtonSize = "lg" | "md" | "sm" | "fit";
 
@@ -61,6 +62,8 @@ const BuyNowProducts = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const setCoinBalance = useSetCoinBalance();
   const redirectToSignIn = useRedirectToSignIn();
+  const { user: contextUser } = useUser();
+  const activeUser = contextUser || user;
 
   const router = useRouter();
 
@@ -70,9 +73,9 @@ const BuyNowProducts = ({
   const handleBuyNow = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (user) {
+    if (activeUser) {
       // Logged-in user: existing credit-based flow
-      const availableCredits = user.coinBalance ?? 0;
+      const availableCredits = (activeUser as any).coinBalance ?? 0;
       if (availableCredits >= (product.price ?? 0)) {
         setIsModalOpen(true);
       } else {

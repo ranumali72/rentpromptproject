@@ -56,6 +56,8 @@ export default async function auth(req: any, res: any) {
             }
   
             // Case 3: Same OAuth provider - DIRECT SIGN-IN
+            // Do NOT update externalProfileImage on every sign-in — the user may have
+            // set a custom profile image in the app that should take precedence.
             const loginData = {
               email: user.email,
               password: oauthPassword,
@@ -84,6 +86,7 @@ export default async function auth(req: any, res: any) {
                 AuthProvider: account.provider,
                 tokens: 0,
                 onboardingCompleted: false,
+                externalProfileImage: user.image,
                 // Pass the referral code we captured from cookies 
                 referralCookieValue: referralCode,
               },
@@ -93,10 +96,11 @@ export default async function auth(req: any, res: any) {
             const newUser = newUserResponse.data;
   
             isNewUser = true;
+            /* 
             try {
               const nameFromEmail = user.email.split('@')[0];
               
-              const difySetupReq = await fetch(
+              fetch(
                 `${process.env.NEXT_PUBLIC_API_PREFIX}/setup`,
                 {
                   method: 'POST',
@@ -109,17 +113,12 @@ export default async function auth(req: any, res: any) {
                     password: oauthPassword,
                   }),
                 }
-              );
-  
-              if (!difySetupReq.ok) {
-                const difyData = await difySetupReq.json();
-                console.error('Dify setup failed for OAuth user:', difyData);
-                // Continue with normal flow even if Dify setup fails
-              }
+              ).catch(err => console.error('Error setting up Dify async:', err));
             } catch (difyErr) {
               console.error('Error setting up Dify for OAuth user:', difyErr);
               // Continue with normal flow even if Dify setup fails
             }
+            */
   
             // New user - DIRECT SIGN-IN
             const loginData = {
@@ -127,6 +126,7 @@ export default async function auth(req: any, res: any) {
               password: oauthPassword,
               userId: newUser?.doc?.id,
               isNewUser: true,
+              image: user.image,
               onboardingCompleted: false,
             };
             const encodedData = encodeURIComponent(JSON.stringify(loginData));

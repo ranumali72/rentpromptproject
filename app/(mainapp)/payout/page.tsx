@@ -4,6 +4,9 @@ import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
+import { useUser } from "@/app/context/UserContext";
+import TopHeader from "@/components/ui/topheader";
+import { Loader2 } from "lucide-react";
 
 interface FormData {
   userName?: string;
@@ -33,33 +36,7 @@ export default function UserBankForm() {
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
 
-  //------------------------------------- Fetching Logged inUser with custom endpoint ------------------------------
-  const [user, setUser] = useState<User | null>(null);
-  const [userId, setUserId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,              
-          {
-            method: "GET",
-            credentials: 'include'
-          }
-        );
-        if (!response.ok) {
-           throw new Error("Network response was not ok");
-        }
-        const data = await response.json();                                    
-        setUser(data.data);
-        setUserId(data?.user?.id);
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-      }
-    };
-   fetchData();
- }, []);
+  const { user, isLoadingUser } = useUser();
 
   const validateForm = (updatedData: FormData) => {
     let newErrors: { [key: string]: string } = {};
@@ -67,7 +44,7 @@ export default function UserBankForm() {
     // General validations
     if (!updatedData.userName) newErrors.userName = "Account Holder Name is required";
 
-    const coinBalance = user.coinBalance;
+    const coinBalance = user?.coinBalance || 0;
     if (Number(coinBalance) <= 500) {
       newErrors.coinsToWithdraw = "Balance must be greater than 500 credits to withdraw";
     } else if (Number(updatedData.coinsToWithdrawBank) > coinBalance) {
@@ -180,7 +157,6 @@ export default function UserBankForm() {
     }
 
     if (validateForm(filteredData)) {
-      setLoading(true)
       try {
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/payout?depth=0`,
@@ -216,7 +192,6 @@ export default function UserBankForm() {
 
         if (res.ok) {
           toast.success("Payout Request Submitted");
-          setLoading(false)
           setFormData({
             userName: "",
             coinsToWithdrawBank: "",
@@ -233,12 +208,10 @@ export default function UserBankForm() {
             country: "",
             internationalDetails: "",
           });
-        }else{
-          setLoading(false)
-          toast.error("Payout request failed, please contact support team")
+        } else {
+          toast.error("Payout request failed, please contact support team");
         }
       } catch (error) {
-        setLoading(false)
         toast.error("Payout request failed, please contact support team")
       }
     }
@@ -282,6 +255,23 @@ export default function UserBankForm() {
     setErrors({});
     setFormData({ ...formData, payoutType: value });
   };
+
+  if (isLoadingUser) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-dash">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="flex flex-col min-h-screen bg-dash w-full">
+        <TopHeader user={null} title="Payout" buttonName="Payout" />
+        <div className="flex-1" />
+      </div>
+    );
+  }
 
   return (
 <div

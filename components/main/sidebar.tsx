@@ -32,10 +32,9 @@ export function SidebarComponent() {
 
   const handleLogout = async () => {
     try {
-      const currentPath = window.location.pathname + window.location.search;
       await signOut();
       localStorage.removeItem("token");
-      router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+      router.push("/");
     } catch (error) {
       console.log("Logout error:", error);
     }
@@ -137,8 +136,8 @@ export function SidebarComponent() {
                     style={{
                       height: "40px",
                       transform: `translateY(${hoveredIndex !== null
-                          ? hoveredIndex * 44
-                          : links.findIndex((l) => pathname === l.href) * 44
+                        ? hoveredIndex * 44
+                        : links.findIndex((l) => pathname === l.href) * 44
                         }px)`,
                       opacity:
                         hoveredIndex !== null ||
@@ -157,8 +156,8 @@ export function SidebarComponent() {
                       <SidebarLink
                         link={link}
                         className={`py-2.5 text-sm relative z-10 transition-all duration-200 ${pathname === link.href
-                            ? "text-secondary-foreground font-medium bg-sidebar-primary/10 rounded-md"
-                            : "text-sidebar-foreground hover:text-sidebar-primary"
+                          ? "text-secondary-foreground font-medium bg-sidebar-primary/10 rounded-md"
+                          : "text-sidebar-foreground hover:text-sidebar-primary"
                           }`}
                       />
                     </div>

@@ -20,6 +20,11 @@ export default function ConditionalFooter() {
   //  // Hide footer on academy pages, checkout pages, and success pages (they have their own AcademyFooter)
   const isHiddenPage =
     pathname?.startsWith("/ai-academy") ||
+    pathname?.startsWith("/sign-in") ||
+    pathname?.startsWith("/sign-up") ||
+    pathname?.startsWith("/forgot-password") ||
+    pathname?.startsWith("/reset-password") ||
+    pathname?.startsWith("/verify-email") ||
     pathname?.startsWith("/checkout/course") ||
     pathname?.startsWith("/checkout/workshop") ||
     pathname?.startsWith("/thank-you/course-success") ||

@@ -1,7 +1,9 @@
+"use client";
+
 import React from "react";
-import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { ChevronRight } from "lucide-react";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 
 const Card = ({ title, description, action, color }) => {
   return (
@@ -22,6 +24,7 @@ const Card = ({ title, description, action, color }) => {
 };
 
 const YourMoveSection = () => {
+  const { openModal } = useAuthModal();
   return (
     <div className="bg-black text-white min-h-screen px-6 md:px-12 py-12">
       
@@ -92,14 +95,14 @@ const YourMoveSection = () => {
         <p className="text-gray-400 text-base">
           Already have an account?
         </p>
-        <Link href="/sign-in">
+        <button onClick={() => openModal("signin")}>
           <Badge
             className="px-4 py-1.5 text-sm font-medium shadow-sm flex items-center gap-1 cursor-pointer"
             variant="default"
           >
             Sign in <ChevronRight className="h-4 w-4" />
           </Badge>
-        </Link>
+        </button>
       </div>
     </div>
   );
