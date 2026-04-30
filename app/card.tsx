@@ -830,7 +830,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   {!hideActionButton &&
                     (buybtn ? (
                       <>
-                        {productUserId && productUserId === user?.id ? (
+                        {productUserId && productUserId === activeUser?.id ? (
                           <Badge
                             className="px-3 py-1 text-sm font-medium shadow-sm rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90"
                             variant="default"
