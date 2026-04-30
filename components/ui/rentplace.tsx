@@ -1524,7 +1524,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
           </div>
 
           {useCaseGroups.length > 0 && (
-            <div className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar py-3">
+            <div className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pt-2 pb-1">
               {useCaseGroups.map((group) => {
                 const isActive = group.value === selectedUseCase;
                 const isDisabled = group.matchedCategories.length === 0;
@@ -1550,7 +1550,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
             </div>
           )}
 
-          <div className="py-3">
+          <div className="py-1">
             <div className="flex min-w-0 flex-col gap-2 lg:flex-row lg:items-center lg:gap-2">
               <div className="flex items-center justify-between gap-2 lg:contents">
                 <Button
