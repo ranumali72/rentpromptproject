@@ -202,7 +202,7 @@ export const MultiGenChatbot = ({
   const urlModelId = searchParams.get("modelId");
 
   const [activeTab, setActiveTab] = useState<GenerationType>(
-    urlType || "image",
+    urlType || "text",
   );
   const [models, setModels] = useState<any[]>([]);
   const [selectedModel, setSelectedModel] = useState<Model | null>(null);
@@ -307,17 +307,23 @@ export const MultiGenChatbot = ({
   }, [checkUser]);
 
   // Reset to new chat state when entering from landing page (not in chat mode)
-  // BUT don't reset if we have an initialChatId from URL
+  // BUT don't reset if we have an initialChatId from URL, and preserve urlPrompt if present
   useEffect(() => {
     if (!isChatActive && !initialChatId) {
-      // When on landing page without specific chat, ensure we start fresh
       setActiveChatId(null);
       setMessages([]);
-      setPrompt("");
+      // setPrompt(""); // Don't clear to preserve suggested prompts
       setAttachedImages([]);
       setPinnedContexts([]);
     }
   }, [isChatActive, initialChatId]);
+
+  // Pre-fill prompt from URL (works in both landing and chat mode, with or without auth)
+  useEffect(() => {
+    if (urlPrompt) {
+      setPrompt(urlPrompt);
+    }
+  }, [urlPrompt]);
 
   // Load specific chat when initialChatId is provided (from URL params like background gen banner click)
   useEffect(() => {
@@ -346,7 +352,7 @@ export const MultiGenChatbot = ({
       const urlMode = searchParams.get("mode");
       // Handle Deep Linking for Modes (Battle/Remix) - GLOBAL ACCESS (Auth not required to view)
       if (urlMode === "battle") {
-        setShowBattleArena(true);
+        router.push("/generate/ai-chat/prompt-battle");
       }
       if (urlMode === "remix") {
         setShowRemixGallery(true);
@@ -399,18 +405,24 @@ export const MultiGenChatbot = ({
       const pendingVideo = sessionStorage.getItem("pendingChatVideo");
       const hasPendingVideo = !!pendingVideo;
 
-      // 4. Trigger Generation ONLY if no files attached
+      // 4. Pre-fill prompt from URL (DO NOT auto-submit as per user request)
       if (urlPrompt && selectedModel && !hasPendingImages && !hasPendingVideo) {
         autoGenStartedRef.current = true;
         setPrompt(urlPrompt);
 
         // Clear the URL params so it doesn't re-trigger on refresh/back
         router.replace("/generate/ai-chat", { scroll: false });
-
-        // Trigger generation with the explicit prompt and webSearch setting to bypass state closure lag
-        handleGenerate(urlPrompt, urlWebSearch === "true");
-      } else if (hasPendingImages || hasPendingVideo) {
-        // Files present - pre-fill and let user generate manually
+        
+        // Removed: handleGenerate(urlPrompt, urlWebSearch === "true"); 
+      } else if (urlPrompt && !selectedModel && !hasPendingImages) {
+        // Model not yet loaded - pre-fill prompt only and wait
+        console.log("[AI-Chat] Model not yet loaded, pre-filling prompt and waiting...");
+        setPrompt(urlPrompt);
+      } else if (hasPendingImages) {
+        // Images present - pre-fill and let user generate manually
+        console.log(
+          "[AI-Chat] Found pending images, pre-filling prompt and images",
+        );
         autoGenStartedRef.current = true;
         if (urlPrompt) setPrompt(urlPrompt);
 
@@ -686,7 +698,7 @@ export const MultiGenChatbot = ({
       setModels([]);
       setSelectedModel(null);
       // setMessages([]); // PERSIST HISTORY: Don't clear messages on tab change
-      setPrompt("");
+      // if (!urlPrompt) setPrompt(""); // Don't clear to preserve suggested prompts or tab switching
       setAttachedImages([]);
       setModelSettings({});
 
@@ -710,31 +722,33 @@ export const MultiGenChatbot = ({
       }
     };
     loadModels();
-  }, [activeTab]);
+  }, [activeTab, urlPrompt]);
 
   const fetchFullModelDetails = async (slug: string) => {
     try {
       const data = await fetchModelBySlug(slug);
       if (data?.data) {
         setSelectedModel(data.data);
-
-        // Initialize settings with default values from model.settings array
-        if (data.data.settings && Array.isArray(data.data.settings)) {
-          const defaults: Record<string, any> = {};
-          data.data.settings.forEach((setting: any) => {
-            if (setting.name && setting.defaultValue !== undefined) {
-              defaults[setting.name] = setting.defaultValue;
-            }
-          });
-          setModelSettings(defaults);
-        } else {
-          // Reset settings if model has no settings array
-          setModelSettings({});
-        }
+        applyModelDefaults(data.data);
       }
     } catch (error) {
       console.error("Failed to fetch full model details", error);
     }
+  };
+
+  const applyModelDefaults = (model: any) => {
+    if (model?.settings && Array.isArray(model.settings)) {
+      const defaults: Record<string, any> = {};
+      model.settings.forEach((setting: any) => {
+        if (setting.name && setting.defaultValue !== undefined) {
+          defaults[setting.name] = setting.defaultValue;
+        }
+      });
+      setModelSettings(defaults);
+      return;
+    }
+
+    setModelSettings({});
   };
 
   const [modelSearch, setModelSearch] = useState("");
@@ -757,7 +771,14 @@ export const MultiGenChatbot = ({
   }, [chats, searchQuery]);
 
   const handleModelSelect = (model: any) => {
-    fetchFullModelDetails(model.slug);
+    // Apply the model from the already-loaded list immediately so selection
+    // doesn't depend entirely on the follow-up slug fetch succeeding.
+    setSelectedModel(model);
+    applyModelDefaults(model);
+
+    if (model?.slug) {
+      fetchFullModelDetails(model.slug);
+    }
   };
 
   const handleSettingsChange = (updatedSettings: Record<string, any>) => {
@@ -2311,8 +2332,8 @@ export const MultiGenChatbot = ({
               ),
             );
           }}
-          onShowBattleArena={() => setShowBattleArena(true)}
-          onShowRemixGallery={() => setShowRemixGallery(true)}
+          onShowBattleArena={() => router.push("/generate/ai-chat/prompt-battle")}
+          onShowRemixGallery={() => router.push("/generate/ai-chat?mode=remix")}
         />
       )}
 
@@ -2332,11 +2353,7 @@ export const MultiGenChatbot = ({
               setShowRemixGallery(false);
             }}
           />
-          <PromptBattleArena
-            isOpen={showBattleArena}
-            onClose={() => setShowBattleArena(false)}
-            user={checkUser}
-          />
+
 
           {/* Mobile Settings Bottom Sheet */}
           {showMobileSettings && (

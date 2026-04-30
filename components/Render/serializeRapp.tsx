@@ -158,7 +158,13 @@ const SerializeRapp = (
       }
 
       const { output } = runResponse;
-      const newAudioFile = output?.audio_file?.url;
+      const newAudioFile = 
+        output?.audio_file?.url ||
+        output?.Url ||
+        output?.audioUrl ||
+        output?.rawResponse?.data?.audio?.url ||
+        (typeof output === 'string' && (output.startsWith('data:audio') || output.startsWith('http')) ? output : null) ||
+        (typeof output?.result === 'string' && (output.result.startsWith('data:audio') || output.result.startsWith('http')) ? output.result : null);
 
       setAudioFile(null);
       setAudioFile(newAudioFile);

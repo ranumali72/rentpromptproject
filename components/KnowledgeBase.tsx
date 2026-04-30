@@ -414,12 +414,81 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
     alternateQuestions: [],
   },
 
-  // refund policy
+  // Refund Policy
   "Where can I see the Refund Policy of RentPrompts?": {
     text: "Click on below button to see refund policy of RentPrompts.",
     link: "https://rentprompts.com/refundpolicy",
     linkText: "View Refund Policy",
     alternateQuestions: [],
+  },
+
+  // AI Games
+  "What are AI Games on RentPrompts?": {
+    text: "AI Games is a competitive gaming section on RentPrompts where you can challenge your AI prompting skills and earn Joules.\n\nAvailable games:\n• **Say What You See** – Reverse-engineer the prompt from an AI image and earn Joules for accuracy.\n• **Prompt Battle** – Compete head-to-head with other creators, collect community votes, and climb the rankings.\n• **Remix** – Remix top prompts, build on community ideas, and earn passive rewards.\n\nClick the button below or click **AI Games** in the left sidebar to get started.",
+    link: "/ai-games",
+    linkText: "Play AI Games",
+    alternateQuestions: [
+      "what is ai games",
+      "what are ai games",
+      "ai games",
+      "games on rentprompts",
+      "what games are available",
+      "game",
+      "games",
+    ],
+  },
+
+  "How can I play Say What You See?": {
+    text: "To play **Say What You See**:\n• Click on '**AI Games**' in the **left sidebar**.\n• Select '**Say What You See**' from the games list.\n• An AI-generated image will be shown to you.\n• Write the prompt you think was used to create it.\n• Submit your answer and earn Joules based on accuracy.\n\n**🔔 Note**: The closer your prompt is to the original, the more Joules you earn!",
+    link: "/ai-games/say-what-you-see",
+    linkText: "Play Say What You See",
+    alternateQuestions: [
+      "say what you see",
+      "how to play say what you see",
+      "image prompt game",
+      "guess the prompt game",
+      "prompt guessing game",
+    ],
+  },
+
+  "How can I play Prompt Battle?": {
+    text: "To play **Prompt Battle**:\n• Click on '**AI Games**' in the **left sidebar**.\n• Select '**Prompt Battle**' from the games list.\n• Submit your best prompt in the arena.\n• Community members vote for the best prompt.\n• The creator with the most votes wins and earns Joules.\n\n**🔔 Note**: Craft creative and high-quality prompts to win votes and climb the creator rankings.",
+    link: "/generate/ai-chat?mode=battle",
+    linkText: "Enter Prompt Battle Arena",
+    alternateQuestions: [
+      "prompt battle",
+      "how to play prompt battle",
+      "battle mode",
+      "how to compete in prompt battle",
+      "ai prompt battle",
+    ],
+  },
+
+  "How can I Remix a prompt?": {
+    text: "To use **Remix** on RentPrompts:\n• Click on '**AI Games**' in the **left sidebar**.\n• Select '**Remix**' from the games list.\n• Browse top prompts from the community.\n• Click '**Remix**' on any prompt to build upon it.\n• Share your remixed prompt and earn passive rewards when others engage with it.\n\n**🔔 Note**: Remixing popular prompts is a great way to grow visibility and earn Joules.",
+    link: "/generate/ai-chat?mode=remix",
+    linkText: "Start Remixing",
+    alternateQuestions: [
+      "remix",
+      "how to remix",
+      "how to remix a prompt",
+      "remix prompts",
+      "remix mode",
+    ],
+  },
+
+  "How can I see the AI Games leaderboard?": {
+    text: "To view the **AI Games Leaderboard**:\n• Click on '**AI Games**' in the **left sidebar**.\n• Scroll down to the **Global AI Games Leaderboard** section on the page.\n• Or click the '**Leaderboard**' button below.\n\nThe leaderboard shows the top Joule earners across all game modes: Say What You See, Prompt Battle, and Remix.",
+    link: "/ai-games/stats",
+    linkText: "View Leaderboard",
+    alternateQuestions: [
+      "leaderboard",
+      "ai games leaderboard",
+      "top players",
+      "who is winning",
+      "how to see leaderboard",
+      "game rankings",
+    ],
   },
 };
 

@@ -114,15 +114,16 @@ const initialFilters = {
       ],
     },
     {
-      title: "Product Type",
-      key: "product_type",
+      title: "Listing Category",
+      key: "listingCategory",
       options: [
         { label: "All", value: "all", checked: true },
-        { label: "GPT", value: "gpt", checked: false },
-        { label: "Image", value: "image", checked: false },
-        { label: "Audio", value: "music", checked: false },
-        { label: "Video", value: "video", checked: false },
-        { label: "3D Model", value: "3d", checked: false },
+        { label: "Bundle", value: "bundle", checked: false },
+        { label: "Course or Guide", value: "course or guide", checked: false },
+        { label: "E-book", value: "e-book", checked: false },
+        { label: "Code", value: "code", checked: false },
+        { label: "Dataset", value: "dataset", checked: false },
+        { label: "Other", value: "other digital products", checked: false },
       ],
     },
     {
@@ -160,7 +161,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
   const [modelString, setModelString] = useState("");
   const [tagsString, setTagsString] = useState("");
   const [categoryString, setCategoryString] = useState("");
-  const [productTypeString, setProductTypeString] = useState("");
+  const [listingCategoryString, setListingCategoryString] = useState("");
   const [rentReelFilterCriteria, setRentReelFilterCriteria] = useState<{
     [key: string]: string[];
   }>({});
@@ -718,7 +719,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
       tags,
       category,
       generationType,
-      product_type,
+      listingCategory,
       price,
       name,
       displayProducts: displayProductsParam,
@@ -742,8 +743,8 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
     }
 
     const nextProductFilters: FilterState = {};
-    if (product_type?.length) {
-      nextProductFilters.product_type = product_type;
+    if (listingCategory?.length) {
+      nextProductFilters.listingCategory = listingCategory;
     }
     if (price?.length) {
       nextProductFilters.price = price;
@@ -778,9 +779,9 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
       setCategoryString(categoryValue);
     }
 
-    const productTypeValue = product_type?.[0] ?? "";
-    if (productTypeValue !== productTypeString) {
-      setProductTypeString(productTypeValue);
+    const listingCategoryValue = listingCategory?.[0] ?? "";
+    if (listingCategoryValue !== listingCategoryString) {
+      setListingCategoryString(listingCategoryValue);
     }
 
     const shouldDisplayProducts = displayProductsParam?.[0] === "true";
@@ -799,7 +800,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
     modelString,
     tagsString,
     categoryString,
-    productTypeString,
+    listingCategoryString,
     displayProducts,
     selectedView,
   ]);

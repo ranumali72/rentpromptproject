@@ -166,9 +166,9 @@ const RichText: React.FC<RichTextProps> = ({ className, content }) => {
         case "paragraph":
           const paragraphInline = parseInlineStyle(node.style || "");
           return (
-            <p key={index} style={{ ...paragraphInline, marginBottom: "1rem" }}>
+            <div key={index} style={{ ...paragraphInline, marginBottom: "0.2rem" }}>
               {children}
-            </p>
+            </div>
           );
 
         case "root":

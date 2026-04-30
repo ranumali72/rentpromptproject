@@ -168,7 +168,7 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
                   />
                 </svg>
               </Link>
-              <Link
+              {/* <Link
                 className="text-muted-foreground hover:text-secondary-foreground"
                 href="https://x.com/RentPrompts"
                 target="_blank"
@@ -183,7 +183,7 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
                 >
                   <path d="M301.026 37.125H355.608L236.362 173.415L376.645 358.875H266.805L180.774 246.394L82.335 358.875H27.72L155.265 213.097L20.691 37.125H133.32L211.084 139.936L301.026 37.125ZM281.869 326.205H312.114L116.886 68.079H84.4305L281.869 326.205Z" />
                 </svg>
-              </Link>
+              </Link> */}
               <Link
                 className="text-muted-foreground hover:text-secondary-foreground"
                 href="https://www.linkedin.com/company/crex-rentprompts"

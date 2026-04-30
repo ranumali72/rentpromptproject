@@ -14,6 +14,7 @@ import {
   PanelLeftOpen,
   PanelLeft,
   PanelRight,
+  Gamepad2,
 } from "lucide-react";
 
 import { Sidebar, SidebarBody, SidebarLink } from "../ui/siderbar";
@@ -49,11 +50,11 @@ export function SidebarComponent() {
         href: "/community",
         icon: <Users className="h-4 w-4" />,
       },
-      // {
-      //   label: "Bounty",
-      //   href: "https://rentprompts.ai/bounties",
-      //   icon: <Trophy className="h-4 w-4" />,
-      // },
+      {
+        label: "AI Games",
+        href: "/ai-games",
+        icon: <Gamepad2 className="h-4 w-4" />,
+      },
       {
         label: "Marketplace",
         href: "/marketplace",
@@ -103,6 +104,10 @@ export function SidebarComponent() {
   };
 
   useEffect(() => {
+    document.documentElement.style.setProperty("--sidebar-width", open ? "170px" : "0px");
+  }, [open]);
+
+  useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "b") {
         e.preventDefault();
@@ -117,7 +122,7 @@ export function SidebarComponent() {
     <>
       {/* ✅ Sidebar (fixed and no page scroll) */}
       <div
-        className={`fixed top-[70px] left-0 h-[calc(100vh-70px)] transition-all duration-300 z-40 ${open ? "w-[170px] bg-sidebar/80 backdrop-blur-sm" : "w-0"
+        className={`fixed top-[70px] left-0 h-[calc(100vh-70px)] transition-all duration-300 z-30 ${open ? "w-[170px] bg-sidebar/80 backdrop-blur-sm" : "w-0"
           } overflow-hidden`}
       >
         {open && (
@@ -180,7 +185,7 @@ export function SidebarComponent() {
           <button
             onClick={toggleSidebar}
             data-sidebar="trigger"
-            className="fixed top-[100px] left-4 z-[60] flex items-center justify-center 
+            className="fixed top-[100px] left-4 z-40 flex items-center justify-center 
           bg-background text-muted-foreground hover:text-foreground 
           rounded-full shadow-md w-6 h-6 transition-all duration-200"
             aria-label="Toggle sidebar"

@@ -10,11 +10,11 @@ const Why = () => {
     <section className="pt-12 pb-20 mx-6 sm:pt-16 sm:pb-24 sm:mx-8 md:pt-20 md:pb-28 md:mx-16 lg:mx-32">
       <div style={{ height: '400px', position: 'relative' }}>
             <div className="flex flex-col">
-            <h2 className="text-6xl font-semibold">All your AI needs</h2>
-            <h2 className="text-6xl font-semibold">In One Platform</h2>
-          <p className="text-muted-foreground max-w-80">Whether you have a groundbreaking idea or a challenging project in mind, RentPrompts is here to make it a reality.</p>
+            <h2 className="text-5xl font-semibold"> AI is incredibly powerful — but it’s still out of reach for most people.  </h2>
+            {/* <h2 className="text-6xl font-semibold">it's fragmented, expensive, and hard to manage.</h2> */}
+          <p className="text-secondary-foreground max-w-lg mt-4">You pay for 10 different tools, create at 10 different places, don't fully utilize any of them — and your best work still earns you nothing. It's fragmented, expensive, and hard to manage.</p>
           </div>
-        <CardSwap
+        {/*<CardSwap
           cardDistance={200}
           verticalDistance={70}
           delay={4000}
@@ -32,8 +32,8 @@ const Why = () => {
                       <h3>Creators</h3>
                       <MarketerSvg className="h-80 mt-4" />
                     </Card>
-          </CardSwap>
-          </div>
+          </CardSwap>*/}
+          </div> 
     </section>
   );
 };
