@@ -156,7 +156,7 @@ export default function AuthSplitShell({
                   fill
                   sizes="(min-width: 1024px) 58vw, 100vw"
                   priority={true}
-                  fetchPriority={i === 0 ? "high" : "auto"}
+                  fetchPriority={i === 0 ? "high" : "low"}
                   unoptimized
                   className="object-cover object-center"
                 />

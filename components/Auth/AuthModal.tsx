@@ -42,6 +42,7 @@ const MODAL_SLIDES = [
     title: "Community",
     subtitle: "Collab and Earn Rewards",
     image: "https://assets.rentprompts.com/Celestial%20Laptop%20Mockup-344f611a4b7c.webp",
+    badge: "✦ Community",
   },
   {
     id: 1,
@@ -49,6 +50,7 @@ const MODAL_SLIDES = [
     title: "Marketplace",
     subtitle: "Discover premium AI apps, agents and assets at one place",
     image: "https://assets.rentprompts.com/Celestial%20Laptop%20Mockup%20(1)-3d1e79a9d92e.webp",
+    badge: "⊞ Marketplace",
   },
   {
     id: 2,
@@ -56,6 +58,7 @@ const MODAL_SLIDES = [
     title: "Generate",
     subtitle: "Unlimited access to all AI models without any subscriptions",
     image: "https://assets.rentprompts.com/Celestial%20Laptop%20Mockup%20(2)-4b4618ed24f1.webp",
+    badge: "◈ AI Engine",
   },
   {
     id: 3,
@@ -63,6 +66,7 @@ const MODAL_SLIDES = [
     title: "Latest Release",
     subtitle: "GPT Image 2 is now available!",
     image: "https://assets.rentprompts.com/ChatGPT%20Image%20Apr%2029%202026%20from%20macOS%20tips-53c8aefef937.webp",
+    badge: "▲ New Feature",
   },
 ];
 const SLIDE_DURATION = 5000;
@@ -135,6 +139,11 @@ function AuthModalContent({
   const [showPassword, setShowPassword] = useState(false);
   const [forgotEmailSent, setForgotEmailSent] = useState(false);
   const [lockoutError, setLockoutError] = useState<{ type: string; email: string } | null>(null);
+  const [isTermsAccepted, setIsTermsAccepted] = useState(false);
+  const [referralCode, setReferralCode] = useState("");
+  const [referralStatus, setReferralStatus] = useState<"idle" | "valid" | "invalid" | "checking">("idle");
+  const [referrerName, setReferrerName] = useState("");
+  const [referrerId, setReferrerId] = useState("");
 
   // Slideshow
   const [activeSlide, setActiveSlide] = useState(0);
@@ -208,6 +217,46 @@ function AuthModalContent({
     }
   }, [searchParams, setSignInValue]);
 
+  // Auto-apply referral code from URL ?ref= param
+  useEffect(() => {
+    const ref = searchParams?.get("ref");
+    if (ref) {
+      setReferralCode(ref);
+      validateReferral(ref);
+      document.cookie = `referralCode=${ref}; path=/; max-age=604800`;
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const validateReferral = async (code: string) => {
+    if (!code) {
+      setReferralStatus("idle");
+      setReferrerName("");
+      setReferrerId("");
+      return;
+    }
+    setReferralStatus("checking");
+    try {
+      const res = await axios.get(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/check-referral-code?code=${code}`
+      );
+      if (res.data.isValid) {
+        setReferralStatus("valid");
+        setReferrerName(res.data.referrerName);
+        setReferrerId(res.data.referrerId);
+        document.cookie = `referralCode=${code}; path=/; max-age=604800`;
+      } else {
+        setReferralStatus("invalid");
+        setReferrerName("");
+        setReferrerId("");
+        document.cookie = `referralCode=; path=/; max-age=0`;
+      }
+    } catch {
+      setReferralStatus("invalid");
+      document.cookie = `referralCode=; path=/; max-age=0`;
+    }
+  };
+
   const onSignIn = async ({ email, password }: TAuthCredentialsValidator) => {
     setIsLoading(true);
     try {
@@ -254,7 +303,7 @@ function AuthModalContent({
     try {
       const signupRes = await axios.post(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users`,
-        { email, password, user_name: nameFromEmail, role: "user" },
+        { email, password, user_name: nameFromEmail, role: "user", referredBy: referrerId || undefined },
         { headers: { "Content-Type": "application/json" } }
       );
       const signupData = signupRes.data;
@@ -264,6 +313,16 @@ function AuthModalContent({
         toast.error(signupData.errors[0]?.message || "Sign up failed.");
         setIsLoading(false);
         return;
+      }
+
+      try {
+        await fetch(`${process.env.NEXT_PUBLIC_API_PREFIX}/setup`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: nameFromEmail, email, password }),
+        });
+      } catch (difyErr) {
+        console.error("Error setting up Dify:", difyErr);
       }
 
       // Log the user in via the Next.js proxy (sets the HttpOnly cookie)
@@ -283,7 +342,7 @@ function AuthModalContent({
           await refreshUser();
         }
 
-        toast.success("Account created! Welcome to RentPrompts.");
+        toast.success("Account created! Verify your email to receive 25 credits.", { duration: 5000 });
         onClose();
 
         // Execute post-login action if provided
@@ -389,6 +448,19 @@ function AuthModalContent({
           {/* ── WELCOME view ── */}
           {view === "welcome" && (
             <div className="space-y-2.5">
+              {isSignup && (
+                <p className="text-center text-sm font-medium leading-6 text-muted-foreground flex items-center justify-center gap-1">
+                  Sign up now. Verify email to get 25{" "}
+                  <Image
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                    alt="Credits"
+                    width={16}
+                    height={16}
+                    className="inline -mt-0.5"
+                  />{" "}
+                  credits.
+                </p>
+              )}
               <Button
                 type="button"
                 onClick={() => {
@@ -545,7 +617,81 @@ function AuthModalContent({
                 {signUpErrors?.password && <p className="text-xs text-destructive">{signUpErrors.password.message}</p>}
               </div>
 
-              <Button disabled={isLoading} className="h-10 w-full rounded-lg border border-primary/40 !bg-primary font-semibold !text-primary-foreground hover:!bg-primary/90">
+              {/* Referral Code */}
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-1">
+                  <Label className="text-sm">Referral Code</Label>
+                  {referralStatus === "idle" && !referralCode && (
+                    <span className="text-xs text-muted-foreground">(Optional)</span>
+                  )}
+                </div>
+                {referralStatus === "valid" ? (
+                  <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="h-7 w-7 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
+                        <span className="text-emerald-500 font-bold text-sm">✓</span>
+                      </div>
+                      <div className="text-sm">
+                        <p className="text-emerald-500 font-semibold text-xs">Referral Applied</p>
+                        <p className="text-muted-foreground text-xs">
+                          Code <span className="font-mono text-foreground font-bold">{referralCode}</span>
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      type="button" variant="ghost" size="sm"
+                      className="text-muted-foreground hover:text-destructive h-7 px-2 text-xs"
+                      onClick={() => { setReferralStatus("idle"); setReferralCode(""); setReferrerId(""); setReferrerName(""); document.cookie = `referralCode=; path=/; max-age=0`; }}
+                    >
+                      Change
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="Enter code"
+                      value={referralCode}
+                      onChange={(e) => setReferralCode(e.target.value)}
+                      disabled={referralStatus === "checking"}
+                      className={cn(
+                        "h-10 border-border/70 bg-background/90 text-foreground placeholder:text-muted-foreground text-sm",
+                        referralStatus === "invalid" && "border-destructive focus-visible:ring-destructive"
+                      )}
+                    />
+                    <Button
+                      type="button" variant="secondary"
+                      className="h-10 rounded-lg border border-border/70 bg-secondary text-secondary-foreground hover:bg-accent/80 shrink-0"
+                      disabled={!referralCode || referralStatus === "checking"}
+                      onClick={() => validateReferral(referralCode)}
+                    >
+                      {referralStatus === "checking" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Apply"}
+                    </Button>
+                  </div>
+                )}
+                {referralStatus === "invalid" && (
+                  <p className="text-xs text-destructive">Invalid referral code. Please check and try again.</p>
+                )}
+                {referralStatus === "valid" && referrerName && (
+                  <p className="text-xs text-muted-foreground">Referred by: <span className="font-semibold text-foreground">{referrerName}</span></p>
+                )}
+              </div>
+
+              {/* Terms */}
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="modal-terms-signup"
+                  onChange={(e) => setIsTermsAccepted(e.target.checked)}
+                  className="mt-px rounded"
+                />
+                <Link href="/termsandconditions" onClick={onClose}>
+                  <Label htmlFor="modal-terms-signup" className="cursor-pointer text-sm font-medium text-muted-foreground underline underline-offset-4 transition-colors hover:text-primary">
+                    Accept Terms and Conditions
+                  </Label>
+                </Link>
+              </div>
+
+              <Button disabled={!isTermsAccepted || isLoading} className="h-10 w-full rounded-lg border border-primary/40 !bg-primary font-semibold !text-primary-foreground hover:!bg-primary/90">
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Create account
               </Button>
@@ -638,7 +784,7 @@ function AuthModalContent({
               fill
               sizes="(min-width: 640px) 40vw, 0vw"
               priority={true}
-              fetchPriority={i === 0 ? "high" : "auto"}
+              fetchPriority={i === 0 ? "high" : "low"}
               unoptimized
               className="object-cover object-center"
             />
@@ -648,6 +794,11 @@ function AuthModalContent({
 
         {/* Bottom overlay */}
         <div className={cn("absolute bottom-0 left-0 right-0 p-6 transition-all duration-500", isTransitioning ? "opacity-0 translate-y-2" : "opacity-100 translate-y-0")}>
+          {/* Badge */}
+          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-medium text-white/80 backdrop-blur-md">
+            <span className="text-[9px]">{slide.badge.split(" ")[0]}</span>
+            <span>{slide.badge.split(" ").slice(1).join(" ")}</span>
+          </div>
           <h3 className="text-[20px] font-bold leading-tight text-white">{slide.title}</h3>
           <p className="mt-1.5 text-xs leading-5 text-white/60">{slide.subtitle}</p>
 
@@ -700,6 +851,14 @@ export function AuthModalProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [initialSignup, setInitialSignup] = useState(false);
   const [onLoginSuccess, setOnLoginSuccess] = useState<(() => void) | undefined>(undefined);
+
+  // Preload all slide images on provider mount so they're cached when modal opens
+  useEffect(() => {
+    MODAL_SLIDES.forEach((s) => {
+      const img = new window.Image();
+      img.src = s.image;
+    });
+  }, []);
 
   const openModal = useCallback((defaultView: "signin" | "signup" = "signin", callback?: () => void) => {
     setInitialSignup(defaultView === "signup");
