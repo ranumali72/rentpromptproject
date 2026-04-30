@@ -783,9 +783,8 @@ function AuthModalContent({
               alt={s.label}
               fill
               sizes="(min-width: 640px) 40vw, 0vw"
-              priority={true}
+              priority={i === 0}
               fetchPriority={i === 0 ? "high" : "low"}
-              unoptimized
               className="object-cover object-center"
             />
           </div>

@@ -168,9 +168,8 @@ export default function AuthSplitShell({
                   alt={s.label}
                   fill
                   sizes="(min-width: 1024px) 58vw, 100vw"
-                  priority={true}
+                  priority={i === 0}
                   fetchPriority={i === 0 ? "high" : "low"}
-                  unoptimized
                   className="object-cover object-center"
                 />
               </div>
