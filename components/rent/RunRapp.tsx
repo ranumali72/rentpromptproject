@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Play } from "lucide-react";
 import Image from "next/image";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useUser } from "@/app/context/UserContext";
 
 interface RunRappProps {
   rentproduct: Rapp;
@@ -23,35 +24,11 @@ interface User {
 const RunRapp = ({ rentproduct }: RunRappProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [user, setUser] = useState<User | null>(null);
+  const { user } = useUser();
 
   const router = useRouter();
   const { openModal } = useAuthModal();
 
-  // get the login user
-  useEffect(() => {
-    fetchUser();
-  }, [])
-
-  //----------------- Fetching Logged inUser with custom endpoint -----------------
-  const fetchUser = async () => {
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,             
-        {
-          method: "GET",
-          credentials: 'include'
-        }
-      );
-      if (!response.ok) {
-         throw new Error("Network response was not ok");
-      }
-      const data = await response.json();                                      
-      setUser(data.data);
-    } catch (error) {
-      console.error("Error fetching user data:", error);
-    } 
-  };
 
   const handleRunNow = () => {
     if (user) {

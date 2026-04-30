@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useUser } from "@/app/context/UserContext";
 
 interface LikeButtonProps {
   productId: string;
@@ -26,6 +27,8 @@ const LikeButton = ({
   const latestActionIdRef = useRef(0);
   const activeRequestsRef = useRef<Set<number>>(new Set());
   const { openModal } = useAuthModal();
+  const { user: contextUser } = useUser();
+  const activeUserId = contextUser?.id || userId;
 
   useEffect(() => {
     setLikes(initialLikes);
@@ -33,7 +36,7 @@ const LikeButton = ({
   }, [initialLikes, isInitiallyLiked]);
 
   const handleLikeClick = async () => {
-    if (!userId) {
+    if (!activeUserId) {
       toast.error("Please Login To Like The Ai-apps");
       openModal("signin");
       return;

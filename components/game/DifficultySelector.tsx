@@ -11,6 +11,7 @@ import { toast } from "sonner"
 import { Zap, Brain, Flame, Clock, ChevronRight, Trophy, Star, Bolt, User, Sparkles, Share2, Copy, Swords, LayoutGrid } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAuthModal } from "@/components/Auth/AuthModal"
+import { useUser } from "@/app/context/UserContext"
 
 type Difficulty = 'easy' | 'medium' | 'hard'
 
@@ -72,6 +73,7 @@ export default function DifficultySelector() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { openModal } = useAuthModal()
+  const { user } = useUser()
   const [loading, setLoading] = useState<Difficulty | null>(null)
   const [livePlayers, setLivePlayers] = useState({ easy: 0, medium: 0, hard: 0, total: 0 })
   const [playingNow, setPlayingNow] = useState<number | null>(null)
@@ -161,10 +163,7 @@ export default function DifficultySelector() {
   const handleSelect = async (difficulty: Difficulty) => {
     setLoading(difficulty)
     try {
-      const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'}/api/users/meapi`, { credentials: 'include' });
-      const userData = await userRes.json();
-      
-      if (!userRes.ok || (!userData.data && !userData.user)) {
+      if (!user) {
         openModal("signin")
         setLoading(null)
         return

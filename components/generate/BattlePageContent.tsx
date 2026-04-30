@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import TopGenerationsCarousel from '@/components/shared/TopGenerationsCarousel';
 import { useAuthModal } from '@/components/Auth/AuthModal';
 import { useAuthGuard } from '@/app/hooks/use-auth-guard';
+import { useUser } from '@/app/context/UserContext';
 
 interface BattlePair {
     left: any;
@@ -30,9 +31,7 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
     const router = useRouter();
     const { openModal } = useAuthModal();
     const { requireAuth } = useAuthGuard();
-    // User state - fetch same way as MultiGenChatbot
-    const [user, setUser] = useState<any>(null);
-    const [userLoading, setUserLoading] = useState(true);
+    const { user, isLoadingUser: userLoading } = useUser();
 
     const [hasVoted, setHasVoted] = useState<"left" | "right" | null>(null);
     const [battlePair, setBattlePair] = useState<BattlePair | null>(null);
@@ -104,29 +103,6 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
         return () => window.removeEventListener('resize', checkScrollButtons);
     }, [mostVoted]);
 
-    // Fetch user - EXACT same way as MultiGenChatbot does
-    useEffect(() => {
-        const fetchUser = async () => {
-            setUserLoading(true);
-            try {
-                const res = await fetch(
-                    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-                    { credentials: "include" }
-                );
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data.data) {
-                        setUser(data.data);
-                    }
-                }
-            } catch (err) {
-                console.error("Failed to fetch user:", err);
-            } finally {
-                setUserLoading(false);
-            }
-        };
-        fetchUser();
-    }, []);
 
     // Fetch Top Earners whenever period changes
     useEffect(() => {

@@ -12,6 +12,7 @@ import { BackButton } from "@/components/ui/helper/backbutton"
 import { buildLeaderboardChallengeMessage } from "@/lib/gameShare"
 import { fetchGameDashboardStats, startGameRound } from "@/services/game/gameService"
 import { useAuthModal } from "@/components/Auth/AuthModal"
+import { useUser } from "@/app/context/UserContext"
 
 type Difficulty = "easy" | "medium" | "hard"
 
@@ -111,6 +112,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
   const router = useRouter()
   const searchParams = useSearchParams()
   const { openModal } = useAuthModal()
+  const { user } = useUser()
   const [loading, setLoading] = useState<Difficulty | null>(null)
   const [playingNow, setPlayingNow] = useState<number | null>(null)
   const [topUser, setTopUser] = useState<{ username: string; totalEarned: number } | null>(null)
@@ -206,12 +208,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
     const activeCategory = categoryOverride ?? selectedCategory
     setLoading(difficulty)
     try {
-      const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || "http://localhost:3001"}/api/users/meapi`, {
-        credentials: "include",
-      })
-      const userData = await userRes.json()
-
-      if (!userRes.ok || (!userData.data && !userData.user)) {
+      if (!user) {
         openModal("signin")
         setLoading(null)
         return

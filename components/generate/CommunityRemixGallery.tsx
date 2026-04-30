@@ -8,6 +8,7 @@ import Image from 'next/image';
 import { fetchCommunityGenerations, fetchTrendingGenerations, CommunityGeneration, getMyRemixes } from '@/services/community/communityServices';
 import { toast } from 'sonner';
 import { useAuthModal } from '@/components/Auth/AuthModal';
+import { useUser } from '@/app/context/UserContext';
 
 interface CommunityRemixGalleryProps {
   isOpen: boolean;
@@ -18,6 +19,8 @@ interface CommunityRemixGalleryProps {
 
 export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: CommunityRemixGalleryProps) => {
   const { openModal } = useAuthModal();
+  const { user: contextUser } = useUser();
+  const activeUser = contextUser || user;
   const [items, setItems] = useState<CommunityGeneration[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedImage, setSelectedImage] = useState<CommunityGeneration | null>(null);
@@ -31,7 +34,7 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
     { key: 'newest', label: '✨ Newest', bgActive: 'bg-primary', borderActive: 'border-primary' },
     { key: 'trending', label: '🔥 Trending', bgActive: 'bg-purple-600', borderActive: 'border-purple-600' },
     { key: 'top', label: '🏆 Top Rated', bgActive: 'bg-amber-500', borderActive: 'border-amber-500' },
-    ...(user?.id ? [{ key: 'myremixes', label: '🎨 My Creations', bgActive: 'bg-green-600', borderActive: 'border-green-600' }] : [])
+    ...(activeUser?.id ? [{ key: 'myremixes', label: '🎨 My Creations', bgActive: 'bg-green-600', borderActive: 'border-green-600' }] : [])
   ] as const;
 
   useEffect(() => {
@@ -53,7 +56,7 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
                 data = await fetchTopRatedGenerations(20);
                 break;
             case 'myremixes':
-                if (!user?.id) {
+                if (!activeUser?.id) {
                     setItems([]);
                     setLoading(false);
                     return;
@@ -74,7 +77,7 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
   };
 
   const handleRemixClick = async (prompt: string, model: string, id: string) => {
-    if (!user?.id) {
+    if (!activeUser?.id) {
       openModal("signin");
       return;
     }
@@ -221,7 +224,7 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
                         >
                             🏆 Top Rated
                         </button>
-                        {user?.id && (
+                        {activeUser?.id && (
                             <button
                                 onClick={() => setActiveTab('myremixes')}
                                 className={cn(

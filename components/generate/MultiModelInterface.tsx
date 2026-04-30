@@ -49,6 +49,7 @@ import TextareaAutosize from "react-textarea-autosize";
 import HistorySidebar from "@/components/chat/history-sidebar";
 import { BackButton } from "@/components/ui/helper/backbutton";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useUser } from "@/app/context/UserContext";
 
 export interface Model {
   id: string;
@@ -103,8 +104,7 @@ const MultiModelInterface = () => {
   const coinBalance = useCoinBalance();
   const [openModelSelect, setOpenModelSelect] = useState(false);
   const [base64Image, setBase64Image] = useState<string | null>(null);
-  const [checkUser, setCheckUser] = useState<any>(null);
-  const [isAuthLoading, setIsAuthLoading] = useState(true); // true until fetchUser resolves
+  const { user: checkUser, isLoadingUser: isAuthLoading } = useUser();
   const router = useRouter();
   const { openModal } = useAuthModal();
 
@@ -255,13 +255,19 @@ const MultiModelInterface = () => {
     coinBalanceRef.current = coinBalance;
   }, [coinBalance]);
 
+  // Sync free generations when user changes
+  useEffect(() => {
+    if (checkUser?.freeGenerationsRemaining !== undefined) {
+      setFreeGenerationsRemaining(checkUser.freeGenerationsRemaining);
+    }
+  }, [checkUser]);
+
   useEffect(() => {
     chatHistoryRef.current = chatHistory;
   }, [chatHistory]);
 
   useEffect(() => {
     fetchModels();
-    fetchUser();
 
     // Restore prompt from localStorage on mount
     const savedPrompt = localStorage.getItem("imageArena_draftPrompt");
@@ -442,28 +448,6 @@ const MultiModelInterface = () => {
     }
   };
 
-  const fetchUser = async () => {
-    try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-        { credentials: "include" },
-      );
-
-      if (!res.ok) throw new Error("Failed to fetch user data");
-
-      const data = await res.json();
-      setCheckUser(data.data);
-
-      // Set initial free generations count
-      if (data.data?.freeGenerationsRemaining !== undefined) {
-        setFreeGenerationsRemaining(data.data.freeGenerationsRemaining);
-      }
-    } catch (err) {
-      console.error("Failed to fetch user:", err);
-    } finally {
-      setIsAuthLoading(false); // Auth check complete regardless of outcome
-    }
-  };
 
   const fetchModels = async () => {
     setLoadingModels(true);

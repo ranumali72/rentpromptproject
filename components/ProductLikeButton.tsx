@@ -4,6 +4,7 @@ import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
 import { Heart } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
+import { useUser } from "@/app/context/UserContext";
 
 interface LikeButtonProps {
   productId: string;
@@ -24,6 +25,8 @@ const LikeButton = ({
   const [isLike, setIsLike] = useState(isInitiallyLiked);
   const [loading, setLoading] = useState(false);
   const redirectToSignIn = useRedirectToSignIn();
+  const { user: contextUser } = useUser();
+  const activeUserId = contextUser?.id || userId;
 
   useEffect(() => {
     setLikes(initialLikes);
@@ -33,7 +36,7 @@ const LikeButton = ({
   const handleLikeClick = async (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!userId) {
+    if (!activeUserId) {
       toast.error("You are not logged in.");
       redirectToSignIn();
       return;
@@ -78,9 +81,8 @@ const LikeButton = ({
     >
       <Heart
         data-nprogress-disable
-        className={`h-4 w-4 sm:h-5 sm:w-5 ${
-          isLike ? "fill-red-500 text-red-500" : "text-muted-foreground"
-        } ${loading ? "animate-pulse" : ""}`}
+        className={`h-4 w-4 sm:h-5 sm:w-5 ${isLike ? "fill-red-500 text-red-500" : "text-muted-foreground"
+          } ${loading ? "animate-pulse" : ""}`}
       />
       <p className="text-base font-semibold text-foreground sm:text-sm">
         {likes}

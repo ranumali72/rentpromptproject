@@ -16,6 +16,7 @@ import Image from "next/image";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useAuthGuard } from "@/app/hooks/use-auth-guard";
 import { fetchModelBySlug } from "@/services/models/modelServices";
+import { useUser } from "@/app/context/UserContext";
 import dynamic from "next/dynamic";
 import { BackButton } from "@/components/ui/helper/backbutton";
 const ReactMarkdown = dynamic(
@@ -56,8 +57,7 @@ const ImageModelDetails = () => {
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [prompt, setPrompt] = React.useState("");
-  const [checkUser, setCheckUser] = useState<any>(null);
-  const [userLoading, setUserLoading] = useState(false);
+  const { user: checkUser, isLoadingUser: userLoading } = useUser();
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
   >({});
@@ -133,28 +133,6 @@ const ImageModelDetails = () => {
     fetchModel();
   }, [slug, type]);
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        setUserLoading(true);
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          { credentials: "include" }
-        );
-
-        if (!res.ok) throw new Error("Failed to fetch user data");
-
-        const data = await res.json();
-        setCheckUser(data.data);
-      } catch (err) {
-        console.error("Failed to fetch user:", err);
-      } finally {
-        setUserLoading(false);
-      }
-    };
-
-    fetchUser();
-  }, []);
 
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
