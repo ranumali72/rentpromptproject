@@ -15,6 +15,7 @@ import Lightning from "@/components/academy/lighting";
 import Forbusiness from "@/components/academy/ForBusiness";
 import AcademyCta from "@/components/academy/AcademyCta";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
+import VideoReelCarousel, { ACADEMY_CAROUSEL } from "@/components/academy/VideoReelCarousel";
 
 // const ListItem = React.forwardRef<
 //   React.ElementRef<"a">,
@@ -139,6 +140,7 @@ const AcademyPage = async () => {
       <CourseSection />
       <WorkshopSection />
       <QuoteSection />
+      <VideoReelCarousel reels={ACADEMY_CAROUSEL} />
       <TestimonialsSection />
       <Forbusiness />
       <AcademyCta />

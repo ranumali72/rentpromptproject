@@ -10,6 +10,7 @@ import PopularCoursesSlider from "@/components/academy/PopularCoursesSlider";
 import TestimonialsSection from "@/components/academy/testimonials";
 import WorkshopCTAWrapper from "@/components/academy/WorkshopCTAWrapper";
 import { generatePageMetadata } from "@/app/utils/metadataforslug";
+import VideoReelCarousel, { ACADEMY_CAROUSEL } from "@/components/academy/VideoReelCarousel";
 
 export async function generateMetadata({
   params,
@@ -83,6 +84,14 @@ export default async function WorkshopPage({
             }
             subtitle={null}
             sectionClassName="bg-background"
+          />
+
+          {/* Success Stories Video Reel */}
+          <VideoReelCarousel
+            reels={ACADEMY_CAROUSEL}
+            badge="STUDENT STORIES"
+            title="What Our Students Say"
+            subtitle="Watch real results from students who completed our workshops."
           />
 
           <WorkshopCTAWrapper  workshop={workshop as any} />
