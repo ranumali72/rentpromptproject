@@ -1,0 +1,318 @@
+"use client";
+
+import React, { useRef, useState, useEffect } from "react";
+
+const R2 = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2;
+
+export interface ReelItem {
+  id: string;
+  personName: string;
+  designation?: string;
+  videoUrl: string;
+  thumbnailUrl?: string;
+}
+
+// ────────────────────────────────────────────────────────────
+// 🎬 ACADEMY REELS DATA — Sirf yahan edit karo
+//
+// Nayi video add karna ho:
+//   1. Payload Media mein video upload karo
+//   2. Filename neeche paste karo
+//   3. Dono pages (ai-academy + workshop) automatic update ho jayenge!
+// ────────────────────────────────────────────────────────────
+export const ACADEMY_CAROUSEL: ReelItem[] = [
+  {
+    id: "1",
+    personName: "AYUSHI GURJAR",
+    designation: "Designation 1",
+    videoUrl: `${R2}/downloaded-video (3)-78d5ef842b89.mp4`,
+  },
+  {
+    id: "2",
+    personName: "DIPTI PAWAR",
+    designation: "Designation 2",
+    videoUrl: `${R2}/8120416-hd_1080_1920_25fps-506cab3088ab.mp4`,
+  },
+  {
+    id: "3",
+    personName: "KRATIKA YADAV",
+    designation: "Designation 3",
+    videoUrl: `${R2}/Sample Video-eb084412966d-2f37676cca9a-0583c16ff9e8.mp4`,
+  },
+  {
+    id: "4",
+    personName: "PURVI CHELAWAT",
+    designation: "Designation 4",
+    videoUrl: `${R2}/generated-video-1772717560122-6c423eb521c6.mp4`,
+  },
+    {
+    id: "5",
+    personName: "ANSHIKA MATHUR",
+    designation: "Designation 5",
+    videoUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/downloaded-video (3)-78d5ef842b89.mp4`,
+  },
+  // {
+  //   id: "6",
+  //   personName: "PRIYA PATIDAR",
+  //   designation: "Designation 6",
+  //   videoUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Demo_Video_Tutorial-dfedb4f07f0b.webm`,
+  // },
+  // {
+  //   id: "7",
+  //   personName: "TISHA JOSHI",
+  //   designation: "Designation 7",
+  //   videoUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/8120416-hd_1080_1920_25fps-506cab3088ab.mp4`,
+  // },
+  // {
+  //   id: "8",
+  //   personName: "GARIMA GOSWAMI",
+  //   designation: "Designation 8",
+  //   videoUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Sample Video-eb084412966d-2f37676cca9a-0583c16ff9e8.mp4`,
+  // },
+];
+
+// ── Inline SVG Icons ─────────────────────────────────────────
+const IconPlay = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="white" stroke="none">
+    <polygon points="5 3 19 12 5 21 5 3" />
+  </svg>
+);
+const IconPause = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="white" stroke="none">
+    <rect x="6" y="4" width="4" height="16" rx="1" />
+    <rect x="14" y="4" width="4" height="16" rx="1" />
+  </svg>
+);
+const IconVolumeX = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
+    <path d="M11 5L6 9H2v6h4l5 4V5z" fill="white" stroke="none" />
+    <line x1="23" y1="9" x2="17" y2="15" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+    <line x1="17" y1="9" x2="23" y2="15" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+  </svg>
+);
+const IconVolume = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
+    <path d="M11 5L6 9H2v6h4l5 4V5z" fill="white" stroke="none" />
+    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" stroke="white" strokeWidth="2" strokeLinecap="round" fill="none"/>
+    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" stroke="white" strokeWidth="2" strokeLinecap="round" fill="none"/>
+  </svg>
+);
+const IconMaximize = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+  </svg>
+);
+
+// ── Single Card Component ─────────────────────────────────────
+const ReelCard = ({ item, isMobile }: { item: ReelItem; isMobile: boolean }) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [isMuted, setIsMuted] = useState(true);
+  const [isHovered, setIsHovered] = useState(false);
+
+  const width = isMobile ? 180 : 250;
+  const height = isMobile ? 320 : 445;
+
+  const togglePlay = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) { v.play().catch(() => {}); setIsPlaying(true); }
+    else { v.pause(); setIsPlaying(false); }
+  };
+
+  const toggleMute = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!videoRef.current) return;
+    videoRef.current.muted = !isMuted;
+    setIsMuted(m => !m);
+  };
+
+  const toggleFullscreen = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (videoRef.current) {
+      if (videoRef.current.requestFullscreen) videoRef.current.requestFullscreen();
+      else if ((videoRef.current as any).webkitRequestFullscreen) (videoRef.current as any).webkitRequestFullscreen();
+    }
+  };
+
+  return (
+    <div
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      style={{
+        position: "relative",
+        flexShrink: 0,
+        borderRadius: "20px",
+        overflow: "hidden",
+        width: width,
+        height: height,
+        transition: "transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
+        transform: isHovered ? "translateY(-10px) scale(1.02)" : "scale(1)",
+        boxShadow: isHovered ? "0 25px 50px rgba(0,0,0,0.5)" : "none",
+        background: "#18181b",
+        marginRight: isMobile ? 16 : 28,
+      }}
+    >
+      <video
+        ref={videoRef}
+        src={item.videoUrl}
+        poster={item.thumbnailUrl}
+        loop autoPlay muted playsInline preload="metadata"
+        controlsList="nodownload"
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+      />
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.2) 50%, transparent 100%)", zIndex: 1 }} />
+
+      {/* Controls visible on hover */}
+      <div style={{ 
+        position: "absolute", inset: 0, zIndex: 10,
+        display: "flex", flexDirection: "column", justifyContent: "space-between",
+        padding: "16px", opacity: isHovered ? 1 : 0, transition: "opacity 0.3s"
+      }}>
+        <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <button onClick={toggleMute} style={miniBtnStyle}>
+            {isMuted ? <IconVolumeX /> : <IconVolume />}
+          </button>
+          <button onClick={toggleFullscreen} style={miniBtnStyle}>
+            <IconMaximize />
+          </button>
+        </div>
+        <div style={{ alignSelf: "center" }}>
+          <button onClick={togglePlay} style={playBtnStyle}>
+            {isPlaying ? <IconPause /> : <div style={{marginLeft: 4}}><IconPlay /></div>}
+          </button>
+        </div>
+        <div />
+      </div>
+
+      <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: isMobile ? "16px" : "20px", zIndex: 5 }}>
+        <p style={{ color: "#fff", fontWeight: 700, fontSize: isMobile ? 15 : 18, margin: 0 }}>
+          {item.personName}
+        </p>
+        {item.designation && (
+          <p style={{ color: "rgba(255,255,255,0.7)", fontSize: isMobile ? 11 : 13, marginTop: 4 }}>
+            {item.designation}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const miniBtnStyle: React.CSSProperties = {
+  width: 36, height: 36, borderRadius: "50%",
+  background: "rgba(0,0,0,0.6)", border: "1px solid rgba(255,255,255,0.3)",
+  backdropFilter: "blur(10px)", display: "flex", alignItems: "center", justifyContent: "center",
+  cursor: "pointer", padding: 0
+};
+
+const playBtnStyle: React.CSSProperties = {
+  width: 56, height: 56, borderRadius: "50%", background: "rgba(255,255,255,0.2)",
+  backdropFilter: "blur(10px)", border: "1.5px solid rgba(255,255,255,0.4)",
+  display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer"
+};
+
+// ── Main Carousel Component ────────────────────────────────────
+interface VideoReelCarouselProps {
+  reels: ReelItem[];
+  badge?: string;
+  title?: React.ReactNode;
+  subtitle?: string;
+}
+
+const VideoReelCarousel = ({ 
+  reels, 
+  badge = "SUCCESS STORIES", 
+  title, 
+  subtitle = "Real stories from professionals who took the leap." 
+}: VideoReelCarouselProps) => {
+  const [isMobile, setIsMobile] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    // <= 1366px = mobile/tablet (includes iPad Pro at 1024px) → always marquee
+    const check = () => setIsMobile(window.innerWidth <= 1366);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
+  if (!reels?.length) return null;
+
+  const MARQUEE_THRESHOLD = 4; // Desktop: marquee only if MORE than 4 videos
+  // Mobile/iPad: always marquee. Desktop: only if > 4 videos
+  const useMarquee = isMobile || reels.length > MARQUEE_THRESHOLD;
+
+  // Double the reels only for marquee (seamless loop)
+  const displayReels = useMarquee ? [...reels, ...reels] : reels;
+
+  const displayTitle = title || (
+    <>
+      Ambitious People{" "}
+      <span className="text-3xl sm:text-4xl md:text-5xl font-bold text-secondary-foreground">
+        love RentPrompts
+      </span>
+    </>
+  );
+
+  return (
+    <section 
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      style={{ width: "100%", padding: isMobile ? "48px 0" : "80px 0", background: "#09090b", overflow: "hidden" }}
+    >
+      <div style={{ maxWidth: 1400, margin: "0 auto", padding: isMobile ? "0 16px" : "0 32px" }}>
+        <div style={{ marginBottom: isMobile ? 32 : 56 }}>
+          <p className="text-muted-foreground" style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 12 }}>{badge}</p>
+          <h2 style={{ color: "#fff", fontSize: isMobile ? 28 : 46, fontWeight: 600, lineHeight: 1.1, margin: "0 0 10px 0" }}>{displayTitle}</h2>
+          <p style={{ color: "rgba(255,255,255,0.65)", fontSize: isMobile ? 15 : 18, margin: 0, maxWidth: 650 }}>{subtitle}</p>
+        </div>
+      </div>
+
+      {useMarquee ? (
+        // ── Marquee Slider (6+ videos) ──────────────────────────
+        <div style={{ width: "100%", overflow: "hidden" }}>
+          <div 
+            style={{ 
+              display: "flex", 
+              width: "max-content",
+              animation: `marquee 40s linear infinite`,
+              animationPlayState: isPaused ? "paused" : "running"
+            }}
+          >
+            {displayReels.map((reel, idx) => (
+              <ReelCard key={`${reel.id}-${idx}`} item={reel} isMobile={isMobile} />
+            ))}
+          </div>
+        </div>
+      ) : (
+        // ── Static Centered Layout (5 or fewer videos) ──────────
+        <div style={{ 
+          maxWidth: 1400, 
+          margin: "0 auto", 
+          padding: isMobile ? "0 16px" : "0 32px",
+          display: "flex", 
+          gap: isMobile ? 16 : 28, 
+          justifyContent: "center",
+          flexWrap: isMobile ? "nowrap" : "wrap",
+          overflowX: isMobile ? "auto" : "visible",
+          scrollbarWidth: "none",
+        }}>
+          {reels.map((reel) => (
+            <ReelCard key={reel.id} item={reel} isMobile={isMobile} />
+          ))}
+        </div>
+      )}
+
+      <style jsx>{`
+        @keyframes marquee {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
+        }
+      `}</style>
+    </section>
+  );
+};
+
+export default VideoReelCarousel;
