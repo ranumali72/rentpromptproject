@@ -639,7 +639,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
         urgencyText={(workshop as any)?.urgencyText}
       />
 
-          <div className="bg-[#09090b] px-4 sm:px-6 py-10 sm:py-16 md:py-20">
+           <div className="px-4 sm:px-6 py-10 sm:py-16 md:py-20">
             <WorkshopEnrollCTA
               workshop={workshop}
               isDownloadingBrochure={isDownloadingBrochure}
