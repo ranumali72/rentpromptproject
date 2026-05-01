@@ -11,11 +11,7 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
 import LayoutWrapper from "@/components/main/LayoutWrapper";
 import TopLoadingBar from "@/components/topLoadingBar";
-import PageHead from "./pagehead";
-import Head from "next/head";
 import Script from "next/script";
-//import LayoutWrapper from "@/components/LayoutWrapper";
-<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
 
 const metadataBaseUrl =
   process.env.SERVER_ENV === "prod"

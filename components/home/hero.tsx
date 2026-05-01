@@ -1,14 +1,9 @@
-"use client"
-
+// Server Component — no client JS needed. All content is static links and text.
 import { Button } from "@/components/ui/button"
 import Link from 'next/link';
 import { ArrowRight } from "lucide-react"
-import { useAuth } from "@/app/context/AuthContext"
 
-
-export default function Hero({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
-  const { isAuthenticated } = useAuth();
-  const loggedIn = isLoggedIn || isAuthenticated;
+export default function Hero() {
   return <div className="relative max-w-3xl flex flex-col items-center mt-[50px] mx-auto max-md:px-3 max-md:mt-[42px]">
   {/* MAIN CONTENT (in front of coins) */}
   

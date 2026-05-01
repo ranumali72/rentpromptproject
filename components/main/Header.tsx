@@ -183,7 +183,7 @@ const Navbar = ({ user: serverUser }) => {
         <div className="flex items-center justify-between w-full min-h-[56px] sm:min-h-[64px]">
           <div className="flex justify-between items-center w-full">
             {/* Left: Logo */}
-            <Link href="/" className="flex items-center betalogo min-h-[40px] flex-shrink-0">
+            <Link href="/" aria-label="RentPrompts — Home" className="flex items-center betalogo min-h-[40px] flex-shrink-0">
               {isAiChat ? (
                 <Icons.logo className="h-8 w-auto text-[hsl(var(--foreground))] fill-[hsl(var(--foreground))]" />
               ) : (

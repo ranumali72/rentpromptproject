@@ -11,7 +11,7 @@ const nextConfig = {
       '@mui/material',
       '@mui/icons-material',
       '@tabler/icons-react',
-      'react-icons'
+      'react-icons',
     ],
   },
   webpack: (config, { isServer }) => {
@@ -40,11 +40,15 @@ const nextConfig = {
       },
       {
         protocol: "https",
-        hostname: "**",
+        hostname: "pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev",
       },
       {
         protocol: "https",
         hostname: "dev.rentprompts.com",
+      },
+      {
+        protocol: "https",
+        hostname: "**",
       },
       {
         protocol: "http",
@@ -67,6 +71,7 @@ const nextConfig = {
     removeConsole: process.env.NODE_ENV === 'production',
   },
   compress: true,
+  swcMinify: true,
   eslint: {
     ignoreDuringBuilds: true,
   },

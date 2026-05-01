@@ -54,7 +54,7 @@ const TokenExpirationChecker: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  // Check token expiration on initial load
+  // Check token expiration once on mount / whenever the token changes
   useEffect(() => {
     handleTokenExpiration();
   // eslint-disable-next-line react-hooks/exhaustive-deps

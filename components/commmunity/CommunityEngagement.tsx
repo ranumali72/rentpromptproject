@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Swords, Sparkles, Trophy, Crown, TrendingUp, ArrowRight, User, Star, Zap, LayoutGrid, ChevronRight, ChevronLeft, Users, Flame, Loader2, Gamepad2 } from "lucide-react";
 
@@ -103,13 +103,13 @@ export default function CommunityEngagement() {
   const [showLeftScroll, setShowLeftScroll] = useState(false);
   const [showRightScroll, setShowRightScroll] = useState(true);
 
-  const checkScrollButtons = () => {
+  const checkScrollButtons = useCallback(() => {
       if (scrollContainerRef.current) {
           const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current;
           setShowLeftScroll(scrollLeft > 0);
-          setShowRightScroll(scrollLeft < scrollWidth - clientWidth - 10); // buffer
+          setShowRightScroll(scrollLeft < scrollWidth - clientWidth - 10);
       }
-  };
+  }, []);
 
   const scrollCarousel = (direction: 'left' | 'right') => {
       if (scrollContainerRef.current) {
@@ -118,11 +118,16 @@ export default function CommunityEngagement() {
       }
   };
 
+  // Resize listener — stable reference thanks to useCallback, added once on mount
   useEffect(() => {
-      checkScrollButtons();
       window.addEventListener('resize', checkScrollButtons);
       return () => window.removeEventListener('resize', checkScrollButtons);
-  }, [topGenerations]);
+  }, [checkScrollButtons]);
+
+  // Re-check scroll buttons after Hall of Fame content loads/changes
+  useEffect(() => {
+      checkScrollButtons();
+  }, [topGenerations, checkScrollButtons]);
 
   // Effect 1: Fetch Hall of Fame (Generations)
   useEffect(() => {
