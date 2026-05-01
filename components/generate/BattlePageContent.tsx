@@ -13,6 +13,9 @@ import { fetchBattlePairs, voteBattle, fetchLeaderboardStats, getMyRank, fetchBa
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import TopGenerationsCarousel from '@/components/shared/TopGenerationsCarousel';
+import { useAuthModal } from '@/components/Auth/AuthModal';
+import { useAuthGuard } from '@/app/hooks/use-auth-guard';
+import { useUser } from '@/app/context/UserContext';
 
 interface BattlePair {
     left: any;
@@ -26,9 +29,9 @@ interface BattlePageContentProps {
 
 export default function BattlePage({ topGenerationsLabel = 'Top Generations', withTopPadding = false }: BattlePageContentProps = {}) {
     const router = useRouter();
-    // User state - fetch same way as MultiGenChatbot
-    const [user, setUser] = useState<any>(null);
-    const [userLoading, setUserLoading] = useState(true);
+    const { openModal } = useAuthModal();
+    const { requireAuth } = useAuthGuard();
+    const { user, isLoadingUser: userLoading } = useUser();
 
     const [hasVoted, setHasVoted] = useState<"left" | "right" | null>(null);
     const [battlePair, setBattlePair] = useState<BattlePair | null>(null);
@@ -100,29 +103,6 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
         return () => window.removeEventListener('resize', checkScrollButtons);
     }, [mostVoted]);
 
-    // Fetch user - EXACT same way as MultiGenChatbot does
-    useEffect(() => {
-        const fetchUser = async () => {
-            setUserLoading(true);
-            try {
-                const res = await fetch(
-                    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-                    { credentials: "include" }
-                );
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data.data) {
-                        setUser(data.data);
-                    }
-                }
-            } catch (err) {
-                console.error("Failed to fetch user:", err);
-            } finally {
-                setUserLoading(false);
-            }
-        };
-        fetchUser();
-    }, []);
 
     // Fetch Top Earners whenever period changes
     useEffect(() => {
@@ -298,11 +278,7 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
     // EXACT same handleVote as modal
     const handleVote = async (side: "left" | "right") => {
         // Guest Guard - EXACT same as modal
-        if (!user) {
-            toast.error("Please login to vote in battle");
-            window.location.href = `/sign-in?from=${encodeURIComponent('/generate/ai-chat/prompt-battle')}`;
-            return;
-        }
+        if (!requireAuth("signin")) return;
 
         if (hasVoted || !battlePair || submittingVote) return;
 

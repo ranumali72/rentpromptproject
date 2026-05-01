@@ -3,6 +3,8 @@ import { useState, useEffect } from "react";
 import { Heart } from "lucide-react";
 import { User } from "@/server/payload-types";
 import { toast } from "sonner";
+import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useUser } from "@/app/context/UserContext";
 
 interface LikeAndThumbButtonProps {
   userPortfolio: User;
@@ -18,24 +20,27 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
   const [loading, setLoading] = useState(true);
   const [isLike, setIsLike] = useState(false);
   const [likesCount, setLikesCount] = useState(likes);
+  const { openModal } = useAuthModal();
+  const { user: contextUser } = useUser();
+  const activeUser = contextUser || loginUser;
 
   useEffect(() => {
     const fetchIsLike = () => {
-      if (!loginUser) {
+      if (!activeUser) {
         setIsLike(false);
         setLoading(false);
         return;
       }
       const likeUsers = userPortfolio?.likes?.map((likeUser: any) => likeUser?.user) ?? [];
-      setIsLike(likeUsers?.includes(loginUser?.id));
+      setIsLike(likeUsers?.includes(activeUser?.id));
       setLoading(false);
     };
 
     fetchIsLike();
-  }, [userPortfolio?.id]);
+  }, [userPortfolio?.id, activeUser]);
 
   const handleLike = async () => {
-    if (!loginUser) return toast.error("Please login to like this user");
+    if (!activeUser) { openModal("signin"); return; }
 
     setLoading(true);
     

@@ -2,8 +2,9 @@
 import { useNotifications } from "@/app/hooks/useNotifications";
 import NotificationList from "@/components/notification/notificationList";
 import Container from "@/components/ui/container";
-import { BellRing, CheckCheck, ChevronLeft, ChevronRight } from "lucide-react";
+import { BellRing, CheckCheck, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import React from "react";
+import { useUser } from "@/app/context/UserContext";
 
 export default function Notification() {
   const {
@@ -28,6 +29,34 @@ export default function Notification() {
     });
   };
 
+  const { user, isLoadingUser } = useUser();
+
+  if (isLoadingUser) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen">
+        <Container>
+          <div className="max-w-5xl mx-auto pt-20 px-4">
+            <div className="flex justify-between items-center mb-6">
+              <div className="flex items-center gap-3">
+                <BellRing className="h-7 w-7 text-white" strokeWidth={1.5} />
+                <h1 className="text-2xl font-bold text-gray-100">
+                  Notifications
+                </h1>
+              </div>
+            </div>
+          </div>
+        </Container>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen">

@@ -13,7 +13,7 @@ export default async function handler(
   try {
     const body = req.body; // already parsed by Next.js
 
-    const response = await fetch(`${PAYLOAD_URL}/api/users/login?depth=0`, {
+    const response = await fetch(`${PAYLOAD_URL}/api/users/login?depth=1`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -89,8 +89,18 @@ export default async function handler(
 
     const user = data.user;
     
-    const profileImage = (user?.profileImage as { url?: string })?.url;
-    const coverImage = (user?.coverImage as { url?: string })?.url;
+    const getImageUrl = (image: unknown) => {
+      if (typeof image === "string" && (image.startsWith("http") || image.startsWith("/"))) {
+        return image;
+      }
+      if (image && typeof image === "object" && "url" in image) {
+        return (image as { url?: string }).url;
+      }
+      return undefined;
+    };
+
+    const profileImage = getImageUrl(user?.profileImage) || user?.externalProfileImage;
+    const coverImage = getImageUrl(user?.coverImage);
 
    // Extract social media links 
   const socialMediaLinks = {

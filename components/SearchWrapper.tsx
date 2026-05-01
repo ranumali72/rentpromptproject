@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { Copy, ChevronRight, Mic, Volume2, Search, Pencil, ShoppingBag, Zap, DollarSign, Upload, BookOpen, Bot, Star, ShoppingCart, Sparkles, GraduationCap, Users, Trophy, Info, Home, BarChart3, FolderOpen, Gamepad2, User as UserIcon, CreditCard, Banknote, Wallet, Receipt } from "lucide-react";
 import { useChat } from "@ai-sdk/react";
 import { useUser } from "@/provider/User";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 const PHRASES = [
   "How do developers earn from Bounties?",
   "Where should creators start selling?",
@@ -2198,12 +2199,12 @@ function NoResultsCard({ query, trending, onChipClick }: { query: string; trendi
 // ─── SEARCH GUIDE (for "help") ────────────────────────────────────────────────
 function SearchGuideCard() {
   const user = useUser();
-  const router = useRouter();
+  const { openModal } = useAuthModal();
 
   const handleLinkClick = (e: React.MouseEvent, sec: any) => {
     if (sec.requiresLogin && !user) {
       e.preventDefault();
-      router.push(`/sign-in?from=${encodeURIComponent(sec.href)}`);
+      openModal("signin");
     }
   };
 
@@ -2543,11 +2544,13 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
     return [];
   }, []);
 
+  const { openModal } = useAuthModal();
+
   const handleNavClick = (e: React.MouseEvent, item: any) => {
     const href = item.url || item.href || item.slug;
     if (item.requiresLogin && !user) {
       e.preventDefault();
-      router.push(`/sign-in?from=${encodeURIComponent(href)}`);
+      openModal("signin");
     }
   };
 

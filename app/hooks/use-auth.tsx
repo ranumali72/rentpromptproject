@@ -1,8 +1,12 @@
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
+import { useUser } from '@/app/context/UserContext'
+import { useAuth as useAuthContext } from '@/app/context/AuthContext'
 
 export const useAuth = () => {
   const router = useRouter()
+  const { setUser } = useUser()
+  const { setToken } = useAuthContext()
 
   const signOut = async () => {
     try {
@@ -21,8 +25,10 @@ export const useAuth = () => {
 
       toast.success('Signed out successfully')
       localStorage.removeItem('token')
-      router.push('/sign-in')
-      router.refresh()
+      setToken(null)
+      setUser(null)
+      // Redirect to home after sign-out (not sign-in — intentional logout should go home)
+      router.push('/')
     } catch (err) {
       console.log(err)
       toast.error("Couldn't sign out, please try again later.")

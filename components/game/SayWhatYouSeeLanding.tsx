@@ -11,6 +11,8 @@ import { BackButton } from "@/components/ui/helper/backbutton"
 
 import { buildLeaderboardChallengeMessage } from "@/lib/gameShare"
 import { fetchGameDashboardStats, startGameRound } from "@/services/game/gameService"
+import { useAuthModal } from "@/components/Auth/AuthModal"
+import { useUser } from "@/app/context/UserContext"
 
 type Difficulty = "easy" | "medium" | "hard"
 
@@ -109,6 +111,8 @@ function AutoStartCountdown() {
 export default function SayWhatYouSeeLanding({ className = "" }: { className?: string }) {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { openModal } = useAuthModal()
+  const { user } = useUser()
   const [loading, setLoading] = useState<Difficulty | null>(null)
   const [playingNow, setPlayingNow] = useState<number | null>(null)
   const [topUser, setTopUser] = useState<{ username: string; totalEarned: number } | null>(null)
@@ -204,14 +208,8 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
     const activeCategory = categoryOverride ?? selectedCategory
     setLoading(difficulty)
     try {
-      const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || "http://localhost:3001"}/api/users/meapi`, {
-        credentials: "include",
-      })
-      const userData = await userRes.json()
-
-      if (!userRes.ok || (!userData.data && !userData.user)) {
-        toast.error("Please login to start the game")
-        router.push("/sign-in?from=/ai-games/say-what-you-see")
+      if (!user) {
+        openModal("signin")
         setLoading(null)
         return
       }
@@ -232,7 +230,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
       toast.error(error.message || "Failed to start game")
       setAutoStarting(false)
       if (error.message?.toLowerCase().includes("unauthorized") || error.message?.toLowerCase().includes("login")) {
-        router.push("/sign-in?from=/ai-games/say-what-you-see")
+        openModal("signin")
       }
       setLoading(null)
     }

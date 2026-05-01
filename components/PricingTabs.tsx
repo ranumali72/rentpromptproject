@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Icons } from "@/components/Icons";
 import TiltCard from "@/components/TiltCard";
 import Image from "next/image";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 
 interface Plan {
   id: string;
@@ -37,6 +38,7 @@ const PricingTabs: React.FC = () => {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [topUp, setTopUp] = useState<TopUp[]>([]);
   const router = useRouter();
+  const { openModal } = useAuthModal();
 
   // ------------------- Fetching the plans and top-up details --------------
   useEffect(() => {
@@ -99,7 +101,7 @@ const PricingTabs: React.FC = () => {
 
   const handlePayClick = (topUp) => {
     if (!user) {
-      toast.error("Please login to make a payment");
+      openModal("signin");
     } else {
       const totalCoins = Math.round(
         topUp.numberOfCoins + (topUp.numberOfCoins * topUp.discount) / 100

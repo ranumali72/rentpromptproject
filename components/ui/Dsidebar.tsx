@@ -29,10 +29,9 @@ export function SidebarComponent() {
   const router = useRouter();
 
   const handleLogout = async () => {
-    const currentPath = window.location.pathname + window.location.search; // Include the search parameters
     await signOut();
     localStorage.removeItem("token");
-    router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+    router.push("/");
   };
   const links = [
     {
