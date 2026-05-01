@@ -73,6 +73,11 @@ const RichText: React.FC<RichTextProps> = ({ className, content }) => {
       return element;
     }
 
+    // Handle line breaks (empty lines)
+    if (node.type === "linebreak") {
+      return <br key={index} />;
+    }
+
     // Handle BLOCK nodes (Lexical blocks like images) - BEFORE children check!
     if (node.type === "block") {
       if (node.fields?.blockType === "image") {
@@ -166,7 +171,8 @@ const RichText: React.FC<RichTextProps> = ({ className, content }) => {
         case "paragraph":
           const paragraphInline = parseInlineStyle(node.style || "");
           return (
-            <div key={index} style={{ ...paragraphInline, marginBottom: "0.2rem" }}>
+            // Inline style wins over the hardcoded default so editor spacing is preserved
+            <div key={index} style={{ marginBottom: "0.2rem", ...paragraphInline }}>
               {children}
             </div>
           );
@@ -174,21 +180,37 @@ const RichText: React.FC<RichTextProps> = ({ className, content }) => {
         case "root":
           return <React.Fragment key={index}>{children}</React.Fragment>;
 
-        case "list":
+        case "list": {
           const ListTag = node.listType === "bullet" ? "ul" : "ol";
-          const listStyle =
+          const hasBulletType = Boolean(node.bulletType);
+          const defaultListStyle: React.CSSProperties =
             node.listType === "bullet"
-              ? { listStyleType: "disc", margin: "0 0 1rem 1.5rem", padding: 0 }
+              ? {
+                  listStyleType: hasBulletType ? "none" : "disc",
+                  margin: "0 0 1rem 1.5rem",
+                  padding: 0,
+                }
               : { listStyleType: "decimal", margin: "0 0 1rem 1.5rem", padding: 0 };
+          const nodeListStyle = parseInlineStyle(node.style || "");
+          const listProps: any = {
+            key: index,
+            style: { ...defaultListStyle, ...nodeListStyle },
+          };
+          if (node.bulletType) {
+            listProps["data-bullet-type"] = node.bulletType;
+          }
+          return React.createElement(ListTag, listProps, children);
+        }
 
-          return React.createElement(ListTag, { key: index, style: listStyle }, children);
-
-        case "listitem":
+        case "listitem": {
+          const liInlineStyle = parseInlineStyle(node.style || "");
+          const liDefaultStyle: React.CSSProperties = { marginBottom: "0.25rem" };
           return (
-            <li key={index} style={{ marginBottom: "0.25rem" }}>
+            <li key={index} style={{ ...liDefaultStyle, ...liInlineStyle }}>
               {children}
             </li>
           );
+        }
 
         case "link":
           const linkInline = parseInlineStyle(node.style || "");

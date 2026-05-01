@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 import { Suspense } from "react";
 import TopHeader from "@/components/ui/topheader";
 import { toast } from "sonner";
+import { useUser } from "@/app/context/UserContext";
 
 // Client component that uses hooks
 function ProductResultClient() {
@@ -16,7 +17,7 @@ function ProductResultClient() {
   const router = useRouter();
 
   const [product, setProduct] = useState(null);
-  const [user, setUser] = useState(null);
+  const { user, isLoadingUser } = useUser();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -40,23 +41,6 @@ function ProductResultClient() {
     fetchProduct();
   }, [slug]);
 
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          { credentials: "include" },
-        );
-        if (response.ok) {
-          const data = await response.json();
-          setUser(data.data);
-        }
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-      }
-    };
-    fetchUserData();
-  }, []);
 
   // Show coin reward toast only once on first-time approval
   useEffect(() => {
@@ -76,7 +60,7 @@ function ProductResultClient() {
     });
   }, [product]);
 
-  if (loading) {
+  if (loading || isLoadingUser) {
     return (
       <>
         <TopHeader user={user} title="Review" />
@@ -92,6 +76,15 @@ function ProductResultClient() {
             </div>
           </div>
         </div>
+      </>
+    );
+  }
+
+  if (!user) {
+    return (
+      <>
+        <TopHeader user={null} title="Review" />
+        <div className="flex-1" />
       </>
     );
   }

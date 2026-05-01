@@ -22,6 +22,7 @@ const Step3 = dynamic(() => import("./stepthree").then((mod) => mod.Step3), {
 const Step4 = dynamic(() => import("./stepfour").then((mod) => mod.Step4), {
   ssr: false,
 });
+import { useUser } from "@/app/context/UserContext";
 
 export default function ProductMultiStepForm() {
   const router = useRouter();
@@ -52,7 +53,7 @@ export default function ProductMultiStepForm() {
   };
 
   const [step, setStep] = useState(1);
-  const [user, setUser] = useState(null);
+  const { user } = useUser();
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -87,29 +88,15 @@ export default function ProductMultiStepForm() {
     }
   }, [formData, step, isClient]);
 
-  // Fetch user data
+  // Set user ID on formData when user is loaded
   useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          { credentials: "include" },
-        );
-        if (!response.ok) throw new Error("Network response was not ok");
-        const data = await response.json();
-        const currentUser = data.data;
-        setUser(data.data);
-        setFormData((prev) => ({
-          ...prev,
-          user: currentUser.id,
-        }));
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-      }
-    };
-
-    fetchUserData();
-  }, []);
+    if (user?.id && !formData.user) {
+      setFormData((prev) => ({
+        ...prev,
+        user: user.id,
+      }));
+    }
+  }, [user]);
 
   // Fetch product details if ID is present
   useEffect(() => {

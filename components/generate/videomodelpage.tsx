@@ -5,13 +5,16 @@ import axios from "axios";
 import { toast } from "sonner";
 import { ArrowLeft, Zap, Sparkles } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
+import ModelSettings from "@/components/ModelSettings";
 import ImageUploader from "@/components/ui/ImageUploader";
 import VideoUploader from "@/components/ui/VideoUploader";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
+import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useUser } from "@/app/context/UserContext";
+import { useAuthGuard } from "@/app/hooks/use-auth-guard";
 import { set } from "zod";
 import { fetchModelBySlug } from "@/services/models/modelServices";
 import { BackButton } from "@/components/ui/helper/backbutton";
@@ -51,9 +54,12 @@ const VideoModelDetails = () => {
   const [prompt, setPrompt] = React.useState("");
   const [checkUser, setCheckUser] = useState<any>(null);
   const [userLoading, setUserLoading] = useState(false);
+  const { user: ctxUser, isLoadingUser } = useUser();
+  const { requireAuth } = useAuthGuard();
 
   const toggleAdvancedSettings = () => setShowAdvanced((prev) => !prev);
   const router = useRouter();
+  const { openModal } = useAuthModal();
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
   >({});
@@ -141,28 +147,19 @@ const VideoModelDetails = () => {
     return initialSettings;
   };
 
+  // Sync checkUser from shared UserContext to avoid race conditions
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        setUserLoading(true);
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          { credentials: "include" },
-        );
+    if (ctxUser) {
+      setCheckUser(ctxUser);
+      setUserLoading(false);
+    } else if (!isLoadingUser) {
+      setCheckUser(null);
+      setUserLoading(false);
+    } else {
+      setUserLoading(true);
+    }
+  }, [ctxUser, isLoadingUser]);
 
-        if (!res.ok) throw new Error("Failed to fetch user data");
-
-        const data = await res.json();
-        setCheckUser(data.data);
-      } catch (err) {
-        console.error("Failed to fetch user:", err);
-      } finally {
-        setUserLoading(false);
-      }
-    };
-
-    fetchUser();
-  }, []);
 
   const pollForVideo = async (predictionId: string): Promise<string | null> => {
     const MAX_POLLS = 120; // 120 × 5s = 10 minutes max
@@ -202,12 +199,7 @@ const VideoModelDetails = () => {
     e.preventDefault();
     setOutput("");
 
-    if (!checkUser) {
-      toast.error("Please login to continue.");
-      const currentPath = window.location.pathname;
-      router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
-      return;
-    }
+    if (!requireAuth("signin")) return;
 
     const needsImage = model?.imageinput && !model?.imageinputopt && !base64Image;
     const needsVideo = model?.videoinput && !model?.videoinputopt && !base64Video;
