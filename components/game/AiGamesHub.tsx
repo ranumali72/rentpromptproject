@@ -304,7 +304,9 @@ export default function AiGamesHub() {
       <GameLeaderboardPreview
         className="mt-12"
         title="Global AI Games Leaderboard"
-        description="Top 4 earners across Community Action, Prompt Battles, and image challenges."
+        description="Top 4 earners from all time AI games challenges."
+        period="all"
+        source="game"
       />
     </div>
   )

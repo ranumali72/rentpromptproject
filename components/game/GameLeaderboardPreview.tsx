@@ -22,10 +22,14 @@ export default function GameLeaderboardPreview({
   title = "Today's Leaderboard",
   description = "Top players from today's Say What You See sessions.",
   className = "",
+  period = "all",
+  source = "game",
 }: {
   title?: string
   description?: string
   className?: string
+  period?: "week" | "month" | "all"
+  source?: "all" | "bounty" | "game" | "battle" | "remix"
 }) {
   const [entries, setEntries] = useState<LeaderboardEntry[]>([])
   const [loading, setLoading] = useState(true)
@@ -33,7 +37,7 @@ export default function GameLeaderboardPreview({
   useEffect(() => {
     const loadStats = async () => {
       try {
-        const res = await fetchLeaderboardStats('earners', 'all', 4, 1, 'all')
+        const res = await fetchLeaderboardStats('earners', period, 4, 1, source)
         if (res?.success && res?.data) {
           const mapped = res.data.map((u: any, idx: number) => ({
             rank: idx + 1,
