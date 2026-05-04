@@ -231,7 +231,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     } else {
       setImageError(null);
     }
-    if (rapp.videoinput && !base64Video) {
+    if (rapp.videoinput && !rapp.videoinputopt && !base64Video) {
       setVideoError("Video is required.");
       hasError = true;
     } else {
@@ -1322,7 +1322,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             </div>
           ) : null}
 
-          {rapp.videoinput ? (
+          {(rapp.videoinput || rapp.videoinputopt) ? (
             <div className="space-y-1">
               <VideoUploader
                 model={rapp}

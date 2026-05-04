@@ -516,7 +516,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                         Upload Image
                       </span>
                     </DropdownMenuItem>
-                    {selectedModel?.videoinput && (
+                    {(selectedModel?.videoinput || selectedModel?.videoinputopt) && (
                       <DropdownMenuItem
                         onSelect={() => videoFileInputRef.current?.click()}
                         className="gap-3 py-1"
@@ -696,7 +696,8 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     <ImageIcon className="w-4 h-4" />
                     <span className="text-sm">Upload Image</span>
                   </DropdownMenuItem>
-                  {selectedModel?.videoinput && (
+                  {(selectedModel?.videoinput ||
+                    selectedModel?.videoinputopt) && (
                     <DropdownMenuItem
                       onSelect={() => videoFileInputRef.current?.click()}
                       className="cursor-pointer gap-2"
