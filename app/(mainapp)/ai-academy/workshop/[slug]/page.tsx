@@ -93,7 +93,8 @@ export default async function WorkshopPage({
             title="What Our Students Say"
             subtitle="Watch real results from students who completed our workshops."
           />
-
+             {/* Testimonials */}
+               <TestimonialsSection />
           <WorkshopCTAWrapper  workshop={workshop as any} />
         </div>
 

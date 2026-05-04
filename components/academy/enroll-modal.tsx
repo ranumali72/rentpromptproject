@@ -251,7 +251,7 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
                 <input
                   {...register('name')}
                   id="name"
-                  placeholder="John Doe"
+                  placeholder="Enter Your Full Name"
                   className="w-full px-4 py-2 rounded-md border border-input dark:border-gray-600 focus:border-primary focus:outline-none text-foreground dark:text-white bg-background dark:bg-gray-800"
                 />
                 {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>}

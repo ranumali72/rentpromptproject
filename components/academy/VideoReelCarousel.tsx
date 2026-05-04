@@ -23,7 +23,7 @@ export interface ReelItem {
 export const ACADEMY_CAROUSEL: ReelItem[] = [
   {
     id: "1",
-    personName: "AYUSHI GURJAR",
+    personName: "HARSHA SIDDHARTH",
     designation: "Designation 1",
     videoUrl: `https://assets.rentprompts.com/WhatsApp%20Video%202026-04-30%20at%207-1025354bd7fb.mp4`,
   },

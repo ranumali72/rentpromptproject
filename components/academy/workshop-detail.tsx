@@ -16,7 +16,7 @@ import WorkshopPrerequisites from './WorkshopPrerequisites';
 import WorkshopInstructor from './WorkshopInstructor';
 import WorkshopEnrollCTA from './WorkshopEnrollCTA';
 import WorkshopForWhom from './WorkshopForWhom';
-import TestimonialsSection from './testimonials';
+// import TestimonialsSection from './testimonials';
 
 // ─── Countdown Timer Component ──────────────────────────────────────────────
 const CountdownTimer = ({ targetDate, compact = false }: { targetDate: string; compact?: boolean }) => {
@@ -626,7 +626,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
            </div>
 
           {/* Testimonials */}
-          <TestimonialsSection />
+          {/* <TestimonialsSection /> */}
       </div>
 
       {/* Sticky Bottom Bar */}
