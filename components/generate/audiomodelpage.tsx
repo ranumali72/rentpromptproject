@@ -12,6 +12,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import Image from "next/image";
+import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useUser } from "@/app/context/UserContext";
+import { useAuthGuard } from "@/app/hooks/use-auth-guard";
 import { fetchModelBySlug } from "@/services/models/modelServices";
 
 interface Model {
@@ -45,10 +48,13 @@ const AudioModelDetails = () => {
   const [prompt, setPrompt] = React.useState("");
   const [checkUser, setCheckUser] = useState<any>(null);
   const [userLoading, setUserLoading] = useState(false);
+  const { user: ctxUser, isLoadingUser } = useUser();
+  const { requireAuth } = useAuthGuard();
 
   const [audioFile, setAudioFile] = useState<string | null>(null);
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
   const router = useRouter();
+  const { openModal } = useAuthModal();
   const [audioKey, setAudioKey] = useState(0);
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
@@ -136,39 +142,25 @@ const AudioModelDetails = () => {
     return initialSettings;
   };
 
+  // Sync checkUser from shared UserContext to avoid race conditions
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        setUserLoading(true);
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          { credentials: "include" },
-        );
+    if (ctxUser) {
+      setCheckUser(ctxUser);
+      setUserLoading(false);
+    } else if (!isLoadingUser) {
+      setCheckUser(null);
+      setUserLoading(false);
+    } else {
+      setUserLoading(true);
+    }
+  }, [ctxUser, isLoadingUser]);
 
-        if (!res.ok) throw new Error("Failed to fetch user data");
-
-        const data = await res.json();
-        setCheckUser(data.data);
-      } catch (err) {
-        console.error("Failed to fetch user:", err);
-      } finally {
-        setUserLoading(false);
-      }
-    };
-
-    fetchUser();
-  }, []);
 
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setAudioFile(null);
 
-    if (!checkUser) {
-      toast.error("Please login to continue.");
-      const currentPath = window.location.pathname;
-      router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
-      return;
-    }
+    if (!requireAuth("signin")) return;
 
     try {
       setSpinLoading(true);

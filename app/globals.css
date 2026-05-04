@@ -1086,3 +1086,41 @@ input[type="range"]:hover::-moz-range-thumb {
     }
   }
 }
+
+/* ─── Blog Rich-Text: Custom Bullet Styles ─────────────────────────────────── */
+/* Scoped to .rich-text-container (wraps <RichText> on /blog/[slug]) */
+.rich-text-container ul[data-bullet-type] {
+  list-style: none !important;
+  padding-left: 1.5em;
+}
+.rich-text-container ul[data-bullet-type] > li {
+  padding-left: 1.4em;
+  position: relative;
+}
+.rich-text-container ul[data-bullet-type] > li::before {
+  position: absolute;
+  left: 0;
+  width: 1.2em;
+  text-align: center;
+}
+.rich-text-container ul[data-bullet-type="circle"]    > li::before { content: "○"; }
+.rich-text-container ul[data-bullet-type="square"]    > li::before { content: "■"; }
+.rich-text-container ul[data-bullet-type="disclosure"]> li::before { content: "▸"; }
+.rich-text-container ul[data-bullet-type="arrow"]     > li::before { content: "→"; }
+.rich-text-container ul[data-bullet-type="star"]      > li::before { content: "★"; }
+.rich-text-container ul[data-bullet-type="check"]     > li::before { content: "✓"; }
+.rich-text-container ul[data-bullet-type="cross"]     > li::before { content: "✗"; }
+.rich-text-container ul[data-bullet-type="dash"]      > li::before { content: "–"; }
+.rich-text-container ul[data-bullet-type="diamond"]   > li::before { content: "◆"; }
+.rich-text-container ul[data-bullet-type="smiley"]    > li::before { content: "☺"; }
+.rich-text-container ul[data-bullet-type="solidarrow"]> li::before { content: "➤"; }
+
+/* ─── Blog Rich-Text: Ensure inline spacing styles are not reset ─────────── */
+/* The rich-text renderer outputs inline style="" with spacing — prevent global
+   CSS from clobbering margin/padding on paragraphs and list items */
+.rich-text-container [style*="margin"],
+.rich-text-container [style*="padding"] {
+  /* Inline styles from the editor take precedence via specificity */
+  /* No override needed — just ensure no !important resets above cancel them */
+}
+

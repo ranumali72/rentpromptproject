@@ -763,6 +763,8 @@ export default function FixesSection({ videoUrls }: { videoUrls?: { card2?: stri
                           <button
                             key={card.title}
                             type="button"
+                            aria-label={card.title}
+                            aria-pressed={isActive}
                             onClick={() => setActiveFeatureIndex(index)}
                             onMouseEnter={() => setActiveFeatureIndex(index)}
                             className={cn(
@@ -914,6 +916,7 @@ export default function FixesSection({ videoUrls }: { videoUrls?: { card2?: stri
                             loop
                             muted
                             playsInline
+                            preload="none"
                             initial={{ opacity: 0, scale: 0.98 }}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}

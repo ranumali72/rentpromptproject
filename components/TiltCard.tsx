@@ -6,6 +6,7 @@ import Script from 'next/script';
 import { toast } from 'sonner'
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 
 
 
@@ -25,6 +26,7 @@ interface Plan {
 const TiltCard = ({ plan, user }: { plan: Plan, user: string }) => {
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const { openModal } = useAuthModal();
 
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -66,7 +68,7 @@ const TiltCard = ({ plan, user }: { plan: Plan, user: string }) => {
       if (plan.packageName === 'Enterprise') {
         router.push('/services#write-to-us');
       } else {
-        toast.error("Please login to make a payment");
+        openModal("signin");
       }
     }
     else {

@@ -1,17 +1,17 @@
 "use client";
 
-import { ReactNode, useRef, useState, useEffect } from "react";
+import { ReactNode, useRef, useState, useEffect, useCallback } from "react";
 
 interface HorizontalScrollContainerProps {
   children: ReactNode;
   className?: string;
-  cardWidth?: number; // Width of each card in pixels
-  gap?: number; // Gap between cards in pixels
-  showGradients?: boolean; // Show fade gradients on hover
-  autoScroll?: boolean; // Enable continuous marquee-style auto scroll
-  autoScrollSpeed?: number; // Pixels per frame at ~60fps
-  pauseOnHover?: boolean; // Pause auto scroll on hover
-   infiniteScroll?: boolean;
+  cardWidth?: number;
+  gap?: number;
+  showGradients?: boolean;
+  autoScroll?: boolean;
+  autoScrollSpeed?: number;
+  pauseOnHover?: boolean;
+  infiniteScroll?: boolean;
 }
 
 const HorizontalScrollContainer = ({
@@ -23,148 +23,130 @@ const HorizontalScrollContainer = ({
   autoScroll = false,
   autoScrollSpeed = 0.8,
   pauseOnHover = true,
-  infiniteScroll= false
+  infiniteScroll = false,
 }: HorizontalScrollContainerProps) => {
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);
-  const [showLeftArrow, setShowLeftArrow] = useState(false);
-  const [showRightArrow, setShowRightArrow] = useState(false);
-  const [sidePadding, setSidePadding] = useState(0);
+  const [showLeft, setShowLeft] = useState(false);
+  const [showRight, setShowRight] = useState(true);
+  // Width of one full set of cards — measured from the DOM
+  const setWidth = useRef(0);
 
-  // Calculate scroll amount - scroll by 3 cards at a time for better UX
-  const scrollAmount = (cardWidth + gap) * 3;
+  // ── Init: position scroll at the middle (original) set ───────────────
+  useEffect(() => {
+    if (!infiniteScroll) return;
+    const el = scrollRef.current;
+    if (!el) return;
+    // One RAF so the browser has laid out the triple content
+    const raf = requestAnimationFrame(() => {
+      setWidth.current = el.scrollWidth / 3;
+      el.scrollLeft = setWidth.current;
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [infiniteScroll, children]);
 
-  const computeSidePadding = () => {
-    if (scrollContainerRef.current) {
-      const containerWidth = scrollContainerRef.current.clientWidth;
-      // Always add some padding to ensure first card is fully visible
-      const visibleCount = Math.floor((containerWidth + gap) / (cardWidth + gap));
-      const pad = visibleCount <= 1 ? Math.max((containerWidth - cardWidth) / 2, 16) : 16;
-      setSidePadding(pad);
+  // ── Scroll handler: silent boundary jump + gradient state ────────────
+  const onScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+
+    if (infiniteScroll && setWidth.current > 0) {
+      const sw = setWidth.current;
+      // Entered right clone → jump back to same visual in middle set
+      if (el.scrollLeft >= sw * 2) {
+        el.scrollLeft -= sw;
+        return;
+      }
+      // Reached left edge (left clone) → jump to card-1 of middle set
+      if (el.scrollLeft <= 0) {
+        el.scrollLeft = sw;
+        return;
+      }
     }
-  };
 
-  const checkScrollButtons = () => {
-    if (scrollContainerRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current;
-
-      setShowLeftArrow(scrollLeft > 5); // Small threshold to avoid flickering
-      setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 5);
-    }
-  };
-
-  const scrollLeft = () => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({
-        left: -scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  const scrollRight = () => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({
-        left: scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
+    const { scrollLeft, scrollWidth, clientWidth } = el;
+    setShowLeft(scrollLeft > 5);
+    setShowRight(scrollLeft < scrollWidth - clientWidth - 5);
+  }, [infiniteScroll]);
 
   useEffect(() => {
-    const scrollContainer = scrollContainerRef.current;
-    if (scrollContainer) {
-      computeSidePadding();
-      checkScrollButtons();
-      scrollContainer.addEventListener("scroll", checkScrollButtons);
+    const el = scrollRef.current;
+    if (!el) return;
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, [onScroll]);
 
-      // Check on resize and recompute padding
-      const handleResize = () => {
-        setTimeout(() => {
-          computeSidePadding();
-          checkScrollButtons();
-        }, 100);
-      };
-      window.addEventListener("resize", handleResize);
-
-      return () => {
-        scrollContainer.removeEventListener("scroll", checkScrollButtons);
-        window.removeEventListener("resize", handleResize);
-      };
-    }
-  }, [children, cardWidth, gap]);
-
-  // Continuous marquee-style auto-scroll using transform for smoothness
+  // ── Auto-scroll: increment scrollLeft each RAF frame ─────────────────
+  // Direct scrollLeft mutation is always instant (unaffected by CSS scroll-behavior),
+  // so the silent jump and auto-scroll are jerk-free.
   useEffect(() => {
     if (!autoScroll) return;
-    const scroller = contentRef.current;
-    if (!scroller) return;
+    const el = scrollRef.current;
+    if (!el) return;
 
     let raf = 0;
-    let x = 0;
-
     const tick = () => {
       if (!(pauseOnHover && isPaused)) {
-        const firstSetWidth = scroller.scrollWidth / 2 || 1; // recalc each frame; avoid 0
-        x -= autoScrollSpeed;
-        if (Math.abs(x) >= firstSetWidth) x = 0;
-        scroller.style.transform = `translateX(${x}px)`;
+        el.scrollLeft += autoScrollSpeed;
       }
       raf = requestAnimationFrame(tick);
     };
-
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [autoScroll, autoScrollSpeed, pauseOnHover, isPaused, children]);
-
-
+  }, [autoScroll, autoScrollSpeed, pauseOnHover, isPaused]);
 
   return (
     <div className={`relative ${className}`}>
-
-
-      {/* Scrollable Container with Gradients */}
       <div className="relative">
-        {/* Fade Gradients */}
         {showGradients && (
           <>
             <div
               className={`absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-card/20 to-transparent pointer-events-none z-10 transition-opacity duration-200 ${
-                showLeftArrow ? 'opacity-100' : 'opacity-0'
+                showLeft ? "opacity-100" : "opacity-0"
               }`}
             />
             <div
               className={`absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-card/20 to-transparent pointer-events-none z-10 transition-opacity duration-200 ${
-                showRightArrow ? 'opacity-100' : 'opacity-0'
+                showRight ? "opacity-100" : "opacity-0"
               }`}
             />
           </>
         )}
 
-        {/* Scrollable Container */}
+        {/*
+         * overflow-x-auto lets users drag/swipe manually.
+         * scrollBehavior: 'auto' keeps direct scrollLeft assignments instant
+         * so silent jumps are seamless. scrollBy({ behavior:'smooth' }) still
+         * works for any button-driven scrolls because the method option wins.
+         */}
         <div
-          ref={scrollContainerRef}
-          className="overflow-x-auto scrollbar-hide py-2 scroll-smooth horizontal-scroll-container"
+          ref={scrollRef}
+          className="overflow-x-auto scrollbar-hide py-2"
           onMouseEnter={() => pauseOnHover && setIsPaused(true)}
           onMouseLeave={() => pauseOnHover && setIsPaused(false)}
           onTouchStart={() => pauseOnHover && setIsPaused(true)}
           onTouchEnd={() => pauseOnHover && setIsPaused(false)}
           style={{
-            paddingLeft: sidePadding,
-            paddingRight: sidePadding,
-            scrollbarWidth: 'none',
-            msOverflowStyle: 'none',
-            WebkitOverflowScrolling: 'touch',
+            scrollBehavior: "auto",
+            scrollbarWidth: "none",
+            msOverflowStyle: "none",
+            WebkitOverflowScrolling: "touch",
           }}
         >
-          <div
-            ref={contentRef}
-            className="flex will-change-transform"
-            style={{ gap: `${gap}px` }}
-          >
-            {children}
-             {infiniteScroll && children}
+          <div className="flex" style={{ gap: `${gap}px` }}>
+            {/*
+             * display:contents wrappers are invisible to flex layout so the gap
+             * applies uniformly across all three sets. Each wrapper also scopes
+             * React key uniqueness, preventing duplicate-key warnings when the
+             * same children array is rendered three times.
+             */}
+            {infiniteScroll && (
+              <div style={{ display: "contents" }}>{children}</div>
+            )}
+            <div style={{ display: "contents" }}>{children}</div>
+            {infiniteScroll && (
+              <div style={{ display: "contents" }}>{children}</div>
+            )}
           </div>
         </div>
       </div>

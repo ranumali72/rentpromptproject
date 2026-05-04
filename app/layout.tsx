@@ -11,11 +11,8 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
 import LayoutWrapper from "@/components/main/LayoutWrapper";
 import TopLoadingBar from "@/components/topLoadingBar";
-import PageHead from "./pagehead";
-import Head from "next/head";
 import Script from "next/script";
-//import LayoutWrapper from "@/components/LayoutWrapper";
-<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+import MetaPixel from "@/components/MetaPixel";
 
 const metadataBaseUrl =
   process.env.SERVER_ENV === "prod"
@@ -61,6 +58,18 @@ export default async function RootLayout({
   return (
     <html lang="en" className="no-scrollbar">
       <head>
+        {/* ── Performance: preload critical auth image (LCP on sign-in/up page) ── */}
+        <link
+          rel="preload"
+          href="https://assets.rentprompts.com/Celestial%20Laptop%20Mockup-cb3adf3d5af1.webp"
+          as="image"
+          type="image/webp"
+          fetchPriority="high"
+        />
+        {/* ── Performance: early DNS + connection to Cloudflare R2 CDN ── */}
+        <link rel="preconnect" href={process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 ?? "https://testassets.rentprompts.com"} crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 ?? "https://testassets.rentprompts.com"} />
+
         {/* ✅ Organization Schema */}
         <script
           type="application/ld+json"
@@ -139,31 +148,8 @@ export default async function RootLayout({
               `}
             </Script>
 
-            {/* ✅ Facebook Pixel */}
-            <Script id="facebook-pixel" strategy="afterInteractive">
-              {`
-                !function(f,b,e,v,n,t,s)
-                {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-                n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-                if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-                n.queue=[];t=b.createElement(e);t.async=!0;
-                t.src=v;s=b.getElementsByTagName(e)[0];
-                s.parentNode.insertBefore(t,s)}(window, document,'script',
-                'https://connect.facebook.net/en_US/fbevents.js');
-                fbq('init', '1579238653222915');
-                fbq('track', 'PageView');
-              `}
-            </Script>
-
-            <noscript>
-              <img
-                height="1"
-                width="1"
-                style={{ display: "none" }}
-                src="https://www.facebook.com/tr?id=1579238653222915&ev=PageView&noscript=1"
-                alt="facebook pixel"
-              />
-            </noscript>
+            {/* ✅ Facebook Pixel with advanced matching */}
+            <MetaPixel email={user?.email} />
           </>
         )}
 
@@ -185,14 +171,14 @@ export default async function RootLayout({
     
         <TopLoadingBar />
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
-          <Providers>
+          <Providers initialUser={user}>
             <LayoutWrapper user={user}>
               {children}
             </LayoutWrapper>
           </Providers>
         </CoinBalanceProvider>
         {/* <AssistantBubble /> */}
-        <Toaster position="top-center" richColors />
+        <Toaster position="top-center" richColors toastOptions={{ style: { paddingLeft: '20px', paddingRight: '20px' } }} />
       </body>
     </html>
   );

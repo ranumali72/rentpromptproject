@@ -12,6 +12,8 @@ import { Copy } from "lucide-react";
 import { useSetCoinBalance } from "@/lib/userStore";
 import Image from "next/image";
 import RappEnrollmentModal from "@/components/RappEnrollmentModal";
+import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useUser } from "@/app/context/UserContext";
 
 interface BuyNowPromptProps {
   rapp: Rapp;
@@ -41,6 +43,9 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [data, setData] = useState<any>();
   const setCoinBalance = useSetCoinBalance();
+  const { openModal } = useAuthModal();
+  const { user: contextUser } = useUser();
+  const activeUser = contextUser || user;
 
   //----------------- Fetching Rapp prompt -----------------
   const fetchPrompts = async () => {
@@ -62,8 +67,8 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
   const rapps = data ? data?.data : null;
 
   const handleBuyNow = () => {
-    if (user) {
-      if (user.coinBalance >= rapp.promptcost) {
+    if (activeUser) {
+      if ((activeUser as any).coinBalance >= rapp.promptcost) {
         setIsModalOpen(true);
       } else {
         toast.error("Insufficient Credits to buy the prompt.");
@@ -75,11 +80,11 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
   };
 
   const handleViewPrompt = () => {
-    if (user) {
+    if (activeUser) {
       fetchPrompts();
       setPromptIsModalOpen(true);
     } else {
-      toast.error("Please login to view prompt");
+      openModal("signin");
     }
   };
 
@@ -148,7 +153,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
   return (
     <>
       {(rapp as any).getprompt !== false ? (
-        purchaseuserIds?.includes(user?.id) ? (
+        purchaseuserIds?.includes(activeUser?.id) ? (
           <Button
             variant="outline"
             onClick={handleViewPrompt}
@@ -168,7 +173,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
               <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
             </Button>
 
-            {!user && (
+            {!activeUser && (
               <div className="flex items-center gap-1">
                 <span className="text-sm text-green-500 font-semibold">Free</span>
                 <span className="text-base text-white font-bold animate-pulse">25</span>

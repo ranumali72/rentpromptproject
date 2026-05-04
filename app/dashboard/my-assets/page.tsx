@@ -21,6 +21,7 @@ import { Cross1Icon } from "@radix-ui/react-icons";
 import { StoragePurchaseModal } from "@/components/StoragePurchaseModal";
 import ConfirmationModal from "@/components/ui/dashboard/confirmdelete";
 import { Badge } from "@/components/ui/badge";
+import { useUser } from "@/app/context/UserContext";
 
 
 interface SavedItems {
@@ -46,7 +47,7 @@ export default function SavedImagesPage() {
   const [items, setItems] = useState<SavedItems[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [user, setUser] = useState(null);
+  const { user } = useUser();
   // mediaType: 'image' or 'video'
   const [mediaType, setMediaType] = useState<"image" | "video" | "audio">("image");
 
@@ -80,23 +81,7 @@ export default function SavedImagesPage() {
     fetchSavedImages();
   }, []);
 
-  // Fetch user data
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include'}
-        );
-        if (!response.ok) throw new Error("Network response was not ok");
-        const data = await response.json();
-        setUser(data.data);
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-      }
-    };
 
-    fetchUserData();
-  }, []);
 
   useEffect(() => {
     setSourceTab("model");
@@ -210,10 +195,19 @@ export default function SavedImagesPage() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
   };
 
-  if (loading) {
+  if (loading || isLoadingUser) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-screen bg-dash">
         <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="flex flex-col min-h-screen bg-dash w-full">
+        <TopHeader user={null} title="My Assets" buttonName="My Assets" />
+        <div className="flex-1" />
       </div>
     );
   }

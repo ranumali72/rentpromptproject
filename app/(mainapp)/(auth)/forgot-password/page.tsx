@@ -8,18 +8,22 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import axios from "axios";
-import { useRouter } from "next/navigation";
 import { ForgotPasswordValidator, TForgotPasswordValidator } from "@/lib/validators/forgot-password-validator";
-import { Loader2 } from "lucide-react";
+import { Loader2, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
+import AuthSplitShell from "../AuthSplitShell";
 
 const ForgotPasswordPage = () => {
   const [isLoading, setIsLoading] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
+  const [sentToEmail, setSentToEmail] = useState("");
 
   const {
     register,
     handleSubmit,
     formState: { errors },
+    getValues,
   } = useForm<TForgotPasswordValidator>({
     resolver: zodResolver(ForgotPasswordValidator),
   });
@@ -27,66 +31,104 @@ const ForgotPasswordPage = () => {
   const onSubmit = async ({ email }: TForgotPasswordValidator) => {
     setIsLoading(true);
     try {
-      const { data } = await axios.post(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/forgot-password?depth=0`, { email });      
+      const { data } = await axios.post(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/forgot-password?depth=0`,
+        { email }
+      );
       setIsLoading(false);
       if (data?.message === 'Success') {
-        toast.success("Password reset email sent. Please check your inbox.");
-        // router.push("/sign-in");
+        setSentToEmail(email);
+        setEmailSent(true);
       } else {
         toast.error("Failed to send password reset email. Please try again.");
       }
     } catch (e) {
       setIsLoading(false);
-      toast.error("Email is Incorrect, Please try again.");
+      toast.error("Email is incorrect. Please try again.");
     }
   };
 
   return (
-    <div className="container relative flex pt-20 md:mt-5 flex-col items-center justify-center px-4 sm:px-6 lg:px-0">
-      <div className="mx-auto flex w-full max-w-sm flex-col justify-center space-y-6 rounded-xl bg-card/40 px-4 py-6 shadow-sm sm:w-[350px] sm:px-6">
-        <div className="flex flex-col items-center space-y-2 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Forgot Password
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Enter your email address to receive a password reset link.
-          </p>
-        </div>
+    <AuthSplitShell
+      title="Forgot password?"
+      subtitle="No worries — we'll send you reset instructions."
+      hideSwitchLink
+    >
+      <div className="space-y-4">
+        {emailSent ? (
+          /* Success state */
+          <div className="space-y-4">
+            <div className="flex flex-col items-center gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-5 text-center">
+              <CheckCircle2 className="h-10 w-10 text-emerald-500" />
+              <div>
+                <p className="font-semibold text-foreground">Check your inbox</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  We sent a reset link to{" "}
+                  <span className="font-medium text-foreground">{sentToEmail}</span>
+                </p>
+              </div>
+            </div>
 
-        <div className="grid gap-6">
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="grid gap-2">
-              <div className="grid gap-1 py-2">
-                <Label htmlFor="email">Email</Label>
+            <p className="text-center text-xs text-muted-foreground">
+              Didn&apos;t receive the email?{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  setEmailSent(false);
+                  setSentToEmail("");
+                }}
+                className="text-primary underline underline-offset-4 hover:text-primary/80 transition-colors"
+              >
+                Click to resend
+              </button>
+            </p>
+
+            <Link href="/sign-in">
+              <Button variant="secondary" className="w-full h-11 rounded-lg border border-border/70 bg-card/40 font-semibold text-foreground hover:bg-accent/60 flex items-center justify-center gap-2">
+                <ArrowLeft className="h-4 w-4" />
+                Back to sign in
+              </Button>
+            </Link>
+          </div>
+        ) : (
+          /* Form state */
+          <div className="space-y-3">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
+              <div className="grid gap-1">
+                <Label htmlFor="forgot-email" className="text-sm text-foreground">Email</Label>
                 <Input
+                  id="forgot-email"
                   {...register("email")}
-                  className={cn({
-                    "focus-visible:ring-red-500": errors.email,
-                  })}
+                  type="email"
                   placeholder="you@example.com"
+                  autoFocus
+                  className={cn(
+                    "h-11 border-border/70 bg-background/90 text-foreground placeholder:text-muted-foreground",
+                    { "focus-visible:ring-destructive": errors.email }
+                  )}
                 />
                 {errors?.email && (
-                  <p className="text-sm text-red-500">
-                    {errors.email.message}
-                  </p>
+                  <p className="text-xs text-destructive">{errors.email.message}</p>
                 )}
               </div>
 
               <Button
-                className="flex bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium"
+                className="h-11 w-full rounded-lg border border-primary/40 !bg-primary font-semibold !text-primary-foreground hover:!bg-primary/90 transition-all"
                 disabled={isLoading}
               >
-                {isLoading ? (
-                  <Loader2 className="mr-2 h-4 w-4 spin-animation" />
-                ) : (
-                  "Send Reset Link"
-                )}
+                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                Send reset link
               </Button>
-            </div>
-          </form>
-        </div>
+            </form>
+
+            <Link href="/sign-in" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to sign in
+            </Link>
+          </div>
+        )}
       </div>
-    </div>
+    </AuthSplitShell>
   );
 };
 
