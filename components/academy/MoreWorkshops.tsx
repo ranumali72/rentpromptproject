@@ -1,7 +1,7 @@
 'use client';
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import WorkshopQueryModal from "./WorkshopQueryModal";
-import EnrollModal from "./enroll-modal";
+import WorkshopFreebieModal from "./WorkshopFreebieModal";
 import { ArrowRight } from "lucide-react";
 
 interface MoreWorkshopsProps {
@@ -16,10 +16,9 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
   currentWorkshopId,
   workshopTitle = "Workshop",
   giftUrl,
-  workshop
 }) => {
   const [isQueryModalOpen, setIsQueryModalOpen] = useState(false);
-  const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
+  const [isFreebieModalOpen, setIsFreebieModalOpen] = useState(false);
   const [productData, setProductData] = useState<{ name: string; imageUrl: string } | null>(null);
 
   useEffect(() => {
@@ -151,7 +150,7 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
           <div className="text-center space-y-8 animate-fade-in-up">
             {giftUrl ? (
               <button
-                onClick={() => setIsEnrollModalOpen(true)}
+                onClick={() => setIsFreebieModalOpen(true)}
                 className="group relative inline-flex items-center justify-center gap-3 px-10 py-5 !bg-white !text-black rounded-full text-base font-black uppercase tracking-widest overflow-hidden transition-all duration-300 hover:scale-105 shadow-[0_0_30px_rgba(255,255,255,0.2)] hover:shadow-[0_0_50px_rgba(255,255,255,0.4)]"
                 style={{ backgroundColor: '#ffffff', color: '#000000' }}
               >
@@ -201,19 +200,14 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
         }}
       />
 
-      {workshop && (
-        <EnrollModal
-          isOpen={isEnrollModalOpen}
-          onClose={() => setIsEnrollModalOpen(false)}
-          workshop={{
-            id: currentWorkshopId || "general",
-            title: workshopTitle || "",
-            pricing: workshop.pricing || { price: 0 },
-            status: workshop.status || "published",
-            registrationOpen: true
-          }}
-        />
-      )}
+      <WorkshopFreebieModal
+        isOpen={isFreebieModalOpen}
+        onClose={() => setIsFreebieModalOpen(false)}
+        workshop={{
+          id: currentWorkshopId || "",
+          title: workshopTitle,
+        }}
+      />
 
       <style jsx>{`
         .gift-container {
