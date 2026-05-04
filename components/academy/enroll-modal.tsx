@@ -205,7 +205,9 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
   if (!isOpen) return null;
 
   const price    = workshop.pricing?.price ?? 0;
-  const currency = workshop.pricing?.currency ?? 'INR';
+  const rawCurrency = workshop.pricing?.currency ?? 'INR';
+  // ISO 4217 codes are exactly 3 uppercase alpha characters; fall back if invalid
+  const currency = /^[A-Z]{3}$/.test(rawCurrency) ? rawCurrency : 'INR';
 
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex justify-center items-center p-4">

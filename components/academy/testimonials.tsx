@@ -20,7 +20,7 @@ const testimonials = [
     location: "Nagpur, Maharashtra",
     role: "BCA Fresher",
     rating: 4.5,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-16d350705ebf.webp`,
+    img: `https://assets.rentprompts.com/mahak-fe5526c7f567.webp`,
     text: "I'd been applying to jobs for five months straight. Nothing. Not even rejections — just silence. Nagpur mein tech jobs are almost non-existent. Did the workshop mostly because a friend shared the link. The bounty thing on the platform caught my attention after. Submitted for one, didn't expect to win. Got selected. ₹12,000 for a text summarizer. It's not a salary but it's the first time someone paid me for my brain, not my attendance. Currently doing my third bounty.",
   },
   {
@@ -83,7 +83,7 @@ const testimonials = [
     location: "Muzaffarpur, Bihar",
     role: "BA Graduate",
     rating: 3.1,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-ab14517f4629.webp`,
+    img: `https://assets.rentprompts.com/testim-bc0aaf46b19c.webp`,
     text: "Everyone here wants a sarkari naukri. My parents definitely do. But the competition is insane. I didn't know what else to do. Found the workshop through an Instagram ad at like 1 AM. Joined. Built a price comparison tool for vegetables — sounds silly but my family sells produce so I know the problem. A local cooperative uses it now. The money isn't huge — ₹8-10K a month — but in Muzaffarpur that means something.",
   },
   {
@@ -92,7 +92,7 @@ const testimonials = [
     location: "Dehradun, Uttarakhand",
     role: "Final Year B.Sc. Student",
     rating: 4.8,
-    img: `https://assets.rentprompts.com/ChatGPT%20Image%20Apr%2028,%202026,%2001_24_57%20PM-163dfcc1e304.webp`,
+    img: `https://assets.rentprompts.com/ritu-399ddc5258f0.webp`,
     text: "Everyone in my batch is preparing for entrance exams or hoping for campus placement. I built a study planner tool during the GenAI Generalist program and my roommates started using it. That's literally how it started. Put it on the marketplace mostly to see what would happen. Started an AI interest group in college — 23 people showed up to the first meetup which honestly surprised me.",
   },
   {
@@ -101,7 +101,7 @@ const testimonials = [
     location: "Pune, Maharashtra",
     role: "Product Owner",
     rating: 4.1,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-481c32dabe7b.webp`,
+    img: `https://assets.rentprompts.com/dipti-91a512ff04c3.webp`,
     text: "I joined knowing the basics — what prompts are, how ChatGPT works, the surface-level stuff everyone knows. What I didn't know was how to actually build something useful with it. The GenAI Generalist work here in RentPrompts was different from any other internship. It was real tasks, real deadlines, real users.",
   },
   {
@@ -110,7 +110,7 @@ const testimonials = [
     location: "Indore, Madhya Pradesh",
     role: "AI Application Developer",
     rating: 4.5,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-b83fe178412a.webp`,
+    img: `https://assets.rentprompts.com/kratika-bc47f61ba416.webp`,
     text: "Before this, 'generative AI' was a buzzword I'd throw around in conversations without really understanding what I was saying. RentPrompts gave me actual projects — not demos, actual things people use. Building AI-driven applications when there's a real deadline and a real user waiting on the other end teaches things no course covers.",
   },
   {
@@ -119,7 +119,7 @@ const testimonials = [
     location: "Indore, Madhya Pradesh",
     role: "AI Research & Content Specialist",
     rating: 4.4,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-621c40718d11.webp`,
+    img: `https://assets.rentprompts.com/priya-ce015140f174.webp`,
     text: "I came from a non-CS background so everything felt intimidating at first. The research work here pushed me into areas I wouldn't have explored on my own — AI content optimization, prompt engineering for specific use cases, things I didn't even know existed as skills. What changed is how I think about problems now. Before RentPrompts I'd Google solutions. Now I build them. That shift happened here, not in any classroom.",
   },
   {
@@ -128,7 +128,7 @@ const testimonials = [
     location: "Indore, Madhya Pradesh",
     role: "AI Product Builder",
     rating: 3.4,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-de6775ae8319.webp`,
+    img: `https://assets.rentprompts.com/kanak-0fc6da984ca2.webp`,
     text: "Built the Email Generator RAP and worked on Stanza Studio here. Those aren't course projects sitting in a folder — they're real products. The Email Generator actually works, people actually use it. There's a huge difference between 'I learned prompt engineering' and 'I built a product with prompt engineering that people pay to use.' RentPrompts gave me the second one. That's what goes on the portfolio. That's what gets noticed.",
   },
   {
@@ -137,7 +137,7 @@ const testimonials = [
     location: "Udaipur, Rajasthan",
     role: "Full-Stack AI Developer",
     rating: 4.2,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-ab3990f935c0.webp`,
+    img: `https://assets.rentprompts.com/ayuhsi-7895b358e4ed.webp`,
     text: "I worked on NestJS, Payload CMS, and AI model integration here. Technical stuff that sounds intimidating written down but made sense when I was building it piece by piece with the team. What I didn't expect was how much the collaborative culture would matter. It's not a 'do this task and submit' environment. People actually sit with each other and figure things out together. Came in as someone who coded alone in her room. Left as someone who knows how to build with a team. Udaipur doesn't have many places that teach that.",
   },
   {
@@ -146,7 +146,7 @@ const testimonials = [
     location: "Pune, Maharashtra",
     role: "AI Developer & LangChain Builder",
     rating: 4.5,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-fa338e794ff5.webp`,
+    img: `https://assets.rentprompts.com/shrijik-686042fcc4ae.webp`,
     text: "Joined in May 2024 specifically to get hands-on with LangChain. Every other resource was either too theoretical or too advanced with no middle ground. RentPrompts had that middle ground. Worked on real projects with people who actually know what they're doing. The biggest thing I took away isn't a specific skill — it's the habit of building. Before this, I'd read documentation for weeks before starting anything. Now I just start. Build something ugly, make it better, ship it. That mindset came from here.",
   }
 ];
@@ -155,13 +155,11 @@ const StarRating = ({ rating }: { rating: number }) => {
   const percentage = (rating / 5) * 100;
   return (
     <div className="relative inline-flex">
-      {/* empty gray stars */}
       <div className="flex gap-0.5">
         {[...Array(5)].map((_, i) => (
           <span key={i} className="text-gray-200 text-sm">★</span>
         ))}
       </div>
-      {/* filled primary stars clipped to rating % */}
       <div
         className="absolute left-0 top-0 h-full flex gap-0.5 overflow-hidden"
         style={{ width: `${percentage}%` }}
@@ -178,16 +176,16 @@ const TestimonialCard = ({ item }: { item: (typeof testimonials)[0] & { img?: st
   const [imgError, setImgError] = React.useState(false);
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-8 border border-border cursor-pointer min-w-[320px] sm:min-w-[420px] max-w-[420px] flex flex-col relative group overflow-hidden">
+    <div className="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 p-5 border border-border cursor-pointer w-full flex flex-col relative group overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-      
-      <div className="flex items-center gap-4 mb-5 relative z-10">
-        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-primary flex items-center justify-center font-bold text-xl text-white flex-shrink-0 shadow-sm overflow-hidden border border-primary/20">
+
+      <div className="flex items-center gap-3 mb-4 relative z-10">
+        <div className="w-11 h-11 rounded-full bg-primary flex items-center justify-center font-bold text-lg text-white flex-shrink-0 shadow-sm overflow-hidden border border-primary/20">
           {item.img && !imgError ? (
-            <img 
-              src={item.img} 
-              alt={item.name} 
-              className="w-full h-full object-cover rounded-full" 
+            <img
+              src={item.img}
+              alt={item.name}
+              className="w-full h-full object-cover rounded-full"
               onError={() => setImgError(true)}
             />
           ) : (
@@ -195,27 +193,27 @@ const TestimonialCard = ({ item }: { item: (typeof testimonials)[0] & { img?: st
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="font-bold text-gray-900 text-base sm:text-lg truncate">{item.name}</h3>
-          <p className="text-xs sm:text-sm text-gray-600 font-medium truncate">{item.role}</p>
+          <h3 className="font-bold text-gray-900 text-sm truncate">{item.name}</h3>
+          <p className="text-xs text-gray-600 font-medium truncate">{item.role}</p>
           <p className="text-xs text-gray-400 truncate">{item.location}</p>
         </div>
-        <div className="hidden sm:flex self-start gap-1">
+        <div className="self-start">
           <StarRating rating={item.rating || 5} />
         </div>
       </div>
-      
-      <div className="absolute top-6 right-6 text-primary/10 font-serif text-6xl leading-none pointer-events-none">
+
+      <div className="absolute top-5 right-5 text-primary/10 font-serif text-5xl leading-none pointer-events-none">
         "
       </div>
 
-      <p className="text-gray-700 text-sm sm:text-base leading-relaxed relative z-10 flex-1 italic font-medium">
+      <p className="text-gray-700 text-sm leading-relaxed relative z-10 flex-1 italic font-medium">
         "{item.text.replace(/^"|"$/g, "")}"
       </p>
     </div>
   );
 };
 
-const MarqueeRow = ({
+const MarqueeColumn = ({
   items,
   reverse = false,
 }: {
@@ -223,50 +221,43 @@ const MarqueeRow = ({
   reverse?: boolean;
 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const x = useRef(useMotionValue(0));
-  const speed = shouldReduceMotion ? 0 : 25;
+  const y = useMotionValue(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const animationFrame = useRef(0);
   const lastTime = useRef(performance.now());
   const isPaused = useRef(false);
-  const [duplicateCount, setDuplicateCount] = useState(2);
-  const [containerWidth, setContainerWidth] = useState(0);
+  const [halfHeight, setHalfHeight] = useState(0);
+  const speed = shouldReduceMotion ? 0 : 35;
 
   useEffect(() => {
-    if (typeof window !== "undefined" && containerRef.current) {
-      const cardWidth = 420 + 16; // Match card width + gap (420px + 16px)
-      const screenWidth = window.innerWidth;
-      const cardsNeeded = Math.ceil(screenWidth / cardWidth) + 3;
-      const loopCount = Math.ceil(cardsNeeded / items.length);
-      setDuplicateCount(loopCount < 2 ? 2 : loopCount);
-
-      const totalWidth = cardWidth * items.length * (loopCount < 2 ? 2 : loopCount);
-      setContainerWidth(totalWidth);
-      x.current.set(reverse ? -totalWidth / 2 : 0);
+    if (containerRef.current) {
+      const total = containerRef.current.scrollHeight;
+      const half = total / 2;
+      setHalfHeight(half);
+      y.set(reverse ? -half : 0);
     }
   }, [items.length, reverse]);
 
   useEffect(() => {
-    if (shouldReduceMotion) return;
+    if (shouldReduceMotion || halfHeight === 0) return;
 
     const animate = (time: number) => {
       const delta = time - lastTime.current;
       lastTime.current = time;
 
-      if (!isPaused.current && containerRef.current && containerWidth > 0) {
+      if (!isPaused.current) {
         const direction = reverse ? 1 : -1;
         const distance = (speed * delta * direction) / 1000;
-        const currentX = x.current.get();
+        const currentY = y.get();
+        let newY = currentY + distance;
 
-        let newX = currentX + distance;
-
-        if (reverse && newX >= 0) {
-          newX = -containerWidth / 2;
-        } else if (!reverse && Math.abs(newX) >= containerWidth / 2) {
-          newX = 0;
+        if (!reverse && newY <= -halfHeight) {
+          newY = 0;
+        } else if (reverse && newY >= 0) {
+          newY = -halfHeight;
         }
 
-        x.current.set(newX);
+        y.set(newY);
       }
 
       animationFrame.current = requestAnimationFrame(animate);
@@ -274,7 +265,7 @@ const MarqueeRow = ({
 
     animationFrame.current = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animationFrame.current);
-  }, [containerWidth, reverse, shouldReduceMotion, speed]);
+  }, [halfHeight, reverse, shouldReduceMotion, speed]);
 
   const pause = () => (isPaused.current = true);
   const resume = () => {
@@ -282,26 +273,22 @@ const MarqueeRow = ({
     isPaused.current = false;
   };
 
-  const repeatedItems = Array(duplicateCount)
-    .fill(null)
-    .flatMap(() => items);
+  const repeatedItems = [...items, ...items];
 
   return (
     <div
-      className="relative w-full overflow-hidden py-4"
+      className="relative overflow-hidden h-full"
       style={{
-        maskImage:
-          "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
-        WebkitMaskImage:
-          "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+        maskImage: "linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)",
+        WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)",
       }}
     >
       <motion.div
         ref={containerRef}
-        style={{ x: x.current }}
+        style={{ y }}
         onMouseEnter={pause}
         onMouseLeave={resume}
-        className={`flex w-max items-stretch gap-4 ${reverse ? "flex-row-reverse" : ""}`}
+        className="flex flex-col gap-4"
       >
         {repeatedItems.map((item, i) => (
           <TestimonialCard key={i} item={item} />
@@ -313,15 +300,54 @@ const MarqueeRow = ({
 
 const TestimonialsSection = () => (
   <section className="w-full py-12 sm:py-16 pb-16 sm:pb-24 overflow-hidden">
-    <div className="max-w-full mx-auto px-4 md:px-6 lg:px-6">
-      <div className="text-muted-foreground font-semibold text-xs sm:text-sm mb-2 tracking-wide uppercase">HEAR IT FROM THEM</div>
-      <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 mb-8 sm:mb-12">
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-secondary-foreground">Ambitious People 🤍 Us</h2>
+    <div className="max-w-full mx-auto px-4 md:px-6 lg:px-8">
+
+      {/* Mobile: stacked — heading on top, single scrolling column below */}
+      <div className="lg:hidden flex flex-col gap-6">
+        <div>
+          <div className="text-muted-foreground font-semibold text-xs mb-2 tracking-wide uppercase">HEAR IT FROM THEM</div>
+          <h2 className="text-3xl font-bold text-secondary-foreground leading-tight">Ambitious People 🤍 Us</h2>
+        </div>
+        <div className="h-[600px]">
+          <MarqueeColumn items={testimonials} reverse={false} />
+        </div>
       </div>
-    </div>
-    <div className="w-full flex flex-col gap-y-4">
-      <MarqueeRow items={testimonials.slice(0, 8)} reverse={false} />
-      <MarqueeRow items={testimonials.slice(8)} reverse={true} />
+
+      {/* Desktop: left content centered + right two scrolling columns */}
+      <div className="hidden lg:flex gap-12 items-center">
+
+        {/* Left: centered vertically */}
+        <div className="w-2/5 flex-shrink-0">
+          <div className="text-muted-foreground font-semibold text-sm mb-3 tracking-wide uppercase">HEAR IT FROM THEM</div>
+          <h2 className="text-4xl xl:text-5xl font-bold text-secondary-foreground leading-tight mb-6">
+            Ambitious People 🤍 Us
+          </h2>
+          <p className="text-muted-foreground text-lg leading-relaxed mb-8">
+            Real stories from real people — teachers, dropouts, engineers, designers — who built something meaningful with AI.
+          </p>
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">16+</div>
+              <span className="text-sm text-muted-foreground font-medium">Success stories and counting</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">₹99</div>
+              <span className="text-sm text-muted-foreground font-medium">Starting investment that changed lives</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">🏙️</div>
+              <span className="text-sm text-muted-foreground font-medium">From Kota to Warangal, across India</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: two vertical scrolling columns */}
+        <div className="w-3/5 grid grid-cols-2 gap-4 h-[700px]">
+          <MarqueeColumn items={testimonials.slice(0, 8)} reverse={false} />
+          <MarqueeColumn items={testimonials.slice(8, 16)} reverse={false} />
+        </div>
+
+      </div>
     </div>
   </section>
 );
