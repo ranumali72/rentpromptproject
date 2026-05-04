@@ -587,7 +587,13 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                             // className="font-semibold px-4 py-3 sm:px-8 sm:py-4 rounded-xl text-xs sm:text-base md:text-lg flex-1 sm:flex-initial sm:min-w-[200px] hover:scale-105 transition-all duration-300"
               
               >
-                {isFree ? 'Get Free' : 'Enroll Now'}
+                 {isFree ? 'Get Free' : (
+                  <span className="flex items-center gap-2">
+                    <span>Enroll Now</span>
+                    <span className="opacity-90">→</span>
+                    <span className="font-bold">{formatPrice()}</span>
+                  </span>
+                )}
               </Button>
 
               {workshop?.brochure && (

@@ -97,6 +97,7 @@ export default function CommunityEngagement() {
   const [page, setPage] = useState(1);
 
   const observerTarget = React.useRef(null);
+  const listContainerRef = React.useRef<HTMLDivElement>(null);
   
   // Carousel Scroll Logic
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
@@ -239,7 +240,10 @@ export default function CommunityEngagement() {
           loadMoreEarners();
         }
       },
-      { threshold: 1.0 }
+      {
+        root: listContainerRef.current,  // watch inside the list box, not the full viewport
+        threshold: 0.1,                  // fire as soon as 10% of target is visible
+      }
     );
 
     if (observerTarget.current) {
@@ -426,7 +430,7 @@ export default function CommunityEngagement() {
 
                             {/* List (Rank 4+) - Scrollable Container */}
                             {topEarners.length > 3 && (
-                                <div className="bg-card/40 backdrop-blur-md rounded-2xl border border-white/10 divide-y divide-white/5 overflow-hidden shadow-2xl relative z-20 top-[-20px] mx-auto max-w-3xl max-h-[400px] overflow-y-auto no-scrollbar scroll-smooth">
+                                <div ref={listContainerRef} className="bg-card/40 backdrop-blur-md rounded-2xl border border-white/10 divide-y divide-white/5 overflow-hidden shadow-2xl relative z-20 top-[-20px] mx-auto max-w-3xl max-h-[400px] overflow-y-auto no-scrollbar scroll-smooth">
                                     {topEarners.slice(3).map((creator, index) => {
                                         const actualRank = index + 4;
                                         const prevEarner = topEarners[index + 2]; // 3 is index 2
