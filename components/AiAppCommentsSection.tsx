@@ -13,6 +13,8 @@ import {
 import { Skeleton } from "./ui/skeleton";
 import Image from "next/image";
 import type { User as PayloadUser } from "@/server/payload-types";
+import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
+import { useUser } from "@/app/context/UserContext";
 
 interface Comment {
   id?: string;
@@ -42,6 +44,9 @@ const AiAppCommentsSection = ({
   reviewsContent,
   reviewsArray,
 }: AiAppCommentsSectionProps) => {
+  const { user: contextUser } = useUser();
+  const activeUser = contextUser || user;
+  const redirectToSignIn = useRedirectToSignIn();
   const [comments, setComments] = useState<Comment[]>([]);
   const [newComment, setNewComment] = useState("");
   const [showCommentForm, setShowCommentForm] = useState(false);
@@ -119,8 +124,9 @@ const AiAppCommentsSection = ({
   }, [rappId, hasLoadedComments]);
 
   const handleToggleForm = () => {
-    if (!user?.id) {
+    if (!activeUser?.id) {
       toast.error("Please log in to add a review");
+      redirectToSignIn();
       return;
     }
     if (showCommentForm) {
@@ -321,7 +327,7 @@ const AiAppCommentsSection = ({
                     <div className="font-semibold text-foreground first-letter:uppercase">
                       {displayName}
                     </div>
-                    {author?.id && author.id === user?.id && item.id && (
+                    {author?.id && author.id === activeUser?.id && item.id && (
                       <button
                         onClick={() => handleEdit(item)}
                         className="inline-flex items-center gap-1 rounded-full border border-border/50 px-3 py-1 text-xs text-muted-foreground transition hover:border-primary hover:text-primary"
@@ -347,7 +353,7 @@ const AiAppCommentsSection = ({
         )}
       </div>
 
-      {!user && (
+      {!activeUser && (
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Please log in to add your review and join the discussion.
         </p>

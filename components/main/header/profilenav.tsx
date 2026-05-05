@@ -17,11 +17,11 @@ import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
-import { useUser } from "@/provider/User";
+import { useUser } from "@/app/context/UserContext";
 import { useCoinBalance, useSetCoinBalance } from "@/lib/userStore";
 import { useCounterAnimation } from "@/app/hooks/use-counter-animation";
 
-const AccountDropdown4 = ({ user }) => {
+const AccountDropdown4 = ({ user: serverUser }) => {
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
   const [isFetching, setIsFetching] = useState<boolean>(false);
   const router = useRouter();
@@ -33,12 +33,22 @@ const AccountDropdown4 = ({ user }) => {
   const [previousBalance, setPreviousBalance] = useState<number>(balance);
   const [balanceDirection, setBalanceDirection] = useState<'up' | 'down' | null>(null);
 
+  // Use context user directly. It is seeded with serverUser during SSR, and updates reactively.
+  const { user } = useUser();
+
   // Animated counter - smoothly transitions between values
   const animatedBalance = useCounterAnimation(balance, 600);
 
-  const profileImage =
-    user?.profileImage ??
-    `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`;
+  const getProfileImage = () => {
+    const image = user?.profileImage;
+
+    if (typeof image === "string" && image.trim()) return image;
+    if (image && typeof image === "object" && "url" in image && image.url) return image.url;
+
+    return `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user?.email || user?.name || "user")}&backgroundColor=6366f1&textColor=ffffff`;
+  };
+
+  const profileImage = getProfileImage();
 
   // close on click outside
   useEffect(() => {
@@ -68,12 +78,11 @@ const AccountDropdown4 = ({ user }) => {
 
   const { signOut } = useAuth();
 
-  // After sign-out, it returns to the previous path
   const handleSignOut = async () => {
-    const currentPath = window.location.pathname + window.location.search; // Include the search parameters
+    setDropdownOpen(false);
     await signOut();
     localStorage.removeItem("token");
-    router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+    router.push("/");
   };
 
   // Close dropdown automatically on route change
@@ -150,7 +159,11 @@ const AccountDropdown4 = ({ user }) => {
                 // src="https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain"
                 />
                 <AvatarFallback>
-                  {user?.email ? user.email.slice(0, 2) : "NA"}
+                  {user?.name
+                    ? user.name.slice(0, 2).toUpperCase()
+                    : user?.email
+                      ? user.email.slice(0, 2).toUpperCase()
+                      : "RP"}
                 </AvatarFallback>
               </Avatar>
             </div>
@@ -158,8 +171,6 @@ const AccountDropdown4 = ({ user }) => {
         )}
         <div
           ref={dropdown}
-          onFocus={() => setDropdownOpen(true)}
-          onBlur={() => setDropdownOpen(false)}
           className={`absolute right-0 top-full mt-2 w-[240px] divide-y divide-stroke overflow-hidden rounded-lg bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 shadow-lg dark:divide-dark-3 dark:bg-dark-2 ${dropdownOpen ? "block" : "hidden"
             }`}
         >
@@ -175,10 +186,10 @@ const AccountDropdown4 = ({ user }) => {
             </div>
             <div>
               <p className="text-sm font-semibold text-dark dark:text-white">
-                {user?.name}
+                {user?.name || user?.email?.split("@")[0] || "User"}
               </p>
               <p className="text-sm text-body-color dark:text-dark-6">
-                {user?.email ? user.email : "NA"}
+                {user?.email || ""}
               </p>
             </div>
           </div>
@@ -268,7 +279,7 @@ const AccountDropdown4 = ({ user }) => {
                 Notifications
               </span>
             </Link>
-            
+
           </div>
           <div>
             <Link
@@ -281,7 +292,7 @@ const AccountDropdown4 = ({ user }) => {
                 My Assets
               </span>
             </Link>
-            
+
             <Link
               prefetch={true}
               href="/purchases"

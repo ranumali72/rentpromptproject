@@ -9,7 +9,7 @@ interface WorkshopSectionProps {
   showFeaturedOnly?: boolean;
 }
 const WorkshopSection: React.FC<WorkshopSectionProps> = ({
-  limit = 2,
+  limit = 10,
   showFeaturedOnly = false
 }) => {
   const [workshops, setWorkshops] = useState<Workshop[]>([]);
@@ -70,11 +70,11 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
           </div>
 
           {/* Loading Skeletons */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 md:gap-10">
-            {[1, 2].map((i) => (
+          <div className="flex overflow-hidden gap-6 sm:gap-8 md:gap-10 pb-4 md:pb-8 pt-2">
+            {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="animate-pulse rounded-2xl min-h-[280px] sm:min-h-[320px] bg-muted"
+                className="animate-pulse rounded-2xl min-h-[280px] sm:min-h-[320px] bg-muted w-[85vw] min-w-[85vw] sm:w-[45vw] sm:min-w-[45vw] md:w-[42%] md:min-w-[42%] lg:w-[40%] lg:min-w-[40%] shrink-0"
               />
             ))}
           </div>
@@ -186,15 +186,29 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
           Interactive AI sessions for hands-on tool mastery and applications.
         </div>
 
-        {/* Workshop Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 md:gap-10">
+        {/* Mobile: Vertical Stack */}
+        <div className="flex flex-col gap-6 sm:hidden">
           {workshops.map((workshop) => (
-            <WorkshopCard
-              key={workshop.id}
-              workshop={workshop}
-              featured={workshop.isFeatured}
-              size="large"
-            />
+            <div key={workshop.id} className="w-full">
+              <WorkshopCard
+                workshop={workshop}
+                featured={workshop.isFeatured}
+                size="large"
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Tablet/Desktop: Horizontal Scroll with partial 3rd card */}
+        <div className="hidden sm:flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-8 md:gap-10 pb-4 md:pb-8 pt-2 no-scrollbar" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+          {workshops.map((workshop) => (
+            <div key={workshop.id} className="sm:w-[45vw] sm:min-w-[45vw] md:w-[42%] md:min-w-[42%] lg:w-[40%] lg:min-w-[40%] snap-start shrink-0">
+              <WorkshopCard
+                workshop={workshop}
+                featured={workshop.isFeatured}
+                size="large"
+              />
+            </div>
           ))}
         </div>
       </div>

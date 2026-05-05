@@ -367,7 +367,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
-                  if (!isGenerating) {
+                  if (!isGenerating && prompt.trim()) {
                     handleGenerateWrapper();
                   }
                 }
@@ -661,10 +661,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 ) : (
                   <button
                     onClick={handleGenerateWrapper}
-                    disabled={!prompt.trim() && attachedImages.length === 0}
+                    disabled={!prompt.trim()}
                     className={cn(
                       "flex items-center justify-center w-12 h-12 rounded-full transition-all shadow-lg active:scale-95",
-                      !prompt.trim() && attachedImages.length === 0
+                      !prompt.trim()
                         ? "bg-zinc-800 text-zinc-500"
                         : "bg-primary text-primary-foreground shadow-primary/30",
                     )}
@@ -1115,17 +1115,13 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                   onClick={handleGenerateWrapper}
                   disabled={
                     isGenerating ||
-                    (!prompt.trim() &&
-                      attachedImages.length === 0 &&
-                      !attachedVideo) ||
+                    !prompt.trim() ||
                     !selectedModel
                   }
                   className={cn(
                     "relative flex items-center justify-center w-7 h-7 rounded-lg transition-all duration-300 overflow-hidden font-bold text-sm border shrink-0 group",
                     isGenerating ||
-                      (!prompt.trim() &&
-                        attachedImages.length === 0 &&
-                        !attachedVideo) ||
+                      !prompt.trim() ||
                       !selectedModel
                       ? "bg-white/[0.02] text-white/10 border-white/5 cursor-not-allowed"
                       : "bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:shadow-primary/40 active:scale-95 border-white/10",

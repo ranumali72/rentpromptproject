@@ -7,9 +7,11 @@ import { ArrowRight } from "lucide-react";
 import CtaBg from "../main/background/testimonialbg";
 import RotatingText from "../main/RotatingText";
 import CurvedLoop from "./CurvedLoop";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 
 export default function Cta({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
   const { isAuthenticated } = useAuth();
+  const { openModal } = useAuthModal();
   const loggedIn = isLoggedIn || isAuthenticated;
 
   return (
@@ -34,17 +36,30 @@ export default function Cta({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
         </h2>
         <h2 className="text-center text-8xl">Now Payable.</h2>
         
-        <Link href={loggedIn ? "/dashboard" : "/sign-in"} className="mt-4 sm:mt-8">
+        {loggedIn ? (
+          <Link href="/dashboard" className="mt-4 sm:mt-8">
+            <Button
+              variant="outline"
+              size="lg"
+              className="inline-flex items-center mt-4 sm:mt-8 text-center justify-center gap-2 transition-all duration-200 ease-in-out transform hover:-translate-y-1"
+            >
+              Start Selling
+              <ArrowRight className="h-4 w-4 flex-shrink-0" />
+              <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+            </Button>
+          </Link>
+        ) : (
           <Button
             variant="outline"
             size="lg"
+            onClick={() => openModal("signup")}
             className="inline-flex items-center mt-4 sm:mt-8 text-center justify-center gap-2 transition-all duration-200 ease-in-out transform hover:-translate-y-1"
           >
             Start Selling
             <ArrowRight className="h-4 w-4 flex-shrink-0" />
-             <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+            <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
           </Button>
-        </Link>
+        )}
       </div>
       
       <CtaBg className="object-cover" />

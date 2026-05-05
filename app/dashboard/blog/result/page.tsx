@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic";
 
 import { Suspense } from "react";
 import TopHeader from "@/components/ui/topheader";
+import { useUser } from "@/app/context/UserContext";
 
 
 // Client component that uses hooks
@@ -16,7 +17,7 @@ function BlogResultClient() {
   const router = useRouter();
 
   const [blog, setBlog] = useState(null);
-  const [user, setUser] = useState(null);
+  const { user, isLoadingUser } = useUser();
   const [loading, setLoading] = useState(true);
 
 
@@ -43,26 +44,8 @@ function BlogResultClient() {
     fetchBlog();
   }, [slug]);
 
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          { credentials: "include" }
-        );
-        if (response.ok) {
-          const data = await response.json();
-          setUser(data.data);
-        }
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-      }
-    };
-    fetchUserData();
-  }, []);
 
-
-  if (loading) {
+  if (loading || isLoadingUser) {
     return (
       <>
         <TopHeader user={user} title="Review" />
@@ -82,6 +65,15 @@ function BlogResultClient() {
     );
   }
 
+
+  if (!user) {
+    return (
+      <>
+        <TopHeader user={null} title="Review" />
+        <div className="flex-1" />
+      </>
+    );
+  }
 
   if (!blog) return <p className="text-center py-10">Blog not found.</p>;
 

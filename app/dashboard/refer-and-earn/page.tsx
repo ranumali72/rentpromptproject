@@ -19,6 +19,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useRouter } from "next/navigation";
+import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useUser } from "@/app/context/UserContext";
 
 // Type definitions for config from backend
 interface Milestone {
@@ -113,8 +115,9 @@ function StatsCard({ title, value, icon: Icon, className, suffix = "", showCoin 
 }
 
 export default function ReferAndEarnPage() {
-   const [user, setUser] = useState(null);
+   const { user, isLoadingUser } = useUser();
    const router = useRouter();
+   const { openModal } = useAuthModal();
   const [stats, setStats] = useState<ReferralStats>({
     referralCode: "LOADING...",
     totalReferred: 0,
@@ -144,27 +147,10 @@ export default function ReferAndEarnPage() {
   const config = stats.config || DEFAULT_CONFIG;
 
     useEffect(() => {
-      const fetchUserData = async () => {
-        try {
-          const response = await fetch(
-            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include'}
-          );
-          if (!response.ok) {
-             throw new Error("Unauthorized");
-          }
-          const data = await response.json();
-          if (!data.data) {
-             throw new Error("No user data");
-          }
-          setUser(data.data);
-        } catch (error) {
-          console.error("Error fetching user data:", error);
-          router.push("/sign-in");
-        }
-      };
-  
-      fetchUserData();
-    }, [router]);
+      if (!isLoadingUser && !user) {
+        openModal('signin');
+      }
+    }, [user, isLoadingUser, openModal]);
 
   useEffect(() => {
     const fetchReferralData = async () => {
@@ -271,6 +257,26 @@ export default function ReferAndEarnPage() {
   const maxMilestoneCount = config.milestones.length > 0 
     ? config.milestones[config.milestones.length - 1].referralCount 
     : 10;
+
+  if (isLoadingUser) {
+    return (
+        <div className="min-h-screen flex flex-col w-full">
+            <TopHeader user={null} title="Refer & Earn" buttonName="Refer & Earn" />
+            <div className="flex-1 flex items-center justify-center">
+                <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
+            </div>
+        </div>
+    );
+  }
+
+  if (!user) {
+    return (
+        <div className="min-h-screen flex flex-col w-full">
+            <TopHeader user={null} title="Refer & Earn" buttonName="Refer & Earn" />
+            <div className="flex-1" />
+        </div>
+    );
+  }
 
   return (
    <>

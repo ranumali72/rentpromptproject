@@ -11,9 +11,10 @@ const Footer = () => {
           <div className="pl-0 lg:pl-12 items-center grid-col-2 lg:items-start lg:justify-start justify-center">
             <Link
               href="/"
+              aria-label="RentPrompts — Home"
               className="flex lg:items-start items-center lg:justify-start justify-center lg:ml-0"
             >
-              <Icons.fulllogo className="h-12 w-auto fill-primary" />
+              <Icons.fulllogo className="h-12 w-auto fill-primary" aria-hidden="true" />
               {/* <h1 className="text-xl ml-2 italic font-semibold md:block">
                 RENTPROMPTS
               </h1> */}
