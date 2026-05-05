@@ -55,6 +55,10 @@ const DescriptionToggle = ({ description = "" }) => {
         .rentprompts-quill-renderer .ql-editor ol {
           padding-left: 1.5em !important;
         }
+        /* Remove default Quill padding so text aligns properly */
+        .rentprompts-quill-renderer .ql-editor {
+          padding: 0 !important;
+        }
       `}</style>
       <div
         className={`w-full relative transition-all duration-300 ql-snow ${
