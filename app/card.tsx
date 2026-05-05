@@ -243,9 +243,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     : [];
 
   // Get category label
-  const categoryLabel = Array.isArray(productCategory)
+  const rawCategoryLabel = Array.isArray(productCategory)
     ? productCategory[0]?.label
     : productCategory?.label || category || listingCategory || "";
+  const categoryLabel = rawCategoryLabel?.toLowerCase() === "code" ? "Workflow" : rawCategoryLabel;
 
   const imageArray = Array.isArray(images) ? images : [images];
   // Process images

@@ -58,7 +58,7 @@ const PRIMARY_TABS = [
   { label: "Bundles", value: "bundles" },
   { label: "eBook", value: "ebook" },
   { label: "Courses", value: "courses" },
-  { label: "Code", value: "code" },
+  { label: "Workflow", value: "code" },
   { label: "Other", value: "other" },
 ] as const;
 
@@ -274,7 +274,7 @@ const PRODUCT_TAB_TITLES: Record<ProductTabValue, string> = {
   bundles: "Bundle Products",
   ebook: "eBook Products",
   courses: "Course Products",
-  code: "Code Products",
+  code: "Workflow Products",
   other: "Other Products",
 };
 
@@ -467,6 +467,13 @@ function normalizeCategoryToken(value: string) {
 function getCategoryValues(initialCategory?: string | string[]) {
   if (!initialCategory) return [];
   return Array.isArray(initialCategory) ? initialCategory : [initialCategory];
+}
+
+function getCategoryLabel(productCategory: any, category: string, listingCategory: string) {
+  const rawCategoryLabel = Array.isArray(productCategory)
+    ? productCategory[0]?.label
+    : productCategory?.label || category || listingCategory || "";
+  return rawCategoryLabel?.toLowerCase() === "code" ? "Workflow" : rawCategoryLabel;
 }
 
 function getSortLabel(sortValue: string) {
@@ -713,7 +720,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
         }
 
         categoryMap.set(category.value, {
-          label: category.label,
+          label: category.label?.toLowerCase() === "code" ? "Workflow" : category.label,
           value: category.value,
           checked: false,
         });
@@ -1440,9 +1447,18 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
           style={{ top: `${overlayTop + 1}px` }}
         >
           <div
-            className="bg-sidebar shadow-xl overflow-y-auto overflow-x-hidden p-3 no-scrollbar w-[210px] max-w-[230px]"
+            className="bg-sidebar shadow-xl overflow-y-auto overflow-x-hidden p-4 no-scrollbar w-[210px] max-w-[230px] border-r border-border/40"
             style={{ height: `calc(100vh - ${overlayTop + 8}px - 24px)` }}
           >
+            <div className="flex items-center justify-between mb-6 pb-2 border-b border-border/10">
+              <span className="text-[10px] font-black tracking-[0.2em] text-foreground/40 uppercase">Filters</span>
+                <button 
+                  onClick={handleClearFilters}
+                  className="text-[11px] font-bold text-foreground/90 hover:text-foreground transition-colors tracking-widest uppercase"
+                >
+                  Reset
+                </button>
+            </div>
             {isFilterOptionsLoaded ? (
               <FilterComponent
                 sections={filters}
@@ -1452,6 +1468,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                 onToggleDisplay={() => undefined}
                 showDirectly={true}
                 onClose={() => setShowFilters(false)}
+                isMobile={false}
               />
             ) : (
               <div className="text-sm text-muted-foreground">Loading filters...</div>
@@ -1460,33 +1477,80 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
         </div>
       )}
 
+      <style dangerouslySetInnerHTML={{__html: `
+        .mobile-no-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .mobile-no-scrollbar {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}} />
+
       {showMobileFilters && (
-        <div className="fixed inset-0 z-[110] block lg:hidden bg-black bg-opacity-50">
-          <style dangerouslySetInnerHTML={{__html: `
-            .mobile-no-scrollbar::-webkit-scrollbar {
-              display: none;
-            }
-            .mobile-no-scrollbar {
-              -ms-overflow-style: none;
-              scrollbar-width: none;
-            }
-          `}} />
-          <div className="absolute inset-0 bg-sidebar shadow-xl overflow-y-auto p-4 mobile-no-scrollbar">
-            {isFilterOptionsLoaded ? (
-              <FilterComponent
-                sections={filters}
-                onClearFilters={handleClearFilters}
-                onOptionChange={handleOptionChange}
-                displayProducts={isProductTab(tab)}
-                onToggleDisplay={() => undefined}
-                showDirectly={true}
-                onClose={() => setShowMobileFilters(false)}
-              />
-            ) : (
-              <div className="text-sm text-muted-foreground">Loading filters...</div>
-            )}
+        <div 
+          className="fixed inset-0 z-[110] block lg:hidden bg-black/60 transition-opacity duration-300"
+          onClick={() => setShowMobileFilters(false)}
+        >
+          <div 
+            className="absolute bottom-0 left-0 right-0 bg-sidebar rounded-t-[32px] shadow-2xl flex flex-col max-h-[65vh] animate-in slide-in-from-bottom duration-300 ease-out"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Drawer Header */}
+            <div className="flex items-center justify-between p-6 border-b border-border/40">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-primary/10 text-primary">
+                  <SlidersHorizontal className="w-5 h-5" />
+                </div>
+                <span className="text-[11px] font-black tracking-[0.2em] text-foreground/90">FILTER</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <button 
+                  onClick={handleClearFilters}
+                  className="text-[11px] font-bold text-foreground/90 hover:text-foreground transition-colors tracking-widest uppercase"
+                >
+                  Reset
+                </button>
+                <button 
+                  onClick={() => setShowMobileFilters(false)}
+                  className="p-2 rounded-full hover:bg-foreground/5 text-foreground/40 transition-colors"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+            </div>
+
+            {/* Drawer Content */}
+            <div className="flex-1 overflow-y-auto p-6 mobile-no-scrollbar">
+              {isFilterOptionsLoaded ? (
+                <FilterComponent
+                  sections={filters}
+                  onClearFilters={handleClearFilters}
+                  onOptionChange={handleOptionChange}
+                  displayProducts={isProductTab(tab)}
+                  onToggleDisplay={() => undefined}
+                  showDirectly={true}
+                  onClose={() => setShowMobileFilters(false)}
+                  isMobile={true}
+                />
+              ) : (
+                <div className="flex items-center justify-center py-10 text-sm text-muted-foreground italic">
+                  Loading filters...
+                </div>
+              )}
+            </div>
+
+            {/* Drawer Footer */}
+            <div className="p-6 pt-2 border-t border-border/40 bg-sidebar">
+              <Button 
+                className="w-full h-12 rounded-full text-sm font-black tracking-widest bg-primary hover:bg-primary/90 text-primary-foreground shadow-[0_8px_30px_rgb(var(--primary-rgb),0.3)] transition-all active:scale-95"
+                onClick={() => setShowMobileFilters(false)}
+              >
+                APPLY
+              </Button>
             </div>
           </div>
+        </div>
       )}
 
       <div className="w-full mx-auto flex min-h-screen px-0 sm:px-4 md:px-6 lg:px-8">
@@ -1761,7 +1825,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   query={HORIZONTAL_REEL_QUERY}
                   filters={codeSectionFilters}
                   sort={sortValue}
-                  title="Code Products"
+                  title="Workflow Products"
                   user={user}
                   component="marketplace"
                   horizontal={true}
