@@ -58,83 +58,8 @@ const CommunityAcademy = () => {
         {/* ── CARDS COLUMN ── */}
         <div className="order-2 lg:order-1">
 
-          {/* ════════════════════════════════════════════════
-              Unified card stack — click/tap on ALL devices
-              ════════════════════════════════════════════════ */}
-
-          {/* Desktop wrapper — wider fixed height */}
-          <div className="hidden lg:block relative h-[360px]">
-            {CARDS.map((card, i) => {
-              const offset = CARD_OFFSETS[i];
-              const isActive = i === activeIdx;
-              return (
-                <div
-                  key={i}
-                  onClick={() => handleCardClick(i)}
-                  style={{
-                    position: "absolute",
-                    top: isActive ? "80px" : offset.top,
-                    left: isActive ? "10%" : offset.left,
-                    width: "72%",
-                    zIndex: isActive ? 30 : 10 - i,
-                    transform: isActive
-                      ? "rotate(0deg) scale(1.05)"
-                      : `rotate(${offset.rotate}) scale(1)`,
-                    transition:
-                      "top 0.42s cubic-bezier(0.34,1.56,0.64,1), left 0.42s cubic-bezier(0.34,1.56,0.64,1), transform 0.42s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease",
-                    boxShadow: isActive
-                      ? "0 24px 60px rgba(0,0,0,0.55)"
-                      : "0 4px 18px rgba(0,0,0,0.3)",
-                    cursor: "pointer",
-                  }}
-                  className={`${
-                    card.featured
-                      ? "bg-secondary border border-border/60"
-                      : "bg-card border border-border"
-                  } rounded-xl p-6`}
-                >
-                  <div className="text-white text-xs font-bold tracking-widest uppercase mb-3">
-                    {card.badge}
-                  </div>
-                  <h4 className="text-secondary-foreground text-lg font-bold mb-2">
-                    {card.title}
-                  </h4>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    {card.desc}
-                  </p>
-                  <div className="mt-4 text-sm font-semibold text-primary">
-                    {card.meta}
-                  </div>
-                </div>
-              );
-            })}
-
-            {/* Dot indicators — desktop */}
-            <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "center", gap: "6px", height: "16px" }}>
-              {CARDS.map((_, i) => (
-                <div
-                  key={i}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setActiveIdx(i)}
-                  style={{
-                    width: i === activeIdx ? "14px" : "6px",
-                    height: "6px",
-                    borderRadius: "9999px",
-                    flexShrink: 0,
-                    transition: "width 0.3s ease, background-color 0.3s ease",
-                    background: i === activeIdx
-                      ? "hsl(var(--primary))"
-                      : "rgba(148,163,184,0.35)",
-                    cursor: "pointer",
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Mobile / Tablet wrapper */}
-          <div className="lg:hidden relative h-[310px]">
+          {/* Single unified card stack — responsive via CSS, not duplicate JSX */}
+          <div className="relative h-[310px] lg:h-[360px]">
             {CARDS.map((card, i) => {
               const offset = CARD_OFFSETS[i];
               const isActive = i === activeIdx;
@@ -146,41 +71,40 @@ const CommunityAcademy = () => {
                     position: "absolute",
                     top: isActive ? "60px" : offset.top,
                     left: isActive ? "4%" : offset.left,
-                    width: "88%",
                     zIndex: isActive ? 30 : 10 - i,
                     transform: isActive
-                      ? "rotate(0deg) scale(1.04)"
+                      ? "rotate(0deg) scale(1.05)"
                       : `rotate(${offset.rotate}) scale(1)`,
                     transition:
                       "top 0.42s cubic-bezier(0.34,1.56,0.64,1), left 0.42s cubic-bezier(0.34,1.56,0.64,1), transform 0.42s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease",
                     boxShadow: isActive
-                      ? "0 20px 50px rgba(0,0,0,0.55)"
-                      : "0 4px 14px rgba(0,0,0,0.3)",
+                      ? "0 24px 60px rgba(0,0,0,0.55)"
+                      : "0 4px 18px rgba(0,0,0,0.3)",
                     cursor: "pointer",
                   }}
-                  className={`${
+                  className={`w-[88%] lg:w-[72%] ${
                     card.featured
                       ? "bg-secondary border border-border/60"
                       : "bg-card border border-border"
-                  } rounded-xl p-5`}
+                  } rounded-xl p-5 lg:p-6`}
                 >
-                  <div className="text-white text-xs font-bold tracking-widest uppercase mb-2">
+                  <div className="text-white text-xs font-bold tracking-widest uppercase mb-2 lg:mb-3">
                     {card.badge}
                   </div>
-                  <h4 className="text-secondary-foreground text-base font-bold mb-1">
+                  <h4 className="text-secondary-foreground text-base lg:text-lg font-bold mb-1 lg:mb-2">
                     {card.title}
                   </h4>
                   <p className="text-muted-foreground text-sm leading-relaxed">
                     {card.desc}
                   </p>
-                  <div className="mt-3 text-sm font-semibold text-primary">
+                  <div className="mt-3 lg:mt-4 text-sm font-semibold text-primary">
                     {card.meta}
                   </div>
                 </div>
               );
             })}
 
-            {/* Dot indicators — mobile (tiny) */}
+            {/* Dot indicators */}
             <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "center", gap: "6px", height: "16px" }}>
               {CARDS.map((_, i) => (
                 <div

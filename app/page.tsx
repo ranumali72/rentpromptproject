@@ -1,31 +1,25 @@
 import dynamic from "next/dynamic";
-import { cookies } from "next/headers";
-import { getServerSideUser } from "@/lib/payload-utils";
 import { Metadata } from "next";
+
+// ── Above-fold: static imports (render immediately as server HTML) ──────────
 import Hero from "@/components/home/hero";
 import { BentoGridSecond } from "@/components/home/FeaturesSection";
 import Herobg from "@/components/main/background/herobg";
-import Why from "@/components/home/Why";
-import { HowSection } from "@/components/home/howitworks";
-import Counter from "@/components/main/counter";
-import { Testimonials } from "@/components/home/testimonials";
-
-import Cta from "@/components/home/Cta";
-import FloatingIconsSection from "@/components/home/providers";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
-import Testimonial from "@/components/aboutus/testimonial";
-import DiffPeople from "@/components/home/DiffPeople";
-import FixesSection from "@/components/home/FixesSection";
-import ProblemSection from "@/components/home/ProblemSection";
-import Steps from "@/components/home/Steps";
-import UnfairAdvantageSection from "@/components/home/UnfairAdvantageSection";
-import YourMoveSection from "@/components/home/YourMoveSection";
 
-// Dynamically import heavy components
+// ── Below-fold: dynamic imports (code-split, reduces initial JS bundle / TBT)
+// Each import becomes its own chunk — Framer Motion for each section is NOT
+// parsed until React renders that component, so the main thread stays free.
+const Steps = dynamic(() => import("@/components/home/Steps"), { ssr: false });
 const RappReel = dynamic(() => import("@/components/Rappreel"), { ssr: false });
-const ProductReel = dynamic(() => import("@/components/ProductReel"), {
-  ssr: false,
-});
+const ProductReel = dynamic(() => import("@/components/ProductReel"), { ssr: false });
+const ProblemSection = dynamic(() => import("@/components/home/ProblemSection"), { ssr: false });
+const FloatingIconsSection = dynamic(() => import("@/components/home/providers"), { ssr: false });
+const FixesSection = dynamic(() => import("@/components/home/FixesSection"), { ssr: false });
+const DiffPeople = dynamic(() => import("@/components/home/DiffPeople"), { ssr: false });
+const UnfairAdvantageSection = dynamic(() => import("@/components/home/UnfairAdvantageSection"), { ssr: false });
+const Counter = dynamic(() => import("@/components/main/counter"), { ssr: false });
+const Cta = dynamic(() => import("@/components/home/Cta"), { ssr: false });
 
 // export async function generateMetadata(): Promise<Metadata> {
 //   process.env.SERVER_ENV === "prod"
@@ -227,15 +221,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://testassets.rentprompts.com";
 
-const Home = async () => {
-  const nextCookies = cookies();
-  const response = await getServerSideUser(nextCookies);
-  const { user } = response;
+const Home = () => {
   return (
     <>
       <div className="relative isolate container mx-auto w-full pt-32 pb-[38px] md:pt-32 md:pb-20 lg:pt-40 lg:pb-24">
         <Herobg className="absolute left-0 top-[21.5rem] sm:top-64 lg:top-24 w-full -z-20" />
-        <Hero isLoggedIn={Boolean(user)} />
+        <Hero />
       </div>
       <div className="my-[38px] md:my-14">
         <BentoGridSecond />
@@ -245,19 +236,17 @@ const Home = async () => {
         <div className="relative space-y-4">
             <Steps />
           <RappReel
-            query={{ limit: 8, sort: "likes" }}
+            query={{ limit: 12, sort: "likes" }}
             href="/marketplace"
             title="Trending AI Apps"
             subtitle="Save time and costs with optimized AI apps designed for impactful content generation."
-            user={user}
             mobileSingleCard
           />
           <ProductReel
-            query={{ sort: "-likes", limit: 8 }}
+            query={{ sort: "-likes", limit: 12 }}
             href="/products"
             title="Trending Products"
             subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
-            user={user}
             mobileSingleCard
           />
         </div>
@@ -297,7 +286,7 @@ const Home = async () => {
       </div>
 
       <div className="my-[38px] md:my-14">
-        <Cta isLoggedIn={Boolean(user)} />
+        <Cta isLoggedIn={false} />
       </div>
 
 

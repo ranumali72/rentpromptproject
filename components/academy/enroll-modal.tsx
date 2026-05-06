@@ -208,6 +208,7 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
   const rawCurrency = workshop.pricing?.currency ?? 'INR';
   // ISO 4217 codes are exactly 3 uppercase alpha characters; fall back if invalid
   const currency = /^[A-Z]{3}$/.test(rawCurrency) ? rawCurrency : 'INR';
+  const currency = (workshop.pricing?.currency ?? 'INR').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || 'INR';
 
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex justify-center items-center p-4">
@@ -219,13 +220,13 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
           {/* Header */}
           <div className="flex justify-between items-start mb-4 sm:mb-6">
             <div className="flex-1 pr-4">
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground dark:text-white line-clamp-2">
+              <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-foreground dark:text-white line-clamp-2">
                 Enroll in {workshop.title}
               </h2>
               <p className="text-base sm:text-lg text-muted-foreground dark:text-gray-300 mt-1">
                 Price:{' '}
-                <span className="font-semibold text-primary dark:text-indigo-400">
-                  {new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(price)}
+                <span className="font-extrabold text-primary text-xl dark:text-indigo-400">
+                  {new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(price)}
                 </span>
               </p>
             </div>
@@ -246,7 +247,7 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
               {/* Full Name */}
               <div>
                 <label htmlFor="name" className="block text-sm font-medium text-foreground dark:text-gray-300 mb-1">
-                  Full Name
+                  Full Name <span className="text-red-500">*</span>
                 </label>
                 <input
                   {...register('name')}
@@ -261,7 +262,7 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
               {/* Email */}
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-foreground dark:text-gray-300 mb-1">
-                  Email Address
+                  Email Address <span className="text-red-500">*</span>
                 </label>
                 <input
                   {...register('email')}
@@ -277,7 +278,7 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
               {/* Phone — India only (static +91 prefix, no dropdown) */}
               <div className="md:col-span-2">
                 <label htmlFor="phone" className="block text-sm font-medium text-foreground dark:text-gray-300 mb-1">
-                  Phone Number
+                  Phone Number <span className="text-red-500">*</span>
                 </label>
                 <div className="flex rounded-md border border-input dark:border-gray-600 overflow-hidden focus-within:ring-1 focus-within:ring-primary focus-within:border-primary">
                   {/* Static India prefix */}
@@ -301,7 +302,7 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
                 {errors.phone && !phoneError && (
                   <p className="text-red-500 text-xs mt-1">{errors.phone.message}</p>
                 )}
-                {!phoneError && !errors.phone && <p className="text-xs text-muted-foreground mt-1">Ex: 7976799783</p>}
+                {!phoneError && !errors.phone && <p className="text-xs text-muted-foreground mt-1">Ex: 1234567890</p>}
               </div>
 
             </div>
@@ -333,3 +334,4 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
 };
 
 export default EnrollModal;
+

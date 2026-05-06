@@ -228,9 +228,9 @@ export default function DifficultySelector() {
         totalEarned: entry.totalEarned,
         gamesCount: entry.gamesCount,
       })
-      toast.success("Challenge link copied")
+      toast.success("link copied!")
     } catch {
-      toast.error("Couldn't copy challenge link")
+      toast.error("Couldn't copy link")
     }
   }
 

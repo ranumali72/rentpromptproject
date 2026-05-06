@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -25,20 +22,6 @@ const products = [
 ];
 
 const CommunityMarketPlace = () => {
-
-  useEffect(() => {
-    const fadeEls = document.querySelectorAll(".fade-up");
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          e.target.classList.add("visible");
-          observer.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    fadeEls.forEach((el) => observer.observe(el));
-  }, []);
-
   return (
     <section className="text-foreground container mx-auto px-4 pb-6 md:pb-12">
       <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-16 items-center">
