@@ -210,24 +210,28 @@ function FreeFilterIcon({ className }: { className?: string }) {
       className={className}
       aria-hidden="true"
     >
+      {/* Tag shape */}
       <path
-        d="M12 3.8c4.2 0 7.7 3.1 8.25 7.15.14 1.04-.67 1.95-1.72 1.95h-.4c-.97 0-1.78.73-1.89 1.69l-.1.89a4.16 4.16 0 0 1-8.28 0l-.1-.89a1.9 1.9 0 0 0-1.89-1.69h-.4c-1.05 0-1.86-.91-1.72-1.95C4.3 6.9 7.8 3.8 12 3.8Z"
+        d="M12.5 3.5H7a1.5 1.5 0 0 0-1.5 1.5v5.5a1 1 0 0 0 .29.71l7 7a1 1 0 0 0 1.42 0l5.5-5.5a1 1 0 0 0 0-1.42l-7-7A1 1 0 0 0 12.5 3.5Z"
         stroke="currentColor"
-        strokeWidth="1.65"
+        strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      <path
-        d="M9.35 10.55h5.3M10.15 8.1h3.7M10.15 13h2.6"
-        stroke="currentColor"
-        strokeWidth="1.55"
-        strokeLinecap="round"
+      {/* Hole in tag */}
+      <circle
+        cx="9"
+        cy="9"
+        r="1.2"
+        fill="currentColor"
+        opacity="0.85"
       />
+      {/* Sparkle top-right */}
       <path
-        d="M17.55 5.25v1.35M16.88 5.93h1.34"
+        d="M18.5 4.5v1.2M17.9 5.1h1.2"
         stroke="currentColor"
-        strokeWidth="1.35"
+        strokeWidth="1.3"
         strokeLinecap="round"
-        opacity="0.9"
+        opacity="0.8"
       />
     </svg>
   );
@@ -1116,7 +1120,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
       }
 
       if (sectionKey === "category") {
-        clearRouteCategoryFilter();
+        handleOptionChange("category", optionValue, false);
         return;
       }
 
@@ -1135,7 +1139,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
         return nextParams;
       });
     },
-    [activeUseCaseGroup, clearRouteCategoryFilter, replaceQuery, tab]
+    [activeUseCaseGroup, handleOptionChange, replaceQuery, tab]
   );
 
   const sortValue = queryParams.sort?.[0] || "";
@@ -1640,7 +1644,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                         handleOptionChange("price", "0", !isFreeFilterActive)
                       }
                     >
-                      <FreeFilterIcon className="h-4 w-4" />
+                      <FreeFilterIcon className="h-5 w-5" />
                       Free
                     </Button>
                   )}
@@ -1653,7 +1657,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                         className="flex items-center gap-1.5"
                         title={`Current sort: ${sortLabel}`}
                       >
-                        <SortByIcon className="h-4 w-4" />
+                        <SortByIcon className="h-5 w-5" />
                         Sort By
                       </Button>
                     </DropdownMenuTrigger>
