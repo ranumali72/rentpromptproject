@@ -11,11 +11,8 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
 import LayoutWrapper from "@/components/main/LayoutWrapper";
 import TopLoadingBar from "@/components/topLoadingBar";
-import PageHead from "./pagehead";
-import Head from "next/head";
 import Script from "next/script";
-//import LayoutWrapper from "@/components/LayoutWrapper";
-<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+import MetaPixel from "@/components/MetaPixel";
 
 const metadataBaseUrl =
   process.env.SERVER_ENV === "prod"
@@ -151,31 +148,8 @@ export default async function RootLayout({
               `}
             </Script>
 
-            {/* ✅ Facebook Pixel */}
-            <Script id="facebook-pixel" strategy="afterInteractive">
-              {`
-                !function(f,b,e,v,n,t,s)
-                {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-                n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-                if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-                n.queue=[];t=b.createElement(e);t.async=!0;
-                t.src=v;s=b.getElementsByTagName(e)[0];
-                s.parentNode.insertBefore(t,s)}(window, document,'script',
-                'https://connect.facebook.net/en_US/fbevents.js');
-                fbq('init', '1579238653222915');
-                fbq('track', 'PageView');
-              `}
-            </Script>
-
-            <noscript>
-              <img
-                height="1"
-                width="1"
-                style={{ display: "none" }}
-                src="https://www.facebook.com/tr?id=1579238653222915&ev=PageView&noscript=1"
-                alt="facebook pixel"
-              />
-            </noscript>
+            {/* ✅ Facebook Pixel with advanced matching */}
+            <MetaPixel email={user?.email} />
           </>
         )}
 

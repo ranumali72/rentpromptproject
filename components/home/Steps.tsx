@@ -187,6 +187,8 @@ export default function FourStepsSection() {
             <button
               key={s.id}
               onClick={() => goToStep(i)}
+              aria-label={`Go to step ${i + 1}: ${s.title}`}
+              aria-current={current === i ? "step" : undefined}
               className="flex w-full flex-col items-center gap-3 text-left group flex-1 lg:flex-none lg:flex-row lg:items-start lg:gap-5"
             >
               {/* Number circle + connector line */}

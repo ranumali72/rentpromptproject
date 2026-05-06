@@ -123,15 +123,24 @@ export default function Counter({
     }
   }, [autoIncrement, incrementInterval]);
 
-  // Responsive screen width tracking
+  // Responsive screen width tracking — debounced so setState fires once
+  // after the user stops resizing, not on every pixel of drag
   useEffect(() => {
+    let timeoutId: ReturnType<typeof setTimeout>;
+
     const updateWidth = () => {
-      setScreenWidth(window.innerWidth);
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        setScreenWidth(window.innerWidth);
+      }, 150);
     };
-    
-    updateWidth();
-    window.addEventListener('resize', updateWidth);
-    return () => window.removeEventListener('resize', updateWidth);
+
+    updateWidth(); // set initial value immediately (no debounce on mount)
+    window.addEventListener('resize', updateWidth, { passive: true });
+    return () => {
+      window.removeEventListener('resize', updateWidth);
+      clearTimeout(timeoutId);
+    };
   }, []);
 
   // Responsive calculations
