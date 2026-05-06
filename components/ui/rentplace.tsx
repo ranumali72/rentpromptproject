@@ -4,8 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, SlidersHorizontal, X } from "lucide-react";
-
+import { ArrowRight, SlidersHorizontal, X, Filter } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Loader from "@/components/Loader";
 import RentReel from "@/components/RentReel";
@@ -1454,8 +1453,11 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
             className="bg-sidebar shadow-xl overflow-y-auto overflow-x-hidden p-4 no-scrollbar w-[210px] max-w-[230px] border-r border-border/40"
             style={{ height: `calc(100vh - ${overlayTop + 8}px - 24px)` }}
           >
-            <div className="flex items-center justify-between mb-6 pb-2 border-b border-border/10">
-              <span className="text-[10px] font-black tracking-[0.2em] text-foreground/40 uppercase">Filters</span>
+            <div className="flex items-center justify-between mb-0 pb-2 border-b border-border/10">
+              <div className="flex items-center gap-2">
+                <Filter className="w-3.5 h-3.5 text-foreground/40" />
+                <span className="text-[10px] font-black tracking-[0.2em] text-foreground/40 uppercase">Filters</span>
+              </div>
                 <button 
                   onClick={handleClearFilters}
                   className="text-[11px] font-bold text-foreground/90 hover:text-foreground transition-colors tracking-widest uppercase"
@@ -1504,7 +1506,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
             <div className="flex items-center justify-between p-6 border-b border-border/40">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                  <SlidersHorizontal className="w-5 h-5" />
+                  <Filter className="w-5 h-5" />
                 </div>
                 <span className="text-[11px] font-black tracking-[0.2em] text-foreground/90">FILTER</span>
               </div>
