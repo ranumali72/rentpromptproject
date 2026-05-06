@@ -1113,10 +1113,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-xl font-semibold text-foreground">
-                App Inputs
+                Customize App
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Configure the fields below and run the app to generate results.
+                Fill in the details below to generate personalized results.
               </p>
             </div>
             {user && rapp.creatorId === user?.id && (

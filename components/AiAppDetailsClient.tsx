@@ -126,6 +126,28 @@ const AiAppDetailsClient = ({
   const { openModal } = useAuthModal();
   const { requireAuth } = useAuthGuard();
 
+  // Keyboard navigation for full-image lightbox
+  useEffect(() => {
+    if (!isFullImageOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") {
+        setSelectedImageIndex((prev) =>
+          prev === 0 ? validUrls.length - 1 : prev - 1
+        );
+      } else if (e.key === "ArrowRight") {
+        setSelectedImageIndex((prev) =>
+          prev === validUrls.length - 1 ? 0 : prev + 1
+        );
+      } else if (e.key === "Escape") {
+        setIsFullImageOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isFullImageOpen, validUrls.length]);
+
   // Analytics: Track Views
   useTrackView({
     targetId: rapp.id,

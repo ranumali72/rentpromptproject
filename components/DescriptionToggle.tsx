@@ -67,7 +67,7 @@ const DescriptionToggle = ({ description = "" }) => {
             : "max-h-full"
         }`}
       >
-        <div 
+        <div
           className="ql-editor px-0 py-0"
           dangerouslySetInnerHTML={{ __html: description }}
         />
@@ -75,7 +75,7 @@ const DescriptionToggle = ({ description = "" }) => {
       {isLong && (
         <button
           onClick={toggleDescription}
-          className="mt-2 text-primary hover:underline focus:outline-none text-sm font-semibold inline-block"
+          className="p-0 min-h-0 text-primary hover:underline focus:outline-none text-sm font-semibold inline-block"
         >
           {isExpanded ? "Show less" : "Show more"}
         </button>

@@ -311,10 +311,11 @@ export default function SayWhatYouSeeLanding({
     <div
       className={`min-h-screen bg-[#070010] px-4 pb-14 pt-24 text-white ${className}`}
     >
-      <div className="mx-auto max-w-5xl mb-6">
+      <div className="mx-auto max-w-5xl mb-2 sm:mb-6">
         <BackButton
           fallbackUrl="/ai-games"
-          className="border-white/10 bg-white/5 hover:bg-white/10"
+          file="ai-games"
+          className="border-white/10 bg-white/5 hover:bg-white/10 !py-1 !px-2 sm:!py-2 sm:!px-4 text-xs sm:text-sm"
         />
       </div>
       <motion.div
@@ -380,20 +381,22 @@ export default function SayWhatYouSeeLanding({
           </div>
         </div>
 
-        <div className="mx-auto mb-4 flex max-w-5xl flex-wrap justify-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs">
-          {categories.map((cat) => {
-            const isActive = selectedCategory === cat;
-            const label = cat.charAt(0).toUpperCase() + cat.slice(1);
-            return (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`rounded-full border min-h-0 px-2.5 py-1 sm:px-3 sm:py-1 text-white transition-colors ${isActive ? "border-violet-400 bg-violet-500" : "border-white/10 bg-white/5 hover:bg-white/10"}`}
-              >
-                {label}
-              </button>
-            );
-          })}
+        <div className="mx-auto mb-4 max-w-5xl">
+          <div className="flex overflow-x-auto scrollbar-hide sm:flex-wrap sm:justify-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs pb-1">
+            {categories.map((cat) => {
+              const isActive = selectedCategory === cat;
+              const label = cat.charAt(0).toUpperCase() + cat.slice(1);
+              return (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`flex-none rounded-full border min-h-0 px-2.5 py-1 sm:px-3 sm:py-1 text-white transition-colors ${isActive ? "border-violet-400 bg-violet-500" : "border-white/10 bg-white/5 hover:bg-white/10"}`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="mx-auto max-w-5xl">

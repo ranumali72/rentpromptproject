@@ -43,7 +43,7 @@ export const BackButton: React.FC<BackButtonProps> = ({
       aria-label="Back"
     >
       <ArrowLeft
-        className={`${file === "image-arena" ? "w-4 h-4" : "w-5 h-5 sm:w-4 sm:h-4"}`}
+        className={`${file === "image-arena" || file === "ai-games" ? "w-4 h-4" : "w-5 h-5 sm:w-4 sm:h-4"}`}
       />
       {label && <span className="font-medium text-sm">{label}</span>}
     </div>
