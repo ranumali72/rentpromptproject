@@ -6,7 +6,7 @@ import Loader from "@/components/Loader";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
 import AcademyFooter from "@/components/academy/AcademyFooter";
 import MoreWorkshops from "@/components/academy/MoreWorkshops";
-import PopularCoursesSlider from "@/components/academy/PopularCoursesSlider";
+// import PopularCoursesSlider from "@/components/academy/PopularCoursesSlider";
 import TestimonialsSection from "@/components/academy/testimonials";
 import WorkshopCTAWrapper from "@/components/academy/WorkshopCTAWrapper";
 import { generatePageMetadata } from "@/app/utils/metadataforslug";
@@ -74,7 +74,7 @@ export default async function WorkshopPage({
           />
 
           {/* Popular Courses section */}
-          <PopularCoursesSlider
+          {/* <PopularCoursesSlider
             title={
               <div className="flex flex-col items-center mb-10 sm:mb-12">
                 <h2 className="text-[31px] md:text-[43px] lg:text-[67px] font-black text-white tracking-tight leading-tight text-center">
@@ -84,19 +84,19 @@ export default async function WorkshopPage({
             }
             subtitle={null}
             sectionClassName="bg-background"
-          />
+          /> */}
 
           {/* Success Stories Video Reel */}
-          <VideoReelCarousel
+          {/* <VideoReelCarousel
             reels={ACADEMY_CAROUSEL}
             badge="STUDENT STORIES"
             title="What Our Students Say"
             subtitle="Watch real results from students who completed our workshops."
-          />
+          /> */}
              {/* Testimonials */}
-               <TestimonialsSection />
-          <WorkshopCTAWrapper  workshop={workshop as any} />
-        </div>
+               {/* <TestimonialsSection /> */}
+            <WorkshopCTAWrapper  workshop={workshop as any} />
+         </div>
 
         {/* Academy Footer - no courseId here, workshop has its own sticky bar */}
         <AcademyFooter />

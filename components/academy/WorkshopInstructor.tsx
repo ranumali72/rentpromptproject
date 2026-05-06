@@ -3,172 +3,125 @@
 import React from 'react';
 import Image from 'next/image';
 import { Card, CardContent } from "@/components/ui/card";
-import { Check } from "lucide-react";
+import { Check, Linkedin, Instagram, Youtube } from "lucide-react";
+
+interface Mentor {
+  name: string;
+  bio?: string;
+  image: any;
+  linkedin?: string;
+  instagram?: string;
+  youtube?: string;
+  credentials?: string;
+  instructorOverview?: string;
+}
 
 interface WorkshopInstructorProps {
-  instructor: {
-    name: string;
-    title: string;
-    bio?: string;
-    image: any;
-    credentials?: string;
-    instructorOverview?: string;
-  };
+  mentors: Mentor[];
   workshopTitle: string;
 }
 
-const WorkshopInstructor = ({ instructor, workshopTitle }: WorkshopInstructorProps) => {
-  const [isExpanded, setIsExpanded] = React.useState(false);
-  const imageUrl = instructor.image && typeof instructor.image === 'object' 
-    ? (instructor.image as any).url 
-    : (typeof instructor.image === 'string' ? instructor.image : null);
-
-  // Split credentials by newline if they exist
-  const credentialList = instructor.credentials 
-    ? instructor.credentials.split('\n').filter(line => line.trim()) 
-    : [];
+const WorkshopInstructor = ({ mentors, workshopTitle }: WorkshopInstructorProps) => {
+  // Ensure mentors is an array
+  const mentorList = Array.isArray(mentors) ? mentors : [];
 
   return (
-    <section id="mentor" className="relative z-10">
-      <div className="max-w-[1400px] ">
-        {/* Section Heading - Matches Prerequisites Style */}
-        <div className="flex flex-col items-center mb-16 md:mb-20">
+    <section id="mentor" className="relative z-10 py-12 md:py-20">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Section Heading */}
+        <div className="mb-12 md:mb-16">
+          {/* <p className="text-white/40 text-xs sm:text-sm font-bold uppercase tracking-[0.3em] mb-4">
+            MENTORS
+          </p> */}
           <h2 className="text-[31px] md:text-[43px] lg:text-[67px] font-black text-white tracking-tight leading-tight text-center">
-            Know your <span className="text-transparent bg-clip-text bg-gradient-to-r from-white/70 via-white to-white/70 animate-gradient">mentors</span>
-          </h2>
-          <div className="mt-8">
-            <div className="w-24 h-1.5 bg-gradient-to-r from-transparent via-accent to-transparent mx-auto rounded-full" />
-          </div>
+            Know your <span className="text-transparent bg-clip-text bg-gradient-to-r from-white/70 via-white to-white/70 animate-gradient">mentors</span></h2>
         </div>
 
-        <div className="grid lg:grid-cols-[auto_1fr] gap-6 lg:gap-14 items-start font-inter">
-          {/* Left Column: Image */}
-          <div className="relative group w-[280px] h-[280px] sm:w-[320px] sm:h-[320px] md:w-[380px] md:h-[380px] flex-shrink-0 mx-auto lg:mx-0 instructor-image-container mb-8 lg:mb-0">
-            {/* Hover Effects completely removed */}
+        <div className="grid md:grid-cols-2 gap-x-12 lg:gap-x-24 gap-y-16 max-w-5xl mx-auto">
+          {mentorList.map((mentor, index) => {
+            const imageUrl = mentor.image && typeof mentor.image === 'object' 
+              ? (mentor.image as any).url 
+              : (typeof mentor.image === 'string' ? mentor.image : null);
 
-            {/* Main Image Container - Circular Shape */}
-            <div className="relative w-full h-full overflow-hidden border border-white/5 rounded-full shadow-[0_0_40px_rgba(255,255,255,0.03)] transition-all duration-700 cubic-bezier(0.4, 0, 0.2, 1) z-10">
-              {imageUrl ? (
-                <Image 
-                  src={imageUrl} 
-                  alt={instructor.name}
-                  fill
-                  className="object-cover transition-transform duration-1000 cubic-bezier(0.4, 0, 0.2, 1)"
-                  sizes="(max-width: 768px) 100vw, 380px"
-                  priority
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-white/20">
-                  No Image
-                </div>
-              )}
-              
-              {/* Premium Overlay Effects */}
-              <div className="absolute inset-0 bg-gradient-to-tr from-black/60 via-transparent to-white/10 opacity-60 transition-opacity duration-700 rounded-full" />
-              
-              {/* Bottom Info Gradient */}
-              <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-90 rounded-b-full transition-opacity duration-700" />
-            </div>
- 
-            {/* Accent Border Frame (floating effect) - Adjusted for mobile */}
-            <div className="absolute -inset-2 md:-inset-3 border border-white/10 opacity-30 transition-all duration-700 cubic-bezier(0.4, 0, 0.2, 1) -z-10 pointer-events-none rounded-full blur-[1px]" />
-            <div className="absolute -inset-1 border border-white/5 opacity-50 transition-all duration-700 -z-5 pointer-events-none rounded-full" />
-          </div>
-
-          {/* Right Column: Details */}
-          <div className="flex flex-col gap-5 text-white pt-[10px]">
-
-            {/* Name + Bio */}
-            <div>
-              <h3 className="text-3xl md:text-4xl font-bold tracking-tight uppercase">
-                {instructor.name}
-              </h3>
-              {instructor.bio && (
-                <div className="flex items-center gap-2 mt-2">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="flex-shrink-0 text-white/50">
-                    <rect x="2" y="5" width="20" height="14" rx="2" stroke="currentColor" strokeWidth="1.8"/>
-                    <circle cx="8.5" cy="11" r="2" stroke="currentColor" strokeWidth="1.8"/>
-                    <path d="M5 18c0-1.5 1.5-2.5 3.5-2.5S12 16.5 12 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-                    <path d="M15 10h4M15 13h3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-                  </svg>
-                  <p className="text-white/80 text-base md:text-lg font-medium">
-                    {instructor.bio}
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Credentials */}
-            {credentialList.length > 0 && (
-              <div className="space-y-1.5">
-                {credentialList.map((cred, i) => (
-                  <div key={i} className="flex items-center gap-2.5 text-white/70">
-                    <Check className="w-4 h-4 text-white" strokeWidth={3} />
-                    <span className="text-sm md:text-base font-medium">{cred}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Intro + Overview */}
-            <div className="space-y-4">
-              <p className="text-lg md:text-xl leading-relaxed text-white/90 font-medium">
-                Hi, I am <span className="font-bold italic underline decoration-white/20 underline-offset-4">{instructor.name}</span> and I will be your mentor for the upcoming <span className="font-bold">{workshopTitle}</span> workshop.
-              </p>
-
-              {instructor.instructorOverview && (
-                <div className="relative group/bio">
-                  <div
-                    className={`space-y-4 text-white/70 text-base md:text-lg leading-relaxed whitespace-pre-wrap font-inter transition-all duration-500 ease-in-out overflow-hidden ${
-                      !isExpanded ? 'max-h-[160px]' : 'max-h-[1000px]'
-                    }`}
-                  >
-                    {instructor.instructorOverview}
-
-                    {!isExpanded && instructor.instructorOverview.length > 300 && (
-                      <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-background to-transparent pointer-events-none" />
+            return (
+              <div key={index} className="flex flex-col group">
+                {/* Image and Socials Row */}
+                <div className="flex items-end gap-5 mb-8">
+                  {/* Image Container - Premium asymmetric rounding */}
+                  <div className="relative w-[240px] sm:w-[320px] lg:w-[280px] aspect-[1/1.1] rounded-[24px] rounded-tr-[100px] overflow-hidden bg-[#1a1a1a] border border-white/5 shadow-2xl">
+                    {imageUrl ? (
+                      <Image 
+                        src={imageUrl} 
+                        alt={mentor.name}
+                        fill
+                        className="object-cover transition-all duration-700 ease-in-out"
+                        sizes="(max-width: 768px) 300px, 400px"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-white/10">
+                        No Image
+                      </div>
                     )}
                   </div>
 
-                  {instructor.instructorOverview.length > 300 && (
-                    <button
-                      onClick={() => setIsExpanded(!isExpanded)}
-                      className="mt-4 text-white font-bold text-sm uppercase tracking-wider flex items-center gap-2 hover:text-white/80 transition-colors group"
+                  {/* Social Links Column - Positioned on the RIGHT side */}
+                  <div className="flex flex-col gap-3 pb-2 min-w-[40px]">
+                    <a 
+                      href={mentor.linkedin || "#"} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="w-10 h-10 rounded-lg bg-[#333333] flex items-center justify-center text-white hover:bg-white hover:text-black transition-all duration-300"
+                      title="LinkedIn"
                     >
-                      {isExpanded ? 'Show Less' : 'Read More'}
-                      <div className={`w-5 h-5 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white/20 transition-all ${isExpanded ? 'rotate-180' : ''}`}>
-                        <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M1 1L5 5L9 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                        </svg>
-                      </div>
-                    </button>
+                      <Linkedin className="w-5 h-5" />
+                    </a>
+                    <a 
+                      href={mentor.instagram || "#"} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="w-10 h-10 rounded-lg bg-[#333333] flex items-center justify-center text-white hover:bg-white hover:text-black transition-all duration-300"
+                      title="Instagram"
+                    >
+                      <Instagram className="w-5 h-5" />
+                    </a>
+                    <a 
+                      href={mentor.youtube || "#"} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="w-10 h-10 rounded-lg bg-[#333333] flex items-center justify-center text-white hover:bg-white hover:text-black transition-all duration-300"
+                      title="YouTube"
+                    >
+                      <Youtube className="w-5 h-5" />
+                    </a>
+                  </div>
+                </div>
+
+                {/* Name and Bio */}
+                <div className="space-y-3 max-w-[400px]">
+                  <h3 className="text-[24px] sm:text-[30px] font-bold text-white tracking-tight leading-none">
+                    {mentor.name}
+                  </h3>
+                  {mentor.bio && (
+                    <p className="text-white/60 text-sm sm:text-[15px] leading-relaxed font-normal">
+                      {mentor.bio}
+                    </p>
                   )}
                 </div>
-              )}
-            </div>
-
-            {/* Badge */}
-            <div className="pt-2">
-              <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-white/5 border border-white/10 text-white/60 text-xs font-semibold uppercase tracking-wider">
-                Lead Instructor &amp; Mentor
               </div>
-            </div>
-
-          </div>
+            );
+          })}
         </div>
       </div>
 
       <style jsx>{`
-        .font-inter {
-          font-family: 'Inter', sans-serif;
+        .animate-gradient {
+          background-size: 200% 200%;
+          animation: gradient 8s linear infinite;
         }
-
-        .instructor-image-container:hover::before {
-          display: none;
-        }
-
-        .aura-glow {
-          50% { opacity: 0.8; transform: scale(1.05); }
+        @keyframes gradient {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
         }
       `}</style>
     </section>

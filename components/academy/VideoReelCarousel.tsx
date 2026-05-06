@@ -31,13 +31,13 @@ export const ACADEMY_CAROUSEL: ReelItem[] = [
     id: "2",
     personName: "AYUSHI GURJAR",
     designation: "Designation 2",
-    videoUrl: `${R2}/8120416-hd_1080_1920_25fps-506cab3088ab.mp4`,
+    videoUrl: `https://assets.rentprompts.com/WhatsApp%20Video%202026-05-05%20at%2012-a05184987fe8.mp4`,
   },
   {
     id: "3",
     personName: "DIPTI PAWAR ",
     designation: "Designation 3",
-    videoUrl: `${R2}/Sample Video-eb084412966d-2f37676cca9a-0583c16ff9e8.mp4`,
+    videoUrl: `https://assets.rentprompts.com/WhatsApp%20Video%202026-05-05%20at%2012-e96c721bb45f.mp4`,
   },
   {
     id: "4",
@@ -104,42 +104,99 @@ const IconMaximize = () => (
 );
 
 // ── Single Card Component ─────────────────────────────────────
-const ReelCard = ({ item, isMobile }: { item: ReelItem; isMobile: boolean }) => {
+const ReelCard = ({ 
+  item, 
+  isMobile, 
+  isUnmuted, 
+  onUnmute 
+}: { 
+  item: ReelItem; 
+  isMobile: boolean;
+  isUnmuted: boolean;
+  onUnmute: (id: string) => void;
+}) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(true);
-  const [isMuted, setIsMuted] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
 
   const width = isMobile ? 180 : 250;
   const height = isMobile ? 320 : 445;
 
+  // Sync internal muted state with the prop from parent
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.muted = !isUnmuted;
+    }
+  }, [isUnmuted]);
+
   const togglePlay = (e: React.MouseEvent) => {
     e.stopPropagation();
+    
+    // If in fullscreen, let the native controls handle it
+    if (document.fullscreenElement === videoRef.current || 
+        (document as any).webkitFullscreenElement === videoRef.current) return;
+
     const v = videoRef.current;
     if (!v) return;
-    if (v.paused) { v.play().catch(() => {}); setIsPlaying(true); }
-    else { v.pause(); setIsPlaying(false); }
+    if (v.paused) { 
+      v.play().catch(() => {}); 
+      setIsPlaying(true);
+      // Unmute and notify parent
+      onUnmute(item.id);
+    }
+    else { 
+      v.pause(); 
+      setIsPlaying(false); 
+    }
   };
 
   const toggleMute = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!videoRef.current) return;
-    videoRef.current.muted = !isMuted;
-    setIsMuted(m => !m);
+    if (!isUnmuted) {
+      onUnmute(item.id);
+    } else {
+      onUnmute(""); // Mute all
+    }
   };
 
   const toggleFullscreen = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (videoRef.current) {
-      if (videoRef.current.requestFullscreen) videoRef.current.requestFullscreen();
-      else if ((videoRef.current as any).webkitRequestFullscreen) (videoRef.current as any).webkitRequestFullscreen();
+    const v = videoRef.current;
+    if (v) {
+      if (v.requestFullscreen) v.requestFullscreen();
+      else if ((v as any).webkitRequestFullscreen) (v as any).webkitRequestFullscreen();
+      else if ((v as any).webkitEnterFullscreen) (v as any).webkitEnterFullscreen(); // iOS
+      
+      // Auto unmute and notify parent when going fullscreen
+      onUnmute(item.id);
     }
   };
+
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const handleFS = () => {
+      const v = videoRef.current;
+      const isFS = document.fullscreenElement === v || (document as any).webkitFullscreenElement === v;
+      setIsFullscreen(isFS);
+      if (isFS) {
+        onUnmute(item.id);
+      }
+    };
+    document.addEventListener("fullscreenchange", handleFS);
+    document.addEventListener("webkitfullscreenchange", handleFS);
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFS);
+      document.removeEventListener("webkitfullscreenchange", handleFS);
+    };
+  }, [onUnmute, item.id]);
 
   return (
     <div
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onClick={togglePlay} // Clicking the card toggles play and unmutes
       style={{
         position: "relative",
         flexShrink: 0,
@@ -152,6 +209,7 @@ const ReelCard = ({ item, isMobile }: { item: ReelItem; isMobile: boolean }) => 
         boxShadow: isHovered ? "0 25px 50px rgba(0,0,0,0.5)" : "none",
         background: "#18181b",
         marginRight: isMobile ? 16 : 28,
+        cursor: "pointer"
       }}
     >
       <video
@@ -160,7 +218,15 @@ const ReelCard = ({ item, isMobile }: { item: ReelItem; isMobile: boolean }) => 
         poster={item.thumbnailUrl}
         loop autoPlay muted playsInline preload="metadata"
         controlsList="nodownload"
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+        style={{ 
+          position: "absolute", 
+          inset: 0, 
+          width: "100%", 
+          height: "100%", 
+          // Normal mode: cover. Fullscreen: contain (to avoid cutting)
+          objectFit: isFullscreen ? "contain" : "cover",
+          background: isFullscreen ? "black" : "transparent"
+        }}
       />
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.2) 50%, transparent 100%)", zIndex: 1 }} />
 
@@ -172,22 +238,52 @@ const ReelCard = ({ item, isMobile }: { item: ReelItem; isMobile: boolean }) => 
       }}>
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
           <button onClick={toggleMute} style={miniBtnStyle}>
-            {isMuted ? <IconVolumeX /> : <IconVolume />}
+            {!isUnmuted ? <IconVolumeX /> : <IconVolume />}
           </button>
           <button onClick={toggleFullscreen} style={miniBtnStyle}>
             <IconMaximize />
           </button>
         </div>
-        <div style={{ alignSelf: "center" }}>
-          <button onClick={togglePlay} style={playBtnStyle}>
-            {isPlaying ? <IconPause /> : <div style={{marginLeft: 4}}><IconPlay /></div>}
-          </button>
+
+        {/* Large Center Play Button (YouTube Style) */}
+        <div 
+          onClick={togglePlay}
+          style={{ 
+            position: "absolute", 
+            top: "50%", 
+            left: "50%", 
+            transform: "translate(-50%, -50%)",
+            opacity: isPlaying ? 0 : 1,
+            transition: "opacity 0.3s ease, transform 0.3s ease",
+            scale: isPlaying ? "0.8" : "1",
+            zIndex: 20
+          }}
+        >
+          <div style={{
+            width: isMobile ? 64 : 80,
+            height: isMobile ? 64 : 80,
+            borderRadius: "50%",
+            background: "rgba(255,255,255,0.25)",
+            backdropFilter: "blur(12px)",
+            border: "1px solid rgba(255,255,255,0.4)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            boxShadow: "0 0 30px rgba(0,0,0,0.2)"
+          }}>
+            <div style={{ marginLeft: 5 }}>
+              <svg width={isMobile ? 32 : 40} height={isMobile ? 32 : 40} viewBox="0 0 24 24" fill="white">
+                <path d="M5 3l14 9-14 9V3z" />
+              </svg>
+            </div>
+          </div>
         </div>
+
         <div />
       </div>
 
-      <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: isMobile ? "16px" : "20px", zIndex: 5 }}>
-        <p style={{ color: "#fff", fontWeight: 700, fontSize: isMobile ? 15 : 18, margin: 0 }}>
+      <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "16px", zIndex: 5 }}>
+        <p style={{ color: "#fff", fontSize: isMobile ? 14 : 17, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.02em", margin: 0 }}>
           {item.personName}
         </p>
         {item.designation && (
@@ -229,6 +325,7 @@ const VideoReelCarousel = ({
 }: VideoReelCarouselProps) => {
   const [isMobile, setIsMobile] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [unmutedReelId, setUnmutedReelId] = useState<string>("");
 
   useEffect(() => {
     // <= 1366px = mobile/tablet (includes iPad Pro at 1024px) → always marquee
@@ -282,7 +379,13 @@ const VideoReelCarousel = ({
             }}
           >
             {displayReels.map((reel, idx) => (
-              <ReelCard key={`${reel.id}-${idx}`} item={reel} isMobile={isMobile} />
+              <ReelCard 
+                key={`${reel.id}-${idx}`} 
+                item={reel} 
+                isMobile={isMobile}
+                isUnmuted={unmutedReelId === reel.id}
+                onUnmute={(id) => setUnmutedReelId(id)}
+              />
             ))}
           </div>
         </div>
@@ -300,7 +403,13 @@ const VideoReelCarousel = ({
           scrollbarWidth: "none",
         }}>
           {reels.map((reel) => (
-            <ReelCard key={reel.id} item={reel} isMobile={isMobile} />
+            <ReelCard 
+              key={reel.id} 
+              item={reel} 
+              isMobile={isMobile}
+              isUnmuted={unmutedReelId === reel.id}
+              onUnmute={(id) => setUnmutedReelId(id)}
+            />
           ))}
         </div>
       )}

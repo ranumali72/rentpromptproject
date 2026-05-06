@@ -12,10 +12,13 @@ import Image from 'next/image';
 import WorkshopQueryModal from './WorkshopQueryModal';
 import { WorkshopOverview } from './workshop-overview';
 import { WorkshopWhatYouLearn } from './workshop-what-you-learn';
-import WorkshopPrerequisites from './WorkshopPrerequisites';
+// import WorkshopPrerequisites from './WorkshopPrerequisites';
 import WorkshopInstructor from './WorkshopInstructor';
 import WorkshopEnrollCTA from './WorkshopEnrollCTA';
 import WorkshopForWhom from './WorkshopForWhom';
+import VideoReelCarousel, { ACADEMY_CAROUSEL } from './VideoReelCarousel';
+import TestimonialsSection from './testimonials';
+import WorkshopCTAWrapper from './WorkshopCTAWrapper';
 // import TestimonialsSection from './testimonials';
 
 // ─── Countdown Timer Component ──────────────────────────────────────────────
@@ -450,13 +453,14 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
           'Willingness to learn and practice'
         ]
     ),
+    mentors: (workshop as any)?.mentors || [],
     instructor: {
-      name: workshop?.instructor?.name || 'Expert Instructor',
-      title: (workshop?.instructor as any)?.title || 'Workshop Instructor',
-      bio: (workshop?.instructor as any)?.bio || '',
-      credentials: (workshop?.instructor as any)?.credentials || '',
-      instructorOverview: (workshop?.instructor as any)?.instructorOverview || '',
-      image: workshop?.instructor?.image
+      name: (workshop as any)?.mentors?.[0]?.name || 'Expert Instructor',
+      title: (workshop as any)?.mentors?.[0]?.credentials || 'Workshop Instructor',
+      bio: (workshop as any)?.mentors?.[0]?.bio || '',
+      credentials: (workshop as any)?.mentors?.[0]?.credentials || '',
+      instructorOverview: (workshop as any)?.mentors?.[0]?.instructorOverview || '',
+      image: (workshop as any)?.mentors?.[0]?.image
     }
   };
 
@@ -466,73 +470,110 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
   return (
     <>
       {/* ── NEW HERO SECTION ─────────────────────────────────────── */}
-      <div className="relative bg-[#09090b] overflow-hidden pt-24 sm:pt-28 pb-16 sm:pb-20">
-        {/* Subtle purple glow background */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-purple-600/8 blur-[140px] rounded-full pointer-events-none" />
+      <div className='max-w-[1400px] mx-auto px-4 sm:px-6'>
+      <div className="relative overflow-hidden pt-24 sm:pt-32 pb-16 sm:pb-24">
+        {/* Background glow effects */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1000px] h-[600px] bg-purple-600/5 blur-[120px] rounded-full pointer-events-none" />
+        <div className="absolute -top-24 -left-24 w-96 h-96 bg-purple-500/5 blur-[100px] rounded-full pointer-events-none" />
 
-        <div className="relative z-10 text-center space-y-5 sm:space-y-6">
-
-          {/* Badge — full width, just px padding */}
-          <div className="px-4 sm:px-6">
-            <div className="inline-flex items-center gap-2 bg-purple-500/10 border border-purple-500/25 text-purple-400 text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] px-4 py-2 rounded-full">
-              {workshopData.mode.toUpperCase()} · LIVE WORKSHOP
+        <div className="relative z-10 max-w-5xl mx-auto text-center space-y-5 sm:space-y-6 px-4 sm:px-6">
+          
+          {/* Top Badges */}
+          <div className="flex flex-wrap items-center justify-center gap-3 animate-fade-in-up">
+            <div className="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.15em] px-4 py-2 rounded-full backdrop-blur-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Seats Filling Fast
+            </div>
+            <div className="inline-flex items-center gap-2 bg-white/[0.03] border border-white/10 text-white/50 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.15em] px-4 py-2 rounded-full backdrop-blur-sm">
+              <span className="opacity-50">📍</span>
+              {workshopData.location || workshopData.mode}
+            </div>
+            <div className="inline-flex items-center gap-2 bg-white/[0.03] border border-white/10 text-white/50 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.15em] px-4 py-2 rounded-full backdrop-blur-sm">
+              <span className="opacity-50">⏱</span>
+              {workshopData.duration}
             </div>
           </div>
 
-          {/* Title — full page width, no max-w constraint */}
-          <h1
-            className="font-black leading-[1.05] text-white px-4 sm:px-6"
-            style={{ fontSize: 'clamp(2rem, 5vw, 3.8rem)' }}
+          {/* Title */}
+          <h1 
+            className="font-black text-white leading-[1.1] tracking-tight mx-auto"
+            // style={{ fontSize: 'clamp(2.5rem, 6vw, 4.5rem)' }}
           >
             {workshopData.title}
           </h1>
 
-          {/* Subtitle — full width with readable max-w */}
-          <p className="text-white/60 text-base sm:text-lg max-w-3xl mx-auto leading-relaxed px-4 sm:px-6">
+          {/* Subtitle / Short Description */}
+          {/* <p className="text-white/60 text-lg sm:text-xl max-w-2xl mx-auto leading-relaxed font-medium">
             {workshopData.subtitle}
-          </p>
+          </p> */}
 
-          {/* ── Demo Video Player — centered ── */}
+          {/* ── Demo Video Section ── */}
           <div className="px-4 sm:px-6">
             {(() => {
               const demoVideo = (workshop as any)?.demoVideo;
               const demoVideoUrl = typeof demoVideo === 'object' && demoVideo?.url
                 ? demoVideo.url
                 : typeof demoVideo === 'string' ? demoVideo : null;
-              return demoVideoUrl ? (
-                <div className="relative w-full max-w-3xl mx-auto rounded-2xl overflow-hidden border border-white/10 shadow-[0_24px_64px_rgba(0,0,0,0.6)] mt-2">
-                  <video
-                    src={demoVideoUrl}
-                    controls
-                    controlsList="nodownload"
-                    className="w-full aspect-video bg-black"
-                    poster={getImageUrl()}
-                  />
-                </div>
-              ) : (
-                <div className="relative w-full max-w-3xl mx-auto rounded-2xl overflow-hidden border border-white/10 bg-white/5 aspect-video flex items-center justify-center mt-2">
-                  <div className="text-center space-y-2 opacity-40">
-                    <div className="text-4xl">🎬</div>
-                    <p className="text-white text-sm font-medium">Demo video coming soon</p>
-                    <p className="text-white/50 text-xs">Upload demo video in CMS admin</p>
-                  </div>
+              
+              return (
+                               <div className="relative w-full max-w-3xl mx-auto rounded-2xl overflow-hidden border border-white/10 shadow-[0_24px_64px_rgba(0,0,0,0.6)] mt-2">
+
+                  {demoVideoUrl ? (
+                    <>
+                      <video
+                        src={demoVideoUrl}
+                        controls
+                        controlsList="nodownload"
+                        className="w-full h-full object-cover"
+                        poster={getImageUrl()}
+                      />
+                      {/* Optional: Watch This First Overlay (if video is not playing) */}
+                      {/* <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                         <div className="bg-white/10 backdrop-blur-md border border-white/20 px-4 py-2 rounded-full text-[10px] font-bold text-white uppercase tracking-widest">
+                           Watch This First
+                         </div>
+                      </div> */}
+                    </>
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center text-center p-8 space-y-4">
+                      <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center border border-white/10">
+                        <span className="text-4xl">🎬</span>
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-white text-lg font-bold tracking-tight">Watch This First</p>
+                        <p className="text-white/40 text-sm max-w-[280px]">Learn exactly what we'll build in this {workshopData.duration} session.</p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })()}
           </div>
 
-          {/* ── CTA Section — centered ── */}
+          {/* Social Proof Section */}
+          <div className=" space-y-6">
+            <div className="flex flex-col items-center gap-4">
+              <p className="text-white/60 text-[13px] sm:text-sm max-w-xl mx-auto leading-relaxed">
+            {workshopData.subtitle}
+              
+              </p>
+            </div>
+          </div>
+
+          {/* Bottom CTA Card */}
           <div className="px-4 sm:px-6">
             <WorkshopEnrollCTA
               workshop={workshop}
               isDownloadingBrochure={isDownloadingBrochure}
               onEnroll={() => setIsModalOpen(true)}
               onDownloadBrochure={workshop?.brochure ? handleDownloadBrochure : undefined}
+              showCounter={false}
             />
           </div>
 
         </div>
-      </div>
+     </div>
+ 
 
       {/* ══ OLD HERO (Background Image) — Commented out, do NOT delete ══
       <div
@@ -561,13 +602,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
       </div>
       ══════════════════════════════════════════════════════════ */}
 
-      {/* ── Section 2: Who is this workshop for? ── */}
-      <WorkshopForWhom
-        items={(workshop as any)?.forWhom || []}
-        personImage={(workshop as any)?.forWhomImage?.url}
-        personName={workshop?.instructor?.name}
-        personTitle={(workshop?.instructor as any)?.credentials}
-      />
+
 
       {/* Enrollment Modal */}
       <EnrollModal
@@ -594,9 +629,10 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
 
       {/* Workshop Details Section */}
       <div className="min-h-screen bg-background pb-20">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-16 md:py-20 space-y-8 sm:space-y-[73px] md:space-y-[105px]">
-          
+        
           {/* Program Overview */}
+        {/* <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-16 md:py-20 space-y-8 sm:space-y-[73px] md:space-y-[105px]">
+          
           <WorkshopOverview 
             workshop={workshop}
             overviewTitle={(workshop as any)?.overviewTitle}
@@ -606,27 +642,56 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
             highlights={(workshop as any)?.overviewHighlights || []}
           />
 
-        </div>
-        <div className='max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4 md:space-y-6 pt-10 lg:pt-14 lg:pb-3 '>
+        </div> */}
+        
           {/* What You'll Learn */}
+        <div className='max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4 md:space-y-6 pt-10 lg:pt-14 lg:pb-3 '>
           <WorkshopWhatYouLearn items={(workshop as any)?.whatToExpect || []} />
         </div>
-        <div className='max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4 md:space-y-6 pt-10 lg:pt-14 lg:pb-3 '>
-          {/* Prerequisites */}
+              {/* ── Section 2: Who is this workshop for? ── */}
+      <WorkshopForWhom
+        items={(workshop as any)?.forWhom || []}
+        personImage={(workshop as any)?.forWhomImage?.url}
+        personName={workshopData.instructor.name}
+        personTitle={workshopData.instructor.credentials}
+      />
+
+            {/* Success Stories Video Reel */}
+          <VideoReelCarousel
+            reels={ACADEMY_CAROUSEL}
+            badge="STUDENT STORIES"
+            title="What Our Students Say"
+            subtitle="Watch real results from students who completed our workshops."
+          />
+             {/* Testimonials */}
+             <TestimonialsSection />
+             <div className="py-10 sm:py-16 md:py-20 max-w-[1400px] mx-auto px-4 sm:px-20 space-y-4 md:space-y-6 pt-10 lg:pt-14 lg:pb-3">
+            <WorkshopEnrollCTA
+              workshop={workshop}
+              isDownloadingBrochure={isDownloadingBrochure}
+              onEnroll={() => setIsModalOpen(true)}
+              onDownloadBrochure={workshop?.brochure ? handleDownloadBrochure : undefined}
+              showCounter={true}
+            />
+          </div>
           {/* New Horizontal Prerequisites Section */}
+          {/* Prerequisites */}
+        {/* <div className='max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4 md:space-y-6 pt-10 lg:pt-14 lg:pb-3 '>
           <WorkshopPrerequisites prerequisites={workshopData.prerequisites} />
-        </div>
+        </div> */}
            <div className='max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4 md:space-y-6 pt-10 lg:pt-14 lg:pb-3 '>
 
           {/* Instructor */}
           <WorkshopInstructor
-            instructor={workshopData.instructor as any}
+            mentors={workshopData.mentors}
             workshopTitle={workshopData.title}
           />
            </div>
 
           {/* Testimonials */}
           {/* <TestimonialsSection /> */}
+     
+
       </div>
 
       {/* Sticky Bottom Bar */}
@@ -643,14 +708,15 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
         urgencyText={(workshop as any)?.urgencyText}
       />
 
-           <div className="px-4 sm:px-6 py-10 sm:py-16 md:py-20">
+           {/* <div className="px-4 sm:px-6 py-10 sm:py-16 md:py-20">
             <WorkshopEnrollCTA
               workshop={workshop}
               isDownloadingBrochure={isDownloadingBrochure}
               onEnroll={() => setIsModalOpen(true)}
               onDownloadBrochure={workshop?.brochure ? handleDownloadBrochure : undefined}
             />
-          </div>
+          </div> */}
+           </div>
     </>
   );
 };
@@ -715,7 +781,7 @@ function StickyEnrollBar({
             {/* Left Info: Title, Price, and Urgency combined */}
             <div className="flex flex-col min-w-0 flex-1">
               <div className="flex items-center gap-2 overflow-hidden">
-                <h4 className="text-white font-bold text-[10px] sm:text-sm truncate tracking-tight uppercase opacity-50">
+                <h4 className="text-white font-black text-[10px] sm:text-sm truncate tracking-tight uppercase">
                   {title}
                 </h4>
                 {price !== null && (
@@ -726,7 +792,7 @@ function StickyEnrollBar({
                         {isFree ? 'FREE' : `₹${price.toLocaleString('en-IN')}`}
                       </span>
                       {originalPrice !== null && !isFree && originalPrice > price && (
-                        <span className="text-white/30 line-through text-[10px] sm:text-xs font-medium decoration-purple-500/50">
+                        <span className="text-muted-foreground line-through text-[10px] sm:text-xs font-medium text-muted-foreground">
                           ₹{originalPrice.toLocaleString('en-IN')}
                         </span>
                       )}
@@ -783,7 +849,8 @@ function StickyEnrollBar({
                 onClick={onEnroll}
                 className="font-black px-5 sm:px-8 py-2.5 sm:py-3 rounded-lg text-xs sm:text-sm shadow-xl shadow-purple-500/10 hover:scale-105 active:scale-95 transition-all whitespace-nowrap group overflow-hidden"
               >
-                <span className="relative z-10">{isFree ? 'Get Free' : 'Enroll Now'}</span>
+          {isFree ? ' Get Free Access' : `Enroll Now ₹${price}`}
+                <span className="relative z-10"></span>
               </Button>
             </div>
           </div>

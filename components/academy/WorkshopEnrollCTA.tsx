@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from "@/components/ui/button";
 import { Calendar, Clock, Monitor } from 'lucide-react';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -69,8 +69,9 @@ const CountdownTimer = ({ targetDate }: { targetDate: string }) => {
   ];
 
   return (
-    <div className="w-full text-center space-y-2 pb-4 border-b border-white/8">
-      <p className="text-white/40 text-xs font-semibold uppercase tracking-widest">Workshop begins in</p>
+    <>
+    {/* <div className="w-full text-center space-y-2 pb-4 border-b border-white/8"> */}
+      {/* <p className="text-white/40 text-xs font-semibold uppercase tracking-widest">Workshop begins in</p> */}
       <div className="flex items-end justify-center gap-2 sm:gap-3">
         {units.map((u, i) => (
           <div key={u.l} className="flex items-end gap-2 sm:gap-3">
@@ -84,7 +85,7 @@ const CountdownTimer = ({ targetDate }: { targetDate: string }) => {
           </div>
         ))}
       </div>
-    </div>
+    </>
   );
 };
 
@@ -94,6 +95,7 @@ export interface WorkshopEnrollCTAProps {
   isDownloadingBrochure?: boolean;
   onEnroll: () => void;
   onDownloadBrochure?: () => void;
+  showCounter?: boolean;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -102,6 +104,7 @@ export default function WorkshopEnrollCTA({
   isDownloadingBrochure = false,
   onEnroll,
   onDownloadBrochure,
+  showCounter = true,
 }: WorkshopEnrollCTAProps) {
   const isFree = workshop?.pricing?.isFree || workshop?.pricing?.price === 0;
   const price = formatPrice(workshop?.pricing);
@@ -114,58 +117,60 @@ export default function WorkshopEnrollCTA({
   const hasBrochure = !!workshop?.brochure;
 
   return (
-    <div className="w-full max-w-xl mx-auto rounded-2xl border border-white/10 bg-white/[0.03] overflow-hidden">
-
+    <div className="w-full mx-auto group relative p-12 md:p-16 rounded-[3.5rem] border border-input bg-background transition-all duration-500 shadow-2xl overflow-hidden">
+      
       {/* Inner content */}
-      <div className="flex flex-col items-center gap-5 text-center px-6 py-7">
+      <div className="flex flex-col items-center gap-12 text-center">
 
         {/* Countdown */}
-        {targetDate && <CountdownTimer targetDate={targetDate} />}
+        {showCounter && targetDate && <CountdownTimer targetDate={targetDate} />}
 
         {/* Meta row */}
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-white/55 text-sm">
-          <div className="flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5 text-purple-400 flex-shrink-0" />
+        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-white/40 text-sm font-medium">
+          <div className="flex items-center gap-2">
+            <Calendar className="w-4 h-4 text-purple-400/80 flex-shrink-0" />
             <span>{dateTime}</span>
           </div>
-          <span className="text-white/15 hidden sm:inline">|</span>
-          <div className="flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-purple-400 flex-shrink-0" />
+          <span className="text-white/5 hidden sm:inline">|</span>
+          <div className="flex items-center gap-2">
+            <Clock className="w-4 h-4 text-purple-400/80 flex-shrink-0" />
             <span>{duration}</span>
           </div>
-          <span className="text-white/15 hidden sm:inline">|</span>
-          <div className="flex items-center gap-1.5">
-            <Monitor className="w-3.5 h-3.5 text-purple-400 flex-shrink-0" />
+          <span className="text-white/5 hidden sm:inline">|</span>
+          <div className="flex items-center gap-2">
+            <Monitor className="w-4 h-4 text-purple-400/80 flex-shrink-0" />
             <span>{location}</span>
           </div>
         </div>
 
-        {/* Enroll Button — full width, bold */}
-        <Button
-          size="lg"
-          variant="gradient"
-          className="w-full font-bold py-6 text-lg rounded-xl hover:scale-[1.02] transition-all duration-300"
-          onClick={onEnroll}
-        >
-          {isFree ? '🎓 Get Free Access' : `Enroll Now ${price}`}
-        </Button>
+        {/* Buttons Row */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-5 w-full">
+          <Button
+            size="lg"
+            variant="gradient"
+            className="w-full sm:w-auto min-w-[220px] font-bold py-7 text-base rounded-full hover:scale-[1.03] active:scale-95 transition-all duration-300 shadow-lg shadow-purple-500/10"
+            onClick={onEnroll}
+          >
+            {isFree ? 'Get Free Access' : `Enroll Now ${price}`}
+          </Button>
+
+          {hasBrochure && onDownloadBrochure && (
+            <Button
+              onClick={onDownloadBrochure}
+              disabled={isDownloadingBrochure}
+              variant="outline"
+              className="w-full sm:w-auto min-w-[220px] font-bold py-7 text-base rounded-full border-white/10 bg-white/[0.02] hover:bg-white/[0.05] hover:scale-[1.03] active:scale-95 transition-all duration-300"
+            >
+              {isDownloadingBrochure ? 'Downloading...' : 'Download Brochure'}
+            </Button>
+          )}
+        </div>
 
         {/* Urgency */}
         {(urgencyNumber || urgencyText) && (
-          <p className="text-white/40 text-xs font-semibold uppercase tracking-wider">
+          <p className="text-white/40 text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em]">
             ⚡ {urgencyNumber ? `Only ${urgencyNumber} ` : ''}{urgencyText || 'Limited seats — hurry up'}
           </p>
-        )}
-
-        {/* Brochure */}
-        {hasBrochure && onDownloadBrochure && (
-          <button
-            onClick={onDownloadBrochure}
-            disabled={isDownloadingBrochure}
-            className="px-6 py-2 rounded-full border border-white/15 text-white/50 hover:text-white hover:border-white/30 text-sm font-medium transition-all duration-200"
-          >
-            {isDownloadingBrochure ? 'Downloading...' : 'Download Brochure'}
-          </button>
         )}
 
       </div>
