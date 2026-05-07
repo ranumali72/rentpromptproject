@@ -7,7 +7,8 @@ import ScoreReveal from "@/components/game/ScoreReveal"
 import CoinRain from "@/components/game/CoinRain"
 import RankBadge from "@/components/game/RankBadge"
 import PromptAnalyzerCard, { PromptAnalysis } from "@/components/game/PromptAnalyzerCard"
-import { Trophy, RefreshCw, BarChart2, ChevronRight, Coins, Target, CheckCircle2, Flame, MessageSquare, Key, Gamepad2, Sparkles, Calendar } from "lucide-react"
+import { Trophy, RefreshCw, BarChart2, ChevronRight, Coins, Target, CheckCircle2, Flame, MessageSquare, Key, Gamepad2, Sparkles, Calendar, Gift } from "lucide-react"
+import { useAuthModal } from "@/components/Auth/AuthModal"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button";
 
@@ -34,6 +35,7 @@ interface GameResult {
   newStreak: number
   newRank: string
   newTotalCoins: number
+  isGuestRound?: boolean
   promptAnalysis?: PromptAnalysis
   difficulty?: string
   category?: string
@@ -41,6 +43,7 @@ interface GameResult {
 
 export default function GameResultPage() {
   const router = useRouter()
+  const { openModal } = useAuthModal()
   const [result, setResult] = useState<GameResult | null>(null)
   const [showCoins, setShowCoins] = useState(false)
   const [showImages, setShowImages] = useState(false)
@@ -178,6 +181,43 @@ export default function GameResultPage() {
             )}
           </AnimatePresence>
         </motion.div>
+
+        {/* Guest CTA banner — shown when round was played without an account */}
+        {result.isGuestRound && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 to-violet-500/10 px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-4"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/20 flex-shrink-0">
+                <Gift className="h-5 w-5 text-emerald-400" />
+              </div>
+              <div>
+                <p className="font-bold text-white text-sm">
+                  You scored {result.similarityScore}%! Create a free account to start earning Joules.
+                </p>
+                <p className="text-xs text-gray-400 mt-0.5">
+                  Logged-in players get <span className="text-emerald-400 font-semibold">1.5× Joule bonus</span> on their first 10 plays · 15 free plays/day
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-2 flex-shrink-0">
+              <button
+                onClick={() => openModal('signup')}
+                className="rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 px-4 py-2 text-sm font-bold text-white hover:opacity-90 active:scale-95 transition-all"
+              >
+                Sign up free
+              </button>
+              <button
+                onClick={() => openModal('signin')}
+                className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 transition-all"
+              >
+                Sign in
+              </button>
+            </div>
+          </motion.div>
+        )}
 
         {/* 2-Column Dashboard Grid on Desktop */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">

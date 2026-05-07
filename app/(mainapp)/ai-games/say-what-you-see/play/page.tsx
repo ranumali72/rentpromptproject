@@ -82,6 +82,7 @@ interface RoundData {
   timeLimit: number
   difficulty: string
   category?: string
+  guestToken?: string
 }
 
 export default function GamePlayPage() {
@@ -219,7 +220,7 @@ export default function GamePlayPage() {
     if (!roundData?.roundId) return
     setPhase("comparing")
     try {
-      const result = await compareGameRound(roundData.roundId)
+      const result = await compareGameRound(roundData.roundId, roundData.guestToken)
       sessionStorage.removeItem("gameRound")
       sessionStorage.setItem("gameResult", JSON.stringify({
         ...result,
@@ -242,7 +243,7 @@ export default function GamePlayPage() {
     if (!roundData?.roundId) return
     setPhase("generating")
     try {
-      const data = await generateGameImage(roundData.roundId, userPrompt)
+      const data = await generateGameImage(roundData.roundId, userPrompt, roundData.guestToken)
       setUserImageUrl(data.userImageUrl)
       handleCompare()
     } catch (err: any) {

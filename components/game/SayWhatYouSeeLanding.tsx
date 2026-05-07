@@ -3,16 +3,40 @@
 import React, { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { motion } from "framer-motion"
+import { motion, AnimatePresence } from "framer-motion"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Brain, ChevronRight, Clock, Flame, Sparkles, Star, Trophy, Zap } from "lucide-react"
+import { Brain, ChevronRight, Clock, Flame, Sparkles, Star, Trophy, Zap, AlertTriangle } from "lucide-react"
 import { toast } from "sonner"
 import { BackButton } from "@/components/ui/helper/backbutton"
 
 import { buildLeaderboardChallengeMessage } from "@/lib/gameShare"
-import { fetchGameDashboardStats, startGameRound } from "@/services/game/gameService"
+import { fetchGameDashboardStats, startGameRound, fetchGameConfig } from "@/services/game/gameService"
+import type { DynamicPlan } from "@/components/game/GamePaywallModal"
+
+const GAME_NAME = 'say-what-you-see'
 import { useAuthModal } from "@/components/Auth/AuthModal"
 import { useUser } from "@/app/context/UserContext"
+import { useTrialSession } from "@/hooks/useTrialSession"
+import TrialProgressDots from "@/components/game/TrialProgressDots"
+import GamePaywallModal from "@/components/game/GamePaywallModal"
+import { emitGameEvent } from "@/lib/gameAnalytics"
+
+const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'
+
+// Resolved dynamically so admin plan label changes are reflected without a deploy
+const getPlanLabel = (plans: DynamicPlan[], planId: string) =>
+  plans.find(p => p.planId === planId)?.label ?? planId
+
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise(resolve => {
+    if (typeof (window as any).Razorpay !== 'undefined') return resolve(true)
+    const s = document.createElement('script')
+    s.src = 'https://checkout.razorpay.com/v1/checkout.js'
+    s.onload = () => resolve(true)
+    s.onerror = () => resolve(false)
+    document.body.appendChild(s)
+  })
+}
 
 type Difficulty = "easy" | "medium" | "hard"
 
@@ -75,7 +99,6 @@ function AutoStartCountdown() {
   return (
     <div className="min-h-screen bg-[#070010] flex flex-col items-center justify-center gap-6 text-white">
       <p className="text-sm font-semibold uppercase tracking-widest text-violet-400 animate-pulse">Get Ready!</p>
-
       <motion.div
         key={label}
         initial={{ scale: 1.8, opacity: 0 }}
@@ -84,25 +107,11 @@ function AutoStartCountdown() {
         transition={{ type: "spring", stiffness: 300, damping: 20 }}
         className="relative flex items-center justify-center"
       >
-        {/* Glow ring */}
-        <div
-          className="absolute w-40 h-40 rounded-full blur-2xl opacity-30"
-          style={{ background: color }}
-        />
-        {/* Circle border */}
-        <div
-          className="w-36 h-36 rounded-full border-4 flex items-center justify-center shadow-2xl"
-          style={{ borderColor: color }}
-        >
-          <span
-            className="text-7xl font-black"
-            style={{ color }}
-          >
-            {label}
-          </span>
+        <div className="absolute w-40 h-40 rounded-full blur-2xl opacity-30" style={{ background: color }} />
+        <div className="w-36 h-36 rounded-full border-4 flex items-center justify-center shadow-2xl" style={{ borderColor: color }}>
+          <span className="text-7xl font-black" style={{ color }}>{label}</span>
         </div>
       </motion.div>
-
       <p className="text-xs text-gray-500 mt-2">Starting your game...</p>
     </div>
   )
@@ -113,6 +122,8 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
   const searchParams = useSearchParams()
   const { openModal } = useAuthModal()
   const { user } = useUser()
+  const { trial, recordPlay, ensureGuestToken } = useTrialSession(user)
+
   const [loading, setLoading] = useState<Difficulty | null>(null)
   const [playingNow, setPlayingNow] = useState<number | null>(null)
   const [topUser, setTopUser] = useState<{ username: string; totalEarned: number } | null>(null)
@@ -122,11 +133,43 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
   const [selectedCategory, setSelectedCategory] = useState("all")
   const [challengeMessage, setChallengeMessage] = useState<string | null>(null)
   const [autoStarting, setAutoStarting] = useState(() => searchParams.get("autoplay") === "1")
+  const [showPaywall, setShowPaywall] = useState(false)
+  const [gamePlans, setGamePlans] = useState<DynamicPlan[]>([])
   const autoplayFiredRef = useRef(false)
+
+  // Sync guest state when user logs in
+  useEffect(() => {
+    if (user && trial.guestToken) {
+      import('@/services/game/gameService').then(({ syncGuestTrialState }) => {
+        syncGuestTrialState(trial.guestToken!).catch(() => {})
+      })
+      emitGameEvent('GUEST_TRIAL_SYNCED', { userId: user.id, guestToken: trial.guestToken })
+    }
+  }, [user, trial.guestToken])
+
+  // Paywall is shown only when user actively tries to start a game and gets blocked.
+  // Never auto-show on page load — avoids stale cache triggering popup before server confirms.
+
+  // Analytics — fire once when crossing each threshold
+  useEffect(() => {
+    if (trial.isLoading || trial.isPremium) return
+    const soft = Math.max(1, Math.floor(trial.maxPlays * 0.6))
+    if (trial.playsUsed === soft) {
+      emitGameEvent('SOFT_HOOK_SHOWN', { userId: user?.id, guestToken: trial.guestToken })
+    }
+    if (trial.playsRemaining === 4) {  // entering the < 5 urgency zone
+      emitGameEvent('URGENCY_NUDGE_SHOWN', { userId: user?.id, guestToken: trial.guestToken })
+    }
+  }, [trial.playsUsed, trial.playsRemaining, trial.isLoading, trial.isPremium, trial.maxPlays, user, trial.guestToken])
 
   useEffect(() => {
     const loadStats = async () => {
       try {
+        // Fetch plans from DB config (admin can change anytime)
+        fetchGameConfig(GAME_NAME).then(cfg => {
+          if (cfg?.plans?.length) setGamePlans(cfg.plans)
+        }).catch(() => {})
+
         const dashboardData = await fetchGameDashboardStats()
         if (dashboardData?.strike_info) {
           setStrikeInfo({
@@ -134,14 +177,12 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
             strikeStatus: dashboardData.strike_info.strikeStatus,
           })
         }
-
         const earningUsers = dashboardData?.daily_stats || []
         if (earningUsers.length > 0) {
           setTopUser({ username: earningUsers[0].username, totalEarned: earningUsers[0].totalEarned })
         } else {
           setTopUser(null)
         }
-
         const total = earningUsers.reduce((sum: number, usr: any) => sum + (usr.totalEarned || 0), 0)
         setTotalJoules(total)
       } catch (error) {
@@ -193,28 +234,54 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
       setChallengeMessage(null)
       return
     }
-
     const message = buildLeaderboardChallengeMessage(new URLSearchParams(searchParams.toString()))
     setChallengeMessage(message)
-
     const cacheKey = `game-challenge:${searchParams.toString()}`
     if (sessionStorage.getItem(cacheKey)) return
-
     toast.success(message)
     sessionStorage.setItem(cacheKey, "1")
   }, [searchParams])
 
   const handleSelect = async (difficulty: Difficulty, categoryOverride?: string) => {
     const activeCategory = categoryOverride ?? selectedCategory
+
+    if (!trial.isLoading && trial.trialExhausted && !trial.isPremium) {
+      setShowPaywall(true)
+      setAutoStarting(false)
+      emitGameEvent('PAYWALL_SHOWN', { userId: user?.id, guestToken: trial.guestToken, playsUsed: trial.playsUsed })
+      emitGameEvent('TRIAL_EXHAUSTED', { userId: user?.id, guestToken: trial.guestToken })
+      return
+    }
+
     setLoading(difficulty)
     try {
-      if (!user) {
-        openModal("signin")
+      const guestToken = await ensureGuestToken()
+      const data = await startGameRound(
+        difficulty,
+        activeCategory === "all" ? undefined : activeCategory,
+        guestToken,
+        GAME_NAME,
+      )
+
+      // 403 TRIAL_EXHAUSTED from backend (race condition fallback)
+      if (data.error === 'TRIAL_EXHAUSTED') {
+        setShowPaywall(true)
+        setAutoStarting(false)
+        emitGameEvent('TRIAL_EXHAUSTED', { userId: user?.id, guestToken: trial.guestToken })
         setLoading(null)
         return
       }
 
-      const data = await startGameRound(difficulty, activeCategory === "all" ? undefined : activeCategory)
+      recordPlay()
+      emitGameEvent('GAME_STARTED', {
+        userId: user?.id || null,
+        guestToken: trial.guestToken,
+        difficulty,
+        category: activeCategory,
+        playsUsed: trial.playsUsed + 1,
+      })
+      emitGameEvent('TRIAL_PLAY_CONSUMED', { userId: user?.id, guestToken: trial.guestToken, playsUsed: trial.playsUsed + 1 })
+
       sessionStorage.setItem(
         "gameRound",
         JSON.stringify({
@@ -223,18 +290,34 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
           timeLimit: data.timeLimit,
           difficulty,
           category: activeCategory === "all" ? "general" : activeCategory,
+          guestToken: guestToken ?? undefined,
         }),
       )
       router.push("/ai-games/say-what-you-see/play")
     } catch (error: any) {
-      toast.error(error.message || "Failed to start game")
-      setAutoStarting(false)
-      if (error.message?.toLowerCase().includes("unauthorized") || error.message?.toLowerCase().includes("login")) {
-        openModal("signin")
+      if (error.message?.includes('TRIAL_EXHAUSTED')) {
+        setShowPaywall(true)
+        setAutoStarting(false)
+        emitGameEvent('TRIAL_EXHAUSTED', { userId: user?.id, guestToken: trial.guestToken })
+      } else {
+        toast.error(error.message || "Failed to start game")
+        setAutoStarting(false)
       }
       setLoading(null)
     }
   }
+
+  const handlePaywallLeave = () => {
+    emitGameEvent('SESSION_ABANDONED', { userId: user?.id, guestToken: trial.guestToken })
+    router.push('/ai-games')
+  }
+
+  // Thresholds scale with maxPlays: soft hook at 60%, urgency at 80%
+  const softHookThreshold = Math.max(1, Math.floor(trial.maxPlays * 0.6))
+  const softHookVisible = !trial.isLoading && !trial.isPremium && trial.playsUsed >= softHookThreshold && trial.playsRemaining >= 5 && !trial.trialExhausted
+  // Urgency nudge: fewer than 5 plays remain (only meaningful when maxPlays >= 10; guests see soft hook instead)
+  const urgencyThreshold = trial.maxPlays >= 10 ? 5 : 2
+  const urgencyVisible = !trial.isLoading && !trial.isPremium && trial.playsRemaining > 0 && trial.playsRemaining < urgencyThreshold && !trial.trialExhausted
 
   if (autoStarting) {
     return <AutoStartCountdown />
@@ -242,9 +325,125 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
 
   return (
     <div className={`min-h-screen bg-[#070010] px-4 pb-14 pt-24 text-white ${className}`}>
+      {/* Paywall — full screen, closable via X or Leave */}
+      <GamePaywallModal
+        isVisible={showPaywall}
+        peakScore={trial.peakScore}
+        playsUsed={trial.playsUsed}
+        isLoggedIn={trial.isLoggedIn}
+        userId={user?.id ?? null}
+        guestToken={trial.guestToken}
+        coinBalance={(user as any)?.coinBalance || 0}
+        plans={gamePlans}
+        guestCoinsEarned={trial.guestCoinsEarned}
+        onClose={() => setShowPaywall(false)}
+        onLeave={handlePaywallLeave}
+        onSignup={() => { setShowPaywall(false); openModal('signup') }}
+        onSignin={() => { setShowPaywall(false); openModal('signin') }}
+        onPlanSelect={async (planId, method) => {
+
+          // ── Wallet payment ──────────────────────────────
+          if (method === 'wallet') {
+            try {
+              const res = await fetch(`${BACKEND_URL}/api/game/purchase/wallet`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ planId, gameName: GAME_NAME }),
+              })
+              const data = await res.json()
+              if (data.success) {
+                toast.success(`${getPlanLabel(gamePlans, planId)} activated! ${data.playsAdded} plays added 🎮`)
+                emitGameEvent('PLAN_PURCHASED', { userId: user?.id, planId, method: 'wallet' })
+                setShowPaywall(false)
+                setTimeout(() => window.location.reload(), 800)
+              } else {
+                toast.error(data.error || 'Wallet payment failed')
+              }
+            } catch {
+              toast.error('Wallet payment failed — please try again')
+            }
+            return
+          }
+          emitGameEvent('PREMIUM_FLOW_INITIATED', { userId: user?.id, guestToken: trial.guestToken, planId })
+
+          const loaded = await loadRazorpayScript()
+          if (!loaded) { toast.error('Could not load payment gateway. Please try again.'); return }
+
+          try {
+            // 1. Create Razorpay order on backend
+            const initRes = await fetch(`${BACKEND_URL}/api/game/purchase/init`, {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ planId, gameName: GAME_NAME }),
+            })
+            const initData = await initRes.json()
+            if (!initRes.ok || !initData.success) {
+              toast.error(initData.error || 'Failed to start payment')
+              return
+            }
+
+            const { razorpayOrderId, amount, currency, keyId } = initData
+
+            // 2. Open Razorpay checkout widget
+            const rzp = new (window as any).Razorpay({
+              key: keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY,
+              amount: String(amount),
+              currency: currency || 'INR',
+              name: 'RentPrompts',
+              description: getPlanLabel(gamePlans, planId) || planId,
+              order_id: razorpayOrderId,
+              prefill: {
+                name: (user as any)?.user_name || '',
+                email: (user as any)?.email || '',
+              },
+              theme: { color: '#7c3aed' },
+              handler: async (response: any) => {
+                // 3. Verify on backend
+                toast.loading('Activating your plan…')
+                try {
+                  const verifyRes = await fetch(`${BACKEND_URL}/api/game/purchase/verify`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      razorpay_payment_id: response.razorpay_payment_id,
+                      razorpay_order_id: response.razorpay_order_id,
+                      razorpay_signature: response.razorpay_signature,
+                      planId, gameName: GAME_NAME,
+                    }),
+                  })
+                  const verifyData = await verifyRes.json()
+                  if (verifyData.success) {
+                    toast.dismiss()
+                    toast.success(`${getPlanLabel(gamePlans, planId)} activated! Enjoy your plays 🎮`)
+                    emitGameEvent('PLAN_PURCHASED', { userId: user?.id, planId })
+                    setShowPaywall(false)
+                    // Refetch trial status so buttons unlock immediately
+                    setTimeout(() => window.location.reload(), 800)
+                  } else {
+                    toast.dismiss()
+                    toast.error(verifyData.error || 'Payment verification failed')
+                  }
+                } catch {
+                  toast.dismiss()
+                  toast.error('Verification failed — please contact support')
+                }
+              },
+              modal: { ondismiss: () => toast.info('Payment cancelled') },
+            })
+            rzp.open()
+          } catch (err: any) {
+            toast.error(err.message || 'Payment error')
+          }
+        }}
+      />
+
       <div className="mx-auto max-w-5xl mb-6">
         <BackButton fallbackUrl="/ai-games" className="border-white/10 bg-white/5 hover:bg-white/10" />
       </div>
+
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-10 text-center">
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1.5">
           <Star className="h-4 w-4 text-violet-400" />
@@ -262,6 +461,83 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
             <span className="font-semibold">Challenge received:</span> {challengeMessage}
           </div>
         )}
+
+        {/* Guest earnings banner */}
+        {!trial.isLoading && !trial.isLoggedIn && trial.guestCoinsEarned > 0 && (
+          <div className="mx-auto mb-5 max-w-sm rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-[11px] font-bold text-emerald-300">
+            💰 You've earned {trial.guestCoinsEarned} Joules! Sign up to claim them.
+          </div>
+        )}
+
+        {/* Trial progress dots */}
+        {!trial.isLoading && !trial.isPremium && (
+          <div className="mx-auto mb-5">
+            <TrialProgressDots
+              gameCredits={trial.gameCredits}
+              creditCosts={trial.creditCosts}
+              initialFreeGames={trial.maxPlays}
+              isLoggedIn={trial.isLoggedIn}
+              isPremium={trial.isPremium}
+              onGetMore={() => {
+                if (!trial.isLoggedIn) { openModal('signup'); return }
+                setShowPaywall(true)
+              }}
+            />
+          </div>
+        )}
+
+        {/* Soft hook — round 3+ (save your score nudge) */}
+        <AnimatePresence>
+          {softHookVisible && !urgencyVisible && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className="mx-auto mb-5 max-w-lg rounded-2xl border border-violet-500/20 bg-violet-500/10 px-4 py-3 text-sm text-violet-200"
+            >
+              <span className="font-semibold">Save your progress.</span>{" "}
+              {trial.isLoggedIn
+                ? "Your scores are saved to your profile."
+                : <>
+                    <button onClick={() => openModal('signup')} className="underline font-semibold hover:text-white">
+                      Create a free account
+                    </button>{" "}
+                    to keep your scores and earn joules.
+                  </>
+              }
+            </motion.div>
+          )}
+
+          {/* Urgency nudge — round 4+ */}
+          {urgencyVisible && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className="mx-auto mb-5 max-w-lg rounded-2xl border border-orange-500/30 bg-orange-500/10 px-4 py-3 text-sm text-orange-200"
+            >
+              <div className="flex items-center gap-2 justify-center">
+                <AlertTriangle className="h-4 w-4 flex-shrink-0 text-orange-400" />
+                <span>
+                  <span className="font-bold">
+                    {trial.playsRemaining === 1 ? 'Last free play!' : `Only ${trial.playsRemaining} free plays left!`}
+                  </span>{" "}
+                  {trial.isLoggedIn
+                    ? <button onClick={() => setShowPaywall(true)} className="underline font-semibold hover:text-white">
+                        Get more plays →
+                      </button>
+                    : <>
+                        <button onClick={() => openModal('signup')} className="underline font-semibold hover:text-white">
+                          Sign up free
+                        </button>{" "}
+                        to get 3 plays/day.
+                      </>
+                  }
+                </span>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div className="mx-auto mb-4 flex max-w-5xl flex-col items-center justify-center gap-3 text-xs sm:flex-row sm:text-sm">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-2">
@@ -349,7 +625,6 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
               Play Now
             </button>
           </div>
-
         </div>
       </motion.div>
 
@@ -396,6 +671,23 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
                 </>
               )}
             </div>
+
+            {/* Credit cost indicator */}
+            {!trial.isPremium && (
+              <div className="mt-2 flex items-center justify-center gap-1 text-[11px]">
+                <span className="text-white/30">Uses</span>
+                <span className={`font-bold px-1.5 py-0.5 rounded-full text-[10px]
+                  ${key === 'easy' ? 'bg-emerald-500/15 text-emerald-400' :
+                    key === 'medium' ? 'bg-violet-500/15 text-violet-400' :
+                    'bg-orange-500/15 text-orange-400'}
+                `}>
+                  {trial.creditCosts[key as keyof typeof trial.creditCosts]} Credit{trial.creditCosts[key as keyof typeof trial.creditCosts] !== 1 ? 's' : ''}
+                </span>
+                {trial.gameCredits < trial.creditCosts[key as keyof typeof trial.creditCosts] && (
+                  <span className="text-red-400/70 text-[10px]">· not enough</span>
+                )}
+              </div>
+            )}
           </motion.button>
         ))}
       </div>

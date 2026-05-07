@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Clock } from 'lucide-react'
 
 interface CreditCosts {
@@ -15,10 +15,8 @@ interface Props {
   initialFreeGames: number
   isLoggedIn: boolean
   isPremium: boolean
+  onGetMore?: () => void
 }
-
-const RADIUS = 36
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS // ≈ 226
 
 function getMidnightSeconds() {
   const now = new Date()
@@ -32,130 +30,103 @@ function formatCountdown(s: number) {
   return h > 0 ? `${h}h ${m}m` : `${m}m`
 }
 
-export default function TrialProgressDots({ gameCredits, creditCosts, initialFreeGames, isLoggedIn, isPremium }: Props) {
+export default function TrialProgressDots({ gameCredits, creditCosts, initialFreeGames, isLoggedIn, isPremium, onGetMore }: Props) {
   if (isPremium) return null
 
-  const arcRef = useRef<SVGCircleElement>(null)
+  const canPlayAny = gameCredits >= Math.min(creditCosts.easy, creditCosts.medium, creditCosts.hard)
+  const canPlayHard = gameCredits >= creditCosts.hard
   const [seconds, setSeconds] = useState(0)
 
-  const total = Math.max(initialFreeGames, 1)
-  const used = Math.max(0, total - gameCredits)
-  const usedFraction = Math.min(1, used / total)
-  const offset = CIRCUMFERENCE * (1 - usedFraction)
+  // Segment count = gameCredits capped at 20; beyond 20 use a solid bar
+  const MAX_SEGS = 20
+  const useSegments = gameCredits <= MAX_SEGS
+  const segCount = useSegments ? gameCredits : 0
+  const barPct = !useSegments ? 100 : 0
 
-  // Pick ring colour based on remaining credits
-  const canPlayEasy   = gameCredits >= creditCosts.easy
-  const canPlayHard   = gameCredits >= creditCosts.hard
+  const [litSegments, setLitSegments] = useState(0)
 
-  const ringColor =
-    !canPlayEasy   ? '#ef4444'  // red-500
-    : !canPlayHard ? '#f59e0b'  // amber-500
-    :                '#8b5cf6'  // violet-500
+  const segColor =
+    !canPlayAny   ? 'bg-red-500'
+    : !canPlayHard ? 'bg-amber-500'
+    :                'bg-violet-500'
 
-  const titleText =
-    gameCredits === 0          ? 'No credits left'
-    : gameCredits <= 2         ? 'Almost out of credits'
-    :                            `${gameCredits} credits remaining`
+  const creditsColor =
+    !canPlayAny   ? 'text-red-400'
+    : !canPlayHard ? 'text-amber-400'
+    :                'text-white'
 
-  // Animate arc on mount / credit change
+  // Animate segments when credits change
   useEffect(() => {
-    const id = setTimeout(() => {
-      if (arcRef.current) {
-        arcRef.current.style.strokeDashoffset = String(offset)
-      }
-    }, 80)
-    return () => clearTimeout(id)
-  }, [offset])
+    if (!useSegments) return
+    setLitSegments(0)
+    if (gameCredits === 0) return
+    let i = 0
+    const id = setInterval(() => { i++; setLitSegments(i); if (i >= gameCredits) clearInterval(id) }, 40)
+    return () => clearInterval(id)
+  }, [gameCredits, useSegments])
 
-  // Midnight countdown
   useEffect(() => {
     setSeconds(getMidnightSeconds())
     const id = setInterval(() => setSeconds(s => Math.max(0, s - 1)), 1000)
     return () => clearInterval(id)
   }, [])
 
-  const difficulties = [
-    { label: 'Easy',   cost: creditCosts.easy,   bg: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400' },
-    { label: 'Medium', cost: creditCosts.medium, bg: 'bg-violet-500/10 border-violet-500/25 text-violet-400' },
-    { label: 'Hard',   cost: creditCosts.hard,   bg: 'bg-orange-500/10 border-orange-500/25 text-orange-400' },
-  ]
-
   return (
-    <div className="w-full max-w-sm mx-auto rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-sm px-5 py-4">
-      <div className="flex items-center gap-5">
+    <div className="w-full max-w-sm mx-auto flex flex-col gap-2">
 
-        {/* ── Circular ring ── */}
-        <svg width="88" height="88" viewBox="0 0 88 88" className="flex-shrink-0">
-          {/* Track */}
-          <circle
-            cx="44" cy="44" r={RADIUS}
-            fill="none"
-            stroke="rgba(255,255,255,0.08)"
-            strokeWidth="8"
-          />
-          {/* Coloured arc */}
-          <circle
-            ref={arcRef}
-            cx="44" cy="44" r={RADIUS}
-            fill="none"
-            stroke={ringColor}
-            strokeWidth="8"
-            strokeDasharray={CIRCUMFERENCE}
-            strokeDashoffset={CIRCUMFERENCE}   // starts at 0, animates to offset
-            strokeLinecap="round"
-            transform="rotate(-90 44 44)"
-            style={{ transition: 'stroke-dashoffset 1s ease, stroke 0.4s ease' }}
-          />
-          {/* Centre number */}
-          <text
-            x="44" y="42"
-            textAnchor="middle"
-            fontSize="22"
-            fontWeight="600"
-            fill={ringColor}
-          >
-            {gameCredits}
-          </text>
-          {/* Centre sub-label */}
-          <text
-            x="44" y="56"
-            textAnchor="middle"
-            fontSize="10"
-            fill="rgba(255,255,255,0.3)"
-          >
-            / {total}
-          </text>
-        </svg>
+      {/* Row 1 — balance + timer + button */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-baseline gap-1.5">
+          <span className={`text-xl font-bold leading-none ${creditsColor}`}>{gameCredits}</span>
+          <span className="text-xs text-white/30">{gameCredits === 1 ? 'credit' : 'credits'} remaining</span>
+        </div>
 
-        {/* ── Info ── */}
-        <div className="flex-1 min-w-0">
-          <p className="text-base font-semibold text-white leading-snug">{titleText}</p>
-
-          <div className="flex items-center gap-1 mt-1 text-[12px] text-white/40">
-            <Clock className="h-3 w-3 flex-shrink-0" />
-            <span>Resets in <span className="text-white/60">{formatCountdown(seconds)}</span></span>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 text-[11px] text-white/35">
+            <Clock className="h-3 w-3" />
+            <span>{formatCountdown(seconds)}</span>
           </div>
-
-          {/* Difficulty pills */}
-          <div className="flex flex-wrap gap-1.5 mt-3">
-            {difficulties.map(d => (
-              <span
-                key={d.label}
-                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${d.bg}`}
-              >
-                {d.label} · {d.cost} {d.cost === 1 ? 'Credit' : 'Credits'}
-              </span>
-            ))}
-          </div>
+          <button
+            onClick={onGetMore}
+            className="text-[11px] font-medium px-3 py-1 rounded-full bg-violet-600/80 hover:bg-violet-500 text-white transition-colors"
+          >
+            Get more ↗
+          </button>
         </div>
       </div>
 
-      {/* Guest nudge */}
-      {!isLoggedIn && canPlayEasy && (
-        <p className="mt-3 pt-3 border-t border-white/5 text-center text-[11px] text-white/30">
-          Sign up → get <span className="text-violet-300 font-semibold">3 free Credits</span> + 1.5× joule bonus
-        </p>
+      {/* Row 2 — segmented bar (≤20 credits) or solid bar (>20 credits) */}
+      {useSegments ? (
+        <div className="flex gap-[3px]">
+          {Array.from({ length: gameCredits }).map((_, i) => (
+            <div
+              key={i}
+              className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${i < litSegments ? segColor : 'bg-white/10'}`}
+            />
+          ))}
+          {gameCredits === 0 && (
+            <div className="h-1.5 flex-1 rounded-full bg-white/10" />
+          )}
+        </div>
+      ) : (
+        <div className="h-1.5 w-full rounded-full overflow-hidden bg-white/10">
+          <div className={`h-full rounded-full ${segColor} transition-all duration-700`} style={{ width: '100%' }} />
+        </div>
       )}
+
+      {/* Row 3 — tier pills */}
+      <div className="flex items-center gap-2">
+        <span className="text-[11px] text-white">Uses:</span>
+        <span className="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          Easy · {creditCosts.easy} Credit
+        </span>
+        <span className="text-[11px] px-2.5 py-1 rounded-full bg-violet-500/10 text-violet-400 border border-violet-500/20">
+          Medium · {creditCosts.medium} Credits
+        </span>
+        <span className="text-[11px] px-2.5 py-1 rounded-full bg-orange-500/10 text-orange-400 border border-orange-500/20">
+          Hard · {creditCosts.hard} Credits
+        </span>
+      </div>
     </div>
   )
 }
