@@ -969,6 +969,28 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
           return;
         }
 
+        const isPartOfUseCase = activeUseCaseGroup?.matchedCategories.some((c) => c.value === optionValue);
+        
+        const currentSelected = uniqueValues(
+          useCaseManualCategories !== null
+            ? useCaseManualCategories
+            : (activeUseCaseGroup?.matchedCategories.map((c) => c.value) ?? [])
+        );
+
+        if (isChecked && !isPartOfUseCase) {
+          const nextCategories = uniqueValues([...currentSelected, optionValue]);
+          
+          setSelectedUseCase(null);
+          setUseCaseManualCategories(null);
+          
+          setQueryParams((previousParams) => {
+            const nextParams = { ...previousParams, category: nextCategories };
+            replaceQuery(tab, nextParams, { forceMarketplacePath: true });
+            return nextParams;
+          });
+          return;
+        }
+
         setUseCaseManualCategories((prev) => {
           // Start from current effective selection
           const current = uniqueValues(
@@ -1061,13 +1083,22 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
         return nextParams;
       });
     },
-    [activeCategories, activeUseCaseGroup, replaceQuery, selectedUseCase, tab]
+    [activeCategories, activeUseCaseGroup, replaceQuery, selectedUseCase, tab, useCaseManualCategories]
   );
 
   const handleClearFilters = useCallback(() => {
+    setSelectedUseCase(null);
+    setUseCaseManualCategories(null);
     setQueryParams({});
+    
+    if (initialCategory) {
+      const nextUrl = tab !== "all" ? `/marketplace?tab=${tab}` : "/marketplace";
+      router.replace(nextUrl, { scroll: false });
+      return;
+    }
+    
     replaceQuery(tab, {});
-  }, [replaceQuery, tab]);
+  }, [initialCategory, replaceQuery, router, tab]);
 
   const handleUseCaseChange = useCallback(
     (useCaseValue: string) => {
