@@ -31,6 +31,7 @@ const HorizontalScrollContainer = ({
   showScrollButtons = false,
 }: HorizontalScrollContainerProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(false);
@@ -62,7 +63,8 @@ const HorizontalScrollContainer = ({
   const checkScrollButtons = useCallback(() => {
     if (scrollRef.current) {
       const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
-      setShowLeftArrow(scrollLeft > 5);
+
+      setShowLeftArrow(scrollLeft > 5); // Small threshold to avoid flickering
       setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 5);
     }
   }, []);
@@ -190,7 +192,7 @@ const HorizontalScrollContainer = ({
             ["--marketplace-track-width" as string]: `${trackWidth || 0}px`,
           }}
         >
-          <div className="flex" style={{ gap: `${gap}px` }}>
+          <div ref={contentRef} className="flex" style={{ gap: `${gap}px` }}>
             {/*
              * display:contents wrappers are invisible to flex layout so the gap
              * applies uniformly across all three sets. Each wrapper also scopes
