@@ -42,8 +42,8 @@ const HorizontalScrollContainer = ({
   const scrollAmount = (activeCardWidth + gap) * 3;
 
   const computeSidePadding = useCallback(() => {
-    if (scrollContainerRef.current) {
-      const containerWidth = scrollContainerRef.current.clientWidth;
+    if (scrollRef.current) {
+      const containerWidth = scrollRef.current.clientWidth;
       setTrackWidth(containerWidth);
 
       if (matchMarketplaceGridCardWidth) {
@@ -60,57 +60,50 @@ const HorizontalScrollContainer = ({
   }, [cardWidth, gap, matchMarketplaceGridCardWidth]);
 
   const checkScrollButtons = useCallback(() => {
-    if (scrollContainerRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current;
-
-      setShowLeftArrow(scrollLeft > 5); // Small threshold to avoid flickering
+    if (scrollRef.current) {
+      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
+      setShowLeftArrow(scrollLeft > 5);
       setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 5);
     }
   }, []);
 
   const scrollLeft = () => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({
-        left: -scrollAmount,
-        behavior: "smooth",
-      });
+    if (scrollRef.current) {
+      scrollRef.current.scrollBy({ left: -scrollAmount, behavior: "smooth" });
     }
+  };
 
-    const { scrollLeft, scrollWidth, clientWidth } = el;
-    setShowLeft(scrollLeft > 5);
-    setShowRight(scrollLeft < scrollWidth - clientWidth - 5);
-  }, [infiniteScroll]);
+  const scrollRight = () => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
+    }
+  };
 
   useEffect(() => {
-    const scrollContainer = scrollContainerRef.current;
-    const contentContainer = contentRef.current;
+    const scrollContainer = scrollRef.current;
+    if (!scrollContainer) return;
 
-    if (scrollContainer && contentContainer) {
+    computeSidePadding();
+    checkScrollButtons();
+    scrollContainer.addEventListener("scroll", checkScrollButtons);
+
+    const handleResize = () => {
       computeSidePadding();
       checkScrollButtons();
-      scrollContainer.addEventListener("scroll", checkScrollButtons);
+    };
+    window.addEventListener("resize", handleResize);
 
-      // Check on window resize
-      const handleResize = () => {
-        computeSidePadding();
-        checkScrollButtons();
-      };
-      window.addEventListener("resize", handleResize);
+    const resizeObserver = new ResizeObserver(() => {
+      computeSidePadding();
+      checkScrollButtons();
+    });
+    resizeObserver.observe(scrollContainer);
 
-      // Observe content size changes (e.g. async data loading replacing skeletons)
-      const resizeObserver = new ResizeObserver(() => {
-        computeSidePadding();
-        checkScrollButtons();
-      });
-      resizeObserver.observe(contentContainer);
-      resizeObserver.observe(scrollContainer);
-
-      return () => {
-        scrollContainer.removeEventListener("scroll", checkScrollButtons);
-        window.removeEventListener("resize", handleResize);
-        resizeObserver.disconnect();
-      };
-    }
+    return () => {
+      scrollContainer.removeEventListener("scroll", checkScrollButtons);
+      window.removeEventListener("resize", handleResize);
+      resizeObserver.disconnect();
+    };
   }, [children, checkScrollButtons, computeSidePadding]);
 
   // Continuous marquee-style auto-scroll using transform for smoothness
@@ -140,12 +133,12 @@ const HorizontalScrollContainer = ({
           <>
             <div
               className={`absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-card/20 to-transparent pointer-events-none z-10 transition-opacity duration-200 ${
-                showLeft ? "opacity-100" : "opacity-0"
+                showLeftArrow ? "opacity-100" : "opacity-0"
               }`}
             />
             <div
               className={`absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-card/20 to-transparent pointer-events-none z-10 transition-opacity duration-200 ${
-                showRight ? "opacity-100" : "opacity-0"
+                showRightArrow ? "opacity-100" : "opacity-0"
               }`}
             />
           </>
