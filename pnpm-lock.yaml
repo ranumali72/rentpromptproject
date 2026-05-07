@@ -302,6 +302,9 @@ importers:
       tailwind-merge:
         specifier: ^1.14.0
         version: 1.14.0
+      tailwindcss:
+        specifier: ^3
+        version: 3.4.17(ts-node@10.9.2(@swc/core@1.6.1(@swc/helpers@0.5.2))(@types/node@20.17.12)(typescript@5.4.5))
       tailwindcss-animate:
         specifier: ^1.0.7
         version: 1.0.7(tailwindcss@3.4.17(ts-node@10.9.2(@swc/core@1.6.1(@swc/helpers@0.5.2))(@types/node@20.17.12)(typescript@5.4.5)))
@@ -351,9 +354,6 @@ importers:
       eslint-config-next:
         specifier: 13.5.6
         version: 13.5.6(eslint@8.57.1)(typescript@5.4.5)
-      tailwindcss:
-        specifier: ^3
-        version: 3.4.17(ts-node@10.9.2(@swc/core@1.6.1(@swc/helpers@0.5.2))(@types/node@20.17.12)(typescript@5.4.5))
 
 packages:
 
