@@ -69,54 +69,43 @@ const HorizontalScrollContainer = ({
     }
   }, []);
 
-  const scrollLeft = useCallback(() => {
+  const scrollLeft = () => {
     if (scrollRef.current) {
-      scrollRef.current.scrollBy({
-        left: -scrollAmount,
-        behavior: "smooth",
-      });
+      scrollRef.current.scrollBy({ left: -scrollAmount, behavior: "smooth" });
     }
-  }, [scrollAmount]);
+  };
 
-  const scrollRight = useCallback(() => {
+  const scrollRight = () => {
     if (scrollRef.current) {
-      scrollRef.current.scrollBy({
-        left: scrollAmount,
-        behavior: "smooth",
-      });
+      scrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
     }
-  }, [scrollAmount]);
+  };
 
   useEffect(() => {
     const scrollContainer = scrollRef.current;
-    const contentContainer = contentRef.current;
+    if (!scrollContainer) return;
 
-    if (scrollContainer && contentContainer) {
+    computeSidePadding();
+    checkScrollButtons();
+    scrollContainer.addEventListener("scroll", checkScrollButtons);
+
+    const handleResize = () => {
       computeSidePadding();
       checkScrollButtons();
-      scrollContainer.addEventListener("scroll", checkScrollButtons);
+    };
+    window.addEventListener("resize", handleResize);
 
-      // Check on window resize
-      const handleResize = () => {
-        computeSidePadding();
-        checkScrollButtons();
-      };
-      window.addEventListener("resize", handleResize);
+    const resizeObserver = new ResizeObserver(() => {
+      computeSidePadding();
+      checkScrollButtons();
+    });
+    resizeObserver.observe(scrollContainer);
 
-      // Observe content size changes (e.g. async data loading replacing skeletons)
-      const resizeObserver = new ResizeObserver(() => {
-        computeSidePadding();
-        checkScrollButtons();
-      });
-      resizeObserver.observe(contentContainer);
-      resizeObserver.observe(scrollContainer);
-
-      return () => {
-        scrollContainer.removeEventListener("scroll", checkScrollButtons);
-        window.removeEventListener("resize", handleResize);
-        resizeObserver.disconnect();
-      };
-    }
+    return () => {
+      scrollContainer.removeEventListener("scroll", checkScrollButtons);
+      window.removeEventListener("resize", handleResize);
+      resizeObserver.disconnect();
+    };
   }, [children, checkScrollButtons, computeSidePadding]);
 
   // Continuous marquee-style auto-scroll using transform for smoothness

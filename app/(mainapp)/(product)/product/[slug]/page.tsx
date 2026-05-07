@@ -210,7 +210,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
           <Container>
             <ProductReel
               href="/products"
-              query={{ category: product.category, limit: 4 }}
+              query={{ category: product.category, limit: 8, excludeId: product.id }}
               title="Similar products"
               subtitle={`Browse similar products just like '${product.name}'`}
               user={user}
