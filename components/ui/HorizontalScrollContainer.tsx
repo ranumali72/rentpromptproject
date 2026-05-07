@@ -31,6 +31,7 @@ const HorizontalScrollContainer = ({
   showScrollButtons = false,
 }: HorizontalScrollContainerProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(false);
@@ -42,8 +43,8 @@ const HorizontalScrollContainer = ({
   const scrollAmount = (activeCardWidth + gap) * 3;
 
   const computeSidePadding = useCallback(() => {
-    if (scrollContainerRef.current) {
-      const containerWidth = scrollContainerRef.current.clientWidth;
+    if (scrollRef.current) {
+      const containerWidth = scrollRef.current.clientWidth;
       setTrackWidth(containerWidth);
 
       if (matchMarketplaceGridCardWidth) {
@@ -60,29 +61,34 @@ const HorizontalScrollContainer = ({
   }, [cardWidth, gap, matchMarketplaceGridCardWidth]);
 
   const checkScrollButtons = useCallback(() => {
-    if (scrollContainerRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current;
+    if (scrollRef.current) {
+      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
 
       setShowLeftArrow(scrollLeft > 5); // Small threshold to avoid flickering
       setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 5);
     }
   }, []);
 
-  const scrollLeft = () => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({
+  const scrollLeft = useCallback(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollBy({
         left: -scrollAmount,
         behavior: "smooth",
       });
     }
+  }, [scrollAmount]);
 
-    const { scrollLeft, scrollWidth, clientWidth } = el;
-    setShowLeft(scrollLeft > 5);
-    setShowRight(scrollLeft < scrollWidth - clientWidth - 5);
-  }, [infiniteScroll]);
+  const scrollRight = useCallback(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollBy({
+        left: scrollAmount,
+        behavior: "smooth",
+      });
+    }
+  }, [scrollAmount]);
 
   useEffect(() => {
-    const scrollContainer = scrollContainerRef.current;
+    const scrollContainer = scrollRef.current;
     const contentContainer = contentRef.current;
 
     if (scrollContainer && contentContainer) {
@@ -140,12 +146,12 @@ const HorizontalScrollContainer = ({
           <>
             <div
               className={`absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-card/20 to-transparent pointer-events-none z-10 transition-opacity duration-200 ${
-                showLeft ? "opacity-100" : "opacity-0"
+                showLeftArrow ? "opacity-100" : "opacity-0"
               }`}
             />
             <div
               className={`absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-card/20 to-transparent pointer-events-none z-10 transition-opacity duration-200 ${
-                showRight ? "opacity-100" : "opacity-0"
+                showRightArrow ? "opacity-100" : "opacity-0"
               }`}
             />
           </>
@@ -197,7 +203,7 @@ const HorizontalScrollContainer = ({
             ["--marketplace-track-width" as string]: `${trackWidth || 0}px`,
           }}
         >
-          <div className="flex" style={{ gap: `${gap}px` }}>
+          <div ref={contentRef} className="flex" style={{ gap: `${gap}px` }}>
             {/*
              * display:contents wrappers are invisible to flex layout so the gap
              * applies uniformly across all three sets. Each wrapper also scopes
