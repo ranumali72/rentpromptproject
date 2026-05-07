@@ -487,7 +487,7 @@ const AiAppDetailsClient = ({
                 <div className="mb-1.5 -mt-10 flex justify-start">
                   <BackButton
                     className="mb-0 sm:mb-2"
-                    fallbackUrl="/marketplace"
+                    forceUrl="/marketplace"
                   />
                 </div>
                 <div className="overflow-hidden rounded-2xl bg-accent shadow-lg">
