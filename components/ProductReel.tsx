@@ -115,11 +115,21 @@ const ProductReel = (props: ProductReelProps) => {
   } else if (isLoading) {
     map = new Array<null>(8).fill(null);
   }
-  // Only show "no items" message after initial load is complete
   if (!isLoading && hasInitiallyLoaded && products.length === 0) {
     return (
-      <div className="text-center text-muted-foreground py-6">
-        No items available, try another filter.
+      <div className="flex w-full col-span-full flex-col items-center justify-center pt-16 pb-8 px-4 text-center">
+        <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="mb-2 opacity-60">
+
+          <path d="M30 36h60l-24 28v20l-12-6V64L30 36Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" fill="none" className="text-muted-foreground"/>
+          <path d="M30 36h60" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-muted-foreground"/>
+          <circle cx="82" cy="38" r="14" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="1.5" className="text-border"/>
+          <path d="M76 32l12 12M88 32L76 44" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-muted-foreground"/>
+          <circle cx="48" cy="78" r="3" fill="currentColor" className="text-border"/>
+          <circle cx="60" cy="84" r="3" fill="currentColor" className="text-border"/>
+          <circle cx="72" cy="78" r="3" fill="currentColor" className="text-border"/>
+        </svg>
+        <p className="text-base font-semibold text-foreground/70 mb-1">No results found</p>
+        <p className="text-sm text-muted-foreground">No items match your filters. Try adjusting or resetting them.</p>
       </div>
     );
   }

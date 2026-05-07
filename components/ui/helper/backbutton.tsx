@@ -8,6 +8,7 @@ interface BackButtonProps {
   label?: string;
   className?: string;
   fallbackUrl?: string; // optional fallback (default: home)
+  forceUrl?: string; // optional forced URL (ignores history)
   file?: string;
 }
 
@@ -15,6 +16,7 @@ export const BackButton: React.FC<BackButtonProps> = ({
   label,
   className = "",
   fallbackUrl = "/", // 👈 fallback if no history
+  forceUrl,
   file,
 }) => {
   const router = useRouter();
@@ -24,7 +26,9 @@ export const BackButton: React.FC<BackButtonProps> = ({
   const handleClick = () => {
     // Check if we can actually go back
     if (typeof window !== "undefined") {
-      if (window.history.length > 1) {
+      if (forceUrl) {
+        router.push(forceUrl);
+      } else if (window.history.length > 1) {
         router.back();
       } else if (from) {
         router.push(from);

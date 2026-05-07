@@ -226,10 +226,30 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     ? resolvedTotalCost + resolvedPrice
     : resolvedPrice;
 
+  const toPlainText = (value: string | null | undefined) =>
+    (value || "")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&amp;/gi, "&")
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/gi, "'")
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">")
+      .replace(/\s+/g, " ")
+      .trim();
+
+  const plainDescription = toPlainText(description);
+  const normalizedTags = Array.isArray(tags)
+    ? tags
+        .map((tag) => toPlainText(tag))
+        .filter((tag): tag is string => typeof tag === "string" && tag.length > 0)
+    : [];
+
   // Get category label
-  const categoryLabel = Array.isArray(productCategory)
+  const rawCategoryLabel = Array.isArray(productCategory)
     ? productCategory[0]?.label
     : productCategory?.label || category || listingCategory || "";
+  const categoryLabel = rawCategoryLabel?.toLowerCase() === "code" ? "Workflow" : rawCategoryLabel;
 
   const imageArray = Array.isArray(images) ? images : [images];
   // Process images
@@ -397,11 +417,11 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             )}
           </header>
 
-          {description && (
+          {plainDescription && (
             <section>
               <h3>Description</h3>
               <p>
-                {description.charAt(0).toUpperCase() + description.slice(1)}
+                {plainDescription.charAt(0).toUpperCase() + plainDescription.slice(1)}
               </p>
             </section>
           )}
@@ -425,10 +445,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             </section>
           )}
 
-          {tags && Array.isArray(tags) && tags.length > 0 && (
+          {normalizedTags.length > 0 && (
             <section>
               <h3>Tags</h3>
-              <p>{tags.join(", ")}</p>
+              <p>{normalizedTags.join(", ")}</p>
             </section>
           )}
         </article>
@@ -566,20 +586,20 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     )}
 
                     {/* Merged content: Description and Tags */}
-                    {description && (
+                    {plainDescription && (
                       <p className="text-sm text-muted-foreground mb-4 mt-2">
-                        {description.charAt(0).toUpperCase() +
-                          description.slice(1)}
+                        {plainDescription.charAt(0).toUpperCase() +
+                          plainDescription.slice(1)}
                       </p>
                     )}
 
-                    {tags && Array.isArray(tags) && tags.length > 0 && (
+                    {normalizedTags.length > 0 && (
                       <div className="mt-2 text-sm">
                         <span className="text-secondary-foreground">
                           Tags:{" "}
                         </span>
                         <span className="text-muted-foreground">
-                          {tags.join(", ")}
+                          {normalizedTags.join(", ")}
                         </span>
                       </div>
                     )}
