@@ -10,6 +10,7 @@ import {
 } from "@/services/chats/multiGenChatServices";
 import { toast } from "sonner";
 import BattlePageContent from "@/components/generate/BattlePageContent";
+import { useUser } from "@/app/context/UserContext";
 
 export default function PromptBattleInChat({ topGenerationsLabel }: { topGenerationsLabel?: string } = {}) {
   const router = useRouter();
@@ -17,7 +18,7 @@ export default function PromptBattleInChat({ topGenerationsLabel }: { topGenerat
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const [isLoadingChats, setIsLoadingChats] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [checkUser, setCheckUser] = useState<any>(null);
+  const { user: checkUser } = useUser();
   const hasLoadedChatsRef = useRef(false);
 
   // Hide the global (main) sidebar trigger - show AI chat sidebar instead
@@ -37,24 +38,6 @@ export default function PromptBattleInChat({ topGenerationsLabel }: { topGenerat
     }
   }, []);
 
-  // Fetch user
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          { credentials: "include" }
-        );
-        if (res.ok) {
-          const data = await res.json();
-          if (data.data) setCheckUser(data.data);
-        }
-      } catch (err) {
-        console.error("Failed to fetch user:", err);
-      }
-    };
-    fetchUser();
-  }, []);
 
   // Load chats once user is ready
   useEffect(() => {

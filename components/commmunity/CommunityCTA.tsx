@@ -4,8 +4,11 @@ import React from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 
 export default function CommunityCTA() {
+  const { openModal } = useAuthModal();
+
   return (
     <section className="py-4 relative overflow-hidden">
       <div className="container px-4 mx-auto text-center space-y-8">
@@ -22,7 +25,7 @@ export default function CommunityCTA() {
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+          viewport={{ once: true }}
           transition={{ delay: 0.1 }}
           className="text-muted-foreground text-sm md:text-lg max-w-2xl mx-auto leading-relaxed"
         >
@@ -37,14 +40,16 @@ export default function CommunityCTA() {
           transition={{ delay: 0.2 }}
           className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4"
         >
-          <Link href="/sign-up">
-            <Button size="lg" className="font-black rounded-xl px-10 h-14 text-lg shadow-lg transition-all hover:scale-105 active:scale-95">
-              Join for Free
-            </Button>
-          </Link>
+          <Button
+            size="lg"
+            onClick={() => openModal("signup")}
+            className="font-black rounded-xl px-10 h-14 text-lg shadow-lg transition-all hover:scale-105 active:scale-95"
+          >
+            Join for Free
+          </Button>
           <Link href="https://discord.gg/kPkYbzMvN3">
             <Button variant="outline" size="lg" className="bg-white/5 border-white/10 hover:bg-white/10 text-white font-black rounded-xl px-10 h-14 text-lg backdrop-blur-sm transition-all hover:scale-105 active:scale-95">
-             Join Discussion on Discord
+              Join Discussion on Discord
             </Button>
           </Link>
         </motion.div>

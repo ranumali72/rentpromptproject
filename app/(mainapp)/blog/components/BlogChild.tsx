@@ -178,8 +178,10 @@ const BlogChild = () => {
   };
 
   // Helper: priority → blog's own image → abstract thumbnail → fallback
+  // getAllBlogs returns images as flat { url } objects; nested { image: { url } } is also supported.
   const getBlogCardImage = (blog: any, index: number): string => {
-    const ownImage = blog?.images?.[0]?.image?.url;
+    const img = blog?.images?.[0];
+    const ownImage = img?.image?.url ?? img?.url ?? null;
     if (ownImage) return ownImage;
     return getAbstractThumbnail(index);
   };

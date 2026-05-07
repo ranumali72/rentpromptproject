@@ -1,11 +1,16 @@
 "use client"
 
 import Link from "next/link"
+import dynamic from "next/dynamic"
 import { useEffect, useRef, useState } from "react"
 import { motion } from "framer-motion"
 import { ArrowRight, BrainCircuit, Gamepad2, LayoutGrid, Sparkles, Swords, Trophy, Wand2 } from "lucide-react"
 
-import GameLeaderboardPreview from "@/components/game/GameLeaderboardPreview"
+// Deferred — leaderboard fetches data on mount; keep it out of the critical path
+const GameLeaderboardPreview = dynamic(
+  () => import("@/components/game/GameLeaderboardPreview"),
+  { ssr: false }
+)
 
 const featuredGames = [
   {
@@ -241,14 +246,10 @@ export default function AiGamesHub() {
             className="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {featuredGames.map((game) => (
-              <motion.div
-                key={game.name}
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="w-full flex-shrink-0 snap-center"
-              >
+              // Plain div — no opacity:0 initial state that would block LCP paint
+              <div key={game.name} className="w-full flex-shrink-0 snap-center">
                 <FeaturedBanner game={game} />
-              </motion.div>
+              </div>
             ))}
           </div>
 
@@ -280,7 +281,7 @@ export default function AiGamesHub() {
 
         <div className="grid gap-5 md:grid-cols-3">
           {gameCards.map((card, index) => (
-            <motion.div key={card.title} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + index * 0.07 }} className="h-full">
+            <motion.div key={card.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.07 }} className="h-full">
               <Link href={card.href} className="group flex h-full flex-col justify-between rounded-[2rem] border border-white/5 bg-[#0a0515] p-6 transition-all duration-300 hover:border-white/10 hover:bg-[#100820]">
                 <div>
                   <div className={`mb-6 ${card.iconColor}`}>
@@ -303,7 +304,9 @@ export default function AiGamesHub() {
       <GameLeaderboardPreview
         className="mt-12"
         title="Global AI Games Leaderboard"
-        description="Top 4 earners across Community Action, Prompt Battles, and image challenges."
+        description="Top 4 earners from all time AI games challenges."
+        period="all"
+        source="game"
       />
     </div>
   )

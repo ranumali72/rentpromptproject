@@ -95,7 +95,7 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
             <div className="flex mt-8 lg:mt-4 items-center lg:items-center lg:justify-start justify-center space-x-6 text-primary">
               <Link
                 className="text-muted-foreground hover:text-secondary-foreground"
-                href="https://www.facebook.com/share/TxVFGpBgLVKkNLgS/?mibextid=qi2Omg"
+                href="https://www.facebook.com/people/Rentprompts-Academy/61576530429866/"
                 target="_blank"
                 rel="noreferrer"
               >
@@ -150,7 +150,7 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
               </Link>
               <Link
                 className="text-muted-foreground hover:text-secondary-foreground"
-                href="https://www.instagram.com/rentprompts/"
+                href="https://www.instagram.com/rentprompts.academy/"
                 target="_blank"
                 rel="noreferrer"
               >
@@ -168,7 +168,7 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
                   />
                 </svg>
               </Link>
-              <Link
+              {/* <Link
                 className="text-muted-foreground hover:text-secondary-foreground"
                 href="https://x.com/RentPrompts"
                 target="_blank"
@@ -183,7 +183,7 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
                 >
                   <path d="M301.026 37.125H355.608L236.362 173.415L376.645 358.875H266.805L180.774 246.394L82.335 358.875H27.72L155.265 213.097L20.691 37.125H133.32L211.084 139.936L301.026 37.125ZM281.869 326.205H312.114L116.886 68.079H84.4305L281.869 326.205Z" />
                 </svg>
-              </Link>
+              </Link> */}
               <Link
                 className="text-muted-foreground hover:text-secondary-foreground"
                 href="https://www.linkedin.com/company/crex-rentprompts"
@@ -248,13 +248,19 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
                 >
                   For Business
                 </Link>
-                <Link
+                <button
+                  onClick={() => setQueryModalOpen(true)}
+                  className="text-muted-foreground hover:text-secondary-foreground transition-colors mx-auto"
+                >
+                  Support
+                </button>
+                {/* <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground transition-colors"
                   href="/aboutus#write-to-us"
                 >
                   Contact Us
-                </Link>
+                </Link> */}
               </nav>
             </div>
             <div className="col-start-1 md:col-start-auto text-center md:text-center">
@@ -281,12 +287,7 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
                 >
                   Refund Policy
                 </Link>
-                <button
-                  onClick={() => setQueryModalOpen(true)}
-                  className="text-muted-foreground hover:text-secondary-foreground transition-colors mx-auto"
-                >
-                  Support
-                </button>
+                
               </nav>
             </div>
           </div>

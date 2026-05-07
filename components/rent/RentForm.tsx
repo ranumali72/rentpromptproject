@@ -23,6 +23,9 @@ import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import { cn } from "@/lib/utils";
 import dynamic from "next/dynamic";
+import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useAuthGuard } from "@/app/hooks/use-auth-guard";
+import { useUser } from "@/app/context/UserContext";
 const ReactMarkdown = dynamic(() => import("react-markdown"), {
   ssr: false,
 });
@@ -63,7 +66,65 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     Record<string, number | string>
   >({});
 
-  const setCoinBalance = useSetCoinBalance();
+  const { openModal } = useAuthModal();
+  const { requireAuth } = useAuthGuard();
+  const { user: contextUser } = useUser();
+  const activeUser = contextUser || user;
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Recovery logic for OAuth reloads
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const savedState = sessionStorage.getItem(`rent-form-${rapp.id}`);
+    if (savedState) {
+      try {
+        const { selectedOptions: savedOptions, formValues, pendingSubmit } = JSON.parse(savedState);
+
+        // Restore options
+        setSelectedOptions(savedOptions);
+
+        // Restore form fields after a short delay to ensure DOM is ready
+        setTimeout(() => {
+          if (formRef.current) {
+            Object.entries(formValues).forEach(([name, value]) => {
+              const input = formRef.current?.querySelector(`[name="${name}"]`) as HTMLInputElement | HTMLTextAreaElement;
+              if (input && input.type !== "file") {
+                input.value = value as string;
+              }
+            });
+
+            // Clear storage if we're not pending or if we've successfully restored
+            if (!pendingSubmit) {
+              sessionStorage.removeItem(`rent-form-${rapp.id}`);
+            } else if (activeUser) {
+              // Auto-submit if it was pending and user is now logged in
+              sessionStorage.removeItem(`rent-form-${rapp.id}`);
+              formRef.current.requestSubmit();
+            }
+          }
+        }, 150);
+      } catch (err) {
+        console.error("Failed to restore form state", err);
+      }
+    }
+  }, [rapp.id, user]);
+
+  const saveFormState = (pendingSubmit = false) => {
+    if (typeof window === "undefined" || !formRef.current) return;
+
+    const formData = new FormData(formRef.current);
+    const formValues: Record<string, string> = {};
+    formData.forEach((value, key) => {
+      if (typeof value === "string") formValues[key] = value;
+    });
+
+    sessionStorage.setItem(`rent-form-${rapp.id}`, JSON.stringify({
+      selectedOptions,
+      formValues,
+      pendingSubmit
+    }));
+  };
 
   const rappsPurchasesCount = rapp?.purchases?.length;
 
@@ -216,12 +277,18 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   };
 
   const handleOnSubmit = async (e: any) => {
-    e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
     setOutput("");
-    if (!user) {
-      toast.error("Please login to use this app");
-      return;
-    }
+
+    // Save state before auth check (in case of OAuth redirect)
+    saveFormState(true);
+
+    // If not logged in, open modal. The callback will handle email login continuity.
+    // OAuth continuity is handled by the useEffect above.
+    if (!requireAuth("signin", () => formRef.current?.requestSubmit())) return;
+
+    // If we reach here, we are logged in. Clear the "pending" state.
+    sessionStorage.removeItem(`rent-form-${rapp.id}`);
     // Validate required media before submitting
     let hasError = false;
     const isOptionalImage = rapp.imageinputopt;
@@ -238,7 +305,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       setVideoError(null);
     }
     if (hasError) return;
-    if (user?.coinBalance <= rapp?.totalCost) {
+    if (activeUser?.coinBalance <= rapp?.totalCost) {
       toast.error("Insufficient Credits to Run this app");
       return;
     }
@@ -384,7 +451,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           output?.Url ||
           output?.audioUrl ||
           output?.rawResponse?.data?.audio?.url ||
-          output?.rawResponse?.data?.audio_file?.url
+          output?.rawResponse?.data?.audio_file?.url ||
+          (typeof output === 'string' && (output.startsWith('data:audio') || output.startsWith('http')) ? output : null) ||
+          (typeof output?.result === 'string' && (output.result.startsWith('data:audio') || output.result.startsWith('http')) ? output.result : null);
         setAudioFile(null);
         setAudioFile(newAudioFile);
         setAudioKey((prevKey) => prevKey + 1);
@@ -976,15 +1045,16 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     return () => {
       document.head.removeChild(style);
     };
-  }, []);
+  }, [user]);
 
   return (
     <div className="space-y-6 p-4 sm:p-6 min-h-[530px] ">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] min-h-[510px] items-stretch">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] items-stretch">
         <form
+          ref={formRef}
           className="
-          flex flex-col gap-6 rounded-2xl border border-border
-          bg-background p-6
+          flex flex-col gap-6 rounded-2xl border-2 border-border
+          bg-background/40 p-4 sm:p-6 md:border md:border-border/60
           transition-none
           [transform:translateZ(0)]
           will-change:transform
@@ -1068,8 +1138,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                                   selectedOptions[variable.name],
                                 )
                                   ? selectedOptions[variable.name].includes(
-                                      option,
-                                    )
+                                    option,
+                                  )
                                   : selectedOptions[variable.name] === option;
                                 return (
                                   <button
@@ -1159,8 +1229,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                                   selectedOptions[variable.name],
                                 )
                                   ? selectedOptions[variable.name].includes(
-                                      option,
-                                    )
+                                    option,
+                                  )
                                   : selectedOptions[variable.name] === option;
                                 return (
                                   <button
@@ -1250,8 +1320,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                                   selectedOptions[variable.name],
                                 )
                                   ? selectedOptions[variable.name].includes(
-                                      option,
-                                    )
+                                    option,
+                                  )
                                   : selectedOptions[variable.name] === option;
                                 return (
                                   <button

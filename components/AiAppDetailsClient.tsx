@@ -19,6 +19,8 @@ import dynamic from "next/dynamic";
 import BuyPrompt from "@/components/ui/GetPrompt";
 import { BackButton } from "./ui/helper/backbutton";
 import { useTrackView } from "@/app/hooks/use-track-view";
+import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useAuthGuard } from "@/app/hooks/use-auth-guard";
 
 // Skeleton loader component for RentForm
 const RentFormSkeleton = () => (
@@ -121,6 +123,8 @@ const AiAppDetailsClient = ({
   const generateSectionRef = useRef<HTMLDivElement | null>(null);
   const creatorSectionRef = useRef<HTMLDivElement | null>(null);
   const router = useRouter();
+  const { openModal } = useAuthModal();
+  const { requireAuth } = useAuthGuard();
 
   // Analytics: Track Views
   useTrackView({
@@ -342,45 +346,40 @@ const AiAppDetailsClient = ({
   ]);
 
   const handleTryNowClick = useCallback(() => {
-    if (!user) {
-      if (typeof window !== "undefined") {
-        const currentPath = window.location.pathname + window.location.search;
-        router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
-      } else {
-        router.push("/sign-in");
+    const doScroll = () => {
+      const generateSection = generateSectionRef.current;
+      if (generateSection && typeof window !== "undefined") {
+        const headerOffset = 120;
+        const extraPadding = 16;
+        const rect = generateSection.getBoundingClientRect();
+        const elementTop = rect.top + window.scrollY;
+        const elementHeight = rect.height;
+        const viewportHeight = window.innerHeight;
+
+        let targetScrollTop = elementTop - headerOffset;
+        if (elementHeight + headerOffset > viewportHeight) {
+          const overflowAmount = elementHeight + headerOffset - viewportHeight;
+          targetScrollTop -= overflowAmount;
+        }
+
+        const elementBottomPosition = elementTop + elementHeight;
+        const projectedViewportBottom = targetScrollTop + viewportHeight;
+        if (elementBottomPosition + extraPadding > projectedViewportBottom) {
+          const adjustment =
+            elementBottomPosition + extraPadding - projectedViewportBottom;
+          targetScrollTop += adjustment;
+        }
+
+        window.scrollTo({
+          top: targetScrollTop >= 0 ? targetScrollTop : 0,
+          behavior: "smooth",
+        });
       }
-      return;
-    }
+    };
 
-    const generateSection = generateSectionRef.current;
-    if (generateSection && typeof window !== "undefined") {
-      const headerOffset = 120;
-      const extraPadding = 16;
-      const rect = generateSection.getBoundingClientRect();
-      const elementTop = rect.top + window.scrollY;
-      const elementHeight = rect.height;
-      const viewportHeight = window.innerHeight;
-
-      let targetScrollTop = elementTop - headerOffset;
-      if (elementHeight + headerOffset > viewportHeight) {
-        const overflowAmount = elementHeight + headerOffset - viewportHeight;
-        targetScrollTop -= overflowAmount;
-      }
-
-      const elementBottomPosition = elementTop + elementHeight;
-      const projectedViewportBottom = targetScrollTop + viewportHeight;
-      if (elementBottomPosition + extraPadding > projectedViewportBottom) {
-        const adjustment =
-          elementBottomPosition + extraPadding - projectedViewportBottom;
-        targetScrollTop += adjustment;
-      }
-
-      window.scrollTo({
-        top: targetScrollTop >= 0 ? targetScrollTop : 0,
-        behavior: "smooth",
-      });
-    }
-  }, [router, user]);
+    if (!requireAuth("signin", doScroll)) return;
+    doScroll();
+  }, [requireAuth]);
 
   return (
     <>

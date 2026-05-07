@@ -5,9 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { CheckCircleIcon, DownloadIcon } from "@heroicons/react/outline";
 import Link from "next/link";
 import { toast } from "sonner";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 
 const ProductSuccessPage = () => {
     const searchParams = useSearchParams();
+    const { openModal } = useAuthModal();
     const orderId = searchParams.get("orderId");
     const title = searchParams.get("title");
     const email = searchParams.get("email");
@@ -108,12 +110,12 @@ const ProductSuccessPage = () => {
                     <p className="text-xs text-muted-foreground">
                         Sign up to access your purchases anytime.
                     </p>
-                    <Link
-                        href="/sign-up"
-                        className="inline-block mt-1 px-5 py-1.5 bg-primary text-primary-foreground text-sm rounded-lg hover:bg-primary/90 transition"
+                    <button
+                        onClick={() => openModal("signup")}
+                        className="inline-block mt-1 px-5 py-1.5 bg-primary text-primary-foreground text-sm rounded-lg hover:bg-primary/90 transition border-0 cursor-pointer"
                     >
                         Create Account
-                    </Link>
+                    </button>
                 </div>
 
                 {/* Navigation Links */}

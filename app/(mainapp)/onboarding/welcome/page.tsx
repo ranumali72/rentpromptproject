@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import UserJourney from "@/components/UserJourney";
 import { User } from "@/server/payload-types";
 import axios from "axios";
@@ -15,6 +15,7 @@ const OnboardingWelcomePage = () => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -31,9 +32,10 @@ const OnboardingWelcomePage = () => {
           
           // Check if user already completed onboarding
           if (userData.onboardingCompleted === true) {
-            // User already completed onboarding - redirect to home
+            // User already completed onboarding - redirect to original URL or home
             toast.info("You've already completed onboarding");
-            router.push("/");
+            const returnUrl = searchParams?.get('from') || "/";
+            router.push(returnUrl);
             return;
           }
           
@@ -56,7 +58,8 @@ const OnboardingWelcomePage = () => {
 
   const handleOnboardingComplete = () => {
     // toast.success("Thanks for your time, Welcome to RentPrompts! 🎉");
-    router.push("/");
+    const returnUrl = searchParams?.get('from') || "/";
+    router.push(returnUrl);
   };
 
   if (isLoading) {

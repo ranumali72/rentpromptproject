@@ -7,11 +7,12 @@ import SocialMediaIcon from "@/components/ui/userprofile/socialmedia";
 import { User } from "@/server/payload-types";
 import { Icons } from "@/components/Icons";
 import Container from "@/components/ui/container";
+import { useAuthModal } from "@/components/Auth/AuthModal";
 
 export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const router = useRouter();
+  const { openModal } = useAuthModal();
 
   useEffect(() => {
     fetchUserData();
@@ -46,7 +47,7 @@ export default function ProfilePage() {
     );
 
   if (!user && !loading) {
-     router.push("/sign-in?callback=/profile");
+     openModal("signin");
      return (
         <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
             <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />

@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/card";
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import { useRedirectToSignIn } from "./utils/redirectToSignIn";
+import { useUser } from "@/app/context/UserContext";
 
 interface GlobalCardProps {
   // Common fields
@@ -144,7 +145,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   description,
   images,
   href,
-  user,
+  user: propUser,
   className,
   imageFillMode,
   isBlog = false,
@@ -194,6 +195,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   const [loading, setLoading] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const redirectToSignIn = useRedirectToSignIn();
+  const { user: contextUser } = useUser();
+  const activeUser = contextUser || propUser;
 
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -263,19 +266,19 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
   // Check if user has liked this item
   useEffect(() => {
-    if (likes_user_id && user?.id) {
-      const userHasLiked = likes_user_id.includes(user.id);
+    if (likes_user_id && activeUser?.id) {
+      const userHasLiked = likes_user_id.includes(activeUser.id);
       setIsLiked(userHasLiked);
     } else {
       setIsLiked(false);
     }
-  }, [likes_user_id, user, id, isAIApp]);
+  }, [likes_user_id, activeUser, id, isAIApp]);
 
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
-    if (!user?.id) {
+    if (!activeUser?.id) {
       redirectToSignIn();
       return;
     }
@@ -308,13 +311,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       setIsLiked(body.isLikeUpdated);
 
       // Update parent component with new like state
-      if (onLikeChange && user?.id) {
+      if (onLikeChange && activeUser?.id) {
         // Update the likes_user_id array based on the new like state
         const updatedUserIds = body.isLikeUpdated
-          ? [...(likes_user_id || []), user.id].filter(
+          ? [...(likes_user_id || []), activeUser.id].filter(
               (id, index, self) => self.indexOf(id) === index,
             ) // Add user ID if liked (remove duplicates)
-          : (likes_user_id || []).filter((uid) => uid !== user.id); // Remove user ID if unliked
+          : (likes_user_id || []).filter((uid) => uid !== activeUser.id); // Remove user ID if unliked
 
         onLikeChange(body.likeCount, updatedUserIds);
       }
@@ -847,7 +850,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   {!hideActionButton &&
                     (buybtn ? (
                       <>
-                        {productUserId && productUserId === user?.id ? (
+                        {productUserId && productUserId === activeUser?.id ? (
                           <Badge
                             className="px-3 py-1 text-sm font-medium shadow-sm rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90"
                             variant="default"

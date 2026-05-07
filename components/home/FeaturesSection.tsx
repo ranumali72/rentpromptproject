@@ -106,28 +106,6 @@ function MobileBentoCarousel({ items }: { items: FeatureItem[] }) {
 }
 
 export function BentoGridSecond() {
-  const [modelCount, setModelCount] = useState<string>("...");
-
-  React.useEffect(() => {
-    const getModelCount = async () => {
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?limit=1`,
-          { cache: "no-store" }
-        );
-        const data = await res.json();
-        if (data?.pagination?.totalDocs) {
-          setModelCount(`${data.pagination.totalDocs}+`);
-        } else {
-          setModelCount("12+"); // Fallback
-        }
-      } catch (error) {
-        console.error("Error fetching model count:", error);
-        setModelCount("12+"); // Fallback
-      }
-    };
-    getModelCount();
-  }, []);
 
   const items: FeatureItem[] = [
     {

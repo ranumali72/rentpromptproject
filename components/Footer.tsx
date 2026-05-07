@@ -11,9 +11,10 @@ const Footer = () => {
           <div className="pl-0 lg:pl-12 items-center grid-col-2 lg:items-start lg:justify-start justify-center">
             <Link
               href="/"
+              aria-label="RentPrompts — Home"
               className="flex lg:items-start items-center lg:justify-start justify-center lg:ml-0"
             >
-              <Icons.fulllogo className="h-12 w-auto fill-primary" />
+              <Icons.fulllogo className="h-12 w-auto fill-primary" aria-hidden="true" />
               {/* <h1 className="text-xl ml-2 italic font-semibold md:block">
                 RENTPROMPTS
               </h1> */}
@@ -93,7 +94,7 @@ const Footer = () => {
                   />
                 </svg>
               </Link>
-              <Link
+              {/* <Link
                 className="text-muted-foreground hover:text-secondary-foreground"
                 href="https://x.com/RentPrompts"
                 target="_blank"
@@ -108,7 +109,7 @@ const Footer = () => {
                 >
                   <path d="M301.026 37.125H355.608L236.362 173.415L376.645 358.875H266.805L180.774 246.394L82.335 358.875H27.72L155.265 213.097L20.691 37.125H133.32L211.084 139.936L301.026 37.125ZM281.869 326.205H312.114L116.886 68.079H84.4305L281.869 326.205Z" />
                 </svg>
-              </Link>
+              </Link> */}
               <Link
                 className="text-muted-foreground hover:text-secondary-foreground"
                 href="https://www.linkedin.com/company/crex-rentprompts" // Add the LinkedIn URL here

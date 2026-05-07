@@ -75,7 +75,7 @@ const StagesSection = () => (
             className="relative h-[560px] rounded-xl w-full border border-white/20"
             style={{
               backgroundImage:
-                'url("https://testassets.rentprompts.com/1760118944722-0199cf43-9630-776c-802f-b4162640d12a-71fb36264133.webp?2025-10-10T18%3A04%3A50.595Z")',
+                'url("https://testassets.rentprompts.com/download _25_webp - Upscaled-d6c3e7f2cdbe.webp")',
               backgroundSize: "cover",
               backgroundPosition: "center center",
             }}
@@ -166,7 +166,7 @@ const StagesSection = () => (
             className="w-full h-[240px] overflow-hidden flex flex-col justify-end p-6 mb-6 rounded-xl border border-white/20"
             style={{
               backgroundImage:
-                'url("https://testassets.rentprompts.com/1760118944722-0199cf43-9630-776c-802f-b4162640d12a-71fb36264133.webp?2025-10-10T18%3A04%3A50.595Z")',
+                'url("https://testassets.rentprompts.com/download _25_webp - Upscaled-d6c3e7f2cdbe.webp")',
               backgroundSize: "auto",
               backgroundPosition: "center left",
             }}
@@ -185,7 +185,7 @@ const StagesSection = () => (
             className="w-full h-[240px] overflow-hidden flex flex-col justify-end p-6 mb-6 rounded-xl border border-white/20"
             style={{
               backgroundImage:
-                'url("https://testassets.rentprompts.com/1760118944722-0199cf43-9630-776c-802f-b4162640d12a-71fb36264133.webp?2025-10-10T18%3A04%3A50.595Z")',
+                'url("https://testassets.rentprompts.com/download _25_webp - Upscaled-d6c3e7f2cdbe.webp")',
               backgroundSize: "auto",
               backgroundPosition: "center center",
             }}
@@ -204,7 +204,7 @@ const StagesSection = () => (
             className="w-full h-[240px] overflow-hidden flex flex-col justify-end p-6 mb-6 rounded-xl border border-white/20"
             style={{
               backgroundImage:
-                'url("https://testassets.rentprompts.com/1760118944722-0199cf43-9630-776c-802f-b4162640d12a-71fb36264133.webp?2025-10-10T18%3A04%3A50.595Z")',
+                'url("https://testassets.rentprompts.com/download _25_webp - Upscaled-d6c3e7f2cdbe.webp")',
               backgroundSize: "auto",
               backgroundPosition: "center right",
             }}

@@ -1,12 +1,11 @@
 "use client";
 
-import { Icons } from "@/components/Icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Loader2, Eye, EyeOff } from "lucide-react";
+import { Loader2, Eye, EyeOff, ArrowLeft, Mail } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import {
@@ -14,14 +13,14 @@ import {
   TAuthCredentialsValidator,
 } from "@/lib/validators/account-credentials-validator.ts";
 import { toast } from "sonner";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import axios from "axios";
 import React, { useEffect, useRef, useState, Suspense } from "react";
-import Container from "@/components/ui/container";
 import { User } from "@/server/payload-types";
 import { signIn } from "next-auth/react";
-import { motion } from "framer-motion";
+import AuthSplitShell from "../AuthSplitShell";
 
+type AuthView = "oauth" | "email-form";
 
 const GoogleIcon = () => (
   <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -38,27 +37,34 @@ const GithubIcon = () => (
   </svg>
 );
 
-// Cutoff date for onboarding - users created on/after this date will see onboarding
-const ONBOARDING_CUTOFF_DATE = new Date('2025-12-19T00:00:00');
-
 const shouldShowOnboarding = (user: User): boolean => {
-  return !(user.onboardingCompleted === true);
+  return !((user as any).onboardingCompleted === true);
 };
 
 const SignInContent = () => {
   const searchParams = useSearchParams();
   const isSeller = searchParams.get("as") === "seller";
+  const [view, setView] = useState<AuthView>("oauth");
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
+  const [, setUser] = useState<User | null>(null);
   const redirectTo = searchParams.get("from") || "/";
   const encodedCredentials = searchParams.get("credentials");
   const authError = searchParams.get("error");
   const errorEmail = searchParams.get("email");
   const hasRun = useRef(false);
+  const [lockoutError, setLockoutError] = useState<{ type: string; email: string } | null>(null);
 
-  // Check Session on mount
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, touchedFields },
+    setValue,
+  } = useForm<TAuthCredentialsValidator>({
+    resolver: zodResolver(AuthCredentialsValidator),
+  });
+
+  // Check session on mount
   useEffect(() => {
     const checkUser = async () => {
       try {
@@ -71,63 +77,29 @@ const SignInContent = () => {
           const destination = (!redirectTo || redirectTo.includes('/sign-in')) ? '/' : redirectTo;
           window.location.replace(destination);
         }
-      } catch (error) {
-        // Not logged in, stay here
+      } catch {
+        // Not logged in
       }
     };
     checkUser();
   }, []);
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, touchedFields },
-    setValue,
-  } = useForm<TAuthCredentialsValidator>({
-    resolver: zodResolver(AuthCredentialsValidator),
-  });
-
-  // Handle Auth Errors
+  // Handle auth errors
   useEffect(() => {
-    if (errorEmail) {
-      setValue("email", errorEmail);
-    }
-
-    // Add small timeout to ensure UI is ready
-    const timer = setTimeout(() => {
+    if (errorEmail) setValue("email", errorEmail);
+    if (authError && errorEmail) {
+      setLockoutError({ type: authError, email: errorEmail });
       if (authError === 'email_account') {
-        toast.error(
-          `This email is registered with password. Please enter your password to login.`,
-          { duration: 5000 }
-        );
-      } else if (authError === 'use_google') {
-        toast.error(
-          `This email is registered with Google. Please login with google.`,
-          { duration: 5000 }
-        );
-      } else if (authError && authError.startsWith('use_')) {
-        const provider = authError.replace('use_', '');
-        toast.error(
-          `This email is registered with ${provider}. Please login with ${provider}.`,
-          { duration: 5000 }
-        );
+        setView("email-form");
       }
-    }, 100);
-
-    return () => clearTimeout(timer);
+    }
   }, [authError, errorEmail, setValue]);
 
   // Handle OAuth callback with migration logic
   useEffect(() => {
     if (encodedCredentials && !hasRun.current) {
       const credentials = JSON.parse(decodeURIComponent(encodedCredentials));
-
-      const email = credentials?.email;
-      const providerId = credentials?.providerId;
-      const provider = credentials?.provider;
-      const userId = credentials?.id;
-      const isNewUser = credentials?.newUser;
-
+      const { email, providerId, provider, id: userId, newUser: isNewUser } = credentials;
       if (email && providerId) {
         handleOAuthSubmit(email, providerId, userId, provider, isNewUser);
         hasRun.current = true;
@@ -143,80 +115,36 @@ const SignInContent = () => {
     isNewUser: boolean
   ) => {
     setIsLoading(true);
-
     try {
-      // Try login with providerId first
       let res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email,
-          password: providerId
-        }),
+        body: JSON.stringify({ email, password: providerId }),
       });
-
       let data = await res.json();
 
-      // If providerId fails, try legacy password (for migration)
       if (!res.ok) {
-        console.log('⚠️  ProviderId failed, trying legacy password...');
-
         const LEGACY_PASSWORD = 'R8f$2nZx&9pQ@6jT!mD';
-
         res = await fetch("/api/auth/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email,
-            password: LEGACY_PASSWORD
-          }),
+          body: JSON.stringify({ email, password: LEGACY_PASSWORD }),
         });
-
         data = await res.json();
 
         if (res.ok) {
-          console.log('✅ Legacy password worked - migrating user...');
-
-          // Migrate user to new password system
           try {
             const token = data.token;
-
-            // Update Payload CMS password
-            const updateRes = await fetch(
-              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${data.data.id}`,
-              {
-                method: 'PATCH',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Authorization': `Bearer ${token}`,
-                },
-                body: JSON.stringify({
-                  password: providerId,
-                }),
-              }
-            );
-
-            // Update Dify password
-            const resetPass = await fetch(
-              `${process.env.NEXT_PUBLIC_API_PREFIX}/account/password`,
-              {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                  email: email,
-                  new_password: providerId,
-                  repeat_new_password: providerId,
-                }),
-              }
-            );
-
-            if (updateRes.ok) {
-              console.log(`✅ Successfully migrated ${email} to new password system`);
-            } else {
-              console.error('⚠️  Migration failed, but login successful');
-            }
+            await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${data.data.id}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+              body: JSON.stringify({ password: providerId }),
+            });
+            await fetch(`${process.env.NEXT_PUBLIC_API_PREFIX}/account/password`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email, new_password: providerId, repeat_new_password: providerId }),
+            });
           } catch (migrationError) {
             console.error('Migration error:', migrationError);
           }
@@ -225,8 +153,6 @@ const SignInContent = () => {
           setIsLoading(false);
           return;
         }
-      } else {
-        console.log('✅ Login successful with providerId (already migrated)');
       }
 
       if (!res.ok) {
@@ -235,23 +161,15 @@ const SignInContent = () => {
         return;
       }
 
-
       const userData = data.user || data.data;
       setUser(userData);
-
-      // Check if user should see onboarding based on creation date
       if (shouldShowOnboarding(userData)) {
-        toast.success('Welcome! Let\'s set up your profile.');
-        setTimeout(() => {
-          window.location.replace('/onboarding/welcome');
-        }, 500);
+        toast.success("Welcome! Let's set up your profile.");
+        setTimeout(() => window.location.replace(`/onboarding/welcome?from=${encodeURIComponent(redirectTo)}`), 500);
       } else {
-        toast.success('Signed in Successfully');
-        setTimeout(() => {
-          window.location.replace(redirectTo);
-        }, 500);
+        toast.success('Signed in successfully');
+        setTimeout(() => window.location.replace(redirectTo), 500);
       }
-
     } catch (err) {
       console.error("OAuth login error:", err);
       toast.error("Something went wrong. Please try again.");
@@ -263,10 +181,7 @@ const SignInContent = () => {
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
     setIsLoading(true);
     try {
-      const { data }: { data: CustomEndPointResponse } = await axios.post(
-        `/api/auth/login`,
-        { email, password }
-      );
+      const { data }: { data: CustomEndPointResponse } = await axios.post(`/api/auth/login`, { email, password });
       if (data.success === false) {
         setIsLoading(false);
         toast.error(data.message);
@@ -274,15 +189,13 @@ const SignInContent = () => {
       }
       const userData = data?.data;
       setUser(userData);
-
-      // Check if user should see onboarding based on creation date
       if (shouldShowOnboarding(userData)) {
         setIsLoading(false);
-        toast.success('Welcome! Let\'s set up your profile.');
-        window.location.replace('/onboarding/welcome');
+        toast.success("Welcome! Let's set up your profile.");
+        window.location.replace(`/onboarding/welcome?from=${encodeURIComponent(redirectTo)}`);
       } else {
         setIsLoading(false);
-        toast.success("Signed in Successfully");
+        toast.success("Signed in successfully");
         window.location.replace(redirectTo);
       }
     } catch (e: any) {
@@ -293,176 +206,154 @@ const SignInContent = () => {
     }
   };
 
-
-
-  const BottomGradient = () => {
-    return (
-      <>
-        <span className="group-hover/btn:opacity-100 block transition duration-500 opacity-0 absolute h-px w-full -bottom-px inset-x-0 bg-gradient-to-r from-transparent via-cyan-500 to-transparent" />
-        <span className="group-hover/btn:opacity-100 blur-sm block transition duration-500 opacity-0 absolute h-px w-1/2 mx-auto -bottom-px inset-x-10 bg-gradient-to-r from-transparent via-indigo-500 to-transparent" />
-      </>
-    );
-  };
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.3,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 50 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { type: "spring", stiffness: 100 },
-    },
-  };
-
   return (
-    <React.Fragment>
-      <Container>
-        <motion.div
-          className="container md:w-11/12 mx-auto relative flex pt-20 md:mt-10 flex-col gap-10 md:gap-2  md:flex-row items-center justify-start lg:px-0"
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          {/* Left section: Logo and Heading */}
-          <motion.div
-            className="mx-auto w-full md:w-1/2 flex flex-col justify-start space-y-6 sm:w-[350px] md:text-left md:items-start"
-            variants={itemVariants}
-          >
-            <motion.div className="flex flex-col items-center md:items-center md:justify-start space-y-2 text-center">
-              <motion.div
-                className="h-20 md:h-32 w-20 md:w-32"
-                initial={{ scale: 0 }}
-                animate={{ scale: 1, transition: { duration: 0.5 } }}
-              >
-                <Icons.logo className="fill-muted-foreground" />
-              </motion.div>
-              <motion.h1 className="text-2xl md:text-5xl font-semibold tracking-tight pt-8 pb-5 text-secondary-foreground" variants={itemVariants}>
-                Sign in to your {isSeller ? "seller" : ""} account
-              </motion.h1>
-              <motion.div variants={itemVariants} className="text-muted-foreground">
-                Don&apos;t have an account?
-                <ArrowRight className="h-4 w-4 inline" />
-                <Link prefetch={true} href="/sign-up" >
-                  <Button variant="default" className="ml-2">
-                    Sign Up
-                  </Button>
-                </Link>
-              </motion.div>
-            </motion.div>
-          </motion.div>
+    <AuthSplitShell
+      title={`Sign in${isSeller ? " as seller" : ""}`}
+      subtitle="Access your prompts, purchases, and AI generation workspace."
+      switchText="Don't have an account?"
+      switchHref="/sign-up"
+      switchLabel="Sign up"
+    >
+      <div className="space-y-4">
+        {/* Lockout Alert */}
+        {lockoutError && (
+          <div className="flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-amber-200/90 shadow-sm animate-in fade-in slide-in-from-top-2 duration-300">
+            <Mail className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+            <div className="flex-1 text-xs leading-relaxed">
+              <p className="font-semibold text-amber-500 mb-0.5 text-sm">Authentication Conflict</p>
+              {lockoutError.type === 'email_account' ? (
+                <p>The email <span className="font-medium text-foreground">{lockoutError.email}</span> is registered with a password. Please sign in using your credentials below.</p>
+              ) : (
+                <p>This account is linked with <span className="font-medium capitalize text-foreground">{lockoutError.type.replace('use_', '')}</span>. Please use that provider to continue.</p>
+              )}
+            </div>
+          </div>
+        )}
+        <div className="space-y-3">
+        {view === "oauth" ? (
+          <>
+            {/* Google */}
+            <Button
+              type="button"
+              onClick={() => signIn("google", { callbackUrl: redirectTo })}
+              variant="secondary"
+              className="h-11 w-full rounded-lg border border-border/70 bg-card/40 font-semibold text-foreground transition-all hover:bg-accent/60 hover:border-border flex items-center justify-center gap-2.5"
+            >
+              <GoogleIcon />
+              <span>Continue with Google</span>
+            </Button>
 
-          {/* Right section: Form */}
-          <motion.div className="mx-auto md:w-1/2 flex flex-col justify-center space-y-6 w-full sm:w-[350px]" variants={itemVariants}>
-            <motion.div variants={itemVariants}>
-              <Button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  signIn("google", { callbackUrl: redirectTo });
-                }}
-                variant="secondary"
-                className=" w-full font-semibold flex items-center justify-center space-x-2"
-              >
-                <GoogleIcon />
-                <span>Continue with Google</span>
-              </Button>
-            </motion.div>
+            {/* GitHub */}
+            <Button
+              type="button"
+              onClick={() => signIn("github", { callbackUrl: redirectTo })}
+              variant="secondary"
+              className="h-11 w-full rounded-lg border border-border/70 bg-card/40 font-semibold text-foreground transition-all hover:bg-accent/60 hover:border-border flex items-center justify-center gap-2.5"
+            >
+              <GithubIcon />
+              <span>Continue with GitHub</span>
+            </Button>
 
-            <motion.div variants={itemVariants}>
-              <Button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  signIn("github", { callbackUrl: redirectTo });
-                }}
-                variant="secondary"
-                className=" w-full  font-semibold flex items-center justify-center space-x-2"
-              >
-                <GithubIcon />
-                <span className="">Continue with Github</span>
-              </Button>
-            </motion.div>
+            {/* Divider */}
+            <div className="relative flex items-center justify-center py-1">
+              <span className="absolute inset-x-0 top-1/2 h-px bg-border" />
+              <span className="relative bg-background px-3 text-xs text-muted-foreground uppercase tracking-wide">or</span>
+            </div>
 
-            <motion.div className="relative flex justify-center text-xs uppercase" variants={itemVariants}>
-              <span className="bg-background px-2 text-muted-foreground">or Login with</span>
-            </motion.div>
+            {/* Email CTA */}
+            <Button
+              type="button"
+              onClick={() => setView("email-form")}
+              variant="secondary"
+              className="h-11 w-full rounded-lg border border-border/70 bg-card/40 font-semibold text-foreground transition-all hover:bg-accent/60 hover:border-border flex items-center justify-center gap-2.5"
+            >
+              <Mail className="w-4 h-4" />
+              <span>Continue with Email</span>
+            </Button>
+          </>
+        ) : (
+          /* Email/password form */
+          <div className="space-y-3">
+            <form onSubmit={(e) => { e.preventDefault(); handleSubmit(onSubmit)(); }}>
+              <div className="grid gap-3">
+                {/* Email */}
+                <div className="grid gap-1">
+                  <Label htmlFor="signin-email" className="text-foreground text-sm">Email</Label>
+                  <Input
+                    id="signin-email"
+                    {...register("email")}
+                    type="email"
+                    placeholder="you@example.com"
+                    autoFocus
+                    className={cn(
+                      "h-11 border-border/70 bg-background/90 text-foreground placeholder:text-muted-foreground",
+                      { "focus-visible:ring-destructive": errors?.email }
+                    )}
+                  />
+                  {errors?.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+                </div>
 
-            <motion.div className="grid gap-6" variants={itemVariants}>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSubmit(onSubmit)();
-                }}
-              >
-                <motion.div className="grid gap-2" variants={itemVariants}>
-                  <motion.div className="grid gap-1 pb-2" variants={itemVariants}>
-                    <Label htmlFor="email" className="text-secondary-foreground">Email</Label>
-                    <Input
-                      {...register("email")}
-                      className={cn(
-                        "placeholder:text-muted-foreground text-foreground",
-                        { "focus-visible:ring-destructive ": errors?.email }
-                      )}
-                      placeholder="you@example.com"
-                    />
-                    {errors?.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
-                  </motion.div>
-
-                  <motion.div className="grid gap-1 py-2 relative" variants={itemVariants}>
-                    <Label htmlFor="password" className="text-secondary-foreground">Password</Label>
-                    <div className="relative">
-                      <Input
-                        {...register("password")}
-                        type={showPassword ? "text" : "password"}
-                        className={cn(
-                          "placeholder:text-muted-foreground text-foreground",
-                          { "focus-visible:ring-destructive": errors?.password })}
-                        placeholder="Password"
-                      />
-                      <button
-                        type="button"
-                        className="absolute inset-y-0 right-0 px-3 flex items-center text-sm leading-5"
-                        onClick={() => setShowPassword(!showPassword)}
-                      >
-                        {showPassword ? <EyeOff className="h-5 w-5 text-secondary-foreground" /> : <Eye className="h-5 w-5 text-secondary-foreground" />}
-                      </button>
-                    </div>
-                    {touchedFields.password && errors?.password && <p className="text-sm text-red-500">{errors.password.message}</p>}
-                  </motion.div>
-                  <div className="text-right">
-                    <Link prefetch={true} href="/forgot-password" className="text-sm text-muted-foreground hover:underline">
-                      Forgot Password?
+                {/* Password */}
+                <div className="grid gap-1">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="signin-password" className="text-foreground text-sm">Password</Label>
+                    <Link prefetch={true} href="/forgot-password" className="text-xs text-muted-foreground hover:text-primary transition-colors">
+                      Forgot password?
                     </Link>
                   </div>
-                </motion.div>
+                  <div className="relative">
+                    <Input
+                      id="signin-password"
+                      {...register("password")}
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Password"
+                      className={cn(
+                        "h-11 border-border/70 bg-background/90 pr-11 text-foreground placeholder:text-muted-foreground",
+                        { "focus-visible:ring-destructive": errors?.password }
+                      )}
+                    />
+                    <button
+                      type="button"
+                      className="absolute inset-y-0 right-0 px-3 flex items-center text-muted-foreground hover:text-foreground transition-colors"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                  {touchedFields.password && errors?.password && (
+                    <p className="text-xs text-destructive">{errors.password.message}</p>
+                  )}
+                </div>
 
+                {/* Submit */}
                 <Button
-                  className={cn("flex bg-gradient-to-br relative group/btn w-full  h-10 font-medium")}
+                  className="mt-1 h-11 w-full rounded-lg border border-primary/40 !bg-primary font-semibold !text-primary-foreground hover:!bg-primary/90 transition-all"
                   disabled={isLoading}
                   variant="default"
                 >
-                  {isLoading && <Loader2 className="mr-2 h-4 w-4 spin-animation" />}
+                  {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Sign in
-                  <BottomGradient />
                 </Button>
-              </form>
-            </motion.div>
-          </motion.div>
-        </motion.div>
+              </div>
+            </form>
 
-      </Container>
-    </React.Fragment>
+            {/* Back */}
+            <button
+              type="button"
+              onClick={() => setView("oauth")}
+              className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  </AuthSplitShell>
   );
 };
+
 const Page = () => (
   <Suspense fallback={<div className="flex h-screen w-full items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}>
     <SignInContent />

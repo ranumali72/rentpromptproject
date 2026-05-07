@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useUser } from "@/app/context/UserContext";
+import { useAuthGuard } from "@/app/hooks/use-auth-guard";
 import { motion, AnimatePresence } from "framer-motion";
 import { surprisePromptsData } from "./surprisePromptsData";
 import {
@@ -123,6 +126,7 @@ interface Model {
   examples: { example: string; id: string }[];
   settings: any;
   slug: string;
+  enablePrompt?: boolean;
   imageinput?: boolean;
   imageinputopt?: boolean;
   videoinput?: boolean;
@@ -165,21 +169,26 @@ const sanitizeMessagesForDB = (messages: Message[]): Message[] => {
     if (msg.role === "user" && msg.content && typeof msg.content === "object") {
       // User message with images - convert to string content
       const content = msg.content as any;
-      if (content.images || content.image) {
+      if (content.images || content.image || content.video) {
         const imageCount = content.images?.length || (content.image ? 1 : 0);
         const promptText = content.prompt || "";
+        // Preserve real attachments (images + video) if already set on the message,
+        // otherwise fall back to placeholder so the DB at least knows media was present
+        const hasRealAttachments = msg.attachments && msg.attachments.some((a: any) => a.url);
         return {
           ...msg,
-          content: `${promptText} [${imageCount} image(s) attached]`,
-          attachments: [
-            { type: "image", url: "", name: `${imageCount} images` },
-          ],
+          // Only show prompt text. If no prompt, leave empty string (UI renders attachments instead).
+          content: promptText,
+          attachments: hasRealAttachments
+            ? msg.attachments
+            : [{ type: "image", url: "", name: `${imageCount} images` }],
         };
       }
     }
     return msg;
   });
 };
+
 
 interface MultiGenChatbotProps {
   isChatActive?: boolean;
@@ -217,6 +226,7 @@ export const MultiGenChatbot = ({
   const [publishData, setPublishData] = useState<any>(null);
 
   const router = useRouter();
+  const { openModal } = useAuthModal();
 
   // Generation State
   const [prompt, setPrompt] = useState("");
@@ -236,6 +246,8 @@ export const MultiGenChatbot = ({
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
   const [checkUser, setCheckUser] = useState<any>(null);
+  const { user: ctxUser, isLoadingUser } = useUser();
+  const { requireAuth } = useAuthGuard();
 
   // Chat History State
   const [chats, setChats] = useState<MultiGenChat[]>([]);
@@ -670,24 +682,16 @@ export const MultiGenChatbot = ({
     }
   }, [onTabChange]);
 
-  // Fetch User
+  // Sync checkUser from UserContext (avoids separate meapi fetch & race conditions)
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          { credentials: "include" },
-        );
-        if (res.ok) {
-          const data = await res.json();
-          setCheckUser(data.data);
-        }
-      } catch (err) {
-        console.error("Failed to fetch user:", err);
-      }
-    };
-    fetchUser();
-  }, []);
+    if (ctxUser) {
+      setCheckUser(ctxUser);
+    } else if (!isLoadingUser) {
+      // Only clear when we KNOW the user is logged out (not while loading)
+      setCheckUser(null);
+    }
+  }, [ctxUser, isLoadingUser]);
+
 
   // Fetch Models when Tab Changes
   useEffect(() => {
@@ -729,24 +733,26 @@ export const MultiGenChatbot = ({
       const data = await fetchModelBySlug(slug);
       if (data?.data) {
         setSelectedModel(data.data);
-
-        // Initialize settings with default values from model.settings array
-        if (data.data.settings && Array.isArray(data.data.settings)) {
-          const defaults: Record<string, any> = {};
-          data.data.settings.forEach((setting: any) => {
-            if (setting.name && setting.defaultValue !== undefined) {
-              defaults[setting.name] = setting.defaultValue;
-            }
-          });
-          setModelSettings(defaults);
-        } else {
-          // Reset settings if model has no settings array
-          setModelSettings({});
-        }
+        applyModelDefaults(data.data);
       }
     } catch (error) {
       console.error("Failed to fetch full model details", error);
     }
+  };
+
+  const applyModelDefaults = (model: any) => {
+    if (model?.settings && Array.isArray(model.settings)) {
+      const defaults: Record<string, any> = {};
+      model.settings.forEach((setting: any) => {
+        if (setting.name && setting.defaultValue !== undefined) {
+          defaults[setting.name] = setting.defaultValue;
+        }
+      });
+      setModelSettings(defaults);
+      return;
+    }
+
+    setModelSettings({});
   };
 
   const [modelSearch, setModelSearch] = useState("");
@@ -769,7 +775,14 @@ export const MultiGenChatbot = ({
   }, [chats, searchQuery]);
 
   const handleModelSelect = (model: any) => {
-    fetchFullModelDetails(model.slug);
+    // Apply the model from the already-loaded list immediately so selection
+    // doesn't depend entirely on the follow-up slug fetch succeeding.
+    setSelectedModel(model);
+    applyModelDefaults(model);
+
+    if (model?.slug) {
+      fetchFullModelDetails(model.slug);
+    }
   };
 
   const handleSettingsChange = (updatedSettings: Record<string, any>) => {
@@ -1046,14 +1059,8 @@ export const MultiGenChatbot = ({
     overridePrompt?: string,
     overrideWebSearch?: boolean,
   ) => {
-    if (!checkUser) {
-      // Show toast then redirect to sign-in with return URL
-      toast.error("Please login to continue");
-      setTimeout(() => {
-        router.push(`/sign-in?from=${encodeURIComponent("/generate/ai-chat")}`);
-      }, 1500);
-      return;
-    }
+    // Guard: still loading or localStorage token present → don't show modal
+    if (!requireAuth("signin")) return;
     if (!selectedModel) return;
 
     // Prevent multiple concurrent generations
@@ -1084,6 +1091,13 @@ export const MultiGenChatbot = ({
       ? `[Context]:\n${pinnedText}\n\n[User]:\n${currentPrompt}`
       : currentPrompt;
     const allImages = [...attachedImages, ...pinnedImages];
+
+    // Explicit Prompt Validation
+    const isPromptRequired = selectedModel.enablePrompt !== false; // defaults to true
+    if (isPromptRequired && !effectivePrompt.trim()) {
+      toast.error("Please enter a prompt.");
+      return;
+    }
 
     if (!effectivePrompt.trim() && allImages.length === 0 && !attachedVideo) {
       toast.error("Please enter a prompt or upload an image/video.");
@@ -1257,8 +1271,13 @@ export const MultiGenChatbot = ({
     const userMessage: Message = {
       role: "user",
       content:
-        allImages.length > 0
-          ? { prompt: effectivePrompt, image: allImages[0], images: allImages }
+        allImages.length > 0 || attachedVideo
+          ? {
+              prompt: effectivePrompt,
+              image: allImages[0] || null,
+              images: allImages,
+              ...(attachedVideo ? { video: attachedVideo } : {}),
+            }
           : effectivePrompt,
       type: activeTab,
       timestamp: Date.now(),
@@ -1278,6 +1297,9 @@ export const MultiGenChatbot = ({
       timestamp: Date.now(),
       // Note: attachments will be added later when we have the uploaded URLs
     };
+
+    // Snapshot video URL before clearing (needed later for DB save)
+    const attachedVideoSnapshot = attachedVideo;
 
     // Clear Input immediately for better feel
     setPrompt("");
@@ -1561,6 +1583,14 @@ export const MultiGenChatbot = ({
               userMessageForDB.attachments = uploadedImageUrlsRef.current
                 .filter((url) => url)
                 .map((url) => ({ type: "image", url, name: "Attached image" }));
+            }
+
+            // Also persist the video URL as a video attachment for chat reload
+            if (attachedVideoSnapshot) {
+              userMessageForDB.attachments = [
+                ...(userMessageForDB.attachments || []),
+                { type: "video", url: attachedVideoSnapshot, name: "Attached video" },
+              ];
             }
 
             const updatedMessages = sanitizeMessagesForDB([
@@ -1873,6 +1903,14 @@ export const MultiGenChatbot = ({
                   }));
               }
 
+              // Also persist the video URL as a video attachment for chat reload
+              if (attachedVideoSnapshot) {
+                userMessageForDB.attachments = [
+                  ...(userMessageForDB.attachments || []),
+                  { type: "video", url: attachedVideoSnapshot, name: "Attached video" },
+                ];
+              }
+
               // Get latest messages from state
               const updatedMessages = sanitizeMessagesForDB([
                 ...messagesBeforeGeneration,
@@ -1991,6 +2029,54 @@ export const MultiGenChatbot = ({
 
       setIsGenerating(false);
       setIsStreaming(false);
+    } finally {
+      // Guarantee that the user message (with attachments!) is saved if generation was cancelled/failed 
+      // before it reached the normal DB save block.
+      const saveChatId = chatIdRef.current;
+      if (
+        saveChatId &&
+        (isCancelledRef.current || abortControllerRef.current?.signal.aborted)
+      ) {
+        try {
+          // Make sure latest attachments are on the message
+          if (uploadedImageUrlsRef.current.length > 0) {
+            userMessageForDB.attachments = uploadedImageUrlsRef.current
+              .filter((url) => url)
+              .map((url) => ({ type: "image", url, name: "Attached image" }));
+          }
+          if (attachedVideoSnapshot) {
+            userMessageForDB.attachments = [
+              ...(userMessageForDB.attachments || []),
+              { type: "video", url: attachedVideoSnapshot, name: "Attached video" },
+            ];
+          }
+
+          // Find if userMessageForDB is already in there, if not, append it
+          // OR better: we know it's a new or existing chat. The cleanest fallback is to just save 
+          // the messages array cleanly. We can just use the sanitizeMessages function.
+          // Because state might be delayed, we can prepend to messagesBeforeGeneration
+          const fallbackMessages = sanitizeMessagesForDB([
+            ...messagesBeforeGeneration,
+            userMessageForDB,
+          ]);
+
+          await updateMultiGenChat(saveChatId, { messages: fallbackMessages });
+
+          setChats((prev) =>
+            prev.map((c) =>
+              c.id === saveChatId
+                ? {
+                    ...c,
+                    messages: fallbackMessages,
+                    updatedAt: new Date().toISOString(),
+                  }
+                : c,
+            ),
+          );
+        } catch (e) {
+          console.error("Failed to save cancelled chat state", e);
+        }
+      }
     }
   };
 
@@ -2215,7 +2301,7 @@ export const MultiGenChatbot = ({
   const handleGenerateWrapper = async () => {
     if (!isChatActive) {
       // Check if user is authenticated before redirecting
-      if (!checkUser) {
+      if (!checkUser && !isLoadingUser && !localStorage.getItem("token")) {
         // Store prompt and context in sessionStorage for retrieval after sign-in
         const pendingData = {
           prompt: prompt,
@@ -2228,8 +2314,7 @@ export const MultiGenChatbot = ({
           JSON.stringify(pendingData),
         );
 
-        toast.error("Please login to continue");
-        router.push(`/sign-in?from=${encodeURIComponent("/generate/ai-chat")}`);
+        openModal("signin");
         return;
       }
 
@@ -2605,7 +2690,9 @@ export const MultiGenChatbot = ({
                         onKeyDown={(e) => {
                           if (e.key === "Enter" && !e.shiftKey) {
                             e.preventDefault();
-                            handleGenerateWrapper();
+                            if (!isGenerating && prompt.trim()) {
+                              handleGenerateWrapper();
+                            }
                           }
                         }}
                       />
@@ -3006,17 +3093,13 @@ export const MultiGenChatbot = ({
                             onClick={handleGenerateWrapper}
                             disabled={
                               isGenerating ||
-                              (!prompt.trim() &&
-                                attachedImages.length === 0 &&
-                                !attachedVideo) ||
+                              !prompt.trim() ||
                               !selectedModel
                             }
                             className={cn(
                               "flex items-center justify-center w-12 h-12 rounded-xl transition-all shrink-0",
                               isGenerating ||
-                                (!prompt.trim() &&
-                                  attachedImages.length === 0 &&
-                                  !attachedVideo) ||
+                                !prompt.trim() ||
                                 !selectedModel
                                 ? "bg-zinc-800 text-zinc-500"
                                 : "bg-primary text-primary-foreground shadow-lg shadow-primary/30",
@@ -3465,13 +3548,13 @@ export const MultiGenChatbot = ({
                           onClick={handleGenerateWrapper}
                           disabled={
                             isGenerating ||
-                            (!prompt.trim() && attachedImages.length === 0) ||
+                            !prompt.trim() ||
                             !selectedModel
                           }
                           className={cn(
                             "relative inline-flex items-center justify-center gap-1.5 px-4 h-7 rounded-lg transition-all duration-300 overflow-hidden font-medium text-[11px] border shrink-0 group",
                             isGenerating ||
-                              (!prompt.trim() && attachedImages.length === 0) ||
+                              !prompt.trim() ||
                               !selectedModel
                               ? "bg-white/[0.02] text-white/10 border-white/5 cursor-not-allowed"
                               : "bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:shadow-primary/40 active:scale-95 border-white/10",

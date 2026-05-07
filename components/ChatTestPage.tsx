@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { FaLock, FaComments, FaPaperclip, FaImage } from "react-icons/fa";
 import Image from "next/image";
+import { useUser } from "@/app/context/UserContext";
 interface User {
   id: string;
   name: string;
@@ -24,7 +25,7 @@ interface Message {
 }
 
 const ChatTestPage = () => {
-  const [user, setUser] = useState<User | null>(null);
+  const { user } = useUser();
   const [selectedChatId, setSelectedChatId] = useState("");
   const [message, setMessage] = useState("");
   const [chats, setChats] = useState<Chat[]>([]);
@@ -34,28 +35,6 @@ const ChatTestPage = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [showAllChats, setShowAllChats] = useState(false);
 
-  // Fetch user data
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        setLoading(true);
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          { method: "GET", credentials: 'include' }
-        );
-        if (!response.ok) throw new Error("Network response was not ok");
-        const data = await response.json();
-        setUser(data.data || data.user);
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-        setError("Failed to load user data");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUserData();
-  }, []);
 
   // Fetch chats when user is available
   useEffect(() => {

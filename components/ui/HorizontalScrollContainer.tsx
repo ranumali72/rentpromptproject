@@ -30,8 +30,7 @@ const HorizontalScrollContainer = ({
   matchMarketplaceGridCardWidth = false,
   showScrollButtons = false,
 }: HorizontalScrollContainerProps) => {
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(false);
@@ -76,16 +75,11 @@ const HorizontalScrollContainer = ({
         behavior: "smooth",
       });
     }
-  };
 
-  const scrollRight = () => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({
-        left: scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
+    const { scrollLeft, scrollWidth, clientWidth } = el;
+    setShowLeft(scrollLeft > 5);
+    setShowRight(scrollLeft < scrollWidth - clientWidth - 5);
+  }, [infiniteScroll]);
 
   useEffect(() => {
     const scrollContainer = scrollContainerRef.current;
@@ -122,27 +116,19 @@ const HorizontalScrollContainer = ({
   // Continuous marquee-style auto-scroll using transform for smoothness
   useEffect(() => {
     if (!autoScroll) return;
-    const scroller = contentRef.current;
-    if (!scroller) return;
+    const el = scrollRef.current;
+    if (!el) return;
 
     let raf = 0;
-    let x = 0;
-
     const tick = () => {
       if (!(pauseOnHover && isPaused)) {
-        const firstSetWidth = scroller.scrollWidth / 2 || 1; // recalc each frame; avoid 0
-        x -= autoScrollSpeed;
-        if (Math.abs(x) >= firstSetWidth) x = 0;
-        scroller.style.transform = `translateX(${x}px)`;
+        el.scrollLeft += autoScrollSpeed;
       }
       raf = requestAnimationFrame(tick);
     };
-
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [autoScroll, autoScrollSpeed, pauseOnHover, isPaused, children]);
-
-
+  }, [autoScroll, autoScrollSpeed, pauseOnHover, isPaused]);
 
   return (
     <div className={`group relative ${className}`}>
@@ -150,17 +136,16 @@ const HorizontalScrollContainer = ({
 
       {/* Scrollable Container with Gradients */}
       <div className="relative">
-        {/* Fade Gradients */}
         {showGradients && (
           <>
             <div
               className={`absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-card/20 to-transparent pointer-events-none z-10 transition-opacity duration-200 ${
-                showLeftArrow ? 'opacity-100' : 'opacity-0'
+                showLeft ? "opacity-100" : "opacity-0"
               }`}
             />
             <div
               className={`absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-card/20 to-transparent pointer-events-none z-10 transition-opacity duration-200 ${
-                showRightArrow ? 'opacity-100' : 'opacity-0'
+                showRight ? "opacity-100" : "opacity-0"
               }`}
             />
           </>
@@ -197,8 +182,8 @@ const HorizontalScrollContainer = ({
 
         {/* Scrollable Container */}
         <div
-          ref={scrollContainerRef}
-          className="overflow-x-auto scrollbar-hide py-2 scroll-smooth horizontal-scroll-container"
+          ref={scrollRef}
+          className="overflow-x-auto scrollbar-hide py-2"
           onMouseEnter={() => pauseOnHover && setIsPaused(true)}
           onMouseLeave={() => pauseOnHover && setIsPaused(false)}
           onTouchStart={() => pauseOnHover && setIsPaused(true)}
@@ -212,13 +197,20 @@ const HorizontalScrollContainer = ({
             ["--marketplace-track-width" as string]: `${trackWidth || 0}px`,
           }}
         >
-          <div
-            ref={contentRef}
-            className="flex will-change-transform"
-            style={{ gap: `${gap}px` }}
-          >
-            {children}
-             {infiniteScroll && children}
+          <div className="flex" style={{ gap: `${gap}px` }}>
+            {/*
+             * display:contents wrappers are invisible to flex layout so the gap
+             * applies uniformly across all three sets. Each wrapper also scopes
+             * React key uniqueness, preventing duplicate-key warnings when the
+             * same children array is rendered three times.
+             */}
+            {infiniteScroll && (
+              <div style={{ display: "contents" }}>{children}</div>
+            )}
+            <div style={{ display: "contents" }}>{children}</div>
+            {infiniteScroll && (
+              <div style={{ display: "contents" }}>{children}</div>
+            )}
           </div>
         </div>
       </div>
