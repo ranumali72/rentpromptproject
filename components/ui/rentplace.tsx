@@ -1410,6 +1410,14 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
   const shouldShowGroupedAiApps =
     !!selectedUseCase && selectedUseCaseCategories.length > 0 && (tab === "all" || tab === "ai-apps");
 
+  const allGroupedCategoriesEmpty = useMemo(() => {
+    if (!shouldShowGroupedAiApps || selectedUseCaseCategories.length === 0) return false;
+    return selectedUseCaseCategories.every((categoryOption) => {
+      const count = categoryItemCounts[categoryOption.value];
+      return count !== undefined && count === 0;
+    });
+  }, [shouldShowGroupedAiApps, selectedUseCaseCategories, categoryItemCounts]);
+
   return (
     <Container>
       <div className="mt-20">
@@ -1725,16 +1733,31 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                     </div>
                   )}
                   {shouldShowGroupedAiApps ? (
-                    <div className="flex flex-col gap-7">
-                      {selectedUseCaseCategories.map((categoryOption) => {
-                        const count = categoryItemCounts[categoryOption.value];
-                        const isLoaded = count !== undefined;
-                        const isEmpty = isLoaded && count === 0;
-                        const showViewAll = !isLoaded || count > 4;
+                    allGroupedCategoriesEmpty ? (
+                      <div className="flex w-full col-span-full flex-col items-center justify-center pt-16 pb-8 px-4 text-center">
+                        <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="mb-2 opacity-60">
+                          <path d="M30 36h60l-24 28v20l-12-6V64L30 36Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" fill="none" className="text-muted-foreground"/>
+                          <path d="M30 36h60" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-muted-foreground"/>
+                          <circle cx="82" cy="38" r="14" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="1.5" className="text-border"/>
+                          <path d="M76 32l12 12M88 32L76 44" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-muted-foreground"/>
+                          <circle cx="48" cy="78" r="3" fill="currentColor" className="text-border"/>
+                          <circle cx="60" cy="84" r="3" fill="currentColor" className="text-border"/>
+                          <circle cx="72" cy="78" r="3" fill="currentColor" className="text-border"/>
+                        </svg>
+                        <p className="text-base font-semibold text-foreground/70 mb-1">No results found</p>
+                        <p className="text-sm text-muted-foreground">No items match your filters. Try adjusting or resetting them.</p>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col gap-7">
+                        {selectedUseCaseCategories.map((categoryOption) => {
+                          const count = categoryItemCounts[categoryOption.value];
+                          const isLoaded = count !== undefined;
+                          const isEmpty = isLoaded && count === 0;
+                          const showViewAll = !isLoaded || count > 4;
 
-                        return (
-                        <section key={`all-ai-shelf-${categoryOption.value}`} className={cn("w-full", isEmpty && "hidden")}>
-                          <div className="px-1 mb-3">
+                          return (
+                          <section key={`all-ai-shelf-${categoryOption.value}`} className={cn("w-full", isEmpty && "hidden")}>
+                            <div className="px-1 mb-3">
                             <div className="flex items-center justify-between gap-3">
                               <h3 className="text-base sm:text-lg font-bold text-white">
                                 {categoryOption.label}
@@ -1782,7 +1805,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                         </section>
                       )})}
                     </div>
-                  ) : (
+                  )) : (
                     <>
                       <HorizontalScrollContainer
                         cardWidth={280}
@@ -1882,16 +1905,31 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
             ) : tab === "ai-apps" ? (
               <div className="flex flex-col gap-6 mt-6">
                 {shouldShowGroupedAiApps ? (
-                  <div className="flex flex-col gap-7">
-                    {selectedUseCaseCategories.map((categoryOption) => {
-                      const count = categoryItemCounts[categoryOption.value];
-                      const isLoaded = count !== undefined;
-                      const isEmpty = isLoaded && count === 0;
-                      const showViewAll = !isLoaded || count > 4;
+                  allGroupedCategoriesEmpty ? (
+                    <div className="flex w-full col-span-full flex-col items-center justify-center pt-16 pb-8 px-4 text-center">
+                      <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="mb-2 opacity-60">
+                        <path d="M30 36h60l-24 28v20l-12-6V64L30 36Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" fill="none" className="text-muted-foreground"/>
+                        <path d="M30 36h60" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-muted-foreground"/>
+                        <circle cx="82" cy="38" r="14" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="1.5" className="text-border"/>
+                        <path d="M76 32l12 12M88 32L76 44" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-muted-foreground"/>
+                        <circle cx="48" cy="78" r="3" fill="currentColor" className="text-border"/>
+                        <circle cx="60" cy="84" r="3" fill="currentColor" className="text-border"/>
+                        <circle cx="72" cy="78" r="3" fill="currentColor" className="text-border"/>
+                      </svg>
+                      <p className="text-base font-semibold text-foreground/70 mb-1">No results found</p>
+                      <p className="text-sm text-muted-foreground">No items match your filters. Try adjusting or resetting them.</p>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-7">
+                      {selectedUseCaseCategories.map((categoryOption) => {
+                        const count = categoryItemCounts[categoryOption.value];
+                        const isLoaded = count !== undefined;
+                        const isEmpty = isLoaded && count === 0;
+                        const showViewAll = !isLoaded || count > 4;
 
-                      return (
-                      <section key={`ai-shelf-${categoryOption.value}`} className={cn("w-full", isEmpty && "hidden")}>
-                        <div className="px-1 mb-3">
+                        return (
+                        <section key={`ai-shelf-${categoryOption.value}`} className={cn("w-full", isEmpty && "hidden")}>
+                          <div className="px-1 mb-3">
                           <div className="flex items-center justify-between gap-3">
                             <h3 className="text-base sm:text-lg font-bold text-white">
                               {categoryOption.label}
@@ -1939,7 +1977,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                       </section>
                     )})}
                   </div>
-                ) : (
+                )) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-3 gap-y-5 w-full place-items-center sm:place-items-start">
                     <RentReel
                       href=""
