@@ -22,7 +22,7 @@ const WorkshopCTA = ({
   return (
     <section className="relative z-10 bg-background ">
       <div className="  max-w-[1400px] mx-auto px-4 sm:px-6 ">
-        <div className="relative rounded-3xl py-8 md:py-10 px-6 md:px-12 text-center overflow-hidden animate-in fade-in slide-in-from-bottom-10 duration-1000"
+        <div className="relative rounded-3xl py-8 md:py-10 px-6 md:px-12 text-left sm:text-center overflow-hidden animate-in fade-in slide-in-from-bottom-10 duration-1000"
              style={{
                background: 'linear-gradient(135deg, #2d1b69, #7c4dff, #4d7cff, #2d1b69)',
                backgroundSize: '300% 300%',
@@ -33,7 +33,7 @@ const WorkshopCTA = ({
           <div className="absolute top-0 left-0 w-64 h-64 rounded-full bg-white/5 blur-[60px] -translate-x-1/3 -translate-y-1/3 pointer-events-none" />
           <div className="absolute bottom-0 right-0 w-80 h-80 rounded-full bg-blue-500/10 blur-[70px] translate-x-1/3 translate-y-1/3 pointer-events-none" />
           
-          <div className="relative z-10 flex flex-col items-center gap-4 md:gap-5">
+          <div className="relative z-10 flex flex-col items-start sm:items-center gap-4 md:gap-5">
             <h2 className="font-display font-black text-[31px] md:text-[43px] lg:text-[50px] text-white tracking-tight leading-tight">
               {title.split('<br>').map((line, i) => (
                 <React.Fragment key={i}>
@@ -43,7 +43,7 @@ const WorkshopCTA = ({
               ))}
             </h2>
             
-            <p className="text-base md:text-lg lg:text-xl max-w-lg mx-auto text-[#f5f0ff]/70 leading-relaxed">
+            <p className="text-base md:text-lg lg:text-xl max-w-lg sm:mx-auto text-[#f5f0ff]/70 leading-relaxed">
               {description}
             </p>
 
@@ -63,7 +63,7 @@ const WorkshopCTA = ({
                 Reserve Your Spot
               </button>
             </div> */}
-            <div className="flex flex-wrap gap-4 justify-center pt-4">
+            <div className="flex flex-wrap gap-4 justify-start sm:justify-center pt-4">
                      <a
                   href="/ai-academy#workshops"
                   // className="px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-all text-sm sm:text-base font-semibold"

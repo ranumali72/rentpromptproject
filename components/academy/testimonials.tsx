@@ -329,8 +329,8 @@ const TestimonialsSection = () => (
       {/* Mobile: stacked — heading on top, single scrolling column below */}
       <div className="lg:hidden flex flex-col gap-6">
         <div>
-          <div className="text-muted-foreground font-semibold text-xs mb-2 tracking-wide uppercase">HEAR IT FROM THEM</div>
-          <h2 className="text-3xl font-bold text-secondary-foreground leading-tight">Ambitious People 🤍 Us</h2>
+          <div className="text-muted-foreground font-semibold text-xs mb-2 tracking-wide uppercase">MORE FROM THE COMMUNITY</div>
+          <h2 className="text-3xl font-bold text-secondary-foreground leading-tight">In Their Own Words</h2>
         </div>
         <div className="h-[600px]">
           <MarqueeColumn items={testimonials} reverse={false} />
@@ -342,13 +342,13 @@ const TestimonialsSection = () => (
 
         {/* Left: centered vertically */}
         <div className="w-2/5 flex-shrink-0">
-          <div className="text-muted-foreground font-semibold text-sm mb-3 tracking-wide uppercase">HEAR IT FROM THEM</div>
+          <div className="text-muted-foreground font-semibold text-sm mb-3 tracking-wide uppercase">More from the community</div>
           <h2 className="text-4xl xl:text-5xl font-bold text-secondary-foreground leading-tight mb-6">
-            Ambitious People 🤍 Us
-          </h2>
+            In Their Own Words
+            </h2>
           <p className="text-muted-foreground text-lg leading-relaxed mb-8">
-            Real stories from real people — teachers, dropouts, engineers, designers — who built something meaningful with AI.
-          </p>
+              Real stories from real people — teachers, dropouts, engineers, designers — who built something meaningful with AI.
+            </p>
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">16+</div>

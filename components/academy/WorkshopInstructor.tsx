@@ -22,109 +22,151 @@ interface WorkshopInstructorProps {
 }
 
 const WorkshopInstructor = ({ mentors, workshopTitle }: WorkshopInstructorProps) => {
+  const [isMobile, setIsMobile] = React.useState(false);
+  const [isPaused, setIsPaused] = React.useState(false);
+  
+  React.useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth <= 1024); // Mobile & Tablet
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
+
   // Ensure mentors is an array
   const mentorList = Array.isArray(mentors) ? mentors : [];
+  
+  // Conditionally use marquee: 
+  // 1. Always on mobile/tablet (isMobile)
+  // 2. On Desktop only if more than 2 mentors
+  const useMarquee = isMobile || mentorList.length > 2;
+  const displayMentors = useMarquee ? [...mentorList, ...mentorList] : mentorList;
 
   return (
-    <section id="mentor" className="relative z-10 py-12 md:py-20">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="mentor" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12 overflow-hidden">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
         {/* Section Heading */}
-        <div className="mb-12 md:mb-16">
-          {/* <p className="text-white/40 text-xs sm:text-sm font-bold uppercase tracking-[0.3em] mb-4">
-            MENTORS
-          </p> */}
-          <h2 className="text-[31px] md:text-[43px] lg:text-[67px] font-black text-white tracking-tight leading-tight text-center">
-            Know your <span className="text-transparent bg-clip-text bg-gradient-to-r from-white/70 via-white to-white/70 animate-gradient">mentors</span></h2>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-x-12 lg:gap-x-24 gap-y-16 max-w-5xl mx-auto">
-          {mentorList.map((mentor, index) => {
-            const imageUrl = mentor.image && typeof mentor.image === 'object' 
-              ? (mentor.image as any).url 
-              : (typeof mentor.image === 'string' ? mentor.image : null);
-
-            return (
-              <div key={index} className="flex flex-col group">
-                {/* Image and Socials Row */}
-                <div className="flex items-end gap-5 mb-8">
-                  {/* Image Container - Premium asymmetric rounding */}
-                  <div className="relative w-[240px] sm:w-[320px] lg:w-[280px] aspect-[1/1.1] rounded-[24px] rounded-tr-[100px] overflow-hidden bg-[#1a1a1a] border border-white/5 shadow-2xl">
-                    {imageUrl ? (
-                      <Image 
-                        src={imageUrl} 
-                        alt={mentor.name}
-                        fill
-                        className="object-cover transition-all duration-700 ease-in-out"
-                        sizes="(max-width: 768px) 300px, 400px"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-white/10">
-                        No Image
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Social Links Column - Positioned on the RIGHT side */}
-                  <div className="flex flex-col gap-3 pb-2 min-w-[40px]">
-                    <a 
-                      href={mentor.linkedin || "#"} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-lg bg-[#333333] flex items-center justify-center text-white hover:bg-white hover:text-black transition-all duration-300"
-                      title="LinkedIn"
-                    >
-                      <Linkedin className="w-5 h-5" />
-                    </a>
-                    <a 
-                      href={mentor.instagram || "#"} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-lg bg-[#333333] flex items-center justify-center text-white hover:bg-white hover:text-black transition-all duration-300"
-                      title="Instagram"
-                    >
-                      <Instagram className="w-5 h-5" />
-                    </a>
-                    <a 
-                      href={mentor.youtube || "#"} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-lg bg-[#333333] flex items-center justify-center text-white hover:bg-white hover:text-black transition-all duration-300"
-                      title="YouTube"
-                    >
-                      <Youtube className="w-5 h-5" />
-                    </a>
-                  </div>
-                </div>
-
-                {/* Name and Bio */}
-                <div className="space-y-3 max-w-[400px]">
-                  <h3 className="text-[24px] sm:text-[30px] font-bold text-white tracking-tight leading-none">
-                    {mentor.name}
-                  </h3>
-                  {mentor.bio && (
-                    <p className="text-white/60 text-sm sm:text-[15px] leading-relaxed font-normal">
-                      {mentor.bio}
-                    </p>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+        <div className="mb-12 md:mb-16 ">
+          <p className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">
+            YOUR INSTRUCTORS
+          </p>
+          <h2 className="heading-2 mb-2 text-secondary-foreground">
+            Meet The Mentors
+          </h2>
+          <p className="text-white/40 text-base md:text-lg font-medium max-w-2xl">
+            Not just teachers. Practitioners who&apos;ve shipped real AI products.
+          </p>
         </div>
       </div>
 
-      <style jsx>{`
-        .animate-gradient {
-          background-size: 200% 200%;
-          animation: gradient 8s linear infinite;
+      <div 
+        className="relative w-full overflow-hidden"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+      >
+        {useMarquee ? (
+          <div className="flex w-max animate-marquee" style={{ animationPlayState: isPaused ? 'paused' : 'running' }}>
+            {displayMentors.map((mentor, index) => (
+              <MentorCard key={`${mentor.name}-${index}`} mentor={mentor} isMarquee={true} />
+            ))}
+          </div>
+        ) : (
+          <div className="flex justify-center gap-12 lg:gap-24 max-w-5xl mx-auto px-4">
+            {mentorList.map((mentor, index) => (
+              <MentorCard key={index} mentor={mentor} isMarquee={false} />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <style jsx global>{`
+        @keyframes marquee {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
         }
-        @keyframes gradient {
-          0% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-          100% { background-position: 0% 50%; }
+        .animate-marquee {
+          animation: marquee 40s linear infinite;
         }
       `}</style>
     </section>
+  );
+};
+
+const MentorCard = ({ mentor, isMarquee }: { mentor: Mentor, isMarquee: boolean }) => {
+  const imageUrl = mentor.image && typeof mentor.image === 'object' 
+    ? (mentor.image as any).url 
+    : (typeof mentor.image === 'string' ? mentor.image : null);
+
+  return (
+    <div className={`flex flex-col group ${isMarquee ? 'mx-6 sm:mx-10 w-[280px] sm:w-[350px]' : 'w-full max-w-[400px]'}`}>
+      {/* Image and Socials Row */}
+      <div className="flex items-end gap-5 mb-8">
+        {/* Image Container - Premium asymmetric rounding */}
+        <div className="relative flex-shrink-0 w-[240px] sm:w-[280px] aspect-[1/1.1] rounded-[24px] rounded-tr-[100px] overflow-hidden bg-[#1a1a1a] border border-white/5 shadow-2xl">
+          {imageUrl ? (
+            <Image 
+              src={imageUrl} 
+              alt={mentor.name}
+              fill
+              className="object-cover transition-all duration-700 ease-in-out group-hover:scale-110"
+              sizes="(max-width: 768px) 300px, 400px"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-white/10">
+              No Image
+            </div>
+          )}
+        </div>
+
+        {/* Social Links Column */}
+        <div className="flex flex-col gap-3 pb-2 min-w-[40px]">
+          {mentor.linkedin && (
+            <a 
+              href={mentor.linkedin} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="w-10 h-10 rounded-lg bg-[#333333] flex items-center justify-center text-white hover:bg-white hover:text-black transition-all duration-300"
+              title="LinkedIn"
+            >
+              <Linkedin className="w-5 h-5" />
+            </a>
+          )}
+          {mentor.instagram && (
+            <a 
+              href={mentor.instagram} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="w-10 h-10 rounded-lg bg-[#333333] flex items-center justify-center text-white hover:bg-white hover:text-black transition-all duration-300"
+              title="Instagram"
+            >
+              <Instagram className="w-5 h-5" />
+            </a>
+          )}
+          {mentor.youtube && (
+            <a 
+              href={mentor.youtube} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="w-10 h-10 rounded-lg bg-[#333333] flex items-center justify-center text-white hover:bg-white hover:text-black transition-all duration-300"
+              title="YouTube"
+            >
+              <Youtube className="w-5 h-5" />
+            </a>
+          )}
+        </div>
+      </div>
+
+      {/* Name and Bio */}
+      <div className="space-y-3">
+        <h3 className="text-[24px] sm:text-[30px] font-bold text-white tracking-tight leading-none">
+          {mentor.name}
+        </h3>
+        {mentor.bio && (
+          <p className="text-white/60 text-sm sm:text-[15px] leading-relaxed font-normal">
+            {mentor.bio}
+          </p>
+        )}
+      </div>
+    </div>
   );
 };
 

@@ -319,9 +319,9 @@ interface VideoReelCarouselProps {
 
 const VideoReelCarousel = ({ 
   reels, 
-  badge = "SUCCESS STORIES", 
+  badge = "Real students. Real results.", 
   title, 
-  subtitle = "Real stories from professionals who took the leap." 
+  subtitle = "Tier-2 cities. Non-CS backgrounds. No prior coding. This is what happened." 
 }: VideoReelCarouselProps) => {
   const [isMobile, setIsMobile] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -344,14 +344,7 @@ const VideoReelCarousel = ({
   // Double the reels only for marquee (seamless loop)
   const displayReels = useMarquee ? [...reels, ...reels] : reels;
 
-  const displayTitle = title || (
-    <>
-      Ambitious People{" "}
-      <span className="text-3xl sm:text-4xl md:text-5xl font-bold text-secondary-foreground">
-        love RentPrompts
-      </span>
-    </>
-  );
+
 
   return (
     <section 
@@ -359,11 +352,13 @@ const VideoReelCarousel = ({
       onMouseLeave={() => setIsPaused(false)}
       style={{ width: "100%", padding: isMobile ? "48px 0" : "80px 0", background: "#09090b", overflow: "hidden" }}
     >
-      <div style={{ maxWidth: 1400, margin: "0 auto", padding: isMobile ? "0 16px" : "0 32px" }}>
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <div style={{ marginBottom: isMobile ? 32 : 56 }}>
-          <p className="text-muted-foreground" style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 12 }}>{badge}</p>
-          <h2 style={{ color: "#fff", fontSize: isMobile ? 28 : 46, fontWeight: 600, lineHeight: 1.1, margin: "0 0 10px 0" }}>{displayTitle}</h2>
-          <p style={{ color: "rgba(255,255,255,0.65)", fontSize: isMobile ? 15 : 18, margin: 0, maxWidth: 650 }}>{subtitle}</p>
+          <p className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">{badge}</p>
+             <h2 className="heading-2 mb-2 text-secondary-foreground">
+       People Who Actually Built
+      </h2>
+          <p className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">{subtitle}</p>
         </div>
       </div>
 

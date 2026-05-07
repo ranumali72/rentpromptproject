@@ -2,54 +2,39 @@
 
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, Monitor } from 'lucide-react';
+import { Check, ArrowRight } from 'lucide-react';
+import { cn } from "@/lib/utils";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function formatDuration(schedule: any): string {
-  if (!schedule?.duration) return 'Duration TBA';
+  if (!schedule?.duration) return '2-hour';
   const d = schedule.duration;
-  if (d < 1) return `${Math.round(d * 60)} minutes`;
-  if (d === 1) return '1 hour';
-  if (d < 24) return `${d} hours`;
-  const days = Math.round(d / 24);
-  return `${days} ${days === 1 ? 'day' : 'days'}`;
+  return `${d}-hour`;
 }
 
-function formatDateTime(schedule: any): string {
-  if (!schedule?.startDate) return 'Date TBA';
-  const d = new Date(schedule.startDate);
-  const day = d.toLocaleDateString('en-IN', { weekday: 'long' });
-  const date = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' });
-  const time = d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
-  return `${day}: ${date} | ${time}`;
+function formatPrice(price: number): string {
+  return `₹${price.toLocaleString('en-IN')}`;
 }
 
-function formatPrice(pricing: any): string {
-  const price = pricing?.price ?? 0;
-  const symbol = (pricing?.currency || 'INR') === 'INR' ? '₹' : '$';
-  if (price === 0) return 'FREE';
-  return `${symbol}${price.toLocaleString('en-IN')}`;
-}
+// ─── Countdown Box ────────────────────────────────────────────────────────────
+const TimeBox = ({ value, label }: { value: number; label: string }) => (
+  <div className="flex flex-col items-center bg-white/[0.03] border border-white/10 rounded-xl p-2 sm:p-2.5 min-w-[60px] sm:min-w-[70px]">
+    <span className="text-white font-black text-lg sm:text-xl tabular-nums leading-none mb-1">
+      {value.toString().padStart(2, '0')}
+    </span>
+    <span className="text-white/30 text-[7px] sm:text-[8px] font-bold uppercase tracking-widest">{label}</span>
+  </div>
+);
 
-function getLocation(workshop: any): string {
-  const platform = workshop?.onlineDetails?.platform?.trim();
-  if (workshop?.mode === 'online') return platform || 'RentPrompts Platform';
-  if (workshop?.mode === 'offline' && workshop?.location?.city) return workshop.location.city;
-  if (workshop?.mode === 'hybrid') return `${platform || 'RentPrompts Platform'} + Offline`;
-  return workshop?.location?.country || platform || 'RentPrompts Platform';
-}
-
-// ─── Countdown ────────────────────────────────────────────────────────────────
 const CountdownTimer = ({ targetDate }: { targetDate: string }) => {
-  const [timeLeft, setTimeLeft] = useState<{ d: number; h: number; m: number; s: number } | null>(null);
+  const [timeLeft, setTimeLeft] = useState<{ h: number; m: number; s: number } | null>(null);
 
   useEffect(() => {
     const calc = () => {
       const diff = +new Date(targetDate) - +new Date();
       if (diff <= 0) { setTimeLeft(null); return; }
       setTimeLeft({
-        d: Math.floor(diff / (1000 * 60 * 60 * 24)),
-        h: Math.floor((diff / (1000 * 60 * 60)) % 24),
+        h: Math.floor((diff / (1000 * 60 * 60))),
         m: Math.floor((diff / 1000 / 60) % 60),
         s: Math.floor((diff / 1000) % 60),
       });
@@ -59,121 +44,197 @@ const CountdownTimer = ({ targetDate }: { targetDate: string }) => {
     return () => clearInterval(t);
   }, [targetDate]);
 
-  if (!timeLeft) return null;
-
-  const units = [
-    { v: timeLeft.d, l: 'Days' },
-    { v: timeLeft.h, l: 'Hrs' },
-    { v: timeLeft.m, l: 'Mins' },
-    { v: timeLeft.s, l: 'Secs' },
-  ];
+  const h = timeLeft?.h || 0;
+  const m = timeLeft?.m || 0;
+  const s = timeLeft?.s || 0;
 
   return (
-    <>
-    {/* <div className="w-full text-center space-y-2 pb-4 border-b border-white/8"> */}
-      {/* <p className="text-white/40 text-xs font-semibold uppercase tracking-widest">Workshop begins in</p> */}
-      <div className="flex items-end justify-center gap-2 sm:gap-3">
-        {units.map((u, i) => (
-          <div key={u.l} className="flex items-end gap-2 sm:gap-3">
-            <div className="flex flex-col items-center">
-              <span className="text-white font-black text-3xl sm:text-4xl tabular-nums leading-none">
-                {u.v.toString().padStart(2, '0')}
-              </span>
-              <span className="text-white/30 text-[10px] font-bold uppercase tracking-wider mt-1">{u.l}</span>
-            </div>
-            {i < 3 && <span className="text-white/20 font-black text-2xl mb-4">:</span>}
-          </div>
-        ))}
-      </div>
-    </>
+    <div className="flex items-center justify-start sm:justify-center gap-2 sm:gap-2.5">
+      <TimeBox value={h} label="HRS" />
+      <span className="text-secondary-foreground font-black text-lg sm:text-xl mb-4">:</span>
+      <TimeBox value={m} label="MIN" />
+      <span className="text-secondary-foreground font-black text-xl sm:text-xl mb-4">:</span>
+      <TimeBox value={s} label="SEC" />
+    </div>
   );
 };
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 export interface WorkshopEnrollCTAProps {
   workshop: any;
-  isDownloadingBrochure?: boolean;
   onEnroll: () => void;
-  onDownloadBrochure?: () => void;
   showCounter?: boolean;
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
 export default function WorkshopEnrollCTA({
   workshop,
-  isDownloadingBrochure = false,
   onEnroll,
-  onDownloadBrochure,
   showCounter = true,
 }: WorkshopEnrollCTAProps) {
-  const isFree = workshop?.pricing?.isFree || workshop?.pricing?.price === 0;
-  const price = formatPrice(workshop?.pricing);
+  const currentPrice = workshop?.pricing?.price ?? 99;
+  const originalPrice = workshop?.pricing?.originalPrice ?? 999;
+  const priceDisplay = formatPrice(currentPrice);
+  const originalPriceDisplay = formatPrice(originalPrice);
+  
+  const durationText = formatDuration(workshop?.schedule);
   const targetDate = workshop?.registrationDeadline || workshop?.schedule?.startDate;
-  const dateTime = formatDateTime(workshop?.schedule);
-  const duration = formatDuration(workshop?.schedule);
-  const location = getLocation(workshop);
-  const urgencyNumber = workshop?.urgencyNumber;
-  const urgencyText = workshop?.urgencyText;
-  const hasBrochure = !!workshop?.brochure;
+  const urgencyNumber = workshop?.urgencyNumber || 25;
+
+  const features = [
+    `${durationText} fully live hands-on session`,
+    "Build & deploy a real AI SaaS product",
+    "Exclusive Prompt bundle — included free",
+    "RentPrompts platform lifetime access",
+    "Portfolio-ready live project to keep",
+    "Certificate of completion",
+    "Access to 31K+ builder community"
+  ];
+
+  const registerSteps = [
+    { title: "Instant confirmation + receipt to your email" },
+    { title: "Prompt bundle delivered to your RentPrompts account within 10 mins" },
+    { title: "WhatsApp group invite sent 24hrs before the workshop" },
+    { title: "Show up with a laptop. Build something. Take it home." }
+  ];
 
   return (
-    <div className="w-full mx-auto group relative p-12 md:p-16 rounded-[3.5rem] border border-input bg-background transition-all duration-500 shadow-2xl overflow-hidden">
-      
-      {/* Inner content */}
-      <div className="flex flex-col items-center gap-12 text-center">
-
-        {/* Countdown */}
-        {showCounter && targetDate && <CountdownTimer targetDate={targetDate} />}
-
-        {/* Meta row */}
-        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-white/40 text-sm font-medium">
-          <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-purple-400/80 flex-shrink-0" />
-            <span>{dateTime}</span>
-          </div>
-          <span className="text-white/5 hidden sm:inline">|</span>
-          <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-purple-400/80 flex-shrink-0" />
-            <span>{duration}</span>
-          </div>
-          <span className="text-white/5 hidden sm:inline">|</span>
-          <div className="flex items-center gap-2">
-            <Monitor className="w-4 h-4 text-purple-400/80 flex-shrink-0" />
-            <span>{location}</span>
-          </div>
+    <section className="w-full  relative overflow-hidden bg-background">
+      <div className="max-w-6xl mx-auto px-4">
+        
+        {/* Mobile Header - Standardized Layout */}
+        <div className="lg:hidden text-left mb-10 space-y-4">
+          <p className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">YOUR SEAT IS WAITING</p>
+          <h2 className="heading-2 mb-2 text-secondary-foreground">One Decision. <br/> <span className="text-secondary-foreground">{priceDisplay}.</span></h2>
+          <p className="text-white/40 text-base md:text-lg font-medium max-w-2xl">Stop learning about AI. Start shipping with it.</p>
         </div>
 
-        {/* Buttons Row */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-5 w-full">
-          <Button
-            size="lg"
-            variant="gradient"
-            className="w-full sm:w-auto min-w-[220px] font-bold py-7 text-base rounded-full hover:scale-[1.03] active:scale-95 transition-all duration-300 shadow-lg shadow-purple-500/10"
-            onClick={onEnroll}
-          >
-            {isFree ? 'Get Free Access' : `Enroll Now ${price}`}
-          </Button>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start">
+          
+          {/* Left Column: Heading + Steps + Desktop Button (Hidden on Mobile) */}
+          <div className="hidden lg:block space-y-10 lg:pt-4">
+            <div className="space-y-4">
+              <p className="text-secondary-foreground font-bold text-xs uppercase tracking-widest">LAST STEP TO ENROLL</p>
+              <h2 className="heading-2 mb-2 text-secondary-foreground">
+                One Decision. <br /> <span className="text-secondary-foreground">{priceDisplay}.</span>
+              </h2>
+              <h3 className="text-white/40 text-base md:text-lg font-medium max-w-2xl">What happens after you register</h3>
+            </div>
 
-          {hasBrochure && onDownloadBrochure && (
-            <Button
-              onClick={onDownloadBrochure}
-              disabled={isDownloadingBrochure}
-              variant="outline"
-              className="w-full sm:w-auto min-w-[220px] font-bold py-7 text-base rounded-full border-white/10 bg-white/[0.02] hover:bg-white/[0.05] hover:scale-[1.03] active:scale-95 transition-all duration-300"
-            >
-              {isDownloadingBrochure ? 'Downloading...' : 'Download Brochure'}
-            </Button>
-          )}
+            <div className="space-y-5">
+              {registerSteps.map((step, i) => (
+                <div key={i} className="flex gap-4 items-start">
+                  <div className="w-6 h-6 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-[10px] font-black text-secondary-foreground flex-shrink-0 mt-0.5">
+                    {i + 1}
+                  </div>
+                  <p className="text-white/60 text-[15px] font-medium leading-snug">{step.title}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-4">
+              <Button
+                onClick={onEnroll}
+                variant="gradient"
+                size="lg"
+                className="px-12 py-8 text-lg font-black rounded-2xl hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 shadow-xl shadow-secondary-foreground/10 flex items-center gap-4"
+              >
+                Enroll Now — {priceDisplay} <ArrowRight className="w-5 h-5" />
+              </Button>
+            </div>
+          </div>
+
+          {/* Right Column: Pricing & Info Card */}
+          <div className="relative w-full max-w-lg mx-auto lg:mx-0">
+            {/* Background Glow */}
+            <div className="absolute -inset-4 bg-secondary-foreground/10 blur-[60px] rounded-full opacity-30" />
+            
+            <div className="relative bg-[#09090b] border border-white/10 rounded-[2.5rem] overflow-hidden shadow-2xl">
+              
+              {/* Batch Banner */}
+              <div className="bg-gradient-to-r from-secondary-foreground/20 to-purple-500/10 py-4 px-6 text-left lg:text-center border-b border-white/5">
+                <span className="text-[10px] sm:text-xs font-black text-white/80 tracking-widest uppercase">
+                  🔥 LIMITED SEATS · PRICE INCREASES AFTER THIS BATCH
+                </span>
+              </div>
+
+              <div className="p-7 sm:p-10 space-y-8">
+                {/* Price Display */}
+                <div className="flex flex-col items-center space-y-6">
+                  <div className="flex items-center gap-3">
+                    <span className="text-muted-foreground text-2xl font-black line-through">{originalPriceDisplay}</span>
+                    <span className="text-white text-2xl font-black">→</span>
+                    <span className="text-secondary-foreground text-5xl font-black">{priceDisplay}</span>
+                  </div>
+                  <p className="text-white/40 text-[13px] font-medium">
+                    Price goes back to {originalPriceDisplay} once this batch fills.
+                  </p>
+                </div>
+
+                {/* Features Checklist */}
+                <div className="space-y-4">
+                  {features.map((item, i) => (
+                    <div key={i} className="flex items-center gap-3.5">
+                      <div className="w-5 h-5 rounded-full bg-green-500/10 border border-green-500/20 flex items-center justify-center flex-shrink-0">
+                        <Check className="w-3 h-3 text-green-500 stroke-[4]" />
+                      </div>
+                      <p className="text-white/80 text-[14px] sm:text-[15px] font-medium leading-tight">{item}</p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Countdown Timer */}
+                <div className="bg-white/[0.02] border border-white/5 rounded-[2rem] p-6 text-left sm:text-center space-y-4">
+                  <p className="text-white/40 text-[9px] font-black uppercase tracking-[0.2em]">⏳ OFFER CLOSES IN</p>
+                  {showCounter && targetDate && <CountdownTimer targetDate={targetDate} />}
+                </div>
+
+                {/* Seats Progress */}
+                <div className="space-y-3">
+                  <div className="flex justify-between items-end">
+                    <span className="text-white/40 text-[10px] font-bold uppercase tracking-wide">Seats taken this week</span>
+                    <span className="text-secondary-foreground text-[10px] font-bold uppercase tracking-wider">Only {urgencyNumber} seats left</span>
+                  </div>
+                  <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
+                    <div 
+                      className="h-full bg-gradient-to-r from-secondary-foreground to-purple-500 rounded-full"
+                      style={{ width: '80%' }}
+                    />
+                  </div>
+                </div>
+
+                {/* Mobile-only section: Button + Registration Steps INSIDE the card */}
+                <div className="lg:hidden space-y-8">
+                  <Button
+                    onClick={onEnroll}
+                    variant="gradient"
+                    size="lg"
+                    className="w-full py-8 text-lg font-black rounded-2xl active:scale-[0.98] transition-all duration-300 shadow-xl shadow-secondary-foreground/10 flex items-center justify-center gap-3"
+                  >
+                    Enroll Now — {priceDisplay} <ArrowRight className="w-5 h-5" />
+                  </Button>
+
+                  {/* Steps moved inside the card for mobile */}
+                  <div className="pt-8 border-t border-white/5 space-y-6">
+                    <h3 className="text-white/90 text-sm font-black uppercase tracking-[0.2em]">What happens after you register</h3>
+                    <div className="space-y-5">
+                      {registerSteps.map((step, i) => (
+                        <div key={i} className="flex gap-4 items-start">
+                          <div className="w-5 h-5 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-[9px] font-black text-secondary-foreground flex-shrink-0 mt-0.5">
+                            {i + 1}
+                          </div>
+                          <p className="text-white/60 text-[13px] font-medium leading-relaxed">{step.title}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
         </div>
-
-        {/* Urgency */}
-        {(urgencyNumber || urgencyText) && (
-          <p className="text-white/40 text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em]">
-            ⚡ {urgencyNumber ? `Only ${urgencyNumber} ` : ''}{urgencyText || 'Limited seats — hurry up'}
-          </p>
-        )}
-
       </div>
-    </div>
+    </section>
   );
 }

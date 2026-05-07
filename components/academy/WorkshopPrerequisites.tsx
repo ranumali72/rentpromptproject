@@ -51,18 +51,17 @@ const WorkshopPrerequisites = ({ prerequisites }: WorkshopPrerequisitesProps) =>
     <section id="prerequisites" className="relative w-full overflow-hidden">
       <div className="max-w-7xl mx-auto w-full">
 
-        {/* Section Heading */}
-        <div className="flex flex-col items-center mb-16 sm:mb-24">
-          <h2 className="text-[35px] md:text-[50px] lg:text-[70px] font-black text-white tracking-tighter leading-tight text-center">
-            <span className="text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-white/40">
-              Pre-requisites
-            </span>
+        {/* Section Heading - Updated to match Mentor pattern */}
+        <div className="flex flex-col items-start mb-16 sm:mb-24 space-y-4">
+          <p className="text-secondary-foreground font-bold text-xs sm:text-sm uppercase tracking-[0.3em]">
+            THE FOUNDATION
+          </p>
+          <h2 className="text-[35px] md:text-[50px] lg:text-[70px] font-black text-white tracking-tighter leading-none text-left">
+            Workshop <span className="text-secondary-foreground">Pre-requisites</span>
           </h2>
-          <div className="mt-3 md:mt-5 flex flex-col items-center gap-2">
-            <p className="text-purple-400 text-base md:text-lg font-semibold max-w-xl text-center tracking-wide mt-1">
-              What You Need to Get Started for this workshop
-            </p>
-          </div>
+          <p className="text-white/40 text-base md:text-lg font-medium max-w-2xl">
+            What You Need to Get Started for this workshop
+          </p>
         </div>
 
         <div className="relative z-10 w-full">

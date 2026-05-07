@@ -11,6 +11,7 @@ import TestimonialsSection from "@/components/academy/testimonials";
 import WorkshopCTAWrapper from "@/components/academy/WorkshopCTAWrapper";
 import { generatePageMetadata } from "@/app/utils/metadataforslug";
 import VideoReelCarousel, { ACADEMY_CAROUSEL } from "@/components/academy/VideoReelCarousel";
+import WorkshopFAQ from "@/components/academy/WorkshopFAQ";
 
 export async function generateMetadata({
   params,
@@ -53,7 +54,7 @@ export default async function WorkshopPage({
     }
 
     return (
-      <>
+      <div className="w-full overflow-x-hidden">
         {/* Academy header */}
         <AcademyNavbar />
         {/* Global loader overlay */}
@@ -64,44 +65,16 @@ export default async function WorkshopPage({
 
         {/* Bottom Sections with consistent spacing */}
         <div className="space-y-8 sm:space-y-[73px] md:space-y-[105px] pb-20">
-          {/* More Workshops section / Gift Section */}
-          <MoreWorkshops 
-            currentWorkshopId={workshop.id} 
-            workshopTitle={workshop.title} 
-            limit={4} 
-            giftUrl={workshop.giftUrl}
-            workshop={workshop}
-          />
-
-          {/* Popular Courses section */}
-          {/* <PopularCoursesSlider
-            title={
-              <div className="flex flex-col items-center mb-10 sm:mb-12">
-                <h2 className="text-[31px] md:text-[43px] lg:text-[67px] font-black text-white tracking-tight leading-tight text-center">
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-white/70 via-white to-white/70 animate-gradient">Popular Courses</span>
-                </h2>
-              </div>
-            }
-            subtitle={null}
-            sectionClassName="bg-background"
-          /> */}
-
-          {/* Success Stories Video Reel */}
-          {/* <VideoReelCarousel
-            reels={ACADEMY_CAROUSEL}
-            badge="STUDENT STORIES"
-            title="What Our Students Say"
-            subtitle="Watch real results from students who completed our workshops."
-          /> */}
-             {/* Testimonials */}
-               {/* <TestimonialsSection /> */}
-            <WorkshopCTAWrapper  workshop={workshop as any} />
-         </div>
+          {/* FAQ Section */}
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+            <WorkshopFAQ />
+          </div>
+        </div>
 
         {/* Academy Footer - no courseId here, workshop has its own sticky bar */}
         <AcademyFooter />
         <WorkshopViewTracker workshopId={workshop.id} />
-      </>
+      </div>
     );
   } catch (error) {
     // console.error('Error in WorkshopPage:', error);
