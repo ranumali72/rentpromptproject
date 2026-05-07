@@ -134,6 +134,17 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                         </span>
                       )}
                     </div>
+                    <div className="text-foreground/40 group-hover:text-foreground/60 transition-colors">
+                      {isExpanded ? (
+                        <svg width="10" height="2" viewBox="0 0 10 2" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M1 1H9" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                        </svg>
+                      ) : (
+                        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M5 1V9M1 5H9" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                        </svg>
+                      )}
+                    </div>
                   </button>
                 ) : (
                   <div className="flex items-center gap-3 mb-2">
