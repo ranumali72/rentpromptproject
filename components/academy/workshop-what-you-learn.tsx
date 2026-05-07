@@ -44,7 +44,7 @@ export function WorkshopWhatYouLearn({ items }: WorkshopWhatYouLearnProps) {
   if (!items || items.length === 0) return null;
 
   return (
-    <section className="w-full bg-transparent py-6 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12 overflow-hidden">
+    <section className="w-full bg-transparent py-6 sm:py-12 md:py-10 pb-8 sm:pb-10 md:pb-12 overflow-hidden">
       <div className="max-w-[1400px] ">
         <div className="mb-10 sm:mb-16 ">
           <p className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">

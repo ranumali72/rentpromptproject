@@ -323,7 +323,7 @@ const MarqueeColumn = ({
 };
 
 const TestimonialsSection = () => (
-  <section className="w-full py-12 sm:py-16 pb-16 sm:pb-24 overflow-hidden">
+  <section className="w-full py-10 sm:py-10 pb-16 sm:pb-10 overflow-hidden">
     <div className="max-w-full mx-auto px-4 md:px-6 lg:px-8">
 
       {/* Mobile: stacked — heading on top, single scrolling column below */}

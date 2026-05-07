@@ -488,7 +488,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
     <>
       {/* ── NEW HERO SECTION ─────────────────────────────────────── */}
       <div className='max-w-[1400px] mx-auto px-4 sm:px-6'>
-      <div className="relative overflow-hidden pt-28 sm:pt-32 pb-4 sm:pb-24">
+      <div className="relative overflow-hidden pt-28 sm:pt-32 pb-4 sm:pb-10">
         {/* Background glow effects */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1000px] h-[600px] bg-purple-600/5 blur-[120px] rounded-full pointer-events-none" />
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-purple-500/5 blur-[100px] rounded-full pointer-events-none" />
