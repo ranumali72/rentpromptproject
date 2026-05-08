@@ -170,8 +170,7 @@ export default function GamePlayPage() {
   useEffect(() => {
     const raw = sessionStorage.getItem("gameRound")
     if (!raw) {
-      toast.error("No active round found. Please start a new game.")
-      router.replace("/ai-games")
+      router.replace("/ai-games/say-what-you-see")
       return
     }
     setRoundData(JSON.parse(raw))

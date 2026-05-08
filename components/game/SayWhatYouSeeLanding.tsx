@@ -137,15 +137,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
   const [gamePlans, setGamePlans] = useState<DynamicPlan[]>([])
   const autoplayFiredRef = useRef(false)
 
-  // Sync guest state when user logs in
-  useEffect(() => {
-    if (user && trial.guestToken) {
-      import('@/services/game/gameService').then(({ syncGuestTrialState }) => {
-        syncGuestTrialState(trial.guestToken!).catch(() => {})
-      })
-      emitGameEvent('GUEST_TRIAL_SYNCED', { userId: user.id, guestToken: trial.guestToken })
-    }
-  }, [user, trial.guestToken])
+  // Guest sync is handled inside useTrialSession automatically on user change
 
   // Paywall is shown only when user actively tries to start a game and gets blocked.
   // Never auto-show on page load — avoids stale cache triggering popup before server confirms.
@@ -333,7 +325,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
         isLoggedIn={trial.isLoggedIn}
         userId={user?.id ?? null}
         guestToken={trial.guestToken}
-        coinBalance={(user as any)?.coinBalance || 0}
+        coinBalance={trial.coinBalance}
         plans={gamePlans}
         guestCoinsEarned={trial.guestCoinsEarned}
         onClose={() => setShowPaywall(false)}
@@ -353,7 +345,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
               })
               const data = await res.json()
               if (data.success) {
-                toast.success(`${getPlanLabel(gamePlans, planId)} activated! ${data.playsAdded} plays added 🎮`)
+                toast.success(`${getPlanLabel(gamePlans, planId)} activated! ${data.creditsAdded} Credits added 🎮`)
                 emitGameEvent('PLAN_PURCHASED', { userId: user?.id, planId, method: 'wallet' })
                 setShowPaywall(false)
                 setTimeout(() => window.location.reload(), 800)
@@ -417,7 +409,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
                   const verifyData = await verifyRes.json()
                   if (verifyData.success) {
                     toast.dismiss()
-                    toast.success(`${getPlanLabel(gamePlans, planId)} activated! Enjoy your plays 🎮`)
+                    toast.success(`${getPlanLabel(gamePlans, planId)} activated! Credits added 🎮`)
                     emitGameEvent('PLAN_PURCHASED', { userId: user?.id, planId })
                     setShowPaywall(false)
                     // Refetch trial status so buttons unlock immediately
@@ -462,27 +454,39 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
           </div>
         )}
 
-        {/* Guest earnings banner */}
-        {!trial.isLoading && !trial.isLoggedIn && trial.guestCoinsEarned > 0 && (
-          <div className="mx-auto mb-5 max-w-sm rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-[11px] font-bold text-emerald-300">
-            💰 You've earned {trial.guestCoinsEarned} Joules! Sign up to claim them.
-          </div>
-        )}
+        {/* Guest earnings wallet shown inside TrialProgressDots */}
 
-        {/* Trial progress dots */}
-        {!trial.isLoading && !trial.isPremium && (
+        {/* Trial progress — always rendered (uses stale cache or skeleton while loading) */}
+        {!trial.isPremium && (
           <div className="mx-auto mb-5">
-            <TrialProgressDots
-              gameCredits={trial.gameCredits}
-              creditCosts={trial.creditCosts}
-              initialFreeGames={trial.maxPlays}
-              isLoggedIn={trial.isLoggedIn}
-              isPremium={trial.isPremium}
-              onGetMore={() => {
-                if (!trial.isLoggedIn) { openModal('signup'); return }
-                setShowPaywall(true)
-              }}
-            />
+            {trial.isLoading && !trial.gameCredits ? (
+              // Skeleton shown only on very first ever visit (no cache yet)
+              <div className="w-full max-w-sm mx-auto flex flex-col gap-2 animate-pulse">
+                <div className="flex items-center justify-between">
+                  <div className="h-4 w-32 rounded bg-white/10" />
+                  <div className="h-6 w-20 rounded-full bg-white/10" />
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-white/10" />
+                <div className="flex gap-2">
+                  <div className="h-6 w-24 rounded-full bg-white/10" />
+                  <div className="h-6 w-28 rounded-full bg-white/10" />
+                  <div className="h-6 w-24 rounded-full bg-white/10" />
+                </div>
+              </div>
+            ) : (
+              <TrialProgressDots
+                gameCredits={trial.gameCredits}
+                creditCosts={trial.creditCosts}
+                initialFreeGames={trial.maxPlays}
+                isLoggedIn={trial.isLoggedIn}
+                isPremium={trial.isPremium}
+                guestCoinsEarned={trial.guestCoinsEarned}
+                onGetMore={() => {
+                  if (!trial.isLoggedIn) { openModal('signup'); return }
+                  setShowPaywall(true)
+                }}
+              />
+            )}
           </div>
         )}
 
@@ -612,17 +616,42 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
             </div>
           </div>
 
-          <div className="mb-5 flex flex-col justify-between gap-3 rounded-2xl border border-[#352c45] bg-[#15102a] px-4 py-3 md:flex-row md:items-center">
-            <div className="text-left">
-              <p className="text-xs uppercase tracking-wide text-gray-400">Daily Challenge</p>
-              <p className="text-xl font-black leading-tight sm:text-2xl">Reset in {dailyResetCountdown}</p>
-              <p className="mt-1 text-xs text-gray-300 sm:text-sm">Complete 3 rounds today and earn a bonus reward.</p>
+          <div className="mb-5 flex flex-col justify-between gap-3 rounded-2xl border border-[#352c45] bg-[#15102a] px-4 py-4 md:flex-row md:items-center">
+            <div className="flex flex-col gap-1.5 text-left min-w-0">
+              <p className="text-xs uppercase tracking-wide text-gray-400">Leaderboard closes in</p>
+              <p className="text-2xl font-black leading-none">{dailyResetCountdown}</p>
+
+              {/* Real live stats */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-0.5">
+                {topUser && (
+                  <span className="text-xs text-gray-300 flex items-center gap-1">
+                    🏆 <span className="text-white font-semibold">{topUser.username}</span>
+                    <span className="text-gray-500">leading with</span>
+                    <span className="text-yellow-400 font-bold">{topUser.totalEarned.toLocaleString()} J</span>
+                  </span>
+                )}
+                {totalJoules > 0 && (
+                  <span className="text-xs text-gray-500">
+                    · {totalJoules.toLocaleString()} J awarded today
+                  </span>
+                )}
+              </div>
+
+              {/* Streak bonus hint */}
+              <p className="text-[11px] text-gray-500 mt-0.5">
+                {strikeInfo && strikeInfo.strikeCount >= 10
+                  ? `🔥 ${strikeInfo.strikeCount}-day streak active — +5 bonus Joules per round`
+                  : strikeInfo && strikeInfo.strikeCount > 0
+                    ? `${strikeInfo.strikeCount}-day streak · 10 days = +5 bonus Joules per round`
+                    : 'Build a 10-day streak to earn +5 bonus Joules on every round'}
+              </p>
             </div>
+
             <button
               onClick={() => document.getElementById("difficulty-cards")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-              className="rounded-full bg-violet-500 px-5 py-2 text-sm font-bold text-white hover:bg-violet-400"
+              className="flex-shrink-0 rounded-full bg-violet-500 px-5 py-2 text-sm font-bold text-white hover:bg-violet-400 transition-colors"
             >
-              Play Now
+              Compete Now
             </button>
           </div>
         </div>

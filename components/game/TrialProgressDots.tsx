@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Clock } from 'lucide-react'
+import Image from 'next/image'
+
 
 interface CreditCosts {
   easy: number
@@ -15,27 +16,15 @@ interface Props {
   initialFreeGames: number
   isLoggedIn: boolean
   isPremium: boolean
+  guestCoinsEarned?: number
   onGetMore?: () => void
 }
 
-function getMidnightSeconds() {
-  const now = new Date()
-  const midnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1))
-  return Math.max(0, Math.floor((midnight.getTime() - now.getTime()) / 1000))
-}
-
-function formatCountdown(s: number) {
-  const h = Math.floor(s / 3600)
-  const m = Math.floor((s % 3600) / 60)
-  return h > 0 ? `${h}h ${m}m` : `${m}m`
-}
-
-export default function TrialProgressDots({ gameCredits, creditCosts, initialFreeGames, isLoggedIn, isPremium, onGetMore }: Props) {
+export default function TrialProgressDots({ gameCredits, creditCosts, initialFreeGames, isLoggedIn, isPremium, guestCoinsEarned = 0, onGetMore }: Props) {
   if (isPremium) return null
 
   const canPlayAny = gameCredits >= Math.min(creditCosts.easy, creditCosts.medium, creditCosts.hard)
   const canPlayHard = gameCredits >= creditCosts.hard
-  const [seconds, setSeconds] = useState(0)
 
   // Segment count = gameCredits capped at 20; beyond 20 use a solid bar
   const MAX_SEGS = 20
@@ -65,34 +54,21 @@ export default function TrialProgressDots({ gameCredits, creditCosts, initialFre
     return () => clearInterval(id)
   }, [gameCredits, useSegments])
 
-  useEffect(() => {
-    setSeconds(getMidnightSeconds())
-    const id = setInterval(() => setSeconds(s => Math.max(0, s - 1)), 1000)
-    return () => clearInterval(id)
-  }, [])
-
   return (
     <div className="w-full max-w-sm mx-auto flex flex-col gap-2">
 
-      {/* Row 1 — balance + timer + button */}
+      {/* Row 1 — balance + recharge button */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-baseline gap-1.5">
           <span className={`text-xl font-bold leading-none ${creditsColor}`}>{gameCredits}</span>
           <span className="text-xs text-white/30">{gameCredits === 1 ? 'credit' : 'credits'} remaining</span>
         </div>
-
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1 text-[11px] text-white/35">
-            <Clock className="h-3 w-3" />
-            <span>{formatCountdown(seconds)}</span>
-          </div>
-          <button
-            onClick={onGetMore}
-            className="text-[11px] font-medium px-3 py-1 rounded-full bg-violet-600/80 hover:bg-violet-500 text-white transition-colors"
-          >
-            Get more ↗
-          </button>
-        </div>
+        <button
+          onClick={onGetMore}
+          className="text-[11px] font-medium px-3 py-1 rounded-full bg-violet-600/80 hover:bg-violet-500 text-white transition-colors"
+        >
+          Recharge ↗
+        </button>
       </div>
 
       {/* Row 2 — segmented bar (≤20 credits) or solid bar (>20 credits) */}
@@ -127,6 +103,51 @@ export default function TrialProgressDots({ gameCredits, creditCosts, initialFre
           Hard · {creditCosts.hard} Credits
         </span>
       </div>
+
+      {/* Guest wallet card */}
+      {!isLoggedIn && guestCoinsEarned > 0 && (
+        <div className="relative overflow-hidden rounded-2xl border border-border bg-secondary p-4">
+          {/* primary colour glow top-right */}
+          <div className="pointer-events-none absolute -top-5 -right-5 h-20 w-20 rounded-full bg-primary/20 blur-2xl" />
+          {/* shimmer line at top */}
+          <div className="pointer-events-none absolute top-0 left-[15%] h-px w-[70%] bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+
+          <div className="flex items-center justify-between gap-3">
+            {/* Left: icon + earned amount */}
+            <div className="flex items-center gap-3">
+              <Image
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                alt="Joules"
+                width={32}
+                height={32}
+                className="flex-shrink-0 drop-shadow-sm"
+              />
+              <div>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-2xl font-black leading-none text-foreground">
+                    {guestCoinsEarned}
+                  </span>
+                  <span className="text-xs font-semibold text-white">
+                    Joules earned
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* CTA */}
+            <button
+              onClick={onGetMore}
+              className="flex-shrink-0 rounded-xl bg-primary px-4 py-2 text-[11px] font-bold text-primary-foreground transition-all hover:opacity-90 active:scale-95"
+            >
+              Claim →
+            </button>
+          </div>
+
+          <p className="mt-2.5 text-[10px] text-muted-foreground">
+            Sign up free — joules added instantly to your account
+          </p>
+        </div>
+      )}
     </div>
   )
 }

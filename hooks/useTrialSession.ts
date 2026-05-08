@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'
 const LS_TOKEN_KEY = 'rp_guest_token'
 const LS_TRIAL_KEY = 'rp_trial_state'
+const LS_TRIAL_CACHE_KEY = 'rp_trial_cache' // full state cache for instant render
 
 export interface CreditCosts {
   easy: number
@@ -19,6 +20,7 @@ export interface TrialState {
   guestToken: string | null
   // Credit system (primary)
   gameCredits: number
+  coinBalance: number
   creditCosts: CreditCosts
   // Legacy fields (kept for compat)
   playsUsed: number
@@ -42,6 +44,7 @@ const DEFAULT_STATE: TrialState = {
   isPremium: false,
   guestToken: null,
   gameCredits: 3,
+  coinBalance: 0,
   creditCosts: { easy: 1, medium: 2, hard: 5 },
   playsUsed: 0,
   playsRemaining: 3,
@@ -70,23 +73,61 @@ function safeLocalStorageRemove(key: string) {
   try { localStorage.removeItem(key) } catch {}
 }
 
-// ── Fingerprint via Web Crypto — deferred to avoid blocking first paint ──
+// ── Fingerprint via Web Crypto ────────────────────────────────────────────
+// Combines multiple browser signals. Harder to spoof than a single value.
+// Note: tokens are also registered server-side to one account (registeredUserId),
+// so even a spoofed token can only ever transfer earnings to the first claimant.
 async function generateGuestToken(): Promise<string> {
   try {
+    // Canvas fingerprint — unique per GPU/driver/OS combination
+    let canvasHash = ''
+    try {
+      const c = document.createElement('canvas')
+      const ctx = c.getContext('2d')
+      if (ctx) {
+        ctx.textBaseline = 'top'
+        ctx.font = '14px Arial'
+        ctx.fillStyle = '#f60'
+        ctx.fillRect(125, 1, 62, 20)
+        ctx.fillStyle = '#069'
+        ctx.fillText('RentPrompts🎮', 2, 15)
+        ctx.fillStyle = 'rgba(102,204,0,0.7)'
+        ctx.fillText('RentPrompts🎮', 4, 17)
+        canvasHash = c.toDataURL().slice(-32)
+      }
+    } catch {}
+
+    // WebGL renderer string — ties to GPU
+    let glRenderer = ''
+    try {
+      const gl = document.createElement('canvas').getContext('webgl')
+      const ext = gl?.getExtension('WEBGL_debug_renderer_info')
+      if (ext && gl) glRenderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || ''
+    } catch {}
+
     const components = [
       navigator.userAgent,
       navigator.language,
-      screen.width + 'x' + screen.height,
+      screen.width + 'x' + screen.height + 'x' + screen.colorDepth,
       Intl.DateTimeFormat().resolvedOptions().timeZone,
       String(navigator.hardwareConcurrency || ''),
-      navigator.platform || '',
+      navigator.languages?.join(',') || '',
+      String(screen.pixelDepth || ''),
+      canvasHash,
+      glRenderer.slice(0, 64),
     ].join('|')
+
     const encoded = new TextEncoder().encode(components)
     const hashBuffer = await crypto.subtle.digest('SHA-256', encoded)
     const hashArray = Array.from(new Uint8Array(hashBuffer))
     return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32)
   } catch {
-    return Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)
+    // Fallback: use crypto.randomUUID if available, otherwise random
+    const id = typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID().replace(/-/g, '').slice(0, 32)
+      : Array.from(crypto.getRandomValues(new Uint8Array(16)))
+          .map(b => b.toString(16).padStart(2, '0')).join('')
+    return id
   }
 }
 
@@ -115,13 +156,35 @@ export function useTrialSession(user: any) {
     _cacheUserId = userId
   }
 
-  // Always start with isLoading: true — prevents stale cached trialExhausted from
-  // triggering the paywall before the fresh server response arrives.
+  // Stale-while-revalidate: restore last-known state from localStorage instantly,
+  // then background-refresh from server. User sees credits bar immediately.
+  // trialExhausted is intentionally forced false on stale restore — paywall only
+  // triggers after fresh server confirmation to avoid false positives.
   const [trial, setTrial] = useState<TrialState>(() => {
+    // 1. In-memory cache (same SPA session, fastest)
     if (_cachedStatus) {
-      const cached = JSON.parse(safeLocalStorage(LS_TRIAL_KEY) || '{}')
-      return { ..._cachedStatus, sessionScore: 0, peakScore: cached.peakScore || 0, isLoading: true }
+      const ls = JSON.parse(safeLocalStorage(LS_TRIAL_KEY) || '{}')
+      return { ..._cachedStatus, sessionScore: 0, peakScore: ls.peakScore || 0, trialExhausted: false, isLoading: true }
     }
+    // 2. localStorage cache (survives refresh) — show instantly, mark loading for bg refresh
+    try {
+      const raw = safeLocalStorage(LS_TRIAL_CACHE_KEY)
+      if (raw) {
+        const cached = JSON.parse(raw)
+        // Only restore if same user context
+        if (cached.userId === userId) {
+          const ls = JSON.parse(safeLocalStorage(LS_TRIAL_KEY) || '{}')
+          return {
+            ...DEFAULT_STATE,
+            ...cached,
+            sessionScore: 0,
+            peakScore: ls.peakScore || 0,
+            trialExhausted: false, // never block on stale data — confirmed after server responds
+            isLoading: true,
+          }
+        }
+      }
+    } catch {}
     return DEFAULT_STATE
   })
 
@@ -154,6 +217,7 @@ export function useTrialSession(user: any) {
         isPremium: Boolean(data.isPremium),
         guestToken,
         gameCredits,
+        coinBalance: data.coinBalance ?? 0,
         creditCosts,
         playsUsed: data.playsUsed || 0,
         playsRemaining: gameCredits,
@@ -163,8 +227,11 @@ export function useTrialSession(user: any) {
         guestCoinsEarned: data.guestCoinsEarned || 0,
       }
 
-      // Write through to module cache
+      // Write through to module cache + localStorage (for instant render on next visit)
       _cachedStatus = next
+      try {
+        safeLocalStorageSet(LS_TRIAL_CACHE_KEY, JSON.stringify(next))
+      } catch {}
 
       setTrial(prev => ({ ...next, sessionScore: prev.sessionScore, peakScore, guestCoinsEarned: next.guestCoinsEarned, isLoading: false }))
     } catch {
@@ -202,26 +269,41 @@ export function useTrialSession(user: any) {
   }, [])
 
   const syncGuestTrial = useCallback(async () => {
-    const token = trial.guestToken || tokenRef.current
+    // Read directly from localStorage/ref — avoids race with fetchStatus clearing trial.guestToken
+    const token = tokenRef.current || safeLocalStorage(LS_TOKEN_KEY)
+    console.log('[syncGuestTrial] called — token:', token, '| user:', user?.id)
     if (!token || !user) return
     try {
-      await fetch(`${BACKEND_URL}/api/game/trial-sync`, {
+      const res = await fetch(`${BACKEND_URL}/api/game/trial-sync`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ guestToken: token }),
       })
-      safeLocalStorageRemove(LS_TOKEN_KEY)
-      tokenRef.current = null
-    } catch {}
-  }, [trial.guestToken, user])
+      const data = await res.json()
+      console.log('[syncGuestTrial] response:', res.status, data)
+      if (res.ok) {
+        // Keep token in localStorage — permanently registered to this user.
+        // Next login on same device will re-sync and claim any new guest rounds.
+        fetchStatus()
+      } else if (data?.error?.includes('different account')) {
+        // Token belongs to another user — clear it so a fresh token is generated
+        safeLocalStorageRemove(LS_TOKEN_KEY)
+        tokenRef.current = null
+      }
+    } catch (e) {
+      console.error('[syncGuestTrial] fetch error:', e)
+    }
+  }, [user, fetchStatus])
 
   useEffect(() => {
-    // Auto-sync guest data when user logs in
-    if (user && trial.guestToken) {
+    if (!user) return
+    const pendingToken = tokenRef.current || safeLocalStorage(LS_TOKEN_KEY)
+    console.log('[syncGuestTrial effect] user:', user?.id, '| pendingToken:', pendingToken)
+    if (pendingToken) {
       syncGuestTrial()
     }
-  }, [user, trial.guestToken, syncGuestTrial])
+  }, [user, syncGuestTrial])
 
   // Sync version — use only when you know the token is already ready
   const getGuestToken = useCallback((): string | null => {

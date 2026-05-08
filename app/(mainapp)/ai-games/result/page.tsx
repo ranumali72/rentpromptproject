@@ -8,6 +8,7 @@ import CoinRain from "@/components/game/CoinRain"
 import RankBadge from "@/components/game/RankBadge"
 import PromptAnalyzerCard, { PromptAnalysis } from "@/components/game/PromptAnalyzerCard"
 import { Trophy, RefreshCw, BarChart2, ChevronRight, Coins, Target, CheckCircle2, Flame, MessageSquare, Key, Gamepad2, Sparkles, Calendar, Gift } from "lucide-react"
+import { BackButton } from "@/components/ui/helper/backbutton"
 import { useAuthModal } from "@/components/Auth/AuthModal"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button";
@@ -85,8 +86,9 @@ export default function GameResultPage() {
           animate={{ opacity: 1, y: 0 }}
           className="flex flex-col md:flex-row items-center justify-between gap-4"
         >
-          {/* Left: Title */}
+          {/* Left: Back + Title */}
           <div className="flex items-center gap-3">
+            <BackButton fallbackUrl="/ai-games/say-what-you-see" className="border-white/10 bg-white/5 hover:bg-white/10" />
             <div className="bg-violet-500/10 border border-violet-500/20 rounded-full p-3">
               <Gamepad2 className="w-7 h-7 text-violet-400" />
             </div>
