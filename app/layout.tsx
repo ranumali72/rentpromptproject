@@ -13,6 +13,7 @@ import LayoutWrapper from "@/components/main/LayoutWrapper";
 import TopLoadingBar from "@/components/topLoadingBar";
 import Script from "next/script";
 import MetaPixel from "@/components/MetaPixel";
+import AmplitudeProvider from "@/components/AmplitudeProvider";
 
 const metadataBaseUrl =
   process.env.SERVER_ENV === "prod"
@@ -53,7 +54,7 @@ export default async function RootLayout({
 }) {
   const nextCookies = cookies();
   const response = await getServerSideUser(nextCookies);
-  const { user } = response;
+  const user = 'user' in response ? response.user : null;
 
   return (
     <html lang="en" className="no-scrollbar">
@@ -169,6 +170,7 @@ export default async function RootLayout({
         )}
         {/* End Google Tag Manager (noscript) */}
     
+        <AmplitudeProvider userId={user?.id} />
         <TopLoadingBar />
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
           <Providers initialUser={user}>
