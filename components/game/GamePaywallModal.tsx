@@ -7,6 +7,11 @@ import { emitGameEvent } from '@/lib/gameAnalytics'
 
 const PLAN_SUBTITLES = ['Best for beginners', 'Best value per credit', 'Maximum joules']
 
+const INR_TO_USD = 83 // 1 USD ≈ 83 INR
+function toUSD(inr: number): string {
+  return (inr / INR_TO_USD).toFixed(2)
+}
+
 export interface DynamicPlan {
   planId: string
   label: string
@@ -207,10 +212,7 @@ export default function GamePaywallModal({
                   </div>
                   <div>
                     <p className="text-[9px] uppercase tracking-widest text-gray-500 font-medium">Your Joules</p>
-                    <p className="text-base font-black text-white leading-tight">
-                      {coinBalance.toLocaleString()}
-                      <span className="text-xs font-semibold text-gray-400 ml-1">J</span>
-                    </p>
+                    <p className="text-base font-black text-white leading-tight mt-0.5">{coinBalance.toLocaleString()}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -230,7 +232,7 @@ export default function GamePaywallModal({
                     }`}
                 >
                   <CreditCard className="h-3.5 w-3.5" />
-                  Pay in ₹
+                  Pay in $
                 </button>
                 <div className="w-px bg-white/8" />
                 <button
@@ -299,7 +301,7 @@ export default function GamePaywallModal({
                         </div>
                       </div>
 
-                      {/* Price — switches between ₹ and J based on global toggle */}
+                      {/* Price — switches between $ and J based on global toggle */}
                       <div className="flex items-start gap-0.5 mb-0.5">
                         {usingWallet ? (
                           <>
@@ -308,12 +310,17 @@ export default function GamePaywallModal({
                           </>
                         ) : (
                           <>
-                            <span className="text-sm font-bold text-white mt-1">₹</span>
-                            <span className="text-4xl font-black text-white leading-none">{plan.priceINR}</span>
+                            <span className="text-sm font-bold text-white mt-1">$</span>
+                            <span className="text-4xl font-black text-white leading-none">{toUSD(plan.priceINR)}</span>
                           </>
                         )}
                       </div>
-                      <p className="text-[10px] text-gray-500 mb-2.5">one-time</p>
+                      {!usingWallet && (
+                        <p className="text-[10px] text-gray-500 mb-2.5">
+                          one-time <span className="text-gray-600">/ ₹{plan.priceINR}</span>
+                        </p>
+                      )}
+                      {usingWallet && <p className="text-[10px] text-gray-500 mb-2.5">one-time</p>}
 
                       <div className="h-px bg-white/6 mb-2.5" />
 
@@ -327,9 +334,13 @@ export default function GamePaywallModal({
                         </div>
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-1.5 text-[11px] text-gray-500">
-                            <Square className="h-2.5 w-2.5 flex-shrink-0" />Earn joules
+                            <Square className="h-2.5 w-2.5 flex-shrink-0" />Earn
                           </div>
-                          <span className="text-[11px] font-bold text-white">up to {plan.maxEarnings.toLocaleString()} J</span>
+                          <span className="flex items-center gap-1 text-[11px] font-bold text-white">
+                            up to {plan.maxEarnings.toLocaleString()}
+                            <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={11} height={11} className="inline-block" />
+                            Joules
+                          </span>
                         </div>
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-1.5 text-[11px] text-gray-500">
@@ -352,7 +363,7 @@ export default function GamePaywallModal({
                         {isSelecting
                           ? 'Processing…'
                           : globalMethod === 'wallet' && !canPayWallet
-                          ? 'Insufficient J'
+                          ? 'Insufficient Joules'
                           : 'Buy now'}
                       </button>
                     </div>
