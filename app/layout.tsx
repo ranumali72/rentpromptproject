@@ -13,6 +13,7 @@ import LayoutWrapper from "@/components/main/LayoutWrapper";
 import TopLoadingBar from "@/components/topLoadingBar";
 import Script from "next/script";
 import MetaPixel from "@/components/MetaPixel";
+import GoogleOneTap from "@/components/Auth/GoogleOneTap";
 
 const metadataBaseUrl =
   process.env.SERVER_ENV === "prod"
@@ -179,6 +180,7 @@ export default async function RootLayout({
         </CoinBalanceProvider>
         {/* <AssistantBubble /> */}
         <Toaster position="top-center" richColors toastOptions={{ style: { paddingLeft: '20px', paddingRight: '20px' } }} />
+        {!user && <GoogleOneTap />}
       </body>
     </html>
   );
