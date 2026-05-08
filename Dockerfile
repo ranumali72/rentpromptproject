@@ -1,28 +1,43 @@
+# Stage 1: Base image
+FROM node:20-alpine AS base
+RUN apk add --no-cache libc6-compat git
+
+# Enable corepack (comes with Node 20)
+RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
+
+# Stage 2: Build stage
+FROM base AS builder
+WORKDIR /app
+
+# Copy package files first (for caching)
 COPY package.json pnpm-lock.yaml* ./
 
+# Install dependencies (including dev)
 RUN pnpm install --frozen-lockfile
 
-# ---- Build stage ----
-FROM base AS build
-
-COPY --from=deps /app/node_modules ./node_modules
+# Copy rest of the code
 COPY . .
 
+# Build Next.js app
 RUN pnpm build
 
-# ---- Production stage ----
-FROM base AS runner
-
+# Stage 3: Runtime image
+FROM base AS runtime
 WORKDIR /app
 
 ENV NODE_ENV=production
 
-COPY --from=build /app/.next ./.next
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/package.json ./package.json
+# Copy only package files
+COPY package.json pnpm-lock.yaml* ./
 
-# Copy whichever config exists
-COPY --from=build /app/next.config.js ./next.config.js
+# Install only production dependencies
+RUN pnpm install --prod --frozen-lockfile
+
+# Copy built app from builder
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/next.config.js ./next.config.js
+COPY --from=builder /app/package.json ./package.json
 
 EXPOSE 3000
 
