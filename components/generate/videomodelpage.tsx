@@ -201,8 +201,10 @@ const VideoModelDetails = () => {
 
     if (!requireAuth("signin")) return;
 
-    const needsImage = model?.imageinput && !model?.imageinputopt && !base64Image;
-    const needsVideo = model?.videoinput && !model?.videoinputopt && !base64Video;
+    const needsImage =
+      model?.imageinput && !model?.imageinputopt && !base64Image;
+    const needsVideo =
+      model?.videoinput && !model?.videoinputopt && !base64Video;
 
     if (needsImage && needsVideo) {
       toast.error(
@@ -576,7 +578,7 @@ const VideoModelDetails = () => {
               )}
 
               {/* Video Upload Field */}
-              {model.videoinput && (
+              {(model.videoinput || model.videoinputopt) && (
                 <VideoUploader
                   model={model}
                   setBase64Video={setBase64Video}
