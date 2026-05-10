@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Sparkles, Lock, X, Wallet, CreditCard, TrendingUp, Square } from 'lucide-react'
+import { Sparkles, Lock, X, Wallet, CreditCard, TrendingUp, Square, Zap } from 'lucide-react'
 import Image from 'next/image'
 import { emitGameEvent } from '@/lib/gameAnalytics'
 
@@ -32,6 +32,8 @@ interface Props {
   guestToken?: string | null
   coinBalance?: number
   guestCoinsEarned?: number
+  playingNow?: number | null
+  leaderboardCountdown?: string
   plans?: DynamicPlan[]
   onClose: () => void
   onLeave: () => void
@@ -40,36 +42,22 @@ interface Props {
   onPlanSelect: (planId: string, method: 'razorpay' | 'wallet') => void
 }
 
-function getMidnightCountdown() {
-  const now = new Date()
-  const midnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1))
-  const diff = midnight.getTime() - now.getTime()
-  const h = Math.floor(diff / 3600000)
-  const m = Math.floor((diff % 3600000) / 60000)
-  const s = Math.floor((diff % 60000) / 1000)
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
-}
 
 export default function GamePaywallModal({
   isVisible, peakScore, isLoggedIn, userId, guestToken, coinBalance = 0, guestCoinsEarned = 0,
+  playingNow = null,
+  leaderboardCountdown,
   plans = [],
   onClose, onLeave, onSignup, onSignin, onPlanSelect,
 }: Props) {
-  const [countdown, setCountdown] = useState('--:--:--')
-  const [proCount, setProCount] = useState<number | null>(null)
   const [selecting, setSelecting] = useState<string | null>(null)
-  // Single global payment method — applies to all plan cards
   const [globalMethod, setGlobalMethod] = useState<'razorpay' | 'wallet'>('razorpay')
   const [isLocalhost, setIsLocalhost] = useState(false)
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    setCountdown(getMidnightCountdown())
-    setProCount(Math.floor(Math.random() * (120 - 40 + 1)) + 40)
     setIsLocalhost(window.location.hostname === 'localhost')
     setMounted(true)
-    const id = setInterval(() => setCountdown(getMidnightCountdown()), 1000)
-    return () => clearInterval(id)
   }, [])
 
   useEffect(() => {
@@ -99,7 +87,7 @@ export default function GamePaywallModal({
       aria-hidden={!isVisible}
     >
       <div
-        className="relative w-full max-w-2xl rounded-2xl border border-white/10 bg-[#0f1117] shadow-[0_0_50px_-12px_rgba(99,102,241,0.4)] transition-transform duration-300 max-h-[90vh] flex flex-col"
+        className={`relative w-full rounded-2xl border border-white/10 bg-[#0f1117] shadow-[0_0_50px_-12px_rgba(99,102,241,0.4)] transition-transform duration-300 max-h-[90vh] flex flex-col ${isLoggedIn ? 'max-w-2xl' : 'max-w-md'}`}
         style={{ transform: isVisible ? 'scale(1) translateY(0)' : 'scale(0.94) translateY(16px)' }}
       >
         {/* Ambient indigo glow */}
@@ -134,11 +122,11 @@ export default function GamePaywallModal({
         <div className="relative mb-4 flex items-center gap-3">
           <div className="flex-1 rounded-xl border border-white/8 bg-white/4 px-3 py-2 text-center">
             <p className="text-[9px] uppercase tracking-widest text-gray-500">Leaderboard closes in</p>
-            <p className="font-mono text-xl font-black text-white">{countdown}</p>
+            <p className="font-mono text-xl font-black text-white">{leaderboardCountdown ?? '--:--:--'}</p>
           </div>
           <div className="flex-1 rounded-xl border border-white/8 bg-white/4 px-3 py-2 text-center">
             <p className="text-[9px] uppercase tracking-widest text-gray-500">Playing right now</p>
-            <p className="font-mono text-xl font-black text-white">{proCount ?? '...'}</p>
+            <p className="font-mono text-xl font-black text-white">{playingNow ?? '...'}</p>
           </div>
         </div>
 
@@ -167,13 +155,18 @@ export default function GamePaywallModal({
                   </div>
                 </div>
               ) : null}
-              <p className="text-sm font-semibold text-white mb-0.5">
-                🎁 Sign up free — get 3 Credits + 1.5× joule bonus
-              </p>
+<div className="flex items-center gap-2.5 mb-1.5">
+                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600">
+                  <Zap className="h-4 w-4 text-white" />
+                </div>
+                <p className="text-sm font-bold text-white leading-snug">
+                  Join free · 3 Credits instantly · Earn 1.5× Joules
+                </p>
+              </div>
               <p className="text-xs text-gray-400">
                 {guestCoinsEarned > 0
-                  ? 'Sign up now to claim your earned joules instantly.'
-                  : 'Create an account to save your score and earn joules.'}
+                  ? 'Your earned Joules are waiting — claim them in seconds.'
+                  : 'Top players on the leaderboard all started with a free account.'}
               </p>
             </div>
 

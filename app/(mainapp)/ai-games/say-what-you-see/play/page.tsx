@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { generateGameImage, compareGameRound } from "@/services/game/gameService"
 import CountdownTimer from "@/components/game/CountdownTimer"
 import { toast } from "sonner"
-import { Sparkles, Send, ChevronRight, Eye, Info, Lightbulb, Square, Mic, Volume2 } from "lucide-react"
+import { Sparkles, Send, ChevronRight, Eye, Info, Lightbulb, Square, Mic, Volume2, X } from "lucide-react"
 
 const DIFFICULTY_LABELS: Record<string, string> = {
   easy: "Cadet",
@@ -94,6 +94,7 @@ export default function GamePlayPage() {
   const [phase, setPhase] = useState<"writing" | "generating" | "ready" | "comparing">("writing")
   const [showHint, setShowHint] = useState(false)
   const [isListening, setIsListening] = useState(false)
+  const [showQuitConfirm, setShowQuitConfirm] = useState(false)
   const hasExpiredRef = useRef(false)
   const recognitionRef = useRef<any>(null)
   const isListeningRef = useRef(false)
@@ -379,11 +380,17 @@ export default function GamePlayPage() {
 
           {/* RIGHT: Your Creation */}
           <div className="flex flex-col gap-3">
-            <div className="flex min-h-14 items-center gap-3">
+            <div className="flex min-h-14 items-center justify-between gap-3">
               <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
                 <Sparkles className={`w-4 h-4 ${theme.icon}`} />
                 Your Creation
               </h2>
+              <button
+                onClick={() => setShowQuitConfirm(true)}
+                className="rounded-lg border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary/20 transition-all"
+              >
+                Quit
+              </button>
             </div>
 
             <div className={`relative w-full aspect-square max-w-[500px] mx-auto rounded-3xl overflow-hidden border-2 bg-[hsl(var(--card))] transition-all duration-300 ${
@@ -534,7 +541,7 @@ export default function GamePlayPage() {
                   onClick={handleVoiceInput}
                   disabled={phase !== "writing"}
                   title={isListening ? "Stop listening" : "Speak your prompt"}
-                  className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 border shadow-lg
+                  className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 border shadow-lg
                     ${isListening
                       ? "bg-red-500 border-red-400 text-white animate-pulse shadow-red-500/30"
                       : phase !== "writing"
@@ -543,9 +550,9 @@ export default function GamePlayPage() {
                     }`}
                 >
                   {isListening ? (
-                    <Volume2 className="w-6 h-6" strokeWidth={2.5} />
+                    <Volume2 className="w-4 h-4" strokeWidth={2.5} />
                   ) : (
-                    <Mic className="w-6 h-6" strokeWidth={2.5} />
+                    <Mic className="w-4 h-4" strokeWidth={2.5} />
                   )}
                 </button>
 
@@ -553,7 +560,7 @@ export default function GamePlayPage() {
                 <button
                   onClick={() => phase === "generating" ? null : handleGenerate()}
                   disabled={phase === "writing" && !userPrompt.trim()}
-                  className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 shadow-lg active:scale-95 border
+                  className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 shadow-lg active:scale-95 border
                     ${
                       phase === "generating"
                         ? "bg-red-500 border-red-400 text-white shadow-red-500/30"
@@ -563,9 +570,9 @@ export default function GamePlayPage() {
                     }`}
                 >
                   {phase === "generating" ? (
-                    <Square className="w-5 h-5 fill-current" />
+                    <Square className="w-4 h-4 fill-current" />
                   ) : (
-                    <Send className="w-6 h-6 ml-0.5" strokeWidth={2.5} />
+                    <Send className="w-4 h-4 ml-0.5" strokeWidth={2.5} />
                   )}
                 </button>
               </div>
@@ -573,6 +580,35 @@ export default function GamePlayPage() {
           </div>
         </div>
       </div>
+
+      {/* Quit confirmation modal */}
+      {showQuitConfirm && (
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
+          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#0f1117] p-6 shadow-2xl">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-500/10 border border-red-500/20 mb-4">
+              <ChevronRight className="h-6 w-6 text-red-400 rotate-180" />
+            </div>
+            <h2 className="text-lg font-bold text-white mb-1">Quit this round?</h2>
+            <p className="text-sm text-gray-400 mb-5">
+              If you quit now, the credit used for this round will not be refunded — it has already been deducted.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowQuitConfirm(false)}
+                className="flex-1 rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-semibold text-white hover:bg-white/10 transition-all"
+              >
+                Continue playing
+              </button>
+              <button
+                onClick={() => router.replace('/ai-games/say-what-you-see')}
+                className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90 transition-all"
+              >
+                Yes, quit
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

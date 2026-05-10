@@ -326,6 +326,8 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
         userId={user?.id ?? null}
         guestToken={trial.guestToken}
         coinBalance={trial.coinBalance}
+        playingNow={playingNow}
+        leaderboardCountdown={dailyResetCountdown}
         plans={gamePlans}
         guestCoinsEarned={trial.guestCoinsEarned}
         onClose={() => setShowPaywall(false)}
@@ -482,7 +484,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
                 isPremium={trial.isPremium}
                 guestCoinsEarned={trial.guestCoinsEarned}
                 onGetMore={() => {
-                  if (!trial.isLoggedIn) { openModal('signup'); return }
+                  if (!trial.isLoggedIn) { openModal('signin'); return }
                   setShowPaywall(true)
                 }}
               />
@@ -627,12 +629,17 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
                   <span className="text-xs text-gray-300 flex items-center gap-1">
                     🏆 <span className="text-white font-semibold">{topUser.username}</span>
                     <span className="text-gray-500">leading with</span>
-                    <span className="text-yellow-400 font-bold">{topUser.totalEarned.toLocaleString()} J</span>
+                    <span className="text-yellow-400 font-bold flex items-center gap-0.5">
+                      {topUser.totalEarned.toLocaleString()}
+                      <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={12} height={12} className="inline-block" />
+                    </span>
                   </span>
                 )}
                 {totalJoules > 0 && (
-                  <span className="text-xs text-gray-500">
-                    · {totalJoules.toLocaleString()} J awarded today
+                  <span className="text-xs text-gray-500 flex items-center gap-0.5">
+                    · {totalJoules.toLocaleString()}
+                    <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={11} height={11} className="inline-block" />
+                    awarded today
                   </span>
                 )}
               </div>
@@ -712,9 +719,6 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
                 `}>
                   {trial.creditCosts[key as keyof typeof trial.creditCosts]} Credit{trial.creditCosts[key as keyof typeof trial.creditCosts] !== 1 ? 's' : ''}
                 </span>
-                {trial.gameCredits < trial.creditCosts[key as keyof typeof trial.creditCosts] && (
-                  <span className="text-red-400/70 text-[10px]">· not enough</span>
-                )}
               </div>
             )}
           </motion.button>

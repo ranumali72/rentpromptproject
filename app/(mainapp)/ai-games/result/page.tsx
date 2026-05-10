@@ -392,16 +392,6 @@ export default function GameResultPage() {
                     transition={{ delay: 0.5 }}
                     className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4"
                   >
-                    {/* Your Prompt */}
-                    <div className="bg-[#0a0414]/60 backdrop-blur-xl border border-violet-500/20 rounded-2xl p-5 space-y-3 shadow-2xl">
-                      <h3 className="text-xs font-semibold text-white/80 uppercase tracking-wider flex items-center gap-1.5">
-                        <MessageSquare className="w-4 h-4 text-gray-400" /> Your Prompt
-                      </h3>
-                      <p className="text-gray-300 text-sm leading-relaxed">
-                        "{result.userPrompt || "No prompt available"}"
-                      </p>
-                    </div>
-
                     {/* Target Prompt */}
                     <div className="bg-[#0a0414]/60 backdrop-blur-xl border border-violet-500/20 rounded-2xl p-5 space-y-3 shadow-2xl">
                       <h3 className="text-xs font-semibold text-white/80 uppercase tracking-wider flex items-center gap-1.5">
@@ -409,6 +399,16 @@ export default function GameResultPage() {
                       </h3>
                       <p className="text-gray-300 text-sm leading-relaxed">
                         "{result.targetPrompt}"
+                      </p>
+                    </div>
+
+                    {/* Your Prompt */}
+                    <div className="bg-[#0a0414]/60 backdrop-blur-xl border border-violet-500/20 rounded-2xl p-5 space-y-3 shadow-2xl">
+                      <h3 className="text-xs font-semibold text-white/80 uppercase tracking-wider flex items-center gap-1.5">
+                        <MessageSquare className="w-4 h-4 text-gray-400" /> Your Prompt
+                      </h3>
+                      <p className="text-gray-300 text-sm leading-relaxed">
+                        "{result.userPrompt || "No prompt available"}"
                       </p>
                     </div>
                   </motion.div>

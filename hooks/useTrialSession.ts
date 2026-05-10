@@ -278,7 +278,7 @@ export function useTrialSession(user: any) {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ guestToken: token }),
+        body: JSON.stringify({ guestToken: token, gameName: 'say-what-you-see' }),
       })
       const data = await res.json()
       console.log('[syncGuestTrial] response:', res.status, data)
