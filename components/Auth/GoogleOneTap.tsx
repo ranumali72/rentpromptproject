@@ -27,7 +27,7 @@ interface Props {
 
 export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabled = false }: Props) {
   useEffect(() => {
-    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+    const clientId = process.env.GOOGLE_CLIENT_ID;
     if (!clientId) return;
 
     const handleCredential = async (response: { credential: string }) => {
