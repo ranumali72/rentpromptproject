@@ -126,20 +126,21 @@
     }
 
     /* Ensure text is readable */
-    .text-xs {
+    /* text-xs and text-sm overrides removed as they are too aggressive */
+    /* .text-xs {
       font-size: 0.875rem !important;
     }
 
     .text-sm {
       font-size: 1rem !important;
-    }
+    } */
 
-    /* Fix button sizes for mobile */
-    button,
+    /* Fix button sizes for mobile - Removed as it's too restrictive */
+    /* button,
     .btn {
       min-height: 44px;
       padding: 0.75rem 1rem;
-    }
+    } */
 
     /* Ensure cards and components are mobile friendly */
     .card,

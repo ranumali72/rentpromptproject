@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import { cookies } from "next/headers";
 import BlogDetailButtons from "@/components/BlogDetailButtons";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { BackButton } from "@/components/ui/helper/backbutton";
 import BlogPostSchema from "@/components/seo/BlogPostSchema";
 import { BlogViewTracker } from "@/components/BlogViewTracker";
@@ -34,6 +34,8 @@ type BlogResponse = {
   id?: string;
   status?: string;
   meta?: any;
+  needsRedirect?: boolean;
+  canonicalSlug?: string;
 };
 
 const FALLBACK_BLOG_IMAGE =
@@ -149,7 +151,12 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
     if (!blogData) {
       notFound();
     }
+
+    if (blogData.needsRedirect && blogData.canonicalSlug) {
+      permanentRedirect(`/blog/${blogData.canonicalSlug}`);
+    }
   } catch (error: unknown) {
+    if ((error as any)?.digest?.startsWith("NEXT_REDIRECT")) throw error;
     if (error instanceof Error && error.message === "Blog not found") {
       notFound();
     }

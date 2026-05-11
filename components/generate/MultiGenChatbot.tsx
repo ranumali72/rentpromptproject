@@ -2849,7 +2849,7 @@ export const MultiGenChatbot = ({
                                 <ImageIcon className="w-4 h-4 text-emerald-500" />
                                 <span>Upload Image</span>
                               </DropdownMenuItem>
-                              {selectedModel?.videoinput && (
+                              {(selectedModel?.videoinput || selectedModel?.videoinputopt) && (
                                 <DropdownMenuItem
                                   onSelect={() =>
                                     videoFileInputRef.current?.click()
@@ -3138,7 +3138,7 @@ export const MultiGenChatbot = ({
                               <ImageIcon className="w-4 h-4" />
                               <span>Upload Image</span>
                             </DropdownMenuItem>
-                            {selectedModel?.videoinput && (
+                            {(selectedModel?.videoinput || selectedModel?.videoinputopt) && (
                               <DropdownMenuItem
                                 onSelect={() =>
                                   videoFileInputRef.current?.click()
