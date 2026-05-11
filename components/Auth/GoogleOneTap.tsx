@@ -30,6 +30,15 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
     const clientId = process.env.GOOGLE_CLIENT_ID;
     if (!clientId) return;
 
+    const getEmailFromCredential = (credential: string): string | null => {
+      try {
+        const payload = JSON.parse(atob(credential.split('.')[1]));
+        return payload.email ?? null;
+      } catch {
+        return null;
+      }
+    };
+
     const handleCredential = async (response: { credential: string }) => {
       try {
         const res = await fetch('/api/auth/one-tap', {
@@ -41,10 +50,14 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
         const data = await res.json();
 
         if (!res.ok || !data.success) {
-          if (data.authMethod) {
-            toast.error(
-              `This email is linked to ${data.authMethod}. Please sign in with ${data.authMethod}.`,
-            );
+          if (data.authMethod === 'email') {
+            const email = getEmailFromCredential(response.credential);
+toast.error('An account with this email already exists. Please sign in using your password.');
+            setTimeout(() => {
+              window.location.href = `/sign-in?error=email_account${email ? `&email=${encodeURIComponent(email)}` : ''}`;
+            }, 1500);
+          } else if (data.authMethod) {
+            toast.error(`This email is linked to ${data.authMethod}. Please use ${data.authMethod} to sign in.`);
           } else {
             toast.error(data.message || data.error || 'Sign in failed. Please try again.');
           }
@@ -58,9 +71,9 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
 
         toast.success(data.isNewUser ? 'Welcome! Account created.' : 'Signed in successfully');
 
-        const destination = (!redirectTo || redirectTo.includes('/sign-in') || redirectTo.includes('/sign-up'))
-          ? '/'
-          : redirectTo;
+        const currentPath = window.location.pathname + window.location.search;
+        const isAuthPage = currentPath.includes('/sign-in') || currentPath.includes('/sign-up');
+        const destination = (redirectTo && redirectTo !== '/') ? redirectTo : (isAuthPage ? '/' : currentPath);
 
         if (data.isNewUser || !data.user?.onboardingCompleted) {
           window.location.replace(`/onboarding/welcome?from=${encodeURIComponent(destination)}`);
