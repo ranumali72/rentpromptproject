@@ -23,12 +23,18 @@ import MoreWorkshops from './MoreWorkshops';
 // import WorkshopFAQ from './WorkshopFAQ';
 
 // ─── Countdown Timer Component ──────────────────────────────────────────────
-const CountdownTimer = ({ targetDate, compact = false }: { targetDate: string; compact?: boolean }) => {
+const CountdownTimer = ({ targetDate, workshop, compact = false }: { targetDate: string; workshop?: Workshop | null; compact?: boolean }) => {
   const [timeLeft, setTimeLeft] = useState<{ d: number; h: number; m: number; s: number } | null>(null);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      const difference = +new Date(targetDate) - +new Date();
+      const now = new Date().getTime();
+      const start = workshop?.schedule?.startDate ? new Date(workshop.schedule.startDate).getTime() : 0;
+      const deadline = workshop?.registrationDeadline ? new Date(workshop.registrationDeadline).getTime() : 0;
+      
+      const target = (deadline > 0 && deadline > now) ? deadline : (start > now ? start : new Date(targetDate).getTime());
+      const difference = target - now;
+
       if (difference <= 0) {
         setTimeLeft(null);
         clearInterval(timer);
@@ -132,8 +138,8 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
     try {
       setLoading(true);
       
-      const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public/by-slug/${params.slug}`;
-      const response = await fetch(apiUrl);
+      const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public/by-slug/${params.slug}?t=${Date.now()}`;
+      const response = await fetch(apiUrl, { cache: 'no-store' });
       
       if (!response.ok) {
         throw new Error(`Failed to fetch workshop: ${response.status}`);
@@ -158,7 +164,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
   // Loading state - Enhanced skeleton
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen">
         {/* Hero Section Skeleton */}
         <section className="relative pt-32 pb-16 px-4">
           <div className="max-w-[1400px] mx-auto">
@@ -487,23 +493,23 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
   return (
     <>
       {/* ── NEW HERO SECTION ─────────────────────────────────────── */}
-      <div className='max-w-[1400px] mx-auto px-4 sm:px-6'>
+      <div className=''>
       <div className="relative overflow-hidden pt-28 sm:pt-32 pb-4 sm:pb-10">
         {/* Background glow effects */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1000px] h-[600px] bg-purple-600/5 blur-[120px] rounded-full pointer-events-none" />
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-purple-500/5 blur-[100px] rounded-full pointer-events-none" />
 
-        <div className="relative z-10 max-w-5xl mx-auto text-left sm:text-center space-y-5 sm:space-y-6 px-4 sm:px-6 ">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4 md:space-y-6  relative z-10  text-left sm:text-center ">
           
           {/* Top Badges */}
-          <div className="flex flex-nowrap items-center justify-start sm:justify-center gap-2 sm:gap-3 animate-fade-in-up">
-            <div className="inline-flex items-center bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-[0.1em] px-3 py-1.5 rounded-full backdrop-blur-sm shrink-0">
+          <div className="flex flex-nowrap items-center justify-start sm:justify-center gap-1.5 sm:gap-3 animate-fade-in-up overflow-x-auto no-scrollbar">
+            <div className="inline-flex items-center bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[12px] sm:text-[13px] font-black uppercase tracking-tight px-3 py-2 rounded-full backdrop-blur-sm shrink-0">
               Seats Filling Fast
             </div>
-            <div className="inline-flex items-center bg-white/[0.03] border border-white/10 text-white/50 text-[9px] sm:text-[11px] font-bold uppercase tracking-[0.1em] px-3 py-1.5 rounded-full backdrop-blur-sm shrink-0">
-              {workshopData.location || workshopData.mode}
+            <div className="inline-flex items-center bg-white/[0.03] border border-white/10 text-white/50 text-[12px] sm:text-[13px] font-black uppercase tracking-tight px-3 py-2 rounded-full backdrop-blur-sm shrink-0">
+              {workshopData.dateTime}
             </div>
-            <div className="inline-flex items-center bg-white/[0.03] border border-white/10 text-white/50 text-[9px] sm:text-[11px] font-bold uppercase tracking-[0.1em] px-3 py-1.5 rounded-full backdrop-blur-sm shrink-0">
+            <div className="inline-flex items-center bg-white/[0.03] border border-white/10 text-white/50 text-[12px] sm:text-[13px] font-black uppercase tracking-tight px-3 py-2 rounded-full backdrop-blur-sm shrink-0">
               {workshopData.duration}
             </div>
           </div>
@@ -565,7 +571,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
 
           {/* Social Proof Section */}
           <div className="space-y-3">
-            <div className="flex flex-col items-center gap-2">
+            <div className="flex flex-col items-center gap-2 pt-2">
               <p className="text-white/60 text-[13px] sm:text-sm max-w-xl lg:mx-auto leading-relaxed">
             {workshopData.subtitle}
               
@@ -574,10 +580,10 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
           </div>
 
           {/* ── NEW TRUST & ENROLLMENT SECTION (Section 1 Ref) ── */}
-          <div className="pt-4 sm:pt-8 space-y-4 sm:space-y-6">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
             
             {/* Primary Action Button */}
-            <div className="flex justify-center">
+            <div className="flex justify-center py-2">
               {/* <Button
                           size="lg"
                         variant="gradient"
@@ -605,7 +611,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
 
             {/* Pricing / Offer Bar */}
             {!isFree && (
-              <div className="flex justify-center">
+              <div className="flex justify-center py-3">
                 <div className="inline-flex items-center gap-4 bg-white/[0.03] border border-white/10 rounded-2xl px-6 py-3 backdrop-blur-sm">
                   {workshopData.originalPrice && (
                     <span className="text-white/30 line-through text-lg sm:text-xl font-medium">{workshopData.originalPrice}</span>
@@ -613,7 +619,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                   {workshopData.originalPrice && <span className="text-white text-xl sm:text-2xl font-black">→</span>}
                   <span className="text-indigo-400 text-xl sm:text-2xl font-black">{workshopData.price}</span>
                   {workshopData.discountPercent && (
-                    <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] sm:text-[11px] font-black uppercase tracking-widest px-3 py-1.5 rounded-lg ml-2">
+                    <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[13.5px] sm:text-[14px] font-black uppercase tracking-widest px-4 py-2 rounded-lg ml-2">
                       {workshopData.discountPercent}% OFF · First Batch Only
                     </div>
                   )}
@@ -622,7 +628,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
             )}
 
             {/* Benefits Row */}
-            <div className="flex flex-nowrap items-center justify-center gap-x-4 sm:gap-x-8 text-white/50 text-[11px] sm:text-base font-medium">
+            <div className="flex flex-nowrap items-center justify-start sm:justify-center gap-x-4 sm:gap-x-8 text-white/50 text-[12.5px] sm:text-base font-black py-3 sm:py-5 overflow-x-auto no-scrollbar">
               <div className="flex items-center gap-1.5 shrink-0">
                 <span className="text-emerald-500">✓</span> No coding needed
               </div>
@@ -634,18 +640,18 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
               </div>
             </div>
 
-            {/* Stats Grid */}
-            <div className="grid grid-cols-3 gap-3 sm:gap-6 max-w-4xl mx-auto w-full">
+            {/* Stats Row */}
+            <div className="flex flex-row items-stretch justify-center gap-2.5 sm:gap-6 max-w-4xl mx-auto w-full px-2 sm:px-0">
               {[
                 { val: "31K+", label: "Builders in community" },
                 { val: "₹2.33Cr+", label: "Paid out to creators" },
                 { val: "8K+", label: "Live AI apps built" }
               ].map((stat, i) => (
-                <div key={i} className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 sm:p-10 text-center hover:bg-white/[0.05] transition-colors group">
-                  <div className="text-xl sm:text-4xl font-black text-white mb-1 sm:mb-3 group-hover:scale-110 transition-transform duration-300">
+                <div key={i} className="flex-1 bg-white/[0.03] border border-white/20 rounded-2xl sm:rounded-3xl p-4 sm:p-10 text-center hover:bg-white/[0.05] transition-colors group min-w-0">
+                  <div className="text-[20px] sm:text-4xl font-black text-white mb-0.5 sm:mb-3 group-hover:scale-105 transition-transform duration-300 truncate">
                     {stat.val}
                   </div>
-                  <div className="text-white/40 text-[10px] sm:text-base font-medium leading-tight">
+                  <div className="text-white/30 text-[11px] sm:text-base font-bold uppercase tracking-widest leading-tight line-clamp-2 h-7 sm:h-auto">
                     {stat.label}
                   </div>
                 </div>
@@ -655,7 +661,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
           </div>
 
         </div>
-     </div>
+     </div> 
  
       {/* Enrollment Modal */}
       <EnrollModal
@@ -681,7 +687,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
       />
 
       {/* Workshop Details Section */}
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen ">
         
           <VideoReelCarousel reels={ACADEMY_CAROUSEL} />
           {/* What You'll Learn */}
@@ -716,7 +722,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
             workshop={workshop}
           />
 
-           <div className="py-6 sm:py-16 md:py-12 max-w-[1400px] mx-auto px-4 sm:px-20 space-y-4 md:space-y-6  lg:pb-3">
+           <div className=" max-w-[1400px] mx-auto px-4 sm:px-6">
             <WorkshopEnrollCTA
               workshop={workshop}
               isDownloadingBrochure={isDownloadingBrochure}
@@ -866,7 +872,7 @@ function StickyEnrollBar({
 
             {/* Right CTAs */}
             <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-              {onDownloadBrochure && (
+              {/* {onDownloadBrochure && (
                 <Button
                   variant="outline"
                   size="sm"
@@ -876,7 +882,7 @@ function StickyEnrollBar({
                 >
                   {isDownloadingBrochure ? 'Downloading...' : 'Download Brochure'}
                 </Button>
-              )}
+              )} */}
 
               <Button
                 variant="gradient"

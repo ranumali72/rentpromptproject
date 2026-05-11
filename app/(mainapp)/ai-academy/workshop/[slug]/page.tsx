@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 import { cookies } from "next/headers";
 import { WorkshopViewTracker } from "@/components/WorkshopViewTracker";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -67,12 +69,12 @@ export default async function WorkshopPage({
         <WorkshopDetail initialWorkshop={workshop} params={{ slug }} />
 
         {/* Bottom Sections with consistent spacing */}
-        <div className="space-y-8 sm:space-y-[73px] md:space-y-[105px] pb-20">
+
           {/* FAQ Section */}
           <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
             <WorkshopFAQ />
           </div>
-        </div>
+
 
         {/* Academy Footer - no courseId here, workshop has its own sticky bar */}
         <AcademyFooter />

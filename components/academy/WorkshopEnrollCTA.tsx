@@ -18,11 +18,11 @@ function formatPrice(price: number): string {
 
 // ─── Countdown Box ────────────────────────────────────────────────────────────
 const TimeBox = ({ value, label }: { value: number; label: string }) => (
-  <div className="flex flex-col items-center bg-white/[0.03] border border-white/10 rounded-xl p-2 sm:p-2.5 min-w-[60px] sm:min-w-[70px]">
-    <span className="text-white font-black text-lg sm:text-xl tabular-nums leading-none mb-1">
+  <div className="flex flex-col items-center justify-center bg-white/[0.03] border border-white/10 rounded-full w-[60px] h-[60px] sm:w-[75px] sm:h-[75px]">
+    <span className="text-white font-black text-lg sm:text-2xl tabular-nums leading-none">
       {value.toString().padStart(2, '0')}
     </span>
-    <span className="text-white/30 text-[7px] sm:text-[8px] font-bold uppercase tracking-widest">{label}</span>
+    <span className="text-white/30 text-[7px] sm:text-[9px] font-bold uppercase tracking-widest mt-1">{label}</span>
   </div>
 );
 
@@ -49,11 +49,11 @@ const CountdownTimer = ({ targetDate }: { targetDate: string }) => {
   const s = timeLeft?.s || 0;
 
   return (
-    <div className="flex items-center justify-start sm:justify-center gap-2 sm:gap-2.5">
+    <div className="flex items-center justify-center gap-2 sm:gap-4">
       <TimeBox value={h} label="HRS" />
-      <span className="text-secondary-foreground font-black text-lg sm:text-xl mb-4">:</span>
+      <span className="text-secondary-foreground/40 font-black text-xl sm:text-2xl mb-2">:</span>
       <TimeBox value={m} label="MIN" />
-      <span className="text-secondary-foreground font-black text-xl sm:text-xl mb-4">:</span>
+      <span className="text-secondary-foreground/40 font-black text-xl sm:text-2xl mb-2">:</span>
       <TimeBox value={s} label="SEC" />
     </div>
   );
@@ -77,7 +77,12 @@ export default function WorkshopEnrollCTA({
   const originalPriceDisplay = formatPrice(originalPrice);
   
   const durationText = formatDuration(workshop?.schedule);
-  const targetDate = workshop?.registrationDeadline || workshop?.schedule?.startDate;
+  const now = new Date().getTime();
+  const deadline = workshop?.registrationDeadline ? new Date(workshop.registrationDeadline).getTime() : 0;
+  const start = workshop?.schedule?.startDate ? new Date(workshop.schedule.startDate).getTime() : 0;
+  
+  // Use deadline if it's in the future, otherwise use start date
+  const targetDate = (deadline > now) ? workshop.registrationDeadline : workshop?.schedule?.startDate;
   const urgencyNumber = workshop?.urgencyNumber || 25;
 
   const features = [
@@ -98,7 +103,7 @@ export default function WorkshopEnrollCTA({
   ];
 
   return (
-    <section className="w-full  relative overflow-hidden bg-background">
+    <section className="relative w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12 overflow-hidden">
       <div className="max-w-6xl mx-auto px-4">
         
         {/* Mobile Header - Standardized Layout */}
@@ -183,8 +188,10 @@ export default function WorkshopEnrollCTA({
                 </div>
 
                 {/* Countdown Timer */}
-                <div className="bg-white/[0.02] border border-white/5 rounded-[2rem] p-6 text-left sm:text-center space-y-4">
-                  <p className="text-white/40 text-[9px] font-black uppercase tracking-[0.2em]">⏳ OFFER CLOSES IN</p>
+                <div className="bg-white/[0.02] border border-white/5 rounded-[2.5rem] p-6 text-center space-y-4">
+                  <p className="text-white/40 text-[10px] font-black uppercase tracking-[0.2em] flex items-center justify-center gap-2">
+                    <span>⌛</span> OFFER CLOSES IN
+                  </p>
                   {showCounter && targetDate && <CountdownTimer targetDate={targetDate} />}
                 </div>
 

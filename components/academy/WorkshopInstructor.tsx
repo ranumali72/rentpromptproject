@@ -42,7 +42,7 @@ const WorkshopInstructor = ({ mentors, workshopTitle }: WorkshopInstructorProps)
   const displayMentors = useMarquee ? [...mentorList, ...mentorList] : mentorList;
 
   return (
-    <section id="mentor" className="w-full bg-transparent py-8 sm:py-12 md:py-10 pb-8 sm:pb-10 md:pb-12 overflow-hidden">
+    <section id="mentor" className=" w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12 overflow-hidden">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
         {/* Section Heading */}
         <div className="mb-12 md:mb-16 ">
@@ -56,7 +56,7 @@ const WorkshopInstructor = ({ mentors, workshopTitle }: WorkshopInstructorProps)
             Not just teachers. Practitioners who&apos;ve shipped real AI products.
           </p>
         </div>
-      </div>
+ 
 
       <div 
         className="relative w-full overflow-hidden"
@@ -77,7 +77,7 @@ const WorkshopInstructor = ({ mentors, workshopTitle }: WorkshopInstructorProps)
           </div>
         )}
       </div>
-
+</div>
       <style jsx global>{`
         @keyframes marquee {
           0% { transform: translateX(0); }

@@ -60,11 +60,11 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
   const bonusDescription = workshop?.giftDescription || "Get The Prompt Bundle Before You Even Show Up";
 
   return (
-    <section className="relative z-10 w-full overflow-hidden">
+    <section className="relative z-10 w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12 overflow-hidden">
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-accent/5 blur-[120px] rounded-full pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-6 md:px-10 relative z-10">
-        <div className="flex flex-col items-center w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12 overflow-hidden">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+        <div className="flex flex-col items-center w-full bg-transparent  overflow-hidden">
           <div className="w-full flex flex-col items-start sm:items-center mb-6 md:mb-8 space-y-4">
             <p className="heading-2 mb-2 text-secondary-foreground">
               🎁 Enrol Bonus· Free With Registration 
@@ -194,7 +194,7 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
               {/* <div className="w-full h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent max-w-2xl" /> */}
             </div>
             </div>
-           </div>
+         </div>
           </div>
 
       <WorkshopQueryModal

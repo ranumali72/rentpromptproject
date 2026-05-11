@@ -24,25 +24,25 @@ export const ACADEMY_CAROUSEL: ReelItem[] = [
   {
     id: "1",
     personName: "HARSHA SIDDHARTH",
-    designation: "Designation 1",
+    designation: "BE student -> AI Builder",
     videoUrl: `https://assets.rentprompts.com/WhatsApp%20Video%202026-04-30%20at%207-1025354bd7fb.mp4`,
   },
   {
     id: "2",
     personName: "AYUSHI GURJAR",
-    designation: "Designation 2",
+    designation: "Developer -> Tech VP ",
     videoUrl: `https://assets.rentprompts.com/WhatsApp%20Video%202026-05-05%20at%2012-a05184987fe8.mp4`,
   },
   {
     id: "3",
     personName: "DIPTI PAWAR ",
-    designation: "Designation 3",
+    designation: "Aspirant -> Founder",
     videoUrl: `https://assets.rentprompts.com/WhatsApp%20Video%202026-05-05%20at%2012-e96c721bb45f.mp4`,
   },
   {
     id: "4",
     personName: "AVANISH PATIDAR",
-    designation: "Designation 4",
+    designation: "Developer -> CTO",
     videoUrl: `https://assets.rentprompts.com/WhatsApp%20Video%202026-04-30%20at%207-bb1bed4860ba.mp4`,
   },
   //   {
@@ -321,7 +321,7 @@ const VideoReelCarousel = ({
   reels, 
   badge = "Real students. Real results.", 
   title, 
-  subtitle = "Tier-2 cities. Non-CS backgrounds. No prior coding. This is what happened." 
+  subtitle = " THEY DIDN’T JUST LEARN AI — THEY USED IT TO START EARNING." 
 }: VideoReelCarouselProps) => {
   const [isMobile, setIsMobile] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -350,9 +350,10 @@ const VideoReelCarousel = ({
     <section 
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      style={{ width: "100%", padding: isMobile ? "48px 0" : "80px 0", background: "#09090b", overflow: "hidden" }}
+      className="max-w-[1400px] mx-auto px-4 sm:px-6"
+      // style={{ width: "100%", padding: isMobile ? "48px 0" : "80px 0", background: "#09090b", overflow: "hidden" }}
     >
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+      <div className="relative py-8 sm:py-12 md:py-16 overflow-hidden">
         <div style={{ marginBottom: isMobile ? 32 : 56 }}>
           <p className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">{badge}</p>
              <h2 className="heading-2 mb-2 text-secondary-foreground">
@@ -360,7 +361,7 @@ const VideoReelCarousel = ({
       </h2>
           <p className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">{subtitle}</p>
         </div>
-      </div>
+     
 
       {useMarquee ? (
         // ── Marquee Slider (6+ videos) ──────────────────────────
@@ -415,6 +416,7 @@ const VideoReelCarousel = ({
           100% { transform: translateX(-50%); }
         }
       `}</style>
+       </div>
     </section>
   );
 };

@@ -86,19 +86,18 @@ const WorkshopFreebieModal: React.FC<WorkshopFreebieModalProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+        <DialogHeader className="text-left">
+          <DialogTitle className="flex text-left gap-2 items-center">
             <span>🎁</span> Claim Your Free Gift
           </DialogTitle>
-          <DialogDescription>
-            <span className="font-semibold text-foreground">{workshop.title}</span>
-            <br />
+          <DialogDescription className="text-left">
+            <span className="font-semibold text-foreground block">{workshop.title}</span>
             Enter your details and we&apos;ll send your free gift right away.
           </DialogDescription>
         </DialogHeader>
 
         {success ? (
-          <div className="py-8 flex flex-col items-center gap-4 text-center">
+          <div className="py-8 flex flex-col items-start gap-4 text-left">
             <div className="text-5xl">🎉</div>
             <p className="text-lg font-bold text-foreground">Gift Sent!</p>
             <p className="text-sm text-muted-foreground">
@@ -109,7 +108,7 @@ const WorkshopFreebieModal: React.FC<WorkshopFreebieModalProps> = ({
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="fullName">Full Name *</Label>
+              <Label htmlFor="fullName">Full Name <span className="text-red-500">*</span></Label>
               <Input
                 id="fullName"
                 type="text"
@@ -123,7 +122,7 @@ const WorkshopFreebieModal: React.FC<WorkshopFreebieModalProps> = ({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address *</Label>
+              <Label htmlFor="email">Email Address <span className="text-red-500">*</span></Label>
               <Input
                 id="email"
                 type="email"
@@ -137,7 +136,7 @@ const WorkshopFreebieModal: React.FC<WorkshopFreebieModalProps> = ({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number *</Label>
+              <Label htmlFor="phone">Phone Number <span className="text-red-500">*</span></Label>
               <Input
                 id="phone"
                 type="tel"

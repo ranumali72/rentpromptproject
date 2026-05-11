@@ -89,7 +89,7 @@ export const WorkshopFAQ = () => {
   ];
 
   return (
-    <section className="relative py-8 sm:py-12 md:py-16 overflow-hidden">
+    <section className="relative w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12 overflow-hidden">
       {/* Background glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-600/5 blur-[120px] rounded-full pointer-events-none" />
 
