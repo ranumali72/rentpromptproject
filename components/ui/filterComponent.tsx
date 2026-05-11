@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Button } from "./button";
 import { Heading, Subheading } from "./typography";
 import { Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface FilterOption {
   label: string;
@@ -27,8 +28,9 @@ interface FilterComponentProps {
   ) => void;
   displayProducts: boolean;
   onToggleDisplay: () => void;
-  showDirectly?: boolean; // New prop to control direct display
-  onClose?: () => void; // New prop for close callback
+  showDirectly?: boolean;
+  onClose?: () => void;
+  isMobile?: boolean;
 }
 
 const FilterComponent: React.FC<FilterComponentProps> = ({
@@ -39,8 +41,10 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
   onToggleDisplay,
   showDirectly = false,
   onClose,
+  isMobile = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
 
   const handleCheckboxChange = (
     sectionKey: string,
@@ -54,252 +58,150 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
     setIsOpen(!isOpen);
   };
 
+  const toggleSection = (sectionKey: string) => {
+    setExpandedSections((prev) => ({
+      ...prev,
+      [sectionKey]: !prev[sectionKey],
+    }));
+  };
+
+  const getActiveCount = (section: FilterSection) => {
+    return section.options.filter(
+      (opt) => 
+        opt.checked && 
+        opt.label.toLowerCase() !== "all" && 
+        opt.value.toLowerCase() !== "all"
+    ).length;
+  };
+
+  const isMobileView = isMobile;
+
   return (
-    <div className=" justify-between">
-      {/* Dropdown button for medium and small devices - only show if not direct display */}
-      {!showDirectly && (
-        <div className="block lg:hidden mb-4">
-          <Button
-            variant="default"
-            className="py-2 px-4 rounded w-full text-sm"
-            onClick={toggleDropdown}
-          >
-            {isOpen ? "Filters ▲" : "Filters ▼"}
-          </Button>
-        </div>
-      )}
-
-      {/* Filters container for large devices */}
-      <div
-        className={`${showDirectly || isOpen ? "block" : "hidden lg:block"} lg:mt-0 mt-4`}
-      >
-        {/* Desktop Close Button */}
-        <div className="flex justify-between items-center mb-3">
-          <Button
-            variant="default"
-            size="sm"
-            className="py-1.5 px-2 rounded text-xs flex-1 mr-2"
-            onClick={onClearFilters}
-          >
-            Reset Filters
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            className="py-1.5 px-2 rounded text-xs w-8 h-8 p-0"
-            onClick={() => {
-              setIsOpen(false);
-              if (onClose) {
-                onClose();
-              }
-            }}
-            title="Close Filters"
-          >
-            ✕
-          </Button>
-        </div>
-        {sections.map((section) => (
-          <div className="mb-4" key={section.key}>
-            <Subheading className="font-bold mb-2">{section.title}</Subheading>
-            <div className="flex flex-wrap gap-1.5">
-              {section.options.map((option) => (
-                <Button
-                  key={option.value}
-                  variant={`${option.checked ? "default" : "secondary"}`}
-                  size="sm"
-                  className="h-1.5 sm:h-7 px-3 sm:px-2 text-xs sm:text-[11px] leading-tight rounded-md"
-                  onClick={() =>
-                    handleCheckboxChange(section.key, option.value, !option.checked)
-                  }
-                >
-                 <span className="first-letter:uppercase"> {option.label} </span>
-                </Button>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Popover for medium and small devices */}
-      {isOpen && (
-        <div className="lg:hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-background text-muted-foreground p-4 rounded-md w-11/12 max-w-lg">
-            <div className="flex justify-between gap-4">
-              <Button
+    <div className="flex flex-col h-full">
+      <div className={cn("flex-1", !showDirectly && !isOpen && "hidden lg:block")}>
+        {!showDirectly && (
+          <div className="flex justify-between items-center mb-3">
+            <Button
               variant="default"
-              className="py-2 px-4 rounded mb-4 w-full"
+              size="sm"
+              className="py-1.5 px-2 rounded text-xs flex-1 mr-2"
               onClick={onClearFilters}
             >
               Reset Filters
             </Button>
             <Button
-            variant="secondary"
-              className="py-2 px-4 rounded w-full"
+              variant="secondary"
+              size="sm"
+              className="py-1.5 px-2 rounded text-xs w-8 h-8 p-0"
               onClick={() => {
-                toggleDropdown();
+                setIsOpen(false);
                 if (onClose) {
                   onClose();
                 }
               }}
+              title="Close Filters"
             >
-              Close
+              ✕
             </Button>
-            </div>
-            
-            {/* {sections.map((section) => (
-              <div className="mb-4" key={section.title}>
-                <h3 className="font-bold mb-2">{section.title}</h3>
-                {section.options.map((option) => (
-                  <label className="flex items-center mb-2" key={option.value}>
-                    <input
-                      type="checkbox"
-                      className="form-checkbox text-white bg-white border-gray-600"
-                      checked={option.checked}
-                      onChange={(e) => handleCheckboxChange(section.title, option.value, e.target.checked)}
-                    />
-                    <span className="ml-2">{option.label}</span>
-                  </label>
-                ))}
-              </div>
-            ))} */}
-            {/* <div className="grid grid-cols-2 gap-4">
-              {sections.map((section) => (
-                <div className="mb-4" key={section.title}>
-                  <h3 className="font-bold mb-2">{section.title}</h3>
-                  <div>
+          </div>
+        )}
+
+        <div className="space-y-1">
+          {sections.map((section) => {
+            const activeCount = getActiveCount(section);
+            const isExpanded = !isMobileView || (expandedSections[section.key] ?? false);
+
+            return (
+              <div
+                className={cn(
+                  "border-b border-border/40 py-4 last:border-0",
+                  !isMobileView && "mb-4 border-0 py-0"
+                )}
+                key={section.key}
+              >
+                {isMobileView ? (
+                  <button
+                    onClick={() => toggleSection(section.key)}
+                    className="flex w-full items-center justify-between text-left group"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="text-[11px] font-bold tracking-widest text-foreground/90 uppercase">
+                        {section.title}
+                      </span>
+                      {activeCount > 0 && (
+                        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary/20 text-[9px] font-bold text-primary">
+                          {activeCount}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-foreground/40 group-hover:text-foreground/60 transition-colors">
+                      {isExpanded ? (
+                        <svg width="10" height="2" viewBox="0 0 10 2" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M1 1H9" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                        </svg>
+                      ) : (
+                        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M5 1V9M1 5H9" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                        </svg>
+                      )}
+                    </div>
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-3 mb-2">
+                    <Subheading className="font-bold mb-0">{section.title}</Subheading>
+                    {activeCount > 0 && (
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/20 text-[10px] font-bold text-primary">
+                        {activeCount}
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                <div
+                  className={cn(
+                    "mt-4 transition-all duration-300 ease-in-out overflow-hidden",
+                    isMobileView && !isExpanded ? "max-h-0 mt-0" : "max-h-[1000px]",
+                    !isMobileView && "mt-2"
+                  )}
+                >
+                  <div className={cn(
+                    "flex flex-col gap-4",
+                    !isMobileView && "gap-2 mt-0"
+                  )}>
                     {section.options.map((option) => (
                       <label
-                        className="flex items-center mb-2"
                         key={option.value}
+                        className="flex items-center gap-3 cursor-pointer group"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleCheckboxChange(section.key, option.value, !option.checked);
+                        }}
                       >
-                        <input
-                          type="checkbox"
-                          className="form-checkbox text-white bg-white border-gray-600"
-                          checked={option.checked}
-                          onChange={(e) =>
-                            handleCheckboxChange(
-                              section.title,
-                              option.value,
-                              e.target.checked
-                            )
-                          }
-                        />
-                        <span className="ml-2">{option.label}</span>
+                        <div className={cn(
+                          "w-4 h-4 rounded-full border flex items-center justify-center transition-all duration-200",
+                          option.checked 
+                            ? "bg-primary border-primary" 
+                            : "border-border/60 bg-transparent group-hover:border-primary/50"
+                        )}>
+                          {option.checked && (
+                            <Check className="w-2.5 h-2.5 text-white" strokeWidth={5} />
+                          )}
+                        </div>
+                        <span className={cn(
+                          "text-[13px] font-medium transition-colors duration-200",
+                          option.checked ? "text-foreground" : "text-foreground/60 group-hover:text-foreground/80"
+                        )}>
+                          {option.label}
+                        </span>
                       </label>
                     ))}
                   </div>
                 </div>
-              ))}
-            </div> */}
-
-            <div>
-              <style jsx>{`
-                .filter-scroll::-webkit-scrollbar {
-                  width: 8px;
-                }
-                .filter-scroll::-webkit-scrollbar-track {
-                  background: #d1d5db;
-                }
-                .filter-scroll::-webkit-scrollbar-thumb {
-                  background: #6b7280;
-                  border-radius: 4px;
-                }
-                .filter-scroll::-webkit-scrollbar-thumb:hover {
-                  background: #4b5563;
-                }
-              `}</style>
-              {/* <div className="grid grid-cols-2 gap-4">
-                {sections.map((section) => (
-                  <div className="mb-4" key={section.title}>
-                    <Heading level={4} className="font-bold mb-2">{section.title}</Heading>
-                    <div
-                      id="filterScroll"
-                      className="h-36 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-300"
-                    >
-                      {section.options.map((option) => (
-                        <label
-                          className="flex items-center mb-2"
-                          key={option.value}
-                        >
-                          <input
-                            type="checkbox"
-                           className="w-4 h-4 appearance-none bg-background  border border-border rounded-full checked:bg-primary checked:border-primary focus:outline-none"
-                            checked={option.checked}
-                            onChange={(e) =>
-                              handleCheckboxChange(
-                                section.key,
-                                option.value,
-                                e.target.checked
-                              )
-                            }
-                          />
-                          <span className="ml-2 first-letter:uppercase">{option.label}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div> */}
-              <div className="grid grid-cols-2 gap-4">
-  {sections.map((section) => (
-    <div className="mb-4" key={section.key}>
-      <Heading level={4} className="font-bold mb-2">
-        {section.title}
-      </Heading>
-      <div
-        id="filterScroll"
-        className="h-36 overflow-y-auto no-scrollbar hide-scrollbar"
-      >
-        {section.options.map((option) => (
-          <label className="flex items-center gap-2 mb-2" key={option.value}>
-            <span className="relative inline-flex items-center justify-center w-5 h-5">
-              <input
-                type="checkbox"
-                checked={option.checked}
-                onChange={(e) => handleCheckboxChange(section.key, option.value, e.target.checked)}
-                className="peer appearance-none w-full h-full bg-background border border-border rounded-full checked:bg-primary checked:border-primary focus:outline-none"
-              />
-              <Check
-                className="absolute w-3 h-3 text-white opacity-0 peer-checked:opacity-100 transition-opacity duration-200"
-                strokeWidth={3}
-              />
-            </span>
-            <span className="first-letter:uppercase">{option.label}</span>
-          </label>
-        ))}
-      </div>
-    </div>
-  ))}
-</div>
-            </div>
-
-            <div className="mb-4">
-              <Heading level={4} className="font-bold mb-2">
-        Assets Type
-      </Heading>
-              <div className="flex items-center gap-3 mb-2">
-                <Button
-                  variant={`${displayProducts ? "gradient" : "white"}`}
-                  size="sm"
-                  className="w-full py-1.5 px-2 text-center rounded-lg text-xs"
-                  onClick={onToggleDisplay}
-                >
-                  AI Apps
-                </Button>
-                <Button
-                  variant={`${displayProducts ? "white" : "gradient"}`}
-                  size="sm"
-                  className="w-full py-1.5 px-2 text-center rounded-lg text-xs"
-                  onClick={onToggleDisplay}
-                >
-                  Products
-                </Button>
               </div>
-            </div>
-            
-          </div>
+            );
+          })}
         </div>
-      )}
+      </div>
     </div>
   );
 };

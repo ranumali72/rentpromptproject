@@ -78,9 +78,9 @@ export default function GameLeaderboardPreview({
   const handleCopy = async (entry: LeaderboardEntry) => {
     try {
       await copyLeaderboardShareLink(entry)
-      toast.success("Challenge link copied")
+      toast.success("Link copied!")
     } catch {
-      toast.error("Couldn't copy challenge link")
+      toast.error("Couldn't copy link")
     }
   }
 

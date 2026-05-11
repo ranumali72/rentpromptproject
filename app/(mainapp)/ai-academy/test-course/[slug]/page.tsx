@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import CourseDetail from "@/components/academy/courseDetail";
 import Loader from "@/components/Loader";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
@@ -43,6 +43,12 @@ export default async function TestCoursePage({
     if (!course?.id) {
       return notFound();
     }
+
+    // Redirect old slugs to new canonical slug
+    if (course.needsRedirect && course.canonicalSlug) {
+      permanentRedirect(`/ai-academy/test-course/${course.canonicalSlug}`);
+    }
+
     return (
       <>
         <AcademyNavbar />
@@ -62,6 +68,7 @@ export default async function TestCoursePage({
       </>
     );
   } catch (error) {
+    if ((error as any)?.digest?.startsWith("NEXT_REDIRECT")) throw error;
     return notFound();
   }
 }
