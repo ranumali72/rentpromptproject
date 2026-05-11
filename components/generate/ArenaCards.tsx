@@ -3,141 +3,154 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Type, Image as ImageIcon, Sparkles, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
-const ArenaCards = () => {
+const textOutputs = [
+  { model: "GPT-5",   text: "A lighthouse keeper trades signals..." },
+  { model: "Claude",  text: "In the salt-bleached chair, Mara watched..." },
+  { model: "Gemini",  text: "The fog rolled in long before..." },
+];
+
+const imageTiles = [
+  { bg: "radial-gradient(circle at 38% 38%, #f472b6 0%, #7c3aed 100%)" },
+  { bg: "radial-gradient(circle at 62% 38%, #c084fc 0%, #4c1d95 100%)" },
+  { bg: "radial-gradient(circle at 38% 62%, #a78bfa 0%, #5b21b6 100%)" },
+  { bg: "radial-gradient(circle at 62% 62%, #818cf8 0%, #4338ca 100%)" },
+];
+
+export default function ArenaCards() {
   const router = useRouter();
+
   return (
-    <div className="py-16 md:px-4">
-      {/* Section Header */}
-      <div className="text-center mb-12">
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-4">
-          <Sparkles className="w-4 h-4 text-primary" />
-          <span className="text-sm font-medium text-primary">
-            Arena Challenges
-          </span>
-        </div>
-        <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-          Compete & Compare AI Models Side-by-Side
+    <div className="w-full py-8 md:px-4">
+      {/* Section header */}
+      <div className="mb-8">
+        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-1.5">
+          Compare models, side by side
         </h2>
-        <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-          Select up to 4 models and instantly compare how they perform on
-          different prompts and settings
+        <p className="text-muted-foreground text-sm max-w-2xl">
+          Pick up to 4 models and judge their answers in one shared canvas. Your
+          votes train the leaderboard.
         </p>
       </div>
 
-      {/* Arena Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-5xl mx-auto">
-        {/* Text Arena Card (Clickable) */}
+      <div className="flex flex-col gap-4">
+
+        {/* ── TEXT ARENA ──────────────────────────────────────────── */}
         <motion.div
-          initial={{ opacity: 0, x: -50 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          whileHover={{ y: -5 }}
           onClick={() => router.push("/generate/text-arena")}
-          className="group relative overflow-hidden rounded-3xl border border-blue-500/30 bg-gradient-to-br from-card/90 to-card/50 backdrop-blur-xl shadow-[0_0_30px_rgba(59,130,246,0.15)] hover:shadow-[0_0_50px_rgba(59,130,246,0.25)] transition-all cursor-pointer"
+          className="relative overflow-hidden rounded-2xl cursor-pointer group"
+          style={{ background: "#0d0d1f", minHeight: "280px" }}
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+          {/* Left: text content */}
+          <div className="relative z-10 flex flex-col justify-center gap-4 p-8 md:p-10 w-full md:w-[50%]">
+            {/* <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-blue-400" />
+              <span className="text-[11px] font-semibold text-blue-400 tracking-widest uppercase">
+                01 — TEXT
+              </span>
+            </div> */}
 
-          <div className="relative p-8 h-full flex flex-col justify-between min-h-[300px]">
-            <div className="space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-blue-500/20 group-hover:scale-110 transition-transform duration-500">
-                <Type className="w-7 h-7 text-white" />
-              </div>
-              <div>
-                <h3 className="text-2xl font-bold mb-2 group-hover:text-blue-400 transition-colors">
-                  Text Arena
-                </h3>
-                <ul className="space-y-2 text-muted-foreground">
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                    <span>
-                      Compare quality, accuracy, style, tone, and relevance
-                    </span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                    <span className="text-foreground font-medium">
-                      Direct side-by-side outputs for clearer evaluation
-                    </span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-500" />
-                    <span className="text-cyan-400 font-bold">
-                      Instant clarity on model performance
-                    </span>
-                  </li>
-                </ul>
-              </div>
+            <h3 className="text-3xl md:text-4xl font-bold text-white leading-tight">
+              Text Arena
+            </h3>
+
+            <ul className="space-y-2">
+              {[
+                "Run one prompt against 4 LLMs at once",
+                "Side-by-side outputs, tone & accuracy graded",
+                "Save winners to your prompt library",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2 text-sm text-gray-300">
+                  <span className="mt-[5px] w-1.5 h-1.5 rounded-full bg-blue-400 shrink-0" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex items-center gap-2 text-sm font-semibold text-white group-hover:text-blue-400 transition-colors mt-1">
+              Enter Arena
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
-
-            <div className="mt-8">
-              <div className="flex items-center gap-2 text-primary text-sm font-medium">
-                <span>Enter Arena</span>
-                <ArrowRight className="w-4 h-4" />
-              </div>
-            </div>
-
-            {/* Decorative Background */}
-            <Type className="absolute -bottom-10 -right-10 w-64 h-64 text-blue-500/5 rotate-12 group-hover:rotate-6 transition-transform duration-700" />
           </div>
+
+          {/* Right: diagonal-clipped section with floating output cards */}
+          <div
+            className="absolute inset-y-0 right-0 hidden md:flex items-center justify-center"
+            style={{
+              width: "56%",
+              clipPath: "polygon(0% 0, 100% 0, 100% 100%, 15% 100%)",
+              backgroundImage: "url('https://assets.rentprompts.com/text-arena-1fe8abc9b245.webp')",
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }}
+          />
         </motion.div>
 
-        {/* Image Arena Card (Clickable) */}
+        {/* ── IMAGE ARENA ─────────────────────────────────────────── */}
         <motion.div
-          initial={{ opacity: 0, x: 50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          whileHover={{ y: -5 }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
           onClick={() => router.push("/generate/image-arena")}
-          className="group relative overflow-hidden rounded-3xl border border-purple-500/30 bg-gradient-to-br from-card/90 to-card/50 backdrop-blur-xl shadow-[0_0_30px_rgba(168,85,247,0.15)] hover:shadow-[0_0_50px_rgba(168,85,247,0.25)] transition-all cursor-pointer"
+          className="relative overflow-hidden rounded-2xl cursor-pointer group"
+          style={{ background: "#0d0d1f", minHeight: "280px" }}
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+          {/* Left: diagonal-clipped purple image grid */}
+          <div
+            className="absolute inset-y-0 left-0 flex items-center justify-center hidden md:flex"
+            style={{
+              width: "52%",
+              clipPath: "polygon(0 0, 100% 0, 82% 100%, 0 100%)",
+              backgroundImage: "url('https://assets.rentprompts.com/images-arena-58f89b0a64b5.webp')",
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }}
+          />
 
-          <div className="relative p-8 h-full flex flex-col justify-between min-h-[300px]">
-            <div className="space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center shadow-lg shadow-purple-500/20 group-hover:scale-110 transition-transform duration-500">
-                <ImageIcon className="w-7 h-7 text-white" />
-              </div>
-              <div>
-                <h3 className="text-2xl font-bold mb-2 group-hover:text-purple-400 transition-colors">
-                  Image Arena
-                </h3>
-                <ul className="space-y-2 text-muted-foreground">
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
-                    <span>Run multiple visual tests with a single prompt</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
-                    <span className="text-foreground font-medium">
-                      Easy direct comparison of style and adherence
-                    </span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-pink-500" />
-                    <span className="text-pink-400 font-bold">
-                      See strengths and weaknesses instantly
-                    </span>
-                  </li>
-                </ul>
-              </div>
+          {/* Right: text content */}
+          <div
+            className="relative z-10 flex flex-col justify-center gap-4 p-8 md:p-10 ml-auto w-full md:w-[55%]"
+          >
+            {/* <div className="flex items-center gap-2 md:justify-end">
+              <span className="w-2 h-2 rounded-full bg-purple-400 md:hidden" />
+              <span className="text-[11px] font-semibold text-purple-400 tracking-widest uppercase">
+                02 — IMAGE
+              </span>
+              <span className="w-2 h-2 rounded-full bg-purple-400 hidden md:block" />
+            </div> */}
+
+            <h3 className="text-3xl md:text-4xl font-bold text-white leading-tight md:text-right">
+              Image Arena
+            </h3>
+
+            <ul className="space-y-2">
+              {[
+                "Same prompt across 4 image models",
+                "Compare style, adherence, and detail at a glance",
+                "Pin the winner straight to your asset library",
+              ].map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-2 text-sm text-gray-300 md:flex-row-reverse md:text-right"
+                >
+                  <span className="mt-[5px] w-1.5 h-1.5 rounded-full bg-purple-400 shrink-0" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex items-center gap-2 text-sm font-semibold text-white group-hover:text-purple-400 transition-colors mt-1 md:justify-end">
+              Enter Arena
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
-
-            <div className="mt-8">
-              <div className="flex items-center gap-2 text-primary text-sm font-medium">
-                <span>Enter Arena</span>
-                <ArrowRight className="w-4 h-4" />
-              </div>
-            </div>
-
-            {/* Decorative Background */}
-            <ImageIcon className="absolute -bottom-10 -right-10 w-64 h-64 text-purple-500/5 rotate-12 group-hover:rotate-6 transition-transform duration-700" />
           </div>
         </motion.div>
+
       </div>
     </div>
   );
-};
-
-export default ArenaCards;
+}
