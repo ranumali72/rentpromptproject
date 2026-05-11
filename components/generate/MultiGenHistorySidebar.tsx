@@ -139,17 +139,11 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                 className={cn(
                     "border-r h-full flex flex-col bg-background/95 backdrop-blur-xl transition-all duration-300 ease-in-out z-50",
                     // Mobile: Fixed overlay, hidden when closed
-                    "fixed md:relative left-0 top-0 cursor-pointer",
+                    "fixed md:relative left-0 top-0",
                     isOpen
-                        ? 'w-72 md:w-64 cursor-default'
-                        : 'w-0 md:w-14 overflow-hidden md:overflow-visible md:items-center hover:bg-secondary/20'
+                        ? 'w-72 md:w-64'
+                        : 'w-0 md:w-14 overflow-hidden md:overflow-visible md:items-center'
                 )}
-                onClick={(e) => {
-                    // Open sidebar if user clicks the blank area while collapsed
-                    if (typeof window !== 'undefined' && window.innerWidth >= 768 && !isOpen && !(e.target as HTMLElement).closest('button')) {
-                        toggleOpen();
-                    }
-                }}
             >
                 {/* Header with Toggle, New Chat, Search Icons, and Back Button */}
                 <div className={`py-4 px-2 flex items-center justify-between ${!isOpen ? 'flex-col gap-4' : ''}`}>
@@ -490,20 +484,20 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
-                                                            className="h-7 w-7 shrink-0 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity"
+                                                            className="h-7 w-7 shrink-0"
                                                             onClick={(e) => handleStartEdit(chat, e)}
                                                             title="Edit title"
                                                         >
-                                                            <Pencil size={14} className="text-muted-foreground hover:text-foreground" />
+                                                            <Pencil size={14} className="hidden group-hover:block text-muted-foreground hover:text-foreground" />
                                                         </Button>
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
-                                                            className="h-7 w-7 shrink-0 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity"
+                                                            className="h-7 w-7 shrink-0"
                                                             onClick={(e) => { e.stopPropagation(); setChatToDelete({ id: chat.id, title: chat.title || "Untitled" }); }}
                                                             title="Delete chat"
                                                         >
-                                                            <Trash2 size={14} className="text-destructive" />
+                                                            <Trash2 size={14} className="hidden group-hover:block text-destructive" />
                                                         </Button>
                                                     </div>
                                                 </div>

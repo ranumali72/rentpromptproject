@@ -196,7 +196,7 @@ const Navbar = ({ user: serverUser }) => {
   return (
     <header className={`fixed top-0 left-0 w-full transition-all duration-300 ${searchOpen ? "z-[100]" : "z-50 bg-transparent backdrop-blur-md"}`}>
       <div
-        className="px-4 sm:px-4 md:px-4
+        className="py-2 px-4 sm:px-4 md:px-4
     relative transition-all duration-300
     w-full"
       >
