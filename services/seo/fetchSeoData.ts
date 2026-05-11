@@ -2,7 +2,10 @@ export async function fetchSeoData(slug: string) {
   try {
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/global-seo/seo?slug=${slug}&platform=com`,
-      { method: "GET" }
+      {
+        method: "GET",
+        next: { revalidate: 86400 }, // cache for 24 h, regenerates in background
+      }
     );
 
     if (!res.ok) {

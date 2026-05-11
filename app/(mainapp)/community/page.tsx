@@ -3,16 +3,8 @@ import dynamic from "next/dynamic";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { Metadata } from "next";
-import { Icons } from "@/components/Icons";
-import Link from "next/link";
 
 // Dynamic imports for components to enable lazy loading
-const CommunityHeroSec = dynamic(
-  () => import("@/components/commmunity/CommunityHeroSec"),
-  {
-    loading: () => <Loader />,
-  }
-);
 const CommunityEngagement = dynamic(
   () => import("@/components/commmunity/CommunityEngagement"),
   {
@@ -31,37 +23,16 @@ const CommunityStats = dynamic(
     loading: () => <Loader />,
   }
 );
-const CommunityFeatures = dynamic(
-  () => import("@/components/commmunity/CommunityFeatures"),
-  {
-    loading: () => <Loader />,
-  }
-);
 const CommunityCTA = dynamic(
   () => import("@/components/commmunity/CommunityCTA"),
   {
     loading: () => <Loader />,
   }
 );
-import { GlowingEffectDemo } from "@/components/commmunity/ConnectWithPeople";
-import { BountySection } from "@/components/Bounty-section";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
-// import AICreativeGame from "@/components/commmunity/AICreativeGame";
 import CommunityMarketPlace from "@/components/commmunity/CommunityMarketPlace";
-const CommunityBlog = dynamic(
-  () => import("@/components/commmunity/CommunityBlog"),
-  {
-    loading: () => <Loader />,
-  }
-);
 const CommunityAcademy = dynamic(
   () => import("@/components/commmunity/CommunityAcademy"),
-  {
-    loading: () => <Loader />,
-  }
-);
-const CommunityDiscussion = dynamic(
-  () => import("@/components/commmunity/CommunityDiscussion"),
   {
     loading: () => <Loader />,
   }
@@ -181,11 +152,6 @@ export async function generateMetadata(): Promise<Metadata> {
 const Page = async () => {
   return (
     <Container>
-      {/* ---------------------- Hero Section --------------------*/}
-      <div className="my-10 md:my-16">
-        <CommunityHeroSec />
-      </div>
-
       {/* ---------------------- Community Engagement (Battle/Remix/Leaderboard) --------------------*/}
       <div className="my-12 md:my-24">
         <CommunityEngagement />

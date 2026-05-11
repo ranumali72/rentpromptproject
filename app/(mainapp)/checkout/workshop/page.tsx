@@ -231,85 +231,85 @@ const WorkshopCheckout = () => {
     }
   };
 
-  const handlePhonePe = async ({
-    pricePackageId,
-    totalCoins,
-  }: {
-    pricePackageId: string | null;
-    totalCoins: string;
-  }) => {
-    try {
-      let orderId = existingOrderId;
+  //  const handlePhonePe = async ({
+  //   pricePackageId,
+  //   totalCoins,
+  // }: {
+  //   pricePackageId: string | null;
+  //   totalCoins: string;
+  // }) => {
+  //   try {
+  //     let orderId = existingOrderId;
       
-      // If coupon is applied OR no existing order, create/recreate order
-      // This ensures coupon discount is applied correctly
-      if (!orderId || appliedCoupon) {
-        const orderRes = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/create-workshop-order/${packageId}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              name: userName,
-              email: userEmail,
-              phone: userPhone,
-              couponCode: appliedCoupon?.code || null
-            }),
-          }
-        );
+  //     // If coupon is applied OR no existing order, create/recreate order
+  //     // This ensures coupon discount is applied correctly
+  //     if (!orderId || appliedCoupon) {
+  //       const orderRes = await fetch(
+  //         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/create-workshop-order/${packageId}`,
+  //         {
+  //           method: "POST",
+  //           headers: { "Content-Type": "application/json" },
+  //           body: JSON.stringify({
+  //             name: userName,
+  //             email: userEmail,
+  //             phone: userPhone,
+  //             couponCode: appliedCoupon?.code || null
+  //           }),
+  //         }
+  //       );
 
-        const orderData = await orderRes.json();
+  //       const orderData = await orderRes.json();
         
-        if (!orderData.success) {
-          toast.error(orderData.error || "Failed to create order");
-          return;
-        }
-        orderId = orderData.order.id;
-      }
+  //       if (!orderData.success) {
+  //         toast.error(orderData.error || "Failed to create order");
+  //         return;
+  //       }
+  //       orderId = orderData.order.id;
+  //     }
 
-      // Validate orderId before proceeding
-      if (!orderId) {
-        toast.error("Order ID is missing. Please try again.");
-        return;
-      }
+  //     // Validate orderId before proceeding
+  //     if (!orderId) {
+  //       toast.error("Order ID is missing. Please try again.");
+  //       return;
+  //     }
 
-      // Initialize PhonePe payment
-      console.log("Initializing PhonePe with orderId:", orderId);
+  //     // Initialize PhonePe payment
+  //     console.log("Initializing PhonePe with orderId:", orderId);
       
-      const initRes = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/init-workshop-phonepe`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ orderId }),
-        }
-      );
+  //     const initRes = await fetch(
+  //       `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/init-workshop-phonepe`,
+  //       {
+  //         method: "POST",
+  //         headers: { "Content-Type": "application/json" },
+  //         body: JSON.stringify({ orderId }),
+  //       }
+  //     );
 
-      const initBody = await initRes.json();
-      console.log("PhonePe init response:", initBody);
+  //     const initBody = await initRes.json();
+  //     console.log("PhonePe init response:", initBody);
       
-      if (!initRes.ok || initBody.success === false) {
-        toast.error(initBody.message || "Failed to initialize payment");
-        return;
-      }
+  //     if (!initRes.ok || initBody.success === false) {
+  //       toast.error(initBody.message || "Failed to initialize payment");
+  //       return;
+  //     }
 
-      const paymentUrl =
-        initBody?.data?.paymentUrl ??
-        initBody?.data?.Url ??
-        initBody?.paymentUrl;
+  //     const paymentUrl =
+  //       initBody?.data?.paymentUrl ??
+  //       initBody?.data?.Url ??
+  //       initBody?.paymentUrl;
 
-      if (paymentUrl) {
-        window.location.href = paymentUrl;
-        return;
-      }
+  //     if (paymentUrl) {
+  //       window.location.href = paymentUrl;
+  //       return;
+  //     }
       
-      console.error("Invalid PhonePe init response:", initBody);
-      toast.error("Payment URL not found in the response");
-    } catch (error) {
-      console.error("PhonePe error:", error);
-      toast.error("Failed to initialize payment");
-    }
-  };
+  //     console.error("Invalid PhonePe init response:", initBody);
+  //     toast.error("Payment URL not found in the response");
+  //   } catch (error) {
+  //     console.error("PhonePe error:", error);
+  //     toast.error("Failed to initialize payment");
+  //   }
+  // };
 
   // const paymentGatewayCharge = (finalAmount * 0.02).toFixed(2);
   // const gstAmount = (finalAmount * 0.18).toFixed(2);
@@ -339,7 +339,7 @@ const WorkshopCheckout = () => {
               </div>
               
               {/* Coupon Section */}
-              <div className="border-t border-b py-3 sm:py-4 space-y-2 sm:space-y-3">
+              <div className="border-t py-3 sm:py-4 space-y-2 sm:space-y-3">
                 <div className="text-xs sm:text-sm font-semibold text-muted-foreground">Have a coupon code?</div>
                 
                 {!appliedCoupon ? (
@@ -384,7 +384,7 @@ const WorkshopCheckout = () => {
 
               {/* Show discount if coupon is applied */}
               {appliedCoupon && discountAmount > 0 && (
-                <div className="flex justify-between text-green-600 dark:text-green-400 text-sm sm:text-base">
+                <div className="flex border-t justify-between text-green-600 dark:text-green-400 text-sm sm:text-base">
                   <span>Discount ({appliedCoupon.code}):</span>
                   <span className="font-semibold">-₹{formatIndianNumber(discountAmount)}</span>
                 </div>
@@ -408,7 +408,7 @@ const WorkshopCheckout = () => {
             </div>
 
             <div className="space-y-3 sm:space-y-4">
-              <button
+              {/* <button
                 className="w-full bg-indigo-600 text-white py-2.5 sm:py-3 rounded-lg flex items-center justify-center gap-2 hover:bg-indigo-700 transition text-sm sm:text-base font-semibold"
                 onClick={() =>
                   handlePhonePe({
@@ -425,7 +425,7 @@ const WorkshopCheckout = () => {
                   className="w-5 h-5 sm:w-6 sm:h-6"
                 />
                 <span>Pay with PhonePe</span>
-              </button>
+              </button> */}
               <button
                 className="w-full bg-blue-600 text-white py-2.5 sm:py-3 rounded-lg flex items-center justify-center gap-2 hover:bg-blue-700 transition text-sm sm:text-base font-semibold"
                 onClick={() =>

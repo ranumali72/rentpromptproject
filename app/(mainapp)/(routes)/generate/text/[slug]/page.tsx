@@ -30,7 +30,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
+import { permanentRedirect } from "next/navigation";
+
 export default async function Page({ params }: Props) {
+  const data = await fetchModelBySlug(params?.slug);
+  
+  if (data?.needsRedirect && data?.canonicalSlug) {
+    permanentRedirect(`/generate/text/${data.canonicalSlug}`);
+  }
+
   return (
     <>
       <ImageModelDetails />
