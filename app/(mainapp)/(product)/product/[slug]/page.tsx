@@ -2,18 +2,17 @@ import React, { Suspense } from "react";
 import dynamic from "next/dynamic";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../../lib/payload-utils";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Metadata } from "next";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { PRODUCT_CATEGORIES } from "@/constants";
-// import ProductDetailsClient from "@/components/ProductDetailsClient";
+
 const ProductDetailsClient = dynamic(
   () => import("@/components/ProductDetailsClient"),
   { ssr: false }
 );
 
-// import ProductReel from "@/components/ProductReel";
 const ProductReel = dynamic(() => import("@/components/ProductReel"), {
   ssr: false,
 });
@@ -33,12 +32,15 @@ async function fetchProductData(slug: string) {
   return product;
 }
 
+interface PageProps {
+  params: { slug: string };
+}
+
 // Performance: Optimized metadata generation
 export async function generateMetadata({
   params: { slug },
 }: PageProps): Promise<Metadata> {
   try {
-    // Validate slug
     if (!slug) {
       return {
         title: "Invalid Product",
@@ -46,10 +48,8 @@ export async function generateMetadata({
       };
     }
 
-    // Safe fetch
     const product = await fetchProductData(slug);
 
-    // Fallback if no product found
     if (!product) {
       return {
         title: "Product Not Found",
@@ -69,11 +69,9 @@ export async function generateMetadata({
       };
     }
 
-    // Safe environment URL
     const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || "";
     const productUrl = `${baseUrl}/product/${product.slug}`;
 
-    // Safe image extraction
     const fallbackImage =
       "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
 
@@ -84,7 +82,6 @@ export async function generateMetadata({
 
     const validUrls = firstImage ? [firstImage] : [fallbackImage];
 
-    // If not prod → return safe small metadata
     if (process.env.SERVER_ENV !== "prod") {
       return {
         title: product?.name || "Product",
@@ -92,7 +89,6 @@ export async function generateMetadata({
       };
     }
 
-    // 💪 FINAL BETA METADATA
     return {
       title: product?.meta?.title || product?.name || "Product",
       description:
@@ -125,16 +121,12 @@ export async function generateMetadata({
       },
     };
   } catch (error) {
-    // FINAL fallback for unexpected crash
+    if ((error as any)?.digest?.startsWith("NEXT_REDIRECT")) throw error;
     return {
       title: "Product Not Found",
       description: "The requested product could not be found.",
     };
   }
-}
-
-interface PageProps {
-  params: { slug: string };
 }
 
 const Page = async ({ params: { slug } }: PageProps) => {
@@ -145,6 +137,11 @@ const Page = async ({ params: { slug } }: PageProps) => {
   ]);
   const { user } = userResponse;
   if (!product) return notFound();
+
+  // Redirect old slugs to new canonical slug
+  if (product.needsRedirect && product.canonicalSlug) {
+    permanentRedirect(`/product/${product.canonicalSlug}`);
+  }
 
   let userRating = 0;
   try {
@@ -213,7 +210,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
           <Container>
             <ProductReel
               href="/products"
-              query={{ category: product.category, limit: 4 }}
+              query={{ category: product.category, limit: 8, excludeId: product.id }}
               title="Similar products"
               subtitle={`Browse similar products just like '${product.name}'`}
               user={user}

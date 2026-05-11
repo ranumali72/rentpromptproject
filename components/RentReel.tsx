@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
-import dynamic from "next/dynamic";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { debounce } from "lodash";
 import { TQueryValidator } from "@/lib/validators/query-validator";
@@ -9,7 +8,6 @@ import { Rapp, User } from "@/server/payload-types";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// const RentListing = dynamic(() => import("./ui/rentListing"), { ssr: false }); // Commented out old component
 import GlobalCard from "@/app/card"; // New global card component
 
 interface RentReelProps {
@@ -24,6 +22,13 @@ interface RentReelProps {
   rentReelFilterCriteria: any;
   paginate?: boolean;
   itemsPerPage?: number;
+  isProduct?: boolean;
+  preserveWrapperSizing?: boolean;
+  onDataLoad?: (count: number) => void;
+}
+
+function serializeRequestParams(params: Record<string, unknown>) {
+  return JSON.stringify(params);
 }
 
 const RentReel: React.FC<RentReelProps> = ({
@@ -37,9 +42,12 @@ const RentReel: React.FC<RentReelProps> = ({
   rentReelFilterCriteria,
   paginate = false,
   itemsPerPage = 12,
+  isProduct = false,
+  preserveWrapperSizing = false,
+  onDataLoad,
 }) => {
   const [isLoading, setIsLoading] = useState(true);
-  const [data, setData] = useState<{ items: Rapp[] } | null>(null);
+  const [data, setData] = useState<{ items: any[] } | null>(null);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [noMoreData, setNoMoreData] = useState(false);
@@ -58,7 +66,20 @@ const RentReel: React.FC<RentReelProps> = ({
   // Track previous filter key to detect filter changes
   const prevFilterKeyRef = useRef<string>('');
 
-  const fetchRapps = async (queryParams: any, pageToFetch: number, limit: number) => {
+  const requestKey = useMemo(
+    () =>
+      serializeRequestParams({
+        ...query,
+        sort,
+        model,
+        category,
+        tags,
+        ...rentReelFilterCriteria,
+      }),
+    [category, model, query, rentReelFilterCriteria, sort, tags]
+  );
+
+  const fetchRapps = useCallback(async (queryParams: any, pageToFetch: number, limit: number) => {
     // Cancel previous request if it exists
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
@@ -84,49 +105,42 @@ const RentReel: React.FC<RentReelProps> = ({
         params.append("sort", sortValue);
       }
 
-      const filters = {
-        category: Array.isArray(queryParams.category)
-          ? queryParams.category
-          : queryParams.category
-          ? [queryParams.category]
-          : [],
-        price: Array.isArray(queryParams.price)
-          ? queryParams.price
-          : queryParams.price
-          ? [queryParams.price]
-          : [],
-        name: Array.isArray(queryParams.name)
-          ? queryParams.name
-          : queryParams.name
-          ? [queryParams.name]
-          : [],
-        model: Array.isArray(queryParams.model)
-          ? queryParams.model
-          : queryParams.model
-          ? [queryParams.model]
-          : [],
-        tags: Array.isArray(queryParams.tags)
-          ? queryParams.tags
-          : queryParams.tags
-          ? [queryParams.tags]
-          : [],
-        generationType: Array.isArray(queryParams.generationType)
-          ? queryParams.generationType
-          : queryParams.generationType
-          ? [queryParams.generationType]
-          : [],
-      };
+      const filters = Object.entries(queryParams).reduce<Record<string, string[]>>(
+        (acc, [key, rawValue]) => {
+          if (["page", "limit", "sort", "offset"].includes(key)) {
+            return acc;
+          }
+
+          const values = Array.isArray(rawValue) ? rawValue : rawValue != null ? [rawValue] : [];
+          const normalizedValues = values
+            .map((value) => String(value).trim())
+            .filter((value) => value && value !== "all");
+
+          if (normalizedValues.length) {
+            acc[key] = normalizedValues;
+          }
+
+          return acc;
+        },
+        {}
+      );
 
       Object.entries(filters).forEach(([key, values]) => {
         values.forEach((value) => {
           if (value && value !== "all") {
-            params.append(`filters[${key}]`, value);
+            if (isProduct) {
+              params.append(key, value);
+            } else {
+              params.append(`filters[${key}]`, value);
+            }
           }
         });
       });
 
       const queryString = params.toString();
-      const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-all-apps?${queryString}`;
+      const url = isProduct
+        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-all-products?${queryString}`
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-all-apps?${queryString}`;
 
       const { data } = await axios.get(url, {
         headers: {
@@ -138,21 +152,31 @@ const RentReel: React.FC<RentReelProps> = ({
       // Only update state if this is still the latest request
       if (requestId === latestRequestIdRef.current) {
         if (data && data.items) {
+          if (pageToFetch === 1 && onDataLoad) {
+            onDataLoad(data.items.length);
+          }
+
           setData((prevData) => {
             if (pageToFetch === 1) {
               return { items: data.items };
             } else {
               const existingItems = prevData?.items || [];
-              const newItems = data.items.filter(
-                (newItem: Rapp) => !existingItems.some((existingItem: Rapp) => existingItem.id === newItem.id)
-              );
-              return { items: [...existingItems, ...newItems] };
-            }
-          });
+                const newItems = data.items.filter(
+                  (newItem: any) =>
+                    !existingItems.some(
+                      (existingItem: any) => existingItem.id === newItem.id
+                    )
+                );
+                return { items: [...existingItems, ...newItems] };
+              }
+            });
 
           setHasMore(data.nextPage !== null);
           setNoMoreData(data.items.length < limit);
         } else {
+          if (pageToFetch === 1 && onDataLoad) {
+            onDataLoad(0);
+          }
           setHasMore(false);
           setNoMoreData(true);
         }
@@ -165,6 +189,9 @@ const RentReel: React.FC<RentReelProps> = ({
       
       // Only update state if this is still the latest request
       if (requestId === latestRequestIdRef.current) {
+        if (pageToFetch === 1 && onDataLoad) {
+          onDataLoad(0);
+        }
         console.error('Error fetching rental items:', error.response?.data || error.message);
         setHasMore(false);
         setNoMoreData(true);
@@ -175,54 +202,33 @@ const RentReel: React.FC<RentReelProps> = ({
         setIsLoading(false);
       }
     }
-  };
+  }, [isProduct]);
 
   // Combined effect to reset state and fetch data when filters change
   useEffect(() => {
-    // Reset state immediately when filters change (not page change)
-    const filterKey = JSON.stringify({
-      rentReelFilterCriteria,
-      sort,
-      model,
-      category,
-      tags,
-    });
-    
-    const isFilterChange = prevFilterKeyRef.current !== filterKey && prevFilterKeyRef.current !== '';
+    const isFilterChange =
+      prevFilterKeyRef.current !== requestKey && prevFilterKeyRef.current !== '';
     
     if (isFilterChange) {
       // Clear data immediately to prevent showing stale data
       setData(null);
       setHasMore(true);
       setNoMoreData(false);
-      setPage(1);
+
+      if (page !== 1) {
+        prevFilterKeyRef.current = requestKey;
+        setPage(1);
+        return;
+      }
     }
     
-    // Update previous filter key
-    prevFilterKeyRef.current = filterKey;
-    
-    // Fetch data
-    const baseQuery = {
-      ...query,
-      sort,
-      model,
-      category,
-      tags,
-    };
+    prevFilterKeyRef.current = requestKey;
 
-    const queryParams = {
-      ...baseQuery,
-      ...rentReelFilterCriteria,
-    };
-
+    const queryParams = JSON.parse(requestKey);
     fetchRapps(queryParams, page, itemsPerPage);
   }, [
-    JSON.stringify(query),
-    JSON.stringify(rentReelFilterCriteria),
-    sort,
-    model,
-    category,
-    tags,
+    requestKey,
+    fetchRapps,
     page,
     itemsPerPage,
   ]);
@@ -235,11 +241,6 @@ const RentReel: React.FC<RentReelProps> = ({
 
     const debouncedSetPage = debounce((newPage) => {
       setPage(newPage);
-      fetchRapps(
-        { ...query, sort, model, category, tags, ...rentReelFilterCriteria },
-        newPage,
-        itemsPerPage
-      );
     }, 200);
 
     observer.current = new IntersectionObserver((entries) => {
@@ -262,13 +263,6 @@ const RentReel: React.FC<RentReelProps> = ({
     isLoading,
     hasMore,
     paginate,
-    query,
-    sort,
-    model,
-    category,
-    tags,
-    rentReelFilterCriteria,
-    itemsPerPage,
     page,
   ]);
 
@@ -284,8 +278,23 @@ const RentReel: React.FC<RentReelProps> = ({
 
   if (!rentProducts.length && !isLoading && page === 1) {
     return (
-      <div className="text-center text-white py-6">
-        No items available, try another filter.
+      <div className="flex w-full col-span-full flex-col items-center justify-center pt-16 pb-8 px-4 text-center">
+        <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="mb-2 opacity-60">
+          {/* Background circle */}
+
+          {/* Funnel/Filter shape */}
+          <path d="M30 36h60l-24 28v20l-12-6V64L30 36Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" fill="none" className="text-muted-foreground"/>
+          <path d="M30 36h60" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-muted-foreground"/>
+          {/* X mark over the funnel */}
+          <circle cx="82" cy="38" r="14" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="1.5" className="text-border"/>
+          <path d="M76 32l12 12M88 32L76 44" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-muted-foreground"/>
+          {/* Small dots to indicate items */}
+          <circle cx="48" cy="78" r="3" fill="currentColor" className="text-border"/>
+          <circle cx="60" cy="84" r="3" fill="currentColor" className="text-border"/>
+          <circle cx="72" cy="78" r="3" fill="currentColor" className="text-border"/>
+        </svg>
+        <p className="text-base font-semibold text-foreground/70 mb-1">No results found</p>
+        <p className="text-sm text-muted-foreground">No items match your filters. Try adjusting or resetting them.</p>
       </div>
     );
   }
@@ -293,12 +302,29 @@ const RentReel: React.FC<RentReelProps> = ({
   return (
     <>
       {map.map((rentProduct, i) => {
+        const wrapperStyle = preserveWrapperSizing
+          ? {
+              minWidth: 0,
+              flex: "0 0 auto",
+            }
+          : {
+              maxWidth: "100%",
+              minWidth: 0,
+              flex: "1 1 auto",
+            };
+
         if (!rentProduct) {
           return (
             <div
               key={`rapp-skeleton-${i}`}
-              className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50"
-            />
+              className={cn(
+                preserveWrapperSizing ? "flex flex-col" : "flex w-full flex-col",
+                className
+              )}
+              style={wrapperStyle}
+            >
+              <div className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50" />
+            </div>
           );
         }
 
@@ -413,18 +439,17 @@ const RentReel: React.FC<RentReelProps> = ({
         return (
           <div
             key={`rapp-${i}`}
-            className={cn("flex w-full flex-col", className)}
-            style={{
-              maxWidth: "100%",
-              minWidth: 0,
-              flex: "1 1 auto",
-            }}
+            className={cn(
+              preserveWrapperSizing ? "flex flex-col" : "flex w-full flex-col",
+              className
+            )}
+            style={wrapperStyle}
           >
             <GlobalCard
               // key={`rapp-${i}`}
               id={rentProduct.id}
               isProd={true}
-              isAiApp={true}
+              isAiApp={!isProduct}
               name={rentProduct.name}
               description={rentProduct.description}
               totalCost={rentProduct.totalCost}
@@ -436,7 +461,11 @@ const RentReel: React.FC<RentReelProps> = ({
               likes={finalLikesCount}
               likes_user_id={finalLikeUserIds}
               rating={derivedRating}
-              href={`/ai-apps/${rentProduct.slug}`}
+              href={
+                isProduct
+                  ? `/product/${rentProduct.slug}`
+                  : `/ai-apps/${rentProduct.slug}`
+              }
               user={user}
               creator={creatorData}
               createdAt={rentProduct.createdAt}
@@ -445,6 +474,12 @@ const RentReel: React.FC<RentReelProps> = ({
               productCard={true}
               className=""
               onLikeChange={handleLikeChange}
+              productCategory={
+                isProduct ? (rentProduct as any).productCategory : undefined
+              }
+              listingCategory={
+                isProduct ? (rentProduct as any).listingCategory : undefined
+              }
             />
           </div>
         );

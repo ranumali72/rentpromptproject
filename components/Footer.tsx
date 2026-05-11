@@ -194,7 +194,7 @@ const Footer = () => {
             </div>
             <div className="w-[150px]">
               <p className="font-medium text-secondary-foreground">
-                MarketPlace
+                Marketplace
               </p>
               <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary">
                 <Link

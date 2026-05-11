@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import CourseDetail from "@/components/academy/courseDetail";
 import Loader from "@/components/Loader";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
@@ -45,7 +45,6 @@ export default async function CoursePage({
 
       if (token) {
         try {
-          // Pass token as query param for server-to-server auth
           const previewUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
             }/api/courses/preview/${slug}?token=${encodeURIComponent(token)}`;
 
@@ -61,6 +60,7 @@ export default async function CoursePage({
             console.log("[Preview] Error:", errorData);
           }
         } catch (err) {
+          if ((err as any)?.digest?.startsWith("NEXT_REDIRECT")) throw err;
           console.log("[Preview] Fetch error:", err);
         }
       }
@@ -108,6 +108,11 @@ export default async function CoursePage({
       return notFound();
     }
 
+    // Redirect old slugs to new canonical slug
+    if (course.needsRedirect && course.canonicalSlug) {
+      permanentRedirect(`/ai-academy/course/${course.canonicalSlug}`);
+    }
+
     return (
       <div className="px-0">
         <AcademyNavbar />
@@ -137,6 +142,7 @@ export default async function CoursePage({
       </div>
     );
   } catch (error) {
+    if ((error as any)?.digest?.startsWith("NEXT_REDIRECT")) throw error;
     return notFound();
   }
 }

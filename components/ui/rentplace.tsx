@@ -1,38 +1,20 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  Suspense,
-} from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { debounce } from "lodash";
-import Container from "@/components/ui/container";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { ArrowRight, SlidersHorizontal, X, Filter } from "lucide-react";
+import { cn } from "@/lib/utils";
 import Loader from "@/components/Loader";
+import RentReel from "@/components/RentReel";
+import Container from "@/components/ui/container";
 import { Button } from "./button";
 import { BackgroundBeams } from "@/components/ui/background-beams";
-import FilterComponent from "@/components/ui/filterComponent";
-import DynamicSquareBackground from "@/components/landingWiget";
+import HorizontalScrollContainer from "@/components/ui/HorizontalScrollContainer";
 import ProductReelExplore from "@/components/ProductReelExplore";
-import RentReel from "@/components/RentReel";
 import BackgroundGradient from "./BackgroundGradient";
-import SearchBar from "@/components/ui/searchbar";
-import Link from "next/link";
-import {
-  ArrowRight,
-  Badge,
-  Star,
-  TrendingUp,
-  User,
-  Zap,
-  SlidersHorizontal,
-  Filter,
-  Sparkles,
-} from "lucide-react";
+import FilterComponent, { FilterSection } from "@/components/ui/filterComponent";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -48,13 +30,7 @@ interface FilterOption {
   checked: boolean;
 }
 
-interface FilterSection {
-  title: string;
-  key: string;
-  options: FilterOption[];
-}
-
-interface FilterState {
+interface QueryParamsState {
   [key: string]: string[];
 }
 
@@ -63,8 +39,351 @@ interface RentPlaceProps {
   initialCategory?: string | string[];
 }
 
-const initialFilters = {
-  all: [
+interface UseCaseGroupDefinition {
+  value: string;
+  label: string;
+  categories: string[];
+}
+
+interface AppliedFilterChip {
+  key: string;
+  value: string;
+  label: string;
+}
+
+const PRIMARY_TABS = [
+  { label: "All", value: "all" },
+  { label: "AI Apps", value: "ai-apps" },
+  { label: "Bundles", value: "bundles" },
+  { label: "eBook", value: "ebook" },
+  { label: "Courses", value: "courses" },
+  { label: "Workflow", value: "code" },
+  { label: "Other", value: "other" },
+] as const;
+
+type TabValue = (typeof PRIMARY_TABS)[number]["value"];
+
+function MarketplaceTabIcon({
+  tab,
+  className,
+}: {
+  tab: TabValue;
+  className?: string;
+}) {
+  const iconClassName = cn("h-[22px] w-[22px] shrink-0", className);
+
+  switch (tab) {
+    case "all":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={iconClassName} aria-hidden="true">
+          <circle cx="12" cy="12" r="8.15" stroke="currentColor" strokeWidth="1.7" />
+          <path
+            d="M5.2 9.1c1.95.78 4.28 1.18 6.8 1.18 2.52 0 4.85-.4 6.8-1.18M5.2 14.9c1.95-.78 4.28-1.18 6.8-1.18 2.52 0 4.85.4 6.8 1.18"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            opacity="0.92"
+          />
+          <path
+            d="M12 3.85c2.38 2.08 3.68 5.03 3.68 8.15S14.38 18.07 12 20.15c-2.38-2.08-3.68-5.03-3.68-8.15S9.62 5.93 12 3.85Z"
+            stroke="currentColor"
+            strokeWidth="1.55"
+            strokeLinejoin="round"
+          />
+          <path d="M17.1 4.85v1.45M16.38 5.58h1.44" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" opacity="0.95" />
+        </svg>
+      );
+    case "ai-apps":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={iconClassName} aria-hidden="true">
+          <path
+            d="M9.35 5.55h5.3l3.1 3.1v6.7l-3.1 3.1h-5.3l-3.1-3.1v-6.7l3.1-3.1Z"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
+          <circle cx="10.15" cy="12" r="1" fill="currentColor" />
+          <circle cx="13.85" cy="12" r="1" fill="currentColor" />
+          <path d="M10.15 14.55c.55-.48 1.16-.72 1.85-.72.69 0 1.3.24 1.85.72" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" />
+          <path d="M12 3.7v1.7M12 18.6v1.7M3.7 12h1.7M18.6 12h1.7" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" opacity="0.92" />
+          <path d="M17.2 5.3v1.3M16.55 5.95h1.3" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" opacity="0.92" />
+        </svg>
+      );
+    case "bundles":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={iconClassName} aria-hidden="true">
+          <path
+            d="M7.1 6.1h8.35a1.6 1.6 0 0 1 1.6 1.6v6.85a1.6 1.6 0 0 1-1.6 1.6H7.1a1.6 1.6 0 0 1-1.6-1.6V7.7a1.6 1.6 0 0 1 1.6-1.6Z"
+            stroke="currentColor"
+            strokeWidth="1.65"
+            opacity="0.92"
+          />
+          <path
+            d="M8.55 4.55h8.35a1.6 1.6 0 0 1 1.6 1.6V13"
+            stroke="currentColor"
+            strokeWidth="1.65"
+            strokeLinecap="round"
+            opacity="0.58"
+          />
+          <path d="M5.5 9.3h11.55" stroke="currentColor" strokeWidth="1.5" opacity="0.92" />
+          <path d="M11.28 6.1v3.2" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M11.28 6.1h1.95c.55 0 1 .45 1 1v1.2c0 .55-.45 1-1 1h-1.95" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "ebook":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={iconClassName} aria-hidden="true">
+          <path
+            d="M5.45 6.6c0-1.1.9-2 2-2h3.15c1.15 0 2.26.42 3.12 1.18l.28.25.28-.25A4.7 4.7 0 0 1 17.4 4.6h.15c1.1 0 2 .9 2 2v10.8c0 .72-.58 1.3-1.3 1.3h-.78c-1.1 0-2.16.4-2.99 1.12l-.58.51a1.36 1.36 0 0 1-1.8 0l-.58-.5A4.56 4.56 0 0 0 8.53 18.7h-.78c-.72 0-1.3-.58-1.3-1.3V6.6Z"
+            stroke="currentColor"
+            strokeWidth="1.65"
+            strokeLinejoin="round"
+          />
+          <path d="M12 6.1v12.85" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" opacity="0.88" />
+          <path d="M15.35 4.95v4.3l1.22-.74 1.23.74v-3.9" stroke="currentColor" strokeWidth="1.35" strokeLinejoin="round" opacity="0.9" />
+        </svg>
+      );
+    case "courses":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={iconClassName} aria-hidden="true">
+          <path d="M3.9 8.75 12 4.65l8.1 4.1L12 12.85 3.9 8.75Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+          <path d="M7.35 10.6v3.1c0 .82 2.15 2.2 4.65 2.2s4.65-1.38 4.65-2.2v-3.1" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M18.9 10.05v4.8" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" />
+          <path d="M18.9 15.1c0 .62-.5 1.12-1.12 1.12-.62 0-1.13-.5-1.13-1.12 0-.62.5-1.12 1.13-1.12.62 0 1.12.5 1.12 1.12Z" stroke="currentColor" strokeWidth="1.35" opacity="0.92" />
+        </svg>
+      );
+    case "code":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={iconClassName} aria-hidden="true">
+          <rect x="4.7" y="5.4" width="14.6" height="13.2" rx="2.3" stroke="currentColor" strokeWidth="1.6" opacity="0.9" />
+          <path d="M4.95 8.6h14.1" stroke="currentColor" strokeWidth="1.35" opacity="0.7" />
+          <circle cx="7.1" cy="7" r=".72" fill="currentColor" opacity="0.95" />
+          <circle cx="9.25" cy="7" r=".72" fill="currentColor" opacity="0.55" />
+          <path d="m10.25 11.05-2.75 2.85 2.75 2.85M13.9 11.05l2.75 2.85-2.75 2.85" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="m13.2 10.45-1.3 6.9" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" opacity="0.85" />
+        </svg>
+      );
+    case "other":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={iconClassName} aria-hidden="true">
+          <path d="M12 4.55 14.65 9.35 19.45 12l-4.8 2.65L12 19.45l-2.65-4.8L4.55 12l4.8-2.65L12 4.55Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M12 8.15 13.62 10.38 15.85 12l-2.23 1.62L12 15.85l-1.62-2.23L8.15 12l2.23-1.62L12 8.15Z" stroke="currentColor" strokeWidth="1.35" opacity="0.88" />
+          <path d="M18.15 5.1v1.25M17.52 5.72h1.26" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.95" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
+
+function SortByIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        d="M5 7.25h11.4M5 12h8.2M5 16.75h5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M18.5 5.5v12.2m0 0-2.45-2.45m2.45 2.45 2.45-2.45"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function FreeFilterIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      {/* Tag shape */}
+      <path
+        d="M12.5 3.5H7a1.5 1.5 0 0 0-1.5 1.5v5.5a1 1 0 0 0 .29.71l7 7a1 1 0 0 0 1.42 0l5.5-5.5a1 1 0 0 0 0-1.42l-7-7A1 1 0 0 0 12.5 3.5Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      {/* Hole in tag */}
+      <circle
+        cx="9"
+        cy="9"
+        r="1.2"
+        fill="currentColor"
+        opacity="0.85"
+      />
+      {/* Sparkle top-right */}
+      <path
+        d="M18.5 4.5v1.2M17.9 5.1h1.2"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        opacity="0.8"
+      />
+    </svg>
+  );
+}
+
+const PRODUCT_TAB_VALUES = ["bundles", "ebook", "courses", "code", "other"] as const;
+type ProductTabValue = (typeof PRODUCT_TAB_VALUES)[number];
+
+const PRODUCT_TAB_FILTERS: Record<ProductTabValue, Record<string, string[]>> = {
+  bundles: {
+    listingCategory: ["bundle", "prompt", "prompts"],
+  },
+  ebook: {
+    listingCategory: ["ebook", "e-book"],
+  },
+  courses: {
+    listingCategory: ["course", "courses", "course or guide"],
+  },
+  code: {
+    listingCategory: [
+      "code",
+      "dataset",
+      "datasets",
+      "asset",
+      "assets",
+      "automation",
+      "models",
+      "themes",
+      "templates",
+      "plugin",
+      "plugins",
+      "extension",
+      "extensions",
+      "tool",
+      "tools",
+    ],
+  },
+  other: {
+    listingCategory: ["other digital products"],
+  },
+};
+
+const PRODUCT_TAB_TITLES: Record<ProductTabValue, string> = {
+  bundles: "Bundle Products",
+  ebook: "eBook Products",
+  courses: "Course Products",
+  code: "Workflow Products",
+  other: "Other Products",
+};
+
+const AI_APP_USE_CASE_GROUPS: UseCaseGroupDefinition[] = [
+  {
+    value: "content-creation",
+    label: "Content Creation",
+    categories: [
+      "Document",
+      "Entertainment",
+      "Nature and Fantasy",
+      "Music and Audio",
+      "Photography",
+      "Animation",
+      "Writing and Publishing",
+      "Visual Arts",
+      "Educational Arts",
+      "Crafts",
+    ],
+  },
+  {
+    value: "marketing-growth",
+    label: "Marketing & Growth",
+    categories: [
+      "Digital Marketing",
+      "Business & Marketing",
+      "Social Media",
+      "Brand and Luxury",
+      "E-Commerce",
+      "Dating",
+    ],
+  },
+  {
+    value: "business-automation",
+    label: "Business Automation",
+    categories: [
+      "AI/ML",
+      "Technology",
+      "Tech Trends",
+      "IT",
+      "Consumer Law",
+      "Finance",
+      "Healthcare",
+    ],
+  },
+  {
+    value: "design-creativity",
+    label: "Design & Creativity",
+    categories: [
+      "AI Toy & Character",
+      "Fashion and Lifestyle",
+      "Cultural and Heritage Arts",
+      "Visual Arts",
+      "Photography",
+    ],
+  },
+  {
+    value: "education-learning",
+    label: "Education / Learning",
+    categories: [
+      "Learning & Development",
+      "Education",
+      "Awareness",
+      "Self Help",
+      "Health and Wellness",
+    ],
+  },
+  {
+    value: "productivity",
+    label: "Productivity",
+    categories: [
+      "AI/ML",
+      "Technology",
+      "Document",
+      "Business & Marketing",
+      "Finance",
+    ],
+  },
+  {
+    value: "personal-use",
+    label: "Personal Use",
+    categories: [
+      "Self Help",
+      "Health and Wellness",
+      "Food",
+      "Travel and Hospitality",
+      "Sports",
+      "Animals",
+      "Pets",
+      "Entertainment",
+      "Dating",
+    ],
+  },
+];
+
+const GROUPED_AI_APP_CARD_CLASSNAME =
+  "horizontal-scroll-item flex-none w-[var(--marketplace-track-width)] min-w-[var(--marketplace-track-width)] max-w-[var(--marketplace-track-width)] sm:w-[calc((var(--marketplace-track-width)-0.75rem)/2)] sm:min-w-[calc((var(--marketplace-track-width)-0.75rem)/2)] sm:max-w-[calc((var(--marketplace-track-width)-0.75rem)/2)] md:w-[calc((var(--marketplace-track-width)-1.5rem)/3)] md:min-w-[calc((var(--marketplace-track-width)-1.5rem)/3)] md:max-w-[calc((var(--marketplace-track-width)-1.5rem)/3)] xl:w-[calc((var(--marketplace-track-width)-2.25rem)/4)] xl:min-w-[calc((var(--marketplace-track-width)-2.25rem)/4)] xl:max-w-[calc((var(--marketplace-track-width)-2.25rem)/4)]";
+const ALL_TAB_HORIZONTAL_CARD_CLASSNAME = GROUPED_AI_APP_CARD_CLASSNAME;
+const VIEW_ALL_BUTTON_CLASSNAME =
+  "h-8 gap-1.5 border-white/15 bg-transparent px-3 text-xs !text-white hover:border-white/30 hover:bg-white/5 hover:!text-white [&_svg]:text-white";
+const HORIZONTAL_REEL_QUERY = { limit: 8 };
+const AI_APPS_GRID_QUERY = { limit: 0 };
+const PRODUCT_GRID_QUERY = { limit: 12 };
+
+const FILTER_TEMPLATES = {
+  aiApps: [
     {
       title: "Sort By",
       key: "sort",
@@ -102,7 +421,7 @@ const initialFilters = {
       options: [],
     },
   ],
-  productsOnly: [
+  products: [
     {
       title: "Sort By",
       key: "sort",
@@ -111,19 +430,6 @@ const initialFilters = {
         { label: "Featured", value: "isFeatured", checked: false },
         { label: "Most Popular", value: "purchases", checked: false },
         { label: "Trending", value: "likes", checked: false },
-      ],
-    },
-    {
-      title: "Listing Category",
-      key: "listingCategory",
-      options: [
-        { label: "All", value: "all", checked: true },
-        { label: "Bundle", value: "bundle", checked: false },
-        { label: "Course or Guide", value: "course or guide", checked: false },
-        { label: "E-book", value: "e-book", checked: false },
-        { label: "Code", value: "code", checked: false },
-        { label: "Dataset", value: "dataset", checked: false },
-        { label: "Other", value: "other digital products", checked: false },
       ],
     },
     {
@@ -141,49 +447,245 @@ const initialFilters = {
       options: [],
     },
   ],
-};
+} satisfies Record<string, FilterSection[]>;
+
+function isProductTab(tab: TabValue): tab is ProductTabValue {
+  return PRODUCT_TAB_VALUES.includes(tab as ProductTabValue);
+}
+
+function normalizeTabValue(rawTab: string | null): TabValue {
+  if (rawTab === "prompts") {
+    return "bundles";
+  }
+
+  return PRIMARY_TABS.some((entry) => entry.value === rawTab)
+    ? (rawTab as TabValue)
+    : "all";
+}
+
+function normalizeCategoryToken(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+
+function getCategoryValues(initialCategory?: string | string[]) {
+  if (!initialCategory) return [];
+  return Array.isArray(initialCategory) ? initialCategory : [initialCategory];
+}
+
+function getCategoryLabel(productCategory: any, category: string, listingCategory: string) {
+  const rawCategoryLabel = Array.isArray(productCategory)
+    ? productCategory[0]?.label
+    : productCategory?.label || category || listingCategory || "";
+  return rawCategoryLabel?.toLowerCase() === "code" ? "Workflow" : rawCategoryLabel;
+}
+
+function getSortLabel(sortValue: string) {
+  switch (sortValue) {
+    case "likes":
+      return "Most liked";
+    case "purchases":
+      return "Most popular";
+    case "isFeatured":
+      return "Featured";
+    default:
+      return "Most relevant";
+  }
+}
+
+function sanitizeParamsForTab(tab: TabValue, params: QueryParamsState) {
+  const next = Object.fromEntries(
+    Object.entries(params).map(([key, values]) => [key, uniqueValues(values)])
+  ) as QueryParamsState;
+
+  if (tab === "all" || tab === "ai-apps") {
+    delete next.price;
+    delete next.listingCategory;
+  }
+
+  if (isProductTab(tab)) {
+    delete next.generationType;
+    delete next.model;
+    delete next.tags;
+  }
+
+  return next;
+}
+
+function buildFilterSections({
+  tab,
+  queryParams,
+  activeCategories,
+  categoryOptions,
+  tagOptions,
+  modelOptions,
+  hideCategorySection,
+}: {
+  tab: TabValue;
+  queryParams: QueryParamsState;
+  activeCategories: string[];
+  categoryOptions: FilterOption[];
+  tagOptions: FilterOption[];
+  modelOptions: FilterOption[];
+  hideCategorySection?: boolean;
+}) {
+  const baseTemplate = isProductTab(tab)
+    ? FILTER_TEMPLATES.products
+    : FILTER_TEMPLATES.aiApps;
+  const template = hideCategorySection
+    ? baseTemplate.filter((section) => section.key !== "category")
+    : baseTemplate;
+
+  return template.map((section) => {
+    const activeValues =
+      section.key === "category"
+        ? activeCategories
+        : queryParams[section.key] || [];
+
+    if (section.key === "category") {
+      return {
+        ...section,
+        options: [
+          {
+            label: "All",
+            value: "all",
+            checked: activeValues.length === 0,
+          },
+          ...categoryOptions.map((option) => ({
+            ...option,
+            checked: activeValues.includes(option.value),
+          })),
+        ],
+      };
+    }
+
+    if (section.key === "tags") {
+      return {
+        ...section,
+        options: [
+          {
+            label: "All",
+            value: "all",
+            checked: activeValues.length === 0,
+          },
+          ...tagOptions.map((option) => ({
+            ...option,
+            checked: activeValues.includes(option.value),
+          })),
+        ],
+      };
+    }
+
+    if (section.key === "model") {
+      return {
+        ...section,
+        options: [
+          {
+            label: "All",
+            value: "all",
+            checked: activeValues.length === 0,
+          },
+          ...modelOptions.map((option) => ({
+            ...option,
+            checked: activeValues.includes(option.value),
+          })),
+        ],
+      };
+    }
+
+    return {
+      ...section,
+      options: section.options.map((option) => ({
+        ...option,
+        checked:
+          activeValues.includes(option.value) ||
+          (option.value === "all" && activeValues.length === 0),
+      })),
+    };
+  });
+}
+
+function countActiveFilters(queryParams: QueryParamsState, activeCategories: string[]) {
+  let count = uniqueValues(activeCategories).length;
+
+  Object.entries(queryParams).forEach(([key, values]) => {
+    if (key === "sort" || key === "name" || key === "category") {
+      return;
+    }
+
+    count += uniqueValues(values).length;
+  });
+
+  return count;
+}
+
+function formatFilterLabel(value: string) {
+  return value
+    .split(/[-_]/g)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function slugifyCategoryValue(value: string) {
+  return value.trim().replace(/\s+/g, "-");
+}
+
+function uniqueValues(values: string[]) {
+  const seen = new Set<string>();
+
+  return values.filter((value) => {
+    if (!value || seen.has(value)) {
+      return false;
+    }
+
+    seen.add(value);
+    return true;
+  });
+}
 
 const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const pathname = usePathname();
-  const [filters, setFilters] = useState<FilterSection[]>(initialFilters.all);
-  const [queryParams, setQueryParams] = useState<FilterState>({});
-  const [selectedView, setSelectedView] = useState<"rapps" | "products">(
-    "rapps"
-  );
+  const searchParams = useSearchParams();
+
+  const [tab, setTab] = useState<TabValue>("all");
+  const [queryParams, setQueryParams] = useState<QueryParamsState>({});
   const [categoryOptions, setCategoryOptions] = useState<FilterOption[]>([]);
   const [tagOptions, setTagOptions] = useState<FilterOption[]>([]);
   const [modelOptions, setModelOptions] = useState<FilterOption[]>([]);
   const [isFilterOptionsLoaded, setIsFilterOptionsLoaded] = useState(false);
-  const [displayProducts, setDisplayProducts] = useState(false);
-  const [sortingString, setSortingString] = useState("");
-  const [modelString, setModelString] = useState("");
-  const [tagsString, setTagsString] = useState("");
-  const [categoryString, setCategoryString] = useState("");
-  const [listingCategoryString, setListingCategoryString] = useState("");
-  const [rentReelFilterCriteria, setRentReelFilterCriteria] = useState<{
-    [key: string]: string[];
-  }>({});
-  const [productReelFilterCriteria, setProductReelFilterCriteria] = useState<{
-    [key: string]: string[];
-  }>({});
-
-  // Toggleable filters sidebar (PromptBase-like)
   const [showFilters, setShowFilters] = useState(false);
-  const overlayWrapperRef = useRef<HTMLDivElement | null>(null);
-  const overlayInnerRef = useRef<HTMLDivElement | null>(null);
-  const [overlayTop, setOverlayTop] = useState<number>(64);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [overlayTop, setOverlayTop] = useState(64);
+  const [selectedUseCase, setSelectedUseCase] = useState<string | null>(null);
+  // When a use case is active, null = use all matched categories; array = user's manual override
+  const [useCaseManualCategories, setUseCaseManualCategories] = useState<string[] | null>(null);
+  const [categoryItemCounts, setCategoryItemCounts] = useState<Record<string, number>>({});
+
+  const handleDataLoad = useCallback((categoryValue: string, count: number) => {
+    setCategoryItemCounts((prev) => {
+      if (prev[categoryValue] === count) return prev;
+      return { ...prev, [categoryValue]: count };
+    });
+  }, []);
 
   useEffect(() => {
+    let ticking = false;
+
     const updateOverlayTop = () => {
-      if (typeof window === "undefined") return;
-      const headerEl = document.querySelector("header");
-      if (headerEl instanceof HTMLElement) {
-        const { bottom } = headerEl.getBoundingClientRect();
-        setOverlayTop(bottom);
-      } else {
-        setOverlayTop(64);
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const headerElement = document.querySelector("header");
+          const nextTop =
+            headerElement instanceof HTMLElement
+              ? headerElement.getBoundingClientRect().bottom
+              : 64;
+
+          setOverlayTop((previousTop) =>
+            Math.abs(previousTop - nextTop) > 1 ? nextTop : previousTop
+          );
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
@@ -200,13 +702,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
     };
   }, []);
 
-  // Toggleable mobile filters overlay
-  const [showMobileFilters, setShowMobileFilters] = useState(false);
-  const mobileOverlayWrapperRef = useRef<HTMLDivElement | null>(null);
-  const mobileOverlayInnerRef = useRef<HTMLDivElement | null>(null);
-  const [mobileOverlayTop, setMobileOverlayTop] = useState<number>(64);
-
-  // Fetch categories, tags, and models
   const fetchFilterOptions = useCallback(async () => {
     try {
       const [categoryResponse, tagResponse, modelResponse] = await Promise.all([
@@ -221,18 +716,26 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
         ),
       ]);
 
-      const categories = categoryResponse.data.result.docs.map(
-        (category: any) => ({
-          label: category.label,
+      const categoryMap = new Map<string, FilterOption>();
+      categoryResponse.data.result.docs.forEach((category: any) => {
+        if (categoryMap.has(category.value)) {
+          return;
+        }
+
+        categoryMap.set(category.value, {
+          label: category.label?.toLowerCase() === "code" ? "Workflow" : category.label,
           value: category.value,
           checked: false,
-        })
-      );
+        });
+      });
+      const categories = Array.from(categoryMap.values());
+
       const tags = tagResponse.data.result.docs.map((tag: any) => ({
         label: tag.label,
         value: tag.value,
         checked: false,
       }));
+
       const models = modelResponse.data.modelsArr.map((model: string) => ({
         label: model,
         value: model,
@@ -242,9 +745,9 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
       setCategoryOptions(categories);
       setTagOptions(tags);
       setModelOptions(models);
-      setIsFilterOptionsLoaded(true);
     } catch (error) {
       console.error("Error fetching filter options:", error);
+    } finally {
       setIsFilterOptionsLoaded(true);
     }
   }, []);
@@ -253,578 +756,705 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
     fetchFilterOptions();
   }, [fetchFilterOptions]);
 
-  // Sort dropdown label (PromptBase-like)
-  const sortLabel = useMemo(() => {
-    switch (sortingString) {
-      case "likes":
-        return "Most liked";
-      case "purchases":
-        return "Most popular";
-      case "isFeatured":
-        return "Featured";
-      case "":
-      default:
-        return "Most relevant";
-    }
-  }, [sortingString]);
-
-  // Initialize filters from URL parameters
   useEffect(() => {
-    if (!isFilterOptionsLoaded) return;
+    const nextTab = searchParams.get("tab");
+    const parsedTab = normalizeTabValue(nextTab);
 
-    const params: FilterState = {};
+    const nextParams: QueryParamsState = {};
+
     searchParams.forEach((value, key) => {
-      params[key] = value.split(",").filter((v) => v && v !== "all");
+      if (key === "tab") return;
+      nextParams[key] = uniqueValues(
+        value
+          .split(",")
+          .map((entry) => entry.trim())
+          .filter((entry) => entry && entry !== "all")
+      );
     });
 
-    // If initialCategory is provided (from category page), add it to params
-    if (initialCategory) {
-      const categories = Array.isArray(initialCategory) ? initialCategory : [initialCategory];
-      const existingCategories = params.category || [];
-      const newCategories = categories.filter(cat => !existingCategories.includes(cat));
-      if (newCategories.length > 0) {
-        params.category = [...existingCategories, ...newCategories];
-      }
+    setTab(parsedTab);
+    setQueryParams(nextParams);
+  }, [searchParams]);
+
+  const routeCategories = useMemo(
+    () => getCategoryValues(initialCategory),
+    [initialCategory]
+  );
+
+  const activeCategories = useMemo(() => {
+    if (queryParams.category?.length) {
+      return uniqueValues(queryParams.category);
     }
 
-    const displayProducts = params.displayProducts?.[0] === "true";
-    setSelectedView(displayProducts ? "products" : "rapps");
+    return uniqueValues(routeCategories);
+  }, [queryParams.category, routeCategories]);
 
-    const targetFilters = displayProducts
-      ? initialFilters.productsOnly
-      : initialFilters.all;
-    const updatedFilters = targetFilters.map((section) => {
-      const activeValues = params[section.key] || [];
+  const useCaseGroups = useMemo(() => {
+    const categoryLookup = new Map<string, FilterOption>();
+
+    categoryOptions.forEach((option) => {
+      categoryLookup.set(normalizeCategoryToken(option.label), option);
+      categoryLookup.set(normalizeCategoryToken(option.value), option);
+    });
+
+    return AI_APP_USE_CASE_GROUPS.map((group) => {
+      const matchedCategories = group.categories.reduce<FilterOption[]>(
+        (accumulator, categoryLabel) => {
+          const match = categoryLookup.get(normalizeCategoryToken(categoryLabel));
+
+          if (
+            match &&
+            !accumulator.some((existingCategory) => existingCategory.value === match.value)
+          ) {
+            accumulator.push(match);
+          }
+
+          return accumulator;
+        },
+        []
+      );
+
       return {
-        ...section,
-        options:
-          section.key === "category"
-            ? [
-                {
-                  label: "All",
-                  value: "all",
-                  checked: activeValues.length === 0,
-                },
-                ...categoryOptions.map((opt) => ({
-                  ...opt,
-                  checked: activeValues.includes(opt.value),
-                })),
-              ]
-            : section.key === "tags"
-            ? [
-                {
-                  label: "All",
-                  value: "all",
-                  checked: activeValues.length === 0,
-                },
-                ...tagOptions.map((opt) => ({
-                  ...opt,
-                  checked: activeValues.includes(opt.value),
-                })),
-              ]
-            : section.key === "model"
-            ? [
-                {
-                  label: "All",
-                  value: "all",
-                  checked: activeValues.length === 0,
-                },
-                ...modelOptions.map((opt) => ({
-                  ...opt,
-                  checked: activeValues.includes(opt.value),
-                })),
-              ]
-            : section.options.map((opt) => ({
-                ...opt,
-                checked:
-                  activeValues.includes(opt.value) ||
-                  (opt.value === "all" && activeValues.length === 0),
-              })),
+        ...group,
+        matchedCategories,
       };
     });
+  }, [categoryOptions]);
 
-    setFilters(updatedFilters);
-    setQueryParams(params);
-  }, [
-    searchParams,
-    categoryOptions,
-    tagOptions,
-    modelOptions,
-    isFilterOptionsLoaded,
-    initialCategory,
-  ]);
+  const activeUseCaseGroup = useMemo(() => {
+    if (!selectedUseCase) {
+      return null;
+    }
 
-  // Update URL when queryParams change
-  const updateURL = useCallback(
-    (params: FilterState) => {
-      const newSearchParams = new URLSearchParams();
-      Object.entries(params).forEach(([key, values]) => {
-        // Skip category param if we're on a category page (initialCategory is set)
-        if (key === "category" && initialCategory) {
+    return useCaseGroups.find((group) => group.value === selectedUseCase) || null;
+  }, [selectedUseCase, useCaseGroups]);
+
+  const buildMarketplaceHref = useCallback(
+    ({
+      nextTab,
+      categoryValue,
+    }: {
+      nextTab?: TabValue;
+      categoryValue?: string;
+    }) => {
+      const resolvedTab = nextTab ?? tab;
+      const nextParams = sanitizeParamsForTab(resolvedTab, queryParams);
+      const params = new URLSearchParams();
+
+      if (resolvedTab !== "all") {
+        params.set("tab", resolvedTab);
+      }
+
+      Object.entries(nextParams).forEach(([key, values]) => {
+        if (key === "category") {
           return;
         }
-        if (values.length > 0) {
-          newSearchParams.set(key, values.join(","));
+
+        const uniqueParamValues = uniqueValues(values);
+
+        if (uniqueParamValues.length > 0) {
+          params.set(key, uniqueParamValues.join(","));
         }
       });
-      router.replace(`${pathname}?${newSearchParams.toString()}`, {
-        scroll: false,
-      });
+
+      const queryString = params.toString();
+
+      if (categoryValue) {
+        const slug = slugifyCategoryValue(categoryValue);
+        return queryString
+          ? `/marketplace/category/${slug}?${queryString}`
+          : `/marketplace/category/${slug}`;
+      }
+
+      return queryString ? `/marketplace?${queryString}` : "/marketplace";
     },
-    [router, pathname, initialCategory]
+    [queryParams, tab]
   );
 
   useEffect(() => {
-    if (Object.keys(queryParams).length > 0) {
-      updateURL(queryParams);
+    if (!selectedUseCase) {
+      return;
     }
-  }, [queryParams, updateURL]);
 
-  // Update dynamic filter options
-  useEffect(() => {
-    if (!isFilterOptionsLoaded) return;
-
-    setFilters((prevFilters) =>
-      prevFilters.map((section) => {
-        const activeValues = queryParams[section.key] || [];
-        return section.key === "category"
-          ? {
-              ...section,
-              options: [
-                {
-                  label: "All",
-                  value: "all",
-                  checked: activeValues.length === 0,
-                },
-                ...categoryOptions.map((opt) => ({
-                  ...opt,
-                  checked: activeValues.includes(opt.value),
-                })),
-              ],
-            }
-          : section.key === "tags" && selectedView === "rapps"
-          ? {
-              ...section,
-              options: [
-                {
-                  label: "All",
-                  value: "all",
-                  checked: activeValues.length === 0,
-                },
-                ...tagOptions.map((opt) => ({
-                  ...opt,
-                  checked: activeValues.includes(opt.value),
-                })),
-              ],
-            }
-          : section.key === "model" && selectedView === "rapps"
-          ? {
-              ...section,
-              options: [
-                {
-                  label: "All",
-                  value: "all",
-                  checked: activeValues.length === 0,
-                },
-                ...modelOptions.map((opt) => ({
-                  ...opt,
-                  checked: activeValues.includes(opt.value),
-                })),
-              ],
-            }
-          : section;
-      })
+    const isStillAvailable = useCaseGroups.some(
+      (group) =>
+        group.value === selectedUseCase && group.matchedCategories.length > 0
     );
-  }, [
-    categoryOptions,
-    tagOptions,
-    modelOptions,
-    queryParams,
-    selectedView,
-    isFilterOptionsLoaded,
-  ]);
+
+    if (!isStillAvailable) {
+      setSelectedUseCase(null);
+    }
+  }, [selectedUseCase, useCaseGroups]);
+
+  const replaceQuery = useCallback(
+    (
+      nextTab: TabValue,
+      nextParams: QueryParamsState,
+      options?: { forceMarketplacePath?: boolean }
+    ) => {
+      const params = new URLSearchParams();
+
+      if (nextTab !== "all") {
+        params.set("tab", nextTab);
+      }
+
+      Object.entries(nextParams).forEach(([key, values]) => {
+        if (key === "category" && initialCategory && !options?.forceMarketplacePath) {
+          return;
+        }
+
+        const uniqueParamValues = uniqueValues(values);
+
+        if (uniqueParamValues.length > 0) {
+          params.set(key, uniqueParamValues.join(","));
+        }
+      });
+
+      const queryString = params.toString();
+      const basePath = options?.forceMarketplacePath ? "/marketplace" : pathname;
+      const nextUrl = queryString ? `${basePath}?${queryString}` : basePath;
+      router.replace(nextUrl, { scroll: false });
+    },
+    [initialCategory, pathname, router]
+  );
+
+  const clearRouteCategoryFilter = useCallback(() => {
+    const nextParams = { ...queryParams };
+    delete nextParams.category;
+
+    if (initialCategory) {
+      const params = new URLSearchParams();
+
+      if (tab !== "all") {
+        params.set("tab", tab);
+      }
+
+      Object.entries(nextParams).forEach(([key, values]) => {
+        const uniqueParamValues = uniqueValues(values);
+
+        if (uniqueParamValues.length > 0) {
+          params.set(key, uniqueParamValues.join(","));
+        }
+      });
+
+      const queryString = params.toString();
+      const nextUrl = queryString ? `/marketplace?${queryString}` : "/marketplace";
+      router.replace(nextUrl, { scroll: false });
+      return;
+    }
+
+    setQueryParams(nextParams);
+    replaceQuery(tab, nextParams);
+  }, [initialCategory, queryParams, replaceQuery, router, tab]);
+
+  const handleTabChange = useCallback(
+    (nextTab: TabValue) => {
+      const nextParams = sanitizeParamsForTab(nextTab, queryParams);
+      setTab(nextTab);
+      setQueryParams(nextParams);
+      setShowFilters(false);
+      setShowMobileFilters(false);
+      replaceQuery(nextTab, nextParams);
+    },
+    [queryParams, replaceQuery]
+  );
 
   const handleOptionChange = useCallback(
     (sectionKey: string, optionValue: string, isChecked: boolean) => {
-      console.log(
-        "sectionKey",
-        sectionKey,
-        "optionValue",
-        optionValue,
-        "isChecked",
-        isChecked
-      );
+      // When a use case is active, category changes should update local state instead of navigating
+      if (sectionKey === "category" && selectedUseCase) {
+        if (optionValue === "all") {
+          // Clear manual override, revert to use case defaults
+          setUseCaseManualCategories(null);
+          return;
+        }
 
-      // Handle category selection with navigation
-      if (sectionKey === "category" && isChecked && optionValue !== "all") {
-        // Use window.location.search directly to ensure we get the actual current params
-        // This avoids issues where searchParams hook might be stale or empty
-        const currentParams = new URLSearchParams(window.location.search);
-        currentParams.delete("category"); // Removing category param as it becomes part of the slug
+        const isPartOfUseCase = activeUseCaseGroup?.matchedCategories.some((c) => c.value === optionValue);
         
-        const queryString = currentParams.toString();
-        const url = queryString 
-          ? `/marketplace/category/${optionValue}?${queryString}`
-          : `/marketplace/category/${optionValue}`;
+        const currentSelected = uniqueValues(
+          useCaseManualCategories !== null
+            ? useCaseManualCategories
+            : (activeUseCaseGroup?.matchedCategories.map((c) => c.value) ?? [])
+        );
+
+        if (isChecked && !isPartOfUseCase) {
+          const nextCategories = uniqueValues([...currentSelected, optionValue]);
           
-        router.push(url);
-        return;
-      }
-
-      // Handle "All" category selection - navigate back to main marketplace
-      if (sectionKey === "category" && optionValue === "all") {
-        const currentParams = new URLSearchParams(window.location.search);
-        currentParams.delete("category");
-        
-        const queryString = currentParams.toString();
-        const url = queryString 
-          ? `/marketplace?${queryString}`
-          : "/marketplace";
+          setSelectedUseCase(null);
+          setUseCaseManualCategories(null);
           
-        router.push(url);
-        return;
-      }
-
-      // Optimistically update local filter state for instant visual feedback
-      setFilters((prevFilters) =>
-        prevFilters.map((section) => {
-          if (section.key !== sectionKey) return section;
-
-          const singleSelectKeys = ["sort"];
-          const isSingleSelect = singleSelectKeys.includes(sectionKey);
-          const isAllOption = optionValue === "all";
-          const isPriceSection = sectionKey === "price";
-
-          const nextOptions = section.options.map((opt) => {
-            if (isAllOption) {
-              return { ...opt, checked: opt.value === "all" };
-            }
-
-            if (isSingleSelect) {
-              return { ...opt, checked: opt.value === optionValue };
-            }
-
-            if (isPriceSection) {
-              if (opt.value === optionValue) {
-                return { ...opt, checked: isChecked };
-              }
-
-              if (
-                (optionValue === "0" && opt.value === "gt_0") ||
-                (optionValue === "gt_0" && opt.value === "0")
-              ) {
-                return { ...opt, checked: false };
-              }
-
-              if (opt.value === "all") {
-                return { ...opt, checked: false };
-              }
-
-              return opt;
-            }
-
-            if (opt.value === optionValue) {
-              return { ...opt, checked: isChecked };
-            }
-
-            if (opt.value === "all") {
-              return { ...opt, checked: false };
-            }
-
-            return opt;
+          setQueryParams((previousParams) => {
+            const nextParams = { ...previousParams, category: nextCategories };
+            replaceQuery(tab, nextParams, { forceMarketplacePath: true });
+            return nextParams;
           });
+          return;
+        }
 
-          return {
-            ...section,
-            options: nextOptions,
-          };
-        })
-      );
+        setUseCaseManualCategories((prev) => {
+          // Start from current effective selection
+          const current = uniqueValues(
+            prev !== null
+              ? prev
+              : (activeUseCaseGroup?.matchedCategories.map((c) => c.value) ?? [])
+          );
 
-      setQueryParams((prevParams) => {
-        const newParams = { ...prevParams };
-        let currentValues = newParams[sectionKey] || [];
+          if (isChecked) {
+            return uniqueValues([...current, optionValue]);
+          } else {
+            return current.filter((v) => v !== optionValue);
+          }
+        });
+        return;
+      }
+
+      if (sectionKey === "category") {
+        setQueryParams((previousParams) => {
+          const nextParams = { ...previousParams };
+          let currentValues = uniqueValues(nextParams.category || activeCategories);
+
+          if (optionValue === "all") {
+            delete nextParams.category;
+            replaceQuery(tab, nextParams, { forceMarketplacePath: true });
+            return nextParams;
+          }
+
+          if (isChecked) {
+            currentValues = uniqueValues([...currentValues, optionValue]);
+          } else {
+            currentValues = currentValues.filter((value) => value !== optionValue);
+          }
+
+          if (currentValues.length > 0) {
+            nextParams.category = currentValues;
+          } else {
+            delete nextParams.category;
+          }
+
+          replaceQuery(tab, nextParams, { forceMarketplacePath: true });
+          return nextParams;
+        });
+        return;
+      }
+
+      setQueryParams((previousParams) => {
+        const nextParams = { ...previousParams };
+        let currentValues = uniqueValues(nextParams[sectionKey] || []);
 
         if (optionValue === "all") {
-          delete newParams[sectionKey];
-          return newParams;
+          delete nextParams[sectionKey];
+          replaceQuery(tab, nextParams);
+          return nextParams;
         }
 
-        const singleSelectKeys = ["sort"];
-        if (singleSelectKeys.includes(sectionKey)) {
-          newParams[sectionKey] = [optionValue];
-          setSortingString(optionValue); // Only update sortingString for sort changes
-          return newParams;
+        if (sectionKey === "sort") {
+          nextParams[sectionKey] = [optionValue];
+          replaceQuery(tab, nextParams);
+          return nextParams;
         }
-        
+
         if (sectionKey === "price") {
           if (isChecked) {
-            if (optionValue === "0" && currentValues.includes("gt_0")) {
-              currentValues = currentValues.filter((v) => v !== "gt_0");
-            } else if (optionValue === "gt_0" && currentValues.includes("0")) {
-              currentValues = currentValues.filter((v) => v !== "0");
+            if (optionValue === "0") {
+              currentValues = currentValues.filter((value) => value !== "gt_0");
             }
-            currentValues = [...currentValues, optionValue];
+
+            if (optionValue === "gt_0") {
+              currentValues = currentValues.filter((value) => value !== "0");
+            }
+
+            currentValues = uniqueValues([...currentValues, optionValue]);
           } else {
-            currentValues = currentValues.filter((v) => v !== optionValue);
+            currentValues = currentValues.filter((value) => value !== optionValue);
           }
+        } else if (isChecked) {
+          currentValues = uniqueValues([...currentValues, optionValue]);
         } else {
-          if (isChecked) {
-            currentValues = [...currentValues, optionValue];
-          } else {
-            currentValues = currentValues.filter((v) => v !== optionValue);
-          }
+          currentValues = currentValues.filter((value) => value !== optionValue);
         }
 
-        if (currentValues.length === 0) {
-          delete newParams[sectionKey];
+        if (currentValues.length > 0) {
+          nextParams[sectionKey] = currentValues;
         } else {
-          newParams[sectionKey] = currentValues;
+          delete nextParams[sectionKey];
         }
 
-        return newParams;
+        replaceQuery(tab, nextParams);
+        return nextParams;
       });
     },
-    [router]
+    [activeCategories, activeUseCaseGroup, replaceQuery, selectedUseCase, tab, useCaseManualCategories]
   );
-
-  const handleSortSelection = useCallback((value?: string) => {
-    const trimmedValue = value?.trim();
-    setSortingString(trimmedValue ?? "");
-
-    setQueryParams((prev) => {
-      const next = { ...prev };
-      if (trimmedValue) {
-        next.sort = [trimmedValue];
-      } else {
-        delete next.sort;
-      }
-      return next;
-    });
-
-    setFilters((prev) =>
-      prev.map((section) =>
-        section.key === "sort"
-          ? {
-              ...section,
-              options: section.options.map((opt) => ({
-                ...opt,
-                checked: trimmedValue
-                  ? opt.value === trimmedValue
-                  : opt.value === "all",
-              })),
-            }
-          : section
-      )
-    );
-  }, []);
 
   const handleClearFilters = useCallback(() => {
-    const preservedParams: FilterState = {};
-    if (queryParams.displayProducts) {
-      preservedParams.displayProducts = queryParams.displayProducts;
+    setSelectedUseCase(null);
+    setUseCaseManualCategories(null);
+    setQueryParams({});
+    
+    if (initialCategory) {
+      const nextUrl = tab !== "all" ? `/marketplace?tab=${tab}` : "/marketplace";
+      router.replace(nextUrl, { scroll: false });
+      return;
     }
-    setSortingString("");
-    setQueryParams(preservedParams);
-    setFilters((prevFilters) =>
-      prevFilters.map((section) => ({
-        ...section,
-        options: section.options.map((opt) => ({
-          ...opt,
-          checked: opt.value === "all" ? true : false,
-        })),
-      }))
-    );
-  }, [queryParams]);
+    
+    replaceQuery(tab, {});
+  }, [initialCategory, replaceQuery, router, tab]);
 
-  const handleViewChange = useCallback((view: "rapps" | "products") => {
-    setSelectedView(view);
-
-    // update filters
-    setFilters(
-      view === "products" ? initialFilters.productsOnly : initialFilters.all
-    );
-
-    // update query params state for internal logic
-    setQueryParams((prev) => {
-      const next = { ...prev };
-      if (view === "products") next.displayProducts = ["true"];
-      else delete next.displayProducts;
-      return next;
-    });
-
-    // 🔥 instant URL update (no router delay)
-    const url = new URL(window.location.href);
-    if (view === "products") {
-      url.searchParams.set("displayProducts", "true");
-    } else {
-      url.searchParams.delete("displayProducts");
-    }
-    window.history.replaceState({}, "", url);
-  }, []);
-
-  const handleSearch = useCallback(
-    debounce((search: string) => {
-      setQueryParams((prev) => {
-        const newParams = { ...prev };
-        if (search) {
-          newParams.name = [search.toLowerCase()];
-        } else {
-          delete newParams.name;
-        }
-        return newParams;
-      });
-    }, 300),
-    []
-  );
-
-  // const memoizedQuery = useMemo(() => ({ limit: 10, ...queryParams }), [queryParams]);
-  const memoizedQuery = useMemo(() => ({ ...queryParams }), [queryParams]);
-
-  const handleToggleDisplay = () => {
-    setDisplayProducts((prevDisplayProducts) => {
-      const newDisplayProducts = !prevDisplayProducts;
-
-      if (typeof window !== "undefined") {
-        const url = new URL(window.location.href);
-        if (newDisplayProducts) {
-          url.searchParams.set("displayProducts", "true");
-          setFilters(initialFilters.productsOnly);
-        } else {
-          url.searchParams.delete("displayProducts");
-          setFilters(initialFilters.all);
-        }
-        window.history.replaceState({}, "", url.toString());
+  const handleUseCaseChange = useCallback(
+    (useCaseValue: string) => {
+      if (activeCategories.length > 0 || initialCategory) {
+        clearRouteCategoryFilter();
       }
 
-      setSelectedView(newDisplayProducts ? "products" : "rapps");
-      setQueryParams((prev) => {
-        const next = { ...prev };
-        if (newDisplayProducts) {
-          next.displayProducts = ["true"];
+      setSelectedUseCase((previousValue) =>
+        previousValue === useCaseValue ? null : useCaseValue
+      );
+      // Reset manual override whenever use case changes
+      setUseCaseManualCategories(null);
+    },
+    [activeCategories.length, clearRouteCategoryFilter, initialCategory]
+  );
+
+  const handleSortSelection = useCallback(
+    (value?: string) => {
+      setQueryParams((previousParams) => {
+        const nextParams = { ...previousParams };
+        const trimmedValue = value?.trim();
+
+        if (trimmedValue) {
+          nextParams.sort = [trimmedValue];
         } else {
-          delete next.displayProducts;
+          delete nextParams.sort;
         }
-        return next;
+
+        replaceQuery(tab, nextParams);
+        return nextParams;
+      });
+    },
+    [replaceQuery, tab]
+  );
+
+  const handleAppliedFilterRemove = useCallback(
+    (sectionKey: string, optionValue: string) => {
+      // When use case is active, category chip removal updates the local manual selection
+      if (sectionKey === "usecase-category") {
+        setUseCaseManualCategories((prev) => {
+          const current = uniqueValues(
+            prev !== null
+              ? prev
+              : (activeUseCaseGroup?.matchedCategories.map((c) => c.value) ?? [])
+          );
+          return current.filter((v) => v !== optionValue);
+        });
+        return;
+      }
+
+      if (sectionKey === "category") {
+        handleOptionChange("category", optionValue, false);
+        return;
+      }
+
+      setQueryParams((previousParams) => {
+        const nextParams = { ...previousParams };
+        const currentValues = uniqueValues(nextParams[sectionKey] || []);
+        const remainingValues = currentValues.filter((value) => value !== optionValue);
+
+        if (remainingValues.length > 0) {
+          nextParams[sectionKey] = remainingValues;
+        } else {
+          delete nextParams[sectionKey];
+        }
+
+        replaceQuery(tab, nextParams);
+        return nextParams;
+      });
+    },
+    [activeUseCaseGroup, handleOptionChange, replaceQuery, tab]
+  );
+
+  const sortValue = queryParams.sort?.[0] || "";
+  const sortLabel = useMemo(() => getSortLabel(sortValue), [sortValue]);
+  const shouldShowFreeShortcut = isProductTab(tab);
+  const isFreeFilterActive = queryParams.price?.includes("0") ?? false;
+  const activeCount = useMemo(
+    () => countActiveFilters(queryParams, activeCategories),
+    [activeCategories, queryParams]
+  );
+  // When a use case is active, show its matched categories as selected in the filter panel
+  const filterPanelActiveCategories = useMemo(() => {
+    if (selectedUseCase) {
+      // If user has manually changed categories inside the filter panel while use case is on
+      if (useCaseManualCategories !== null) {
+        return uniqueValues(useCaseManualCategories);
+      }
+      // Otherwise default to all matched categories of the use case
+      return uniqueValues(activeUseCaseGroup?.matchedCategories.map((c) => c.value) ?? []);
+    }
+    return uniqueValues(activeCategories);
+  }, [activeCategories, activeUseCaseGroup, selectedUseCase, useCaseManualCategories]);
+
+  const filters = useMemo(
+    () =>
+      buildFilterSections({
+        tab,
+        queryParams,
+        activeCategories: filterPanelActiveCategories,
+        categoryOptions,
+        tagOptions,
+        modelOptions,
+        hideCategorySection: false,
+      }),
+    [
+      filterPanelActiveCategories,
+      categoryOptions,
+      modelOptions,
+      queryParams,
+      tab,
+      tagOptions,
+    ]
+  );
+
+  const filterLabelLookup = useMemo(() => {
+    const lookup = new Map<string, string>();
+
+    FILTER_TEMPLATES.aiApps.forEach((section) => {
+      section.options.forEach((option) => {
+        lookup.set(`${section.key}:${option.value}`, option.label);
+      });
+    });
+
+    FILTER_TEMPLATES.products.forEach((section) => {
+      section.options.forEach((option) => {
+        lookup.set(`${section.key}:${option.value}`, option.label);
+      });
+    });
+
+    categoryOptions.forEach((option) => {
+      lookup.set(`category:${option.value}`, option.label);
+    });
+
+    tagOptions.forEach((option) => {
+      lookup.set(`tags:${option.value}`, option.label);
+    });
+
+    modelOptions.forEach((option) => {
+      lookup.set(`model:${option.value}`, option.label);
+    });
+
+    return lookup;
+  }, [categoryOptions, modelOptions, tagOptions]);
+
+  const appliedFilterChips = useMemo(() => {
+    const chips: AppliedFilterChip[] = [];
+
+    if (selectedUseCase) {
+      // Show use case selected categories as chips (respects manual overrides)
+      uniqueValues(filterPanelActiveCategories).forEach((categoryValue) => {
+        chips.push({
+          key: "usecase-category",
+          value: categoryValue,
+          label:
+            filterLabelLookup.get(`category:${categoryValue}`) ||
+            formatFilterLabel(categoryValue),
+        });
+      });
+    } else {
+      uniqueValues(activeCategories).forEach((categoryValue) => {
+        chips.push({
+          key: "category",
+          value: categoryValue,
+          label:
+            filterLabelLookup.get(`category:${categoryValue}`) ||
+            formatFilterLabel(categoryValue),
+        });
+      });
+    }
+
+    Object.entries(queryParams).forEach(([key, values]) => {
+      if (key === "sort" || key === "name" || key === "category") {
+        return;
+      }
+
+      uniqueValues(values).forEach((value) => {
+        if (key === "price" && value === "0" && shouldShowFreeShortcut) {
+          return;
+        }
+
+        chips.push({
+          key,
+          value,
+          label:
+            filterLabelLookup.get(`${key}:${value}`) || formatFilterLabel(value),
+        });
+      });
+    });
+
+    return chips;
+  }, [activeCategories, filterLabelLookup, filterPanelActiveCategories, queryParams, selectedUseCase, shouldShowFreeShortcut]);
+
+  const useCaseCategoryValues = useMemo(() => {
+    // If a use case is active, prefer the user's manual filter-panel selection
+    if (selectedUseCase) {
+      if (useCaseManualCategories !== null) {
+        return uniqueValues(useCaseManualCategories);
+      }
+      return uniqueValues(activeUseCaseGroup?.matchedCategories.map((c) => c.value) ?? []);
+    }
+
+    if (activeCategories.length > 0) {
+      return uniqueValues(activeCategories);
+    }
+
+    return [];
+  }, [activeCategories, activeUseCaseGroup, selectedUseCase, useCaseManualCategories]);
+
+  const aiAppFilters = useMemo(() => {
+    const nextFilters: Record<string, string[]> = {
+      getprompt: ["false"],
+    };
+
+    if (queryParams.generationType?.length) {
+      nextFilters.generationType = uniqueValues(queryParams.generationType);
+    }
+
+    if (useCaseCategoryValues.length) {
+      nextFilters.category = uniqueValues(useCaseCategoryValues);
+    }
+
+    if (queryParams.tags?.length) {
+      nextFilters.tags = uniqueValues(queryParams.tags);
+    }
+
+    if (queryParams.model?.length) {
+      nextFilters.model = uniqueValues(queryParams.model);
+    }
+
+    if (queryParams.name?.length) {
+      nextFilters.name = uniqueValues(queryParams.name);
+    }
+
+    return nextFilters;
+  }, [
+    useCaseCategoryValues,
+    queryParams.generationType,
+    queryParams.model,
+    queryParams.name,
+    queryParams.tags,
+  ]);
+
+  const baseProductFilters = useMemo(() => {
+    const nextFilters: Record<string, string[]> = {};
+
+    if (useCaseCategoryValues.length) {
+      nextFilters.category = uniqueValues(useCaseCategoryValues);
+    }
+
+    if (queryParams.price?.length) {
+      nextFilters.price = uniqueValues(queryParams.price);
+    }
+
+    if (queryParams.name?.length) {
+      nextFilters.name = uniqueValues(queryParams.name);
+    }
+
+    return nextFilters;
+  }, [queryParams.name, queryParams.price, useCaseCategoryValues]);
+
+  const getProductFilters = useCallback(
+    (productTab: ProductTabValue) => {
+      const nextFilters: Record<string, string[]> = {
+        ...baseProductFilters,
+      };
+
+      Object.entries(PRODUCT_TAB_FILTERS[productTab]).forEach(([key, values]) => {
+        nextFilters[key] = [...values];
       });
 
-      return newDisplayProducts;
+      return nextFilters;
+    },
+    [baseProductFilters]
+  );
+
+  const bundleSectionFilters = useMemo(
+    () => getProductFilters("bundles"),
+    [getProductFilters]
+  );
+  const ebookSectionFilters = useMemo(
+    () => getProductFilters("ebook"),
+    [getProductFilters]
+  );
+  const coursesSectionFilters = useMemo(
+    () => getProductFilters("courses"),
+    [getProductFilters]
+  );
+  const codeSectionFilters = useMemo(
+    () => getProductFilters("code"),
+    [getProductFilters]
+  );
+  const otherSectionFilters = useMemo(
+    () => getProductFilters("other"),
+    [getProductFilters]
+  );
+
+  const currentProductTitle = isProductTab(tab)
+    ? ""
+    : "Products";
+
+  const currentProductFilters = useMemo(
+    () => (isProductTab(tab) ? getProductFilters(tab) : baseProductFilters),
+    [baseProductFilters, getProductFilters, tab]
+  );
+
+  // Build a lookup from value → FilterOption for all category options
+  const categoryOptionLookup = useMemo(() => {
+    const map = new Map<string, FilterOption>();
+    categoryOptions.forEach((opt) => map.set(opt.value, opt));
+    return map;
+  }, [categoryOptions]);
+
+  // The effective list of categories to show as grouped sections,
+  // derived from useCaseCategoryValues (respects manual filter-panel changes).
+  // Extra categories added by the user (not in original use case group) appear first.
+  const selectedUseCaseCategories = useMemo(() => {
+    if (!useCaseCategoryValues.length) return [];
+
+    const useCaseDefaultValues = new Set(
+      activeUseCaseGroup?.matchedCategories.map((c) => c.value) ?? []
+    );
+
+    const extra: FilterOption[] = [];
+    const original: FilterOption[] = [];
+
+    useCaseCategoryValues.forEach((val) => {
+      const opt = categoryOptionLookup.get(val);
+      if (!opt) return;
+      if (useCaseDefaultValues.has(val)) {
+        original.push(opt);
+      } else {
+        extra.push(opt);
+      }
     });
-  };
 
-  useEffect(() => {
-    const {
-      sort,
-      model,
-      tags,
-      category,
-      generationType,
-      listingCategory,
-      price,
-      name,
-      displayProducts: displayProductsParam,
-    } = queryParams;
+    return [...extra, ...original];
+  }, [activeUseCaseGroup, categoryOptionLookup, useCaseCategoryValues]);
 
-    const nextRentFilters: FilterState = {};
-    if (generationType?.length) {
-      nextRentFilters.generationType = generationType;
-    }
-    if (category?.length) {
-      nextRentFilters.category = category;
-    }
-    if (tags?.length) {
-      nextRentFilters.tags = tags;
-    }
-    if (model?.length) {
-      nextRentFilters.model = model;
-    }
-    if (name?.length) {
-      nextRentFilters.name = name;
-    }
+  const shouldShowGroupedAiApps =
+    !!selectedUseCase && selectedUseCaseCategories.length > 0 && (tab === "all" || tab === "ai-apps");
 
-    const nextProductFilters: FilterState = {};
-    if (listingCategory?.length) {
-      nextProductFilters.listingCategory = listingCategory;
-    }
-    if (price?.length) {
-      nextProductFilters.price = price;
-    }
-    if (category?.length) {
-      nextProductFilters.category = category;
-    }
-    if (name?.length) {
-      nextProductFilters.name = name;
-    }
-
-    setRentReelFilterCriteria(nextRentFilters);
-    setProductReelFilterCriteria(nextProductFilters);
-
-    const sortValue = sort?.[0] ?? "";
-    if (sortValue !== sortingString) {
-      setSortingString(sortValue);
-    }
-
-    const modelValue = model?.[0] ?? "";
-    if (modelValue !== modelString) {
-      setModelString(modelValue);
-    }
-
-    const tagsValue = tags?.[0] ?? "";
-    if (tagsValue !== tagsString) {
-      setTagsString(tagsValue);
-    }
-
-    const categoryValue = category?.[0] ?? "";
-    if (categoryValue !== categoryString) {
-      setCategoryString(categoryValue);
-    }
-
-    const listingCategoryValue = listingCategory?.[0] ?? "";
-    if (listingCategoryValue !== listingCategoryString) {
-      setListingCategoryString(listingCategoryValue);
-    }
-
-    const shouldDisplayProducts = displayProductsParam?.[0] === "true";
-    if (shouldDisplayProducts !== displayProducts) {
-      setDisplayProducts(shouldDisplayProducts);
-    }
-    const nextView: "rapps" | "products" = shouldDisplayProducts
-      ? "products"
-      : "rapps";
-    if (nextView !== selectedView) {
-      setSelectedView(nextView);
-    }
-  }, [
-    queryParams,
-    sortingString,
-    modelString,
-    tagsString,
-    categoryString,
-    listingCategoryString,
-    displayProducts,
-    selectedView,
-  ]);
+  const allGroupedCategoriesEmpty = useMemo(() => {
+    if (!shouldShowGroupedAiApps || selectedUseCaseCategories.length === 0) return false;
+    return selectedUseCaseCategories.every((categoryOption) => {
+      const count = categoryItemCounts[categoryOption.value];
+      return count !== undefined && count === 0;
+    });
+  }, [shouldShowGroupedAiApps, selectedUseCaseCategories, categoryItemCounts]);
 
   return (
     <Container>
       <div className="mt-20">
-        {/* <DynamicSquareBackground
-          buttonHref=""
-          buttonHref1="/dashboard"
-          buttonText=""
-          buttonText1="LIST NOW"
-          description="The ultimate platform for AI engineers, and creative minds to buy, sell, and monetize AI assests, prompts and applications effortlessly."
-          tag="Explore"
-          title="Marketplace"
-          image={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/marketplace.webp`}
-          image1=""
-        /> */}
-
-        {/* Background Gradient */}
         <BackgroundGradient>
           <div className="w-full px-4 py-4 sm:py-0 sm:px-6 lg:px-8 flex justify-center">
             <div className="max-w-3xl sm:max-w-4xl space-y-6 sm:text-left">
-              {/* Main Heading */}
               <div className="space-y-3">
                 <h1 className="text-lg sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary-foreground leading-tight">
                   AI Marketplace for Prompts, Tools, and Agents
@@ -832,18 +1462,14 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                     Digital Products
                   </span>
                 </h1>
-
                 <p className="text-base sm:text-xl lg:text-lg text-muted-foreground max-w-3xl leading-relaxed font-light">
-                  Discover our exclusive collection of premium digital assets,
-                  templates, and creative resources. Designed for professionals
-                  who demand excellence.
+                  Discover premium AI assets designed for professionals who demand excellence - and earn with every listing.
                 </p>
               </div>
 
-              {/* CTA Section */}
               <div className="flex flex-row gap-3 sm:gap-4 justify-start items-center">
-                <Link prefetch={true} className="z-20" href={"/dashboard"}>
-                  <Button size="sm" variant="animateButton" className="">
+                <Link prefetch={true} className="z-20" href="/dashboard">
+                  <Button size="sm" variant="animateButton">
                     List Now
                     <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5" />
                   </Button>
@@ -855,220 +1481,564 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
       </div>
 
       <Loader />
-      <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
+      <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full" />
 
-      <div className="w-full mx-auto flex min-h-screen px-0 sm:px-4 md:px-6 lg:px-8">
-        {/* <aside
-          className="sticky top-16 hidden lg:flex flex-col px-8 w-60 mt-4 max-h-[calc(100vh-4rem)] overflow-y-auto"
-          style={{
-            scrollbarWidth: "none",
-            msOverflowStyle: "none",
-            WebkitOverflowScrolling: "touch",
-          }}
+      {showFilters && (
+        <div
+          className="fixed left-0 z-[60] hidden lg:block"
+          style={{ top: `${overlayTop + 1}px` }}
         >
-          <div style={{ direction: "ltr" }}>
-            <FilterComponent
-              sections={filters}
-              onClearFilters={handleClearFilters}
-              onOptionChange={handleOptionChange}
-              displayProducts={displayProducts}
-              onToggleDisplay={handleToggleDisplay}
-            />
-          </div>
-        </aside> */}
-
-        {/* Filters Overlay above main sidebar (PromptBase-like) */}
-        {showFilters && (
           <div
-            className="fixed left-0 z-[60] hidden lg:block"
-            style={{ top: `${overlayTop + 1}px` }}
+            className="bg-sidebar shadow-xl overflow-y-auto overflow-x-hidden p-4 no-scrollbar w-[210px] max-w-[230px] border-r border-border/40"
+            style={{ height: `calc(100vh - ${overlayTop + 8}px - 24px)` }}
           >
-            <div
-              className="bg-sidebar shadow-xl overflow-y-auto p-3 no-scrollbar w-56"
-              style={{ height: `calc(100vh - ${overlayTop + 8}px - 24px)` }}
-            >
+            <div className="flex items-center justify-between mb-0 pb-2 border-b border-border/10">
+              <div className="flex items-center gap-2">
+                <Filter className="w-3.5 h-3.5 text-foreground/40" />
+                <span className="text-[10px] font-black tracking-[0.2em] text-foreground/40 uppercase">Filters</span>
+              </div>
+                <button 
+                  onClick={handleClearFilters}
+                  className="text-[11px] font-bold text-foreground/90 hover:text-foreground transition-colors tracking-widest uppercase"
+                >
+                  Reset
+                </button>
+            </div>
+            {isFilterOptionsLoaded ? (
               <FilterComponent
                 sections={filters}
                 onClearFilters={handleClearFilters}
                 onOptionChange={handleOptionChange}
-                displayProducts={displayProducts}
-                onToggleDisplay={handleToggleDisplay}
+                displayProducts={isProductTab(tab)}
+                onToggleDisplay={() => undefined}
                 showDirectly={true}
                 onClose={() => setShowFilters(false)}
+                isMobile={false}
               />
-            </div>
+            ) : (
+              <div className="text-sm text-muted-foreground">Loading filters...</div>
+            )}
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Mobile Filters Overlay */}
-        {showMobileFilters && (
-          <div className="fixed inset-0 z-[60] block lg:hidden bg-black bg-opacity-50">
-            <div className="absolute top-4 left-4 right-4 bottom-4 bg-sidebar shadow-xl rounded-md overflow-y-auto p-3">
-              <FilterComponent
-                sections={filters}
-                onClearFilters={handleClearFilters}
-                onOptionChange={handleOptionChange}
-                displayProducts={displayProducts}
-                onToggleDisplay={handleToggleDisplay}
-                showDirectly={true}
-                onClose={() => setShowMobileFilters(false)}
-              />
-            </div>
-          </div>
-        )}
+      <style dangerouslySetInnerHTML={{__html: `
+        .mobile-no-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .mobile-no-scrollbar {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}} />
 
-        <main className="flex-1">
-          {/* Toolbar: All Filters and Sort dropdown */}
-          <div className="flex flex-row gap-2 lg:items-center mt-3 sm:mt-0">
-            {/* Search bar */}
-            {/* <div className="w-full md:w-[50%] md:-mt-6 py-4">
-              <SearchBar
-                mainheader={false}
-                onSearch={handleSearch}
-                query={searchQuery}
-              />
-            </div> */}
-
-            {/* Mobile AI Apps / Products Toggle Buttons */}
-            <div className="block lg:hidden my-2">
+      {showMobileFilters && (
+        <div 
+          className="fixed inset-0 z-[110] block lg:hidden bg-black/60 transition-opacity duration-300"
+          onClick={() => setShowMobileFilters(false)}
+        >
+          <div 
+            className="absolute bottom-0 left-0 right-0 bg-sidebar rounded-t-[32px] shadow-2xl flex flex-col max-h-[65vh] animate-in slide-in-from-bottom duration-300 ease-out"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Drawer Header */}
+            <div className="flex items-center justify-between p-6 border-b border-border/40">
               <div className="flex items-center gap-3">
-                <Button
-                  variant={`${
-                    selectedView === "rapps" ? "secondary" : "secondaryContrast"
-                  }`}
-                  className="rounded-lg py-2 px-4 text-center text-sm"
-                  onClick={() => handleViewChange("rapps")}
-                >
-                  AI Apps
-                </Button>
-                <Button
-                  variant={`${
-                    selectedView === "products"
-                      ? "secondary"
-                      : "secondaryContrast"
-                  }`}
-                  className="rounded-lg py-2 px-4 text-center text-sm"
-                  onClick={() => handleViewChange("products")}
-                >
-                  Products
-                </Button>
+                <div className="p-2 rounded-lg bg-primary/10 text-primary">
+                  <Filter className="w-5 h-5" />
+                </div>
+                <span className="text-[11px] font-black tracking-[0.2em] text-foreground/90">FILTER</span>
               </div>
-            </div>
-          </div>
-          <div className="w-full flex items-center justify-between py-2">
-            <div className="flex items-center gap-2">
-              <Button
-                variant="secondaryContrast"
-                className="flex items-center gap-2"
-                onClick={() => {
-                  setShowMobileFilters((s) => !s);
-                  setShowFilters((s) => !s);
-                }}
-              >
-                <SlidersHorizontal className="h-4 w-4" />
-                All Filters
-              </Button>
-              <div className="hidden lg:flex items-center gap-2">
-                <Button
-                  variant={`${
-                    selectedView === "rapps" ? "secondary" : "secondaryContrast"
-                  }`}
-                  className="rounded-lg py-2 px-4 text-center"
-                  onClick={() => handleViewChange("rapps")}
+              <div className="flex items-center gap-4">
+                <button 
+                  onClick={handleClearFilters}
+                  className="text-[11px] font-bold text-foreground/90 hover:text-foreground transition-colors tracking-widest uppercase"
                 >
-                  AI Apps
-                </Button>
-                <Button
-                  variant={`${
-                    selectedView === "products"
-                      ? "secondary"
-                      : "secondaryContrast"
-                  }`}
-                  className="rounded-lg py-2 px-4 text-center"
-                  onClick={() => handleViewChange("products")}
+                  Reset
+                </button>
+                <button 
+                  onClick={() => setShowMobileFilters(false)}
+                  className="p-2 rounded-full hover:bg-foreground/5 text-foreground/40 transition-colors"
                 >
-                  Products
-                </Button>
+                  <X className="w-6 h-6" />
+                </button>
               </div>
             </div>
 
-            {/* Sort dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="secondaryContrast"
-                  className="flex items-center gap-2"
-                >
-                  <Sparkles className="h-4 w-4" /> {sortLabel}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-44">
-                <DropdownMenuLabel>Sort by</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => handleSortSelection(undefined)}
-                >
-                  Most relevant
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => handleSortSelection("isFeatured")}
-                >
-                  Featured
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleSortSelection("likes")}>
-                  Most liked
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => handleSortSelection("purchases")}
-                >
-                  Most popular
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-
-          {displayProducts ? (
-            <ProductReelExplore
-              query={{}}
-              filters={{
-                ...productReelFilterCriteria,
-              }}
-              sort={sortingString}
-              title=""
-              user={user}
-              component="marketplace"
-            />
-          ) : (
-            <div className="flex flex-col">
-              {/* Grid Layout - Compact cards with better spacing */}
-              {/* <div className="mt-6 border-t-2 border-primary mb-5"></div> */}
-
-              {/* Responsive grid layout for RentReel */}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full min-w-0 sm:px-0 place-items-center sm:place-items-start">
-                <RentReel
-                  href=""
-                  query={{
-                    filters: {
-                      ...rentReelFilterCriteria,
-                      generationType:
-                        rentReelFilterCriteria.generationType?.length > 0
-                          ? rentReelFilterCriteria.generationType
-                          : undefined, // Exclude if empty
-                    },
-                  }}
-                  sort={sortingString}
-                  model={modelString}
-                  category={categoryString}
-                  tags={tagsString}
-                  className="h-full w-full"
-                  user={user}
-                  rentReelFilterCriteria={rentReelFilterCriteria}
-                  paginate={true}
+            {/* Drawer Content */}
+            <div className="flex-1 overflow-y-auto p-6 mobile-no-scrollbar">
+              {isFilterOptionsLoaded ? (
+                <FilterComponent
+                  sections={filters}
+                  onClearFilters={handleClearFilters}
+                  onOptionChange={handleOptionChange}
+                  displayProducts={isProductTab(tab)}
+                  onToggleDisplay={() => undefined}
+                  showDirectly={true}
+                  onClose={() => setShowMobileFilters(false)}
+                  isMobile={true}
                 />
-              </div>
+              ) : (
+                <div className="flex items-center justify-center py-10 text-sm text-muted-foreground italic">
+                  Loading filters...
+                </div>
+              )}
+            </div>
+
+            {/* Drawer Footer */}
+            <div className="p-6 pt-2 border-t border-border/40 bg-sidebar">
+              <Button 
+                className="w-full h-12 rounded-full text-sm font-black tracking-widest bg-primary hover:bg-primary/90 text-primary-foreground shadow-[0_8px_30px_rgb(var(--primary-rgb),0.3)] transition-all active:scale-95"
+                onClick={() => setShowMobileFilters(false)}
+              >
+                APPLY
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="w-full mx-auto flex min-h-screen px-0 sm:px-4 md:px-6 lg:px-8">
+        <main className="flex-1 min-w-0">
+          <div className="mt-4 mb-0">
+            <div className="flex flex-row overflow-x-auto no-scrollbar gap-1.5 sm:gap-2 pb-1 border-b border-border/50">
+              {PRIMARY_TABS.map((entry) => {
+                const isActive = tab === entry.value;
+
+                return (
+                  <button
+                    key={entry.value}
+                    onClick={() => handleTabChange(entry.value)}
+                    className={cn(
+                      "group flex-shrink-0 flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold transition-all duration-200 border-b-2 -mb-px whitespace-nowrap",
+                      isActive
+                        ? "border-[#7c3aed] text-white"
+                        : "border-transparent text-white hover:text-white hover:border-border"
+                    )}
+                  >
+                    <MarketplaceTabIcon
+                      tab={entry.value}
+                      className={cn(
+                        "transition-all duration-200",
+                        isActive
+                          ? "drop-shadow-[0_0_8px_rgba(124,58,237,0.26)]"
+                          : "opacity-100"
+                      )}
+                    />
+                    <span>{entry.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {useCaseGroups.length > 0 && (
+            <div className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pt-2 pb-1">
+              {useCaseGroups.map((group) => {
+                const isActive = group.value === selectedUseCase;
+                const isDisabled = group.matchedCategories.length === 0;
+
+                return (
+                  <button
+                    key={group.value}
+                    disabled={isDisabled}
+                    onClick={() => handleUseCaseChange(group.value)}
+                    className={cn(
+                      "flex-shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors sm:px-3.5 sm:py-2 sm:text-sm lg:px-3 lg:py-1.5 lg:text-[13px] xl:px-3.5",
+                      isActive
+                        ? "border-[#7c3aed] bg-[#7c3aed] text-white"
+                        : "border-border bg-transparent text-muted-foreground hover:border-[#7c3aed]/50 hover:text-foreground",
+                      isDisabled &&
+                        "cursor-not-allowed opacity-40 hover:border-border hover:text-muted-foreground"
+                    )}
+                  >
+                    {group.label}
+                  </button>
+                );
+              })}
             </div>
           )}
+
+          <div className="py-1">
+            <div className="flex min-w-0 flex-col gap-2 lg:flex-row lg:items-center lg:gap-2">
+              <div className="flex items-center justify-between gap-2 lg:contents">
+                <Button
+                  size="sm"
+                  variant="secondaryContrast"
+                  className="shrink-0 gap-1.5 lg:order-1"
+                  onClick={() => {
+                    setShowFilters((previous) => !previous);
+                    setShowMobileFilters((previous) => !previous);
+                  }}
+                >
+                  <SlidersHorizontal className="h-4 w-4" />
+                  All Filters
+                </Button>
+
+                <div className="relative z-10 flex shrink-0 items-center gap-2 lg:order-3">
+                  {shouldShowFreeShortcut && (
+                    <Button
+                      size="sm"
+                      variant={isFreeFilterActive ? "default" : "secondaryContrast"}
+                      className="flex items-center gap-1.5"
+                      onClick={() =>
+                        handleOptionChange("price", "0", !isFreeFilterActive)
+                      }
+                    >
+                      <FreeFilterIcon className="h-5 w-5" />
+                      Free
+                    </Button>
+                  )}
+
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        size="sm"
+                        variant="secondaryContrast"
+                        className="flex items-center gap-1.5"
+                        title={`Current sort: ${sortLabel}`}
+                      >
+                        <SortByIcon className="h-5 w-5" />
+                        Sort By
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-44">
+                      <DropdownMenuLabel>Sort by</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      {[
+                        { label: "Most relevant", value: "" },
+                        { label: "Featured", value: "isFeatured" },
+                        { label: "Most liked", value: "likes" },
+                        { label: "Most popular", value: "purchases" },
+                      ].map((option) => (
+                        <DropdownMenuItem
+                          key={option.value}
+                          onClick={() => handleSortSelection(option.value || undefined)}
+                          className={cn(
+                            sortValue === option.value && "text-[#7c3aed] font-semibold"
+                          )}
+                        >
+                          {option.label}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </div>
+
+              <div className="flex min-w-0 w-full items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 lg:order-2 lg:w-auto lg:flex-1 lg:gap-2 lg:py-1">
+                {appliedFilterChips.map((chip) => (
+                  <button
+                    key={`${chip.key}:${chip.value}`}
+                    onClick={() => handleAppliedFilterRemove(chip.key, chip.value)}
+                    className="inline-flex h-5 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-border bg-background/70 px-2 py-0 text-[10px] leading-none text-foreground transition-colors hover:border-[#7c3aed]/50 hover:text-[#7c3aed] lg:h-auto lg:px-2.5 lg:py-1 lg:text-xs"
+                    title={`Remove ${chip.label}`}
+                  >
+                    <span>{chip.label}</span>
+                    <X className="h-2.5 w-2.5 lg:h-3 lg:w-3" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div
+            key={`${tab}-${sortValue}-${activeCount}-${activeCategories.join(",")}-${selectedUseCase ?? "all"}`}
+          >
+            {tab === "all" ? (
+              <div className="flex flex-col gap-10 mt-6">
+                <section className="w-full">
+                  {!shouldShowGroupedAiApps && (
+                    <div className="mb-4 flex items-center justify-between gap-3 px-1">
+                      <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl text-white">
+                        AI Apps
+                      </h3>
+                      {(categoryItemCounts["main-ai-apps"] === undefined || categoryItemCounts["main-ai-apps"] > 4) && (
+                        <Link href={buildMarketplaceHref({ nextTab: "ai-apps" })} prefetch={true}>
+                          <Button variant="secondaryContrast" size="sm" className={VIEW_ALL_BUTTON_CLASSNAME}>
+                            View all
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </Button>
+                        </Link>
+                      )}
+                    </div>
+                  )}
+                  {shouldShowGroupedAiApps ? (
+                    allGroupedCategoriesEmpty ? (
+                      <div className="flex w-full col-span-full flex-col items-center justify-center pt-16 pb-8 px-4 text-center">
+                        <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="mb-2 opacity-60">
+                          <path d="M30 36h60l-24 28v20l-12-6V64L30 36Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" fill="none" className="text-muted-foreground"/>
+                          <path d="M30 36h60" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-muted-foreground"/>
+                          <circle cx="82" cy="38" r="14" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="1.5" className="text-border"/>
+                          <path d="M76 32l12 12M88 32L76 44" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-muted-foreground"/>
+                          <circle cx="48" cy="78" r="3" fill="currentColor" className="text-border"/>
+                          <circle cx="60" cy="84" r="3" fill="currentColor" className="text-border"/>
+                          <circle cx="72" cy="78" r="3" fill="currentColor" className="text-border"/>
+                        </svg>
+                        <p className="text-base font-semibold text-foreground/70 mb-1">No results found</p>
+                        <p className="text-sm text-muted-foreground">No items match your filters. Try adjusting or resetting them.</p>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col gap-7">
+                        {selectedUseCaseCategories.map((categoryOption) => {
+                          const count = categoryItemCounts[categoryOption.value];
+                          const isLoaded = count !== undefined;
+                          const isEmpty = isLoaded && count === 0;
+                          const showViewAll = !isLoaded || count > 4;
+
+                          return (
+                          <section key={`all-ai-shelf-${categoryOption.value}`} className={cn("w-full", isEmpty && "hidden")}>
+                            <div className="px-1 mb-3">
+                            <div className="flex items-center justify-between gap-3">
+                              <h3 className="text-base sm:text-lg font-bold text-white">
+                                {categoryOption.label}
+                              </h3>
+                              {showViewAll && (
+                                <Link href={buildMarketplaceHref({ nextTab: "ai-apps", categoryValue: categoryOption.value })} prefetch={true}>
+                                  <Button variant="secondaryContrast" size="sm" className={VIEW_ALL_BUTTON_CLASSNAME}>
+                                    View all
+                                    <ArrowRight className="h-3.5 w-3.5" />
+                                  </Button>
+                                </Link>
+                              )}
+                            </div>
+                          </div>
+
+                          <HorizontalScrollContainer
+                            cardWidth={280}
+                            gap={12}
+                            showGradients={true}
+                            autoScroll={false}
+                            pauseOnHover={true}
+                            matchMarketplaceGridCardWidth={true}
+                            showScrollButtons={true}
+                            className="relative"
+                          >
+                            <RentReel
+                              href=""
+                              query={HORIZONTAL_REEL_QUERY}
+                              sort={sortValue}
+                              model=""
+                              category=""
+                              tags=""
+                              className={GROUPED_AI_APP_CARD_CLASSNAME}
+                              user={user}
+                              rentReelFilterCriteria={{
+                                ...aiAppFilters,
+                                category: [categoryOption.value],
+                              }}
+                              paginate={false}
+                              isProduct={false}
+                              preserveWrapperSizing={true}
+                              onDataLoad={(count) => handleDataLoad(categoryOption.value, count)}
+                            />
+                          </HorizontalScrollContainer>
+                        </section>
+                      )})}
+                    </div>
+                  )) : (
+                    <>
+                      <HorizontalScrollContainer
+                        cardWidth={280}
+                        gap={12}
+                        showGradients={true}
+                        autoScroll={false}
+                        pauseOnHover={true}
+                        matchMarketplaceGridCardWidth={true}
+                        showScrollButtons={true}
+                        className="relative"
+                      >
+                        <RentReel
+                          href=""
+                          query={HORIZONTAL_REEL_QUERY}
+                          sort={sortValue}
+                          model=""
+                          category=""
+                          tags=""
+                          className={ALL_TAB_HORIZONTAL_CARD_CLASSNAME}
+                          user={user}
+                          rentReelFilterCriteria={aiAppFilters}
+                          paginate={false}
+                          isProduct={false}
+                          preserveWrapperSizing={true}
+                          onDataLoad={(count) => handleDataLoad("main-ai-apps", count)}
+                        />
+                      </HorizontalScrollContainer>
+                    </>
+                  )}
+                </section>
+
+                <ProductReelExplore
+                  query={HORIZONTAL_REEL_QUERY}
+                  filters={bundleSectionFilters}
+                  sort={sortValue}
+                  title="Bundle Products"
+                  user={user}
+                  component="marketplace"
+                  horizontal={true}
+                  paginate={false}
+                  hideWhenEmpty={true}
+                  viewAllHref={buildMarketplaceHref({ nextTab: "bundles" })}
+                />
+
+                <ProductReelExplore
+                  query={HORIZONTAL_REEL_QUERY}
+                  filters={codeSectionFilters}
+                  sort={sortValue}
+                  title="Workflow Products"
+                  user={user}
+                  component="marketplace"
+                  horizontal={true}
+                  paginate={false}
+                  hideWhenEmpty={true}
+                  viewAllHref={buildMarketplaceHref({ nextTab: "code" })}
+                />
+
+                <ProductReelExplore
+                  query={HORIZONTAL_REEL_QUERY}
+                  filters={coursesSectionFilters}
+                  sort={sortValue}
+                  title="Course Products"
+                  user={user}
+                  component="marketplace"
+                  horizontal={true}
+                  paginate={false}
+                  hideWhenEmpty={true}
+                  viewAllHref={buildMarketplaceHref({ nextTab: "courses" })}
+                />
+
+                <ProductReelExplore
+                  query={HORIZONTAL_REEL_QUERY}
+                  filters={ebookSectionFilters}
+                  sort={sortValue}
+                  title="eBook Products"
+                  user={user}
+                  component="marketplace"
+                  horizontal={true}
+                  paginate={false}
+                  hideWhenEmpty={true}
+                  viewAllHref={buildMarketplaceHref({ nextTab: "ebook" })}
+                />
+
+                <ProductReelExplore
+                  query={HORIZONTAL_REEL_QUERY}
+                  filters={otherSectionFilters}
+                  sort={sortValue}
+                  title="Other Products"
+                  user={user}
+                  component="marketplace"
+                  horizontal={true}
+                  paginate={false}
+                  hideWhenEmpty={true}
+                  viewAllHref={buildMarketplaceHref({ nextTab: "other" })}
+                />
+              </div>
+            ) : tab === "ai-apps" ? (
+              <div className="flex flex-col gap-6 mt-6">
+                {shouldShowGroupedAiApps ? (
+                  allGroupedCategoriesEmpty ? (
+                    <div className="flex w-full col-span-full flex-col items-center justify-center pt-16 pb-8 px-4 text-center">
+                      <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="mb-2 opacity-60">
+                        <path d="M30 36h60l-24 28v20l-12-6V64L30 36Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" fill="none" className="text-muted-foreground"/>
+                        <path d="M30 36h60" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-muted-foreground"/>
+                        <circle cx="82" cy="38" r="14" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="1.5" className="text-border"/>
+                        <path d="M76 32l12 12M88 32L76 44" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-muted-foreground"/>
+                        <circle cx="48" cy="78" r="3" fill="currentColor" className="text-border"/>
+                        <circle cx="60" cy="84" r="3" fill="currentColor" className="text-border"/>
+                        <circle cx="72" cy="78" r="3" fill="currentColor" className="text-border"/>
+                      </svg>
+                      <p className="text-base font-semibold text-foreground/70 mb-1">No results found</p>
+                      <p className="text-sm text-muted-foreground">No items match your filters. Try adjusting or resetting them.</p>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-7">
+                      {selectedUseCaseCategories.map((categoryOption) => {
+                        const count = categoryItemCounts[categoryOption.value];
+                        const isLoaded = count !== undefined;
+                        const isEmpty = isLoaded && count === 0;
+                        const showViewAll = !isLoaded || count > 4;
+
+                        return (
+                        <section key={`ai-shelf-${categoryOption.value}`} className={cn("w-full", isEmpty && "hidden")}>
+                          <div className="px-1 mb-3">
+                          <div className="flex items-center justify-between gap-3">
+                            <h3 className="text-base sm:text-lg font-bold text-white">
+                              {categoryOption.label}
+                            </h3>
+                            {showViewAll && (
+                              <Link href={buildMarketplaceHref({ nextTab: "ai-apps", categoryValue: categoryOption.value })} prefetch={true}>
+                                <Button variant="secondaryContrast" size="sm" className={VIEW_ALL_BUTTON_CLASSNAME}>
+                                  View all
+                                  <ArrowRight className="h-3.5 w-3.5" />
+                                </Button>
+                              </Link>
+                            )}
+                          </div>
+                        </div>
+
+                        <HorizontalScrollContainer
+                          cardWidth={280}
+                          gap={12}
+                          showGradients={true}
+                          autoScroll={false}
+                          pauseOnHover={true}
+                          matchMarketplaceGridCardWidth={true}
+                          showScrollButtons={true}
+                          className="relative"
+                        >
+                          <RentReel
+                            href=""
+                            query={HORIZONTAL_REEL_QUERY}
+                            sort={sortValue}
+                            model=""
+                            category=""
+                            tags=""
+                            className={GROUPED_AI_APP_CARD_CLASSNAME}
+                            user={user}
+                            rentReelFilterCriteria={{
+                                ...aiAppFilters,
+                                category: [categoryOption.value],
+                            }}
+                            paginate={false}
+                            isProduct={false}
+                            preserveWrapperSizing={true}
+                            onDataLoad={(count) => handleDataLoad(categoryOption.value, count)}
+                          />
+                        </HorizontalScrollContainer>
+                      </section>
+                    )})}
+                  </div>
+                )) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-3 gap-y-5 w-full place-items-center sm:place-items-start">
+                    <RentReel
+                      href=""
+                      query={AI_APPS_GRID_QUERY}
+                      sort={sortValue}
+                      model=""
+                      category=""
+                      tags=""
+                      className="h-full w-full"
+                      user={user}
+                      rentReelFilterCriteria={aiAppFilters}
+                      paginate={true}
+                      isProduct={false}
+                    />
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="mt-4">
+                <ProductReelExplore
+                  query={PRODUCT_GRID_QUERY}
+                  filters={currentProductFilters}
+                  sort={sortValue}
+                  title={currentProductTitle}
+                  user={user}
+                  component="marketplace"
+                />
+              </div>
+            )}
+          </div>
         </main>
       </div>
     </Container>
