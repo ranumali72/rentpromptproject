@@ -1,40 +1,22 @@
+"use client";
+
 import React, { useState } from "react";
 import { cn } from "@/lib/utils";
 import {
-  ImageIcon,
-  Type,
-  Plus,
-  Shuffle,
-  MessageSquare,
-  ChevronDown,
-  Search,
-  Sparkles,
-  Settings2,
-  Mic,
-  Volume2,
-  Swords,
-  LayoutGrid,
-  Zap,
-  Send,
-  X,
-  Globe,
-  Wrench,
-  Square,
-  Video,
-  Loader2,
+  ImageIcon, Type, Plus, Shuffle, ChevronDown, Search,
+  Sparkles, Settings2, Mic, Volume2, Square,
+  Video, Loader2, X, Globe, ArrowUp,
 } from "lucide-react";
 import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuLabel,
+  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent,
+  DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 import Image from "next/image";
 import { GenerationType } from "./MultiGenChatbot";
-import { toast } from "sonner";
 import ModelSettings from "../ModelSettings";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { usePathname } from "next/navigation";
+
 
 interface ChatInputAreaProps {
   prompt: string;
@@ -82,63 +64,134 @@ interface ChatInputAreaProps {
 }
 
 export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
-  prompt,
-  setPrompt,
-  activeTab,
-  setActiveTab,
-  isGenerating,
-  handleGenerateWrapper,
-  handleStopGeneration,
-  handleMagicPrompt,
-  isEnhancing,
-  pinnedContexts,
-  setPinnedContexts,
-  attachedImages,
-  setAttachedImages,
-  selectedModel,
-  modelSettings,
-  handleSettingsChange,
-  loadingModels,
-  filteredModels,
-  handleModelSelect,
-  modelSearch,
-  setModelSearch,
-  handleSurpriseMe,
-  handleVoiceInput,
-  isListening,
-  setShowBattleArena,
-  setShowRemixGallery,
-  systemPrompt,
-  setSystemPrompt,
-  webSearchEnabled,
-  setWebSearchEnabled,
-  fileInputRef,
-  onFileChange,
-  videoFileInputRef,
-  onVideoFileChange,
-  attachedVideo,
-  setAttachedVideo,
-  isUploadingVideo,
-  chatTextareaRef,
-  adjustTextareaHeight,
-  tabs,
-  className,
-  checkUser,
+  prompt, setPrompt, activeTab, setActiveTab,
+  isGenerating, handleGenerateWrapper, handleStopGeneration,
+  handleMagicPrompt, isEnhancing, pinnedContexts, setPinnedContexts,
+  attachedImages, setAttachedImages, selectedModel, modelSettings,
+  handleSettingsChange, loadingModels, filteredModels, handleModelSelect,
+  modelSearch, setModelSearch, handleSurpriseMe, handleVoiceInput,
+  isListening, setShowBattleArena, setShowRemixGallery,
+  systemPrompt, setSystemPrompt, webSearchEnabled, setWebSearchEnabled,
+  fileInputRef, onFileChange, videoFileInputRef, onVideoFileChange,
+  attachedVideo, setAttachedVideo, isUploadingVideo,
+  chatTextareaRef, adjustTextareaHeight, tabs, className, checkUser,
 }) => {
-  // Mobile modal states
-  const [showMobileSettings, setShowMobileSettings] = useState(false);
-  const [showMobileSystemPrompt, setShowMobileSystemPrompt] = useState(false);
+  const [showMobileSettings,     setShowMobileSettings]     = useState(false);
   const [showMobileModelSelector, setShowMobileModelSelector] = useState(false);
+  const [showMobilePlusMenu,     setShowMobilePlusMenu]     = useState(false);
+  const [showMobileModeSelector, setShowMobileModeSelector] = useState(false);
+  const pathname = usePathname();
+  const showShinyBorder = pathname === "/generate";
+
+  // Ensure both textareas expand when `prompt` changes (e.g. from Random button)
+  React.useEffect(() => {
+    setTimeout(() => {
+      const desktop = document.getElementById("desktop-chat-textarea") as HTMLTextAreaElement | null;
+      const mobile = document.getElementById("mobile-chat-textarea") as HTMLTextAreaElement | null;
+      if (desktop) adjustTextareaHeight(desktop);
+      if (mobile) adjustTextareaHeight(mobile);
+    }, 0);
+  }, [prompt, adjustTextareaHeight]);
+
+  const handleDirectUpload = () => fileInputRef.current?.click();
+
+  // ─── Extract Aspect Ratio Setting ───────────────────────────────────────
+  const aspectRatioSetting = Array.isArray(selectedModel?.settings)
+    ? selectedModel.settings.find((s: any) => s.name === "aspect_ratio" || s.name === "aspectRatio")
+    : null;
+
+  // ─── Model without Aspect Ratio for Settings Panel ──────────────────────
+  const modelForSettings = selectedModel ? {
+    ...selectedModel,
+    settings: Array.isArray(selectedModel.settings) 
+      ? selectedModel.settings.filter((s: any) => s.name !== "aspect_ratio" && s.name !== "aspectRatio")
+      : selectedModel.settings
+  } : null;
+
+  const hasSettingsPanel = !!(
+    modelForSettings?.settings &&
+    (Array.isArray(modelForSettings.settings)
+      ? modelForSettings.settings.length > 0
+      : Object.keys(modelForSettings.settings).length > 0)
+  );
+
+  // ─── Shared model dropdown list ─────────────────────────────────────────
+  const modelList = (
+    <DropdownMenuContent className="w-64 p-0" align="end" sideOffset={8} onCloseAutoFocus={(e) => e.preventDefault()}>
+      <div className="p-2 border-b">
+        <div className="relative">
+          <Search className="absolute left-2 top-1.5 h-3.5 w-3.5 text-muted-foreground" />
+          <input
+            className="w-full bg-secondary/50 rounded-md py-1 pl-7 pr-2 text-xs"
+            placeholder="Search models..."
+            value={modelSearch}
+            onChange={(e) => setModelSearch(e.target.value)}
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+            autoFocus={false}
+          />
+        </div>
+      </div>
+      <div className="max-h-[280px] overflow-y-auto no-scrollbar p-1">
+        <DropdownMenuLabel className="text-xs text-muted-foreground">Available Models</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {loadingModels ? (
+          <div className="p-4 text-center text-sm text-muted-foreground flex flex-col items-center gap-2">
+            <Sparkles className="w-4 h-4 animate-spin" /> Loading...
+          </div>
+        ) : filteredModels.length === 0 ? (
+          <div className="p-4 text-center text-sm text-muted-foreground">No models found</div>
+        ) : filteredModels.map((m) => (
+          <DropdownMenuItem
+            key={m.id}
+            onClick={() => handleModelSelect(m)}
+            className={cn("cursor-pointer flex items-center justify-between py-2", selectedModel?.id === m.id && "bg-primary/5")}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              {m.organizationImage && (
+                <img src={m.organizationImage} alt={m.provider} className="w-5 h-5 rounded object-cover flex-shrink-0" />
+              )}
+              <span className="font-medium text-sm truncate">{m.name}</span>
+            </div>
+            {m.cost === 0 ? (
+              <span className="shrink-0 text-[10px] bg-emerald-500/10 text-emerald-600 px-1.5 py-0.5 rounded-full">Free</span>
+            ) : (
+              <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
+                <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={10} height={10} className="object-contain" />
+                <span className="text-[10px] font-medium text-amber-600">
+                  {parseFloat(((m.outputTokenRate || m.inputTokenRate || m.baseImageRate || m.costPerSecond || m.cost || 0) + (m.commision || 0)).toFixed(2))}
+                </span>
+              </div>
+            )}
+          </DropdownMenuItem>
+        ))}
+      </div>
+    </DropdownMenuContent>
+  );
+
+  // ─── Settings panel content ──────────────────────────────────────────────
+  const settingsPanel = (
+    <DropdownMenuContent className="w-[300px] p-0" align="end" sideOffset={8} onCloseAutoFocus={(e) => e.preventDefault()}>
+      <div className="px-4 py-3 border-b border-border/50 bg-gradient-to-r from-secondary/50 to-transparent">
+        <p className="text-sm font-semibold">Model Settings</p>
+        <p className="text-[11px] text-muted-foreground mt-0.5">{selectedModel?.name}</p>
+      </div>
+      {!hasSettingsPanel ? (
+        <div className="p-4 text-sm text-muted-foreground text-center">No settings available for this model</div>
+      ) : (
+        <div className="p-3 max-h-[350px] overflow-y-auto">
+          <ModelSettings settings={modelSettings} model={modelForSettings as any} onSettingsChange={handleSettingsChange} showAdvancedSettings compact />
+        </div>
+      )}
+    </DropdownMenuContent>
+  );
 
   return (
     <>
-      {/* Mobile Settings Bottom Sheet */}
+      {/* ── Mobile: Settings bottom sheet ───────────────────────────────── */}
       {showMobileSettings && (
         <div className="md:hidden fixed inset-0 z-[100] flex items-end">
-          <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={() => setShowMobileSettings(false)}
-          />
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowMobileSettings(false)} />
           <div className="relative w-full bg-background rounded-t-3xl border-t border-border/50 max-h-[80vh] overflow-hidden animate-in slide-in-from-bottom duration-300">
             <div className="flex items-center justify-between p-4 border-b border-border/50">
               <div className="flex items-center gap-3">
@@ -147,276 +200,317 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 </div>
                 <div>
                   <h3 className="font-semibold">Model Settings</h3>
-                  <p className="text-xs text-muted-foreground">
-                    {selectedModel?.name}
-                  </p>
+                  <p className="text-xs text-muted-foreground">{selectedModel?.name}</p>
                 </div>
               </div>
-              <button
-                onClick={() => setShowMobileSettings(false)}
-                className="p-2 rounded-full hover:bg-secondary"
-              >
+              <button onClick={() => setShowMobileSettings(false)} className="p-2 rounded-full hover:bg-secondary">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-4 overflow-y-auto max-h-[60vh] no-scrollbar">
-              {selectedModel?.settings &&
-              (Array.isArray(selectedModel.settings)
-                ? selectedModel.settings.length > 0
-                : Object.keys(selectedModel.settings).length > 0) ? (
-                <ModelSettings
-                  settings={modelSettings}
-                  model={selectedModel}
-                  onSettingsChange={handleSettingsChange}
-                  showAdvancedSettings={true}
-                  compact={false}
-                />
+              {hasSettingsPanel ? (
+                <ModelSettings settings={modelSettings} model={modelForSettings as any} onSettingsChange={handleSettingsChange} showAdvancedSettings compact={false} />
               ) : (
-                <p className="text-center text-muted-foreground py-8">
-                  No settings available for this model
-                </p>
+                <p className="text-center text-muted-foreground py-8">No settings available for this model</p>
               )}
             </div>
           </div>
         </div>
       )}
 
-      {/* Mobile System Prompt Bottom Sheet */}
-      {showMobileSystemPrompt && (
-        <div className="md:hidden fixed inset-0 z-[100] flex items-end">
-          <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={() => setShowMobileSystemPrompt(false)}
-          />
-          <div className="relative w-full bg-background rounded-t-3xl border-t border-border/50 max-h-[80vh] overflow-hidden animate-in slide-in-from-bottom duration-300">
-            <div className="flex items-center justify-between p-4 border-b border-border/50">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center">
-                  <MessageSquare className="w-5 h-5 text-violet-500" />
-                </div>
-                <div>
-                  <h3 className="font-semibold">System Prompt</h3>
-                  <p className="text-xs text-muted-foreground">
-                    Define AI behavior
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowMobileSystemPrompt(false)}
-                className="p-2 rounded-full hover:bg-secondary"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="p-4">
-              <textarea
-                value={systemPrompt}
-                onChange={(e) => setSystemPrompt(e.target.value)}
-                placeholder="You are a helpful assistant..."
-                className="w-full h-[150px] p-4 text-base bg-secondary/30 rounded-xl resize-none focus:ring-2 focus:ring-violet-500/30 border border-border/50"
-              />
-              <div className="flex items-center justify-between mt-3">
-                <span className="text-xs text-muted-foreground">
-                  {systemPrompt.length > 0
-                    ? `${systemPrompt.length} characters`
-                    : "Optional"}
-                </span>
-                {systemPrompt.trim() && (
-                  <button
-                    onClick={() => setSystemPrompt("")}
-                    className="text-sm text-destructive hover:underline"
-                  >
-                    Clear
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Mobile Model Selector Bottom Sheet */}
+      {/* ── Mobile: Model selector bottom sheet ─────────────────────────── */}
       {showMobileModelSelector && (
         <div className="md:hidden fixed inset-0 z-[100] flex items-end">
-          <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={() => setShowMobileModelSelector(false)}
-          />
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowMobileModelSelector(false)} />
           <div className="relative w-full bg-background rounded-t-3xl border-t border-border/50 max-h-[80vh] overflow-hidden animate-in slide-in-from-bottom duration-300">
             <div className="flex items-center justify-between p-4 border-b border-border/50">
               <h3 className="font-semibold text-lg">Select Model</h3>
-              <button
-                onClick={() => setShowMobileModelSelector(false)}
-                className="p-2 rounded-full hover:bg-secondary"
-              >
+              <button onClick={() => setShowMobileModelSelector(false)} className="p-2 rounded-full hover:bg-secondary">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-3 border-b border-border/50">
               <div className="relative">
                 <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <input
-                  className="w-full bg-secondary/50 rounded-xl py-2.5 pl-10 pr-3 text-sm"
-                  placeholder="Search models..."
-                  value={modelSearch}
-                  onChange={(e) => setModelSearch(e.target.value)}
-                />
+                <input className="w-full bg-secondary/50 rounded-xl py-2.5 pl-10 pr-3 text-sm" placeholder="Search models..." value={modelSearch} onChange={(e) => setModelSearch(e.target.value)} />
               </div>
             </div>
             <div className="overflow-y-auto max-h-[50vh] p-2 no-scrollbar">
               {loadingModels ? (
-                <div className="p-8 text-center text-muted-foreground">
-                  <Sparkles className="w-5 h-5 animate-spin mx-auto mb-2" />
-                  Loading...
-                </div>
-              ) : filteredModels.length === 0 ? (
-                <div className="p-8 text-center text-muted-foreground">
-                  No models found
-                </div>
-              ) : (
-                filteredModels.map((m) => (
-                  <button
-                    key={m.id}
-                    onClick={() => {
-                      handleModelSelect(m);
-                      setShowMobileModelSelector(false);
-                    }}
-                    className={cn(
-                      "w-full flex items-center justify-between p-3 rounded-xl transition-colors",
-                      selectedModel?.id === m.id
-                        ? "bg-primary/10 border border-primary/30"
-                        : "hover:bg-secondary/50",
-                    )}
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      {/* Organization Logo */}
-                      {m.organizationImage && (
-                        <img
-                          src={m.organizationImage}
-                          alt={m.provider}
-                          className="w-6 h-6 rounded object-cover flex-shrink-0"
-                        />
-                      )}
-                      <div className="flex flex-col items-start min-w-0">
-                        <span className="font-medium truncate">{m.name}</span>
-                        {/* <span className="text-xs text-muted-foreground">{m.provider}</span> */}
-                      </div>
-                    </div>
-                    <div className="shrink-0 ml-2">
-                      {m.type === "text" &&
-                      (m.inputTokenRate || m.outputTokenRate) ? (
-                        <span className="text-xs bg-amber-500/10 text-amber-600 px-2 py-1 rounded-full whitespace-nowrap">
-                          {parseFloat(
-                            (
-                              (m.outputTokenRate || m.inputTokenRate) +
-                              (m.commision || 0)
-                            ).toFixed(2),
-                          )}
-                          /1K
-                        </span>
-                      ) : m.type === "image" && m.baseImageRate ? (
-                        <span className="text-xs bg-amber-500/10 text-amber-600 px-2 py-1 rounded-full whitespace-nowrap">
-                          {parseFloat(
-                            (m.baseImageRate + (m.commision || 0)).toFixed(2),
-                          )}
-                          /img
-                        </span>
-                      ) : (m.type === "audio" || m.type === "video") &&
-                        m.costPerSecond ? (
-                        <span className="text-xs bg-amber-500/10 text-amber-600 px-2 py-1 rounded-full whitespace-nowrap">
-                          {parseFloat(
-                            (m.costPerSecond + (m.commision || 0)).toFixed(2),
-                          )}
-                          /sec
-                        </span>
-                      ) : m.cost === 0 ? (
-                        <span className="text-xs bg-emerald-500/10 text-emerald-600 px-2 py-1 rounded-full">
-                          Free
-                        </span>
-                      ) : (
-                        <span className="text-xs bg-amber-500/10 text-amber-600 px-2 py-1 rounded-full">
-                          {parseFloat((m.cost + (m.commision || 0)).toFixed(2))}
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                ))
-              )}
+                <div className="p-8 text-center text-muted-foreground"><Sparkles className="w-5 h-5 animate-spin mx-auto mb-2" />Loading...</div>
+              ) : filteredModels.map((m) => (
+                <button
+                  key={m.id}
+                  onClick={() => { handleModelSelect(m); setShowMobileModelSelector(false); }}
+                  className={cn("w-full flex items-center justify-between p-3 rounded-xl transition-colors", selectedModel?.id === m.id ? "bg-primary/10 border border-primary/30" : "hover:bg-secondary/50")}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    {m.organizationImage && <img src={m.organizationImage} alt={m.provider} className="w-6 h-6 rounded object-cover flex-shrink-0" />}
+                    <span className="font-medium truncate">{m.name}</span>
+                  </div>
+                  {m.cost === 0
+                    ? <span className="text-xs bg-emerald-500/10 text-emerald-600 px-2 py-1 rounded-full">Free</span>
+                    : <span className="text-xs bg-amber-500/10 text-amber-600 px-2 py-1 rounded-full">{parseFloat((m.cost + (m.commision || 0)).toFixed(2))}</span>
+                  }
+                </button>
+              ))}
             </div>
           </div>
         </div>
       )}
 
-      <div className={cn("w-full max-w-3xl mx-auto px-4 z-20", className)}>
-        <div className="bg-background/20 backdrop-blur-2xl border border-white/20 rounded-2xl shadow-[0_20px_40px_-10px_rgba(0,0,0,0.5)] overflow-visible relative transition-all duration-500 hover:shadow-primary/5 hover:border-white/30 group/box">
-          <div className="px-4 py-1.5 relative z-10">
-            <textarea
-              ref={chatTextareaRef}
-              placeholder={`Describe the ${activeTab} content you want to generate...`}
-              className="w-full min-h-[24px] max-h-[150px] bg-transparent border-none outline-none focus:ring-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none text-sm resize-none p-0.5 pr-8 placeholder:text-muted-foreground/50 shadow-none dark:shadow-none overflow-y-auto"
-              style={{
-                boxShadow: "none",
-                scrollbarWidth: "none",
-                msOverflowStyle: "none",
-              }}
-              value={prompt}
-              onInput={(e) =>
-                adjustTextareaHeight(e.target as HTMLTextAreaElement)
-              }
-              onChange={(e) => setPrompt(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  if (!isGenerating && prompt.trim()) {
-                    handleGenerateWrapper();
-                  }
-                }
-              }}
-            />
+      {/* ── Mobile: Mode selector bottom sheet ──────────────────────────── */}
+      {showMobileModeSelector && (
+        <div className="md:hidden fixed inset-0 z-[100] flex items-end">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowMobileModeSelector(false)} />
+          <div className="relative w-full bg-background rounded-t-3xl border-t border-border/50 animate-in slide-in-from-bottom duration-300">
+            <div className="mx-auto w-10 h-1 bg-white/20 rounded-full mt-3" />
+            <div className="flex items-center justify-between p-4 border-b border-border/50">
+              <h3 className="font-semibold text-lg">Generation Mode</h3>
+              <button onClick={() => setShowMobileModeSelector(false)} className="p-2 rounded-full hover:bg-secondary"><X className="w-5 h-5" /></button>
+            </div>
+            <div className="p-3 pb-8 flex flex-col gap-1.5">
+              {tabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button key={tab.id} onClick={() => { setActiveTab(tab.id as GenerationType); setShowMobileModeSelector(false); }}
+                    className={cn("flex items-center gap-3 w-full p-3.5 rounded-xl transition-colors text-left", isActive ? "bg-primary/10 border border-primary/30 text-primary" : "hover:bg-secondary/50")}>
+                    <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0", isActive ? "bg-primary/20" : "bg-secondary")}>
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <span className="font-medium">{tab.label}</span>
+                    {isActive && <span className="ml-auto text-xs text-primary bg-primary/10 px-2 py-0.5 rounded-full">Active</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
-            {/* Magic Prompt Button */}
-            <div className="absolute top-1.5 right-2 z-20">
-              <button
-                onClick={handleMagicPrompt}
-                disabled={isEnhancing || !prompt.trim()}
-                className={cn(
-                  "p-1 rounded-full transition-all duration-200",
-                  isEnhancing
-                    ? "bg-violet-500/20 text-violet-600"
-                    : "bg-gradient-to-r from-violet-500/10 to-fuchsia-500/10 text-muted-foreground hover:from-violet-500/20 hover:to-fuchsia-500/20 hover:text-violet-600",
-                )}
-                title="Enhance prompt"
-              >
-                <Sparkles
-                  className={cn("w-3 h-3", isEnhancing && "animate-spin")}
-                />
+      {/* ── Mobile: + Action Sheet ───────────────────────────────────────── */}
+      {showMobilePlusMenu && (
+        <div className="md:hidden fixed inset-0 z-[100] flex items-end">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowMobilePlusMenu(false)} />
+          <div className="relative w-full bg-[#111116] rounded-t-3xl border-t border-white/[0.08] animate-in slide-in-from-bottom duration-300">
+            <div className="flex items-center justify-between px-5 py-4">
+              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground/60">Add to message</p>
+              <button onClick={() => setShowMobilePlusMenu(false)} className="w-8 h-8  hover:opacity-70 transition-opacity active:scale-95 text-white">
+                <X size={20} color="#a1a1aa" strokeWidth={2} />
               </button>
             </div>
+            <div className="px-4 pb-10" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
+              <button
+                onClick={() => { handleDirectUpload(); setShowMobilePlusMenu(false); }}
+                disabled={!selectedModel || !(selectedModel.imageinput || selectedModel.imageinputopt)}
+                className={cn("flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border", !selectedModel || !(selectedModel.imageinput || selectedModel.imageinputopt) ? "bg-white/[0.03] opacity-40 border-transparent" : "bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]")}>
+                <div className="w-12 h-12 rounded-full bg-emerald-500/15 flex items-center justify-center">
+                  <ImageIcon className="w-5 h-5 text-emerald-400" />
+                </div>
+                <span className="text-xs font-medium text-foreground/90">Photo</span>
+              </button>
+              <button
+                onClick={() => { videoFileInputRef.current?.click(); setShowMobilePlusMenu(false); }}
+                disabled={!selectedModel || !(selectedModel.videoinput || selectedModel.videoinputopt)}
+                className={cn("flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border", !selectedModel || !(selectedModel.videoinput || selectedModel.videoinputopt) ? "bg-white/[0.03] opacity-40 border-transparent cursor-not-allowed" : "bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]")}>
+                <div className="w-12 h-12 rounded-full bg-violet-500/15 flex items-center justify-center">
+                  <Video className="w-5 h-5 text-violet-400" />
+                </div>
+                <span className="text-xs font-medium text-foreground/90">Video</span>
+              </button>
+              <button
+                onClick={() => { setWebSearchEnabled(!webSearchEnabled); setShowMobilePlusMenu(false); }}
+                className={cn("flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border", webSearchEnabled ? "bg-cyan-500/10 border-cyan-500/20" : "bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]")}>
+                <div className={cn("w-12 h-12 rounded-full flex items-center justify-center", webSearchEnabled ? "bg-cyan-500/25" : "bg-cyan-500/15")}>
+                  <Globe className={cn("w-5 h-5", webSearchEnabled ? "text-cyan-300" : "text-cyan-400")} />
+                </div>
+                <span className="text-xs font-medium text-foreground/90">Web search</span>
+              </button>
+              <button
+                onClick={() => { handleSurpriseMe(); setShowMobilePlusMenu(false); }}
+                className="flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl bg-[#1a1a24] hover:bg-[#22222f] border border-white/[0.06] transition-all active:scale-95">
+                <div className="w-12 h-12 rounded-full bg-pink-500/15 flex items-center justify-center">
+                  <Shuffle className="w-5 h-5 text-pink-400" />
+                </div>
+                <span className="text-xs font-medium text-foreground/90">Random prompt</span>
+              </button>
+              <button
+                onClick={() => { setShowMobileModelSelector(true); setShowMobilePlusMenu(false); }}
+                className="flex flex-col items-center justify-center gap-2 aspect-square rounded-2xl bg-[#1a1a24] hover:bg-[#22222f] border border-white/[0.06] transition-all active:scale-95">
+                <div className="w-12 h-12 rounded-full bg-amber-500/15 flex items-center justify-center overflow-hidden shrink-0">
+                  {selectedModel?.organizationImage
+                    ? <img src={selectedModel.organizationImage} alt="" className="w-6 h-6 rounded object-cover" />
+                    : <Sparkles className="w-5 h-5 text-amber-400" />}
+                </div>
+                <div className="flex flex-col items-center">
+                  <span className="text-xs font-medium text-foreground/90">Model</span>
+                  {selectedModel && <span className="text-[9px] text-muted-foreground w-full text-center truncate px-1">{selectedModel.name}</span>}
+                </div>
+              </button>
+              <button
+                onClick={() => { setShowMobileSettings(true); setShowMobilePlusMenu(false); }}
+                className="flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl bg-[#1a1a24] hover:bg-[#22222f] border border-white/[0.06] transition-all active:scale-95">
+                <div className="w-12 h-12 rounded-full bg-slate-500/15 flex items-center justify-center">
+                  <Settings2 className="w-5 h-5 text-slate-400" />
+                </div>
+                <span className="text-xs font-medium text-foreground/90">Settings</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
-            {/* Pinned Contexts */}
-            {pinnedContexts.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-2 px-1">
-                {pinnedContexts.map((ctx, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center gap-2 bg-secondary/50 rounded-lg p-1.5 pr-1 border border-border/50 text-xs"
-                  >
-                    {ctx.type === "image" ? (
-                      <ImageIcon className="w-3 h-3 text-purple-500" />
-                    ) : (
-                      <Type className="w-3 h-3 text-blue-500" />
-                    )}
-                    <span className="max-w-[150px] truncate">
-                      {ctx.content.substring(0, 20)}...
-                    </span>
+      {/* ── Hidden file inputs ───────────────────────────────────────────── */}
+      <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={onFileChange}
+        disabled={!selectedModel || !(selectedModel.imageinput || selectedModel.imageinputopt)} />
+      <input type="file" ref={videoFileInputRef} className="hidden" accept="video/mp4,video/quicktime,.mp4,.mov" onChange={onVideoFileChange} />
+
+      {/* ── Main card ────────────────────────────────────────────────────── */}
+      <div className={cn("relative w-full max-w-3xl mx-auto z-20 group", className)}>
+        {/* Animated Shiny Border Layer */}
+        {showShinyBorder && (
+          <div className="absolute -inset-[1.5px] rounded-[17px] overflow-hidden pointer-events-none opacity-80 group-hover:opacity-100 transition-opacity duration-500 z-0">
+            <div className="absolute inset-[-1000%] animate-[spin_3s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,transparent_0%,#a855f7_40%,#e879f9_50%,transparent_60%)]" />
+          </div>
+        )}
+
+        {/* Content Box */}
+        <div className="bg-background/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-[0_20px_40px_-10px_rgba(0,0,0,0.5)] overflow-visible relative transition-all duration-300 z-10">
+
+          {/* ════════════════════════════════════════════════════════════════
+              DESKTOP LAYOUT
+          ════════════════════════════════════════════════════════════════ */}
+          <div className="hidden md:block">
+
+            {/* ── Top tab bar ────────────────────────────────────────────── */}
+            <div className="flex items-center justify-between px-3 pt-2 pb-2 border-b border-white/[0.06]">
+                {/* Mode tabs */}
+                <div className="flex items-center gap-0.5 p-0.5 rounded-full bg-white/[0.03] border border-white/[0.05]">
+                  {tabs.map((tab) => {
+                    const Icon = tab.icon;
+                    const isActive = activeTab === tab.id;
+                    return (
+                      <Tooltip key={tab.id}>
+                        <TooltipTrigger asChild>
+                          <button
+                            onClick={() => setActiveTab(tab.id as GenerationType)}
+                            className={cn(
+                              "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 shrink-0",
+                              isActive ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                            )}
+                          >
+                            <Icon className="w-3.5 h-3.5" />
+                            {tab.label}
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" sideOffset={8}>Switch to {tab.label}</TooltipContent>
+                      </Tooltip>
+                    );
+                  })}
+                </div>
+
+                {/* Model + Settings */}
+                <div className="flex items-center gap-1.5">
+                  <Tooltip>
+                    <DropdownMenu>
+                      <TooltipTrigger asChild>
+                        <DropdownMenuTrigger asChild>
+                          <button className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground transition-all max-w-[150px] shrink-0">
+                            {selectedModel ? (
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                {selectedModel.organizationImage && <img src={selectedModel.organizationImage} alt="" className="w-3.5 h-3.5 rounded object-cover flex-shrink-0" />}
+                                <span className="truncate">{selectedModel.name}</span>
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground">Select Model</span>
+                            )}
+                            <ChevronDown className="w-3 h-3 opacity-60 shrink-0" />
+                          </button>
+                        </DropdownMenuTrigger>
+                      </TooltipTrigger>
+                      {modelList}
+                    </DropdownMenu>
+                    <TooltipContent side="top" sideOffset={8}>Change AI model</TooltipContent>
+                  </Tooltip>
+
+                  {/* Settings — always visible */}
+                  <Tooltip>
+                    <DropdownMenu>
+                      <TooltipTrigger asChild>
+                        <DropdownMenuTrigger asChild disabled={!hasSettingsPanel}>
+                          <button
+                            className={cn(
+                              "flex items-center justify-center w-7 h-7 rounded-lg border transition-all shrink-0",
+                              hasSettingsPanel
+                                ? "bg-white/[0.03] hover:bg-white/[0.08] border-white/10 text-muted-foreground hover:text-foreground"
+                                : "bg-white/[0.02] border-white/[0.06] text-muted-foreground/40 cursor-not-allowed",
+                            )}
+                          >
+                            <Settings2 className="w-3.5 h-3.5" />
+                          </button>
+                        </DropdownMenuTrigger>
+                      </TooltipTrigger>
+                      {settingsPanel}
+                    </DropdownMenu>
+                    <TooltipContent side="top" sideOffset={8}>{hasSettingsPanel ? "Model settings" : "No settings for this model"}</TooltipContent>
+                  </Tooltip>
+                </div>
+              </div>
+
+            {/* ── TEXTAREA — rendered directly, never inside a sub-component ─
+                 This prevents React from unmounting/remounting the textarea
+                 on every keystroke (which would lose focus). ─────────────── */}
+            <div className="relative px-4 pt-1.5">
+              <div className="relative">
+                {/* ── THE TEXTAREA ── */}
+                <textarea
+                  id="desktop-chat-textarea"
+                  ref={chatTextareaRef}
+                  rows={1}
+                  placeholder="Type to imagine — anything you can describe…"
+                  className="w-full min-h-[10px] max-h-[120px] bg-transparent border-none outline-none focus:ring-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 text-sm resize-none p-0.5 pr-7 placeholder:text-muted-foreground/50 shadow-none overflow-y-auto leading-snug"
+                  style={{ boxShadow: "none", scrollbarWidth: "none", msOverflowStyle: "none" }}
+                  value={prompt}
+                  onInput={(e) => adjustTextareaHeight(e.target as HTMLTextAreaElement)}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      if (!isGenerating && prompt.trim()) handleGenerateWrapper();
+                    }
+                  }}
+                />
+
+                {/* Enhance prompt (sparkle) */}
+                <Tooltip>
+                  <TooltipTrigger asChild>
                     <button
-                      onClick={() =>
-                        setPinnedContexts((prev) =>
-                          prev.filter((p) => p !== ctx),
-                        )
-                      }
-                      className="p-0.5 hover:text-destructive transition-colors opacity-60 hover:opacity-100"
+                      onClick={handleMagicPrompt}
+                      disabled={isEnhancing || !prompt.trim()}
+                      className={cn(
+                        "absolute top-0.5 right-0 p-1 rounded-full transition-all duration-200",
+                        isEnhancing ? "text-violet-500" : "text-muted-foreground/40 hover:text-violet-500",
+                      )}
                     >
+                      <Sparkles className={cn("w-3 h-3", isEnhancing && "animate-spin")} />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" sideOffset={8}>
+                    {isEnhancing ? "Enhancing…" : !prompt.trim() ? "Type something to enhance" : "AI enhance prompt"}
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+            </div>
+
+            {/* Pinned contexts */}
+            {pinnedContexts.length > 0 && (
+              <div className="flex flex-wrap gap-2 px-4 mt-1.5">
+                {pinnedContexts.map((ctx, idx) => (
+                  <div key={idx} className="flex items-center gap-2 bg-secondary/50 rounded-lg p-1.5 pr-1 border border-border/50 text-xs">
+                    {ctx.type === "image" ? <ImageIcon className="w-3 h-3 text-purple-500" /> : <Type className="w-3 h-3 text-blue-500" />}
+                    <span className="max-w-[150px] truncate">{ctx.content.substring(0, 20)}…</span>
+                    <button onClick={() => setPinnedContexts((p) => p.filter((_, i) => i !== idx))} className="p-0.5 hover:text-destructive opacity-60 hover:opacity-100">
                       <X className="w-3 h-3" />
                     </button>
                   </div>
@@ -424,715 +518,354 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
               </div>
             )}
 
-            {/* Attached Images & Video inline */}
-            {(attachedImages.length > 0 ||
-              attachedVideo ||
-              isUploadingVideo) && (
-              <div className="flex gap-2 overflow-x-auto p-1 mb-2 custom-scrollbar">
+            {/* Attached images + video */}
+            {(attachedImages.length > 0 || attachedVideo || isUploadingVideo) && (
+              <div className="flex gap-2 overflow-x-auto px-4 pt-2 pb-1 mt-1">
                 {attachedImages.map((img, idx) => (
-                  <div
-                    key={idx}
-                    className="relative inline-block group/image flex-shrink-0"
-                  >
-                    <img
-                      src={img}
-                      alt="Reference"
-                      className="h-16 w-16 object-cover rounded-lg border border-border shadow-sm"
-                    />
+                  <div key={idx} className="relative flex-shrink-0 group/img">
+                    <img src={img} className="h-12 w-12 object-cover rounded-lg border border-border" alt="" />
+                    <button onClick={() => setAttachedImages((p) => p.filter((_, i) => i !== idx))} className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/img:opacity-100 transition-opacity">
+                      <X className="w-2.5 h-2.5" />
+                    </button>
+                  </div>
+                ))}
+                {attachedVideo && (
+                  <div className="relative flex-shrink-0 group/vid">
+                    <video src={attachedVideo} className="h-12 w-16 object-cover rounded-lg border border-violet-500/40 bg-black" muted />
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      <div className="w-5 h-5 rounded-full bg-black/50 flex items-center justify-center"><Video className="w-2.5 h-2.5 text-white" /></div>
+                    </div>
+                    <button onClick={() => setAttachedVideo(null)} className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/vid:opacity-100 transition-opacity">
+                      <X className="w-2.5 h-2.5" />
+                    </button>
+                  </div>
+                )}
+                {isUploadingVideo && (
+                  <div className="h-12 w-16 rounded-lg border border-violet-500/30 bg-violet-500/10 flex flex-col items-center justify-center gap-1 flex-shrink-0">
+                    <Loader2 className="w-3.5 h-3.5 text-violet-500 animate-spin" />
+                    <span className="text-[9px] text-violet-500">Uploading…</span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ── BOTTOM ACTION BAR ─────────────────────────────────────── */}
+            <div className="flex items-center justify-between px-3 pt-1 pb-2 border-t border-white/[0.04]">
+
+              {/* Left zone */}
+              <div className="flex items-center gap-1.5">
+                {/* + icon (Upload Image directly) */}
+                <Tooltip>
+                  <TooltipTrigger asChild>
                     <button
-                      onClick={() =>
-                        setAttachedImages((prev) =>
-                          prev.filter((_, i) => i !== idx),
-                        )
-                      }
-                      className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 shadow-md opacity-0 group-hover/image:opacity-100 transition-opacity duration-200"
+                      onClick={handleDirectUpload}
+                      disabled={!selectedModel || !(selectedModel.imageinput || selectedModel.imageinputopt)}
+                      className={cn(
+                        "flex items-center justify-center w-7 h-7 rounded-lg border transition-all shrink-0",
+                        !selectedModel || !(selectedModel.imageinput || selectedModel.imageinputopt)
+                          ? "bg-white/[0.02] border-white/[0.06] text-muted-foreground/40 cursor-not-allowed"
+                          : "bg-white/[0.04] hover:bg-white/[0.09] border-white/10 text-muted-foreground hover:text-foreground",
+                      )}
                     >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" sideOffset={8}>Add Image</TooltipContent>
+                </Tooltip>
+
+                {/* Random Prompt — direct one-click button (replaces Tools dropdown) */}
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={handleSurpriseMe}
+                      className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground transition-all shrink-0"
+                    >
+                      <Shuffle className="w-3 h-3" />
+                      <span>Random</span>
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" sideOffset={8}>Fill a random prompt</TooltipContent>
+                </Tooltip>
+
+                {/* Web Search - only if activeTab === "text" */}
+                {activeTab === "text" && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        onClick={() => setWebSearchEnabled(!webSearchEnabled)}
+                        className={cn(
+                          "flex items-center justify-center w-7 h-7 rounded-lg border transition-all shrink-0",
+                          webSearchEnabled
+                            ? "bg-cyan-500/10 border-cyan-500/30 text-cyan-400"
+                            : "bg-white/[0.03] hover:bg-white/[0.08] border-white/10 text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        <Globe className="w-3.5 h-3.5" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" sideOffset={8}>Toggle Web Search</TooltipContent>
+                  </Tooltip>
+                )}
+
+                {/* Aspect Ratio Selector (Extracted from settings) */}
+                {aspectRatioSetting && (
+                  <Tooltip>
+                    <DropdownMenu>
+                      <TooltipTrigger asChild>
+                        <DropdownMenuTrigger asChild>
+                          <button className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground transition-all shrink-0">
+                            <span>{modelSettings?.[aspectRatioSetting.name] || aspectRatioSetting.default || aspectRatioSetting.options?.[0] || "1:1"}</span>
+                            <ChevronDown className="w-3 h-3 opacity-60" />
+                          </button>
+                        </DropdownMenuTrigger>
+                      </TooltipTrigger>
+                      <DropdownMenuContent className="w-24 min-w-0" align="start" sideOffset={8} onCloseAutoFocus={(e) => e.preventDefault()}>
+                        <DropdownMenuLabel className="text-[10px] text-muted-foreground uppercase px-2 py-1">Aspect Ratio</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <div className="max-h-[250px] overflow-y-auto p-1">
+                          {aspectRatioSetting.options?.map((opt: string) => (
+                            <DropdownMenuItem
+                              key={opt}
+                              onClick={() => handleSettingsChange({ ...modelSettings, [aspectRatioSetting.name]: opt })}
+                              className={cn(
+                                "cursor-pointer text-xs",
+                                modelSettings?.[aspectRatioSetting.name] === opt && "bg-primary/10 text-primary font-medium"
+                              )}
+                            >
+                              {opt}
+                            </DropdownMenuItem>
+                          ))}
+                        </div>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                    <TooltipContent side="top" sideOffset={8}>Aspect Ratio</TooltipContent>
+                  </Tooltip>
+                )}
+
+              </div>
+
+              {/* Right zone */}
+              <div className="flex items-center gap-1.5 shrink-0">
+                {/* Mic */}
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={handleVoiceInput}
+                      className={cn(
+                        "flex items-center justify-center w-7 h-7 rounded-lg transition-all duration-200",
+                        isListening
+                          ? "bg-red-500 text-white animate-pulse shadow-md shadow-red-500/20"
+                          : "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {isListening ? <Volume2 className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" sideOffset={8}>{isListening ? "Stop listening" : "Voice input"}</TooltipContent>
+                </Tooltip>
+
+                {/* Generate — up arrow */}
+                {isGenerating ? (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        onClick={handleStopGeneration}
+                        className="flex items-center justify-center w-8 h-8 rounded-full bg-red-500 text-white shadow-md shadow-red-500/25 hover:bg-red-600 active:scale-95 transition-all shrink-0"
+                      >
+                        <Square className="w-3.5 h-3.5 fill-current" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" sideOffset={8}>Stop generation</TooltipContent>
+                  </Tooltip>
+                ) : (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        onClick={handleGenerateWrapper}
+                        disabled={!prompt.trim() || !selectedModel}
+                        className={cn(
+                          "flex items-center justify-center w-8 h-8 rounded-full transition-all duration-200 shrink-0",
+                          !prompt.trim() || !selectedModel
+                            ? "bg-white/[0.04] text-white/20 border border-white/5 cursor-not-allowed"
+                            : "bg-primary text-primary-foreground shadow-md shadow-primary/30 hover:shadow-primary/50 hover:brightness-110 active:scale-95",
+                        )}
+                      >
+                        <ArrowUp className="w-4 h-4" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" sideOffset={8}>
+                      {!selectedModel ? "Select a model first" : !prompt.trim() ? "Type a prompt first" : "Generate"}
+                    </TooltipContent>
+                  </Tooltip>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* ════════════════════════════════════════════════════════════════
+              MOBILE LAYOUT  (V3 Smart Chips + V4 Action Sheet)
+          ════════════════════════════════════════════════════════════════ */}
+          <div className="md:hidden">
+
+            {/* ── V3: Active context chips row ────────────────────────────── */}
+            <div className="flex items-center gap-2 px-2 pt-1.5 pb-1 flex-wrap">
+              {/* Model chip (Left) */}
+              <button
+                onClick={() => setShowMobileModelSelector(true)}
+                className="flex items-center gap-1.5 h-7 pl-2 pr-2.5 rounded-full bg-[#1a1a24] border border-white/[0.08] text-foreground text-xs font-medium shrink-0 active:scale-95 transition-all shadow-sm"
+              >
+                {loadingModels ? (
+                  <>
+                    <Sparkles className="w-3.5 h-3.5 text-muted-foreground animate-spin" />
+                    <span className="truncate max-w-[100px] text-muted-foreground">Loading...</span>
+                  </>
+                ) : selectedModel ? (
+                  <>
+                    {selectedModel.organizationImage && (
+                      <img src={selectedModel.organizationImage} alt="" className="w-4 h-4 rounded object-cover flex-shrink-0" />
+                    )}
+                    <span className="truncate max-w-[100px]">{selectedModel.name}</span>
+                    <ChevronDown className="w-3.5 h-3.5 opacity-50 ml-0.5" />
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-3.5 h-3.5 text-muted-foreground" />
+                    <span className="truncate max-w-[100px] text-muted-foreground">Select Model</span>
+                    <ChevronDown className="w-3.5 h-3.5 opacity-50 ml-0.5" />
+                  </>
+                )}
+              </button>
+
+              {/* Web search chip — only when enabled */}
+              {webSearchEnabled && (
+                <button
+                  onClick={() => setWebSearchEnabled(false)}
+                  className="flex items-center gap-1.5 h-7 pl-3 pr-2.5 rounded-full bg-[#1a1a24] border border-white/[0.08] text-cyan-400 text-xs font-medium shrink-0 active:scale-95 transition-all shadow-sm"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  {/* <span>Web search</span> */}
+                  <X className="w-3.5 h-3.5 opacity-50" />
+                </button>
+              )}
+
+              {/* Mode chip (Right) */}
+              <button
+                onClick={() => setShowMobileModeSelector(true)}
+                className="flex items-center gap-1.5 h-7 px-3 rounded-full bg-[#1a1a24] border border-white/[0.08] text-foreground text-xs font-medium shrink-0 active:scale-95 transition-all hover:bg-white/[0.1] ml-auto shadow-sm"
+              >
+                {React.createElement(tabs.find((t) => t.id === activeTab)?.icon || Type, { className: "w-3.5 h-3.5" })}
+                <span>{tabs.find((t) => t.id === activeTab)?.label}</span>
+              </button>
+            </div>
+
+            {/* Attached media previews */}
+            {(attachedImages.length > 0 || attachedVideo || isUploadingVideo) && (
+              <div className="flex gap-2 overflow-x-auto px-3 pb-2" style={{ scrollbarWidth: "none" }}>
+                {attachedImages.map((img, idx) => (
+                  <div key={idx} className="relative flex-shrink-0">
+                    <img src={img} className="h-14 w-14 object-cover rounded-xl border border-border" alt="" />
+                    <button onClick={() => setAttachedImages((p) => p.filter((_, i) => i !== idx))} className="absolute -top-1.5 -right-1.5 bg-destructive text-white rounded-full p-0.5 shadow-md">
                       <X className="w-3 h-3" />
                     </button>
                   </div>
                 ))}
-
-                {/* Uploaded Video Thumbnail */}
                 {attachedVideo && (
-                  <div className="relative inline-block group/video flex-shrink-0">
-                    <video
-                      src={attachedVideo}
-                      className="h-16 w-24 object-cover rounded-lg border border-violet-500/40 shadow-sm bg-black"
-                      muted
-                    />
+                  <div className="relative flex-shrink-0">
+                    <video src={attachedVideo} className="h-14 w-20 object-cover rounded-xl border border-violet-500/40 bg-black" muted />
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                       <div className="w-6 h-6 rounded-full bg-black/50 flex items-center justify-center">
                         <Video className="w-3 h-3 text-white" />
                       </div>
                     </div>
-                    <button
-                      onClick={() => setAttachedVideo(null)}
-                      className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 shadow-md opacity-0 group-hover/video:opacity-100 transition-opacity duration-200"
-                    >
+                    <button onClick={() => setAttachedVideo(null)} className="absolute -top-1.5 -right-1.5 bg-destructive text-white rounded-full p-0.5 shadow-md">
                       <X className="w-3 h-3" />
                     </button>
                   </div>
                 )}
-
-                {/* Video uploading placeholder */}
                 {isUploadingVideo && (
-                  <div className="h-16 w-24 rounded-lg border border-violet-500/30 bg-violet-500/10 flex flex-col items-center justify-center gap-1 flex-shrink-0">
-                    <Loader2 className="w-4 h-4 text-violet-500 animate-spin" />
-                    <span className="text-[9px] text-violet-500">
-                      Uploading...
-                    </span>
+                  <div className="h-14 w-20 rounded-xl border border-violet-500/30 bg-violet-500/10 flex flex-col items-center justify-center gap-1 flex-shrink-0">
+                    <Loader2 className="w-3.5 h-3.5 text-violet-500 animate-spin" />
+                    <span className="text-[9px] text-violet-500">Uploading…</span>
                   </div>
                 )}
               </div>
             )}
-          </div>
 
-          {/* Bottom Toolbar */}
-          <div className="flex items-center justify-between gap-2 py-1.5 px-4 bg-white/[0.01] backdrop-blur-3xl rounded-b-2xl border-t border-white/[0.03]">
-            {/* MOBILE VIEW */}
-            <div className="flex md:hidden items-center justify-between w-full gap-2">
-              {/* Left: Plus + Mode + Model */}
-              <div className="flex items-center gap-2 min-w-0 flex-1">
-                {/* Plus Menu */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button className="flex items-center justify-center w-12 h-12 rounded-full bg-secondary/50 border border-white/10 text-foreground hover:bg-secondary/80 transition-all active:scale-95 shrink-0">
-                      <Plus className="w-6 h-6" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="start"
-                    className="w-64 ml-2"
-                    sideOffset={10}
-                  >
-                    <DropdownMenuItem
-                      onSelect={() => fileInputRef.current?.click()}
-                      className="gap-3 py-1"
-                    >
-                      <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-                        <ImageIcon className="w-5 h-5 text-emerald-500" />
-                      </div>
-                      <span className="font-medium text-base">
-                        Upload Image
-                      </span>
-                    </DropdownMenuItem>
-                    {(selectedModel?.videoinput || selectedModel?.videoinputopt) && (
-                      <DropdownMenuItem
-                        onSelect={() => videoFileInputRef.current?.click()}
-                        className="gap-3 py-1"
-                      >
-                        <div className="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center">
-                          <Video className="w-5 h-5 text-violet-500" />
-                        </div>
-                        <span className="font-medium text-base">
-                          {isUploadingVideo ? "Uploading..." : "Upload Video"}
-                        </span>
-                      </DropdownMenuItem>
-                    )}
-                    {/* <DropdownMenuSeparator /> */}
-                    <DropdownMenuItem
-                      onSelect={() => setShowMobileSettings(true)}
-                      className="gap-3 py-1"
-                      disabled={!selectedModel?.settings}
-                    >
-                      <div className="w-10 h-10 rounded-xl bg-slate-500/10 flex items-center justify-center">
-                        <Settings2 className="w-5 h-5 text-slate-500" />
-                      </div>
-                      <span className="font-medium text-base">Settings</span>
-                    </DropdownMenuItem>
-                    {/* System Prompt removed
-                                        {activeTab === 'text' && (
-                                            <DropdownMenuItem onSelect={() => setShowMobileSystemPrompt(true)} className="gap-3 py-1">
-                                                <div className="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center">
-                                                    <MessageSquare className="w-5 h-5 text-violet-500" />
-                                                </div>
-                                                <span className="font-medium text-base">System Prompt</span>
-                                                {systemPrompt.trim() && <span className="w-2 h-2 rounded-full bg-violet-500 ml-auto" />}
-                                            </DropdownMenuItem>
-                                        )}
-                                        */}
-                    {activeTab === "text" && (
-                      <DropdownMenuItem
-                        onSelect={() => setWebSearchEnabled(!webSearchEnabled)}
-                        className="gap-3 py-1"
-                      >
-                        <div
-                          className={cn(
-                            "w-10 h-10 rounded-xl flex items-center justify-center",
-                            webSearchEnabled
-                              ? "bg-cyan-500/20"
-                              : "bg-cyan-500/10",
-                          )}
-                        >
-                          <Globe
-                            className={cn(
-                              "w-5 h-5",
-                              webSearchEnabled
-                                ? "text-cyan-400"
-                                : "text-cyan-500",
-                            )}
-                          />
-                        </div>
-                        <span className="font-medium text-base">
-                          Web Search
-                        </span>
-                        {webSearchEnabled && (
-                          <span className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse ml-auto" />
-                        )}
-                      </DropdownMenuItem>
-                    )}
-                    {/* <DropdownMenuSeparator /> */}
-                    <DropdownMenuItem
-                      onClick={handleSurpriseMe}
-                      className="gap-3 py-1"
-                    >
-                      <div className="w-10 h-10 rounded-xl bg-slate-500/10 flex items-center justify-center">
-                        <Shuffle className="w-5 h-5 text-slate-500" />
-                      </div>
-                      <span className="font-medium text-base">Surprise Me</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+            {/* ── V4 main input row: Single Pill [+, textarea, mic/send] ─────── */}
+            <div className="px-2 pb-2 pt-1">
+              <div className="flex items-end gap-1 bg-[#1a1a24] border border-white/[0.08] rounded-[28px] p-1 shadow-sm min-h-[56px]">
+                
+                {/* + button — opens action sheet */}
+                <button
+                  onClick={() => setShowMobilePlusMenu(true)}
+                  className="flex items-center justify-center w-12 h-12 rounded-full text-foreground hover:text-foreground hover:bg-white/[0.05] active:scale-95 transition-all shrink-0 mb-0.5 ml-0.5"
+                >
+                  <Plus className="w-8 h-8" />
+                </button>
 
-                {/* Mode Selector */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button className="flex items-center justify-center w-12 h-12 rounded-full bg-secondary/50 border border-white/10 text-foreground hover:bg-secondary/80 transition-all active:scale-95 shrink-0">
-                      {React.createElement(
-                        tabs.find((t) => t.id === activeTab)?.icon || Type,
-                        { className: "w-6 h-6" },
+                {/* Textarea */}
+                <div className="relative flex-1 flex items-center min-h-[48px]">
+                  <textarea
+                    id="mobile-chat-textarea"
+                    rows={1}
+                    placeholder="Message…"
+                    className="w-full bg-transparent border-none outline-none focus:ring-0 text-[16px] resize-none pr-9 py-3.5 placeholder:text-muted-foreground/50 shadow-none overflow-y-auto leading-snug max-h-[120px] self-center"
+                    style={{ boxShadow: "none", scrollbarWidth: "none" as const }}
+                    value={prompt}
+                    onInput={(e) => adjustTextareaHeight(e.target as HTMLTextAreaElement)}
+                    onChange={(e) => setPrompt(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        if (!isGenerating && prompt.trim()) handleGenerateWrapper();
+                      }
+                    }}
+                  />
+                  {/* ✨ Prompt enhancer — appears when typing */}
+                  {prompt.trim() && (
+                    <button
+                      onClick={handleMagicPrompt}
+                      disabled={isEnhancing}
+                      className={cn(
+                        "absolute right-1 bottom-1 p-1.5 rounded-full transition-all",
+                        isEnhancing ? "text-violet-500" : "text-muted-foreground/40 hover:text-violet-500",
                       )}
+                    >
+                      <Sparkles className={cn("w-6 h-6", isEnhancing && "animate-spin")} />
                     </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" sideOffset={10}>
-                    {tabs.map((tab) => {
-                      const Icon = tab.icon;
-                      return (
-                        <DropdownMenuItem
-                          key={tab.id}
-                          onClick={() => setActiveTab(tab.id as GenerationType)}
-                          className="gap-2 py-2.5"
-                        >
-                          <Icon className="w-4 h-4" />
-                          <span className="text-sm">{tab.label}</span>
-                        </DropdownMenuItem>
-                      );
-                    })}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-
-                {/* Model Selector - Opens Bottom Sheet */}
-                <button
-                  onClick={() => setShowMobileModelSelector(true)}
-                  className="flex items-center gap-2 h-9 md:h-12 px-4 rounded-full bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary transition-all min-w-0 flex-1 max-w-[140px]"
-                >
-                  <span className="truncate text-sm font-medium">
-                    {selectedModel?.name || "Model"}
-                  </span>
-                  <ChevronDown className="w-4 h-4 opacity-50 shrink-0" />
-                </button>
-              </div>
-
-              {/* Right: Voice + Send */}
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  onClick={handleVoiceInput}
-                  className={cn(
-                    "flex items-center justify-center w-12 h-12 rounded-full transition-all border border-white/10",
-                    isListening
-                      ? "bg-red-500 text-white animate-pulse shadow-lg shadow-red-500/20"
-                      : "bg-secondary/50 text-foreground hover:bg-secondary/80",
                   )}
-                >
-                  {isListening ? (
-                    <Volume2 className="w-6 h-6" />
-                  ) : (
-                    <Mic className="w-6 h-6" />
-                  )}
-                </button>
+                </div>
 
+                {/* Mic ↔ Send ↔ Stop */}
                 {isGenerating ? (
                   <button
                     onClick={handleStopGeneration}
-                    className="flex items-center justify-center w-12 h-12 rounded-full bg-red-500 text-white shadow-lg shadow-red-500/30 active:scale-95 transition-transform"
+                    className="flex items-center justify-center w-12 h-12 rounded-full bg-red-500 text-white active:scale-95 transition-all shrink-0 mb-0.5 mr-0.5 shadow-md shadow-red-500/20"
                   >
-                    <Square className="w-5 h-5 fill-current" />
+                    <Square className="w-6 h-6 fill-current" />
+                  </button>
+                ) : prompt.trim() ? (
+                  <button
+                    onClick={handleGenerateWrapper}
+                    className="flex items-center justify-center w-12 h-12 rounded-full bg-primary text-primary-foreground active:scale-95 transition-all shrink-0 mb-0.5 mr-0.5 shadow-md shadow-primary/20"
+                  >
+                    <ArrowUp className="w-7 h-7" />
                   </button>
                 ) : (
                   <button
-                    onClick={handleGenerateWrapper}
-                    disabled={!prompt.trim()}
+                    onClick={handleVoiceInput}
                     className={cn(
-                      "flex items-center justify-center w-12 h-12 rounded-full transition-all shadow-lg active:scale-95",
-                      !prompt.trim()
-                        ? "bg-zinc-800 text-zinc-500"
-                        : "bg-primary text-primary-foreground shadow-primary/30",
+                      "flex items-center justify-center w-12 h-12 rounded-full active:scale-95 transition-all shrink-0 mb-0.5 mr-0.5",
+                      isListening ? "bg-red-500 text-white animate-pulse shadow-md shadow-red-500/20" : "bg-white/10 text-foreground hover:bg-white/20",
                     )}
                   >
-                    <Send className="w-6 h-6 ml-0.5" />
+                    {isListening ? <Volume2 className="w-7 h-7" /> : <Mic className="w-7 h-7" />}
                   </button>
                 )}
               </div>
             </div>
-
-            {/* DESKTOP VIEW */}
-            <div className="hidden md:flex items-center gap-1 overflow-x-auto scrollbar-hide">
-              {/* Add Button */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all shrink-0">
-                    <Plus className="w-3.5 h-3.5 text-foreground" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-48">
-                  <DropdownMenuItem
-                    onSelect={() => fileInputRef.current?.click()}
-                    disabled={
-                      !selectedModel ||
-                      !(selectedModel.imageinput || selectedModel.imageinputopt)
-                    }
-                    className="cursor-pointer gap-2"
-                  >
-                    <ImageIcon className="w-4 h-4" />
-                    <span className="text-sm">Upload Image</span>
-                  </DropdownMenuItem>
-                  {(selectedModel?.videoinput ||
-                    selectedModel?.videoinputopt) && (
-                    <DropdownMenuItem
-                      onSelect={() => videoFileInputRef.current?.click()}
-                      className="cursor-pointer gap-2"
-                    >
-                      <Video className="w-4 h-4 text-violet-500" />
-                      <span className="text-sm">
-                        {isUploadingVideo ? "Uploading..." : "Upload Video"}
-                      </span>
-                    </DropdownMenuItem>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              <input
-                type="file"
-                ref={fileInputRef}
-                className="hidden"
-                accept="image/*"
-                onChange={onFileChange}
-                disabled={
-                  !selectedModel ||
-                  !(selectedModel.imageinput || selectedModel.imageinputopt)
-                }
-              />
-              <input
-                type="file"
-                ref={videoFileInputRef}
-                className="hidden"
-                accept="video/mp4,video/quicktime,.mp4,.mov"
-                onChange={onVideoFileChange}
-              />
-
-              {/* Tools */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    className={cn(
-                      "flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-all shrink-0",
-                      webSearchEnabled
-                        ? "bg-primary/10 text-primary border border-primary/30"
-                        : "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    <Wrench className="w-3 h-3" />
-                    <span>Tools</span>
-                    {webSearchEnabled && (
-                      <span className="w-1 h-1 rounded-full bg-cyan-500 animate-pulse" />
-                    )}
-                    <ChevronDown className="w-2.5 h-2.5 opacity-60" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  className="w-52"
-                  align="start"
-                  sideOffset={8}
-                >
-                  <DropdownMenuItem
-                    onClick={handleSurpriseMe}
-                    className="cursor-pointer gap-2"
-                  >
-                    <Shuffle className="w-4 h-4 text-pink-500" />
-                    <span>Surprise Me</span>
-                  </DropdownMenuItem>
-                  {activeTab === "text" && (
-                    <DropdownMenuItem
-                      onClick={() => setWebSearchEnabled(!webSearchEnabled)}
-                      className="cursor-pointer gap-2"
-                    >
-                      <Globe
-                        className={cn(
-                          "w-4 h-4",
-                          webSearchEnabled
-                            ? "text-cyan-500"
-                            : "text-muted-foreground",
-                        )}
-                      />
-                      <span>Web Search</span>
-                      {webSearchEnabled && (
-                        <span className="ml-auto text-xs text-cyan-500">
-                          ON
-                        </span>
-                      )}
-                    </DropdownMenuItem>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              {/* Video uploading indicator - only show while uploading */}
-              {/* {isUploadingVideo && (
-                <div className="flex items-center gap-1.5 h-7 px-2.5 rounded-full text-[11px] font-medium bg-violet-500/10 text-violet-600 border border-violet-500/20">
-                  <Loader2 className="w-3 h-3 animate-spin" />
-                  <span>Uploading video...</span>
-                </div>
-              )} */}
-
-              {/* System Prompt - Removed
-                            {activeTab === "text" && (
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <button className={cn(
-                                            "flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-all shrink-0",
-                                            systemPrompt.trim() ? "bg-violet-500/10 text-violet-600 border border-violet-500/20" : "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground"
-                                        )}>
-                                            <MessageSquare className="w-3 h-3" />
-                                            <span>System</span>
-                                            {systemPrompt.trim() && <span className="w-1 h-1 rounded-full bg-violet-500" />}
-                                        </button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent className="w-[340px] p-0" align="start" sideOffset={8}>
-                                        <div className="px-4 py-3 border-b border-border/50 bg-gradient-to-r from-violet-500/5 to-transparent">
-                                            <div className="flex items-center gap-2">
-                                                <div className="w-7 h-7 rounded-lg bg-violet-500/10 flex items-center justify-center">
-                                                    <MessageSquare className="w-3.5 h-3.5 text-violet-500" />
-                                                </div>
-                                                <div>
-                                                    <p className="text-sm font-semibold">System Prompt</p>
-                                                    <p className="text-[11px] text-muted-foreground">Define AI behavior</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="p-3">
-                                            <textarea
-                                                value={systemPrompt}
-                                                onChange={(e) => setSystemPrompt(e.target.value)}
-                                                placeholder="You are a helpful assistant..."
-                                                className="w-full h-[100px] p-3 text-sm rounded-lg bg-secondary/30 border border-border/50 focus:ring-2 focus:ring-violet-500/30 resize-none"
-                                            />
-                                            <div className="flex items-center justify-between mt-2 px-1">
-                                                <span className="text-[10px] text-muted-foreground/70">{systemPrompt.length > 0 ? `${systemPrompt.length} chars` : "Optional"}</span>
-                                                {systemPrompt.trim() && (
-                                                    <button onClick={() => setSystemPrompt("")} className="text-[10px] text-muted-foreground hover:text-destructive transition-colors">Clear</button>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                            )}
-                            */}
-
-              {/* Generation Type */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all text-muted-foreground hover:text-foreground shrink-0">
-                    {React.createElement(
-                      tabs.find((t) => t.id === activeTab)?.icon || Type,
-                      { className: "w-3 h-3" },
-                    )}
-                    <span>{tabs.find((t) => t.id === activeTab)?.label}</span>
-                    <ChevronDown className="w-2.5 h-2.5 opacity-40" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  className="w-48"
-                  align="start"
-                  sideOffset={8}
-                >
-                  {tabs.map((tab) => {
-                    const Icon = tab.icon;
-                    return (
-                      <DropdownMenuItem
-                        key={tab.id}
-                        onClick={() => setActiveTab(tab.id as GenerationType)}
-                        className={cn(
-                          "cursor-pointer flex items-center gap-2",
-                          activeTab === tab.id &&
-                            "bg-primary/10 text-primary font-medium",
-                        )}
-                      >
-                        <Icon className="w-4 h-4" />
-                        {tab.label}
-                      </DropdownMenuItem>
-                    );
-                  })}
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              {/* Model Selector */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary transition-all max-w-[140px] shrink-0">
-                    {selectedModel ? (
-                      <span className="truncate">{selectedModel.name}</span>
-                    ) : (
-                      <span className="text-muted-foreground">
-                        Select Model
-                      </span>
-                    )}
-                    <ChevronDown className="w-3 h-3 opacity-60 shrink-0" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  className="w-64 p-0"
-                  align="start"
-                  sideOffset={8}
-                >
-                  <div className="p-2 border-b">
-                    <div className="relative">
-                      <Search className="absolute left-2 top-1.5 h-3.5 w-3.5 text-muted-foreground" />
-                      <input
-                        className="w-full bg-secondary/50 rounded-md py-1 pl-7 pr-2 text-xs"
-                        placeholder="Search models..."
-                        value={modelSearch}
-                        onChange={(e) => setModelSearch(e.target.value)}
-                        onClick={(e) => e.stopPropagation()}
-                        onKeyDown={(e) => e.stopPropagation()}
-                        autoFocus={false}
-                      />
-                    </div>
-                  </div>
-                  <div className="max-h-[280px] overflow-y-auto no-scrollbar p-1">
-                    <DropdownMenuLabel className="text-xs text-muted-foreground">
-                      Available Models
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    {loadingModels ? (
-                      <div className="p-4 text-center text-sm text-muted-foreground flex flex-col items-center gap-2">
-                        <Sparkles className="w-4 h-4 animate-spin" />
-                        Loading...
-                      </div>
-                    ) : filteredModels.length === 0 ? (
-                      <div className="p-4 text-center text-sm text-muted-foreground">
-                        No models found
-                      </div>
-                    ) : (
-                      filteredModels.map((m) => (
-                        <DropdownMenuItem
-                          key={m.id}
-                          onClick={() => handleModelSelect(m)}
-                          className={cn(
-                            "cursor-pointer flex items-center justify-between py-2",
-                            selectedModel?.id === m.id && "bg-primary/5",
-                          )}
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            {/* Organization Logo */}
-                            {m.organizationImage && (
-                              <img
-                                src={m.organizationImage}
-                                alt={m.provider}
-                                className="w-5 h-5 rounded object-cover flex-shrink-0"
-                              />
-                            )}
-                            <div className="flex flex-col min-w-0">
-                              <span className="font-medium text-sm truncate">
-                                {m.name}
-                              </span>
-                              {/* <span className="text-[10px] text-muted-foreground">{m.provider}</span> */}
-                            </div>
-                          </div>
-                          {m.type === "text" &&
-                          (m.inputTokenRate || m.outputTokenRate) ? (
-                            <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
-                              <Image
-                                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                alt="Joules"
-                                width={10}
-                                height={10}
-                                className="object-contain"
-                              />
-                              <span className="text-[10px] font-medium text-amber-600">
-                                {parseFloat(
-                                  (
-                                    (m.outputTokenRate || m.inputTokenRate) +
-                                    (m.commision || 0)
-                                  ).toFixed(2),
-                                )}
-                                /1K
-                              </span>
-                            </div>
-                          ) : m.type === "image" && m.baseImageRate ? (
-                            <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
-                              <Image
-                                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                alt="Joules"
-                                width={10}
-                                height={10}
-                                className="object-contain"
-                              />
-                              <span className="text-[10px] font-medium text-amber-600">
-                                {parseFloat(
-                                  (
-                                    m.baseImageRate + (m.commision || 0)
-                                  ).toFixed(2),
-                                )}
-                                /img
-                              </span>
-                            </div>
-                          ) : (m.type === "audio" || m.type === "video") &&
-                            m.costPerSecond ? (
-                            <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
-                              <Image
-                                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                alt="Joules"
-                                width={10}
-                                height={10}
-                                className="object-contain"
-                              />
-                              <span className="text-[10px] font-medium text-amber-600">
-                                {parseFloat(
-                                  (
-                                    m.costPerSecond + (m.commision || 0)
-                                  ).toFixed(2),
-                                )}
-                                /sec
-                              </span>
-                            </div>
-                          ) : m.cost === 0 ? (
-                            <span className="shrink-0 text-[10px] bg-emerald-500/10 text-emerald-600 px-1.5 py-0.5 rounded-full">
-                              Free
-                            </span>
-                          ) : (
-                            <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
-                              <Image
-                                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                alt="Joules"
-                                width={10}
-                                height={10}
-                                className="object-contain"
-                              />
-                              <span className="text-[10px] font-medium text-amber-600">
-                                {parseFloat(
-                                  (m.cost + (m.commision || 0)).toFixed(2),
-                                )}
-                              </span>
-                            </div>
-                          )}
-                        </DropdownMenuItem>
-                      ))
-                    )}
-                  </div>
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              {/* Settings */}
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  asChild
-                  disabled={
-                    !selectedModel?.settings ||
-                    selectedModel.settings.length === 0
-                  }
-                >
-                  <button
-                    className={cn(
-                      "flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-all shrink-0",
-                      selectedModel?.settings &&
-                        selectedModel.settings.length > 0
-                        ? "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground"
-                        : "bg-white/[0.01] text-muted-foreground/30 border border-white/5 cursor-not-allowed opacity-50",
-                    )}
-                  >
-                    <Settings2 className="w-3 h-3" />
-                    <span>Settings</span>
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  className="w-[300px] p-0"
-                  align="start"
-                  sideOffset={8}
-                >
-                  <div className="px-4 py-3 border-b border-border/50 bg-gradient-to-r from-secondary/50 to-transparent">
-                    <p className="text-sm font-semibold">Model Settings</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">
-                      {selectedModel?.name}
-                    </p>
-                  </div>
-                  {!selectedModel?.settings ? (
-                    <div className="p-4 text-sm text-muted-foreground text-center">
-                      No settings available
-                    </div>
-                  ) : (
-                    <div className="p-3 max-h-[350px] overflow-y-auto">
-                      <ModelSettings
-                        settings={modelSettings}
-                        model={selectedModel}
-                        onSettingsChange={handleSettingsChange}
-                        showAdvancedSettings={true}
-                        compact={true}
-                      />
-                    </div>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-
-            {/* Desktop Send Group */}
-            <div className="hidden md:flex items-center gap-1 shrink-0">
-              <button
-                onClick={handleVoiceInput}
-                className={cn(
-                  "flex items-center justify-center w-7 h-7 rounded-lg transition-all duration-200",
-                  isListening
-                    ? "bg-red-500 text-white animate-pulse shadow-md shadow-red-500/20"
-                    : "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground",
-                )}
-                title="Speak to type"
-              >
-                {isListening ? (
-                  <Volume2 className="w-3.5 h-3.5" />
-                ) : (
-                  <Mic className="w-3.5 h-3.5" />
-                )}
-              </button>
-
-              {isGenerating ? (
-                <button
-                  onClick={handleStopGeneration}
-                  className="flex items-center justify-center w-7 h-7 rounded-lg transition-all duration-200 shrink-0 bg-red-500 text-white shadow-md shadow-red-500/25 hover:bg-red-600 active:scale-95"
-                  title="Stop generation"
-                >
-                  <Square className="w-3.5 h-3.5 fill-current" />
-                </button>
-              ) : (
-                <button
-                  onClick={handleGenerateWrapper}
-                  disabled={
-                    isGenerating ||
-                    !prompt.trim() ||
-                    !selectedModel
-                  }
-                  className={cn(
-                    "relative flex items-center justify-center w-7 h-7 rounded-lg transition-all duration-300 overflow-hidden font-bold text-sm border shrink-0 group",
-                    isGenerating ||
-                      !prompt.trim() ||
-                      !selectedModel
-                      ? "bg-white/[0.02] text-white/10 border-white/5 cursor-not-allowed"
-                      : "bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:shadow-primary/40 active:scale-95 border-white/10",
-                  )}
-                  title="Start generation"
-                >
-                  <Send className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                </button>
-              )}
-            </div>
           </div>
+
         </div>
       </div>
     </>
