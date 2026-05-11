@@ -160,33 +160,38 @@ export function useTrialSession(user: any) {
   // then background-refresh from server. User sees credits bar immediately.
   // trialExhausted is intentionally forced false on stale restore — paywall only
   // triggers after fresh server confirmation to avoid false positives.
+  // Always start with DEFAULT_STATE on server to avoid hydration mismatch.
+  // In-memory cache (_cachedStatus) is safe — it only exists on the client after first fetch.
   const [trial, setTrial] = useState<TrialState>(() => {
-    // 1. In-memory cache (same SPA session, fastest)
     if (_cachedStatus) {
       const ls = JSON.parse(safeLocalStorage(LS_TRIAL_KEY) || '{}')
       return { ..._cachedStatus, sessionScore: 0, peakScore: ls.peakScore || 0, trialExhausted: false, isLoading: true }
     }
-    // 2. localStorage cache (survives refresh) — show instantly, mark loading for bg refresh
-    try {
-      const raw = safeLocalStorage(LS_TRIAL_CACHE_KEY)
-      if (raw) {
-        const cached = JSON.parse(raw)
-        // Only restore if same user context
-        if (cached.userId === userId) {
-          const ls = JSON.parse(safeLocalStorage(LS_TRIAL_KEY) || '{}')
-          return {
-            ...DEFAULT_STATE,
-            ...cached,
-            sessionScore: 0,
-            peakScore: ls.peakScore || 0,
-            trialExhausted: false, // never block on stale data — confirmed after server responds
-            isLoading: true,
-          }
-        }
-      }
-    } catch {}
     return DEFAULT_STATE
   })
+
+  // Restore localStorage cache after hydration (client-only) to avoid SSR mismatch
+  useEffect(() => {
+    if (_cachedStatus) return // in-memory already applied
+    try {
+      const raw = localStorage.getItem(LS_TRIAL_CACHE_KEY)
+      if (!raw) return
+      const cached = JSON.parse(raw)
+      if (cached.userId !== userId) return
+      const peakScore = (() => {
+        try { return JSON.parse(localStorage.getItem(LS_TRIAL_KEY) || '{}').peakScore || 0 } catch { return 0 }
+      })()
+      setTrial(prev => ({
+        ...prev,
+        ...cached,
+        sessionScore: 0,
+        peakScore,
+        trialExhausted: false,
+        isLoading: true,
+      }))
+    } catch {}
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []) // run once on mount, after hydration
 
   const fetchStatus = useCallback(async () => {
     try {
