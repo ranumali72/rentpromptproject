@@ -118,6 +118,7 @@ const SCROLL_STEP = (CARD_WIDTH + CARD_GAP) * 3;
 
 export default function GenerateReelsStrip({ initialReels = [] }: { initialReels?: FeaturedReel[] }) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const mountFetchedRef = useRef(false);
   const [canScrollLeft,  setCanScrollLeft]  = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
   const [reels,          setReels]          = useState<FeaturedReel[]>(initialReels);
@@ -144,6 +145,19 @@ export default function GenerateReelsStrip({ initialReels = [] }: { initialReels
       ro.disconnect();
     };
   }, [updateArrows, loading]);
+
+  // If SSR returned no reels (e.g. network error), attempt a client-side fetch.
+  // The ref guard prevents React Strict Mode from double-firing.
+  useEffect(() => {
+    if (initialReels.length > 0) return;
+    if (mountFetchedRef.current) return;
+    mountFetchedRef.current = true;
+    setLoading(true);
+    fetchFeaturedReels().then((data) => {
+      if (data.length > 0) setReels(data);
+    }).finally(() => setLoading(false));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!hovered) return;
@@ -178,23 +192,25 @@ export default function GenerateReelsStrip({ initialReels = [] }: { initialReels
         </div>
 
         <div className="relative">
-          <button
-            onClick={() => scroll("left")}
-            disabled={!canScrollLeft}
-            aria-label="Scroll left"
-            className="absolute left-1 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full flex items-center justify-center bg-background/80 backdrop-blur-sm border border-border/50 text-foreground shadow-md hover:bg-card hover:border-border transition-all duration-200 disabled:opacity-0 disabled:pointer-events-none"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
+          {canScrollLeft && !loading && (
+            <button
+              onClick={() => scroll("left")}
+              aria-label="Scroll left"
+              className="absolute left-0 top-1/2 -translate-y-1/2 z-40 p-2 rounded-full bg-black/60 border border-white/10 text-white shadow-xl transition-all"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
 
-          <button
-            onClick={() => scroll("right")}
-            disabled={!canScrollRight}
-            aria-label="Scroll right"
-            className="absolute right-1 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full flex items-center justify-center bg-background/80 backdrop-blur-sm border border-border/50 text-foreground shadow-md hover:bg-card hover:border-border transition-all duration-200 disabled:opacity-0 disabled:pointer-events-none"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
+          {canScrollRight && !loading && (
+            <button
+              onClick={() => scroll("right")}
+              aria-label="Scroll right"
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-40 p-2 rounded-full bg-black/60 border border-white/10 text-white shadow-xl transition-all"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
 
           <div
             ref={scrollRef}
@@ -408,6 +424,7 @@ function ReelModal({ reel, onClose }: { reel: FeaturedReel; onClose: () => void 
       type: reel.mediaType,
       autoSend: "true",
     });
+    if (reel.modelName) params.set("modelSlug", reel.modelName);
     if (images.length > 0) params.set("hasImages", "true");
 
     onClose();
@@ -428,10 +445,14 @@ function ReelModal({ reel, onClose }: { reel: FeaturedReel; onClose: () => void 
   };
 
   return (
-    <DialogContent className="p-0 gap-0 max-w-2xl w-[calc(100%-2rem)] overflow-hidden rounded-2xl border-border/60 bg-background">
-      <DialogClose className="absolute right-3 top-3 z-20 w-7 h-7 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-sm border border-white/10 text-white/70 hover:text-white hover:bg-black/60 transition-all">
-        <X className="w-3.5 h-3.5" />
-      </DialogClose>
+    <DialogContent className="p-0 gap-0 max-w-2xl w-[calc(100%-2rem)] overflow-hidden rounded-2xl border-0 shadow-none bg-background [&>button:last-child]:hidden">
+      <button
+        onClick={onClose}
+        aria-label="Close"
+        className="absolute right-3 top-3 z-50 w-8 h-8 rounded-full flex items-center justify-center bg-black/70 border border-white/20 text-white shadow-lg hover:bg-black/90 hover:scale-110 transition-all"
+      >
+        <X className="w-4 h-4" />
+      </button>
 
       <div className="flex flex-col sm:flex-row sm:items-stretch max-h-[90dvh] sm:max-h-[80vh] sm:overflow-hidden">
         {/* ── Top (mobile) / Left (desktop): media preview ─ */}

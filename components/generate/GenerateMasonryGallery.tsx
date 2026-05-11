@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { Sparkles, Loader2, RefreshCw } from "lucide-react";
 import Image from "next/image";
@@ -25,11 +25,14 @@ interface GenerateMasonryGalleryProps {
 export default function GenerateMasonryGallery({ initialTrending = [], onRemix }: GenerateMasonryGalleryProps) {
   const [items, setItems] = useState<CommunityGeneration[]>(initialTrending.filter(d => !!d.imageUrl));
   const [loading, setLoading] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [filter, setFilter] = useState<Filter>("trending");
+  const mountFetchedRef = useRef(false);
 
   const load = useCallback(
     async (filterKey: Filter) => {
       setLoading(true);
+      setLoadFailed(false);
 
       try {
         const data =
@@ -38,12 +41,12 @@ export default function GenerateMasonryGallery({ initialTrending = [], onRemix }
             : await fetchCommunityGenerations(1, 15);
 
         const docs: CommunityGeneration[] = data.docs || [];
-        // Keep only items that have an actual image URL
         const withImages = docs.filter((d) => !!d.imageUrl);
 
         setItems(withImages);
+        if (withImages.length === 0) setLoadFailed(true);
       } catch {
-        // silent — service already logs
+        setLoadFailed(true);
       } finally {
         setLoading(false);
       }
@@ -51,8 +54,15 @@ export default function GenerateMasonryGallery({ initialTrending = [], onRemix }
     [],
   );
 
-  // Fetches are now handled explicitly by onClick handlers instead of useEffect
-  // to prevent React Strict Mode from double-firing and overwriting initial SSR data.
+  // Auto-fetch on mount only when SSR returned no data (e.g. network error during SSR).
+  // The ref guard prevents React Strict Mode from double-firing.
+  useEffect(() => {
+    if (initialTrending.length > 0) return;
+    if (mountFetchedRef.current) return;
+    mountFetchedRef.current = true;
+    load("trending");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
 
 
@@ -76,6 +86,7 @@ export default function GenerateMasonryGallery({ initialTrending = [], onRemix }
               onClick={() => {
                 if (filter === f.id) return;
                 setFilter(f.id);
+                setLoadFailed(false);
                 load(f.id);
               }}
               className={`px-3 py-1 rounded-full text-xs font-medium transition-all duration-200 ${
@@ -112,11 +123,15 @@ export default function GenerateMasonryGallery({ initialTrending = [], onRemix }
         </div>
       )}
 
-      {/* Empty state */}
+      {/* Empty / error state */}
       {!loading && items.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-20 text-muted-foreground">
           <Sparkles className="w-8 h-8 opacity-30" />
-          <p className="text-sm">No creations yet. Be the first to generate!</p>
+          <p className="text-sm">
+            {loadFailed
+              ? "Couldn't load community creations. Check your connection and try again."
+              : "No creations yet. Be the first to generate!"}
+          </p>
           <button
             onClick={() => load(filter)}
             className="flex items-center gap-1.5 text-xs text-primary hover:underline mt-1"
