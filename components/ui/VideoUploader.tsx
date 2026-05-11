@@ -114,7 +114,7 @@ function VideoUploader({
     return (
       <div className="space-y-2">
         <Label className="block text-sm font-semibold text-foreground">
-          Video {model.videoinput && <span className="text-red-500">*</span>}
+          Video {model.videoinput && !model.videoinputopt && <span className="text-red-500">*</span>}
         </Label>
         <Input
           type="file"
@@ -140,7 +140,7 @@ function VideoUploader({
         className="card-title text-card-foreground font-bold mb-2 block"
       >
         Upload Video
-        {model.videoinput && <span className="text-red-500">*</span>}
+        {model.videoinput && !model.videoinputopt && <span className="text-red-500">*</span>}
       </label>
       <div
         className={`card-border-enhanced bg-card flex items-center justify-center w-full h-48 border border-dashed rounded-xl transition-shadow duration-300 ${

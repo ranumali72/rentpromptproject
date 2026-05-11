@@ -1,5 +1,5 @@
 import dynamic from "next/dynamic";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Loader from "@/components/Loader";
 import { Metadata } from "next";
 import { cookies } from "next/headers";
@@ -47,6 +47,7 @@ export async function generateMetadata({
 
     rapp = await res.json();
   } catch (error) {
+    if ((error as any)?.digest?.startsWith("NEXT_REDIRECT")) throw error;
     console.error("Error fetching rapp data:", error);
     return {
       title: "App Not Found",
@@ -166,6 +167,11 @@ const Page = async ({ params: { slug } }: PageProps) => {
   }
 
   if (!rapp) return notFound();
+
+  // Redirect old slugs to new canonical slug
+  if ((rapp as any).needsRedirect && (rapp as any).canonicalSlug) {
+    permanentRedirect(`/ai-apps/${(rapp as any).canonicalSlug}`);
+  }
 
   const rappWithCreatorApps = {
     ...rapp,

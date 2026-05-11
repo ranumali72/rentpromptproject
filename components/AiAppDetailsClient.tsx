@@ -126,6 +126,28 @@ const AiAppDetailsClient = ({
   const { openModal } = useAuthModal();
   const { requireAuth } = useAuthGuard();
 
+  // Keyboard navigation for full-image lightbox
+  useEffect(() => {
+    if (!isFullImageOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") {
+        setSelectedImageIndex((prev) =>
+          prev === 0 ? validUrls.length - 1 : prev - 1,
+        );
+      } else if (e.key === "ArrowRight") {
+        setSelectedImageIndex((prev) =>
+          prev === validUrls.length - 1 ? 0 : prev + 1,
+        );
+      } else if (e.key === "Escape") {
+        setIsFullImageOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isFullImageOpen, validUrls.length]);
+
   // Analytics: Track Views
   useTrackView({
     targetId: rapp.id,
@@ -405,7 +427,7 @@ const AiAppDetailsClient = ({
               onClick={(e) => {
                 e.stopPropagation();
                 setSelectedImageIndex((prev) =>
-                  prev === 0 ? validUrls.length - 1 : prev - 1
+                  prev === 0 ? validUrls.length - 1 : prev - 1,
                 );
               }}
               aria-label="Previous Image"
@@ -433,7 +455,7 @@ const AiAppDetailsClient = ({
               onClick={(e) => {
                 e.stopPropagation();
                 setSelectedImageIndex((prev) =>
-                  prev === validUrls.length - 1 ? 0 : prev + 1
+                  prev === validUrls.length - 1 ? 0 : prev + 1,
                 );
               }}
               aria-label="Next Image"
@@ -444,258 +466,253 @@ const AiAppDetailsClient = ({
         </div>
       )}
 
-    <div className="min-h-screen bg-background pt-16 md:pt-20">
-      <AiAppStickyHeader
-        appId={rapp.id}
-        appName={rapp.name}
-        appSlug={rapp.slug}
-        totalPrice={totalPrice}
-        previewImage={validUrls?.[0]}
-        likes={likeCount}
-        isInitiallyLiked={liked}
-        userId={user?.id ?? null}
-        onLikeChange={handleLikeChange}
-        onTryNow={handleTryNowClick}
-      />
-      <div className="bg-card border-b border-border">
-        <div className="mx-auto max-w-7xl px-4 py-8 md:py-10 lg:pl-14 lg:pr-8">
-          <ScrollAnimations animation="slideUp" delay={100}>
-            <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-              <div className="relative w-full pb-4 lg:w-1/2">
-                <div className="mb-1.5 -mt-10 flex justify-start">
-                  <BackButton
-                    className="mb-0 sm:mb-2"
-                    fallbackUrl="/marketplace"
-                  />
-                </div>
-                <div className="overflow-hidden rounded-2xl bg-accent shadow-lg">
-                  <div className="h-[320px] sm:h-[420px]">
-                    <ImageSlider
-                      urls={validUrls}
-                      selectedIndex={selectedImageIndex}
-                      onImageClick={(index) => {
-                        setSelectedImageIndex(index);
-                        setIsFullImageOpen(true);
-                      }}
+      <div className="min-h-screen bg-background pt-16 md:pt-20">
+        <AiAppStickyHeader
+          appId={rapp.id}
+          appName={rapp.name}
+          appSlug={rapp.slug}
+          totalPrice={totalPrice}
+          previewImage={validUrls?.[0]}
+          likes={likeCount}
+          isInitiallyLiked={liked}
+          userId={user?.id ?? null}
+          onLikeChange={handleLikeChange}
+          onTryNow={handleTryNowClick}
+        />
+        <div className="bg-card border-b border-border">
+          <div className="mx-auto max-w-7xl px-4 py-8 md:py-10 lg:pl-14 lg:pr-8">
+            <ScrollAnimations animation="slideUp" delay={100}>
+              <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+                <div className="relative w-full pb-4 lg:w-1/2">
+                  <div className="mb-1.5 -mt-10 flex justify-start">
+                    <BackButton
+                      className="mb-0 sm:mb-2"
+                      forceUrl="/marketplace"
                     />
                   </div>
-                </div>
-                {validUrls.length > 1 && (
-                  <div className="mt-4 flex flex-wrap items-center gap-3">
-                    {validUrls.slice(0, 6).map((url, index) => (
-                      <button
-                        key={index}
-                        type="button"
-                        onClick={() => {
+                  <div className="overflow-hidden rounded-2xl bg-accent shadow-lg">
+                    <div className="h-[320px] sm:h-[420px]">
+                      <ImageSlider
+                        urls={validUrls}
+                        selectedIndex={selectedImageIndex}
+                        onImageClick={(index) => {
                           setSelectedImageIndex(index);
                           setIsFullImageOpen(true);
                         }}
-                        className={cn(
-                          "h-16 w-16 overflow-hidden rounded-none border transition hover:scale-105",
-                          selectedImageIndex === index
-                            ? "border-primary ring-2 ring-primary/40"
-                            : "border-border",
-                        )}
-                      >
-                        <Image
-                          src={
-                            typeof url === "string" &&
-                            (url.startsWith("http") || url.startsWith("/"))
-                              ? url
-                              : defaultCreatorImage
-                          }
-                          alt={`Preview ${index + 1}`}
-                          width={64}
-                          height={64}
-                          className="h-full w-full object-cover"
-                        />
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="w-full space-y-6 lg:w-1/2">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="flex-1 space-y-3">
-                    <div className="flex items-start justify-between gap-2 sm:block">
-                      <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground leading-tight">
-                        {rapp.name}
-                      </h1>
-                      <div className="flex flex-col items-end gap-1 sm:hidden">
-                        <span className="rounded-full bg-accent px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-accent-foreground whitespace-nowrap sm:px-3 sm:text-xs">
-                          {rapp.modelType}
-                        </span>
-                        <span className="rounded-full bg-secondary/60 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-foreground whitespace-nowrap sm:px-3 sm:text-xs">
-                          {rapp.modelName}
-                        </span>
-                      </div>
+                      />
                     </div>
-                    <div className="grid grid-cols-2 items-center gap-3 text-sm text-muted-foreground sm:flex sm:flex-row sm:items-center sm:gap-4">
-                      <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-2 sm:col-span-auto">
-                        <div className="h-10 w-10 overflow-hidden rounded-full">
-                          <Image
-                            src={creatorImageUrl}
-                            alt="Creator avatar"
-                            width={40}
-                            height={40}
-                            className="h-full w-full object-cover"
-                            onError={(e) => {
-                              const target = e.target as HTMLImageElement;
-                              target.src = defaultCreatorImage;
-                            }}
-                          />
-                        </div>
-                        <Link
-                          prefetch={true}
-                          href={`/users/${rapp.creatorName}`}
-                          className="text-muted-foreground transition-colors hover:text-foreground first-letter:uppercase"
+                  </div>
+                  {validUrls.length > 1 && (
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      {validUrls.slice(0, 6).map((url, index) => (
+                        <button
+                          key={index}
+                          type="button"
+                          onClick={() => {
+                            setSelectedImageIndex(index);
+                            setIsFullImageOpen(true);
+                          }}
+                          className={cn(
+                            "h-16 w-16 overflow-hidden rounded-none border transition hover:scale-105",
+                            selectedImageIndex === index
+                              ? "border-primary ring-2 ring-primary/40"
+                              : "border-border",
+                          )}
                         >
-                          {rapp.creatorName ?? "Anonymous"}
-                        </Link>
-                        <div className="flex items-center gap-1 text-green-500">
-                          <Check className="h-4 w-4" />
-                          <span className="text-xs uppercase tracking-wide">
-                            Approved
-                          </span>
-                        </div>
-                      </div>
-                      <span className="col-span-2 text-left text-xs uppercase tracking-wide text-muted-foreground sm:col-span-auto sm:text-left">
-                        {createdTimeLabel}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="hidden w-full items-center justify-end gap-2 sm:flex sm:w-auto sm:flex-col sm:items-start">
-                    <span className="rounded-full bg-accent px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-accent-foreground whitespace-nowrap sm:px-3 sm:text-xs">
-                      {rapp.modelType}
-                    </span>
-                    <span className="rounded-full bg-secondary/60 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-foreground whitespace-nowrap sm:px-3 sm:text-xs">
-                      {rapp.modelName}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-4">
-                  {/* Price + Try Now + Like + Share */}
-                  <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:flex-nowrap">
-                    <div className="flex items-center gap-2 sm:gap-3">
-                      <div className="flex items-center gap-1">
-                        <span className="text-3xl sm:text-4xl font-bold text-white">
-                          {totalPrice === 0 ? "FREE" : totalPrice}
-                        </span>
-                        {totalPrice !== 0 && (
                           <Image
-                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                            alt="Coin"
-                            width={40}
-                            height={40}
+                            src={
+                              typeof url === "string" &&
+                              (url.startsWith("http") || url.startsWith("/"))
+                                ? url
+                                : defaultCreatorImage
+                            }
+                            alt={`Preview ${index + 1}`}
+                            width={64}
+                            height={64}
+                            className="h-full w-full object-cover"
                           />
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 sm:gap-3">
-                      <LikeButton
-                        productId={rapp.id}
-                        userId={user?.id ?? null}
-                        initialLikes={likeCount}
-                        isInitiallyLiked={liked}
-                        onLikeChange={handleLikeChange}
-                      />
-                      <AiAppShareButton
-                        appName={rapp.name}
-                        appUrl={`${process.env.NEXT_PUBLIC_SITE_URL ?? process.env.PAYLOAD_PUBLIC_SITE_URL ?? "https://rentprompts.ai"}/ai-apps/${rapp.slug}`}
-                        appImage={validUrls?.[0]}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Get Prompt Button */}
-                  <div className="flex items-center gap-3 flex-shrink-0">
-                    <button
-                      type="button"
-                      onClick={handleTryNowClick}
-                      className="group relative inline-flex items-center justify-center rounded-[var(--radius)] bg-primary text-primary-foreground px-5 py-2 text-sm font-semibold shadow-lg transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 min-w-[120px]"
-                    >
-                      <span className="relative z-10">Try Now</span>
-                      <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-white/10 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                    </button>
-                    <BuyPrompt rapp={rapp} user={user} id={rapp.id} />
-                  </div>
-
-                  {/* Rating */}
-                  <div className="flex flex-col gap-3">
-                    <div className="flex items-center gap-2">
-                      <StarRating
-                        rappId={rapp.id}
-                        user={user}
-                        initialRating={initialUserRating}
-                      />
-                      <span className="text-sm text-muted-foreground">
-                        {user ? "Rate this app" : "Login to rate"}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="text-sm text-muted-foreground">
-                    <DescriptionToggle description={rapp.description} />
-                  </div>
-
-                  {rapp.affiliated_with && (
-                    <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                      <span>Affiliated with:</span>
-                      <a
-                        href={rapp.affiliated_with}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-primary underline"
-                      >
-                        {rapp.affiliated_with.substring(0, 40)}
-                        {rapp.affiliated_with.length > 40 ? "…" : ""}
-                      </a>
+                        </button>
+                      ))}
                     </div>
                   )}
                 </div>
+
+                <div className="w-full space-y-6 lg:w-1/2">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex-1 space-y-3">
+                      <div className="flex items-start justify-between gap-2 sm:block">
+                        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground leading-tight">
+                          {rapp.name}
+                        </h1>
+                        <div className="flex flex-col items-end gap-1 sm:hidden">
+                          <span className="rounded-full bg-accent px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-accent-foreground whitespace-nowrap sm:px-3 sm:text-xs">
+                            {rapp.modelType}
+                          </span>
+                          <span className="rounded-full bg-secondary/60 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-foreground whitespace-nowrap sm:px-3 sm:text-xs">
+                            {rapp.modelName}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 items-center gap-3 text-sm text-muted-foreground sm:flex sm:flex-row sm:items-center sm:gap-4">
+                        <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-2 sm:col-span-auto">
+                          <div className="h-10 w-10 overflow-hidden rounded-full">
+                            <Image
+                              src={creatorImageUrl}
+                              alt="Creator avatar"
+                              width={40}
+                              height={40}
+                              className="h-full w-full object-cover"
+                              onError={(e) => {
+                                const target = e.target as HTMLImageElement;
+                                target.src = defaultCreatorImage;
+                              }}
+                            />
+                          </div>
+                          <Link
+                            prefetch={true}
+                            href={`/users/${rapp.creatorName}`}
+                            className="text-muted-foreground transition-colors hover:text-foreground first-letter:uppercase"
+                          >
+                            {rapp.creatorName ?? "Anonymous"}
+                          </Link>
+                          <div className="flex items-center gap-1 text-green-500">
+                            <Check className="h-4 w-4" />
+                            <span className="text-xs uppercase tracking-wide">
+                              Approved
+                            </span>
+                          </div>
+                        </div>
+                        <span className="col-span-2 text-left text-xs uppercase tracking-wide text-muted-foreground sm:col-span-auto sm:text-left">
+                          {createdTimeLabel}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="hidden w-full items-center justify-end gap-2 sm:flex sm:w-auto sm:flex-col sm:items-start">
+                      <span className="rounded-full bg-accent px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-accent-foreground whitespace-nowrap sm:px-3 sm:text-xs">
+                        {rapp.modelType}
+                      </span>
+                      <span className="rounded-full bg-secondary/60 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-foreground whitespace-nowrap sm:px-3 sm:text-xs">
+                        {rapp.modelName}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-4">
+                    {/* Price + Try Now + Like + Share */}
+                    <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:flex-nowrap">
+                      <div className="flex items-center gap-2 sm:gap-3">
+                        <div className="flex items-center gap-1">
+                          <span className="text-3xl sm:text-4xl font-bold text-white">
+                            {totalPrice === 0 ? "FREE" : totalPrice}
+                          </span>
+                          {totalPrice !== 0 && (
+                            <Image
+                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                              alt="Coin"
+                              width={40}
+                              height={40}
+                            />
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 sm:gap-3">
+                        <LikeButton
+                          productId={rapp.id}
+                          userId={user?.id ?? null}
+                          initialLikes={likeCount}
+                          isInitiallyLiked={liked}
+                          onLikeChange={handleLikeChange}
+                        />
+                        <AiAppShareButton
+                          appName={rapp.name}
+                          appUrl={`${process.env.NEXT_PUBLIC_SITE_URL ?? process.env.PAYLOAD_PUBLIC_SITE_URL ?? "https://rentprompts.ai"}/ai-apps/${rapp.slug}`}
+                          appImage={validUrls?.[0]}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Get Prompt Button */}
+                    <div className="flex items-center gap-3 flex-shrink-0">
+                      <button
+                        type="button"
+                        onClick={handleTryNowClick}
+                        className="group relative inline-flex items-center justify-center rounded-[var(--radius)] bg-primary text-primary-foreground px-5 py-2 text-sm font-semibold shadow-lg transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 min-w-[120px]"
+                      >
+                        <span className="relative z-10">Try Now</span>
+                        <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-white/10 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                      </button>
+                      <BuyPrompt rapp={rapp} user={user} id={rapp.id} />
+                    </div>
+
+                    {/* Rating */}
+                    <div className="flex flex-col gap-3">
+                      <div className="flex items-center gap-2">
+                        <StarRating
+                          rappId={rapp.id}
+                          user={user}
+                          initialRating={initialUserRating}
+                        />
+                        <span className="text-sm text-muted-foreground">
+                          {user ? "Rate this app" : "Login to rate"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="text-sm text-muted-foreground">
+                      <DescriptionToggle description={rapp.description} />
+                    </div>
+
+                    {rapp.affiliated_with && (
+                      <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                        <span>Affiliated with:</span>
+                        <p>
+                          {rapp.affiliated_with.substring(0, 50)}
+                          {rapp.affiliated_with.length > 50 ? "…" : ""}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
+            </ScrollAnimations>
+          </div>
+        </div>
+
+        <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 lg:pl-14 lg:pr-8">
+          <ScrollAnimations animation="slideUp" delay={250}>
+            <div className="space-y-6">
+              <div
+                ref={generateSectionRef}
+                className="rounded-none border-none bg-transparent shadow-none md:rounded-3xl md:border md:border-border/60 md:bg-card md:shadow-xl md:card-border-enhanced"
+              >
+                <RentForm rapp={rapp} user={user} />
+              </div>
+              <p className="text-center text-sm text-muted-foreground">
+                Need help?
+                <Link
+                  href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
+                  target="_blank"
+                  className="ml-1 text-primary underline"
+                >
+                  Contact Support Team
+                </Link>
+              </p>
             </div>
           </ScrollAnimations>
-        </div>
-      </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 lg:pl-14 lg:pr-8">
-        <ScrollAnimations animation="slideUp" delay={250}>
-          <div className="space-y-6">
-            <div
-              ref={generateSectionRef}
-              className="rounded-none border-none bg-transparent shadow-none md:rounded-3xl md:border md:border-border/60 md:bg-card md:shadow-xl md:card-border-enhanced"
-            >
-              <RentForm rapp={rapp} user={user} />
-            </div>
-            <p className="text-center text-sm text-muted-foreground">
-              Need help?
-              <Link
-                href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
-                target="_blank"
-                className="ml-1 text-primary underline"
-              >
-                Contact Support Team
-              </Link>
-            </p>
-          </div>
-        </ScrollAnimations>
+          <div className="mt-8 grid grid-cols-1 gap-6 lg:mt-12 lg:grid-cols-3 lg:gap-8">
+            <div className="space-y-6 lg:col-span-2 lg:space-y-8">
+              <ScrollAnimations animation="slideUp" delay={300}>
+                <AiAppCommentsSection
+                  rappId={rapp.id}
+                  user={user}
+                  reviewsContent={reviewsContent}
+                  reviewsArray={reviewsArray}
+                />
+              </ScrollAnimations>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:mt-12 lg:grid-cols-3 lg:gap-8">
-          <div className="space-y-6 lg:col-span-2 lg:space-y-8">
-            <ScrollAnimations animation="slideUp" delay={300}>
-              <AiAppCommentsSection
-                rappId={rapp.id}
-                user={user}
-                reviewsContent={reviewsContent}
-                reviewsArray={reviewsArray}
-              />
-            </ScrollAnimations>
-
-            {/* <ScrollAnimations animation="slideUp" delay={350}>
+              {/* <ScrollAnimations animation="slideUp" delay={350}>
               <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg md:mx-0 md:border md:border-border/60">
                 <h2 className="text-2xl font-semibold text-foreground">FAQ</h2>
                 {faqItems.length > 0 ? (
@@ -718,225 +735,226 @@ const AiAppDetailsClient = ({
                 )}
               </div>
             </ScrollAnimations> */}
-          </div>
+            </div>
 
-          <div className="space-y-6">
-            <ScrollAnimations animation="slideLeft" delay={200}>
-              <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg md:mx-0 md:border md:border-border/60">
-                <h3 className="text-lg font-semibold text-foreground">
-                  App Details
-                </h3>
-                <dl className="mt-4 space-y-3 text-sm text-muted-foreground">
-                  {heroMeta.map((item) => (
-                    <div
-                      key={item.label}
-                      className="flex items-center justify-between"
-                    >
-                      <dt>{item.label}</dt>
-                      <dd className="text-foreground font-medium uppercase">
-                        {item.value}
-                      </dd>
-                    </div>
-                  ))}
-                  {rapp.affiliated_with && (
-                    <div className="flex items-center justify-between">
-                      <dt>Affiliated</dt>
-                      <dd>
-                        <a
-                          href={rapp.affiliated_with}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-primary underline"
-                        >
-                          Visit
-                        </a>
-                      </dd>
-                    </div>
-                  )}
-                </dl>
-              </div>
-            </ScrollAnimations>
-
-            <ScrollAnimations animation="slideLeft" delay={300}>
-              <div
-                ref={creatorSectionRef}
-                className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg space-y-4 md:mx-0 md:border md:border-border/60"
-              >
-                {isLoadingCreator ? (
-                  // Skeleton loader for creator section - matches exact layout
-                  <div className="animate-pulse space-y-4">
-                    {/* Creator Profile Skeleton - with border like real content */}
-                    <div className="flex items-start gap-3">
-                      <div className="h-14 w-14 rounded-full border-2 border-border bg-muted" />
-                      <div className="flex-1 space-y-2">
-                        <div className="h-5 w-32 rounded bg-muted" />
-                        <div className="h-4 w-40 rounded bg-muted" />
+            <div className="space-y-6">
+              <ScrollAnimations animation="slideLeft" delay={200}>
+                <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg md:mx-0 md:border md:border-border/60">
+                  <h3 className="text-lg font-semibold text-foreground">
+                    App Details
+                  </h3>
+                  <dl className="mt-4 space-y-3 text-sm text-muted-foreground">
+                    {heroMeta.map((item) => (
+                      <div
+                        key={item.label}
+                        className="flex items-center justify-between"
+                      >
+                        <dt>{item.label}</dt>
+                        <dd className="text-foreground font-medium uppercase">
+                          {item.value}
+                        </dd>
                       </div>
-                    </div>
-
-                    {/* Bio Skeleton - with proper spacing and visibility */}
-                    <div className="space-y-3 text-sm">
-                      <div className="h-4 w-full rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
-                      <div className="h-4 w-[90%] rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
-                      <div className="h-4 w-[80%] rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
-                    </div>
-
-                    {/* Apps Section Skeleton - matches real layout */}
-                    <div className="space-y-3">
-                      <div className="h-4 w-64 rounded-lg border-2 border-border bg-background/40 px-2 py-1 uppercase text-sm font-semibold" />
-                      <div className="space-y-2">
-                        {[1, 2, 3].map((i) => (
-                          <div
-                            key={i}
-                            className="flex items-center gap-3 rounded-lg border-2 border-border bg-background/40 px-3 py-2"
+                    ))}
+                    {rapp.affiliated_with && (
+                      <div className="flex items-center justify-between">
+                        <dt>Affiliated</dt>
+                        <dd>
+                          <a
+                            href={rapp.affiliated_with}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-primary underline"
                           >
-                            <div className="h-9 w-9 rounded-md border-2 border-border bg-background/40" />
-                            <div className="h-4 flex-1 rounded-lg border-2 border-border bg-background/40" />
-                          </div>
-                        ))}
+                            Visit
+                          </a>
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                </div>
+              </ScrollAnimations>
+
+              <ScrollAnimations animation="slideLeft" delay={300}>
+                <div
+                  ref={creatorSectionRef}
+                  className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg space-y-4 md:mx-0 md:border md:border-border/60"
+                >
+                  {isLoadingCreator ? (
+                    // Skeleton loader for creator section - matches exact layout
+                    <div className="animate-pulse space-y-4">
+                      {/* Creator Profile Skeleton - with border like real content */}
+                      <div className="flex items-start gap-3">
+                        <div className="h-14 w-14 rounded-full border-2 border-border bg-muted" />
+                        <div className="flex-1 space-y-2">
+                          <div className="h-5 w-32 rounded bg-muted" />
+                          <div className="h-4 w-40 rounded bg-muted" />
+                        </div>
+                      </div>
+
+                      {/* Bio Skeleton - with proper spacing and visibility */}
+                      <div className="space-y-3 text-sm">
+                        <div className="h-4 w-full rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
+                        <div className="h-4 w-[90%] rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
+                        <div className="h-4 w-[80%] rounded-lg border-2 border-border bg-background/40 px-2 py-1" />
+                      </div>
+
+                      {/* Apps Section Skeleton - matches real layout */}
+                      <div className="space-y-3">
+                        <div className="h-4 w-64 rounded-lg border-2 border-border bg-background/40 px-2 py-1 uppercase text-sm font-semibold" />
+                        <div className="space-y-2">
+                          {[1, 2, 3].map((i) => (
+                            <div
+                              key={i}
+                              className="flex items-center gap-3 rounded-lg border-2 border-border bg-background/40 px-3 py-2"
+                            >
+                              <div className="h-9 w-9 rounded-md border-2 border-border bg-background/40" />
+                              <div className="h-4 flex-1 rounded-lg border-2 border-border bg-background/40" />
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ) : (
-                  <>
-                    <div className="flex items-start gap-3">
-                      <div className="h-14 w-14 overflow-hidden rounded-full border-2 border-border md:border md:border-border/60">
-                        <Image
-                          src={
-                            creatorDetails?.profileImage?.url ||
-                            creatorDetails?.profileImage?.sizes?.thumbnail
-                              ?.url ||
-                            creatorImageUrl ||
-                            defaultCreatorImage
-                          }
-                          alt={`${creatorDisplayName} avatar`}
-                          width={56}
-                          height={56}
-                          className="h-full w-full object-cover"
-                          onError={(e) => {
-                            const target = e.target as HTMLImageElement;
-                            target.src = defaultCreatorImage;
-                          }}
-                        />
+                  ) : (
+                    <>
+                      <div className="flex items-start gap-3">
+                        <div className="h-14 w-14 overflow-hidden rounded-full border-2 border-border md:border md:border-border/60">
+                          <Image
+                            src={
+                              creatorDetails?.profileImage?.url ||
+                              creatorDetails?.profileImage?.sizes?.thumbnail
+                                ?.url ||
+                              creatorImageUrl ||
+                              defaultCreatorImage
+                            }
+                            alt={`${creatorDisplayName} avatar`}
+                            width={56}
+                            height={56}
+                            className="h-full w-full object-cover"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              target.src = defaultCreatorImage;
+                            }}
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <h3 className="text-lg font-semibold text-foreground leading-tight">
+                            {creatorDetails?.user_name || creatorDisplayName}
+                          </h3>
+                          {creatorProfilePath && (
+                            <Link
+                              prefetch={true}
+                              href={creatorProfilePath}
+                              className="text-sm text-primary transition-colors hover:text-primary/80"
+                            >
+                              View creator profile
+                            </Link>
+                          )}
+                        </div>
                       </div>
-                      <div className="space-y-1">
-                        <h3 className="text-lg font-semibold text-foreground leading-tight">
-                          {creatorDetails?.user_name || creatorDisplayName}
-                        </h3>
-                        {creatorProfilePath && (
-                          <Link
-                            prefetch={true}
-                            href={creatorProfilePath}
-                            className="text-sm text-primary transition-colors hover:text-primary/80"
-                          >
-                            View creator profile
-                          </Link>
+
+                      <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
+                        {creatorDetails?.bio || creatorBioDescription ? (
+                          <p>{creatorDetails?.bio || creatorBioDescription}</p>
+                        ) : (
+                          <p>
+                            This creator hasn't shared additional details yet.
+                          </p>
                         )}
                       </div>
-                    </div>
 
-                    <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
-                      {creatorDetails?.bio || creatorBioDescription ? (
-                        <p>{creatorDetails?.bio || creatorBioDescription}</p>
-                      ) : (
-                        <p>
-                          This creator hasn't shared additional details yet.
-                        </p>
-                      )}
-                    </div>
+                      <div className="space-y-3">
+                        <h4 className="text-sm font-semibold text-foreground uppercase tracking-wide">
+                          Other AI apps by{" "}
+                          {creatorDetails?.user_name || creatorDisplayName}
+                        </h4>
+                        {creatorAppsData.length > 0 ||
+                        creatorApps.length > 0 ? (
+                          <ul className="space-y-2">
+                            {(creatorAppsData.length > 0
+                              ? creatorAppsData
+                              : creatorApps
+                            ).map((app) => {
+                              const thumbnailSrc =
+                                typeof app.thumbnail === "string" &&
+                                (app.thumbnail.startsWith("http") ||
+                                  app.thumbnail.startsWith("/"))
+                                  ? app.thumbnail
+                                  : `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
 
-                    <div className="space-y-3">
-                      <h4 className="text-sm font-semibold text-foreground uppercase tracking-wide">
-                        Other AI apps by{" "}
-                        {creatorDetails?.user_name || creatorDisplayName}
-                      </h4>
-                      {creatorAppsData.length > 0 || creatorApps.length > 0 ? (
-                        <ul className="space-y-2">
-                          {(creatorAppsData.length > 0
-                            ? creatorAppsData
-                            : creatorApps
-                          ).map((app) => {
-                            const thumbnailSrc =
-                              typeof app.thumbnail === "string" &&
-                              (app.thumbnail.startsWith("http") ||
-                                app.thumbnail.startsWith("/"))
-                                ? app.thumbnail
-                                : `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
-
-                            const content = (
-                              <div className="flex items-center gap-3 min-w-0">
-                                <div className="relative h-9 w-9 flex-shrink-0 overflow-hidden rounded-md border border-border/80 bg-background/40">
-                                  <Image
-                                    src={thumbnailSrc}
-                                    alt={`${app.name} thumbnail`}
-                                    fill
-                                    sizes="36px"
-                                    className="object-cover"
-                                  />
-                                </div>
-                                <span className="truncate text-sm">
-                                  {app.name.length > 25
-                                    ? `${app.name.substring(0, 25)}...`
-                                    : app.name}
-                                </span>
-                              </div>
-                            );
-
-                            return (
-                              <li key={app.id}>
-                                {app.slug ? (
-                                  <Link
-                                    prefetch={true}
-                                    href={`/ai-apps/${app.slug}`}
-                                    className="flex items-center rounded-lg border-2 border-border bg-background/40 px-3 py-2 text-muted-foreground transition hover:border-primary/60 hover:text-foreground md:border md:border-border/40"
-                                  >
-                                    {content}
-                                  </Link>
-                                ) : (
-                                  <div className="flex items-center rounded-lg border-2 border-border bg-background/40 px-3 py-2 text-muted-foreground md:border md:border-border/40">
-                                    {content}
+                              const content = (
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <div className="relative h-9 w-9 flex-shrink-0 overflow-hidden rounded-md border border-border/80 bg-background/40">
+                                    <Image
+                                      src={thumbnailSrc}
+                                      alt={`${app.name} thumbnail`}
+                                      fill
+                                      sizes="36px"
+                                      className="object-cover"
+                                    />
                                   </div>
-                                )}
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      ) : (
-                        <p className="text-xs text-muted-foreground">
-                          No other apps published yet.
-                        </p>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            </ScrollAnimations>
+                                  <span className="truncate text-sm">
+                                    {app.name.length > 25
+                                      ? `${app.name.substring(0, 25)}...`
+                                      : app.name}
+                                  </span>
+                                </div>
+                              );
 
-            <ScrollAnimations animation="slideLeft" delay={350}>
-              <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg space-y-2 md:mx-0 md:border md:border-border/60">
-                <h3 className="text-lg font-semibold text-foreground">
-                  What you get
-                </h3>
-                <ul className="space-y-1 text-sm text-muted-foreground">
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-green-500" />
-                    Ready-to-use workflow
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-green-500" />
-                    Lifetime updates
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-green-500" />
-                    Priority support
-                  </li>
-                </ul>
-              </div>
-            </ScrollAnimations>
+                              return (
+                                <li key={app.id}>
+                                  {app.slug ? (
+                                    <Link
+                                      prefetch={true}
+                                      href={`/ai-apps/${app.slug}`}
+                                      className="flex items-center rounded-lg border-2 border-border bg-background/40 px-3 py-2 text-muted-foreground transition hover:border-primary/60 hover:text-foreground md:border md:border-border/40"
+                                    >
+                                      {content}
+                                    </Link>
+                                  ) : (
+                                    <div className="flex items-center rounded-lg border-2 border-border bg-background/40 px-3 py-2 text-muted-foreground md:border md:border-border/40">
+                                      {content}
+                                    </div>
+                                  )}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        ) : (
+                          <p className="text-xs text-muted-foreground">
+                            No other apps published yet.
+                          </p>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </div>
+              </ScrollAnimations>
+
+              <ScrollAnimations animation="slideLeft" delay={350}>
+                <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg space-y-2 md:mx-0 md:border md:border-border/60">
+                  <h3 className="text-lg font-semibold text-foreground">
+                    What you get
+                  </h3>
+                  <ul className="space-y-1 text-sm text-muted-foreground">
+                    <li className="flex items-center gap-2">
+                      <Check className="h-4 w-4 text-green-500" />
+                      Ready-to-use workflow
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-4 w-4 text-green-500" />
+                      Lifetime updates
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-4 w-4 text-green-500" />
+                      Priority support
+                    </li>
+                  </ul>
+                </div>
+              </ScrollAnimations>
+            </div>
           </div>
         </div>
       </div>
-    </div>
     </>
   );
 };

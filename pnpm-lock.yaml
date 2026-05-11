@@ -197,9 +197,6 @@ importers:
       nprogress:
         specifier: ^0.2.0
         version: 0.2.0
-      pnpm:
-        specifier: ^10.17.1
-        version: 10.17.1
       postcss:
         specifier: ^8.5.6
         version: 8.5.6
@@ -296,6 +293,9 @@ importers:
       tailwind-merge:
         specifier: ^1.14.0
         version: 1.14.0
+      tailwindcss:
+        specifier: ^3
+        version: 3.4.17(ts-node@10.9.2(@swc/core@1.6.1(@swc/helpers@0.5.2))(@types/node@20.17.12)(typescript@5.4.5))
       tailwindcss-animate:
         specifier: ^1.0.7
         version: 1.0.7(tailwindcss@3.4.17(ts-node@10.9.2(@swc/core@1.6.1(@swc/helpers@0.5.2))(@types/node@20.17.12)(typescript@5.4.5)))
@@ -305,6 +305,9 @@ importers:
       tui-image-editor:
         specifier: ^3.15.3
         version: 3.15.3
+      typescript:
+        specifier: 5.4.5
+        version: 5.4.5
       uuid:
         specifier: ^13.0.0
         version: 13.0.0
@@ -351,12 +354,6 @@ importers:
       eslint-config-next:
         specifier: 13.5.6
         version: 13.5.6(eslint@8.57.1)(typescript@5.4.5)
-      tailwindcss:
-        specifier: ^3
-        version: 3.4.17(ts-node@10.9.2(@swc/core@1.6.1(@swc/helpers@0.5.2))(@types/node@20.17.12)(typescript@5.4.5))
-      typescript:
-        specifier: 5.4.5
-        version: 5.4.5
 
 packages:
 
@@ -2193,16 +2190,8 @@ packages:
   '@uiw/react-color-slider@2.10.1':
     resolution: {integrity: sha512-JjKwHsQ5lfNDOKmZT9E34ON9EYoZAI2uP3oDYUcyfvW7yHR1MnYII1AMaeeWb1z5GXDgAAsn6b+iX78NOaev+w==}
     peerDependencies:
-      '@babel/runtime': '>=7.19.0'
-      react: '>=16.9.0'
-      react-dom: '>=16.9.0'
-
   '@uiw/react-color-swatch@2.10.1':
     resolution: {integrity: sha512-DuGlaIszNcvtsY8BfW+RiUkEK1yVmnAamkzc/S5cQZwaAA5bCKhwwyaKPqh1/XWs7pR4pysjSNlMaeqaSOO34A==}
-    peerDependencies:
-      '@babel/runtime': '>=7.19.0'
-      react: '>=16.9.0'
-      react-dom: '>=16.9.0'
 
   '@uiw/react-color-wheel@2.10.1':
     resolution: {integrity: sha512-LnO7CAsfSDfOSUFUeedNycVtx+ODpkGgcgxAT4QindU2BplTcl3mxQJxC1SIszq9zFdGK+1nXhG8N8ZmgvmVYw==}
@@ -2214,17 +2203,8 @@ packages:
   '@uiw/react-color@2.10.1':
     resolution: {integrity: sha512-9npz9761fA9QxNekTeHvvYNsSMorRqUhaNH2NzN4mAJC0n1p4TZ07R2689ACduv1XZhABR7DREqG3++Peg06PQ==}
     peerDependencies:
-      '@babel/runtime': '>=7.19.0'
-      react: '>=16.9.0'
-      react-dom: '>=16.9.0'
-
   '@uiw/react-drag-event-interactive@2.10.1':
     resolution: {integrity: sha512-eArtX/XdSrg5aQs8CV0vne9vChybw2GkNZCP9H68zjBBzucuYgjURqKBJ/+3jid06YpRZ5zz/YTnAlySqOt0Ag==}
-    peerDependencies:
-      '@babel/runtime': '>=7.19.0'
-      react: '>=16.9.0'
-      react-dom: '>=16.9.0'
-
   '@ungap/structured-clone@1.2.1':
     resolution: {integrity: sha512-fEzPV3hSkSMltkw152tJKNARhOupqbH96MZWyRjNaYZOMIzbrTeQDG+MTc6Mr2pgzFQzFxAfmhGDNP5QK++2ZA==}
 
@@ -11064,8 +11044,6 @@ snapshots:
 
   pn@1.1.0:
     optional: true
-
-  pnpm@10.17.1: {}
 
   popper.js@1.16.1: {}
 

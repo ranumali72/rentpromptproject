@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { WorkshopViewTracker } from "@/components/WorkshopViewTracker";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import WorkshopDetail from "@/components/academy/workshop-detail";
 import Loader from "@/components/Loader";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
@@ -34,10 +34,8 @@ export default async function WorkshopPage({
 }: {
   params: { slug: string };
 }) {
-  // console.log({ params });
   try {
     const slug = params.slug;
-    // Use slug-based endpoint from our custom public API
     const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public/by-slug/${slug}`;
 
     const res = await fetch(apiUrl, { next: { revalidate: 60 } });
@@ -47,10 +45,15 @@ export default async function WorkshopPage({
     }
 
     const data = await res.json();
-
     const workshop = data.success ? data.data : data;
+
     if (!workshop?.id) {
       return notFound();
+    }
+
+    // Redirect old slugs to new canonical slug
+    if (workshop.needsRedirect && workshop.canonicalSlug) {
+      permanentRedirect(`/ai-academy/workshop/${workshop.canonicalSlug}`);
     }
 
     return (
@@ -77,7 +80,7 @@ export default async function WorkshopPage({
       </div>
     );
   } catch (error) {
-    // console.error('Error in WorkshopPage:', error);
+    if ((error as any)?.digest?.startsWith("NEXT_REDIRECT")) throw error;
     return notFound();
   }
 }

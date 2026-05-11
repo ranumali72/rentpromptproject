@@ -55,6 +55,10 @@ const DescriptionToggle = ({ description = "" }) => {
         .rentprompts-quill-renderer .ql-editor ol {
           padding-left: 1.5em !important;
         }
+        /* Remove default Quill padding so text aligns properly */
+        .rentprompts-quill-renderer .ql-editor {
+          padding: 0 !important;
+        }
       `}</style>
       <div
         className={`w-full relative transition-all duration-300 ql-snow ${
@@ -63,7 +67,7 @@ const DescriptionToggle = ({ description = "" }) => {
             : "max-h-full"
         }`}
       >
-        <div 
+        <div
           className="ql-editor px-0 py-0"
           dangerouslySetInnerHTML={{ __html: description }}
         />
@@ -71,7 +75,7 @@ const DescriptionToggle = ({ description = "" }) => {
       {isLong && (
         <button
           onClick={toggleDescription}
-          className="mt-2 text-primary hover:underline focus:outline-none text-sm font-semibold inline-block"
+          className="p-0 min-h-0 text-primary hover:underline focus:outline-none text-sm font-semibold inline-block"
         >
           {isExpanded ? "Show less" : "Show more"}
         </button>

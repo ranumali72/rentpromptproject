@@ -294,7 +294,7 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
         </div>
         <div className="pb-4 pt-2 sm:pb-10 justify-center lg:justify-start gap-4   sm:flex-row">
           <p className="text-muted-foreground text-center text-xs">
-            ©{currentYear} Rentprompts, LLC. All rights reserved.
+            ©{currentYear} RentPrompts, LLC. All rights reserved.
           </p>
         </div>
 

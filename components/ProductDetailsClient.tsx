@@ -184,7 +184,7 @@ const ProductDetailsClient = ({
         <div className="px-4 sm:px-6 ">
           <BackButton
             className="mb-0 sm:mb-2"
-            fallbackUrl="/marketplace?displayProducts=true"
+            forceUrl="/marketplace?displayProducts=true"
           />
         </div>
         <div className="min-h-screen bg-background ">

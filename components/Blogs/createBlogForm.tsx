@@ -216,7 +216,6 @@ const BlogMultiStepForm = ({ user }) => {
     time: "",
     needsApproval: false,
     user: null,
-    slug: "",
     status: "pending",
   });
 
@@ -614,7 +613,6 @@ const BlogMultiStepForm = ({ user }) => {
               status: blogStatus,
               needsApproval: blogsData?.needsApproval || false,
               user: user?.id,
-              slug: blogsData?.slug || "",
             });
 
             if (formData.images) {
@@ -1637,7 +1635,6 @@ const BlogMultiStepForm = ({ user }) => {
           time: "",
           needsApproval: false,
           user: null,
-          slug: "",
           status: "",
         });
       } else {

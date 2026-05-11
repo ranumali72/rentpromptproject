@@ -1195,13 +1195,21 @@ const Chatgpt = () => {
 
     // Update coin balance after all requests
     try {
+      const storedToken = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (storedToken) {
+        headers["Authorization"] = `Bearer ${storedToken}`;
+      }
       const userRes = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-        { credentials: 'include' }
+        { credentials: 'include', headers }
       );
       if (userRes.ok) {
         const data = await userRes.json();
-        setCoinBalance(data.data.coinBalance);
+        const userData = data.data || data.user || data;
+        if (userData && typeof userData.coinBalance !== "undefined") {
+          setCoinBalance(userData.coinBalance);
+        }
       }
     } catch (error) {
       console.error('Failed to update balance:', error);
