@@ -94,6 +94,7 @@ async function getCachedTrending() {
     });
     if (!res.ok) return [];
     const data = await res.json();
+    console.log("data:", data)
     return data.docs || [];
   } catch (error) {
     console.error("Failed to fetch trending generations:", error);

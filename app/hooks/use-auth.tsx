@@ -25,6 +25,10 @@ export const useAuth = () => {
 
       toast.success('Signed out successfully')
       localStorage.removeItem('token')
+      // Clear the login-recorded flag so the next login is tracked correctly
+      Object.keys(sessionStorage)
+        .filter((k) => k.startsWith('login_recorded_'))
+        .forEach((k) => sessionStorage.removeItem(k))
       setToken(null)
       setUser(null)
       // Redirect to home after sign-out (not sign-in — intentional logout should go home)

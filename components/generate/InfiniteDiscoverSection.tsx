@@ -124,16 +124,11 @@ export default function InfiniteDiscoverSection({
 
         {/* ── Masonry grid ──────────────────────────────────────────── */}
         {!loading && items.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.35 }}
-            className="columns-2 sm:columns-3 lg:columns-4 xl:columns-5 gap-[6px]"
-          >
+          <div className="columns-2 sm:columns-3 lg:columns-4 xl:columns-5 gap-[6px]">
             {items.map((item, i) => (
               <MasonryCard key={`${item.id}-${i}`} item={item} index={i} onRemix={onRemix} />
             ))}
-          </motion.div>
+          </div>
         )}
 
         {/* ── Loading more spinner ──────────────────────────────────── */}
@@ -191,10 +186,9 @@ function MasonryCard({ item, index, onRemix }: CardProps) {
         width={400}
         height={600}
         className="w-full h-auto object-cover block"
-        loading="lazy"
         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
         onError={(e) => {
-          (e.target as HTMLImageElement).style.display = "none";
+          (e.currentTarget.parentElement as HTMLElement).style.display = "none";
         }}
       />
 

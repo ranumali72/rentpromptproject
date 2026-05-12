@@ -9,6 +9,7 @@ import {
   fetchTrendingGenerations,
   CommunityGeneration,
 } from "@/services/community/communityServices";
+import { join } from "path";
 
 type Filter = "newest" | "trending";
 
@@ -28,6 +29,9 @@ export default function GenerateMasonryGallery({ initialTrending = [], onRemix }
   const [loadFailed, setLoadFailed] = useState(false);
   const [filter, setFilter] = useState<Filter>("trending");
   const mountFetchedRef = useRef(false);
+
+  console.log("masonary initial trending:", initialTrending)
+  console.log("items:", items)
 
   const load = useCallback(
     async (filterKey: Filter) => {
