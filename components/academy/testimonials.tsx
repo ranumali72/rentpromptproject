@@ -257,12 +257,25 @@ const MarqueeColumn = ({
   const speed = shouldReduceMotion ? 0 : 35;
 
   useEffect(() => {
-    if (containerRef.current) {
-      const total = containerRef.current.scrollHeight;
+    const container = containerRef.current;
+    if (!container) return;
+
+    const recalculate = () => {
+      const total = container.scrollHeight;
       const half = total / 2;
       setHalfHeight(half);
       y.set(reverse ? -half : 0);
-    }
+    };
+
+    recalculate();
+
+    // Recalculate on resize (desktop ↔ mobile switch in DevTools)
+    const observer = new ResizeObserver(() => {
+      recalculate();
+    });
+    observer.observe(container);
+
+    return () => observer.disconnect();
   }, [items.length, reverse]);
 
   useEffect(() => {
