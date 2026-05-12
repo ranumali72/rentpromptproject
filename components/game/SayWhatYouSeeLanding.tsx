@@ -461,8 +461,8 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
         {/* Trial progress — always rendered (uses stale cache or skeleton while loading) */}
         {!trial.isPremium && (
           <div className="mx-auto mb-5">
-            {trial.isLoading && !trial.gameCredits ? (
-              // Skeleton shown only on very first ever visit (no cache yet)
+            {trial.isLoading && !trial.hasCachedData ? (
+              // Skeleton shown until first real data arrives (server or localStorage cache)
               <div className="w-full max-w-sm mx-auto flex flex-col gap-2 animate-pulse">
                 <div className="flex items-center justify-between">
                   <div className="h-4 w-32 rounded bg-white/10" />

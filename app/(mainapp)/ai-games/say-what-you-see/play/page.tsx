@@ -268,7 +268,7 @@ export default function GamePlayPage() {
 
   return (
     <div className="min-h-[100dvh] bg-[#070010] text-white flex flex-col" style={{ paddingTop: '70px' }}>
-      <div className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 max-w-[1350px] py-6 md:py-8 flex flex-col gap-6 md:gap-8 overflow-x-hidden">
+      <div className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 max-w-[1350px] py-6 md:py-8 flex flex-col gap-6 md:gap-8 overflow-x-hidden pb-72 md:pb-0">
 
         {/* ── Comparing Banner ── */}
         {phase === "comparing" && (
@@ -467,7 +467,11 @@ export default function GamePlayPage() {
         </div>
 
         {/* ── Input Area: Chatbot Style ── */}
-        <div className="flex-1 flex flex-col justify-center gap-4 max-w-3xl w-full mx-auto pb-10">
+        <div className="
+          fixed bottom-0 inset-x-0 z-40 bg-[#070010]/95 backdrop-blur-md border-t border-white/10 px-4 pt-3 pb-6 flex flex-col gap-3
+          md:relative md:bottom-auto md:inset-x-auto md:z-auto md:bg-transparent md:backdrop-blur-none md:border-none md:px-0 md:pt-0 md:pb-10 md:flex-1 md:justify-center md:gap-4
+          max-w-3xl w-full mx-auto
+        ">
           <div className="flex items-center justify-end md:hidden">
             <CountdownTimer
               totalSeconds={roundData.timeLimit}

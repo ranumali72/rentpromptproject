@@ -32,6 +32,7 @@ export interface TrialState {
   peakScore: number
   guestCoinsEarned: number
   isLoading: boolean
+  hasCachedData: boolean
 }
 
 // Module-level cache — survives re-renders, cleared on user change
@@ -55,6 +56,7 @@ const DEFAULT_STATE: TrialState = {
   peakScore: 0,
   guestCoinsEarned: 0,
   isLoading: true,
+  hasCachedData: false,
 }
 
 // ── localStorage helpers — one cached read per key per session ──────────
@@ -165,7 +167,7 @@ export function useTrialSession(user: any) {
   const [trial, setTrial] = useState<TrialState>(() => {
     if (_cachedStatus) {
       const ls = JSON.parse(safeLocalStorage(LS_TRIAL_KEY) || '{}')
-      return { ..._cachedStatus, sessionScore: 0, peakScore: ls.peakScore || 0, trialExhausted: false, isLoading: true }
+      return { ..._cachedStatus, sessionScore: 0, peakScore: ls.peakScore || 0, trialExhausted: false, isLoading: true, hasCachedData: true }
     }
     return DEFAULT_STATE
   })
@@ -188,6 +190,7 @@ export function useTrialSession(user: any) {
         peakScore,
         trialExhausted: false,
         isLoading: true,
+        hasCachedData: true,
       }))
     } catch {}
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -228,7 +231,7 @@ export function useTrialSession(user: any) {
         playsRemaining: gameCredits,
         paidPlaysRemaining: 0,
         trialExhausted: Boolean(data.trialExhausted) || gameCredits < minCost,
-        maxPlays: data.initialFreeGames ?? 3,
+        maxPlays: data.maxPlays ?? 3,
         guestCoinsEarned: data.guestCoinsEarned || 0,
       }
 
@@ -238,7 +241,7 @@ export function useTrialSession(user: any) {
         safeLocalStorageSet(LS_TRIAL_CACHE_KEY, JSON.stringify(next))
       } catch {}
 
-      setTrial(prev => ({ ...next, sessionScore: prev.sessionScore, peakScore, guestCoinsEarned: next.guestCoinsEarned, isLoading: false }))
+      setTrial(prev => ({ ...next, sessionScore: prev.sessionScore, peakScore, guestCoinsEarned: next.guestCoinsEarned, isLoading: false, hasCachedData: true }))
     } catch {
       setTrial(prev => ({ ...prev, isLoading: false }))
     }

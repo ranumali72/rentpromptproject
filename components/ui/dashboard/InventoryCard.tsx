@@ -18,12 +18,13 @@ interface CountDetail {
 
 interface InventoryCardProps {
     title: string
-    counts: CountDetail | undefined
+    counts?: CountDetail | undefined
     icon: any
     color: string
+    customTooltip?: React.ReactNode
 }
 
-export const InventoryCard = ({ title, counts, icon: Icon, color }: InventoryCardProps) => {
+export const InventoryCard = ({ title, counts, icon: Icon, color, customTooltip }: InventoryCardProps) => {
     const total = counts?.total || 0
     const [open, setOpen] = useState(false)
     
@@ -45,21 +46,25 @@ export const InventoryCard = ({ title, counts, icon: Icon, color }: InventoryCar
                     </div>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" className="p-3 shadow-xl border bg-popover/95 backdrop-blur-sm z-50">
-                    <div className="space-y-2 min-w-[140px]">
-                        <p className="font-semibold text-xs text-muted-foreground uppercase border-b pb-1 mb-1">{title} Status</p>
-                        <div className="flex items-center justify-between text-sm">
-                            <span className="flex items-center gap-2 text-green-600"><CheckCircle2 className="w-3 h-3" /> Approved</span>
-                            <span className="font-mono font-medium text-secondary-foreground">{counts?.approved || 0}</span>
+                    {customTooltip ? (
+                        customTooltip
+                    ) : (
+                        <div className="space-y-2 min-w-[140px]">
+                            <p className="font-semibold text-xs text-muted-foreground uppercase border-b pb-1 mb-1">{title} Status</p>
+                            <div className="flex items-center justify-between text-sm">
+                                <span className="flex items-center gap-2 text-green-600"><CheckCircle2 className="w-3 h-3" /> Approved</span>
+                                <span className="font-mono font-medium text-secondary-foreground">{counts?.approved || 0}</span>
+                            </div>
+                            <div className="flex items-center justify-between text-sm">
+                                <span className="flex items-center gap-2 text-amber-600"><Clock className="w-3 h-3" /> Pending</span>
+                                <span className="font-mono font-medium text-secondary-foreground">{counts?.pending || 0}</span>
+                            </div>
+                            <div className="flex items-center justify-between text-sm">
+                                <span className="flex items-center gap-2 text-red-600"><XCircle className="w-3 h-3" /> Denied</span>
+                                <span className="font-mono font-medium text-secondary-foreground">{counts?.denied || 0}</span>
+                            </div>
                         </div>
-                        <div className="flex items-center justify-between text-sm">
-                            <span className="flex items-center gap-2 text-amber-600"><Clock className="w-3 h-3" /> Pending</span>
-                            <span className="font-mono font-medium text-secondary-foreground">{counts?.pending || 0}</span>
-                        </div>
-                        <div className="flex items-center justify-between text-sm">
-                            <span className="flex items-center gap-2 text-red-600"><XCircle className="w-3 h-3" /> Denied</span>
-                            <span className="font-mono font-medium text-secondary-foreground">{counts?.denied || 0}</span>
-                        </div>
-                    </div>
+                    )}
                 </TooltipContent>
             </Tooltip>
         </TooltipProvider>

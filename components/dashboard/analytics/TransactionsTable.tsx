@@ -22,10 +22,12 @@ import { cn } from "@/lib/utils"
 
 // Friendly Labels Mapping
 const CATEGORY_LABELS: Record<string, string> = {
-    purchase_joules: 'Purchase Joules',
-    purchase_coins: 'Purchase Joules', // Legacy map
+    purchase_joules: 'Purchase Coins',
+    purchase_coins: 'Purchase Coins', // Legacy map
     ai_generation: 'AI Generation',
     gen_cost: 'AI Generation', // Legacy map
+    ai_game_purchase: 'AI Game Purchase',
+    ai_game_reward: 'AI Game Reward',
     app_run: 'App Run',
     app_run_cost: 'App Run', // Legacy
     usage_cost: 'App Run', // Legacy map
@@ -176,12 +178,14 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
                     <SelectItem value="all">All Categories</SelectItem>
                     <SelectItem value="app_run">App Run</SelectItem>
                     <SelectItem value="ai_generation">AI Generation</SelectItem>
+                    <SelectItem value="ai_game_purchase">AI Game Purchase</SelectItem>
+                    <SelectItem value="ai_game_reward">AI Game Reward</SelectItem>
                     <SelectItem value="prompt_purchase">Prompt Purchase</SelectItem>
                     <SelectItem value="asset_purchase">Asset Purchase</SelectItem>
                     <SelectItem value="course_purchase">Course Purchase</SelectItem>
                     <SelectItem value="workshop_purchase">Workshop Purchase</SelectItem>
                     <SelectItem value="storage_purchase">Storage Purchase</SelectItem>
-                    <SelectItem value="purchase_joules">Purchase Joules</SelectItem>
+                    <SelectItem value="purchase_joules">Purchase Coins</SelectItem>
                     <SelectItem value="battle_reward">Battle Reward</SelectItem>
                     <SelectItem value="remix_reward">Remix Reward</SelectItem>
                     <SelectItem value="bounty_reward">Bounty Reward</SelectItem>

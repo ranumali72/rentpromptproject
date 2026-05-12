@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Search, Archive, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet, MessageSquare, Mail } from 'lucide-react'
+import { ArrowLeft, Search, Archive, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet, MessageSquare, Mail, Gamepad2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -38,6 +38,7 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'top-purchasers': 'purchasers',
     'top-spenders': 'spenders',
     'top-creators': 'creators',
+    'top-gamers': 'gamers',
     'top-assets': 'assets',
     'top-apps': 'apps',
     'top-battles': 'battles',
@@ -56,13 +57,14 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'contact-queries': 'contact_queries',
 }
 
-type TabKey = 'purchasers' | 'spenders' | 'creators' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries'
+type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries'
 type SortKey = 'value' | 'name' | 'views' | 'price' | 'earnings' | 'battles'
 
 const TABS = [
     { key: 'purchasers', label: 'Top Purchasers', icon: DollarSign, color: 'text-green-600', bgColor: 'bg-green-600/10', description: 'Users who have purchased the most Joules (coins bought via payment)' },
     { key: 'spenders', label: 'Top Spenders', icon: TrendingUp, color: 'text-red-500', bgColor: 'bg-red-500/10', description: 'Users who have spent the most Joules on platform activities' },
     { key: 'creators', label: 'Top Creators', icon: Crown, color: 'text-purple-500', bgColor: 'bg-purple-500/10', description: 'Creators earning the most from sales (excluding coin purchases)' },
+    { key: 'gamers', label: 'Top Gamers', icon: Gamepad2, color: 'text-blue-500', bgColor: 'bg-blue-500/10', description: 'Players who have won the most Joules from AI games' },
     { key: 'referrers', label: 'Top Referrers', icon: Users, color: 'text-emerald-500', bgColor: 'bg-emerald-500/10', description: 'Users earning the most from platform referrals' },
     { key: 'referral_details', label: 'Referral Details', icon: Users, color: 'text-teal-500', bgColor: 'bg-teal-500/10', description: 'All referrers, their codes, and referee names/emails' },
     { key: 'assets', label: 'Top Assets', icon: Image, color: 'text-pink-500', bgColor: 'bg-pink-500/10', description: 'Best performing digital assets ranked by sales count, views, and earnings' },
@@ -112,6 +114,7 @@ const AdminPerformanceList = ({
             case 'purchasers':
             case 'spenders':
             case 'creators':
+            case 'gamers':
             case 'community_earners':
             case 'referrers':
                 return item.user_name ? `/users/${item.user_name}` : null
@@ -199,7 +202,7 @@ const AdminPerformanceList = ({
     }, [data, searchTerm, sortConfig])
 
     const getValueLabel = () => {
-        if (['purchasers', 'spenders', 'creators', 'community_earners', 'referrers'].includes(type)) return 'Amount'
+        if (['purchasers', 'spenders', 'creators', 'gamers', 'community_earners', 'referrers'].includes(type)) return 'Amount'
         if (type === 'assets' || type === 'courses' || type === 'workshops' || type === 'prompts') return 'Sales' 
         if (type === 'apps') return 'Runs'
         if (type === 'models') return 'Usage'
@@ -472,7 +475,7 @@ const getBackendSortKey = (type: string, key: SortKey, direction: 'asc' | 'desc'
        else if (type === 'battles') backendKey = 'votes'
        else if (type === 'remixes') backendKey = 'likes'
        else if (['blogs', 'search'].includes(type)) backendKey = 'views'
-       else if (['purchasers', 'spenders', 'creators', 'referrers'].includes(type)) backendKey = 'amount'
+       else if (['purchasers', 'spenders', 'creators', 'gamers', 'referrers'].includes(type)) backendKey = 'amount'
        else if (type === 'community_earners') backendKey = 'amount'
     }
     
@@ -517,6 +520,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     const { data: purchasersData, fetchNextPage: fetchPurchasers, hasNextPage: hasNextPurchasers, isLoading: purchasersLoading, isFetchingNextPage: isFetchingPurchasersNext } = useAnalyticsList('purchasers', 20, { enabled: activeTab === 'purchasers', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: spendersData, fetchNextPage: fetchSpenders, hasNextPage: hasNextSpenders, isLoading: spendersLoading, isFetchingNextPage: isFetchingSpendersNext } = useAnalyticsList('spenders', 20, { enabled: activeTab === 'spenders', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: creatorsData, fetchNextPage: fetchCreators, hasNextPage: hasNextCreators, isLoading: creatorsLoading, isFetchingNextPage: isFetchingCreatorsNext } = useAnalyticsList('creators', 20, { enabled: activeTab === 'creators', mode: 'admin', range: dateRange, sort: backendSort })
+    const { data: gamersData, fetchNextPage: fetchGamers, hasNextPage: hasNextGamers, isLoading: gamersLoading, isFetchingNextPage: isFetchingGamersNext } = useAnalyticsList('gamers', 20, { enabled: activeTab === 'gamers', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: referrersData, fetchNextPage: fetchReferrers, hasNextPage: hasNextReferrers, isLoading: referrersLoading, isFetchingNextPage: isFetchingReferrersNext } = useAnalyticsList('referrers', 20, { enabled: activeTab === 'referrers', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: assetsData, fetchNextPage: fetchAssets, hasNextPage: hasNextAssets, isLoading: assetsLoading, isFetchingNextPage: isFetchingAssetsNext } = useAnalyticsList('assets', 20, { enabled: activeTab === 'assets', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: appsData, fetchNextPage: fetchApps, hasNextPage: hasNextApps, isLoading: appsLoading, isFetchingNextPage: isFetchingAppsNext } = useAnalyticsList('apps', 20, { enabled: activeTab === 'apps', mode: 'admin', range: dateRange, sort: backendSort })
@@ -565,6 +569,8 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                 return <AdminPerformanceList data={spendersData?.pages.flatMap(p => p.docs) || []} type="spenders" onLoadMore={fetchSpenders} hasMore={hasNextSpenders} isLoading={spendersLoading} isFetchingNextPage={isFetchingSpendersNext} {...commonProps} />
             case 'creators': 
                 return <AdminPerformanceList data={creatorsData?.pages.flatMap(p => p.docs) || []} type="creators" onLoadMore={fetchCreators} hasMore={hasNextCreators} isLoading={creatorsLoading} isFetchingNextPage={isFetchingCreatorsNext} {...commonProps} />
+            case 'gamers': 
+                return <AdminPerformanceList data={gamersData?.pages.flatMap(p => p.docs) || []} type="gamers" onLoadMore={fetchGamers} hasMore={hasNextGamers} isLoading={gamersLoading} isFetchingNextPage={isFetchingGamersNext} {...commonProps} />
             case 'referrers': 
                 return <AdminPerformanceList data={referrersData?.pages.flatMap(p => p.docs) || []} type="referrers" onLoadMore={fetchReferrers} hasMore={hasNextReferrers} isLoading={referrersLoading} isFetchingNextPage={isFetchingReferrersNext} {...commonProps} />
             case 'referral_details':

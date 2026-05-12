@@ -105,7 +105,7 @@ export default function GameResultPage() {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.3 }}
-                className="flex flex-col md:flex-row gap-3 md:w-auto"
+                className="flex flex-row gap-2 md:gap-3 w-full md:w-auto"
               >
                 {/* <button
                   onClick={() => {
@@ -128,7 +128,7 @@ export default function GameResultPage() {
                   }}
                 variant="gradient"
                size="lg"
-              className="inline-flex items-center text-center justify-center gap-2 transition-all duration-200 ease-in-out transform hover:-translate-y-1 max-md:w-full max-md:h-12 max-md:px-7 max-md:text-[15px]"
+              className="inline-flex items-center text-center justify-center gap-1.5 transition-all duration-200 ease-in-out transform hover:-translate-y-1 max-md:flex-1 max-md:px-2 max-md:text-xs max-md:h-10"
             >
                <RefreshCw className="h-4 w-4 flex-shrink-0" />
               Play Again
@@ -140,7 +140,7 @@ export default function GameResultPage() {
                     router.push("/community#leaderboard")
                   }}
             variant="outline" size="lg"
-              className="transition-all duration-200 ease-in-out transform hover:-translate-y-1 max-md:w-full max-md:h-12 max-md:px-7 max-md:text-[15px] gap-1"
+              className="transition-all duration-200 ease-in-out transform hover:-translate-y-1 max-md:flex-1 max-md:px-2 max-md:text-xs max-md:h-10 gap-1"
             >
                 <Trophy className="h-4 text-yellow-400" />
                 Leaderboard
@@ -163,7 +163,7 @@ export default function GameResultPage() {
                     router.push("/ai-games/stats")
                   }}
             variant="outline" size="lg"
-              className="transition-all duration-200 ease-in-out transform hover:-translate-y-1 max-md:w-full max-md:h-12 max-md:px-7 max-md:text-[15px] gap-1"
+              className="transition-all duration-200 ease-in-out transform hover:-translate-y-1 max-md:flex-1 max-md:px-2 max-md:text-xs max-md:h-10 gap-1"
             >
                        <BarChart2 className="w-4 h-4 text-blue-400" />
                          My Stats
