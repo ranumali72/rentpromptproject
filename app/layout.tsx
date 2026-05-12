@@ -176,11 +176,11 @@ export default async function RootLayout({
             <LayoutWrapper user={user}>
               {children}
             </LayoutWrapper>
+            {!user && <GoogleOneTap />}
           </Providers>
         </CoinBalanceProvider>
         {/* <AssistantBubble /> */}
         <Toaster position="top-center" richColors toastOptions={{ style: { paddingLeft: '20px', paddingRight: '20px' } }} />
-        {!user && <GoogleOneTap />}
       </body>
     </html>
   );

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { toast } from 'sonner';
+import { useAuthModal } from '@/components/Auth/AuthModal';
 
 declare global {
   interface Window {
@@ -26,18 +27,10 @@ interface Props {
 }
 
 export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabled = false }: Props) {
+  const { openModal } = useAuthModal();
   useEffect(() => {
     const clientId = process.env.GOOGLE_CLIENT_ID;
     if (!clientId) return;
-
-    const getEmailFromCredential = (credential: string): string | null => {
-      try {
-        const payload = JSON.parse(atob(credential.split('.')[1]));
-        return payload.email ?? null;
-      } catch {
-        return null;
-      }
-    };
 
     const handleCredential = async (response: { credential: string }) => {
       try {
@@ -51,11 +44,8 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
 
         if (!res.ok || !data.success) {
           if (data.authMethod === 'email') {
-            const email = getEmailFromCredential(response.credential);
-toast.error('An account with this email already exists. Please sign in using your password.');
-            setTimeout(() => {
-              window.location.href = `/sign-in?error=email_account${email ? `&email=${encodeURIComponent(email)}` : ''}`;
-            }, 1500);
+            toast.error('This account uses email & password. Please sign in.');
+            openModal('signin');
           } else if (data.authMethod) {
             toast.error(`This email is linked to ${data.authMethod}. Please use ${data.authMethod} to sign in.`);
           } else {
@@ -125,7 +115,7 @@ toast.error('An account with this email already exists. Please sign in using you
     return () => {
       window.google?.accounts?.id?.cancel?.();
     };
-  }, []);
+  }, [openModal]);
 
   return null;
 }
