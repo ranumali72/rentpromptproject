@@ -1,16 +1,15 @@
 'use client'
 
-import * as amplitude from '@amplitude/unified'
+import * as amplitude from '@amplitude/analytics-browser'
 
 // ── API Key ────────────────────────────────────────────────────────────────────
 // NEVER hardcode a fallback key here. Set NEXT_PUBLIC_AMPLITUDE_API_KEY in your
 // .env / production environment. Missing key → silent no-op (no crashes).
 const API_KEY = process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY ?? ''
-const IS_PROD = process.env.NODE_ENV === 'production'
+const IS_PROD = process.env.NEXT_PUBLIC_SERVER_ENV === 'prod'
 
-// Warn only in dev so engineers catch a missing key early.
-if (process.env.NODE_ENV === 'development' && !API_KEY) {
-  console.warn('[Amplitude] NEXT_PUBLIC_AMPLITUDE_API_KEY is not set — events will be suppressed.')
+if (!IS_PROD && API_KEY) {
+  console.info('[Amplitude] Non-production environment — events suppressed.')
 }
 
 let _initialized = false
@@ -21,17 +20,9 @@ let _initialized = false
 const SESSION_KEY = '_amp_session_v1'
 
 export function initAmplitude(): void {
-  if (_initialized || !API_KEY || typeof window === 'undefined') return
+  if (_initialized || !IS_PROD || !API_KEY || typeof window === 'undefined') return
 
-  amplitude.initAll(API_KEY, {
-    analytics: { autocapture: false },
-    sessionReplay: {
-      sampleRate: IS_PROD ? 0.15 : 0,
-      privacyConfig: {
-        blockSelector: ['input[type="password"]', 'input[type="email"]', '[data-analytics-mask]'],
-      },
-    },
-  })
+  amplitude.init(API_KEY, { autocapture: false })
 
   _initialized = true
 }
