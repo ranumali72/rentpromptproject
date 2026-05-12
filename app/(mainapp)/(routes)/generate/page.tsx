@@ -90,7 +90,7 @@ async function getCachedTrending() {
   try {
     const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || process.env.NEXT_PUBLIC_SERVER_URL || "";
     const res = await fetch(`${API_URL}/api/community-generations/gallery?page=1&limit=15&status=published&sort=-likes`, {
-      next: { revalidate: 300 }
+      next: { revalidate: 60 }
     });
     if (!res.ok) return [];
     const data = await res.json();

@@ -54,10 +54,10 @@ export default function GenerateMasonryGallery({ initialTrending = [], onRemix }
     [],
   );
 
-  // Auto-fetch on mount only when SSR returned no data (e.g. network error during SSR).
-  // The ref guard prevents React Strict Mode from double-firing.
+  // Always fetch fresh data on mount so the gallery reflects current published items,
+  // even when SSR served a cached empty response. SSR data is shown immediately as
+  // the initial state and gets replaced once the live fetch completes.
   useEffect(() => {
-    if (initialTrending.length > 0) return;
     if (mountFetchedRef.current) return;
     mountFetchedRef.current = true;
     load("trending");
@@ -125,13 +125,18 @@ export default function GenerateMasonryGallery({ initialTrending = [], onRemix }
 
       {/* Empty / error state */}
       {!loading && items.length === 0 && (
-        <div className="flex flex-col items-center gap-3 py-20 text-muted-foreground">
-          <Sparkles className="w-8 h-8 opacity-30" />
-          <p className="text-sm">
-            {loadFailed
-              ? "Couldn't load community creations. Check your connection and try again."
-              : "No creations yet. Be the first to generate!"}
-          </p>
+        <div className="flex flex-col items-center gap-4 py-20 text-muted-foreground">
+          <Sparkles className="w-10 h-10 opacity-20" />
+          <div className="text-center space-y-1">
+            <p className="text-sm font-medium text-foreground/60">
+              {loadFailed ? "Couldn't load creations" : "Nothing here yet"}
+            </p>
+            <p className="text-xs text-muted-foreground/70">
+              {loadFailed
+                ? "Check your connection and try again."
+                : "Generate something and publish it — creations appear here after winning battles."}
+            </p>
+          </div>
           <button
             onClick={() => load(filter)}
             className="flex items-center gap-1.5 text-xs text-primary hover:underline mt-1"

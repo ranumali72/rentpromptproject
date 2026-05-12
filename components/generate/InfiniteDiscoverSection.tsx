@@ -40,7 +40,8 @@ export default function InfiniteDiscoverSection({
       if (replace) setItems(withImages);
       else setItems((prev) => [...prev, ...withImages]);
 
-      setHasMore(docs.length === LIMIT);
+      // Use the API's hasNextPage rather than guessing from doc count
+      setHasMore(data.hasNextPage ?? false);
     } catch {
       // silent — service already logs
     } finally {
@@ -103,9 +104,14 @@ export default function InfiniteDiscoverSection({
 
         {/* ── Empty state ───────────────────────────────────────────── */}
         {!loading && items.length === 0 && (
-          <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
-            <Sparkles className="w-8 h-8 opacity-30" />
-            <p className="text-sm">No creations yet. Be the first to generate!</p>
+          <div className="flex flex-col items-center gap-4 py-24 text-muted-foreground">
+            <Sparkles className="w-10 h-10 opacity-20" />
+            <div className="text-center space-y-1">
+              <p className="text-sm font-medium text-foreground/60">Nothing here yet</p>
+              <p className="text-xs text-muted-foreground/70">
+                Generate arts and publish it — community creations appear here after winning battles.
+              </p>
+            </div>
             <button
               onClick={() => load(1, true)}
               className="flex items-center gap-1.5 text-xs text-primary hover:underline mt-1"
