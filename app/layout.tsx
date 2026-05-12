@@ -4,7 +4,7 @@ import "../components/Render/global.css";
 import type { Metadata } from "next";
 import { Cabin } from "next/font/google";
 import { Providers } from "@/components/Providers";
-const cabin = Cabin({ subsets: ["latin"], display: "swap" });
+const cabin = Cabin({ subsets: ["latin"], display: "block" });
 import { Toaster } from "sonner";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
@@ -13,7 +13,8 @@ import LayoutWrapper from "@/components/main/LayoutWrapper";
 import TopLoadingBar from "@/components/topLoadingBar";
 import Script from "next/script";
 import MetaPixel from "@/components/MetaPixel";
-import AmplitudeProvider from "@/components/AmplitudeProvider";
+import dynamic from "next/dynamic";
+const AmplitudeProvider = dynamic(() => import("@/components/AmplitudeProvider"), { ssr: false });
 
 const metadataBaseUrl =
   process.env.SERVER_ENV === "prod"
@@ -59,6 +60,10 @@ export default async function RootLayout({
   return (
     <html lang="en" className="no-scrollbar">
       <head>
+        {/* ── Critical: inline dark background before any CSS file loads.
+            Eliminates the white flash window between HTML parse and stylesheet load. ── */}
+        <style dangerouslySetInnerHTML={{ __html: `html,body{background-color:#070010;color:#e8e4f7}` }} />
+
         {/* ── Performance: preload critical auth image (LCP on sign-in/up page) ── */}
         <link
           rel="preload"
