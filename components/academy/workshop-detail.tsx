@@ -131,6 +131,41 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
   const [isQueryModalOpen, setIsQueryModalOpen] = useState(false);
   const [isDownloadingBrochure, setIsDownloadingBrochure] = useState(false);
 
+  // Sync Demo Video state and handle fullscreen interactions + auto-mute on scroll
+  useEffect(() => {
+    const v = demoVideoRef.current;
+    if (!v) return;
+
+    const handleNativeClick = (e: MouseEvent) => {
+      // Toggle play on click, but ignore clicks on bottom controls (approx 60px)
+      const rect = v.getBoundingClientRect();
+      const clickY = e.clientY - rect.top;
+      if (clickY < rect.height - 60) {
+        if (v.paused) v.play();
+        else v.pause();
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) {
+          v.muted = true;
+          setIsDemoPlaying(false);
+          v.pause(); // Pause or mute based on user preference? User said "mute kr dena"
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    v.addEventListener('click', handleNativeClick);
+    observer.observe(v);
+
+    return () => {
+      v.removeEventListener('click', handleNativeClick);
+      observer.disconnect();
+    };
+  }, []);
+
   useEffect(() => {
     // Inject static brand styles
     const styleId = 'workshop-brand-styles';
@@ -566,19 +601,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                       onPause={() => setIsDemoPlaying(false)}
                       className="w-full h-full object-cover cursor-pointer"
                       poster={getImageUrl()}
-                      onClick={(e) => {
-                      e.preventDefault();
-
-                      const video = demoVideoRef.current;
-
-                      if (!video) return;
-
-                      if (video.paused) {
-                        video.play();
-                      } else {
-                        video.pause();
-                      }
-                      }}
+                      // Note: Native click listener in useEffect handles fullscreen toggle
                       />
                       
                       <div className={`absolute inset-0 flex items-center justify-center transition-all duration-300 pointer-events-none z-10 ${(!isDemoPlaying || isDemoHovered) ? 'opacity-100' : 'opacity-0'}`}>

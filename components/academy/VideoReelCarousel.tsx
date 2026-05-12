@@ -196,7 +196,25 @@ const ReelCard = ({
       document.removeEventListener("fullscreenchange", handleFS);
       document.removeEventListener("webkitfullscreenchange", handleFS);
     };
-  }, [onUnmute, item.id]);
+  }, [onUnmute, instanceId]);
+
+  // Auto-mute when scrolling away
+  useEffect(() => {
+    const card = videoRef.current?.parentElement;
+    if (!card) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting && isUnmuted) {
+          onUnmute(""); // Mute this and all others
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [isUnmuted, onUnmute, instanceId]);
 
   return (
     <div
@@ -327,7 +345,7 @@ const VideoReelCarousel = ({
   reels, 
   badge = "Real students. Real results.", 
   title, 
-  subtitle = " THEY DIDN’T JUST LEARN AI — THEY USED IT TO START EARNING." 
+  subtitle = "They didn’t just learn AI — they used it to start earning." 
 }: VideoReelCarouselProps) => {
   const [isMobile, setIsMobile] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -365,7 +383,7 @@ const VideoReelCarousel = ({
              <h2 className="heading-2 mb-2 text-secondary-foreground">
        People Who Actually Built
       </h2>
-          <p className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">{subtitle}</p>
+          <p className="text-white/40 text-base md:text-lg font-medium max-w-2xl">{subtitle}</p>
         </div>
      
 

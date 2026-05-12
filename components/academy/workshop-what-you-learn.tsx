@@ -53,7 +53,7 @@ export function WorkshopWhatYouLearn({ items }: WorkshopWhatYouLearnProps) {
           <h2 className="heading-2 mb-2 text-secondary-foreground">
             What You&apos;ll Learn & Build
           </h2>
-          <p className="text-white/40 text-[13px] sm:text-sm font-medium">
+          <p className="text-white/40 text-base md:text-lg font-medium max-w-2xl">
             100% hands-on. No slides. Every minute is building.
           </p>
         </div>
