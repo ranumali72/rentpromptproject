@@ -105,12 +105,14 @@ const IconMaximize = () => (
 
 // ── Single Card Component ─────────────────────────────────────
 const ReelCard = ({ 
-  item, 
+  item,
+  instanceId,
   isMobile, 
   isUnmuted, 
   onUnmute 
 }: { 
-  item: ReelItem; 
+  item: ReelItem;
+  instanceId: string;
   isMobile: boolean;
   isUnmuted: boolean;
   onUnmute: (id: string) => void;
@@ -122,7 +124,7 @@ const ReelCard = ({
   const width = isMobile ? 180 : 250;
   const height = isMobile ? 320 : 445;
 
-  // Sync internal muted state with the prop from parent
+  // Sync muted state with parent
   useEffect(() => {
     if (videoRef.current) {
       videoRef.current.muted = !isUnmuted;
@@ -131,22 +133,26 @@ const ReelCard = ({
 
   const togglePlay = (e: React.MouseEvent) => {
     e.stopPropagation();
-    
-    // If in fullscreen, let the native controls handle it
-    if (document.fullscreenElement === videoRef.current || 
+
+    // If in fullscreen, let native controls handle it
+    if (document.fullscreenElement === videoRef.current ||
         (document as any).webkitFullscreenElement === videoRef.current) return;
 
     const v = videoRef.current;
     if (!v) return;
-    if (v.paused) { 
-      v.play().catch(() => {}); 
+
+    if (v.paused) {
+      // Video is paused → play and unmute
+      v.play().catch(() => {});
       setIsPlaying(true);
-      // Unmute and notify parent
-      onUnmute(item.id);
-    }
-    else { 
-      v.pause(); 
-      setIsPlaying(false); 
+      onUnmute(instanceId);
+    } else if (v.muted) {
+      // Video is playing muted (autoplay state) → just unmute, don't pause
+      onUnmute(instanceId);
+    } else {
+      // Video is playing and unmuted → pause
+      v.pause();
+      setIsPlaying(false);
     }
   };
 
@@ -154,7 +160,7 @@ const ReelCard = ({
     e.stopPropagation();
     if (!videoRef.current) return;
     if (!isUnmuted) {
-      onUnmute(item.id);
+      onUnmute(instanceId);
     } else {
       onUnmute(""); // Mute all
     }
@@ -169,7 +175,7 @@ const ReelCard = ({
       else if ((v as any).webkitEnterFullscreen) (v as any).webkitEnterFullscreen(); // iOS
       
       // Auto unmute and notify parent when going fullscreen
-      onUnmute(item.id);
+      onUnmute(instanceId);
     }
   };
 
@@ -181,7 +187,7 @@ const ReelCard = ({
       const isFS = document.fullscreenElement === v || (document as any).webkitFullscreenElement === v;
       setIsFullscreen(isFS);
       if (isFS) {
-        onUnmute(item.id);
+        onUnmute(instanceId);
       }
     };
     document.addEventListener("fullscreenchange", handleFS);
@@ -374,15 +380,19 @@ const VideoReelCarousel = ({
               animationPlayState: isPaused ? "paused" : "running"
             }}
           >
-            {displayReels.map((reel, idx) => (
-              <ReelCard 
-                key={`${reel.id}-${idx}`} 
-                item={reel} 
-                isMobile={isMobile}
-                isUnmuted={unmutedReelId === reel.id}
-                onUnmute={(id) => setUnmutedReelId(id)}
-              />
-            ))}
+            {displayReels.map((reel, idx) => {
+              const instanceId = `${reel.id}-${idx}`;
+              return (
+                <ReelCard 
+                  key={instanceId}
+                  item={reel}
+                  instanceId={instanceId}
+                  isMobile={isMobile}
+                  isUnmuted={unmutedReelId === instanceId}
+                  onUnmute={setUnmutedReelId}
+                />
+              );
+            })}
           </div>
         </div>
       ) : (
@@ -398,15 +408,19 @@ const VideoReelCarousel = ({
           overflowX: isMobile ? "auto" : "visible",
           scrollbarWidth: "none",
         }}>
-          {reels.map((reel) => (
-            <ReelCard 
-              key={reel.id} 
-              item={reel} 
-              isMobile={isMobile}
-              isUnmuted={unmutedReelId === reel.id}
-              onUnmute={(id) => setUnmutedReelId(id)}
-            />
-          ))}
+          {reels.map((reel, idx) => {
+            const instanceId = `${reel.id}-${idx}`;
+            return (
+              <ReelCard 
+                key={instanceId}
+                item={reel}
+                instanceId={instanceId}
+                isMobile={isMobile}
+                isUnmuted={unmutedReelId === instanceId}
+                onUnmute={setUnmutedReelId}
+              />
+            );
+          })}
         </div>
       )}
 

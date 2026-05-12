@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Workshop, Media } from '@/server/payload-types';
 import { Card, CardContent } from "@/components/ui/card";
 import { Clock, Monitor, Globe, CheckCircle, Users, Award, BookOpen, Target, TrendingUp, Calendar, ArrowRight, Star } from "lucide-react";
@@ -113,6 +113,21 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
   const [workshop, setWorkshop] = useState<Workshop | null>(initialWorkshop);
   const [loading, setLoading] = useState(!initialWorkshop);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isDemoPlaying, setIsDemoPlaying] = useState(false);
+  const [isDemoHovered, setIsDemoHovered] = useState(false);
+  const demoVideoRef = useRef<HTMLVideoElement>(null);
+  const demoContainerRef = useRef<HTMLDivElement>(null);
+
+  const toggleDemoFullscreen = () => {
+    const c = demoContainerRef.current;
+    if (!c) return;
+    if (!document.fullscreenElement) {
+      if (c.requestFullscreen) c.requestFullscreen();
+      else if ((c as any).webkitRequestFullscreen) (c as any).webkitRequestFullscreen();
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen();
+    }
+  };
   const [isQueryModalOpen, setIsQueryModalOpen] = useState(false);
   const [isDownloadingBrochure, setIsDownloadingBrochure] = useState(false);
 
@@ -525,9 +540,8 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
           {/* <p className="text-white/60 text-lg sm:text-xl max-w-2xl mx-auto leading-relaxed font-medium">
             {workshopData.subtitle}
           </p> */}
-
           {/* ── Demo Video Section ── */}
-          <div className="px-4 sm:px-6">
+          <div className="lg:px-4 sm:px-6">
             {(() => {
               const demoVideo = (workshop as any)?.demoVideo;
               const demoVideoUrl = typeof demoVideo === 'object' && demoVideo?.url
@@ -536,23 +550,70 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
               
               return (
                 <div className="relative w-full max-w-2xl mx-auto rounded-2xl overflow-hidden border border-white/10 shadow-[0_24px_64px_rgba(0,0,0,0.6)] mt-2">
-
                   {demoVideoUrl ? (
-                    <>
-                      <video
-                        src={demoVideoUrl}
-                        controls
-                        controlsList="nodownload"
-                        className="w-full h-full object-cover"
-                        poster={getImageUrl()}
+                    <div 
+                      ref={demoContainerRef}
+                      className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden group border border-white/10"
+                      onMouseEnter={() => setIsDemoHovered(true)}
+                      onMouseLeave={() => setIsDemoHovered(false)}
+                    >
+                     <video
+                      ref={demoVideoRef}
+                      src={demoVideoUrl}
+                      controls
+                      controlsList="nodownload"
+                      onPlay={() => setIsDemoPlaying(true)}
+                      onPause={() => setIsDemoPlaying(false)}
+                      className="w-full h-full object-cover cursor-pointer"
+                      poster={getImageUrl()}
+                      onClick={(e) => {
+                      e.preventDefault();
+
+                      const video = demoVideoRef.current;
+
+                      if (!video) return;
+
+                      if (video.paused) {
+                        video.play();
+                      } else {
+                        video.pause();
+                      }
+                      }}
                       />
-                      {/* Optional: Watch This First Overlay (if video is not playing) */}
-                      {/* <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                         <div className="bg-white/10 backdrop-blur-md border border-white/20 px-4 py-2 rounded-full text-[10px] font-bold text-white uppercase tracking-widest">
-                           Watch This First
-                         </div>
-                      </div> */}
-                    </>
+                      
+                      <div className={`absolute inset-0 flex items-center justify-center transition-all duration-300 pointer-events-none z-10 ${(!isDemoPlaying || isDemoHovered) ? 'opacity-100' : 'opacity-0'}`}>
+                        <div 
+                          className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-black/40 backdrop-blur-xl border border-white/20 flex items-center justify-center shadow-2xl cursor-pointer pointer-events-auto active:scale-95 transition-transform"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const v = demoVideoRef.current;
+                            if (!v) return;
+                            if (v.paused) v.play();
+                            else v.pause();
+                          }}
+                        >
+                          {isDemoPlaying ? (
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="white" className="sm:w-12 sm:h-12">
+                              <rect x="6" y="4" width="4" height="16" rx="1" />
+                              <rect x="14" y="4" width="4" height="16" rx="1" />
+                            </svg>
+                          ) : (
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="white" className="ml-2 sm:w-12 sm:h-12">
+                              <path d="M5 3l14 9-14 9V3z" />
+                            </svg>
+                          )}
+                        </div>
+                      </div>
+
+                      <style jsx>{`
+                        video::-webkit-media-controls-fullscreen-button {
+                          display: flex !important;
+                        }
+                        video::-internal-media-controls-fullscreen-button {
+                          display: flex !important;
+                        }
+                      `}</style>
+                    </div>
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center text-center p-8 space-y-4">
                       <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center border border-white/10">
@@ -580,7 +641,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
           </div>
 
           {/* ── NEW TRUST & ENROLLMENT SECTION (Section 1 Ref) ── */}
-          <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+          <div className="max-w-[1400px] mx-auto lg:px-4 sm:px-6">
             
             {/* Primary Action Button */}
             <div className="flex justify-center py-2">
@@ -602,7 +663,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                           className="w-full sm:w-auto min-w-[220px] font-bold py-7 text-base rounded-full hover:scale-[1.03] active:scale-95 transition-all duration-300 shadow-lg shadow-purple-500/10"
               >
                 <span className="text-lg sm:text-2xl tracking-tight">
-                  Enroll Now — {isFree ? 'FREE' : `${workshopData.price}`} →
+                  Enroll Now — {isFree ? 'FREE' : `${workshopData.price}`}
                 </span>
                 {/* Subtle glow effect */}
                 {/* <div className="absolute inset-0 rounded-2xl sm:rounded-3xl bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" /> */}
@@ -612,14 +673,16 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
             {/* Pricing / Offer Bar */}
             {!isFree && (
               <div className="flex justify-center py-3">
-                <div className="inline-flex items-center gap-4 bg-white/[0.03] border border-white/10 rounded-2xl px-6 py-3 backdrop-blur-sm">
-                  {workshopData.originalPrice && (
-                    <span className="text-white/30 line-through text-lg sm:text-xl font-medium">{workshopData.originalPrice}</span>
-                  )}
-                  {workshopData.originalPrice && <span className="text-white text-xl sm:text-2xl font-black">→</span>}
-                  <span className="text-indigo-400 text-xl sm:text-2xl font-black">{workshopData.price}</span>
+                <div className="inline-flex flex-col sm:flex-row items-center gap-3 sm:gap-4 bg-white/[0.03] border border-white/10 rounded-2xl px-5 py-3 backdrop-blur-sm">
+                  <div className="flex items-center gap-3">
+                    {workshopData.originalPrice && (
+                      <span className="text-white/30 line-through text-lg sm:text-xl font-medium">{workshopData.originalPrice}</span>
+                    )}
+                    {workshopData.originalPrice && <span className="text-white text-xl sm:text-2xl font-black">→</span>}
+                    <span className="text-indigo-400 text-xl sm:text-2xl font-black">{workshopData.price}</span>
+                  </div>
                   {workshopData.discountPercent && (
-                    <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[13.5px] sm:text-[14px] font-black uppercase tracking-widest px-4 py-2 rounded-lg ml-2">
+                    <div className="whitespace-nowrap bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[13px] sm:text-[14px] font-black uppercase tracking-widest px-4 py-2 rounded-lg">
                       {workshopData.discountPercent}% OFF · First Batch Only
                     </div>
                   )}

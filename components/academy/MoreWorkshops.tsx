@@ -67,10 +67,10 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
         <div className="flex flex-col items-center w-full bg-transparent  overflow-hidden">
           <div className="w-full flex flex-col items-start sm:items-center mb-6 md:mb-8 space-y-4">
             <p className="heading-2 mb-2 text-secondary-foreground">
-              🎁 Enrol Bonus· Free With Registration 
+              🎁 Enroll Bonus· Free With Registration 
             </p>
             {/* <h2 className="text-[31px] md:text-[43px] lg:text-[67px] font-black text-white tracking-tight leading-tight text-center">
-              🎁 Enrol Bonus · <span className="text-secondary-foreground">Free With Registration </span>
+              🎁 Enroll Bonus · <span className="text-secondary-foreground">Free With Registration </span>
             </h2> */}
             <div className="w-full max-w-4xl flex flex-col items-start sm:items-center gap-2 animate-fade-in-up">
               {/* <div className="w-24 h-1.5 bg-gradient-to-r from-transparent via-secondary-foreground to-transparent mx-auto rounded-full" /> */}
