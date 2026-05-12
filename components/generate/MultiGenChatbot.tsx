@@ -344,6 +344,18 @@ export const MultiGenChatbot = ({
     }
   }, [urlPrompt]);
 
+  // When autoSend=true in URL but user is not logged in, prompt sign-in immediately.
+  // Use ctxUser (not checkUser) so both the user value and isLoadingUser come from
+  // the same context and update in the same render — avoids a one-render gap where
+  // isLoadingUser=false but checkUser hasn't been synced yet, which would falsely
+  // open the modal for logged-in users.
+  useEffect(() => {
+    const urlAutoSend = searchParams?.get("autoSend") === "true";
+    if (urlAutoSend && urlPrompt && !isLoadingUser && !ctxUser) {
+      openModal("signin");
+    }
+  }, [searchParams, urlPrompt, ctxUser, isLoadingUser]);
+
   // Load specific chat when initialChatId is provided (from URL params like background gen banner click)
   useEffect(() => {
     if (initialChatId && checkUser?.id) {
@@ -570,6 +582,10 @@ export const MultiGenChatbot = ({
 
     // Clear background generation state to hide any ongoing generation from previous chat
     clearBackgroundGeneration();
+
+    // Dismiss remix gallery and strip all URL params so ?mode=remix doesn't re-trigger
+    setShowRemixGallery(false);
+    router.replace("/generate/ai-chat", { scroll: false });
   };
 
   const handleDeleteChat = async (chatId: string) => {
@@ -1113,6 +1129,15 @@ export const MultiGenChatbot = ({
   ) => {
     // Guard: still loading or localStorage token present → don't show modal
     if (!requireAuth("signin")) return;
+
+    // requireAuth passes on a stale localStorage token even when the user context
+    // hasn't resolved. If checkUser is still null after that pass, we know the
+    // session is invalid — show the auth modal instead of hitting the balance check.
+    if (!checkUser) {
+      if (!isLoadingUser) openModal("signin");
+      return;
+    }
+
     if (!selectedModel) return;
 
     // Prevent multiple concurrent generations
@@ -2241,11 +2266,12 @@ export const MultiGenChatbot = ({
           const userData = await userRes.json();
           setCoinBalance(userData.data.coinBalance);
 
-          // Show detailed cost info for usage-based pricing
+          // Show detailed cost info for usage-based pricing (skip if free)
           if (hasUsageBasedPricing && purchaseData.details?.costBreakdown) {
             const { costBreakdown } = purchaseData.details;
-            let costInfo = `Cost: ${costBreakdown.totalCost} joules deducted`;
-            toast.success(costInfo);
+            if (costBreakdown.totalCost > 0) {
+              toast.success(`Cost: ${costBreakdown.totalCost} joules deducted`);
+            }
           }
         }
       } else if (purchaseData.status === "error") {
@@ -2347,24 +2373,24 @@ export const MultiGenChatbot = ({
 
   const handleGenerateWrapper = async () => {
     if (!isChatActive) {
-      // Check if user is authenticated before redirecting
-      if (!checkUser && !isLoadingUser && !localStorage.getItem("token")) {
-        // Store prompt and context in sessionStorage for retrieval after sign-in
-        const pendingData = {
-          prompt: prompt,
-          type: activeTab,
-          modelId: selectedModel?.id,
-          images: attachedImages,
-          webSearch: webSearchEnabled,
-        };
+      // Save pending generate context before the auth check so it's available
+      // after the user signs in (regardless of which branch opens the modal).
+      if (!checkUser) {
         sessionStorage.setItem(
           "pendingGenerateData",
-          JSON.stringify(pendingData),
+          JSON.stringify({
+            prompt,
+            type: activeTab,
+            modelId: selectedModel?.id,
+            images: attachedImages,
+            webSearch: webSearchEnabled,
+          }),
         );
-
-        openModal("signin");
-        return;
       }
+
+      // requireAuth handles all cases: logged in, stale token, loading, logged out.
+      // It opens the sign-in modal when the user is definitively not authenticated.
+      if (!requireAuth("signin")) return;
 
       // Validate required image/video BEFORE redirecting
       if (selectedModel) {
@@ -2580,6 +2606,7 @@ export const MultiGenChatbot = ({
           }}
           onShowBattleArena={() => router.push("/generate/ai-chat/prompt-battle")}
           onShowRemixGallery={() => router.push("/generate/ai-chat?mode=remix")}
+          user={checkUser}
         />
       )}
 
@@ -3897,7 +3924,7 @@ export const MultiGenChatbot = ({
                       { id: "audio", label: "Audio", icon: Music },
                       { id: "video", label: "Video", icon: Video },
                     ]}
-                    className="flex-none mb-4 pt-2"
+                    className="flex-none mb-4 pt-2 px-3 md:px-0"
                     checkUser={checkUser}
                   />
                 </>
