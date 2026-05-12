@@ -80,37 +80,69 @@ function AnalyticsCore({ userId, userPlan }: { userId?: string; userPlan?: strin
   const identifiedUserId = useRef<string | null>(null)
 
   // ── One-time init ─────────────────────────────────────────────────────────
+  // Deferred via requestIdleCallback so rrweb's DOM snapshot + style injection
+  // (from @amplitude/unified session replay) never blocks the first paint.
   useEffect(() => {
     if (initialized.current) return
-    initAmplitude()
-    if (!isReady()) return
 
-    const utm = captureUTMs(window.location.href)
-    persistUTM(utm)
-    const persisted = getUTM()
+    const run = () => {
+      if (initialized.current) return
+      initAmplitude()
+      if (!isReady()) return
 
-    sessionStart.current = Date.now()
+      const utm = captureUTMs(window.location.href)
+      persistUTM(utm)
+      const persisted = getUTM()
 
-    // ✅ SESSION_STARTED: fires only ONCE per browser tab session (not on every
-    // hard refresh). isNewBrowserSession() writes a sessionStorage flag so
-    // subsequent full reloads within the same tab skip this event.
-    if (isNewBrowserSession()) {
-      trackEvent('SESSION_STARTED', {
-        device_type: getDeviceType(),
-        landing_page: window.location.pathname,
-        referrer: document.referrer || undefined,
-        ...persisted,
-      } as any)
+      sessionStart.current = Date.now()
+
+      if (isNewBrowserSession()) {
+        trackEvent('SESSION_STARTED', {
+          device_type: getDeviceType(),
+          landing_page: window.location.pathname,
+          referrer: document.referrer || undefined,
+          ...persisted,
+        } as any)
+      }
+
+      // identifyUser effect already ran on mount but isReady() was false then.
+      // If the user was already logged in at page load, identify them now.
+      if (userId && identifiedUserId.current !== userId) {
+        identifiedUserId.current = userId
+        identifyUser(userId, { ...(userPlan ? { plan: userPlan } : {}) })
+      }
+
+      // The route-change effect already ran on mount but skipped because
+      // initialized.current was false. Fire PAGE_VIEWED for the landing page now.
+      if (prevPath.current === null) {
+        pageCount.current += 1
+        trackEvent('PAGE_VIEWED', {
+          page_path: pathname,
+          page_title: document.title || undefined,
+          referrer: document.referrer || undefined,
+          ...persisted,
+        } as any)
+        prevPath.current = pathname
+        scrollCleanup.current = attachScrollDepth(pathname)
+      }
+
+      const onUnload = () => {
+        const duration = Math.round((Date.now() - sessionStart.current) / 1000)
+        trackEvent('SESSION_ENDED', { session_duration: duration, pages_viewed: pageCount.current })
+      }
+      window.addEventListener('beforeunload', onUnload)
+      initialized.current = true
     }
 
-    const onUnload = () => {
-      const duration = Math.round((Date.now() - sessionStart.current) / 1000)
-      trackEvent('SESSION_ENDED', { session_duration: duration, pages_viewed: pageCount.current })
+    // requestIdleCallback defers until after first paint + layout are done.
+    // Fallback setTimeout(1000) covers Safari which lacks requestIdleCallback.
+    if ('requestIdleCallback' in window) {
+      const id = requestIdleCallback(run, { timeout: 3000 })
+      return () => cancelIdleCallback(id)
+    } else {
+      const id = setTimeout(run, 1000)
+      return () => clearTimeout(id)
     }
-    window.addEventListener('beforeunload', onUnload)
-    initialized.current = true
-
-    return () => window.removeEventListener('beforeunload', onUnload)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Identify user whenever userId changes ─────────────────────────────────
