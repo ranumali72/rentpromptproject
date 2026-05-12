@@ -6,7 +6,7 @@ import * as amplitude from '@amplitude/analytics-browser'
 // NEVER hardcode a fallback key here. Set NEXT_PUBLIC_AMPLITUDE_API_KEY in your
 // .env / production environment. Missing key → silent no-op (no crashes).
 const API_KEY = process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY ?? ''
-const IS_PROD = process.env.NEXT_PUBLIC_SERVER_ENV === 'prod'
+const IS_PROD = process.env.NODE_ENV === 'production'
 
 if (!IS_PROD && API_KEY) {
   console.info('[Amplitude] Non-production environment — events suppressed.')
