@@ -217,7 +217,8 @@ export default function WorkshopEnrollCTA({
                     size="lg"
                     className="w-full py-8 text-lg font-black rounded-2xl active:scale-[0.98] transition-all duration-300 shadow-xl shadow-secondary-foreground/10 flex items-center justify-center gap-3"
                   >
-                    Enroll Now — {priceDisplay} <ArrowRight className="w-5 h-5" />
+                    Enroll Now — {priceDisplay}
+                    {/* <ArrowRight className="w-5 h-5" /> */}
                   </Button>
 
                   {/* Steps moved inside the card for mobile */}
