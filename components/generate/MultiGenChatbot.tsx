@@ -1860,7 +1860,8 @@ export const MultiGenChatbot = ({
             mediaUrl,
             activeTab as "audio" | "video",
           );
-          usageData.duration = actualDuration;
+          // Round to nearest whole second for usage-based billing (video models)
+          usageData.duration = activeTab === "video" ? Math.round(actualDuration) : actualDuration;
         }
         handlePurchase(selectedModel, usageData);
 

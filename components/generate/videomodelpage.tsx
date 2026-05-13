@@ -28,7 +28,7 @@ interface Model {
   type: string;
   organization: string;
   cost: number;
-  commission: number;
+  commision: number; // backend field (single 's') — actual Payload field name
   enablePrompt: boolean;
   imageinput: boolean;
   imageinputopt: boolean;
@@ -37,6 +37,7 @@ interface Model {
   provider: string;
   examples: { example: string; id: string }[];
   replicatetextsettings: string[];
+  costPerSecond?: number;
   // Note: `replicateimagesettings` is now part of `settings`
 }
 
@@ -160,6 +161,44 @@ const VideoModelDetails = () => {
     }
   }, [ctxUser, isLoadingUser]);
 
+  // ── Measure the actual duration of a remote video by loading it into a
+  //    temporary <video> element. Returns 0 if the URL is unreachable or the
+  //    browser cannot determine metadata within 10 seconds.
+  const getVideoDuration = (url: string): Promise<number> =>
+    new Promise((resolve) => {
+      try {
+        const vid = document.createElement("video");
+        vid.preload = "metadata";
+        vid.crossOrigin = "anonymous";
+
+        const cleanup = () => {
+          vid.src = "";
+          vid.load();
+        };
+
+        const timeout = setTimeout(() => {
+          cleanup();
+          resolve(0);
+        }, 10_000);
+
+        vid.onloadedmetadata = () => {
+          clearTimeout(timeout);
+          const duration = isFinite(vid.duration) ? vid.duration : 0;
+          cleanup();
+          resolve(duration);
+        };
+
+        vid.onerror = () => {
+          clearTimeout(timeout);
+          cleanup();
+          resolve(0);
+        };
+
+        vid.src = url;
+      } catch {
+        resolve(0);
+      }
+    });
 
   const pollForVideo = async (predictionId: string): Promise<string | null> => {
     const MAX_POLLS = 120; // 120 × 5s = 10 minutes max
@@ -332,57 +371,82 @@ const VideoModelDetails = () => {
 
       setSpinLoading(false);
 
-      const purchaseResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,
+      // ── Measure actual video duration for usage-based billing ──
+      // Round to nearest whole second so billing isn't charged for fractional seconds.
+      const videoDuration = Math.round(await getVideoDuration(videoUrl));
+
+      // ── Try usage-based billing first (cost per second × duration) ──
+      //    Falls back to flat-rate if the model isn't configured for usage pricing.
+      let purchaseResponse = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateUsageBased`,
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { "Content-Type": "application/json" },
           credentials: "include",
           body: JSON.stringify({
             modelId: model?.id,
+            usage: { duration: videoDuration },
           }),
         },
       );
 
-      const data = await purchaseResponse.json();
+      // If model doesn't have costPerSecond configured, fall back to flat-rate
+      if (!purchaseResponse.ok) {
+        const errData = await purchaseResponse.json().catch(() => ({}));
+        const isFixedPricingModel =
+          purchaseResponse.status === 400 &&
+          errData?.message?.includes("fixed pricing");
 
+        if (isFixedPricingModel) {
+          purchaseResponse = await fetch(
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              credentials: "include",
+              body: JSON.stringify({ modelId: model?.id }),
+            },
+          );
+        } else {
+          toast.error(errData?.message || "Failed to process purchase");
+        }
+      }
+
+      const data = await purchaseResponse.json().catch(() => ({}));
+
+      // ── Refresh coin balance after purchase ──
       try {
-        const storedToken = typeof window !== "undefined" ? localStorage.getItem("token") : null;
-        const headers: Record<string, string> = { "Content-Type": "application/json" };
+        const storedToken =
+          typeof window !== "undefined" ? localStorage.getItem("token") : null;
+        const headers: Record<string, string> = {
+          "Content-Type": "application/json",
+        };
         if (storedToken) {
           headers["Authorization"] = `Bearer ${storedToken}`;
         }
         const userRes = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          {
-            credentials: "include",
-            headers,
-          },
+          { credentials: "include", headers },
         );
 
-        if (!userRes.ok) {
-          throw new Error("Failed to fetch updated user data");
-        }
+        if (!userRes.ok) throw new Error("Failed to fetch updated user data");
 
-        const data = await userRes.json();
-        const userData = data.data || data.user || data;
-        if (userData && typeof userData.coinBalance !== "undefined") {
-          setCoinBalance(userData.coinBalance);
+        const userData = await userRes.json();
+        const user = userData.data || userData.user || userData;
+        if (user && typeof user.coinBalance !== "undefined") {
+          setCoinBalance(user.coinBalance);
         }
       } catch (fetchError) {
         console.error("❌ Error fetching coin balance:", fetchError);
-        // Silently fail to avoid showing an alarming error toast on successful generation
+        // Silently fail — generation already succeeded
       }
 
       // Clear localStorage after successful generation
       localStorage.removeItem(STORAGE_KEY_FORM);
 
-      if (data.status === "success" && model.cost > 0) {
+      if (data.status === "success" && (model.cost > 0 || videoDuration > 0)) {
         toast.success("Credits has been deducted for this run");
-      }
-      if (data.status === "success" && model.cost === 0) {
+      } else if (data.status === "success") {
         toast.success("Successfully run");
       }
     } catch (error: any) {
@@ -460,6 +524,8 @@ const VideoModelDetails = () => {
     );
   if (!model) return <p>No model found.</p>;
 
+  const totalCost = (model.costPerSecond || 0) + (model.commision || 0);
+
   return (
     <div className="min-h-screen pt-16 pb-10">
       <div className="px-4 md:px-6">
@@ -476,14 +542,14 @@ const VideoModelDetails = () => {
               <div className="card-subtitle bg-secondary text-card-foreground px-3 py-2 rounded-md shadow-md">
                 <span className="mb-1 flex items-center card-title">
                   Cost :
-                  {model.cost + model.commission === 0 ? (
+                  {model.cost + (model.commision || 0) === 0 &&
+                  !model.costPerSecond ? (
                     <span className="font-bold text-card-foreground text-xl ml-1 card-title">
                       Free
                     </span>
                   ) : (
                     <>
                       <span className="font-bold text-card-foreground text-xl ml-1 flex items-center card-title">
-                        {model.cost}
                         <Image
                           src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                           alt="Coin"
@@ -491,9 +557,8 @@ const VideoModelDetails = () => {
                           height={20}
                           className="inline ml-[1px] mt-[3px]"
                         />
-                      </span>
-                      <span className="text-lg ml-1 mt-[3px] card-subtitle text-card-foreground">
-                        credits
+                        {model.costPerSecond ? totalCost : model.cost}
+                        {model.costPerSecond ? " / sec" : "credits"}
                       </span>
                     </>
                   )}
