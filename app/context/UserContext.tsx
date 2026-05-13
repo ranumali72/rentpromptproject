@@ -128,7 +128,9 @@ export const UserProvider: React.FC<{
   }, []);
 
   /**
-   * Login tracking + verification modal logic
+   * Login tracking + verification modal logic.
+   * sessionStorage persists across page refreshes within the same tab but clears
+   * when the tab is closed — so we only call record-login once per tab session.
    */
   useEffect(() => {
     const userId = (user as any)?.id;
@@ -136,6 +138,10 @@ export const UserProvider: React.FC<{
 
     if (hasRecordedLogin.current) return;
     hasRecordedLogin.current = true;
+
+    const sessionKey = `login_recorded_${userId}`;
+    if (typeof window !== "undefined" && sessionStorage.getItem(sessionKey)) return;
+    if (typeof window !== "undefined") sessionStorage.setItem(sessionKey, "1");
 
     const serverUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL ?? "";
 

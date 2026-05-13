@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Download,
@@ -13,6 +14,8 @@ import {
   RefreshCw,
   Pencil,
   Volume2,
+  Maximize2,
+  X,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -237,6 +240,13 @@ export const MessageList: React.FC<MessageListProps> = ({
   activeTab,
   selectedModel,
 }) => {
+  const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   // Helper function to handle image pinning with model validation
   const handlePinImage = (imageContent: string) => {
     // Check if model supports image input
@@ -269,7 +279,7 @@ export const MessageList: React.FC<MessageListProps> = ({
             className={cn(
               "rounded-2xl shadow-sm max-w-[95%] md:max-w-[85%]",
               msg.role === "user"
-                ? "bg-white/[0.05] border border-white/10 text-white rounded-2xl px-4 py-2"
+                ? "bg-transparent border-0 shadow-none p-0 text-white flex flex-col items-end w-full"
                 : msg.type === "image" ||
                     msg.type === "audio" ||
                     msg.type === "video"
@@ -289,7 +299,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                   (a: any) =>
                     (a.type === "image" || a.type === "video") && a.url,
                 ))) ? (
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2 items-end w-full">
                 {/* Media row: images + video side by side on md+, stacked on mobile */}
                 {((typeof msg.content === "object" &&
                   (msg.content.images?.length > 0 ||
@@ -300,7 +310,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                       (a: any) =>
                         (a.type === "image" || a.type === "video") && a.url,
                     ))) && (
-                  <div className="flex flex-col md:flex-row flex-wrap gap-2">
+                  <div className="flex flex-col md:flex-row flex-wrap gap-2 justify-end items-end w-full">
                     {/* Images from content (current session: base64) */}
                     {typeof msg.content === "object" &&
                       (msg.content.images?.length > 0 || msg.content.image) && (
@@ -313,7 +323,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                               key={imgIdx}
                               src={imgUrl}
                               alt={`User Upload ${imgIdx + 1}`}
-                              className="max-w-[200px] max-h-[200px] object-cover rounded-lg border border-white/10 flex-shrink-0"
+                              className="max-w-[120px] max-h-[120px] md:max-w-[200px] md:max-h-[200px] object-cover rounded-lg border border-white/10 flex-shrink-0"
                             />
                           ))}
                         </>
@@ -333,16 +343,16 @@ export const MessageList: React.FC<MessageListProps> = ({
                             alt={
                               attachment.name || `Attached Image ${imgIdx + 1}`
                             }
-                            className="max-w-[200px] max-h-[200px] object-cover rounded-lg border border-white/10 flex-shrink-0"
+                            className="max-w-[120px] max-h-[120px] md:max-w-[200px] md:max-h-[200px] object-cover rounded-lg border border-white/10 flex-shrink-0"
                           />
                         ))}
 
                     {/* Video from content (current session) */}
                     {typeof msg.content === "object" && msg.content.video && (
-                      <div className="relative rounded-lg overflow-hidden border border-violet-500/30 bg-black/40 w-[200px] flex-shrink-0">
+                      <div className="relative rounded-lg overflow-hidden border border-violet-500/30 bg-black/40 w-[120px] md:w-[200px] flex-shrink-0">
                         <video
                           src={msg.content.video}
-                          className="w-full max-h-[200px] object-cover rounded-lg"
+                          className="w-full max-h-[120px] md:max-h-[200px] object-cover rounded-lg"
                           controls
                           muted
                         />
@@ -359,11 +369,11 @@ export const MessageList: React.FC<MessageListProps> = ({
                         .map((attachment: any, vidIdx: number) => (
                           <div
                             key={`att-vid-${vidIdx}`}
-                            className="relative rounded-lg overflow-hidden border border-violet-500/30 bg-black/40 w-[200px] flex-shrink-0"
+                            className="relative rounded-lg overflow-hidden border border-violet-500/30 bg-black/40 w-[120px] md:w-[200px] flex-shrink-0"
                           >
                             <video
                               src={attachment.url}
-                              className="w-full max-h-[200px] object-cover rounded-lg"
+                              className="w-full max-h-[120px] md:max-h-[200px] object-cover rounded-lg"
                               controls
                               muted
                             />
@@ -376,7 +386,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                 )}
 
                 {/* Display prompt text */}
-                <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed opacity-90">
+                <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed opacity-90 bg-white/[0.05] border border-white/10 text-white rounded-2xl px-4 py-2 w-fit">
                   {typeof msg.content === "object"
                     ? msg.content.prompt
                     : msg.content}
@@ -384,7 +394,7 @@ export const MessageList: React.FC<MessageListProps> = ({
               </div>
             ) : (
               msg.role === "user" && (
-                <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed opacity-90">
+                <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed opacity-90 bg-white/[0.05] border border-white/10 text-white rounded-2xl px-4 py-2 w-fit">
                   {msg.content}
                 </p>
               )
@@ -452,7 +462,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                 {msg.type === "image" && (
                   <div className="space-y-2">
                     {/* Image - Clean without border */}
-                    <div className="relative max-w-lg w-full aspect-square">
+                    <div className="relative max-w-lg w-full">
                       <AnimatePresence mode="wait">
                         {(() => {
                           const isValidUrl =
@@ -466,7 +476,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="absolute inset-0 z-10"
+                            className="w-full"
                           >
                             <MediaLoadingPlaceholder type="image" />
                           </motion.div>
@@ -476,20 +486,30 @@ export const MessageList: React.FC<MessageListProps> = ({
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             transition={{ duration: 0.8 }}
-                            className="relative z-20"
+                            className="relative"
                           >
                             <img
                               src={msg.content}
                               alt="AI Generated"
-                              className="rounded-2xl w-full h-full object-cover shadow-2xl border border-white/10"
+                              onClick={() => setFullscreenImage(msg.content)}
+                              className="rounded-2xl w-full h-auto object-contain shadow-2xl border border-white/10 cursor-pointer"
                               onLoad={(e) => {
                                 (e.target as HTMLImageElement).classList.add(
                                   "opacity-100",
                                 );
                               }}
                             />
-
-                            {/* Actions overlay could go here if needed, but we have action bar below */}
+                            {/* Fullscreen button – top-right corner */}
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setFullscreenImage(msg.content);
+                              }}
+                              className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/50 hover:bg-black/80 text-white/80 hover:text-white transition-all backdrop-blur-sm hidden sm:flex"
+                              title="View fullscreen"
+                            >
+                              <Maximize2 className="w-4 h-4" />
+                            </button>
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -602,31 +622,15 @@ export const MessageList: React.FC<MessageListProps> = ({
                         }}
                       />
 
-                      {/* More Options */}
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all">
-                            <MoreVertical className="w-4 h-4" />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start" className="w-48">
-                          <DropdownMenuItem
-                            onClick={() => window.open(msg.content, "_blank")}
-                            className="gap-2 cursor-pointer"
-                          >
-                            <ExternalLink className="w-4 h-4" />
-                            Open in New Tab
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            onClick={() => handlePublishClick(msg)}
-                            className="gap-2 cursor-pointer text-purple-500 font-medium"
-                          >
-                            <Globe className="w-4 h-4" />
-                            Publish to Prompt Battle
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                      {/* Publish – highlighted CTA */}
+                      <button
+                        onClick={() => handlePublishClick(msg)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white text-xs font-semibold transition-all shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 ml-1"
+                        title="Publish to community"
+                      >
+                        <Globe className="w-3.5 h-3.5" />
+                        Publish
+                      </button>
                     </div>
                   </div>
                 )}
@@ -919,7 +923,7 @@ export const MessageList: React.FC<MessageListProps> = ({
             msg.content && (
               <div className="flex items-center gap-1 mt-2">
                 {/* Model Name - Subtle label */}
-                <span className="text-[10px] text-white/20 uppercase tracking-[0.2em] font-bold mr-3">
+                <span className="text-[10px] text-muted-foreground hover:text-white/40 uppercase tracking-[0.2em] font-bold mr-3">
                   {msg.modelName || "AI Assistant"}
                 </span>
 
@@ -933,7 +937,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                     navigator.clipboard.writeText(content);
                     toast.success("Copied!");
                   }}
-                  className="p-1 rounded-md hover:bg-white/5 text-white/30 hover:text-white/60 transition-all"
+                  className="p-1 rounded-md hover:bg-white/5 text-muted-foreground hover:text-foreground transition-all"
                   title="Copy"
                 >
                   <Copy className="w-3.5 h-3.5" />
@@ -954,7 +958,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                     setPinnedContexts((prev) => [...prev, pinnedItem]);
                     toast.success("Pinned!");
                   }}
-                  className="p-1 rounded-md hover:bg-white/5 text-white/30 hover:text-white/60 transition-all"
+                  className="p-1 rounded-md hover:bg-white/5 text-muted-foreground hover:text-foreground transition-all"
                   title="Pin"
                 >
                   <Pin className="w-3.5 h-3.5" />
@@ -985,7 +989,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                         toast.success("Prompt loaded!");
                       }
                     }}
-                    className="p-1 rounded-md hover:bg-white/5 text-white/30 hover:text-white/60 transition-all"
+                    className="p-1 rounded-md hover:bg-white/5 text-muted-foreground hover:text-foreground transition-all"
                     title="Regenerate"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
@@ -1015,7 +1019,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                   }
                   toast.success("Loaded to input for editing");
                 }}
-                className="p-1 rounded-md hover:bg-white/5 text-muted-foreground hover:text-white/40 transition-all"
+                className="p-1 rounded-md hover:bg-white/5 text-muted-foreground hover:text-foreground transition-all"
                 title="Edit prompt"
               >
                 <Pencil className="w-3 h-3" />
@@ -1031,7 +1035,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                   navigator.clipboard.writeText(content);
                   toast.success("Copied to clipboard!");
                 }}
-                className="p-1 rounded-md hover:bg-white/5 text-muted-foreground hover:text-white/40 transition-all"
+                className="p-1 rounded-md hover:bg-white/5 text-muted-foreground hover:text-foreground transition-all"
                 title="Copy to clipboard"
               >
                 <Copy className="w-3 h-3" />
@@ -1091,6 +1095,51 @@ export const MessageList: React.FC<MessageListProps> = ({
       )}
 
       <div ref={scrollToBottomRef} />
+
+      {/* Fullscreen Image Lightbox */}
+      {mounted && typeof document !== "undefined" && createPortal(
+        <AnimatePresence>
+          {fullscreenImage && (
+            <motion.div
+              key="fullscreen-overlay"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-[99999] bg-black/95 flex items-center justify-center p-4"
+              onClick={() => setFullscreenImage(null)}
+            >
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setFullscreenImage(null);
+                }}
+                className="absolute top-4 right-4 bg-white/10 hover:bg-white/20 text-white rounded-full p-2 transition-colors z-[110]"
+                aria-label="Close full image"
+              >
+                <X className="w-6 h-6" />
+              </button>
+
+              <div
+                className="relative w-full h-full max-w-6xl max-h-[85vh] flex items-center justify-center p-4 lg:p-10"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <motion.img
+                  key="fullscreen-img"
+                  initial={{ scale: 0.92, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.92, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  src={fullscreenImage}
+                  alt="Fullscreen view"
+                  className="object-contain absolute inset-0 w-full h-full"
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </div>
   );
 };

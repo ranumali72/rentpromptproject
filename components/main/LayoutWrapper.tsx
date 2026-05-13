@@ -49,9 +49,11 @@ export default function LayoutWrapper({
           </div>
         )}
 
-        {/* Main Content */}
-        <div className="flex flex-1 flex-col text-foreground min-h-[100dvh] overflow-hidden">
-          <main className="flex-1 w-full ">{children}</main>
+        {/* Main Content — shifts right to clear the fixed sidebar */}
+        <div
+          className="flex flex-1 flex-col text-foreground min-h-[100dvh] overflow-hidden"
+        >
+          <main className="flex-1 w-full">{children}</main>
 
           {/* Footer */}
           {!useBareLayout && <FooterItems />}
