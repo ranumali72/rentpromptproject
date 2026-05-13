@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useUser } from "@/app/context/UserContext";
 import { useAuthGuard } from "@/app/hooks/use-auth-guard";
@@ -102,7 +102,6 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu";
-import { BackgroundBeams } from "@/components/ui/background-beams";
 import { CommunityRemixGallery } from "./CommunityRemixGallery";
 import { PromptBattleArena } from "./PromptBattleArena";
 import InfiniteDiscoverSection from "./InfiniteDiscoverSection";
@@ -248,7 +247,6 @@ export const MultiGenChatbot = ({
   const abortControllerRef = useRef<AbortController | null>(null); // For cancelling fetch requests
   const axiosCancelTokenRef = useRef<any>(null); // For cancelling axios requests
   const isCancelledRef = useRef(false); // Track if user cancelled generation
-  const [textareaHeight, setTextareaHeight] = useState(0); // Track textarea height for indicator positioning
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
   const [checkUser, setCheckUser] = useState<any>(null);
@@ -603,7 +601,7 @@ export const MultiGenChatbot = ({
   };
 
   // Handle Community Remix
-  const handleRemix = async (
+  const handleRemix = useCallback(async (
     prompt: string,
     modelName: string,
     generationId: string,
@@ -627,7 +625,6 @@ export const MultiGenChatbot = ({
 
       if (matchingModel) {
         setSelectedModel(matchingModel);
-        // toast.success(`Model "${matchingModel.name}" selected!`);
       }
     }
 
@@ -640,14 +637,14 @@ export const MultiGenChatbot = ({
       console.error("Failed to track remix:", error);
       // Don't block UI if tracking fails
     }
-  };
+  }, [models]);
 
   const handleImageRemix = (imageUrl: string) => {
     // Placeholder for future image-to-image or image context feature
     toast.info("Image remix coming soon");
   };
 
-  const handlePublishClick = (msg: Message) => {
+  const handlePublishClick = useCallback((msg: Message) => {
     if (!msg.content || typeof msg.content !== "string") return; // Only support string content (url) for now
     setPublishData({
       prompt:
@@ -660,7 +657,7 @@ export const MultiGenChatbot = ({
       modelName: msg.modelName,
     });
     setShowPublishModal(true);
-  };
+  }, [messages, selectedModel]);
 
   // New Engagement States
   const [isListening, setIsListening] = useState(false);
@@ -690,24 +687,12 @@ export const MultiGenChatbot = ({
 
   const adjustTextareaHeight = (element: HTMLTextAreaElement | null) => {
     if (!element) return;
-    setTimeout(() => {
-      element.style.height = "auto";
-      element.style.height = `${element.scrollHeight}px`;
-
-      // Track the parent container height for free tier indicator positioning
-      const container = element.closest(".w-full.max-w-3xl");
-      if (
-        container &&
-        messages.length === 0 &&
-        !isLoadingMessages &&
-        !activeChatId
-      ) {
-        setTextareaHeight(container.clientHeight);
-      }
-    }, 0);
+    if (element.dataset.expanded === "true") return;
+    element.style.height = "auto";
+    element.style.height = `${element.scrollHeight}px`;
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     adjustTextareaHeight(landingTextareaRef.current);
     adjustTextareaHeight(chatTextareaRef.current);
   }, [prompt, activeTab, messages.length, isLoadingMessages, activeChatId]);
@@ -2300,7 +2285,7 @@ export const MultiGenChatbot = ({
   }, [messages, isGenerating]);
 
   // Handle Download for a specific message
-  const handleMessageDownload = async (msg: Message) => {
+  const handleMessageDownload = useCallback(async (msg: Message) => {
     if (!msg.content) return;
     toast.info("Downloading...");
     try {
@@ -2367,7 +2352,7 @@ export const MultiGenChatbot = ({
       console.error("Download error:", error);
       toast.error("Download failed");
     }
-  };
+  }, [modelSettings]);
 
   // Use external prop control if provided, otherwise fallback to local message state
   const handleFullLayout = isChatActive;
@@ -2614,8 +2599,6 @@ export const MultiGenChatbot = ({
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col relative h-full overflow-hidden min-w-0">
         <div className="flex flex-col h-full w-full max-w-full relative overflow-hidden">
-          <BackgroundBeams className="absolute inset-0 z-0 opacity-40" />
-
           {/* Feature Overlays */}
           <CommunityRemixGallery
             isOpen={showRemixGallery}
