@@ -136,32 +136,21 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
     const v = demoVideoRef.current;
     if (!v) return;
 
-    const handleNativeClick = (e: MouseEvent) => {
-      // Toggle play on click, but ignore clicks on bottom controls (approx 60px)
-      const rect = v.getBoundingClientRect();
-      const clickY = e.clientY - rect.top;
-      if (clickY < rect.height - 60) {
-        if (v.paused) v.play();
-        else v.pause();
-      }
-    };
-
+    // Auto-mute + pause when video scrolls out of view
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) {
           v.muted = true;
           setIsDemoPlaying(false);
-          v.pause(); // Pause or mute based on user preference? User said "mute kr dena"
+          v.pause();
         }
       },
       { threshold: 0.1 }
     );
 
-    v.addEventListener('click', handleNativeClick);
     observer.observe(v);
 
     return () => {
-      v.removeEventListener('click', handleNativeClick);
       observer.disconnect();
     };
   }, []);
@@ -591,6 +580,22 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                       className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden group border border-white/10"
                       onMouseEnter={() => setIsDemoHovered(true)}
                       onMouseLeave={() => setIsDemoHovered(false)}
+                      onClick={(e) => {
+                        // Fullscreen mode mein native controls handle karte hain
+                        if (document.fullscreenElement) return;
+                        const v = demoVideoRef.current;
+                        if (!v) return;
+                        // Bottom controls bar (~54px) pe click ignore karo
+                        const rect = (e.currentTarget as HTMLDivElement).getBoundingClientRect();
+                        const clickY = e.clientY - rect.top;
+                        if (clickY > rect.height - 54) return;
+                        if (v.paused) {
+                          v.muted = false;
+                          v.play();
+                        } else {
+                          v.pause();
+                        }
+                      }}
                     >
                      <video
                       ref={demoVideoRef}
@@ -611,8 +616,12 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                             e.stopPropagation();
                             const v = demoVideoRef.current;
                             if (!v) return;
-                            if (v.paused) v.play();
-                            else v.pause();
+                            if (v.paused) {
+                              v.muted = false; // Unmute when user manually plays
+                              v.play();
+                            } else {
+                              v.pause();
+                            }
                           }}
                         >
                           {isDemoPlaying ? (
