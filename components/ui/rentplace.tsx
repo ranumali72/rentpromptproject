@@ -1310,7 +1310,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
 
   const aiAppFilters = useMemo(() => {
     const nextFilters: Record<string, string[]> = {
-      getprompt: ["false"],
     };
 
     if (queryParams.generationType?.length) {
