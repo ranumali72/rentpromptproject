@@ -143,7 +143,8 @@ export default function WorkshopEnrollCTA({
                 size="lg"
                 className="px-12 py-8 text-lg font-black rounded-2xl hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 shadow-xl shadow-secondary-foreground/10 flex items-center gap-4"
               >
-                Enroll Now — {priceDisplay} <ArrowRight className="w-5 h-5" />
+                Enroll Now — {priceDisplay} 
+                {/* <ArrowRight className="w-5 h-5" /> */}
               </Button>
             </div>
           </div>
