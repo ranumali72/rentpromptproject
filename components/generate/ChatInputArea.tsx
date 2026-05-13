@@ -171,7 +171,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 
   // ─── Settings panel content ──────────────────────────────────────────────
   const settingsPanel = (
-    <DropdownMenuContent className="w-[300px] p-0" align="end" sideOffset={8} onCloseAutoFocus={(e) => e.preventDefault()}>
+    <DropdownMenuContent className="w-[300px] p-0 overflow-hidden" align="end" sideOffset={8} onCloseAutoFocus={(e) => e.preventDefault()}>
       <div className="px-4 py-3 border-b border-border/50 bg-gradient-to-r from-secondary/50 to-transparent">
         <p className="text-sm font-semibold">Model Settings</p>
         <p className="text-[11px] text-muted-foreground mt-0.5">{selectedModel?.name}</p>
@@ -179,7 +179,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
       {!hasSettingsPanel ? (
         <div className="p-4 text-sm text-muted-foreground text-center">No settings available for this model</div>
       ) : (
-        <div className="p-3 max-h-[350px] overflow-y-auto">
+        <div
+          className="p-3 max-h-[350px] overflow-y-auto overflow-x-hidden no-scrollbar"
+          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+        >
           <ModelSettings settings={modelSettings} model={modelForSettings as any} onSettingsChange={handleSettingsChange} showAdvancedSettings compact />
         </div>
       )}
@@ -190,7 +193,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
     <>
       {/* ── Mobile: Settings bottom sheet ───────────────────────────────── */}
       {showMobileSettings && (
-        <div className="md:hidden fixed inset-0 z-[100] flex items-end">
+        <div className="md:hidden fixed inset-0 z-[100] flex items-end" onTouchMove={(e) => e.stopPropagation()}>
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowMobileSettings(false)} />
           <div className="relative w-full bg-background rounded-t-3xl border-t border-border/50 max-h-[80vh] overflow-hidden animate-in slide-in-from-bottom duration-300">
             <div className="flex items-center justify-between p-4 border-b border-border/50">
@@ -207,7 +210,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-4 overflow-y-auto max-h-[60vh] no-scrollbar">
+            <div
+              className="p-4 overflow-y-auto overflow-x-hidden max-h-[60vh] no-scrollbar overscroll-contain"
+              style={{ scrollbarWidth: "none", msOverflowStyle: "none", overscrollBehavior: "contain" }}
+            >
               {hasSettingsPanel ? (
                 <ModelSettings settings={modelSettings} model={modelForSettings as any} onSettingsChange={handleSettingsChange} showAdvancedSettings compact={false} />
               ) : (
@@ -349,8 +355,14 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 </div>
               </button>
               <button
-                onClick={() => { setShowMobileSettings(true); setShowMobilePlusMenu(false); }}
-                className="flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl bg-[#1a1a24] hover:bg-[#22222f] border border-white/[0.06] transition-all active:scale-95">
+                onClick={() => { if (!hasSettingsPanel) return; setShowMobileSettings(true); setShowMobilePlusMenu(false); }}
+                disabled={!hasSettingsPanel}
+                className={cn(
+                  "flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border",
+                  !hasSettingsPanel
+                    ? "bg-white/[0.03] opacity-40 border-transparent cursor-not-allowed"
+                    : "bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]"
+                )}>
                 <div className="w-12 h-12 rounded-full bg-slate-500/15 flex items-center justify-center">
                   <Settings2 className="w-5 h-5 text-slate-400" />
                 </div>
@@ -764,8 +776,8 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 {attachedImages.map((img, idx) => (
                   <div key={idx} className="relative flex-shrink-0">
                     <img src={img} className="h-14 w-14 object-cover rounded-xl border border-border" alt="" />
-                    <button onClick={() => setAttachedImages((p) => p.filter((_, i) => i !== idx))} className="absolute -top-1.5 -right-1.5 bg-destructive text-white rounded-full p-0.5 shadow-md">
-                      <X className="w-3 h-3" />
+                    <button onClick={() => setAttachedImages((p) => p.filter((_, i) => i !== idx))} className="absolute -top-4 -right-2.5  text-white rounded-full p-0.5 shadow-md text-bold">
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
                 ))}

@@ -1,9 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Gilroy:wght@400;700&family=Abril+Fatface&family=Anton&family=Bebas+Neue&family=Cinzel&family=Cormorant&family=DM+Sans&family=Dancing+Script&family=EB+Garamond&family=Great+Vibes&family=Lobster&family=Merriweather&family=Montserrat&family=Nunito&family=Open+Sans&family=Pacifico&family=Playfair+Display&family=Poppins&family=Raleway&family=Roboto&display=swap');
+/* Google Fonts moved to <link> preload in layout.tsx <head> for non-blocking loading.
+   The @import here was a render-blocking external request that extended the FOUC window. */
 
 body {
   font-family: 'Gilroy', sans-serif;
-  background-color: #3730A3;
-  color: white;
+  /* background-color and color removed — controlled by globals.css theme variables
+     to prevent racing with the dark theme on initial load. */
   margin: 0;
   padding: 0;
 }

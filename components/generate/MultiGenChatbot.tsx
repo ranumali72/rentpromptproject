@@ -280,6 +280,7 @@ export const MultiGenChatbot = ({
   const setIsInFullChatMode = useSetIsInFullChatMode();
   const backgroundGenIdRef = useRef<string | null>(null);
   const autoGenStartedRef = useRef(false);
+  const intendedModelSlugRef = useRef<string | null>(null);
 
   // Sync activeChatId to store for banner visibility logic
   useEffect(() => {
@@ -343,6 +344,18 @@ export const MultiGenChatbot = ({
     }
   }, [urlPrompt]);
 
+  // When autoSend=true in URL but user is not logged in, prompt sign-in immediately.
+  // Use ctxUser (not checkUser) so both the user value and isLoadingUser come from
+  // the same context and update in the same render — avoids a one-render gap where
+  // isLoadingUser=false but checkUser hasn't been synced yet, which would falsely
+  // open the modal for logged-in users.
+  useEffect(() => {
+    const urlAutoSend = searchParams?.get("autoSend") === "true";
+    if (urlAutoSend && urlPrompt && !isLoadingUser && !ctxUser) {
+      openModal("signin");
+    }
+  }, [searchParams, urlPrompt, ctxUser, isLoadingUser]);
+
   // Load specific chat when initialChatId is provided (from URL params like background gen banner click)
   useEffect(() => {
     if (initialChatId && checkUser?.id) {
@@ -390,6 +403,7 @@ export const MultiGenChatbot = ({
       const urlPrompt = searchParams.get("prompt");
       const urlType = searchParams.get("type") as GenerationType;
       const urlModelId = searchParams.get("modelId");
+      const urlModelSlug = searchParams.get("modelSlug");
       const urlWebSearch = searchParams.get("webSearch");
       // const urlMode = searchParams.get('mode'); // Mode handled in separate effect
 
@@ -398,18 +412,23 @@ export const MultiGenChatbot = ({
         setWebSearchEnabled(true);
       }
 
-      // 1. Sync Tab
+      // 1. Sync Tab — return early so the effect re-fires once the new tab's models are loaded
       if (urlType && urlType !== activeTab) {
         setActiveTab(urlType);
+        return;
       }
 
-      // 2. Sync Model
-      if (urlModelId && urlModelId !== selectedModel?.id) {
-        const model = models.find((m) => m.id === urlModelId);
+      // 2. Sync Model — match by id (legacy) or slug (from reels)
+      const needsModelSync =
+        (urlModelId && urlModelId !== selectedModel?.id) ||
+        (urlModelSlug && urlModelSlug !== selectedModel?.slug);
+
+      if (needsModelSync) {
+        const model = urlModelId
+          ? models.find((m) => m.id === urlModelId)
+          : models.find((m) => m.slug === urlModelSlug);
         if (model) {
-          // Set basic model first for immediate UI feedback
           setSelectedModel(model);
-          // Then fetch full details so imageinput/videoinput flags are populated
           fetchFullModelDetails(model.slug);
           return; // Wait for model state to settle in next render
         }
@@ -563,6 +582,10 @@ export const MultiGenChatbot = ({
 
     // Clear background generation state to hide any ongoing generation from previous chat
     clearBackgroundGeneration();
+
+    // Dismiss remix gallery and strip all URL params so ?mode=remix doesn't re-trigger
+    setShowRemixGallery(false);
+    router.replace("/generate/ai-chat", { scroll: false });
   };
 
   const handleDeleteChat = async (chatId: string) => {
@@ -740,6 +763,10 @@ export const MultiGenChatbot = ({
       // if (!urlPrompt) setPrompt(""); // Don't clear to preserve suggested prompts or tab switching
       setAttachedImages([]);
       setModelSettings({});
+      // Reset intended slug only when there's no URL-requested model, so a normal
+      // tab switch still auto-selects the first model in the new tab.
+      const pendingSlug = new URLSearchParams(window.location.search).get("modelSlug");
+      if (!pendingSlug) intendedModelSlugRef.current = null;
 
       try {
         // Fetch with limit 100 to get "all" models as requested
@@ -749,7 +776,10 @@ export const MultiGenChatbot = ({
 
         if (modelList.length > 0) {
           setModels(modelList);
-          fetchFullModelDetails(modelList[0].slug);
+          // Only auto-select the first model if no specific model is being requested via URL
+          if (!intendedModelSlugRef.current) {
+            fetchFullModelDetails(modelList[0].slug);
+          }
         } else {
           // Fallback empty state is handled by UI
         }
@@ -764,9 +794,11 @@ export const MultiGenChatbot = ({
   }, [activeTab, urlPrompt]);
 
   const fetchFullModelDetails = async (slug: string) => {
+    intendedModelSlugRef.current = slug;
     try {
       const data = await fetchModelBySlug(slug);
-      if (data?.data) {
+      // Discard if a newer fetchFullModelDetails call has since taken over
+      if (data?.data && intendedModelSlugRef.current === slug) {
         setSelectedModel(data.data);
         applyModelDefaults(data.data);
       }
@@ -1097,6 +1129,15 @@ export const MultiGenChatbot = ({
   ) => {
     // Guard: still loading or localStorage token present → don't show modal
     if (!requireAuth("signin")) return;
+
+    // requireAuth passes on a stale localStorage token even when the user context
+    // hasn't resolved. If checkUser is still null after that pass, we know the
+    // session is invalid — show the auth modal instead of hitting the balance check.
+    if (!checkUser) {
+      if (!isLoadingUser) openModal("signin");
+      return;
+    }
+
     if (!selectedModel) return;
 
     // Prevent multiple concurrent generations
@@ -2225,11 +2266,12 @@ export const MultiGenChatbot = ({
           const userData = await userRes.json();
           setCoinBalance(userData.data.coinBalance);
 
-          // Show detailed cost info for usage-based pricing
+          // Show detailed cost info for usage-based pricing (skip if free)
           if (hasUsageBasedPricing && purchaseData.details?.costBreakdown) {
             const { costBreakdown } = purchaseData.details;
-            let costInfo = `Cost: ${costBreakdown.totalCost} joules deducted`;
-            toast.success(costInfo);
+            if (costBreakdown.totalCost > 0) {
+              toast.success(`Cost: ${costBreakdown.totalCost} joules deducted`);
+            }
           }
         }
       } else if (purchaseData.status === "error") {
@@ -2331,24 +2373,24 @@ export const MultiGenChatbot = ({
 
   const handleGenerateWrapper = async () => {
     if (!isChatActive) {
-      // Check if user is authenticated before redirecting
-      if (!checkUser && !isLoadingUser && !localStorage.getItem("token")) {
-        // Store prompt and context in sessionStorage for retrieval after sign-in
-        const pendingData = {
-          prompt: prompt,
-          type: activeTab,
-          modelId: selectedModel?.id,
-          images: attachedImages,
-          webSearch: webSearchEnabled,
-        };
+      // Save pending generate context before the auth check so it's available
+      // after the user signs in (regardless of which branch opens the modal).
+      if (!checkUser) {
         sessionStorage.setItem(
           "pendingGenerateData",
-          JSON.stringify(pendingData),
+          JSON.stringify({
+            prompt,
+            type: activeTab,
+            modelId: selectedModel?.id,
+            images: attachedImages,
+            webSearch: webSearchEnabled,
+          }),
         );
-
-        openModal("signin");
-        return;
       }
+
+      // requireAuth handles all cases: logged in, stale token, loading, logged out.
+      // It opens the sign-in modal when the user is definitively not authenticated.
+      if (!requireAuth("signin")) return;
 
       // Validate required image/video BEFORE redirecting
       if (selectedModel) {
@@ -2564,6 +2606,7 @@ export const MultiGenChatbot = ({
           }}
           onShowBattleArena={() => router.push("/generate/ai-chat/prompt-battle")}
           onShowRemixGallery={() => router.push("/generate/ai-chat?mode=remix")}
+          user={checkUser}
         />
       )}
 
@@ -2587,32 +2630,45 @@ export const MultiGenChatbot = ({
 
           {/* Mobile Settings Bottom Sheet */}
           {showMobileSettings && (
-            <div className="md:hidden fixed inset-0 z-[100] flex items-end">
+            <div className="md:hidden fixed inset-0 z-[100] flex items-end" onTouchMove={(e) => e.stopPropagation()}>
               <div
                 className="absolute inset-0 bg-black/60 backdrop-blur-sm"
                 onClick={() => setShowMobileSettings(false)}
               />
-              <div className="relative w-full bg-background rounded-t-3xl border-t border-border/50 max-h-[80vh] overflow-hidden animate-in slide-in-from-bottom duration-300">
-                <div className="flex items-center justify-between p-4 border-b border-border/50">
+              <div className="relative w-full bg-background rounded-t-2xl border-t border-border/40 max-h-[82vh] flex flex-col animate-in slide-in-from-bottom duration-300">
+                {/* Drag handle */}
+                <div className="flex justify-center pt-3 pb-1 shrink-0">
+                  <div className="w-9 h-1 rounded-full bg-border/60" />
+                </div>
+
+                {/* Header */}
+                <div className="flex items-center justify-between px-5 py-3 shrink-0">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-500/10 flex items-center justify-center">
-                      <Settings2 className="w-5 h-5 text-slate-500" />
+                    <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+                      <Settings2 className="w-4 h-4 text-primary" />
                     </div>
                     <div>
-                      <h3 className="font-semibold">Model Settings</h3>
-                      <p className="text-xs text-muted-foreground">
+                      <h3 className="text-sm font-semibold text-foreground">Model Settings</h3>
+                      <p className="text-xs text-muted-foreground mt-0.5 truncate max-w-[200px]">
                         {selectedModel?.name}
                       </p>
                     </div>
                   </div>
                   <button
                     onClick={() => setShowMobileSettings(false)}
-                    className="p-2 rounded-full hover:bg-secondary"
+                    className="w-8 h-8 rounded-full flex items-center justify-center bg-secondary/60 hover:bg-secondary transition-colors"
                   >
-                    <X className="w-5 h-5" />
+                    <X className="w-4 h-4 text-muted-foreground" />
                   </button>
                 </div>
-                <div className="p-4 overflow-y-auto max-h-[60vh] no-scrollbar">
+
+                <div className="h-px bg-border/30 mx-5 shrink-0" />
+
+                {/* Content */}
+                <div
+                  className="flex-1 overflow-y-auto overflow-x-hidden px-5 py-4 no-scrollbar overscroll-contain"
+                  style={{ scrollbarWidth: "none", msOverflowStyle: "none", overscrollBehavior: "contain" }}
+                >
                   {selectedModel?.settings &&
                   Object.keys(selectedModel.settings).length > 0 ? (
                     <ModelSettings
@@ -2620,12 +2676,13 @@ export const MultiGenChatbot = ({
                       model={selectedModel}
                       onSettingsChange={handleSettingsChange}
                       showAdvancedSettings={true}
-                      compact={false}
+                      compact={true}
                     />
                   ) : (
-                    <p className="text-center text-muted-foreground py-8">
-                      No settings available for this model
-                    </p>
+                    <div className="flex flex-col items-center gap-2 py-10 text-muted-foreground">
+                      <Settings2 className="w-8 h-8 opacity-20" />
+                      <p className="text-sm">No configurable settings for this model</p>
+                    </div>
                   )}
                 </div>
               </div>
@@ -3344,13 +3401,13 @@ export const MultiGenChatbot = ({
                                       <Settings2 className="w-4 h-4 text-slate-400" />
                                       <span>Model Settings</span>
                                     </DropdownMenuSubTrigger>
-                                    <DropdownMenuSubContent className="w-[290px] p-0">
+                                    <DropdownMenuSubContent className="w-[290px] p-0 overflow-hidden">
                                       <div className="px-4 py-2.5 border-b border-border/50">
                                         <p className="text-xs font-semibold text-foreground">
                                           {selectedModel?.name}
                                         </p>
                                       </div>
-                                      <div className="p-3 max-h-[340px] overflow-y-auto no-scrollbar">
+                                      <div className="p-3 max-h-[340px] overflow-y-auto overflow-x-hidden no-scrollbar" style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
                                         <ModelSettings
                                           settings={modelSettings}
                                           model={selectedModel}
@@ -3867,7 +3924,7 @@ export const MultiGenChatbot = ({
                       { id: "audio", label: "Audio", icon: Music },
                       { id: "video", label: "Video", icon: Video },
                     ]}
-                    className="flex-none mb-4 pt-2"
+                    className="flex-none mb-4 pt-2 px-3 md:px-0"
                     checkUser={checkUser}
                   />
                 </>

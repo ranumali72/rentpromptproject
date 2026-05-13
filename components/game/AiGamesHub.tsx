@@ -3,6 +3,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { trackEvent } from "@/lib/amplitude";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -267,6 +268,10 @@ export default function AiGamesHub() {
   const [activeIndex, setActiveIndex] = useState(0);
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const isHovered = useRef(false);
+
+  useEffect(() => {
+    trackEvent('AI_GAMES_PAGE_VIEWED', { source_page: '/ai-games' })
+  }, [])
 
   const scrollToIndex = (index: number) => {
     const container = carouselRef.current;
