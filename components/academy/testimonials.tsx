@@ -12,7 +12,7 @@ const testimonials = [
     role: "Software Developer",
     rating: 4.9,
     img: `https://assets.rentprompts.com/testm2-338fc0242a48.webp`,
-    proofImg: `https://assets.rentprompts.com/Vaibhav%20Image%20May%2011,%202026,%2004_40_57%20PM-0f30270a4385.webp`,
+    proofImg: `https://assets.rentprompts.com/Vaibhav%20Image%202026-05-13%20at%205-63eb8f868ac2.webp`,
     text: "I wasn't trying to switch careers or anything dramatic. Just wanted to learn what AI can actually do beyond ChatGPT. During the cohort I built a small automation for something my team does manually every Monday. Showed it to my lead casually. He showed it to the manager. Long story short, now the whole department uses it and my name comes up in meetings I wasn't even invited to before. Got a role upgrade last quarter. Can't say it's 100% because of this but it definitely helped.",
   },
   {
@@ -22,7 +22,7 @@ const testimonials = [
     role: "BCA Fresher",
     rating: 4.5,
     img: `https://assets.rentprompts.com/mahak-fe5526c7f567.webp`,
-    proofImg: `https://assets.rentprompts.com/Mahak%20Image%20May%2011,%202026,%2003_29_21%20PM-915f284d170b.webp`,
+    proofImg: `https://assets.rentprompts.com/Mahak%20Image%202026-05-13%20at%205-9bf7465ff492.webp`,
     text: "I'd been applying to jobs for five months straight. Nothing. Not even rejections — just silence. Nagpur mein tech jobs are almost non-existent. Did the workshop mostly because a friend shared the link. The bounty thing on the platform caught my attention after. Submitted for one, didn't expect to win. Got selected. ₹12,000 for a text summarizer. It's not a salary but it's the first time someone paid me for my brain, not my attendance. Currently doing my third bounty.",
   },
   {
@@ -32,7 +32,7 @@ const testimonials = [
     role: "Stay-at-Home Mom",
     rating: 4.7,
     img: `https://assets.rentprompts.com/testm8-37fd083c57b7.webp`,
-    proofImg: `https://assets.rentprompts.com/Ayushi%20Image%20May%2011,%202026,%2003_42_15%20PM-37ccb5ccd839.webp`,
+    proofImg: `https://assets.rentprompts.com/Ayushi_Generated_Image_dfknzldfknzldfkn-35616750e403.webp`,
     text: "I used to work in marketing before kids. After a four-year gap nobody wants to hire you, that's just the reality. Tried freelancing on Fiverr — made almost nothing. The Learn-Create-Earn program taught me to build a prompt tool instead of selling my time. I made a social media caption generator. It's not making me lakhs but it makes ₹8-10K a month consistently. For someone who had zero income for four years, that matters more than any amount looks on paper.",
   },
     {
@@ -42,7 +42,7 @@ const testimonials = [
     role: "Tuition Teacher",
     rating: 4.8,
     img: `https://assets.rentprompts.com/testm1-f882dd6cd878.webp`,
-    proofImg: `https://assets.rentprompts.com/Rhoti%202026-05-08%20at%207-a5a58309f0ff.webp`,
+    proofImg: `https://assets.rentprompts.com/Rohit%20Image%202026-05-13%20at%204-451ce45b4c6e.webp`,
     text: "Honestly joined because it was ₹99 and I had nothing going on that weekend. Didn't think much would come of it. But I actually built something in that session — like a working thing, not a demo. After the cohort I made a quiz tool for a coaching center here in Kota. They paid me ₹20,000 for it. That was more than I made in two months of tuition. I'm not going to say it changed my life overnight because it didn't. But it changed what I thought was possible for me. That's new.",
   },
 
@@ -53,7 +53,7 @@ const testimonials = [
     role: "Freelancer",
     rating: 4.6,
     img: `https://assets.rentprompts.com/testm4-9ce38e2a0e47.webp`,
-    proofImg: `https://assets.rentprompts.com/Kapil%20Image%20May%2011,%202026,%2004_47_21%20PM-259e5fe3a3a0.webp`,
+    proofImg: `https://assets.rentprompts.com/Kapil%20Image%202026-05-13%20at%205-347126f01498.webp`,
     text: "I dropped out of engineering. Not a proud story, it just happened — couldn't manage fees. Was doing data entry work. Someone on Reddit mentioned this workshop. ₹99 so I figured why not. The weird part is — I actually built something that worked. A chatbot. In two hours. That messed with my head because I'd spent three years in engineering feeling like I couldn't build anything. Now I take small projects — nothing fancy — chatbots, form automations. Making around ₹30-40K most months. Some months less. But it's mine.",
   },
   {
@@ -63,7 +63,7 @@ const testimonials = [
     role: "BCom Graduate",
     rating: 4.8,
     img: 'https://assets.rentprompts.com/testm3-714cb48834a5.webp',
-    proofImg: 'https://assets.rentprompts.com/Tushar%20Image%20May%2012,%202026,%2001_14_34%20PM-d407bbdb7eda.webp',
+    proofImg: 'https://assets.rentprompts.com/Tushar%202026-05-13%20at%206-08b9e265445e.webp',
     text: "Not going to lie, I cried the first week of the cohort because I didn't understand half the things. I have a BCom degree, not CS. But the mentors were patient and the Vibe Coding thing is real — I described what I wanted and AI helped me build it. Made an invoice tool for a CA uncle's office. He tells his CA friends about it. That's my marketing — uncle network. It brings in ₹12-15K a month. My family doesn't fully get what I do but the money is real and that's enough for now.",
   },
   {
@@ -73,7 +73,7 @@ const testimonials = [
     role: "Mechanical Engineer",
     rating: 4.3,
     img: 'https://assets.rentprompts.com/testm6-b01793b57602.webp',
-    proofImg: 'https://assets.rentprompts.com/Saket%20Image%20May%2011,%202026,%2004_30_45%20PM-3e75efc140a9.webp',
+    proofImg: 'https://assets.rentprompts.com/Saket%20Image%202026-05-13%20at%204-43fc99911ae4.webp',
     text: "I work in a manufacturing plant. Nothing about my life screams 'tech.' But I know factory problems really well. Built a simple quality checklist tool during the cohort using that knowledge. My supervisor at work uses it now. Also listed a prompt pack on the marketplace — maintenance-related stuff. Nobody else is making those because nobody in AI comes from a factory floor. Not quitting my job or anything but it feels good to have something that's just mine.",
   },
   {
@@ -83,7 +83,7 @@ const testimonials = [
     role: "Freelance Designer",
     rating: 4.7,
     img: 'https://assets.rentprompts.com/testm7-6f20a7743de7.webp',
-    proofImg: 'https://assets.rentprompts.com/Ananya%20Image%20May%2012,%202026,%2001_18_18%20PM-efa80060eb2d.webp',
+    proofImg: 'https://assets.rentprompts.com/Ananya%20Image%202026-05-13%20at%204-6b02a36567b9.webp',
     text: "I was doing ₹500 logos on Fiverr and hating every minute. Made an AI brand kit generator — it does in minutes what used to take me days. I charge ₹1,500-2,000 now and clients are happier because it's faster. I'm not rich but I'm not doing ₹500 logos anymore and my back doesn't hurt from 14-hour Illustrator sessions. That's the win.",
   },
   {
@@ -93,7 +93,7 @@ const testimonials = [
     role: "BA Graduate",
     rating: 3.1,
     img: `https://assets.rentprompts.com/testim-bc0aaf46b19c.webp`,
-    proofImg: `https://assets.rentprompts.com/Deepak%20Image%20May%2011,%202026,%2003_34_17%20PM-270a4d3a6d22.webp`,
+    proofImg: `https://assets.rentprompts.com/Deepak%20Image%202026-05-13%20at%204-323bf1b3b570.webp`,
     text: "Everyone here wants a sarkari naukri. My parents definitely do. But the competition is insane. I didn't know what else to do. Found the workshop through an Instagram ad at like 1 AM. Joined. Built a price comparison tool for vegetables — sounds silly but my family sells produce so I know the problem. A local cooperative uses it now. The money isn't huge — ₹8-10K a month — but in Muzaffarpur that means something.",
   },
   {
@@ -103,7 +103,7 @@ const testimonials = [
     role: "Final Year B.Sc. Student",
     rating: 4.8,
     img: `https://assets.rentprompts.com/ritu-399ddc5258f0.webp`,
-    proofImg: `https://assets.rentprompts.com/Ritu%20Image%20May%2011,%202026,%2003_38_06%20PM-bef6e42318bb.webp`,
+    proofImg: `https://assets.rentprompts.com/Ritu%20Image%202026-05-13%20at%201-c69f608357d0.webp`,
     text: "Everyone in my batch is preparing for entrance exams or hoping for campus placement. I built a study planner tool during the GenAI Generalist program and my roommates started using it. That's literally how it started. Put it on the marketplace mostly to see what would happen. Started an AI interest group in college — 23 people showed up to the first meetup which honestly surprised me.",
   },
   {
@@ -113,7 +113,7 @@ const testimonials = [
     role: "Product Owner",
     rating: 4.1,
     img: `https://assets.rentprompts.com/dipti-91a512ff04c3.webp`,
-    proofImg: `https://assets.rentprompts.com/Dipti%20Image%20May%2011,%202026,%2003_52_09%20PM-e84b246330c4.webp`,
+    proofImg: `https://assets.rentprompts.com/Dipti%20Image%202026-05-13%20at%204-20410da56847.webp`,
     text: "I joined knowing the basics — what prompts are, how ChatGPT works, the surface-level stuff everyone knows. What I didn't know was how to actually build something useful with it. The GenAI Generalist work here in RentPrompts was different from any other internship. It was real tasks, real deadlines, real users.",
   },
   {
@@ -123,7 +123,7 @@ const testimonials = [
     role: "AI Application Developer",
     rating: 4.5,
     img: `https://assets.rentprompts.com/kratika-bc47f61ba416.webp`,
-    proofImg: `https://assets.rentprompts.com/Kratika%20Image%20May%2011,%202026,%2004_35_14%20PM-b0622b3b00cd.webp`,
+    proofImg: `https://assets.rentprompts.com/Kratika%202026-05-13%20at%201-6d1c16c4b85b.webp`,
     text: "Before this, 'generative AI' was a buzzword I'd throw around in conversations without really understanding what I was saying. RentPrompts gave me actual projects — not demos, actual things people use. Building AI-driven applications when there's a real deadline and a real user waiting on the other end teaches things no course covers.",
   },
   {
@@ -133,7 +133,7 @@ const testimonials = [
     role: "AI Research & Content Specialist",
     rating: 4.4,
     img: `https://assets.rentprompts.com/priya-ce015140f174.webp`,
-    proofImg: `https://testassets.rentprompts.com/Kanak%20Image%20May%2011,%202026,%2003_48_31%20PM-a8993b85e3c0.webp`,
+    proofImg: `https://assets.rentprompts.com/Priya%20Image%202026-05-13%20at%201-e9284ac355e5.webp`,
     text: "I came from a non-CS background so everything felt intimidating at first. The research work here pushed me into areas I wouldn't have explored on my own — AI content optimization, prompt engineering for specific use cases, things I didn't even know existed as skills. What changed is how I think about problems now. Before RentPrompts I'd Google solutions. Now I build them. That shift happened here, not in any classroom.",
   },
   {
@@ -143,7 +143,7 @@ const testimonials = [
     role: "AI Product Builder",
     rating: 3.4,
     img: `https://assets.rentprompts.com/kanak-0fc6da984ca2.webp`,
-    proofImg: `https://assets.rentprompts.com/Kanak%20Image%20May%2011,%202026,%2003_48_31%20PM-dcc12de31a70.webp`,
+    proofImg: `https://assets.rentprompts.com/Kanak%20Image%202026-05-13%20at%201-f255771a5106.webp`,
     text: "Built the Email Generator RAP and worked on Stanza Studio here. Those aren't course projects sitting in a folder — they're real products. The Email Generator actually works, people actually use it. There's a huge difference between 'I learned prompt engineering' and 'I built a product with prompt engineering that people pay to use.' RentPrompts gave me the second one. That's what goes on the portfolio. That's what gets noticed.",
   },
   {
@@ -153,7 +153,7 @@ const testimonials = [
     role: "Full-Stack AI Developer",
     rating: 4.2,
     img: `https://assets.rentprompts.com/ayuhsi-7895b358e4ed.webp`,
-    proofImg: `https://assets.rentprompts.com/Ayushi%202%20Image%20May%2012,%202026,%2001_10_04%20PM-9bb3d9a3e170.webp`,
+    proofImg: `https://assets.rentprompts.com/%20Ayushi1%202026-05-13%20at%206-2bc6e281e252.webp`,
     text: "I worked on NestJS, Payload CMS, and AI model integration here. Technical stuff that sounds intimidating written down but made sense when I was building it piece by piece with the team. What I didn't expect was how much the collaborative culture would matter. It's not a 'do this task and submit' environment. People actually sit with each other and figure things out together. Came in as someone who coded alone in her room. Left as someone who knows how to build with a team. Udaipur doesn't have many places that teach that.",
   },
   {
@@ -163,7 +163,7 @@ const testimonials = [
     role: "AI Developer & LangChain Builder",
     rating: 4.5,
     img: `https://assets.rentprompts.com/shrijik-686042fcc4ae.webp`,
-    proofImg: `https://assets.rentprompts.com/Shrajik%20Image%20May%2011,%202026,%2004_52_46%20PM-601bd262dbb2.webp`,
+    proofImg: `https://assets.rentprompts.com/Shrajik%20Image%202026-05-13%20at%205-83bb3de0a75e.webp`,
     text: "Joined in May 2024 specifically to get hands-on with LangChain. Every other resource was either too theoretical or too advanced with no middle ground. RentPrompts had that middle ground. Worked on real projects with people who actually know what they're doing. The biggest thing I took away isn't a specific skill — it's the habit of building. Before this, I'd read documentation for weeks before starting anything. Now I just start. Build something ugly, make it better, ship it. That mindset came from here.",
   },
   
@@ -227,7 +227,8 @@ const TestimonialCard = ({ item }: { item: (typeof testimonials)[0] & { img?: st
       {/* MIDDLE: Text Content */}
       <div className="px-6 pt-10 pb-4 flex-1 relative z-10">
         <p className="text-white/80 text-sm sm:text-[15px] leading-relaxed italic font-medium">
-          &ldquo;{item.text.replace(/^"|"$/g, "")}&rdquo;
+          {/* &ldquo;{item.text.replace(/^"|"$/g, "")}&rdquo; */}
+          {item.text.replace(/^"|"$/g, "")}
         </p>
       </div>
 
