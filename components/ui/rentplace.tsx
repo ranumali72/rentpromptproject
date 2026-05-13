@@ -1826,7 +1826,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                                 ...aiAppFilters,
                                 category: [categoryOption.value],
                               }}
-                              paginate={false}
+                              paginate={true}
                               isProduct={false}
                               preserveWrapperSizing={true}
                               onDataLoad={(count) => handleDataLoad(categoryOption.value, count)}
@@ -1857,7 +1857,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                           className={ALL_TAB_HORIZONTAL_CARD_CLASSNAME}
                           user={user}
                           rentReelFilterCriteria={aiAppFilters}
-                          paginate={false}
+                          paginate={true}
                           isProduct={false}
                           preserveWrapperSizing={true}
                           onDataLoad={(count) => handleDataLoad("main-ai-apps", count)}
@@ -1875,7 +1875,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   user={user}
                   component="marketplace"
                   horizontal={true}
-                  paginate={false}
+                  paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "bundles" })}
                 />
@@ -1888,7 +1888,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   user={user}
                   component="marketplace"
                   horizontal={true}
-                  paginate={false}
+                  paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "code" })}
                 />
@@ -1901,7 +1901,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   user={user}
                   component="marketplace"
                   horizontal={true}
-                  paginate={false}
+                  paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "courses" })}
                 />
@@ -1914,7 +1914,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   user={user}
                   component="marketplace"
                   horizontal={true}
-                  paginate={false}
+                  paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "ebook" })}
                 />
@@ -1927,7 +1927,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   user={user}
                   component="marketplace"
                   horizontal={true}
-                  paginate={false}
+                  paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "other" })}
                 />
@@ -1998,7 +1998,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                                 ...aiAppFilters,
                                 category: [categoryOption.value],
                             }}
-                            paginate={false}
+                            paginate={true}
                             isProduct={false}
                             preserveWrapperSizing={true}
                             onDataLoad={(count) => handleDataLoad(categoryOption.value, count)}
