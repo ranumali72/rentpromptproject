@@ -1,10 +1,5 @@
-import React, { Suspense } from "react";
 import { Metadata } from "next";
-import Loader from "@/components/Loader";
 import Container from "@/components/ui/container";
-import DynamicSquareBackground from "@/components/landingWiget";
-import SolidBento from "@/components/ui/bentogrid";
-import HeroBoxes from "@/components/ui/userprofile/heroBox";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import GeneratePageContent from "@/components/generate/GeneratePageContent";
 
@@ -76,7 +71,44 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default function GeneratePage() {
+async function getCachedReels() {
+  try {
+    const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || process.env.NEXT_PUBLIC_SERVER_URL || "";
+    const res = await fetch(`${API_URL}/api/featured-reels?where[isActive][equals]=true&sort=order&depth=1&limit=50`, {
+      next: { revalidate: 300 }
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return data.docs || [];
+  } catch (error) {
+    console.error("Failed to fetch featured reels:", error);
+    return [];
+  }
+}
+
+async function getCachedTrending() {
+  try {
+    const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || process.env.NEXT_PUBLIC_SERVER_URL || "";
+    const res = await fetch(`${API_URL}/api/community-generations/gallery?page=1&limit=15&status=published&sort=-likes`, {
+      next: { revalidate: 60 }
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    console.log("data:", data)
+    return data.docs || [];
+  } catch (error) {
+    console.error("Failed to fetch trending generations:", error);
+    return [];
+  }
+}
+
+export default async function GeneratePage() {
+  // Fetch data concurrently on the server
+  const [initialReels, initialTrending] = await Promise.all([
+    getCachedReels(),
+    getCachedTrending(),
+  ]);
+
   return (
     <>
       <Container>
@@ -103,8 +135,10 @@ export default function GeneratePage() {
         </div>
         <HeroBoxes /> */}
         
-         <GeneratePageContent />
-         <HeroBoxes/>
+         <GeneratePageContent 
+           initialReels={initialReels} 
+           initialTrending={initialTrending} 
+         />
 
       </Container>
     </>

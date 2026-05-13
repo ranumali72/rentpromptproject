@@ -4,7 +4,7 @@ import "../components/Render/global.css";
 import type { Metadata } from "next";
 import { Cabin } from "next/font/google";
 import { Providers } from "@/components/Providers";
-const cabin = Cabin({ subsets: ["latin"], display: "swap" });
+const cabin = Cabin({ subsets: ["latin"], display: "block" });
 import { Toaster } from "sonner";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
@@ -13,6 +13,8 @@ import LayoutWrapper from "@/components/main/LayoutWrapper";
 import TopLoadingBar from "@/components/topLoadingBar";
 import Script from "next/script";
 import MetaPixel from "@/components/MetaPixel";
+import dynamic from "next/dynamic";
+const AmplitudeProvider = dynamic(() => import("@/components/AmplitudeProvider"), { ssr: false });
 import GoogleOneTap from "@/components/Auth/GoogleOneTap";
 
 const metadataBaseUrl =
@@ -54,11 +56,36 @@ export default async function RootLayout({
 }) {
   const nextCookies = cookies();
   const response = await getServerSideUser(nextCookies);
-  const { user } = response;
+  const user = 'user' in response ? response.user : null;
 
   return (
     <html lang="en" className="no-scrollbar">
       <head>
+        {/* ── Critical inline styles — applied before ANY external CSS or JS loads.
+            1. Dark background + text: prevents white-background FOUC.
+            2. CSS variables (--border, --input, --background): Tailwind uses
+               hsl(var(--border)) for border-color on every element. Without these,
+               borders fall back to currentColor (white) → white lines on every
+               input, card, header, sidebar during the CSS loading window.
+            3. border-color reset: covers elements before Tailwind base applies. ── */}
+        <style dangerouslySetInnerHTML={{ __html: `
+          html,body{background-color:#070010;color:#e8e4f7}
+          :root{
+            --background:266.25 100% 3.1373%;
+            --foreground:245.4545 40.7407% 94.7059%;
+            --border:247.2 22.1239% 22.1569%;
+            --input:245 23.5294% 20%;
+            --card:266.25 100% 3.1373%;
+          }
+          *{border-color:hsl(247.2 22.1239% 22.1569%)}
+        ` }} />
+
+        {/* ── Google Fonts (non-blocking) — replaces the @import in Render/global.css
+            which was a render-blocking external request extending the FOUC window. ── */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gilroy:wght@400;700&family=Abril+Fatface&family=Anton&family=Bebas+Neue&family=Cinzel&family=Cormorant&family=DM+Sans&family=Dancing+Script&family=EB+Garamond&family=Great+Vibes&family=Lobster&family=Merriweather&family=Montserrat&family=Nunito&family=Open+Sans&family=Pacifico&family=Playfair+Display&family=Poppins&family=Raleway&family=Roboto&display=swap" />
+
         {/* ── Performance: preload critical auth image (LCP on sign-in/up page) ── */}
         <link
           rel="preload"
@@ -170,6 +197,7 @@ export default async function RootLayout({
         )}
         {/* End Google Tag Manager (noscript) */}
     
+        <AmplitudeProvider userId={user?.id} />
         <TopLoadingBar />
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
           <Providers initialUser={user}>

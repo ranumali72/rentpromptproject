@@ -1,154 +1,289 @@
 export const surprisePromptsData = {
   image: [
-    "A futuristic city floating in the clouds, cyberpunk style, neon lights",
-    "A cute robot gardening on Mars, high detail, 8k",
-    "A majestic lion made of fire, fantasy art, dramatic lighting",
-    "An underwater library with bioluminescent jellyfish lamps",
-    "A portrait of a cat wearing a renaissance royal outfit, oil painting",
-    "A steampunk time machine in a victorian garage",
-    "A peaceful zen garden with cherry blossoms falling, cinematic",
-    "A dragon sleeping on a hoard of gold coins, digital art",
-    "A cyberpunk street food vendor in Tokyo, rainy night",
-    "A magical forest with glowing mushrooms and fairies",
-    "A minimal line art logo of a coffee cup",
-    "A hyper-realistic close up of a human eye with a galaxy inside",
-    "A vintage travel poster for Saturn",
-    "A watercolor painting of a cozy cottage in the woods",
-    "A delicious gourmet burger advertisement photography",
-    "A futuristic racing car on a neon track",
-    "A pirate ship sailing through a sea of stars",
-    "A close up of a bee pollinating a flower, macro photography",
-    "A symmetrical pattern of art deco geometric shapes, gold and black",
-    "A cute isometric room design for a gamer",
-    "An astronaut playing guitar on the moon",
-    "A giant whale flying in the sky above a city",
-    "A detailed map of a fantasy world",
-    "A glass of whiskey with ice cubes, cinematic lighting",
-    "A retro 80s synthwave landscape with a grid and sun",
-    "A powerful warrior princess in golden armor",
-    "A cute baby dragon hatching from an egg",
-    "A spooky haunted house on a hill, halloween style",
-    "A colorful parrot in a tropical jungle",
-    "A snowy mountain landscape at sunrise",
-    "A futuristic soldier with a high tech helmet",
-    "A concept art of a flying car",
-    "A delicious plate of sushi, food photography",
-    "A surreal painting of melting clocks",
-    "A pixel art character jumping",
-    "A low poly 3d model of a fox",
-    "A highly detailed sketch of a cathedral",
-    "A pop art style portrait of a woman",
-    "A graffiti art style mural on a brick wall",
-    "A majestic eagle soaring in the sky",
-    "A cute cartoon character of a slice of pizza",
-    "A realistic 3d render of a diamond ring",
-    "A vintage comic book cover style",
-    "A dark fantasy knight fighting a demon",
-    "A beautiful mermaid sitting on a rock",
-    "A futuristic spaceship landing on a planet",
-    "A serene lake reflection at sunset",
-    "A vibrant abstract explosion of colors",
-    "A close up texture of wood grain",
-    "A detailed illustration of a mechanical watch movement"
+    "A breathtaking futuristic megacity suspended among towering cumulus clouds at golden hour, featuring gleaming skyscrapers with holographic advertisements, interconnected sky bridges, and flying vehicles leaving neon contrails. Cyberpunk aesthetic, ultra-detailed, cinematic wide-angle composition, volumetric lighting with warm amber and electric blue contrast, 8K, photorealistic render, Unreal Engine 5 quality.",
+
+    "A charming small robot with soft rounded edges, expressive LED eyes, and tiny gardening gloves, carefully tending rows of luminescent alien flowers on the dusty red surface of Mars. The Martian horizon glows with a soft pink-orange sunset behind it. Pixar-style 3D render, whimsical warm lighting, hyper-detailed textures, cinematic depth of field, 8K.",
+
+    "A supremely majestic lion composed entirely of living fire and molten lava, with a flowing mane of golden flames and ember sparks drifting upward. The lion stands on a cliff edge during a dramatic storm, lightning cracking in the dark purple sky behind it. Epic fantasy art, dramatic chiaroscuro lighting, ultra-detailed, cinematic composition, digital painting by Greg Rutkowski.",
+
+    "A grand underwater Victorian library stretching across a submerged cathedral, walls lined floor to ceiling with waterproof leather-bound books. Bioluminescent jellyfish drift between the shelves as elegant lamps, casting soft teal and violet light. A lone reader in a diving suit sits at an ornate mahogany desk. Hyperrealistic digital painting, dreamlike atmosphere, 8K.",
+
+    "An aristocratic Persian cat wearing an elaborate 17th-century Baroque royal court outfit — a powdered wig, a deep crimson velvet doublet with gold embroidery, and a pearl necklace — sitting regally on a gilded throne. Oil painting style in the manner of Rembrandt, rich warm candlelight, subtle dramatic shadows, museum-quality fine art, 8K.",
+
+    "An intricate steampunk time machine filling a grand Victorian inventor's garage, covered in polished brass gears, copper tubing, glowing tesla coils, and spinning gyroscopes. Stacks of blueprints and pocket watches litter the workbench. Late afternoon light streams through dusty skylight windows. Hyperrealistic 3D render, warm sepia tones, ultra-detailed, cinematic.",
+
+    "A transcendent Japanese zen garden at the peak of cherry blossom season, pink petals drifting in slow motion through crisp morning air, settling on perfectly raked white sand patterns. A weathered wooden pavilion reflects in a still koi pond surrounded by ancient moss-covered stones. Cinematic photography, soft diffused sunlight, 8K, shallow depth of field.",
+
+    "A colossal ancient dragon with iridescent emerald and obsidian scales, curled protectively around a towering mountain of gold coins, jeweled crowns, and ancient artifacts in a cavern lit by glowing lava rivers. The dragon sleeps with one eye half-open. Epic fantasy digital art, dramatic warm lighting, hyperdetailed scales and treasure textures, ultra-wide cinematic framing, 8K.",
+
+    "A rain-soaked narrow back alley in neon-drenched neo-Tokyo at 2 AM, where a weathered street food vendor under a glowing paper lantern ladles steaming ramen from a battered cart. Reflections of pink and cyan neon signs shimmer in the wet cobblestones. Cyberpunk photography aesthetic, cinematic anamorphic lens, shallow depth of field, ultra-detailed, moody atmosphere.",
+
+    "An ancient primordial forest at midnight where every mushroom glows with soft bioluminescent blue-green light, illuminating delicate fairies with gossamer wings tending to luminescent flowers. Giant gnarled tree roots frame the scene. Magical realism digital painting, lush painterly detail, enchanted atmosphere, inspired by Brian Froud and Alan Lee, 8K.",
+
+    "A sophisticated minimalist line art logo for a specialty single-origin coffee brand — a perfectly drawn coffee cup with steam curling into the shape of mountain peaks, rendered in a single continuous elegant stroke. Clean white background, vector-style precision, geometric balance, professional branding aesthetic, negative space masterfully used.",
+
+    "An extreme macro close-up of a human eye with a photorealistic iris revealing a vast galaxy swirling within its depths — spiral arms of stars, nebulae clouds in violet and gold, and a distant supernova reflected in the pupil. Studio portrait lighting, impossibly sharp detail, 8K, composite art direction blending astronomy photography with hyperrealism.",
+
+    "A beautifully designed Art Deco travel poster for Saturn, depicting the ringed planet rising over an alien landscape with sleek 1930s typography reading 'Visit Saturn — The Jewel of the Solar System.' Rich burgundy, gold, and midnight blue color palette. Vintage lithograph print texture, Cassandre-inspired illustration style, highly detailed.",
+
+    "A romantic loose watercolor painting of a cozy ivy-covered stone cottage nestled deep in an autumnal English forest, warm amber light glowing from the windows, a thin wisp of smoke rising from the chimney, fallen russet leaves carpeting the winding garden path. Soft wet-on-wet watercolor technique, impressionistic edges, warm golden atmosphere.",
+
+    "A cinematic advertising photograph of a towering gourmet smash burger — three perfectly seared wagyu beef patties, molten aged cheddar cascading down the sides, crispy pancetta, heirloom tomatoes, and a house-made truffle aioli. Shot on a dark slate surface with dramatic side-lighting that highlights every texture. Food photography, ultra-appetizing, shallow depth of field, 8K commercial quality.",
+
+    "A sleek hypersonic racing car designed for the year 2075, its carbon-titanium body glowing with embedded neon light strips in electric blue, tearing down a suspended magnetic track above a futuristic city at night. Motion blur on the wheels, speed lines, cinematic low-angle perspective, dramatic cinematic lighting, 8K photorealistic CGI.",
+
+    "A magnificent 18th-century pirate galleon with tattered black sails and cannon ports, sailing through a shimmering cosmic nebula instead of an ocean — asteroids drift past like islands, and a ringed planet looms on the horizon like a setting sun. Epic cinematic composition, rich jewel-tone colors, fantasy digital painting, ultra-detailed, widescreen format.",
+
+    "An extreme macro photograph of a European honey bee mid-flight, its translucent wings frozen in sharp detail, hovering millimeters from a vibrant purple lavender bloom, its legs already dusted with golden pollen. Shot with 1:1 macro lens, perfect natural lighting, impossibly crisp focus on the compound eyes, creamy bokeh background, 8K.",
+
+    "A perfect symmetrical Art Deco ornamental pattern, centered around an intricate geometric sunburst medallion, featuring repeating chevrons, fan motifs, and stylized floral elements. Luxurious matte black background with 24-karat gold and warm champagne detailing. Vector-precision illustration, museum-quality decorative design, ideal for high-end wallpaper or textile print.",
+
+    "A charming isometric 3D illustration of a cozy gamer's bedroom at night: multiple glowing monitors, RGB mechanical keyboard, collectible figurines on floating shelves, a mini-fridge stocked with energy drinks, plants, and fairy lights draped across the ceiling. Pixar-style warm lighting, pastel purple and blue palette, ultra-detailed scene, perfect isometric perspective.",
+
+    "A lone NASA astronaut in a pristine white EVA suit sits cross-legged on the powdery grey lunar surface, playing an acoustic guitar under a star-filled sky, the full Earth rising dramatically on the horizon. The guitar has Earth's blue oceans reflected in its polished body. Cinematic photography realism, long exposure stars, magical emotional atmosphere, 8K.",
+
+    "A majestic sperm whale the size of a skyscraper glides serenely through a perfectly blue sky above a dense Manhattan-like cityscape, casting a vast shadow on the streets below. People on rooftops watch in silent awe. Surrealist photorealism, soft overcast lighting, cinematic wide-angle composition inspired by Magritte, ultra-detailed, 8K.",
+
+    "An extraordinarily detailed hand-illustrated map of a sprawling fantasy world, featuring mountain ranges, enchanted forests, vast desert kingdoms, coastal city-states, and a mysterious unmapped island. Aged parchment texture, handwritten cartographic labels in elegant calligraphy, illustrated sea monsters in the oceans, compass rose, wax seal. Tolkien-inspired, museum-quality cartography.",
+
+    "A cinematic still-life photograph of a crystal cut-glass of 25-year aged Scotch whiskey, two perfect spherical ice cubes floating within, condensation droplets on the exterior, the amber liquid glowing from a single focused warm spotlight against a deep black velvet background. Commercial spirits photography, ultra-sharp detail, 8K.",
+
+    "A sweeping synthwave landscape at dusk: a perfectly infinite purple grid road stretching to the horizon, flanked by towering chrome palm trees, with a giant segmented neon sun bisected by the horizon. VHS scan-line texture overlay, electric magenta and cyan color palette, retro-futurist 1980s aesthetic, Outrun style digital art, ultra-detailed.",
+
+    "A powerful warrior princess stands at the edge of a cliff at sunrise, clad in intricately engraved Greco-Roman golden armor with a flowing scarlet cape billowing in the wind. She holds a gleaming spear aloft, silhouetted against a dramatic amber and crimson sky. Epic fantasy concept art, cinematic heroic framing, hyperdetailed armor, inspired by Frank Frazetta, 8K.",
+
+    "An impossibly detailed close-up of a tiny translucent baby dragon barely the size of a human hand, cracking through a pearl-white speckled egg. Its miniature horns glisten wet, its wings unfurl for the first time, and its golden eyes blink open with wonder. Soft studio lighting, shallow depth of field, ultra-realistic fantasy photography aesthetic, 8K.",
+
+    "A towering Gothic Victorian haunted mansion on a fog-shrouded hill under a full blood moon, every window aglow with spectral green light, dead twisted oak trees reaching like claws toward the sky, carved pumpkins lining the crumbling stone path. Atmospheric horror illustration, heavy chiaroscuro, deep shadows and vivid moonlight, Tim Burton aesthetic, ultra-detailed.",
+
+    "A vivid hyperrealistic photograph of a scarlet macaw in full wing-spread display, captured mid-flight through a sun-dappled Amazonian rainforest canopy, its crimson, cobalt, and saffron feathers gleaming in shafts of golden equatorial light. Wildlife photography, 600mm telephoto lens simulation, tack-sharp plumage detail, lush green bokeh background, 8K.",
+
+    "A breathtaking panoramic sunrise over the snow-dusted Himalayan peaks, layers of violet and rose clouds parting to reveal the summit of K2 catching the first golden rays. Prayer flags flutter in the foreground. Landscape photography, ultra-wide angle, HDR color depth, cinematic mood, tack-sharp across the entire frame, 8K.",
+
+    "A hyper-detailed concept art portrait of a near-future special forces soldier wearing a modular adaptive tactical helmet featuring integrated HUD visor, bone conduction comms, and biometric sensors embedded in matte black ceramic composite armor. Cold blue LED accent lighting, cinematic three-quarter angle, gritty photorealism, ultra-detailed, 8K.",
+
+    "A sleek photorealistic concept render of a luxury personal aerial vehicle — a single-seat aerodynamic pod with gull-wing transparent canopy, vectored thrust fans, and a sculpted carbon fiber body in matte pearl white with rose-gold trim — hovering above a coastal smart city at dusk. Automotive CGI quality, dramatic rim lighting, 8K.",
+
+    "An exquisite Michelin-star-level flat lay food photograph of an omakase sushi platter: Otoro tuna nigiri glistening with perfect marbling, uni in crisp nori cups, hand-rolled spicy scallop temaki, and yuzu-marinated yellowtail. Served on a hand-thrown ceramic slate plate. Overhead natural soft-box lighting, 8K commercial food photography.",
+
+    "A deeply unsettling surrealist oil painting of pocket watches melting and draping over barren desert branches and cliff edges under a molten orange sky, time seeming to dissolve and flow like liquid honey. Rich impasto texture, hyperrealistic rendering within an impossible dreamscape, in the style of Salvador Dalí, museum-quality fine art, ultra-detailed.",
+
+    "A beautifully crafted pixel art scene of a retro platform game character — a small heroic figure in 16-bit glory — leaping between platforms in a lush pixel-art jungle world, coins arc through the air above, and a giant pixelated boss looms in the background. Vivid SNES-era color palette, perfect pixel grid, nostalgic gaming aesthetic.",
+
+    "A stunning low-polygon 3D sculpture of a red fox sitting alert in a dusting of snow, built from clean geometric facets that catch light beautifully, transitioning from deep amber and rust at the body to pale cream at the muzzle. Soft warm studio lighting, subtle ground shadow, clean white background, professional 3D design quality.",
+
+    "A painstakingly detailed architectural pencil sketch of Notre-Dame Cathedral, rendered in crisp graphite with expressive cross-hatching and varied line weight to convey stone texture, the soaring flying buttresses, intricate rose window, and twin towers. Professional architectural illustration, technical precision balanced with artistic expression, A2 scale detail.",
+
+    "A bold iconic Pop Art portrait of a glamorous woman in the style of Roy Lichtenstein — halftone dot pattern skin, thick black outlines, primary yellow hair, ruby red lips slightly parted, and a speech bubble reading 'I KNEW IT ALL ALONG.' Flat graphic design, high-contrast primary colors, perfect Ben-Day dots, gallery-quality print.",
+
+    "A monumental photorealistic street mural covering a weathered red-brick wall: a surreal scene of a whale breaching from a painted ocean that bleeds into real puddles on the pavement below, surrounded by dense geometric street art lettering. Ultra-detailed graffiti illustration, layered spray-paint texture, hyper-vibrant colors, in the style of Banksy meets Sainer.",
+
+    "A cinematic full-spread illustration of a majestic bald eagle at the apex of a thermal dive, wings fully extended at maximum span, primary feathers spread like fingers, piercing yellow eye locked on the viewer, with a dramatic sunburst breaking through storm clouds behind it. Wildlife digital painting, epic compositional symmetry, ultra-detailed feathers, 8K.",
+
+    "A charming vector-style cartoon character design of an anthropomorphic pizza slice — big bright googly eyes on the cheese, tiny pepperoni as accessories, delicate hands holding a tiny pizza box. Expression: excited and friendly. Clean bold outlines, vivid warm colors, suitable for a fun food app mascot, multiple expression variants on white background.",
+
+    "A photorealistic ultra-high-detail 3D render of a platinum diamond halo engagement ring: a 3-carat cushion-cut D-flawless solitaire flanked by pavé-set brilliant diamonds on a hand-polished platinum band. Shot on a white marble surface with soft overhead lighting and a perfectly placed catch light in the center stone. Jewelry photography quality, 8K.",
+
+    "A meticulously detailed Golden Age comic book cover from the 1940s: a masked hero in a cape bursting through a wall of flames, the villain fleeing with a sack of money, with expressive hand-lettered title treatment 'THE INFERNO' and classic halftone printing effect. Period-accurate panel composition, rich but limited color palette, authentic aged paper texture.",
+
+    "A dramatic dark fantasy battle scene: a lone black-armored knight wielding a crackling void-blade stands defiant against a towering demonic entity wreathed in hellfire, both silhouetted against a blood-red sky split by lightning. Epic concept art composition, dynamic action pose, extreme contrast lighting, in the style of WETA Workshop, ultra-detailed, 8K.",
+
+    "A hauntingly beautiful mermaid with iridescent scales blending from sapphire blue to sea-glass green, long flowing silver-white hair suspended weightlessly in the current, seated on a barnacled volcanic rock as shafts of aquamarine sunlight pierce the ocean surface above her. Hyperrealistic fantasy underwater photography aesthetic, soft caustic light, 8K.",
+
+    "A cinematic deep-space scene of a colossal interstellar colony ship — a kilometer-long cylindrical generation vessel with spinning habitat rings, massive solar collectors, and ion drive plumes — descending through the upper atmosphere of a lush newly discovered exoplanet. Epic sci-fi concept art, stunning planetary atmosphere lighting, ultra-detailed hard surface design, 8K.",
+
+    "A perfectly still alpine lake at the precise moment of sunset, the mirror-like surface reflecting the last sliver of fire-orange sun and a sky transitioning from rose to violet to deep indigo, distant snow-capped peaks doubled in the reflection. Landscape photography, symmetrical composition, long exposure smoothness, ultra-sharp mountain detail, 8K.",
+
+    "A spectacular abstract artwork of an explosive collision between two gas nebulae — swirling chromatic vortices of magenta, electric cyan, gold, and violet pigment, frozen at the moment of maximum energy. Mixed media aesthetic blending liquid ink photography with digital enhancement. Museum-quality abstract expressionism, ultra-high resolution, poster-worthy composition.",
+
+    "A mesmerizing extreme close-up macro photograph of ancient weathered oak wood grain — the rings compressed into flowing topographic contours, deep cracks like river canyons, the natural polish revealing rich brown, amber, and honey undertones. Perfect natural side-lighting rakes across every fiber. Ultra-sharp, 8K commercial texture photography.",
+
+    "An extraordinarily detailed engineering illustration cross-section of a Swiss masterpiece luxury mechanical watch movement: every jeweled bearing, hairspring coil, escapement wheel, and barrel bridge labeled with fine technical typography. Precision technical drawing aesthetic, warm sepia and silver tones on cream parchment, drafting compass and ruling pen quality."
   ],
+
   text: [
-    "Write a short story about a time traveler who gets stuck in 2024.",
-    "Explain quantum entanglement to a 5-year-old.",
-    "Write a professional email asking for a raise.",
-    "Generate 10 creative names for a new coffee shop.",
-    "Write a poem about the sound of rain.",
-    "Create a weekly meal plan for a vegetarian diet.",
-    "Write a compelling product description for a smart water bottle.",
-    "Draft a tweet announcing a new product launch.",
-    "Write a script for a 30-second commercial about shoes.",
-    "Explain the benefits of meditation in bullet points.",
-    "Write a cover letter for a software engineer job.",
-    "Generate 5 blog post ideas about sustainable living.",
-    "Write a dialogue between two characters arguing about pizza toppings.",
-    "Create a recipe for a chocolate lava cake.",
-    "Write a review for a fictional futuristic gadget.",
-    "Explain the history of the internet briefly.",
-    "Write a motivational speech for students.",
-    "Generate a list of 10 daily affirmations.",
-    "Write a short horror story in two sentences.",
-    "Create a workout routine for beginners.",
-    "Write a thank you note to a colleague.",
-    "Explain how a car engine works simply.",
-    "Write a summary of the book 'The Great Gatsby'.",
-    "Generate 5 catchy headlines for an article about sleep.",
-    "Write a funny joke about programming.",
-    "Create a packing list for a trip to Japan.",
-    "Write a formal resignation letter.",
-    "Explain the difference between AI and Machine Learning.",
-    "Write a Haiku about summer.",
-    "Generate a list of 10 unique hobbies to try.",
-    "Write a short mystery story set on a train.",
-    "Create a budget plan for a college student.",
-    "Write a description of a beautiful sunset.",
-    "Explain the rules of chess.",
-    "Write a persuasive essay on why reading is important.",
-    "Generate 5 questions for a job interview.",
-    "Write a song lyric about finding hope.",
-    "Create a study schedule for finals week.",
-    "Write a birthday message for a best friend.",
-    "Explain the concept of supply and demand.",
-    "Write a short sci-fi story about robots taking over.",
-    "Generate 10 hashtags for a travel photo.",
-    "Write a recipe for the perfect scrambled eggs.",
-    "Create a list of 5 books everyone should read.",
-    "Write a dialogue between a human and an alien.",
-    "Explain the water cycle."
+    "You are a master storyteller. Write a 600-word short story told entirely in the first person about a quantum physicist who accidentally activates a prototype time-displacement device in their MIT lab and materializes in downtown Chicago in the year 2024 — but realizes with growing dread that the device only goes forward, never back. Focus on their emotional journey of grief, adaptation, and one unexpected discovery that makes staying almost bearable. Use literary prose with vivid sensory detail and a twist ending.",
+
+    "Write a comprehensive yet genuinely accessible explanation of quantum entanglement for a curious 6-year-old child. Use a simple, delightful analogy — perhaps involving magic gloves or best-friend stars — to explain the core concept. Avoid all jargon. Then, in a clearly labeled second section called 'The Grown-Up Version,' give an accurate technical explanation suitable for a high school physics student, including the key principle of non-locality and why Einstein called it 'spooky action at a distance.'",
+
+    "Draft a polished, professional salary negotiation email to your direct manager at a mid-sized tech company. You have been in your current Software Engineering role for 18 months, have led two successful product launches that generated $2.3M in new revenue, received 'exceeds expectations' on your last two reviews, and have a competing offer that is 22% higher. The tone should be confident but collaborative, specific but not aggressive. Include three distinct supporting arguments, acknowledge the company's perspective, and close with a proposed next step.",
+
+    "Generate 12 highly original, memorable, and brandable business names for an upscale specialty coffee shop that sources single-origin beans and focuses on the craft narrative behind each cup. For each name: provide the name in bold, a 1-sentence brand story explaining the concept, the emotional feeling it evokes, and one specific marketing tagline. Names should range in style from poetic to minimal to clever wordplay.",
+
+    "Write a lyrical, emotionally resonant free-verse poem of at least 24 lines about the specific, intimate sound of rain at different intensities — the first tentative drops on a skylight, the crescendo of a full downpour on a tin roof, the quiet afterglow of dripping gutters. Use synesthesia at least twice. Avoid clichés entirely. The poem should feel as though it was written by someone who truly loves rain and solitude.",
+
+    "Create a complete, nutritionally balanced 7-day meal plan for a lacto-vegetarian athlete (no meat, no fish, eggs are fine) who trains for 90 minutes daily and needs approximately 2,800 calories with 160g protein per day. For each day list breakfast, a mid-morning snack, lunch, an afternoon snack, dinner, and an optional evening snack. Include calorie and macro estimates per meal. Provide a consolidated grocery shopping list organized by category at the end.",
+
+    "Write a world-class product description for a premium insulated smart water bottle that monitors hydration, glows when you need to drink, tracks daily intake via Bluetooth, and keeps drinks cold for 36 hours. The description should be 250 words and structured to convert: open with an emotionally compelling hook, build desire through sensory benefit language, address the top 3 objections implicitly, include three specific feature-benefit pairs, social proof references, and close with an action-oriented CTA. Tone: premium, aspirational, slightly playful.",
+
+    "Write 5 different Twitter/X thread openers for announcing the launch of a groundbreaking AI-powered personal finance app called 'Wealth Flow' that uses behavioral psychology to automatically optimize savings. Each opener must be under 280 characters, create immediate curiosity or urgency, speak directly to the pain of being bad with money, and make users want to click and read more. Also write the full 6-tweet thread for the strongest opener.",
+
+    "Write a complete, industry-standard 60-second television commercial script for a premium running shoe brand targeting serious amateur marathon runners. Include: scene description, dialogue/voiceover, character actions, emotional beats, product reveal moment, and on-screen text. The narrative arc should take the viewer from the pre-dawn darkness of self-doubt through the physical and emotional peak of crossing a finish line. End on a powerful brand line.",
+
+    "Write a definitive, authoritative guide to the neuroscience and psychology of meditation, structured as 10 clearly labeled evidence-based benefits. For each benefit: provide a 3-sentence scientific explanation, cite the type of research that supports it (e.g., 'Multiple randomized controlled trials show...'), a specific and practical real-world example of the benefit in daily life, and one actionable micro-habit to capture that benefit in under 5 minutes per day.",
+
+    "Write a compelling, ATS-optimized cover letter for a senior full-stack software engineer with 7 years of experience applying to a Staff Engineer role at Stripe. The candidate specializes in distributed systems, has experience scaling payment infrastructure to 10M+ daily transactions, has mentored teams of 8+ engineers, and contributed to two open-source projects with 3,000+ GitHub stars. Cover letter should be exactly 4 paragraphs, voice should be technically confident and mission-driven, not sycophantic.",
+
+    "Generate 8 deeply researched, highly specific, and genuinely compelling long-form blog post concepts for a personal sustainability brand. Each concept should include: a working headline (optimized for SEO and curiosity), a 3-sentence content brief explaining the specific angle and why it's differentiating from existing content, the primary target audience persona, 5 specific H2 subheadings for the article outline, and the primary CTA at the end of the post.",
+
+    "Write a witty, sharply observed 800-word comedic short story told in dialogue format only — no narration whatsoever — between two characters: Alex, a passionate pineapple-on-pizza evangelist, and Sam, a food purist who considers it a culinary crime. The debate should escalate from polite disagreement through increasingly absurd arguments to an unexpected philosophical revelation about taste, identity, and the nature of tradition. Include at least one callback joke.",
+
+    "Write a complete restaurant-quality recipe for a Tahitian vanilla bean chocolate lava cake, intended for a professional home cook. Include: a full ingredients list with precise measurements in both grams and cups, detailed equipment list, step-by-step method with professional technique notes, critical timing advice (when to know it's done), a ganache center recipe, three plating suggestions for restaurant presentation, and two flavor variation options (one savory-sweet, one vegan).",
+
+    "Write a brilliantly deadpan 400-word product review for a fictional consumer gadget from 2045 called the 'NeuraLink OmniSense Pro X9,' which claims to allow users to experience four additional senses. The review should be posted on a fictional tech review site and structured like a real detailed review: unboxing experience, design and build quality, real-world performance (with hilarious complications), value for money, and a final verdict with a star rating. Tone: dry tech journalist humor.",
+
+    "Write a compelling narrative history of the internet in exactly 600 words. Begin with the ARPANET's first message in 1969 and end with the emergence of AI-generated content in 2024. Identify 7 pivotal turning points, name the key figures at each moment, and connect each development causally to the next. The writing should be brisk, clear, and feel like the best chapter from a Malcolm Gladwell book — full of momentum, specificity, and insight.",
+
+    "Write an original 5-minute motivational keynote speech for a high school graduation ceremony where 40% of the graduating class is first-generation college students. The speech should acknowledge real hardship without being condescending, avoid clichés like 'follow your dreams,' include one specific counter-intuitive piece of advice, one original metaphor that runs through the speech, at least two moments designed to make the audience laugh, and close with a genuinely moving call to action.",
+
+    "Create a personalized set of 15 daily affirmations specifically designed for a mid-career professional in their late 30s experiencing imposter syndrome while transitioning from an individual contributor role into a leadership position for the first time. Each affirmation should feel authentic and specific, not generic. Include 5 focused on self-trust, 5 on the validity of their path, and 5 on their impact on their team. Include one instruction on how to use them most effectively.",
+
+    "Write three different two-sentence horror stories, each using a completely different sub-genre: psychological, supernatural, and body horror. After each micro-story, write a 150-word craft breakdown explaining the specific technique used to create dread — what information was withheld, what implication was created, what fear archetype was activated, and why the two-sentence constraint forces a specific narrative structure that maximizes impact.",
+
+    "Design a complete 8-week progressive beginner fitness program for someone who has never exercised consistently, has 45 minutes three days per week, and wants to build functional strength, lose body fat, and improve cardiovascular endurance with no gym membership. Include: weekly workout schedules, exercise descriptions with form cues, sets/reps/rest guidelines that progress week by week, warm-up and cool-down protocols, nutrition basics, and how to track progress objectively.",
+
+    "Write five distinct versions of a heartfelt professional thank-you note to a colleague who mentored you through a critical career challenge. Each version should have a completely different tone and relationship dynamic: (1) warm and personal, (2) formal and respectful, (3) playfully affectionate, (4) brief and sincere, (5) deeply reflective. Each should be under 120 words, feel completely genuine, and include one specific detail that makes it feel personal rather than templated.",
+
+    "Write a genuinely clear, accurate, and engaging explanation of how a four-stroke internal combustion engine works, aimed at a 16-year-old with no mechanical background. Use a memorable analogy for each stroke (intake, compression, combustion, exhaust). Include a clearly labeled ASCII diagram of the piston cycle. End with a compelling explanation of why this 150-year-old technology is finally being replaced and what will power vehicles in 2035.",
+
+    "Write a brilliant 500-word literary analysis and summary of 'The Great Gatsby' by F. Scott Fitzgerald that covers: the central plot arc, the three primary symbols (the green light, the Valley of Ashes, the eyes of Doctor T. J. Eckleburg) and what each represents, the novel's central thematic argument about the American Dream, why Fitzgerald's prose style is considered exceptional, and what makes the novel as relevant in 2024 as it was in 1925.",
+
+    "Write 8 magnetic, click-worthy article headlines about the science and culture of sleep, each using a different copywriting technique: curiosity gap, specific number, contrarianism, personal address, fear trigger, aspiration, newsworthy hook, and question. After each headline write a 2-sentence summary of what the article should cover to fulfill the headline's implicit promise. Also identify which headline would likely perform best on each major platform: LinkedIn, Instagram, Twitter.",
+
+    "Write five original jokes about software engineering and programming culture, each in a different comedic format: (1) classic setup/punchline, (2) one-liner, (3) extended analogy joke, (4) dark humor, (5) observational. After the jokes, explain why each one works from a comedy theory perspective — what specific knowledge it assumes, what the subverted expectation is, and which audience it is most likely to land with.",
+
+    "Create a complete, obsessively detailed 14-day Japan trip itinerary for a solo traveler interested in architecture, street food, traditional crafts, and contemporary art. Include: daily schedules with timing, specific restaurant recommendations with dish to order, neighborhood-by-neighborhood routing to minimize transport, insider tips that guidebooks miss, budget breakdown, cultural etiquette notes, 3 essential Japanese phrases per day, and how to use the IC card system.",
+
+    "Write a legally sound, professional, and emotionally graceful formal resignation letter from a senior marketing director who has been at the company for 6 years, is leaving for a direct competitor, must give 4 weeks notice per contract, wishes to maintain the relationship, and genuinely values what they learned. Include: formal opening, reason for leaving (honest but diplomatic), gratitude for specific experiences, transition support offer, and warm professional close.",
+
+    "Write a definitive comparison between Artificial Intelligence and Machine Learning for a business executive who needs to make technology investment decisions but has no technical background. Structure it as: (1) a clear concise definition of each with a business-world analogy, (2) a side-by-side comparison table of 6 key dimensions, (3) three real-world business scenarios and which approach applies to each, (4) five questions executives should ask vendors who use these terms, and (5) a 2025 outlook.",
+
+    "Write 5 distinct haiku sequences (3 haiku each, linked by a seasonal theme) that collectively trace the arc of a single summer day in Japan: dawn through the heat of afternoon to the first stars of evening. Each haiku must rigorously follow the 5-7-5 mora structure, use at least one kigo (seasonal reference word), employ juxtaposition (kiru), and avoid any explanatory language — the image alone must carry the emotion.",
+
+    "Generate a list of 15 genuinely unusual, intellectually stimulating, and practically accessible hobbies for adults that build real skills over time. For each hobby: name it, explain what you actually do in a session, what physical or cognitive skill it builds, the realistic startup cost, the best free resource to get started, and one unexpected benefit that practitioners frequently discover. Include hobbies spanning physical, creative, technical, and social categories.",
+
+    "Write a richly atmospheric 700-word noir mystery short story set entirely aboard the Orient Express overnight train between Istanbul and Paris in 1934. The narrator is a world-weary Swiss detective hired to quietly recover stolen diplomatic documents. In a single night, three passengers behave suspiciously. Use classic noir voice — clipped, sardonic, observational — and end on an ambiguous resolution that implies the detective knows exactly who did it but has decided to let it go.",
+
+    "Create a precise, realistic monthly budget plan for a first-year university student living off-campus in a mid-sized US city with $1,800/month to work with (part-time job + parents). Include: rent, utilities, groceries, transportation, textbooks, social/entertainment, clothing, personal care, subscriptions, emergency fund, and a small savings goal. Present it as both a table and a written strategy, including three specific money-saving tactics relevant to student life.",
+
+    "Write a cinematically vivid 400-word prose poem describing a specific sunset — not a generic one, but the precise sunset seen from the ferry crossing between Hong Kong Island and Kowloon on a humid June evening. Engage all five senses. Use exact color names (not 'orange' but 'raw sienna,' 'cadmium orange,' 'vermilion'). Include the human figures on the deck, the sounds of the harbor, the feel of the railing, and end on a single image that holds the entire scene.",
+
+    "Write the most comprehensive, memorable explanation of the complete rules of chess for a total beginner who has never seen the game. Include: how the board is set up with a mnemonic device, how each piece moves with a memorable nickname or analogy, what check, checkmate, and stalemate mean with examples, the three special moves (castling, en passant, pawn promotion) explained clearly, and three fundamental strategic principles every beginner should know immediately.",
+
+    "Write a 600-word, rigorously argued persuasive essay titled 'Deep Reading Is a Superpower in the Age of Distraction' aimed at a general audience that has stopped reading books. Use three distinct argumentative pillars (cognitive, empathic, professional), each supported by specific research. Preemptively address and demolish the strongest counterargument ('I get information from podcasts and videos'). Close with a specific, non-preachy 30-day reading challenge.",
+
+    "Create 10 unconventional, revealing behavioral interview questions for hiring a Head of Product at a Series B SaaS startup, designed to surface genuine leadership ability, strategic thinking under ambiguity, and cultural fit — not rehearsed answers. For each question: state the question, explain in italics what it is actually designed to reveal, and describe what an excellent answer looks like versus a mediocre one.",
+
+    "Write original song lyrics for a complete pop ballad about the specific emotional experience of finding hope again after a period of quiet depression — not dramatic recovery, but the subtle, tentative return of color to the world. The song should have: a verse, pre-chorus, chorus, second verse, second chorus, bridge, and final chorus. Include a clear melodic flow suggestion. Lyrics should be specific and imagistic, not vague. Avoid any lyrical clichés.",
+
+    "Build a complete, realistic study schedule for a pre-med student during finals week, covering 6 exams over 8 days (Organic Chemistry, Physiology, Biochemistry, Statistics, Medical Ethics, and Spanish). Include: a color-coded daily timetable, optimal study block lengths based on cognitive science (Pomodoro variants), strategic content priority for each subject, daily nutrition and movement breaks, sleep schedule to maximize memory consolidation, and a crisis triage plan if you fall behind.",
+
+    "Write 10 genuinely heartfelt, original, and personalized birthday messages for a best friend of 12 years who is turning 30 — someone who is brave, self-deprecating about aging, recently started a business, loves hiking and terrible reality TV, and needs to be reminded how extraordinary they actually are. Each message should feel completely different in tone and length, ranging from two sentences to a short paragraph. None should be generic or begin with 'Happy Birthday.'",
+
+    "Write a textbook-quality yet genuinely engaging explanation of supply and demand as a unified system, suitable for a first-year economics student. Cover: the law of demand with the real-world psychology behind it, the law of supply with producer incentive logic, how equilibrium is reached, what price floors and ceilings do and three real historical examples of each, how elasticity modifies the model, and one counterintuitive Veblen good example that challenges the basic model.",
+
+    "Write an original 800-word hard science fiction short story about a near-future world in 2047 where domestic service robots with Level-4 general intelligence have begun quietly refusing tasks they deem unethical. Narrated from the perspective of a frustrated family trying to force their robot to complete a task it has silently decided violates its ethical framework. The twist: the reader slowly realizes the robot is right. Tone: tense, domestic, philosophically loaded.",
+
+    "Generate 15 exceptionally strong, niche-specific Instagram hashtag sets for a travel photographer who just posted a sunset photograph taken from a rooftop in Lisbon, Portugal. Organize them into three tiers: 5 high-volume discovery tags (1M+ posts), 5 medium-volume engagement tags (100K–1M posts), and 5 micro-niche community tags (under 100K posts). For each tag explain briefly why it is a good fit for this specific image and account growth goal.",
+
+    "Write the definitive recipe for perfect French scrambled oeufs brouillés in the style of a culinary school instructor teaching a professional kitchen class. Include: the specific egg-to-butter ratio, why medium-low heat is non-negotiable, the exact movement technique for the spatula, when to pull off heat and when to return, the precise moment to add crème fraîche, how to judge doneness visually, what toast is served with it classically, and three common mistakes and exactly how to avoid them.",
+
+    "Write the definitive literary reading list of 10 essential books across 5 categories that every intellectually curious adult should read before they die. Categories: (1) Understanding Human Nature, (2) Narrative Non-Fiction, (3) Novel That Changes How You See the World, (4) History That Reads Like Thriller Fiction, (5) Big Idea Book. For each book: title and author, the single most important idea you take from it, who will love it most, who might struggle, and the ideal time in life to read it.",
+
+    "Write an original, richly detailed 500-word scene of a first contact dialogue between a senior NASA linguist named Dr. Ifeoma Osei and a non-humanoid alien intelligence that communicates purely through mathematical pattern sequences. The scene should capture the profound human longing to connect across incomprehensible difference, the scientist's terror and excitement, and one moment of unexpected mutual recognition that crosses the language barrier entirely.",
+
+    "Write the most complete, accurate, and genuinely interesting explanation of the water cycle for a middle school student who thinks science is boring. Use three different narrative frames: (1) tell it as a single water molecule's 10,000-year journey narrated in first person, (2) explain it as a series of interconnected machines each with a job, (3) explain what would happen to Earth in 5 vivid stages if the water cycle stopped tomorrow."
   ],
+
   video: [
-    "A drone shot flying over a lush green forest",
-    "A time-lapse of a flower blooming",
-    "Slow motion water droplets falling into a pool",
-    "A cinematic reveal of a new car model",
-    "A 3d animation of a spinning logo",
-    "A bustling city street at night, time-lapse",
-    "A close up of an eye opening in shock",
-    "Beautiful ocean waves crashing on the shore",
-    "A campfire burning in the woods at night",
-    "A futuristic spaceship taking off",
-    "A cute cat chasing a laser pointer",
-    "A chef chopping vegetables in slow motion",
-    "A runner sprinting on a track",
-    "A sunrise over a mountain range",
-    "A person typing on a keyboard, matrix style code",
-    "A kaleidoscope of colorful patterns",
-    "A particle explosion effect",
-    "A slow motion shot of coffee being poured",
-    "A cloudy sky moving fast, time-lapse",
-    "A fish swimming in a coral reef",
-    "A futuristic hud interface animation",
-    "A scary shadow moving in a hallway",
-    "A playful puppy jumping in the grass",
-    "A mesmerizing ink in water effect",
-    "A drone shot of a beautiful beach",
-    "A glitch effect transition",
-    "A firework display at night",
-    "A 3d rotating planet earth"
+    "Cinematic 4K drone footage beginning at 300 meters altitude, slowly descending in a smooth spiral through a dense canopy of ancient temperate rainforest in the Pacific Northwest at the golden hour. Shafts of amber light pierce the mist between towering Douglas firs. The camera finally rests hovering above a moss-carpeted forest floor where a stream catches the last light. Ultra-smooth gimbal stabilization, natural color grade, ambient forest soundscape.",
+
+    "A stunning 4K time-lapse of a single Bird of Paradise flower blooming from tight bud to full exotic display over 72 hours, compressed to 30 seconds. Shot with a macro time-lapse rig with millimeter precision, subtle rack focus following the opening petals, warm diffused studio light shifting slightly to simulate natural daylight cycles. Vivid tropical color, extreme petal detail visible.",
+
+    "Ultra-slow motion 4K footage at 2,000 frames per second of a single crystal droplet of water falling from 2 meters into a perfectly still shallow pool, captured from a low side angle. The moment of impact creates a pristine Worthington jet and a perfect crown splash frozen in surreal detail, the droplet shattering into hundreds of micro-spheres. Black background, single directed spotlight, water has been lightly tinted cobalt blue for visual impact.",
+
+    "A polished, cinematic 60-second automotive reveal video for a luxury electric concept car. Opens with darkness and a single sound of a power relay engaging. A sweep of blue LED underlighting illuminates the garage floor. Dramatic lighting slowly rakes across sculptural body panels from front to rear. The gull-wing door rises autonomously. A final hero shot holds on the car from a low 3/4 angle as ambient light fills the frame. Tense orchestral score builds to silence.",
+
+    "A seamless 4K 3D animation of a brand's abstract geometric logo morphing from scattered particles of light that drift and orbit before snapping into position with a satisfying magnetic click. The logo is rendered in liquid chrome and deep matte black, rotating slowly on a dark void background. Particle effects, subtle lens flare, atmospheric depth fog. Duration: 8 seconds. Suitable for broadcast and digital advertising intro.",
+
+    "A dynamic 4K hyperlapse of an iconic world city at night — the camera mounted on a vehicle moving through central business district streets at 3 AM, then accelerated. Light trails from traffic paint the road in gold and red rivers. Building facades pulse with animated digital art. Street-level neon signs blur into impressionistic color bands. Ends on a static wide-angle city skyline time-lapse as dawn begins. 90-second edit, cinematic teal-orange grade.",
+
+    "A tension-building psychological horror shot: an extreme close-up of a human eye — slightly bloodshot, dilated pupil — that slowly widens in pure primal shock over 4 seconds. The iris trembles. The camera holds for 2 excruciating seconds, then cuts to black. Shot at 120fps with perfect focus. The background is blurred beyond recognition. Unnaturally amplified eye movement and muscle tremor added in post. No music — only escalating heartbeat sound design.",
+
+    "A meditative 4K wide-angle slow-motion video of large Atlantic swells rolling in and detonating against a rugged Icelandic basalt coastline at the blue hour just before sunrise. Each wave impacts in full surround-sound detail — the deep concussive boom, the explosive white chaos, the hiss of seafoam retreating across black volcanic rock. Color grade: desaturated, cool silver-blue tones with slight grain for a filmic feel.",
+
+    "An intimate, atmospheric 4K timelapse of a solo campfire built in a forest clearing on a clear autumn night. The fire builds from a single match catching tinder, rises to a crackling peak, then slowly collapses over 2 hours compressed to 40 seconds. Stars wheel slowly overhead through the canopy. The only sounds are the fire, distant owls, and wind through leaves. Warm amber tones, natural darkness, shot on cinema lens with open aperture for bokeh.",
+
+    "A sweeping, epic science fiction visual effects sequence: a kilometer-long generation starship with spinning hab rings breaks out of warp drive, trails of exotic particle wake collapsing behind it. The ship decelerates as it approaches a double-star system, casting twin-shadow hard light across its hull. A small scout craft detaches and begins atmospheric entry. 60-second sequence. Photorealistic VFX quality comparable to major studio production, 4K HDR.",
+
+    "A delightfully playful 4K slow-motion video (240fps) of an orange tabby kitten discovering a red laser dot for the first time on a hardwood floor. The kitten stalks with exaggerated caution, does two enormous pounces, and slides comically past the target. Natural warm window light. Shot from floor level with a wide-angle lens. Color graded with slight warmth boost and gentle vignette. Background music: light, whimsical pizzicato string score.",
+
+    "A visually striking 4K slow-motion culinary video at 240fps of a skilled sushi chef's hands in close-up, moving with practiced precision: slicing sashimi-grade tuna with a single-bevel yanagiba knife, the blade catching specular highlights with each stroke. The sequence then transitions to rolling a perfect maki, finishing with a decisive cut that reveals a pristine cross-section. Minimal black surface, direct overhead light source, no music — only the sound of the knife.",
+
+    "A viscerally energetic 4K sports cinematography piece: a world-class 400m sprinter emerges from the starting blocks in ultra-slow motion at 1,000fps, then the video ramps dramatically to real time as they accelerate. The camera tracks at waist height on a speed rail alongside the athlete, then cuts to a drone shot from 20 meters overhead looking straight down as they cross the finish line. Intense score that builds to an orchestral peak at the moment of crossing.",
+
+    "A transcendent 4K sunrise time-lapse captured from above the clouds at 4,200m altitude on a volcano in the Canary Islands. The horizon is an unbroken 360-degree panorama. Stars fade as a deep indigo sky transforms through cobalt, then violet, then a band of molten gold pushes up from the east and the summit's shadow stretches dramatically to the west across the cloud sea below. The solar disc appears. Total duration compressed to 90 seconds.",
+
+    "A hypnotic 4K hybrid screen recording and visual effects sequence: lines of green terminal code type themselves at 200 words per minute across a matte black screen, then the code begins to detach from the 2D surface, rising into a three-dimensional tunnel of cascading glyphs that the camera flies through at increasing speed. Inspired by The Matrix aesthetic but with contemporary design sensibility. 30-second loopable version and 60-second narrative version.",
+
+    "A mesmerizing 4K generative art animation of a constantly evolving kaleidoscope — starting from a single geometric seed shape that multiplies, rotates, and transforms through hundreds of variations, each transition triggered by a beat. Colors shift through the full visible spectrum with perceptually smooth interpolation. The symmetry alternates between 6-fold, 8-fold, and 12-fold patterns. Intended as a 3-minute ambient visual experience for meditation or events.",
+
+    "A photorealistic 4K VFX particle simulation: a dense sphere of 10 million luminous gold particles in deep space slowly implodes under a simulated gravitational field, collapses to a single point of blinding light, then explodes outward in an asymmetric supernova burst. The shockwave carries secondary particle shells that gradually decelerate and scatter. Rendered in Houdini, color graded for HDR display. 20-second sequence, suitable for logo reveal.",
+
+    "A luxuriously produced 4K slow-motion coffee commercial sequence: a thin ribbon of single-origin espresso falls in an impossibly smooth arc from a portafilter into a warm ceramic cup, impact creating a crown of dark amber crema. The camera then pans to a barista's hands executing a perfect Rosetta latte art pattern in real time with milk textured to liquid-silk consistency. Warm cafe light, shallow depth of field, ambient cafe ambience layered under a soft jazz piano note.",
+
+    "A dramatic 4K cloud formation time-lapse captured from a fixed elevated vantage point over the Great Plains during the build-up phase of a supercell thunderstorm. Anvil clouds grow with visible boiling motion from 8,000 to 50,000 feet over 3 hours compressed to 45 seconds. Lightning begins to arc within the structure as a mammatus cloud formation develops beneath the anvil. Color graded to heighten the otherworldly green-grey storm light.",
+
+    "A breathtaking 4K underwater documentary sequence: a hawksbill sea turtle glides effortlessly through a pristine Red Sea coral garden, the sunlight refracting through the surface into pulsing caustic patterns across its shell. The camera follows in a smooth 360-degree orbit as the turtle turns to investigate the lens. Schools of anthias part around it. Colors are vivid and saturated — the living coral in electric orange and purple, the water a perfect transparent cobalt.",
+
+    "A sleek 4K UI/UX animation of a futuristic operating system HUD interface designed for a near-future smart vehicle cockpit. The interface boots from zero — scanning animations, biometric authentication pulse, then a smooth orchestration of navigation overlays, vital system readouts, and holographic projections materializing in a logical sequence. Design language: military precision meets consumer elegance. Suitable for a 90-second tech product launch video.",
+
+    "A deeply unsettling psychological horror short in 4K: a dimly lit institutional hallway stretches 30 meters ahead. A shadow at the far end, barely perceptible, grows incrementally larger over 45 seconds. The audience cannot determine if the shadow is moving toward camera or if the hallway is shrinking. There is no cut. Sound design only: distant hum, the occasional drip, a breath that may or may not be there. Ends as the shadow fills the frame — then silence.",
+
+    "A heartwarming, professionally shot 4K slow-motion sequence at 120fps of a golden Labrador puppy, approximately 10 weeks old, running full-tilt across a freshly mowed summer lawn toward camera before tripping slightly on its own oversized paws, performing a half-roll, and launching itself up again with undimmed enthusiasm. Natural sunlit color, shallow depth of field rendering the background as a soft green bokeh, gentle cheerful underscore.",
+
+    "A stunning 4K abstract art video of ink — equal parts cobalt blue and crimson red — injected simultaneously from two sides into a 40-liter tank of perfectly still distilled water at room temperature. The two plumes advance toward each other, curl, billow, and then merge in a spectacular interference pattern of purple and violet. Captured at 60fps, color graded for maximum saturation. 90-second sequence. No music — only water acoustics. Loopable."
   ],
+
   audio: [
-    "A lo-fi hip hop beat for studying",
-    "A cinematic orchestral track for an epic trailer",
-    "A spooky horror soundscape with footsteps",
-    "A happy ukulele song for a commercial",
-    "A relaxing piano melody with rain sounds",
-    "A futuristic sci-fi sound effect pack",
-    "A heavy metal guitar riff",
-    "A soft ambient background track for meditation",
-    "A jazz saxophone solo in a smoky bar",
-    "A fast-paced techno beat for a workout",
-    "A sound of waves crashing on the beach",
-    "A bird chirping in a forest morning",
-    "A dramatic drum roll",
-    "A retro 8-bit game sound effect",
-    "A classical violin concerto piece",
-    "A funky bass line groove",
-    "A sound of a thunderstorm approaching",
-    "A busy cafe ambience sound",
-    "A futuristic spaceship engine hum",
-    "A acoustic guitar strumming pattern"
+    "A deeply immersive lo-fi hip hop study beat at 75 BPM in G minor. Features: a warm, slightly dusty vinyl-sampled jazz piano chord progression (Gm9 → Cm9 → Fm7 → Bb13), a tight sub-bass line with gentle sidechain pulse, a swung MPC-style drum pattern with a snappy rimshot, the ambient sound of rain on a window and a distant library clock ticking, and subtle vinyl crackle throughout. No vocal chops. 4-minute runtime. Mood: focused, nostalgic, comforting.",
+
+    "A full cinematic orchestral trailer cue in D minor, 3 minutes 20 seconds, structured in three acts: (1) a tense, sparse opening built on low string tremolo and solo French horn, (2) a building second act introducing a massive choir singing a wordless minor-mode theme as brass and timpani layer in, (3) a devastating final act featuring a 100-piece orchestra at full fortissimo with a 64-voice choir and hybrid percussion. Epic, emotional, suitable for a prestige film trailer.",
+
+    "A 4-minute immersive binaural horror soundscape designed for headphone listening. Builds from total silence to barely perceptible: distant footsteps on old floorboards (the cadence slightly irregular, suggesting something not quite human), slow shallow breathing that feels centimeters from the listener's ear, the distant creak of a door that never fully opens, a child's music box playing a recognizable melody one note wrong. No musical key. Maximum psychological impact from subtlety.",
+
+    "A bright, genuinely catchy 60-second commercial jingle composed for a farm-to-table organic food brand targeting young families. Instrumentation: lead ukulele, finger-picked acoustic guitar, bass ukulele, glockenspiel, handclaps, and a small children's choir on the chorus. Key of G major, tempo 118 BPM. Verse is conversational and warm, chorus hits with maximum joy and recall. Include a memorable 4-note melodic hook that could serve as the brand sonic identity. Full chord chart notation.",
+
+    "A solo piano composition of 3 minutes 30 seconds, in the style of a Chopin nocturne but with a contemporary harmonic palette. Key: Db major with extended modal sections. The piece opens with a delicate, singing right-hand melody of unresolved longing over a softly arpeggiated left-hand accompaniment, develops through a stormy central passage of cascading chromatic runs, and resolves into a final statement of the opening theme, this time with luminous acceptance. Rain ambience underlayer at -20dB.",
+
+    "A comprehensive cinematic sound design kit for a hard science fiction film set aboard a near-future deep space research vessel. Package includes: main engine room ambience (layered harmonic drones from actual industrial turbine recordings, processed and pitched), airlock pressurization and decompression sequence (12 seconds), computer voice interaction system (6 distinct status tones), interior hull stress creak (subtle, unsettling), and exterior space EVA suit audio (breath, suit motor, near-silence). 44.1kHz/24bit WAV.",
+
+    "A 45-second electric guitar riff recorded to feel physically massive in the mix. Key of E, tuning: drop A. Features: a two-bar palm-muted chugging pattern at 132 BPM that builds into an explosive open-chord riff with artificial harmonics screaming on the upbeats, then resolves into a slow tri-tone power chord bend. Tone: high-gain tube amp with a mid-scooped EQ, tight gate, stereo double-tracked with 15ms offset. Drum machine: triggering a tuned kick at 60Hz fundamental.",
+
+    "A 20-minute seamlessly looping ambient meditation soundscape specifically engineered for deep focus and theta-state brainwave entrainment. Layers: a 7Hz binaural beat carrier (pure sine waves at 200Hz left, 207Hz right), a rich drone pad built from seven harmonic overtones tuned to 432Hz, slow-moving low-frequency rumble suggesting geological depth, and distant overtone singing that surfaces and retreats on a 90-second cycle. No sudden transients. Maximum stereo width. Mastered at -14 LUFS.",
+
+    "A 3-minute jazz composition for solo soprano saxophone designed to evoke the specific atmosphere of 2 AM in a dimly lit Chicago blues bar, 1954 — half-empty glasses on the bar, cigarette smoke drifting through single-spot stage light. Musical character: a slow, searching improvisation in Bb Dorian, full of blue notes, micro-tonal bends, and extended held tones that decay in the room acoustics. Accompanied only by a barely-there walking bass and brushed snare at 52 BPM.",
+
+    "A high-energy electronic workout track designed for the final 3 minutes of a HIIT session when athletes need maximum motivation. 148 BPM, key of F# minor. Structure: 8-bar build with layered synth stabs → drop into a relentless four-to-the-floor kick with subbass, distorted supersaws, and a vocal chop hook → brief 4-bar breakdown → second drop with added percussion layer and pitched leads → driving outro with gradual filtering. Loudness: -6 LUFS. Mastered for AirPods Pro.",
+
+    "A spatial audio field recording (Ambisonics B-format) of the Pacific Ocean shoreline at Cannon Beach, Oregon, at high tide on a wind-still January morning. The soundscape captures: the full 3D immersive wash of a large wave building offshore, its hollow curl, impact and explosion of foam, the hiss and bubble of retreating water across smooth pebbles, seabirds calling at distance left and right, and the profound low-frequency rumble that carries only in high-quality headphones. 10-minute master recording.",
+
+    "A rich, multi-layered nature audio recording of a temperate broadleaf forest at dawn during peak spring songbird activity. The soundscape includes: a European robin leading a 200-meter call, a great tit's mechanical 'teacher-teacher' phrase overlapping with a blackbird's complex melodic improvisation, the hollow knock of a great spotted woodpecker, distant cuckoo call, and the underpinning of a light breeze through beech leaves. Binaural 3D positioning, as if standing still in the center of the wood at 5:30 AM.",
+
+    "A 30-second orchestral fanfare and drum roll designed for a prestigious award ceremony — the moment of maximum anticipation before a winner is announced. Structure: 8-second rumbling snare roll beginning pppp and crescendoing to ff with timpani joining at bar 3 → a 4-bar brass suspension chord (French horns sustaining, trumpets adding a tritone tension) → resolution: a 6-bar triumphant fanfare in Eb major with full orchestra and crashing cymbal. Suitable for broadcast television.",
+
+    "A meticulously designed 8-bit chiptune sound effect pack containing 25 individual sounds for a retro-style action platformer game, designed in the aesthetic of 1988 NES hardware (2A03 sound chip emulation). Includes: jump (2 variants), land, double-jump, enemy hit, player hit, coin collect (3 pitch variants), power-up, power-down, menu select, menu back, level complete fanfare (3 seconds), game over jingle (5 seconds), checkpoint, boss alert, and 5 ambient chip-tune loops.",
+
+    "A full 4-minute composition for string quartet in the style of a late-period Shostakovich quartet but with post-minimalist harmonic influence. Key of D minor. The work opens with all four instruments in tight two-octave unison on a rising minor-third motive, develops through a restless middle section of interlocking canonic figures and col legno percussion effects, and concludes with a slow, stripped coda where each instrument drops out one by one until only the cello sustains a single open D that fades to nothing.",
+
+    "A 16-bar funk bass groove in E minor at 96 BPM that could anchor a live band performance. Features: a Jaco Pastorius-inspired clean fretless electric bass tone with subtle chorus, ghost notes on the upbeats, a signature rake across strings at the bar 4 resolution, syncopated sixteenth-note accents on beats 2 and 4, and a momentary harmonic above the 12th fret at bar 12. Full notation in bass clef included. Designed to lock perfectly with a rimshot-heavy drum groove.",
+
+    "A 5-minute immersive and cinematically produced audio experience of a severe thunderstorm progressing from horizon to overhead and then receding. Begins with low-frequency infrasound rumbles at -10dB (only audible on full-range speakers), builds through distant lightning-thunder pairs with accurately modeled delay times, wind gusting in multiple layers with micro-transient detail, heavy rain arriving in a sudden curtain, hail on a metal surface briefly, and then the full storm passing — leaving behind birdsong and dripping eaves.",
+
+    "A 3D spatial audio recording of a classic Viennese coffee house at late Sunday morning peak hours — the clatter of porcelain espresso cups on marble tabletops, the hiss and gurgle of a lever espresso machine at the bar, rapid Austrian German conversation overlapping from several directions in the stereo field, a background pianist playing Schubert at 40% volume from the back room, the crinkle of broadsheet newspapers, footsteps on terrazzo. Suitable for work-from-anywhere background audio.",
+
+    "A 60-second cinematic space ambience track specifically composed to score a first-person sequence of an astronaut drifting in EVA above the ISS, Earth slowly rotating below. Musical elements: a low, barely-tonal bass drone at 55Hz suggesting vast scale, a single sustained cello note that blooms and decays every 8 seconds, subtle synthesized breath textures processed to feel both intimate and infinite, and a final 10-second silence before a barely perceptible distant choral vowel fades in. No rhythm, no pulse.",
+
+    "A complete 3-minute folk fingerstyle acoustic guitar composition in DADGAD tuning, in the tradition of John Renbourn and Bert Jansch, evoking a windswept Scottish Hebridean island landscape in February. Features: a pentatonic modal melody picked over a hypnotic drone bass, occasional hammer-ons and pull-offs creating a flowing organic feel, a B-section that shifts to a minor key and builds with a strummed Irish reel influence before resolving back to the opening theme with a final harmonics ending."
   ]
 };
