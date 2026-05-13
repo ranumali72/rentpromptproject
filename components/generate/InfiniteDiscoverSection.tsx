@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import React, { useEffect, useState, useCallback, useRef, memo } from "react";
 import { motion } from "framer-motion";
 import { Sparkles, Loader2, RefreshCw } from "lucide-react";
 import Image from "next/image";
@@ -17,7 +17,7 @@ interface InfiniteDiscoverSectionProps {
   onRemix?: (prompt: string, modelName: string, id: string) => void;
 }
 
-export default function InfiniteDiscoverSection({
+const InfiniteDiscoverSection = memo(function InfiniteDiscoverSection({
   className,
   onRemix,
 }: InfiniteDiscoverSectionProps) {
@@ -142,7 +142,9 @@ export default function InfiniteDiscoverSection({
       </div>
     </div>
   );
-}
+});
+
+export default InfiniteDiscoverSection;
 
 // ─── Individual card ─────────────────────────────────────────────────────────
 
@@ -152,7 +154,7 @@ interface CardProps {
   onRemix?: (prompt: string, modelName: string, id: string) => void;
 }
 
-function DiscoverCard({ item, index, onRemix }: CardProps) {
+const DiscoverCard = memo(function DiscoverCard({ item, index, onRemix }: CardProps) {
   const [imgError, setImgError] = useState(false);
 
   const displayName = item.user?.user_name || item.creatorName || "Creator";
@@ -164,13 +166,17 @@ function DiscoverCard({ item, index, onRemix }: CardProps) {
         ? item.user.profileImage
         : null;
 
+  const handleClick = useCallback(() => {
+    onRemix?.(item.prompt, item.modelName, item.id);
+  }, [item.prompt, item.modelName, item.id, onRemix]);
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28, delay: Math.min(index * 0.03, 0.35) }}
-      onClick={() => onRemix?.(item.prompt, item.modelName, item.id)}
-      className="rounded-[10px] overflow-hidden group cursor-pointer border border-white/[0.04] hover:border-white/[0.12] transition-all duration-300"
+      onClick={handleClick}
+      className="rounded-[10px] overflow-hidden group cursor-pointer border border-white/[0.04] hover:border-white/[0.12] transition-[border-color] duration-300"
     >
       {/* Fixed-ratio container — card always has height even if image fails */}
       <div className="relative w-full aspect-[3/4] bg-white/[0.04]">
@@ -179,6 +185,7 @@ function DiscoverCard({ item, index, onRemix }: CardProps) {
             src={item.imageUrl}
             alt={displayName}
             fill
+            unoptimized
             className="object-cover"
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
             onError={() => setImgError(true)}
@@ -199,6 +206,7 @@ function DiscoverCard({ item, index, onRemix }: CardProps) {
                   alt={displayName}
                   width={18}
                   height={18}
+                  unoptimized
                   className="w-[18px] h-[18px] rounded-full object-cover shrink-0 border border-white/20"
                 />
               ) : (
@@ -220,4 +228,4 @@ function DiscoverCard({ item, index, onRemix }: CardProps) {
       </div>
     </motion.div>
   );
-}
+});

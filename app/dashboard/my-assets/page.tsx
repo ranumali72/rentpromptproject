@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, MoreVertical, Music, PlusCircleIcon } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
@@ -47,9 +47,14 @@ export default function SavedImagesPage() {
   const [items, setItems] = useState<SavedItems[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
-  const { user } = useUser();
-  // mediaType: 'image' or 'video'
-  const [mediaType, setMediaType] = useState<"image" | "video" | "audio">("image");
+  const { user, setUser, isLoadingUser } = useUser();
+  const searchParams = useSearchParams();
+
+  // Initialize mediaType from ?type= URL param (set by My Stuff sidebar links)
+  const typeParam = searchParams.get("type") as "image" | "video" | "audio" | null;
+  const [mediaType, setMediaType] = useState<"image" | "video" | "audio">(
+    typeParam && ["image", "video", "audio"].includes(typeParam) ? typeParam : "image"
+  );
 
   // sourceTab: 'model' or 'ai-apps'
   const [sourceTab, setSourceTab] = useState<"model" | "ai-apps">("model");
@@ -82,6 +87,13 @@ export default function SavedImagesPage() {
   }, []);
 
 
+
+  // Sync mediaType when URL param changes (e.g. browser back/forward)
+  useEffect(() => {
+    if (typeParam && ["image", "video", "audio"].includes(typeParam)) {
+      setMediaType(typeParam);
+    }
+  }, [typeParam]);
 
   useEffect(() => {
     setSourceTab("model");
@@ -195,19 +207,12 @@ export default function SavedImagesPage() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
   };
 
-  if (loading || isLoadingUser) {
+  // Only block render on the data fetch — user context may load slightly later
+  // (StorageStatus has its own !user guard, so it safely hides itself until user loads)
+  if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-dash">
         <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <div className="flex flex-col min-h-screen bg-dash w-full">
-        <TopHeader user={null} title="My Assets" buttonName="My Assets" />
-        <div className="flex-1" />
       </div>
     );
   }
