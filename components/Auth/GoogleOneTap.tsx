@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { useAuthModal } from '@/components/Auth/AuthModal';
+import { useUser } from '@/app/context/UserContext';
 
 declare global {
   interface Window {
@@ -28,7 +29,14 @@ interface Props {
 
 export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabled = false }: Props) {
   const { openModal } = useAuthModal();
+  const { user } = useUser();
+
   useEffect(() => {
+    if (user) {
+      window.google?.accounts?.id?.cancel?.();
+      return;
+    }
+
     const clientId = process.env.GOOGLE_CLIENT_ID;
     if (!clientId) return;
 
@@ -75,8 +83,22 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
       }
     };
 
-    const init = () => {
+    const init = async () => {
       if (!window.google?.accounts?.id) return;
+
+      // Skip prompt if user is already logged in (client-side check)
+      try {
+        const meRes = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/me`,
+          { credentials: 'include' },
+        );
+        if (meRes.ok) {
+          const meData = await meRes.json();
+          if (meData?.user) return; // already authenticated
+        }
+      } catch {
+        // Network error — proceed with showing prompt
+      }
 
       window.google.accounts.id.initialize({
         client_id: clientId,
@@ -115,7 +137,7 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
     return () => {
       window.google?.accounts?.id?.cancel?.();
     };
-  }, [openModal]);
+  }, [openModal, user]);
 
   return null;
 }
