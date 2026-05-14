@@ -7,12 +7,13 @@ import { useEffect, useRef, useState } from "react";
 const testimonials = [
   {
     id: "1",
-    name: "Rohit",
-    location: "Kota, Rajasthan",
-    role: "Tuition Teacher",
-    rating: 4.8,
-    img: `https://assets.rentprompts.com/testm1-f882dd6cd878.webp`,
-    text: "Honestly joined because it was ₹99 and I had nothing going on that weekend. Didn't think much would come of it. But I actually built something in that session — like a working thing, not a demo. After the cohort I made a quiz tool for a coaching center here in Kota. They paid me ₹20,000 for it. That was more than I made in two months of tuition. I'm not going to say it changed my life overnight because it didn't. But it changed what I thought was possible for me. That's new.",
+    name: "Vaibhav",
+    location: "Bhopal, MP",
+    role: "Software Developer",
+    rating: 4.9,
+    img: `https://assets.rentprompts.com/testm2-338fc0242a48.webp`,
+    proofImg: `https://assets.rentprompts.com/Vaibhav%20Image%202026-05-13%20at%205-63eb8f868ac2.webp`,
+    text: "I wasn't trying to switch careers or anything dramatic. Just wanted to learn what AI can actually do beyond ChatGPT. During the cohort I built a small automation for something my team does manually every Monday. Showed it to my lead casually. He showed it to the manager. Long story short, now the whole department uses it and my name comes up in meetings I wasn't even invited to before. Got a role upgrade last quarter. Can't say it's 100% because of this but it definitely helped.",
   },
   {
     id: "2",
@@ -20,7 +21,8 @@ const testimonials = [
     location: "Nagpur, Maharashtra",
     role: "BCA Fresher",
     rating: 4.5,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-16d350705ebf.webp`,
+    img: `https://assets.rentprompts.com/mahak-fe5526c7f567.webp`,
+    proofImg: `https://assets.rentprompts.com/Mahak%20Image%202026-05-13%20at%205-9bf7465ff492.webp`,
     text: "I'd been applying to jobs for five months straight. Nothing. Not even rejections — just silence. Nagpur mein tech jobs are almost non-existent. Did the workshop mostly because a friend shared the link. The bounty thing on the platform caught my attention after. Submitted for one, didn't expect to win. Got selected. ₹12,000 for a text summarizer. It's not a salary but it's the first time someone paid me for my brain, not my attendance. Currently doing my third bounty.",
   },
   {
@@ -30,17 +32,20 @@ const testimonials = [
     role: "Stay-at-Home Mom",
     rating: 4.7,
     img: `https://assets.rentprompts.com/testm8-37fd083c57b7.webp`,
+    proofImg: `https://testassets.rentprompts.com/Screenshot%202026-05-14%20at%2011-cc328d1b002e.webp`,
     text: "I used to work in marketing before kids. After a four-year gap nobody wants to hire you, that's just the reality. Tried freelancing on Fiverr — made almost nothing. The Learn-Create-Earn program taught me to build a prompt tool instead of selling my time. I made a social media caption generator. It's not making me lakhs but it makes ₹8-10K a month consistently. For someone who had zero income for four years, that matters more than any amount looks on paper.",
   },
-  {
+    {
     id: "4",
-    name: "Vaibhav",
-    location: "Bhopal, MP",
-    role: "Software Developer",
-    rating: 4.9,
-    img: `https://assets.rentprompts.com/testm2-338fc0242a48.webp`,
-    text: "I wasn't trying to switch careers or anything dramatic. Just wanted to learn what AI can actually do beyond ChatGPT. During the cohort I built a small automation for something my team does manually every Monday. Showed it to my lead casually. He showed it to the manager. Long story short, now the whole department uses it and my name comes up in meetings I wasn't even invited to before. Got a role upgrade last quarter. Can't say it's 100% because of this but it definitely helped.",
+    name: "Rohit",
+    location: "Kota, Rajasthan",
+    role: "Tuition Teacher",
+    rating: 4.8,
+    img: `https://assets.rentprompts.com/testm1-f882dd6cd878.webp`,
+    proofImg: `https://testassets.rentprompts.com/Rohit%202026-05-14%20at%2010-8d16291b153c.webp`,
+    text: "Honestly joined because it was ₹99 and I had nothing going on that weekend. Didn't think much would come of it. But I actually built something in that session — like a working thing, not a demo. After the cohort I made a quiz tool for a coaching center here in Kota. They paid me ₹20,000 for it. That was more than I made in two months of tuition. I'm not going to say it changed my life overnight because it didn't. But it changed what I thought was possible for me. That's new.",
   },
+
   {
     id: "5",
     name: "Kapil",
@@ -48,6 +53,7 @@ const testimonials = [
     role: "Freelancer",
     rating: 4.6,
     img: `https://assets.rentprompts.com/testm4-9ce38e2a0e47.webp`,
+    proofImg: `https://assets.rentprompts.com/Kapil%20Image%202026-05-13%20at%205-347126f01498.webp`,
     text: "I dropped out of engineering. Not a proud story, it just happened — couldn't manage fees. Was doing data entry work. Someone on Reddit mentioned this workshop. ₹99 so I figured why not. The weird part is — I actually built something that worked. A chatbot. In two hours. That messed with my head because I'd spent three years in engineering feeling like I couldn't build anything. Now I take small projects — nothing fancy — chatbots, form automations. Making around ₹30-40K most months. Some months less. But it's mine.",
   },
   {
@@ -57,6 +63,7 @@ const testimonials = [
     role: "BCom Graduate",
     rating: 4.8,
     img: 'https://assets.rentprompts.com/testm3-714cb48834a5.webp',
+    proofImg: 'https://assets.rentprompts.com/Tushar%202026-05-13%20at%206-08b9e265445e.webp',
     text: "Not going to lie, I cried the first week of the cohort because I didn't understand half the things. I have a BCom degree, not CS. But the mentors were patient and the Vibe Coding thing is real — I described what I wanted and AI helped me build it. Made an invoice tool for a CA uncle's office. He tells his CA friends about it. That's my marketing — uncle network. It brings in ₹12-15K a month. My family doesn't fully get what I do but the money is real and that's enough for now.",
   },
   {
@@ -65,7 +72,8 @@ const testimonials = [
     location: "Hubli, Karnataka",
     role: "Mechanical Engineer",
     rating: 4.3,
-    img:'https://assets.rentprompts.com/testm6-b01793b57602.webp',
+    img: 'https://assets.rentprompts.com/testm6-b01793b57602.webp',
+    proofImg: 'https://testassets.rentprompts.com/Saket%202026-05-14%20at%2011-ca1640bd7a40.webp',
     text: "I work in a manufacturing plant. Nothing about my life screams 'tech.' But I know factory problems really well. Built a simple quality checklist tool during the cohort using that knowledge. My supervisor at work uses it now. Also listed a prompt pack on the marketplace — maintenance-related stuff. Nobody else is making those because nobody in AI comes from a factory floor. Not quitting my job or anything but it feels good to have something that's just mine.",
   },
   {
@@ -74,7 +82,8 @@ const testimonials = [
     location: "Warangal, Telangana",
     role: "Freelance Designer",
     rating: 4.7,
-    img:'https://assets.rentprompts.com/testm7-6f20a7743de7.webp',
+    img: 'https://assets.rentprompts.com/testm7-6f20a7743de7.webp',
+    proofImg: 'https://testassets.rentprompts.com/Screenshot%202026-05-14%20at%2010-6cecf1cabe8e.webp',
     text: "I was doing ₹500 logos on Fiverr and hating every minute. Made an AI brand kit generator — it does in minutes what used to take me days. I charge ₹1,500-2,000 now and clients are happier because it's faster. I'm not rich but I'm not doing ₹500 logos anymore and my back doesn't hurt from 14-hour Illustrator sessions. That's the win.",
   },
   {
@@ -83,7 +92,8 @@ const testimonials = [
     location: "Muzaffarpur, Bihar",
     role: "BA Graduate",
     rating: 3.1,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-ab14517f4629.webp`,
+    img: `https://assets.rentprompts.com/testim-bc0aaf46b19c.webp`,
+    proofImg: `https://assets.rentprompts.com/Deepak%20Image%202026-05-13%20at%204-323bf1b3b570.webp`,
     text: "Everyone here wants a sarkari naukri. My parents definitely do. But the competition is insane. I didn't know what else to do. Found the workshop through an Instagram ad at like 1 AM. Joined. Built a price comparison tool for vegetables — sounds silly but my family sells produce so I know the problem. A local cooperative uses it now. The money isn't huge — ₹8-10K a month — but in Muzaffarpur that means something.",
   },
   {
@@ -92,7 +102,8 @@ const testimonials = [
     location: "Dehradun, Uttarakhand",
     role: "Final Year B.Sc. Student",
     rating: 4.8,
-    img: `https://assets.rentprompts.com/ChatGPT%20Image%20Apr%2028,%202026,%2001_24_57%20PM-163dfcc1e304.webp`,
+    img: `https://assets.rentprompts.com/ritu-399ddc5258f0.webp`,
+    proofImg: `https://assets.rentprompts.com/Ritu%20Image%202026-05-13%20at%201-c69f608357d0.webp`,
     text: "Everyone in my batch is preparing for entrance exams or hoping for campus placement. I built a study planner tool during the GenAI Generalist program and my roommates started using it. That's literally how it started. Put it on the marketplace mostly to see what would happen. Started an AI interest group in college — 23 people showed up to the first meetup which honestly surprised me.",
   },
   {
@@ -101,7 +112,8 @@ const testimonials = [
     location: "Pune, Maharashtra",
     role: "Product Owner",
     rating: 4.1,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-481c32dabe7b.webp`,
+    img: `https://assets.rentprompts.com/dipti-91a512ff04c3.webp`,
+    proofImg: `https://assets.rentprompts.com/Dipti%20Image%202026-05-13%20at%204-20410da56847.webp`,
     text: "I joined knowing the basics — what prompts are, how ChatGPT works, the surface-level stuff everyone knows. What I didn't know was how to actually build something useful with it. The GenAI Generalist work here in RentPrompts was different from any other internship. It was real tasks, real deadlines, real users.",
   },
   {
@@ -110,7 +122,8 @@ const testimonials = [
     location: "Indore, Madhya Pradesh",
     role: "AI Application Developer",
     rating: 4.5,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-b83fe178412a.webp`,
+    img: `https://assets.rentprompts.com/kratika-bc47f61ba416.webp`,
+    proofImg: `https://assets.rentprompts.com/Kratika%202026-05-13%20at%201-6d1c16c4b85b.webp`,
     text: "Before this, 'generative AI' was a buzzword I'd throw around in conversations without really understanding what I was saying. RentPrompts gave me actual projects — not demos, actual things people use. Building AI-driven applications when there's a real deadline and a real user waiting on the other end teaches things no course covers.",
   },
   {
@@ -119,7 +132,8 @@ const testimonials = [
     location: "Indore, Madhya Pradesh",
     role: "AI Research & Content Specialist",
     rating: 4.4,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-621c40718d11.webp`,
+    img: `https://assets.rentprompts.com/priya-ce015140f174.webp`,
+    proofImg: `https://assets.rentprompts.com/Priya%20Image%202026-05-13%20at%201-e9284ac355e5.webp`,
     text: "I came from a non-CS background so everything felt intimidating at first. The research work here pushed me into areas I wouldn't have explored on my own — AI content optimization, prompt engineering for specific use cases, things I didn't even know existed as skills. What changed is how I think about problems now. Before RentPrompts I'd Google solutions. Now I build them. That shift happened here, not in any classroom.",
   },
   {
@@ -128,7 +142,8 @@ const testimonials = [
     location: "Indore, Madhya Pradesh",
     role: "AI Product Builder",
     rating: 3.4,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-de6775ae8319.webp`,
+    img: `https://assets.rentprompts.com/kanak-0fc6da984ca2.webp`,
+    proofImg: `https://assets.rentprompts.com/Kanak%20Image%202026-05-13%20at%201-f255771a5106.webp`,
     text: "Built the Email Generator RAP and worked on Stanza Studio here. Those aren't course projects sitting in a folder — they're real products. The Email Generator actually works, people actually use it. There's a huge difference between 'I learned prompt engineering' and 'I built a product with prompt engineering that people pay to use.' RentPrompts gave me the second one. That's what goes on the portfolio. That's what gets noticed.",
   },
   {
@@ -137,7 +152,8 @@ const testimonials = [
     location: "Udaipur, Rajasthan",
     role: "Full-Stack AI Developer",
     rating: 4.2,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-ab3990f935c0.webp`,
+    img: `https://assets.rentprompts.com/ayuhsi-7895b358e4ed.webp`,
+    proofImg: `https://assets.rentprompts.com/%20Ayushi1%202026-05-13%20at%206-2bc6e281e252.webp`,
     text: "I worked on NestJS, Payload CMS, and AI model integration here. Technical stuff that sounds intimidating written down but made sense when I was building it piece by piece with the team. What I didn't expect was how much the collaborative culture would matter. It's not a 'do this task and submit' environment. People actually sit with each other and figure things out together. Came in as someone who coded alone in her room. Left as someone who knows how to build with a team. Udaipur doesn't have many places that teach that.",
   },
   {
@@ -146,22 +162,22 @@ const testimonials = [
     location: "Pune, Maharashtra",
     role: "AI Developer & LangChain Builder",
     rating: 4.5,
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/WhatsApp Image 2026-04-24 at 5-fa338e794ff5.webp`,
+    img: `https://assets.rentprompts.com/shrijik-686042fcc4ae.webp`,
+    proofImg: `https://assets.rentprompts.com/Shrajik%20Image%202026-05-13%20at%205-83bb3de0a75e.webp`,
     text: "Joined in May 2024 specifically to get hands-on with LangChain. Every other resource was either too theoretical or too advanced with no middle ground. RentPrompts had that middle ground. Worked on real projects with people who actually know what they're doing. The biggest thing I took away isn't a specific skill — it's the habit of building. Before this, I'd read documentation for weeks before starting anything. Now I just start. Build something ugly, make it better, ship it. That mindset came from here.",
-  }
+  },
+  
 ];
 
 const StarRating = ({ rating }: { rating: number }) => {
   const percentage = (rating / 5) * 100;
   return (
     <div className="relative inline-flex">
-      {/* empty gray stars */}
       <div className="flex gap-0.5">
         {[...Array(5)].map((_, i) => (
           <span key={i} className="text-gray-200 text-sm">★</span>
         ))}
       </div>
-      {/* filled primary stars clipped to rating % */}
       <div
         className="absolute left-0 top-0 h-full flex gap-0.5 overflow-hidden"
         style={{ width: `${percentage}%` }}
@@ -174,48 +190,60 @@ const StarRating = ({ rating }: { rating: number }) => {
   );
 };
 
-const TestimonialCard = ({ item }: { item: (typeof testimonials)[0] & { img?: string, rating?: number } }) => {
-  const [imgError, setImgError] = React.useState(false);
+const TestimonialCard = ({ item }: { item: (typeof testimonials)[0] & { img?: string; rating?: number; proofImg?: string } }) => {
+  const [profileErr, setProfileErr] = React.useState(false);
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-8 border border-border cursor-pointer min-w-[320px] sm:min-w-[420px] max-w-[420px] flex flex-col relative group overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-      
-      <div className="flex items-center gap-4 mb-5 relative z-10">
-        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-primary flex items-center justify-center font-bold text-xl text-white flex-shrink-0 shadow-sm overflow-hidden border border-primary/20">
-          {item.img && !imgError ? (
-            <img 
-              src={item.img} 
-              alt={item.name} 
-              className="w-full h-full object-cover rounded-full" 
-              onError={() => setImgError(true)}
-            />
+    <div className="bg-white/[0.03] backdrop-blur-md rounded-[2rem] shadow-2xl transition-all duration-300 border border-white/10 cursor-pointer w-full flex flex-col relative group overflow-hidden">
+      {/* Glow effect on hover */}
+      <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none z-0" />
+
+      {/* TOP: Proof screenshot + avatar overlapping */}
+      <div className="relative w-full flex-shrink-0">
+        <div className="w-full h-48 bg-white/[0.02] flex items-center justify-center overflow-hidden rounded-t-[2rem]">
+          {item.proofImg ? (
+            <img src={item.proofImg} alt="proof" className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
           ) : (
-            item.name.charAt(0)
+            <div className="flex flex-col items-center gap-1 text-white/20 select-none">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="M3 9h18M9 21V9" />
+              </svg>
+              <span className="text-[10px] font-bold uppercase tracking-widest">No Proof</span>
+            </div>
           )}
         </div>
-        <div className="min-w-0 flex-1">
-          <h3 className="font-bold text-gray-900 text-base sm:text-lg truncate">{item.name}</h3>
-          <p className="text-xs sm:text-sm text-gray-600 font-medium truncate">{item.role}</p>
-          <p className="text-xs text-gray-400 truncate">{item.location}</p>
+
+        {/* Profile avatar — Large and thick border as per screenshot */}
+        <div className="absolute -bottom-8 right-6 z-20 w-16 h-16 rounded-full border-[4px] border-white shadow-[0_0_20px_rgba(255,255,255,0.2)] overflow-hidden bg-purple-600 flex items-center justify-center font-bold text-white">
+          {item.img && !profileErr ? (
+            <img src={item.img} alt={item.name} className="w-full h-full object-cover" onError={() => setProfileErr(true)} />
+          ) : (
+            <span className="text-xl">{item.name.charAt(0)}</span>
+          )}
         </div>
-        <div className="hidden sm:flex self-start gap-1">
-          <StarRating rating={item.rating || 5} />
-        </div>
-      </div>
-      
-      <div className="absolute top-6 right-6 text-primary/10 font-serif text-6xl leading-none pointer-events-none">
-        "
       </div>
 
-      <p className="text-gray-700 text-sm sm:text-base leading-relaxed relative z-10 flex-1 italic font-medium">
-        "{item.text.replace(/^"|"$/g, "")}"
-      </p>
+      {/* MIDDLE: Text Content */}
+      <div className="px-6 pt-10 pb-4 flex-1 relative z-10">
+        <p className="text-white/80 text-sm sm:text-[15px] leading-relaxed italic font-medium">
+          {/* &ldquo;{item.text.replace(/^"|"$/g, "")}&rdquo; */}
+          {item.text.replace(/^"|"$/g, "")}
+        </p>
+      </div>
+
+      {/* BOTTOM: Identity */}
+      <div className="px-6 pb-6 relative z-10">
+        <p className="font-black text-white text-sm tracking-tight">{item.name}</p>
+        <p className="text-white/40 text-[11px] font-bold uppercase tracking-wider mt-0.5">
+          {item.role} • {item.location}
+        </p>
+      </div>
     </div>
   );
 };
 
-const MarqueeRow = ({
+const MarqueeColumn = ({
   items,
   reverse = false,
 }: {
@@ -223,50 +251,59 @@ const MarqueeRow = ({
   reverse?: boolean;
 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const x = useRef(useMotionValue(0));
-  const speed = shouldReduceMotion ? 0 : 25;
-  const containerRef = useRef<HTMLDivElement>(null);
+  const y = useMotionValue(0);
+  const wrapperRef = useRef<HTMLDivElement>(null);   // outer wrapper — native touch listeners go here
+  const containerRef = useRef<HTMLDivElement>(null); // inner scrolling content
   const animationFrame = useRef(0);
   const lastTime = useRef(performance.now());
   const isPaused = useRef(false);
-  const [duplicateCount, setDuplicateCount] = useState(2);
-  const [containerWidth, setContainerWidth] = useState(0);
+  const [halfHeight, setHalfHeight] = useState(0);
+  const halfHeightRef = useRef(0); // ref mirror — stays fresh inside native event closures
+  const speed = shouldReduceMotion ? 0 : 35;
 
   useEffect(() => {
-    if (typeof window !== "undefined" && containerRef.current) {
-      const cardWidth = 420 + 16; // Match card width + gap (420px + 16px)
-      const screenWidth = window.innerWidth;
-      const cardsNeeded = Math.ceil(screenWidth / cardWidth) + 3;
-      const loopCount = Math.ceil(cardsNeeded / items.length);
-      setDuplicateCount(loopCount < 2 ? 2 : loopCount);
+    const container = containerRef.current;
+    if (!container) return;
 
-      const totalWidth = cardWidth * items.length * (loopCount < 2 ? 2 : loopCount);
-      setContainerWidth(totalWidth);
-      x.current.set(reverse ? -totalWidth / 2 : 0);
-    }
+    const recalculate = () => {
+      const total = container.scrollHeight;
+      const half = total / 2;
+      setHalfHeight(half);
+      halfHeightRef.current = half;
+      y.set(reverse ? -half : 0);
+    };
+
+    recalculate();
+
+    // Recalculate on resize (desktop ↔ mobile switch in DevTools)
+    const observer = new ResizeObserver(() => {
+      recalculate();
+    });
+    observer.observe(container);
+
+    return () => observer.disconnect();
   }, [items.length, reverse]);
 
   useEffect(() => {
-    if (shouldReduceMotion) return;
+    if (shouldReduceMotion || halfHeight === 0) return;
 
     const animate = (time: number) => {
       const delta = time - lastTime.current;
       lastTime.current = time;
 
-      if (!isPaused.current && containerRef.current && containerWidth > 0) {
+      if (!isPaused.current) {
         const direction = reverse ? 1 : -1;
         const distance = (speed * delta * direction) / 1000;
-        const currentX = x.current.get();
+        const currentY = y.get();
+        let newY = currentY + distance;
 
-        let newX = currentX + distance;
-
-        if (reverse && newX >= 0) {
-          newX = -containerWidth / 2;
-        } else if (!reverse && Math.abs(newX) >= containerWidth / 2) {
-          newX = 0;
+        if (!reverse && newY <= -halfHeight) {
+          newY = 0;
+        } else if (reverse && newY >= 0) {
+          newY = -halfHeight;
         }
 
-        x.current.set(newX);
+        y.set(newY);
       }
 
       animationFrame.current = requestAnimationFrame(animate);
@@ -274,34 +311,100 @@ const MarqueeRow = ({
 
     animationFrame.current = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animationFrame.current);
-  }, [containerWidth, reverse, shouldReduceMotion, speed]);
+  }, [halfHeight, reverse, shouldReduceMotion, speed]);
 
-  const pause = () => (isPaused.current = true);
-  const resume = () => {
-    lastTime.current = performance.now();
-    isPaused.current = false;
-  };
+  // ─── Native touch + wheel listeners ─────────────────────────────────────
+  // React synthetic events are passive by default → cannot call preventDefault()
+  // passive:false on touchmove/wheel lets us block the PAGE scroll while user
+  // interacts inside this testimonials column.
+  const touchLastY = useRef(0);
+  const wheelPauseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const repeatedItems = Array(duplicateCount)
-    .fill(null)
-    .flatMap(() => items);
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+
+    // ── Touch (mobile) ──────────────────────────────────────────────────────
+    const onTouchStart = (e: TouchEvent) => {
+      isPaused.current = true;
+      touchLastY.current = e.touches[0].clientY;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      e.preventDefault();
+      const cy = e.touches[0].clientY;
+      const delta = cy - touchLastY.current;
+      touchLastY.current = cy;
+
+      const half = halfHeightRef.current;
+      if (half === 0) return;
+      let newY = y.get() + delta;
+      if (newY <= -half) newY = newY + half;
+      if (newY >= 0) newY = newY - half;
+      y.set(newY);
+    };
+
+    const onTouchEnd = () => {
+      lastTime.current = performance.now();
+      isPaused.current = false;
+    };
+
+    // ── Mouse wheel / trackpad (desktop) ────────────────────────────────────
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault(); // stop page from scrolling
+
+      const half = halfHeightRef.current;
+      if (half === 0) return;
+
+      isPaused.current = true;
+
+      let newY = y.get() - e.deltaY; // deltaY positive = scroll down = move content up
+      if (newY <= -half) newY = newY + half;
+      if (newY >= 0) newY = newY - half;
+      y.set(newY);
+
+      // Resume auto-scroll 1.2s after user stops wheeling
+      if (wheelPauseTimer.current) clearTimeout(wheelPauseTimer.current);
+      wheelPauseTimer.current = setTimeout(() => {
+        lastTime.current = performance.now();
+        isPaused.current = false;
+      }, 1200);
+    };
+
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    el.addEventListener("touchend", onTouchEnd, { passive: true });
+    el.addEventListener("wheel", onWheel, { passive: false });
+
+    return () => {
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+      el.removeEventListener("touchend", onTouchEnd);
+      el.removeEventListener("wheel", onWheel);
+      if (wheelPauseTimer.current) clearTimeout(wheelPauseTimer.current);
+    };
+  }, []); // runs once on mount — uses refs so no stale closures
+
+  const repeatedItems = [...items, ...items];
 
   return (
     <div
-      className="relative w-full overflow-hidden py-4"
+      ref={wrapperRef}
+      className="relative overflow-hidden h-full"
       style={{
-        maskImage:
-          "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
-        WebkitMaskImage:
-          "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+        maskImage: "linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)",
+        WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)",
       }}
     >
       <motion.div
         ref={containerRef}
-        style={{ x: x.current }}
-        onMouseEnter={pause}
-        onMouseLeave={resume}
-        className={`flex w-max items-stretch gap-4 ${reverse ? "flex-row-reverse" : ""}`}
+        style={{ y }}
+        onMouseEnter={() => (isPaused.current = true)}
+        onMouseLeave={() => {
+          lastTime.current = performance.now();
+          isPaused.current = false;
+        }}
+        className="flex flex-col gap-6"
       >
         {repeatedItems.map((item, i) => (
           <TestimonialCard key={i} item={item} />
@@ -311,17 +414,57 @@ const MarqueeRow = ({
   );
 };
 
+
 const TestimonialsSection = () => (
-  <section className="w-full py-12 sm:py-16 pb-16 sm:pb-24 overflow-hidden">
-    <div className="max-w-full mx-auto px-4 md:px-6 lg:px-6">
-      <div className="text-muted-foreground font-semibold text-xs sm:text-sm mb-2 tracking-wide uppercase">HEAR IT FROM THEM</div>
-      <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 mb-8 sm:mb-12">
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-secondary-foreground">Ambitious People 🤍 Us</h2>
+  <section className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12 overflow-hidden">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 relative z-10">
+
+      {/* Mobile: stacked — heading on top, single scrolling column below */}
+      <div className="lg:hidden flex flex-col gap-6">
+        <div>
+          <div className="text-muted-foreground font-semibold text-xs mb-2 tracking-wide uppercase">MORE FROM THE COMMUNITY</div>
+          <h2 className="text-3xl font-bold text-secondary-foreground leading-tight">In Their Own Words</h2>
+        </div>
+        <div className="h-[600px]">
+          <MarqueeColumn items={testimonials} reverse={false} />
+        </div>
       </div>
-    </div>
-    <div className="w-full flex flex-col gap-y-4">
-      <MarqueeRow items={testimonials.slice(0, 8)} reverse={false} />
-      <MarqueeRow items={testimonials.slice(8)} reverse={true} />
+
+      {/* Desktop: left content centered + right two scrolling columns */}
+      <div className="hidden lg:flex gap-12 items-center">
+
+        {/* Left: centered vertically */}
+        <div className="w-2/5 flex-shrink-0">
+          <div className="text-muted-foreground font-semibold text-sm mb-3 tracking-wide uppercase">More from the community</div>
+          <h2 className="text-4xl xl:text-5xl font-bold text-secondary-foreground leading-tight mb-6">
+            In Their Own Words
+            </h2>
+          <p className="text-muted-foreground text-lg leading-relaxed mb-8">
+              Real stories from real people — teachers, dropouts, engineers, designers — who built something meaningful with AI.
+            </p>
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">16+</div>
+              <span className="text-sm text-muted-foreground font-medium">Success stories and counting</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">₹99</div>
+              <span className="text-sm text-muted-foreground font-medium">Starting investment that changed lives</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">🏙️</div>
+              <span className="text-sm text-muted-foreground font-medium">From Kota to Warangal, across India</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: two vertical scrolling columns */}
+        <div className="w-3/5 grid grid-cols-2 gap-4 h-[700px]">
+          <MarqueeColumn items={testimonials.slice(0, 8)} reverse={false} />
+          <MarqueeColumn items={testimonials.slice(8, 16)} reverse={false} />
+        </div>
+
+      </div>
     </div>
   </section>
 );

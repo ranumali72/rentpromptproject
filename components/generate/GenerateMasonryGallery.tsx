@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useRef } from "react";
-import { Sparkles, Loader2, RefreshCw } from "lucide-react";
+import React, { useEffect, useState, useCallback, useRef, memo } from "react";
+import { Sparkles, RefreshCw } from "lucide-react";
 import Image from "next/image";
 import {
   fetchCommunityGenerations,
@@ -25,7 +25,7 @@ export default function GenerateMasonryGallery({ onRemix }: GenerateMasonryGalle
   const [items, setItems] = useState<CommunityGeneration[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [filter, setFilter] = useState<Filter>("trending");
+  const [filter, setFilter] = useState<Filter>("newest");
   const hasFetchedRef = useRef(false);
 
   const load = useCallback(async (filterKey: Filter) => {
@@ -77,7 +77,7 @@ export default function GenerateMasonryGallery({ onRemix }: GenerateMasonryGalle
                 setFilter(f.id);
                 load(f.id);
               }}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-all duration-200 ${
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors duration-200 ${
                 filter === f.id
                   ? "bg-primary text-primary-foreground shadow-md"
                   : "bg-secondary/50 text-muted-foreground border border-border/40 hover:text-foreground hover:border-border"
@@ -150,7 +150,7 @@ interface CardProps {
   onRemix?: (prompt: string, modelName: string, id: string) => void;
 }
 
-function MasonryCard({ item, index, onRemix }: CardProps) {
+const MasonryCard = memo(function MasonryCard({ item, onRemix }: CardProps) {
   const [imgError, setImgError] = useState(false);
 
   const displayName = item.user?.user_name || item.creatorName || "Creator";
@@ -162,19 +162,19 @@ function MasonryCard({ item, index, onRemix }: CardProps) {
       ? item.user.profileImage
       : null;
 
-  const handleClick = () => {
+  const handleClick = useCallback(() => {
     window.dispatchEvent(
       new CustomEvent("generate-remix", {
         detail: { prompt: item.prompt, modelName: item.modelName, id: item.id },
       })
     );
     onRemix?.(item.prompt, item.modelName, item.id);
-  };
+  }, [item.prompt, item.modelName, item.id, onRemix]);
 
   return (
     <div
       onClick={handleClick}
-      className="relative overflow-hidden rounded-[10px] group cursor-pointer border border-white/[0.04] hover:border-white/10 transition-all duration-300"
+      className="relative overflow-hidden rounded-[10px] group cursor-pointer border border-white/[0.04] hover:border-white/10 transition-[border-color] duration-300"
     >
       {/* Fixed-ratio container so card always has height even if image fails */}
       <div className="relative w-full aspect-[3/4] bg-secondary/30">
@@ -183,6 +183,7 @@ function MasonryCard({ item, index, onRemix }: CardProps) {
             src={item.imageUrl}
             alt={displayName}
             fill
+            unoptimized
             className="object-cover"
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 20vw, 20vw"
             onError={() => setImgError(true)}
@@ -229,4 +230,4 @@ function MasonryCard({ item, index, onRemix }: CardProps) {
       </div>
     </div>
   );
-}
+});

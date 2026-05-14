@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, memo } from "react";
 import { cn } from "@/lib/utils";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -226,7 +226,7 @@ const MediaLoadingPlaceholder = ({
   );
 };
 
-export const MessageList: React.FC<MessageListProps> = ({
+export const MessageList = memo(function MessageList({
   messages,
   isGenerating,
   isStreaming = false,
@@ -239,7 +239,7 @@ export const MessageList: React.FC<MessageListProps> = ({
   scrollToBottomRef,
   activeTab,
   selectedModel,
-}) => {
+}: MessageListProps) {
   const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
 
@@ -1142,4 +1142,4 @@ export const MessageList: React.FC<MessageListProps> = ({
       )}
     </div>
   );
-};
+});

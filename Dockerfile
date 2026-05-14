@@ -3,7 +3,7 @@ FROM node:20-alpine AS base
 RUN apk add --no-cache libc6-compat git
 
 # Enable corepack (comes with Node 20)
-RUN corepack enable
+RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 
 # Stage 2: Build stage
 FROM base AS builder

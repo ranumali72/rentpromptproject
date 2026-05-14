@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect, useCallback, useId } from "react";
-import { ChevronLeft, ChevronRight, Sparkles, Wand2, ArrowRight, X, Upload, ImageIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sparkles, Wand2, ArrowRight, X, Upload, ImageIcon, Volume2, VolumeX } from "lucide-react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -198,7 +198,7 @@ export default function GenerateReelsStrip({ initialReels = [] }: { initialReels
               aria-label="Scroll left"
               className="absolute left-0 top-1/2 -translate-y-1/2 z-40 p-2 rounded-full bg-black/60 border border-white/10 text-white shadow-xl transition-all"
             >
-              <ChevronLeft className="w-6 h-6" />
+              <ChevronLeft className="w-5 h-5" />
             </button>
           )}
 
@@ -208,7 +208,7 @@ export default function GenerateReelsStrip({ initialReels = [] }: { initialReels
               aria-label="Scroll right"
               className="absolute right-0 top-1/2 -translate-y-1/2 z-40 p-2 rounded-full bg-black/60 border border-white/10 text-white shadow-xl transition-all"
             >
-              <ChevronRight className="w-6 h-6" />
+              <ChevronRight className="w-5 h-5" />
             </button>
           )}
 
@@ -277,6 +277,11 @@ export default function GenerateReelsStrip({ initialReels = [] }: { initialReels
 
 function ReelCard({ reel, index, onClick }: { reel: FeaturedReel; index: number; onClick: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [isCardHovered, setIsCardHovered] = useState(false);
+  const [userMuted, setUserMuted] = useState(false);
+
+  // Audio is muted unless card is hovered, or user explicitly muted while hovering
+  const isMuted = !isCardHovered || userMuted;
 
   // Play video only when the card is visible — saves CPU/battery
   useEffect(() => {
@@ -296,6 +301,14 @@ function ReelCard({ reel, index, onClick }: { reel: FeaturedReel; index: number;
     return () => observer.disconnect();
   }, [reel.mediaType]);
 
+  // Sync muted state to video element (React doesn't reflect muted prop changes after mount)
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.muted = isMuted;
+  }, [isMuted]);
+
+  const handleMouseEnter = () => setIsCardHovered(true);
+  const handleMouseLeave = () => { setIsCardHovered(false); setUserMuted(false); };
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
@@ -304,6 +317,8 @@ function ReelCard({ reel, index, onClick }: { reel: FeaturedReel; index: number;
       className="flex-shrink-0 cursor-pointer group"
       style={{ width: `${CARD_WIDTH}px`, scrollSnapAlign: "start" }}
       onClick={onClick}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
       <div
         className="relative rounded-2xl overflow-hidden border border-white/[0.06] group-hover:border-white/20 transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-xl"
@@ -330,6 +345,16 @@ function ReelCard({ reel, index, onClick }: { reel: FeaturedReel; index: number;
             Try this
           </div>
         </div>
+
+        {reel.mediaType === "video" && (
+          <button
+            aria-label={userMuted ? "Unmute" : "Mute"}
+            onClick={(e) => { e.stopPropagation(); setUserMuted((m) => !m); }}
+            className="absolute top-2 left-2 z-20 w-6 h-6 flex items-center justify-center rounded-full bg-black/60 border border-white/20 text-white hover:bg-black/80 transition-all opacity-0 group-hover:opacity-100"
+          >
+            {userMuted ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
+          </button>
+        )}
 
         {reel.modelName && (
           <div className="absolute top-2 right-2">
