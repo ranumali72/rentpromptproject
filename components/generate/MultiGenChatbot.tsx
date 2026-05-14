@@ -751,7 +751,11 @@ export const MultiGenChatbot = ({
       // Reset intended slug only when there's no URL-requested model, so a normal
       // tab switch still auto-selects the first model in the new tab.
       const pendingSlug = new URLSearchParams(window.location.search).get("modelSlug");
-      if (!pendingSlug) intendedModelSlugRef.current = null;
+      if (pendingSlug) {
+        intendedModelSlugRef.current = pendingSlug;
+      } else {
+        intendedModelSlugRef.current = null;
+      }
 
       try {
         // Fetch with limit 100 to get "all" models as requested
@@ -776,7 +780,11 @@ export const MultiGenChatbot = ({
       }
     };
     loadModels();
-  }, [activeTab, urlPrompt]);
+  // urlPrompt intentionally excluded: models depend only on the active tab, not the prompt.
+  // Including urlPrompt caused loadModels to re-run (and reset to model #1) when the
+  // auto-gen effect cleans up URL params via router.replace after generation starts.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab]);
 
   const fetchFullModelDetails = async (slug: string) => {
     intendedModelSlugRef.current = slug;
@@ -2414,6 +2422,7 @@ export const MultiGenChatbot = ({
       if (prompt) params.set("prompt", prompt);
       params.set("type", activeTab);
       if (selectedModel?.id) params.set("modelId", selectedModel.id);
+      if (selectedModel?.slug) params.set("modelSlug", selectedModel.slug);
       if (webSearchEnabled) params.set("webSearch", "true");
       params.set("autoSend", "true"); // auto-trigger generation on arrival
 
@@ -2454,7 +2463,7 @@ export const MultiGenChatbot = ({
     setAttachedImages,
     selectedModel,
     modelSettings,
-    handleSettingsChange: (settings: any) => setModelSettings(settings),
+    handleSettingsChange,
     loadingModels,
     filteredModels,
     handleModelSelect,
@@ -2521,7 +2530,7 @@ export const MultiGenChatbot = ({
           setAttachedImages={setAttachedImages}
           selectedModel={selectedModel}
           modelSettings={modelSettings}
-          handleSettingsChange={(settings) => setModelSettings(settings)}
+          handleSettingsChange={handleSettingsChange}
           loadingModels={loadingModels}
           filteredModels={filteredModels}
           handleModelSelect={handleModelSelect}
@@ -3875,9 +3884,7 @@ export const MultiGenChatbot = ({
                     setAttachedImages={setAttachedImages}
                     selectedModel={selectedModel}
                     modelSettings={modelSettings}
-                    handleSettingsChange={(settings) =>
-                      setModelSettings(settings)
-                    }
+                    handleSettingsChange={handleSettingsChange}
                     loadingModels={loadingModels}
                     filteredModels={filteredModels}
                     handleModelSelect={handleModelSelect}

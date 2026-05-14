@@ -35,10 +35,8 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
   const [selectedOptions, setSelectedOptions] = useState<Record<string, any>>({});
 
   useEffect(() => {
-    if (settings && Object.keys(settings).length > 0) {
-      setSelectedOptions(settings);
-      setLocalSettings(settings);
-    }
+    setSelectedOptions(settings ?? {});
+    setLocalSettings(settings ?? {});
   }, [settings]);
 
   const handleFieldChange = (name?: string, value?: any, type?: string) => {
