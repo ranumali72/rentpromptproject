@@ -32,7 +32,7 @@ const testimonials = [
     role: "Stay-at-Home Mom",
     rating: 4.7,
     img: `https://assets.rentprompts.com/testm8-37fd083c57b7.webp`,
-    proofImg: `https://assets.rentprompts.com/Ayushi_Generated_Image_dfknzldfknzldfkn-35616750e403.webp`,
+    proofImg: `https://testassets.rentprompts.com/Screenshot%202026-05-14%20at%2011-cc328d1b002e.webp`,
     text: "I used to work in marketing before kids. After a four-year gap nobody wants to hire you, that's just the reality. Tried freelancing on Fiverr — made almost nothing. The Learn-Create-Earn program taught me to build a prompt tool instead of selling my time. I made a social media caption generator. It's not making me lakhs but it makes ₹8-10K a month consistently. For someone who had zero income for four years, that matters more than any amount looks on paper.",
   },
     {
