@@ -83,22 +83,8 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
       }
     };
 
-    const init = async () => {
+    const init = () => {
       if (!window.google?.accounts?.id) return;
-
-      // Skip prompt if user is already logged in (client-side check)
-      try {
-        const meRes = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/me`,
-          { credentials: 'include' },
-        );
-        if (meRes.ok) {
-          const meData = await meRes.json();
-          if (meData?.user) return; // already authenticated
-        }
-      } catch {
-        // Network error — proceed with showing prompt
-      }
 
       window.google.accounts.id.initialize({
         client_id: clientId,
@@ -110,7 +96,7 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
       if (!promptDisabled) {
         window.google.accounts.id.prompt((notification) => {
           if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-            // One Tap was suppressed (e.g. user dismissed it before); silently ignore.
+            // silently ignore
           }
         });
       }
