@@ -24,6 +24,7 @@ interface MultiGenHistorySidebarProps {
     onShowBattleArena?: () => void;
     onShowRemixGallery?: () => void;
     onBack?: () => void;
+    user?: any;
 }
 
 export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
@@ -40,7 +41,8 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
     onSearchClick,
     onShowBattleArena,
     onShowRemixGallery,
-    onBack
+    onBack,
+    user
 }) => {
     const [searchQuery, setSearchQuery] = useState("");
     const [editingId, setEditingId] = useState<string | null>(null);
@@ -48,7 +50,17 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
     const [isMyStuffOpen, setIsMyStuffOpen] = useState(true);
     const [chatToDelete, setChatToDelete] = useState<{ id: string; title: string } | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
+    const [longPressId, setLongPressId] = useState<string | null>(null);
+    const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const editInputRef = useRef<HTMLInputElement>(null);
+
+    const startLongPress = (chatId: string) => {
+        longPressTimer.current = setTimeout(() => setLongPressId(chatId), 500);
+    };
+    const cancelLongPress = () => {
+        if (longPressTimer.current) clearTimeout(longPressTimer.current);
+        longPressTimer.current = null;
+    };
 
     const filteredChats = useMemo(() => {
         if (!searchQuery) return chats;
@@ -139,11 +151,17 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                 className={cn(
                     "border-r h-full flex flex-col bg-background/95 backdrop-blur-xl transition-all duration-300 ease-in-out z-50",
                     // Mobile: Fixed overlay, hidden when closed
-                    "fixed md:relative left-0 top-0",
+                    "fixed md:relative left-0 top-0 cursor-pointer",
                     isOpen
-                        ? 'w-72 md:w-64'
-                        : 'w-0 md:w-14 overflow-hidden md:overflow-visible md:items-center'
+                        ? 'w-72 md:w-64 cursor-default'
+                        : 'w-0 md:w-14 overflow-hidden md:overflow-visible md:items-center hover:bg-secondary/20'
                 )}
+                onClick={(e) => {
+                    // Open sidebar if user clicks the blank area while collapsed
+                    if (typeof window !== 'undefined' && window.innerWidth >= 768 && !isOpen && !(e.target as HTMLElement).closest('button')) {
+                        toggleOpen();
+                    }
+                }}
             >
                 {/* Header with Toggle, New Chat, Search Icons, and Back Button */}
                 <div className={`py-4 px-2 flex items-center justify-between ${!isOpen ? 'flex-col gap-4' : ''}`}>
@@ -274,8 +292,8 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                     </div>
                 )}
 
-                {/* My Stuff Section - Only visible when sidebar is open */}
-                {isOpen && (
+                {/* My Stuff Section - Only visible when sidebar is open and user is logged in */}
+                {isOpen && user && (
                     <div className="px-2 py-1 transition-all duration-300">
                         <div
                             onClick={() => setIsMyStuffOpen(!isMyStuffOpen)}
@@ -402,7 +420,7 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                 )}
 
                 {/* CHATS Header with Search */}
-                {isOpen && (
+                {isOpen && user && (
                     <div className="px-4 py-2 space-y-2">
                         <span className="text-[10px] font-bold text-muted-foreground/60 tracking-widest uppercase">Chats</span>
                         {/* Search Input */}
@@ -419,8 +437,8 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                     </div>
                 )}
 
-                {/* Chat List - Only show when expanded */}
-                {isOpen && (
+                {/* Chat List - Only show when expanded and user is logged in */}
+                {isOpen && user && (
                     <div className="flex-1 overflow-y-auto overflow-x-visible px-2 space-y-1 no-scrollbar w-full py-2">
                         {isLoading ? (
                             <div className="space-y-3 px-2 py-4">
@@ -439,11 +457,19 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                             filteredChats.map(chat => (
                                 <div
                                     key={chat.id}
-                                    className={`group flex items-center p-2 text-sm rounded-md cursor-pointer hover:bg-accent/80 transition-colors 
+                                    className={`group flex items-center p-2 text-sm rounded-md cursor-pointer hover:bg-accent/80 transition-colors
                                 ${activeChatId === chat.id ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'}
-                                ${isOpen ? 'justify-between gap-2' : 'justify-center mx-1'}
+                                ${isOpen ? '' : 'justify-center mx-1'}
                             `}
-                                    onClick={() => !editingId && onSelectChat(chat)}
+                                    onClick={() => {
+                                        if (editingId) return;
+                                        if (longPressId) { setLongPressId(null); return; }
+                                        onSelectChat(chat);
+                                        if (typeof window !== 'undefined' && window.innerWidth < 768) toggleOpen();
+                                    }}
+                                    onTouchStart={() => startLongPress(chat.id)}
+                                    onTouchEnd={cancelLongPress}
+                                    onTouchMove={cancelLongPress}
                                     title={!isOpen ? chat.title || "Untitled" : undefined}
                                 >
                                     {/* Only show content when expanded */}
@@ -478,26 +504,27 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                                                     </Button>
                                                 </div>
                                             ) : (
-                                                <div className="flex items-center justify-between w-full min-w-0 group">
-                                                    <span className="truncate min-w-0 flex-1 text-left pr-2">{chat.title || "Untitled"}</span>
-                                                    <div className="flex items-center gap-1 shrink-0">
+                                                <div className="relative w-full min-w-0">
+                                                    <span className="block w-full text-sm break-words leading-snug pr-1">{chat.title || "Untitled"}</span>
+                                                    {/* Action buttons — desktop: hover | mobile: long-press */}
+                                                    <div className={`absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-0.5 transition-opacity pl-6 bg-gradient-to-l from-accent from-60% to-transparent ${longPressId === chat.id ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
-                                                            className="h-7 w-7 shrink-0"
+                                                            className="h-6 w-6 shrink-0"
                                                             onClick={(e) => handleStartEdit(chat, e)}
                                                             title="Edit title"
                                                         >
-                                                            <Pencil size={14} className="hidden group-hover:block text-muted-foreground hover:text-foreground" />
+                                                            <Pencil size={13} className="text-muted-foreground hover:text-foreground" />
                                                         </Button>
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
-                                                            className="h-7 w-7 shrink-0"
+                                                            className="h-6 w-6 shrink-0"
                                                             onClick={(e) => { e.stopPropagation(); setChatToDelete({ id: chat.id, title: chat.title || "Untitled" }); }}
                                                             title="Delete chat"
                                                         >
-                                                            <Trash2 size={14} className="hidden group-hover:block text-destructive" />
+                                                            <Trash2 size={13} className="text-destructive" />
                                                         </Button>
                                                     </div>
                                                 </div>

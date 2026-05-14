@@ -90,6 +90,7 @@ export default function PromptBattleInChat({ topGenerationsLabel }: { topGenerat
         }}
         onShowBattleArena={() => router.push("/generate/ai-chat/prompt-battle")}
         onShowRemixGallery={() => router.push("/generate/ai-chat?mode=remix")}
+        user={checkUser}
       />
 
       {/* RIGHT: Full Battle Page Content (arena + leaderboard + history) */}

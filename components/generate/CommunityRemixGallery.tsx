@@ -91,23 +91,19 @@ export const CommunityRemixGallery = ({ isOpen, onClose, onRemix, user }: Commun
     try {
       const { trackRemix } = await import('@/services/community/communityServices');
       const result = await trackRemix(id);
-      
+
       if (result?.prompt) {
-        // Use the full prompt from the API response
         onRemix(result.prompt, result.modelName || model, id);
+        onClose();
       } else {
-        // Fallback to the truncated prompt if API didn't return a prompt
-        onRemix(prompt, model, id);
+        toast.error("Failed to load prompt. Please try again.");
       }
     } catch (error) {
       console.error('Error remixing:', error);
-      // Fallback to truncated prompt on error
-      onRemix(prompt, model, id);
+      toast.error("Failed to load prompt. Please try again.");
     } finally {
-      setRemixingId(null); // Clear loading state
+      setRemixingId(null);
     }
-    
-    onClose();
   };
 
 

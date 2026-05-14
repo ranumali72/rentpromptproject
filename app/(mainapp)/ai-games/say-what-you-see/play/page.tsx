@@ -7,6 +7,7 @@ import { generateGameImage, compareGameRound } from "@/services/game/gameService
 import CountdownTimer from "@/components/game/CountdownTimer"
 import { toast } from "sonner"
 import { Sparkles, Send, ChevronRight, Eye, Info, Lightbulb, Square, Mic, Volume2 } from "lucide-react"
+import { trackEvent } from "@/lib/amplitude"
 
 const DIFFICULTY_LABELS: Record<string, string> = {
   easy: "Cadet",
@@ -240,6 +241,10 @@ export default function GamePlayPage() {
       return
     }
     if (!roundData?.roundId) return
+    trackEvent('GAME_ROUND_SUBMITTED', {
+      difficulty: roundData.difficulty,
+      prompt_length: userPrompt.trim().length,
+    })
     setPhase("generating")
     try {
       const data = await generateGameImage(roundData.roundId, userPrompt)
