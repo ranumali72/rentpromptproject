@@ -73,7 +73,7 @@ const testimonials = [
     role: "Mechanical Engineer",
     rating: 4.3,
     img: 'https://assets.rentprompts.com/testm6-b01793b57602.webp',
-    proofImg: 'https://assets.rentprompts.com/Saket%20Image%202026-05-13%20at%204-43fc99911ae4.webp',
+    proofImg: 'https://testassets.rentprompts.com/Saket%202026-05-14%20at%2011-ca1640bd7a40.webp',
     text: "I work in a manufacturing plant. Nothing about my life screams 'tech.' But I know factory problems really well. Built a simple quality checklist tool during the cohort using that knowledge. My supervisor at work uses it now. Also listed a prompt pack on the marketplace — maintenance-related stuff. Nobody else is making those because nobody in AI comes from a factory floor. Not quitting my job or anything but it feels good to have something that's just mine.",
   },
   {
@@ -252,11 +252,13 @@ const MarqueeColumn = ({
 }) => {
   const shouldReduceMotion = useReducedMotion();
   const y = useMotionValue(0);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);   // outer wrapper — native touch listeners go here
+  const containerRef = useRef<HTMLDivElement>(null); // inner scrolling content
   const animationFrame = useRef(0);
   const lastTime = useRef(performance.now());
   const isPaused = useRef(false);
   const [halfHeight, setHalfHeight] = useState(0);
+  const halfHeightRef = useRef(0); // ref mirror — stays fresh inside native event closures
   const speed = shouldReduceMotion ? 0 : 35;
 
   useEffect(() => {
@@ -267,6 +269,7 @@ const MarqueeColumn = ({
       const total = container.scrollHeight;
       const half = total / 2;
       setHalfHeight(half);
+      halfHeightRef.current = half;
       y.set(reverse ? -half : 0);
     };
 
@@ -310,16 +313,83 @@ const MarqueeColumn = ({
     return () => cancelAnimationFrame(animationFrame.current);
   }, [halfHeight, reverse, shouldReduceMotion, speed]);
 
-  const pause = () => (isPaused.current = true);
-  const resume = () => {
-    lastTime.current = performance.now();
-    isPaused.current = false;
-  };
+  // ─── Native touch + wheel listeners ─────────────────────────────────────
+  // React synthetic events are passive by default → cannot call preventDefault()
+  // passive:false on touchmove/wheel lets us block the PAGE scroll while user
+  // interacts inside this testimonials column.
+  const touchLastY = useRef(0);
+  const wheelPauseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+
+    // ── Touch (mobile) ──────────────────────────────────────────────────────
+    const onTouchStart = (e: TouchEvent) => {
+      isPaused.current = true;
+      touchLastY.current = e.touches[0].clientY;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      e.preventDefault();
+      const cy = e.touches[0].clientY;
+      const delta = cy - touchLastY.current;
+      touchLastY.current = cy;
+
+      const half = halfHeightRef.current;
+      if (half === 0) return;
+      let newY = y.get() + delta;
+      if (newY <= -half) newY = newY + half;
+      if (newY >= 0) newY = newY - half;
+      y.set(newY);
+    };
+
+    const onTouchEnd = () => {
+      lastTime.current = performance.now();
+      isPaused.current = false;
+    };
+
+    // ── Mouse wheel / trackpad (desktop) ────────────────────────────────────
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault(); // stop page from scrolling
+
+      const half = halfHeightRef.current;
+      if (half === 0) return;
+
+      isPaused.current = true;
+
+      let newY = y.get() - e.deltaY; // deltaY positive = scroll down = move content up
+      if (newY <= -half) newY = newY + half;
+      if (newY >= 0) newY = newY - half;
+      y.set(newY);
+
+      // Resume auto-scroll 1.2s after user stops wheeling
+      if (wheelPauseTimer.current) clearTimeout(wheelPauseTimer.current);
+      wheelPauseTimer.current = setTimeout(() => {
+        lastTime.current = performance.now();
+        isPaused.current = false;
+      }, 1200);
+    };
+
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    el.addEventListener("touchend", onTouchEnd, { passive: true });
+    el.addEventListener("wheel", onWheel, { passive: false });
+
+    return () => {
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+      el.removeEventListener("touchend", onTouchEnd);
+      el.removeEventListener("wheel", onWheel);
+      if (wheelPauseTimer.current) clearTimeout(wheelPauseTimer.current);
+    };
+  }, []); // runs once on mount — uses refs so no stale closures
 
   const repeatedItems = [...items, ...items];
 
   return (
     <div
+      ref={wrapperRef}
       className="relative overflow-hidden h-full"
       style={{
         maskImage: "linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)",
@@ -329,8 +399,11 @@ const MarqueeColumn = ({
       <motion.div
         ref={containerRef}
         style={{ y }}
-        onMouseEnter={pause}
-        onMouseLeave={resume}
+        onMouseEnter={() => (isPaused.current = true)}
+        onMouseLeave={() => {
+          lastTime.current = performance.now();
+          isPaused.current = false;
+        }}
         className="flex flex-col gap-6"
       >
         {repeatedItems.map((item, i) => (
@@ -340,6 +413,7 @@ const MarqueeColumn = ({
     </div>
   );
 };
+
 
 const TestimonialsSection = () => (
   <section className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12 overflow-hidden">
