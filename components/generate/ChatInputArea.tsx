@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import {
   ImageIcon, Type, Plus, Shuffle, ChevronDown, Search,
   Sparkles, Settings2, Mic, Volume2, Square,
-  Video, Loader2, X, Globe, ArrowUp,
+  Video, Loader2, X, Globe, ArrowUp, Maximize2, Minimize2,
 } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent,
@@ -63,6 +63,13 @@ interface ChatInputAreaProps {
   checkUser?: any;
 }
 
+function getPriceUnit(m: any): string {
+  if (m.outputTokenRate || m.inputTokenRate) return "/1k";
+  if (m.baseImageRate) return "/img";
+  if (m.costPerSecond) return "/sec";
+  return "";
+}
+
 export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   prompt, setPrompt, activeTab, setActiveTab,
   isGenerating, handleGenerateWrapper, handleStopGeneration,
@@ -80,18 +87,28 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   const [showMobileModelSelector, setShowMobileModelSelector] = useState(false);
   const [showMobilePlusMenu,     setShowMobilePlusMenu]     = useState(false);
   const [showMobileModeSelector, setShowMobileModeSelector] = useState(false);
+  const [isExpanded,             setIsExpanded]             = useState(false);
+  const [isOverflowing,          setIsOverflowing]          = useState(false);
   const pathname = usePathname();
   const showShinyBorder = pathname === "/generate";
 
   // Ensure both textareas expand when `prompt` changes (e.g. from Random button)
-  React.useEffect(() => {
-    setTimeout(() => {
-      const desktop = document.getElementById("desktop-chat-textarea") as HTMLTextAreaElement | null;
-      const mobile = document.getElementById("mobile-chat-textarea") as HTMLTextAreaElement | null;
-      if (desktop) adjustTextareaHeight(desktop);
-      if (mobile) adjustTextareaHeight(mobile);
-    }, 0);
-  }, [prompt, adjustTextareaHeight]);
+  React.useLayoutEffect(() => {
+    const desktop = document.getElementById("desktop-chat-textarea") as HTMLTextAreaElement | null;
+    const mobile = document.getElementById("mobile-chat-textarea") as HTMLTextAreaElement | null;
+    if (desktop && !isExpanded) {
+      adjustTextareaHeight(desktop);
+      if (desktop.getBoundingClientRect().width > 0) {
+        setIsOverflowing(desktop.scrollHeight > 120);
+      }
+    }
+    if (mobile && !isExpanded) {
+      adjustTextareaHeight(mobile);
+      if (mobile.getBoundingClientRect().width > 0) {
+        setIsOverflowing(mobile.scrollHeight > 120);
+      }
+    }
+  }, [prompt, adjustTextareaHeight, isExpanded]);
 
   const handleDirectUpload = () => fileInputRef.current?.click();
 
@@ -133,7 +150,15 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
         </div>
       </div>
       <div className="max-h-[280px] overflow-y-auto no-scrollbar p-1">
-        <DropdownMenuLabel className="text-xs text-muted-foreground">Available Models</DropdownMenuLabel>
+        <div className="flex items-center justify-between px-2 py-1">
+          <span className="text-xs text-muted-foreground">Available Models</span>
+          <span className="text-[9px] text-muted-foreground/50 bg-secondary/30 px-2 py-0.5 rounded-full">
+            {activeTab === "text"  && "Cost per 1k tokens"}
+            {activeTab === "image" && "Cost per generation"}
+            {activeTab === "audio" && "Cost per second"}
+            {activeTab === "video" && "Cost per second"}
+          </span>
+        </div>
         <DropdownMenuSeparator />
         {loadingModels ? (
           <div className="p-4 text-center text-sm text-muted-foreground flex flex-col items-center gap-2">
@@ -160,6 +185,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={10} height={10} className="object-contain" />
                 <span className="text-[10px] font-medium text-amber-600">
                   {parseFloat(((m.outputTokenRate || m.inputTokenRate || m.baseImageRate || m.costPerSecond || m.cost || 0) + (m.commision || 0)).toFixed(2))}
+                  <span className="text-amber-500/70 ml-0.5">{getPriceUnit(m)}</span>
                 </span>
               </div>
             )}
@@ -230,7 +256,15 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowMobileModelSelector(false)} />
           <div className="relative w-full bg-background rounded-t-3xl border-t border-border/50 max-h-[80vh] overflow-hidden animate-in slide-in-from-bottom duration-300">
             <div className="flex items-center justify-between p-4 border-b border-border/50">
-              <h3 className="font-semibold text-lg">Select Model</h3>
+              <div>
+                <h3 className="font-semibold text-lg">Select Model</h3>
+                <span className="text-[10px] text-muted-foreground/50 bg-secondary/40 px-2 py-0.5 rounded-full mt-1 inline-block">
+                  {activeTab === "text"  && "Cost per 1k tokens"}
+                  {activeTab === "image" && "Cost per generation"}
+                  {activeTab === "audio" && "Cost per second"}
+                  {activeTab === "video" && "Cost per second"}
+                </span>
+              </div>
               <button onClick={() => setShowMobileModelSelector(false)} className="p-2 rounded-full hover:bg-secondary">
                 <X className="w-5 h-5" />
               </button>
@@ -254,10 +288,17 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     {m.organizationImage && <img src={m.organizationImage} alt={m.provider} className="w-6 h-6 rounded object-cover flex-shrink-0" />}
                     <span className="font-medium truncate">{m.name}</span>
                   </div>
-                  {m.cost === 0
-                    ? <span className="text-xs bg-emerald-500/10 text-emerald-600 px-2 py-1 rounded-full">Free</span>
-                    : <span className="text-xs bg-amber-500/10 text-amber-600 px-2 py-1 rounded-full">{parseFloat((m.cost + (m.commision || 0)).toFixed(2))}</span>
-                  }
+                  {m.cost === 0 ? (
+                    <span className="text-xs bg-emerald-500/10 text-emerald-600 px-2 py-1 rounded-full">Free</span>
+                  ) : (
+                    <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-2 py-1 rounded-full">
+                      <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={12} height={12} className="object-contain" />
+                      <span className="text-xs font-medium text-amber-600">
+                        {parseFloat(((m.outputTokenRate || m.inputTokenRate || m.baseImageRate || m.costPerSecond || m.cost || 0) + (m.commision || 0)).toFixed(2))}
+                        <span className="text-amber-500/70 ml-0.5">{getPriceUnit(m)}</span>
+                      </span>
+                    </div>
+                  )}
                 </button>
               ))}
             </div>
@@ -481,10 +522,16 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                   ref={chatTextareaRef}
                   rows={1}
                   placeholder="Type to imagine — anything you can describe…"
-                  className="w-full min-h-[10px] max-h-[120px] bg-transparent border-none outline-none focus:ring-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 text-sm resize-none p-0.5 pr-7 placeholder:text-muted-foreground/50 shadow-none overflow-y-auto leading-snug"
-                  style={{ boxShadow: "none", scrollbarWidth: "none", msOverflowStyle: "none" }}
+                  className="w-full min-h-[10px] bg-transparent border-none outline-none focus:ring-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 text-sm resize-none p-0.5 pr-12 placeholder:text-muted-foreground/50 shadow-none overflow-y-auto leading-snug transition-[height] duration-300 max-h-[120px]"
+                  style={{ boxShadow: "none", scrollbarWidth: "none", msOverflowStyle: "none", ...(isExpanded ? { height: "420px", maxHeight: "420px" } : {}) }}
                   value={prompt}
-                  onInput={(e) => adjustTextareaHeight(e.target as HTMLTextAreaElement)}
+                  onInput={(e) => {
+                    const el = e.target as HTMLTextAreaElement;
+                    if (isExpanded) return;
+                    adjustTextareaHeight(el);
+                    const overflow = el.scrollHeight > 120;
+                    setIsOverflowing(overflow);
+                  }}
                   onChange={(e) => setPrompt(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
@@ -502,7 +549,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                       disabled={isEnhancing || !prompt.trim()}
                       className={cn(
                         "absolute top-0.5 right-0 p-1 rounded-full transition-all duration-200",
-                        isEnhancing ? "text-violet-500" : "text-muted-foreground/40 hover:text-violet-500",
+                        isEnhancing ? "text-violet-500" : "text-foreground/60 hover:text-violet-500",
                       )}
                     >
                       <Sparkles className={cn("w-3 h-3", isEnhancing && "animate-spin")} />
@@ -512,6 +559,38 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     {isEnhancing ? "Enhancing…" : !prompt.trim() ? "Type something to enhance" : "AI enhance prompt"}
                   </TooltipContent>
                 </Tooltip>
+
+                {/* Expand / Collapse textarea */}
+                {(isOverflowing || isExpanded) && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        onClick={() => {
+                          const desktopEl = document.getElementById("desktop-chat-textarea") as HTMLTextAreaElement | null;
+                          const mobileEl  = document.getElementById("mobile-chat-textarea")  as HTMLTextAreaElement | null;
+                          if (isExpanded) {
+                            if (desktopEl) desktopEl.dataset.expanded = "false";
+                            if (mobileEl)  mobileEl.dataset.expanded  = "false";
+                            setIsExpanded(false);
+                            setTimeout(() => {
+                              if (desktopEl) { desktopEl.style.height = "auto"; adjustTextareaHeight(desktopEl); setIsOverflowing(desktopEl.scrollHeight > 120); }
+                            }, 0);
+                          } else {
+                            if (desktopEl) { desktopEl.dataset.expanded = "true"; desktopEl.style.height = "420px"; }
+                            if (mobileEl)  { mobileEl.dataset.expanded  = "true"; mobileEl.style.height  = "220px"; }
+                            setIsExpanded(true);
+                          }
+                        }}
+                        className="absolute top-0.5 right-5 p-1 rounded-full text-foreground/60 hover:text-foreground transition-all duration-200"
+                      >
+                        {isExpanded ? <Minimize2 className="w-3 h-3" /> : <Maximize2 className="w-3 h-3" />}
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" sideOffset={8}>
+                      {isExpanded ? "Collapse input" : "Expand input"}
+                    </TooltipContent>
+                  </Tooltip>
+                )}
               </div>
             </div>
 
@@ -767,6 +846,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
               >
                 {React.createElement(tabs.find((t) => t.id === activeTab)?.icon || Type, { className: "w-3.5 h-3.5" })}
                 <span>{tabs.find((t) => t.id === activeTab)?.label}</span>
+                <ChevronDown className="w-3.5 h-3.5 opacity-50 ml-0.5" />
               </button>
             </div>
 
@@ -805,8 +885,33 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 
             {/* ── V4 main input row: Single Pill [+, textarea, mic/send] ─────── */}
             <div className="px-2 pb-2 pt-1">
-              <div className="flex items-end gap-1 bg-[#1a1a24] border border-white/[0.08] rounded-[28px] p-1 shadow-sm min-h-[56px]">
-                
+              <div className={cn("relative flex items-end gap-1 bg-[#1a1a24] border border-white/[0.08] p-1 shadow-sm min-h-[56px] transition-all duration-300", isExpanded ? "rounded-2xl" : "rounded-[28px]")}>
+
+                {/* Expand / Collapse — top-right corner of the pill */}
+                {(isOverflowing || isExpanded) && (
+                  <button
+                    onClick={() => {
+                      const desktopEl = document.getElementById("desktop-chat-textarea") as HTMLTextAreaElement | null;
+                      const mobileEl  = document.getElementById("mobile-chat-textarea")  as HTMLTextAreaElement | null;
+                      if (isExpanded) {
+                        if (desktopEl) desktopEl.dataset.expanded = "false";
+                        if (mobileEl)  mobileEl.dataset.expanded  = "false";
+                        setIsExpanded(false);
+                        setTimeout(() => {
+                          if (mobileEl) { mobileEl.style.height = "auto"; adjustTextareaHeight(mobileEl); setIsOverflowing(mobileEl.scrollHeight > 120); }
+                        }, 0);
+                      } else {
+                        if (desktopEl) { desktopEl.dataset.expanded = "true"; desktopEl.style.height = "420px"; }
+                        if (mobileEl)  { mobileEl.dataset.expanded  = "true"; mobileEl.style.height  = "220px"; }
+                        setIsExpanded(true);
+                      }
+                    }}
+                    className="absolute top-2 right-2 z-10 p-2 rounded-full bg-black/40 border border-white/10 text-muted-foreground/60 hover:text-foreground transition-all"
+                  >
+                    {isExpanded ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
+                  </button>
+                )}
+
                 {/* + button — opens action sheet */}
                 <button
                   onClick={() => setShowMobilePlusMenu(true)}
@@ -816,15 +921,21 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 </button>
 
                 {/* Textarea */}
-                <div className="relative flex-1 flex items-center min-h-[48px]">
+                <div className="relative flex-1 flex items-end min-h-[48px]">
                   <textarea
                     id="mobile-chat-textarea"
                     rows={1}
                     placeholder="Message…"
                     className="w-full bg-transparent border-none outline-none focus:ring-0 text-[16px] resize-none pr-9 py-3.5 placeholder:text-muted-foreground/50 shadow-none overflow-y-auto leading-snug max-h-[120px] self-center"
-                    style={{ boxShadow: "none", scrollbarWidth: "none" as const }}
+                    style={{ boxShadow: "none", scrollbarWidth: "none" as const, ...(isExpanded ? { height: "220px", maxHeight: "220px" } : {}) }}
                     value={prompt}
-                    onInput={(e) => adjustTextareaHeight(e.target as HTMLTextAreaElement)}
+                    onInput={(e) => {
+                      const el = e.target as HTMLTextAreaElement;
+                      if (isExpanded) return;
+                      adjustTextareaHeight(el);
+                      const overflow = el.scrollHeight > 120;
+                      setIsOverflowing(overflow);
+                      }}
                     onChange={(e) => setPrompt(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && !e.shiftKey) {
@@ -839,7 +950,8 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                       onClick={handleMagicPrompt}
                       disabled={isEnhancing}
                       className={cn(
-                        "absolute right-1 bottom-1 p-1.5 rounded-full transition-all",
+                        "absolute p-1.5 rounded-full transition-all",
+                        isExpanded ? "bottom-1 right-1" : "right-1 bottom-1",
                         isEnhancing ? "text-violet-500" : "text-muted-foreground/40 hover:text-violet-500",
                       )}
                     >

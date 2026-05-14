@@ -1,13 +1,11 @@
 "use client";
 
 import React from "react";
-import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 export default function ArenaCards() {
-  const router = useRouter();
-
   return (
     <div className="w-full py-8 md:px-4">
       <div className="mb-8">
@@ -22,16 +20,16 @@ export default function ArenaCards() {
       <div className="flex flex-col gap-4">
 
         {/* ── TEXT ARENA ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          whileHover={{ y: -2 }}
-          transition={{ duration: 0.3 }}
-          onClick={() => router.push("/generate/text-arena")}
-          className="overflow-hidden rounded-2xl cursor-pointer group"
-          style={{ background: "#0d0d1f", border: "1px solid rgba(255,255,255,0.06)" }}
-        >
+        <Link href="/generate/text-arena" className="block">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            whileHover={{ y: -2 }}
+            transition={{ duration: 0.3 }}
+            className="overflow-hidden rounded-2xl cursor-pointer group"
+            style={{ background: "#0d0d1f", border: "1px solid rgba(255,255,255,0.06)" }}
+          >
           <div className="flex flex-col md:flex-row md:min-h-[280px]">
 
             {/* Image — top on mobile, right on desktop */}
@@ -78,28 +76,28 @@ export default function ArenaCards() {
                   </li>
                 ))}
               </ul>
-              <button
+              <div
                 className="flex items-center gap-2 w-fit px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 transition-colors text-white text-sm font-semibold"
-                onClick={(e) => e.stopPropagation()}
               >
                 Enter Arena <ArrowRight className="w-4 h-4" />
-              </button>
+              </div>
             </div>
 
           </div>
         </motion.div>
+        </Link>
 
         {/* ── IMAGE ARENA ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          whileHover={{ y: -2 }}
-          transition={{ duration: 0.3 }}
-          onClick={() => router.push("/generate/image-arena")}
-          className="overflow-hidden rounded-2xl cursor-pointer group"
-          style={{ background: "#0d0d1f", border: "1px solid rgba(255,255,255,0.06)" }}
-        >
+        <Link href="/generate/image-arena" className="block">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            whileHover={{ y: -2 }}
+            transition={{ duration: 0.3 }}
+            className="overflow-hidden rounded-2xl cursor-pointer group"
+            style={{ background: "#0d0d1f", border: "1px solid rgba(255,255,255,0.06)" }}
+          >
           <div className="flex flex-col md:flex-row md:min-h-[280px]">
 
             {/* Image — top on mobile, left on desktop */}
@@ -144,16 +142,16 @@ export default function ArenaCards() {
                   </li>
                 ))}
               </ul>
-              <button
+              <div
                 className="flex items-center gap-2 w-fit px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 transition-colors text-white text-sm font-semibold"
-                onClick={(e) => e.stopPropagation()}
               >
                 Enter Arena <ArrowRight className="w-4 h-4" />
-              </button>
+              </div>
             </div>
 
           </div>
         </motion.div>
+        </Link>
 
       </div>
     </div>
