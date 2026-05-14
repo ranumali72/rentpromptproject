@@ -122,7 +122,7 @@ export default function EmailVerificationModal({
               </DialogTitle>
 
               <p className="text-[14px] text-gray-400 leading-relaxed mb-6">
-                Confirm your email to secure your account and collect your <span className="text-yellow-400 font-semibold">25 free Joules</span> instantly.
+                Confirm your email to secure your account and collect your <span className="text-yellow-400 font-semibold">10 free Joules</span> instantly.
               </p>
 
               <div className="flex items-center justify-center gap-2.5 bg-black/40 border border-white/5 rounded-xl px-4 py-3 mb-6 w-full max-w-[90%] backdrop-blur-sm">

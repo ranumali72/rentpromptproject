@@ -186,10 +186,10 @@ const PricingPage: React.FC = () => {
   // Get specific tier plans
   const freeTier = {
     packageName: "Free",
-    numberOfCoins: 25,
+    numberOfCoins: 10,
     priceInDollars: 0,
     benefits: [
-      "25 FREE Joules on signup",
+      "10 FREE Joules on signup",
       "Unlimited access to all features",
       "List prompts and assets",
       "List public AI apps",
@@ -303,7 +303,7 @@ const PricingPage: React.FC = () => {
                     Get
                   </span>
                   <span className="inline-flex items-center bg-primary text-primary-foreground px-2.5 py-1 rounded-lg font-bold text-sm md:text-base whitespace-nowrap">
-                    25 FREE JOULES
+                    10 FREE JOULES
                   </span>
                   <span className="text-base md:text-lg text-foreground font-medium">
                     on signup
