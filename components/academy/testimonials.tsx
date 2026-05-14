@@ -42,7 +42,7 @@ const testimonials = [
     role: "Tuition Teacher",
     rating: 4.8,
     img: `https://assets.rentprompts.com/testm1-f882dd6cd878.webp`,
-    proofImg: `https://assets.rentprompts.com/Rohit%20Image%202026-05-13%20at%204-451ce45b4c6e.webp`,
+    proofImg: `https://testassets.rentprompts.com/Rohit%202026-05-14%20at%2010-8d16291b153c.webp`,
     text: "Honestly joined because it was ₹99 and I had nothing going on that weekend. Didn't think much would come of it. But I actually built something in that session — like a working thing, not a demo. After the cohort I made a quiz tool for a coaching center here in Kota. They paid me ₹20,000 for it. That was more than I made in two months of tuition. I'm not going to say it changed my life overnight because it didn't. But it changed what I thought was possible for me. That's new.",
   },
 
@@ -83,7 +83,7 @@ const testimonials = [
     role: "Freelance Designer",
     rating: 4.7,
     img: 'https://assets.rentprompts.com/testm7-6f20a7743de7.webp',
-    proofImg: 'https://assets.rentprompts.com/Ananya%20Image%202026-05-13%20at%204-6b02a36567b9.webp',
+    proofImg: 'https://testassets.rentprompts.com/Screenshot%202026-05-14%20at%2010-6cecf1cabe8e.webp',
     text: "I was doing ₹500 logos on Fiverr and hating every minute. Made an AI brand kit generator — it does in minutes what used to take me days. I charge ₹1,500-2,000 now and clients are happier because it's faster. I'm not rich but I'm not doing ₹500 logos anymore and my back doesn't hurt from 14-hour Illustrator sessions. That's the win.",
   },
   {
