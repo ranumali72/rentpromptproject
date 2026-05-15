@@ -1,56 +1,33 @@
-import React from "react";
-import Loader from "@/components/Loader";
+import React, { Suspense } from "react";
+import dynamic from "next/dynamic";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../lib/payload-utils";
 import { Metadata } from "next";
-import HeroSection from "@/components/academy/herosection";
-import StagesSection from "@/components/academy/stages";
-import CourseSection from "@/components/academy/course";
-import WorkshopSection from "@/components/academy/workshop";
-import { QuoteSection } from "@/components/academy/QuoteSection";
-import TestimonialsSection from "@/components/academy/testimonials";
-import AcademyNavbar from "@/components/academy/AcademyNavbar";
-import AcademyFooter from "@/components/academy/AcademyFooter";
-import Lightning from "@/components/academy/lighting";
-import Forbusiness from "@/components/academy/ForBusiness";
-import AcademyCta from "@/components/academy/AcademyCta";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
-import VideoReelCarousel, { ACADEMY_CAROUSEL } from "@/components/academy/VideoReelCarousel";
+import { ACADEMY_CAROUSEL } from "@/components/academy/VideoReelCarousel";
 
-// const ListItem = React.forwardRef<
-//   React.ElementRef<"a">,
-//   React.ComponentPropsWithoutRef<"a">
-// >(({ className, title, children, ...props }, ref) => {
-//   return (
-//     <li>
-//       <NavigationMenuLink asChild>
-//         <a
-//           ref={ref}
-//           className={cn(
-//             "block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
-//             className
-//           )}
-//           {...props}
-//         >
-//           <div className="text-sm font-medium leading-none">{title}</div>
-//           <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
-//             {children}
-//           </p>
-//         </a>
-//       </NavigationMenuLink>
-//     </li>
-//   );
-// });
-// ListItem.displayName = "ListItem";
+// Above fold — SSR (SEO ke liye)
+import HeroSection from "@/components/academy/herosection";
+import AcademyNavbar from "@/components/academy/AcademyNavbar";
+import Lightning from "@/components/academy/lighting";
+
+// Below fold — lazy loaded with dynamic imports
+const StagesSection = dynamic(() => import("@/components/academy/stages"));
+const CourseSection = dynamic(() => import("@/components/academy/course"));
+const WorkshopSection = dynamic(() => import("@/components/academy/workshop"));
+const QuoteSection = dynamic(() => import("@/components/academy/QuoteSection").then(m => ({ default: m.QuoteSection })));
+const VideoReelCarousel = dynamic(() => import("@/components/academy/VideoReelCarousel"), { ssr: false });
+const TestimonialsSection = dynamic(() => import("@/components/academy/testimonials"), { ssr: false });
+const Forbusiness = dynamic(() => import("@/components/academy/ForBusiness"));
+const AcademyCta = dynamic(() => import("@/components/academy/AcademyCta"));
+const AcademyFooter = dynamic(() => import("@/components/academy/AcademyFooter"));
 
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await fetchSeoData("ai-academy");
   if (process.env.SERVER_ENV === "prod") {
     return {
       title: {
-        absolute:
-          meta?.metaTitle ||
-          "Academy - Learn & Advance Your Skills | Rentprompts",
+        absolute: meta?.metaTitle || "Academy - Learn & Advance Your Skills | Rentprompts",
       },
       keywords: (Array.isArray(meta?.metaKeywords) &&
         meta.metaKeywords.length > 0 &&
@@ -65,37 +42,28 @@ export async function generateMetadata(): Promise<Metadata> {
           "Learn Generative AI",
         ],
       alternates: {
-        canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/${meta?.canonicalURL || "ai-academy"
-          }`,
+        canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/${meta?.canonicalURL || "ai-academy"}`,
       },
       description:
         meta?.metaDescription ||
         "Join RentPrompts Academy to explore a variety of courses on Generative AI, machine learning, and more. Learn from industry experts and advance your skills.",
       openGraph: {
-        title:
-          meta?.metaTitle ||
-          "Academy - Learn & Advance Your Skills | Rentprompts",
+        title: meta?.metaTitle || "Academy - Learn & Advance Your Skills | Rentprompts",
         description:
           meta?.metaDescription ||
           "Explore cutting-edge courses on AI and Generative AI at RentPrompts Academy. Start learning today and advance your career.",
-        url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${meta?.canonicalURL || "ai-academy"
-          }`,
+        url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${meta?.canonicalURL || "ai-academy"}`,
         siteName: "Rentprompts Academy",
         images: [
           {
-            url:
-              meta?.metaImage?.url ||
-              "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
-            alt:
-              meta?.metaImage?.alt || "Rentprompts - Generative AI Marketplace",
+            url: meta?.metaImage?.url || "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
+            alt: meta?.metaImage?.alt || "Rentprompts - Generative AI Marketplace",
           },
         ],
       },
       twitter: {
         card: meta?.twitterCard || "summary_large_image",
-        title:
-          meta?.metaTitle ||
-          "Academy - Learn & Advance Your Skills | Rentprompts",
+        title: meta?.metaTitle || "Academy - Learn & Advance Your Skills | Rentprompts",
         description:
           meta?.metaDescription ||
           "Unlock your potential with expert-led AI courses at RentPrompts Academy. Explore now.",
@@ -134,17 +102,16 @@ const AcademyPage = async () => {
         <div className="absolute bottom-0 z-40 inset-x-0 h-8 bg-gradient-to-t from-background via-background to-transparent w-full pointer-events-none" />
       </div>
 
-      {/* <Loader /> */}
       <HeroSection />
-      <StagesSection />
-      <CourseSection />
-      <WorkshopSection />
-      <QuoteSection />
-      <VideoReelCarousel reels={ACADEMY_CAROUSEL} />
-      <TestimonialsSection />
-      <Forbusiness />
-      <AcademyCta />
-      <AcademyFooter />
+      <Suspense fallback={null}><StagesSection /></Suspense>
+      <Suspense fallback={null}><CourseSection /></Suspense>
+      <Suspense fallback={null}><WorkshopSection /></Suspense>
+      <Suspense fallback={null}><QuoteSection /></Suspense>
+      <Suspense fallback={null}><VideoReelCarousel reels={ACADEMY_CAROUSEL} /></Suspense>
+      <Suspense fallback={null}><TestimonialsSection /></Suspense>
+      <Suspense fallback={null}><Forbusiness /></Suspense>
+      <Suspense fallback={null}><AcademyCta /></Suspense>
+      <Suspense fallback={null}><AcademyFooter /></Suspense>
     </>
   );
 };

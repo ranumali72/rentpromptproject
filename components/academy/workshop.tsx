@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { WorkshopCard } from "./WorkshopCard";
 import { Workshop } from "@/server/payload-types";
 
@@ -16,48 +16,52 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const fetched = useRef(false);
 
   useEffect(() => {
     setMounted(true);
+
     const fetchWorkshops = async () => {
       try {
         setLoading(true);
         const params = new URLSearchParams({
           status: 'published',
-          upcoming: 'true', // Only upcoming workshops
-          hasSpots: 'true', // Only workshops with available spots
+          upcoming: 'true',
+          hasSpots: 'true',
           limit: limit.toString(),
           ...(showFeaturedOnly && { featured: 'true' }),
         });
-
-        // Use our custom public endpoint with query parameters
-        // Backend now handles all filtering - no client-side filtering needed
         const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public?${params.toString()}`);
-
-        if (!response.ok) {
-          throw new Error('Failed to fetch workshops');
-        }
-
+        if (!response.ok) throw new Error('Failed to fetch workshops');
         const data = await response.json();
-        const workshops = data.docs || data.data || [];
-
-        // Backend already filtered, just set the data
-        setWorkshops(workshops);
+        setWorkshops(data.docs || data.data || []);
       } catch (err) {
-        // console.error('Error fetching workshops:', err);
         setError(err instanceof Error ? err.message : 'Failed to load workshops');
       } finally {
         setLoading(false);
       }
     };
 
-    fetchWorkshops();
+    // Only fetch when section scrolls into view
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !fetched.current) {
+          fetched.current = true;
+          fetchWorkshops();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (sectionRef.current) observer.observe(sectionRef.current);
+    return () => observer.disconnect();
   }, [limit, showFeaturedOnly]);
 
-  // Prevent hydration mismatch by not rendering loading state on server
   if (!mounted || loading) {
     return (
-      <section id="workshops" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12">
+      <section ref={sectionRef} id="workshops" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
           <div className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">
             INTERACTIVE SESSIONS
@@ -174,7 +178,7 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
   }
 
   return (
-    <section id="workshops" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12">
+    <section ref={sectionRef} id="workshops" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <div className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">
           HANDS-ON LEARNING

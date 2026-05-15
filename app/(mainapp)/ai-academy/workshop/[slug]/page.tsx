@@ -70,12 +70,10 @@ export default async function WorkshopPage({
 
         {/* Bottom Sections with consistent spacing */}
 
-          {/* FAQ Section */}
-          <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-            <WorkshopFAQ />
-          </div>
 
-
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+              <WorkshopFAQ faqs={(workshop as any)?.faq || []} />
+            </div>
         {/* Academy Footer - no courseId here, workshop has its own sticky bar */}
         <AcademyFooter />
         <WorkshopViewTracker workshopId={workshop.id} />

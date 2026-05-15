@@ -57,7 +57,10 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
     fetchProduct();
   }, [giftUrl]);
 
-  const bonusDescription = workshop?.giftDescription || "Get The Prompt Bundle Before You Even Show Up";
+  const bonusDescription = workshop?.giftDescription;
+
+  // Only show gift section if giftUrl is set in Payload
+  if (!giftUrl) return null;
 
   return (
     <section className="relative z-10 w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12 overflow-hidden">
@@ -74,9 +77,11 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
             </h2> */}
             <div className="w-full max-w-4xl flex flex-col items-start sm:items-center gap-2 animate-fade-in-up">
               {/* <div className="w-24 h-1.5 bg-gradient-to-r from-transparent via-secondary-foreground to-transparent mx-auto rounded-full" /> */}
-              <p className="text-white/40 text-base md:text-xl font-medium px-4 sm:text-center tracking-wide text-left">
-                {bonusDescription}
-              </p>
+              {bonusDescription && (
+                <p className="text-white/40 text-base md:text-xl font-medium px-4 sm:text-center tracking-wide text-left">
+                  {bonusDescription}
+                </p>
+              )}
             </div>
           </div>
 

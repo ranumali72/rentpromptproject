@@ -5,12 +5,12 @@ import { Check } from 'lucide-react';
 
 export default function WorkshopForWhom() {
   const points = [
-    { text: 'Freelancers wanting to earn more', icon: '💼' },
-    { text: 'College students (any stream)', icon: '🎓' },
-    { text: 'Beginners & first-timers', icon: '🌱' },
-    { text: 'Career switchers into AI', icon: '🔄' },
-    { text: 'Startup / product enthusiasts', icon: '💡' },
-    { text: 'Anyone tired of just watching', icon: '🔥' }
+    { text: 'Freelancers ready to increase their income', icon: '💼' },
+    { text: 'Students from any academic background', icon: '🎓' },
+    { text: 'Complete beginners and first-time builders', icon: '🌱' },
+    { text: 'Career switchers entering AI', icon: '🔄' },
+    { text: 'Startup and product-minded people', icon: '💡' },
+    { text: 'Anyone tired of just watching and ready to build', icon: '🔥' }
   ];
 
   const requirements = [
@@ -27,7 +27,7 @@ export default function WorkshopForWhom() {
         {/* Section Heading - Updated to match standardized pattern */}
         <div className="mb-12 md:mb-16">
           <p className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">
-            WHO IT&apos;S FOR
+           Who It Is For
           </p>
           <h2 className="heading-2 mb-2 text-secondary-foreground">
             This workshop is built for you if…

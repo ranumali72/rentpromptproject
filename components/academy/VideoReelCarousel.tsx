@@ -343,7 +343,7 @@ interface VideoReelCarouselProps {
 
 const VideoReelCarousel = ({ 
   reels, 
-  badge = "Real students. Real results.", 
+  badge = "Real learners. Real results.", 
   title, 
   subtitle = "They didn’t just learn AI — they used it to start earning." 
 }: VideoReelCarouselProps) => {
@@ -352,8 +352,8 @@ const VideoReelCarousel = ({
   const [unmutedReelId, setUnmutedReelId] = useState<string>("");
 
   useEffect(() => {
-    // <= 1366px = mobile/tablet (includes iPad Pro at 1024px) → always marquee
-    const check = () => setIsMobile(window.innerWidth <= 1366);
+    // < 1024px = sm/md/tablet → marquee. >= 1024px (lg desktop) → 4 static cards
+    const check = () => setIsMobile(window.innerWidth < 1024);
     check();
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
@@ -414,26 +414,16 @@ const VideoReelCarousel = ({
           </div>
         </div>
       ) : (
-        // ── Static Centered Layout (5 or fewer videos) ──────────
-        <div style={{ 
-          maxWidth: 1400, 
-          margin: "0 auto", 
-          padding: isMobile ? "0 16px" : "0 32px",
-          display: "flex", 
-          gap: isMobile ? 16 : 28, 
-          justifyContent: "center",
-          flexWrap: isMobile ? "nowrap" : "wrap",
-          overflowX: isMobile ? "auto" : "visible",
-          scrollbarWidth: "none",
-        }}>
-          {reels.map((reel, idx) => {
+        // ── Static Layout — 4 cards, flex-nowrap, no wrapping ────
+        <div className="flex flex-nowrap justify-center">
+          {reels.slice(0, 4).map((reel, idx) => {
             const instanceId = `${reel.id}-${idx}`;
             return (
               <ReelCard 
                 key={instanceId}
                 item={reel}
                 instanceId={instanceId}
-                isMobile={isMobile}
+                isMobile={false}
                 isUnmuted={unmutedReelId === instanceId}
                 onUnmute={setUnmutedReelId}
               />
