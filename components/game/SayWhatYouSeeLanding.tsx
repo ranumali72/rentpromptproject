@@ -78,7 +78,11 @@ const difficultyConfig = {
 
 const categories = ["all", "nature", "architecture", "abstract", "portrait", "fantasy", "art", "food", "people", "animals", "space", "technology"]
 
-const getRandomPlayingNow = () => Math.floor(Math.random() * (120 - 5 + 1)) + 5
+const getRandomPlayingNow = () => Math.floor(Math.random() * (50 - 20 + 1)) + 20
+
+// Show real count only when 50+ unique players confirmed active
+const resolvePlayingNow = (realCount: number) =>
+  realCount >= 50 ? realCount : getRandomPlayingNow()
 
 function AutoStartCountdown() {
   const [count, setCount] = useState(3)
@@ -177,6 +181,9 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
         }
         const total = earningUsers.reduce((sum: number, usr: any) => sum + (usr.totalEarned || 0), 0)
         setTotalJoules(total)
+
+        const realCount = dashboardData?.live_players?.total ?? 0
+        setPlayingNow(resolvePlayingNow(realCount))
       } catch (error) {
         console.error("Error loading game top stats", error)
       }
@@ -192,11 +199,10 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
     }
 
     loadStats()
-    setPlayingNow(getRandomPlayingNow())
     updateReset()
 
     const resetInterval = setInterval(updateReset, 60 * 1000)
-    const playingNowInterval = setInterval(() => setPlayingNow(getRandomPlayingNow()), 3.5 * 60 * 1000)
+    const playingNowInterval = setInterval(loadStats, 3.5 * 60 * 1000)
 
     return () => {
       clearInterval(resetInterval)
@@ -536,7 +542,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
                         <button onClick={() => openModal('signup')} className="underline font-semibold hover:text-white">
                           Sign up free
                         </button>{" "}
-                        to get 3 plays/day.
+                        to get {trial.maxPlays} plays/day.
                       </>
                   }
                 </span>

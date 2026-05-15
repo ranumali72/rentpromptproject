@@ -148,7 +148,7 @@ export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) 
         <div className="rounded-xl border bg-card p-4">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Gamepad2 className="w-4 h-4" />
-            Total Plays
+            Total Played
           </div>
           <div className="mt-2 text-2xl font-bold">{summary.games.toLocaleString()}</div>
         </div>
@@ -248,7 +248,7 @@ const PlayersTable = ({ rows, isLoading }: { rows: PlayerRow[]; isLoading: boole
         <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
           <tr>
             <th className="px-4 py-3 font-medium">Player</th>
-            <th className="px-4 py-3 font-medium text-center">Games</th>
+            <th className="px-4 py-3 font-medium text-center">Games Played</th>
             <th className="px-4 py-3 font-medium text-center">Current Streak</th>
             <th className="px-4 py-3 font-medium text-center">Weekly Won</th>
             <th className="px-4 py-3 font-medium text-center">Total Won</th>

@@ -67,7 +67,7 @@ export default function TrialProgressDots({ gameCredits, creditCosts, initialFre
           onClick={onGetMore}
           className="text-[11px] font-medium px-3 py-1 rounded-full bg-violet-600/80 hover:bg-violet-500 text-white transition-colors"
         >
-         Get Credits↗
+         Get Credits   ↗
         </button>
       </div>
 

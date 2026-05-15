@@ -529,7 +529,7 @@ export default function GamePlayPage() {
                     if (phase === "writing" && userPrompt.trim()) handleGenerate()
                   }
                 }}
-                className="w-full bg-transparent border-none outline-none focus:ring-0 text-base text-white placeholder:text-muted-foreground/50 resize-none transition-all duration-200 disabled:opacity-50"
+                className="w-full bg-transparent border-none outline-none focus:ring-0 text-base text-white placeholder:text-muted-foreground/50 resize-none transition-all duration-200 disabled:opacity-50 scrollbar-hide overflow-y-hidden"
               />
             </div>
 

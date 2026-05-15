@@ -32,6 +32,132 @@ import { ExportAnalyticsButton } from './ExportAnalyticsButton'
 import { ExportOrdersButton } from './ExportOrdersButton'
 import { NotifyUserModal } from './NotifyUserModal'
 import { AdminReferralTable } from './AdminReferralTable'
+import { Flame, UserRound } from 'lucide-react'
+
+const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'
+const CLOUDFLARE_URL = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || ''
+
+function toNum(v: unknown): number { return typeof v === 'number' ? v : Number(v || 0) }
+
+function normalizeGamePlayer(raw: any, isGuest: boolean) {
+  return {
+    id: String(raw?.userId || raw?.id || raw?.token || ''),
+    name: raw?.username || raw?.name || (isGuest ? `Guest (${String(raw?.token || '').slice(0, 8)}…)` : 'Unknown'),
+    profileImage: typeof raw?.profileImage === 'string' && raw.profileImage.startsWith('http') ? raw.profileImage : null,
+    isGuest,
+    totalGamesPlayed: toNum(raw?.totalGamesPlayed ?? raw?.playsUsed ?? 0),
+    totalCoins: toNum(raw?.totalJoulsEarned ?? raw?.joulsEarned ?? raw?.totalCoins ?? 0),
+    weeklyCoins: toNum(raw?.weeklyCoins ?? 0),
+    currentStreak: toNum(raw?.currentStreak ?? 0),
+    rank: raw?.rank || '—',
+  }
+}
+
+function GameStatsInlineView({ range }: { range: string }) {
+  const [rows, setRows] = useState<ReturnType<typeof normalizeGamePlayer>[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    fetch(`${BACKEND_URL}/api/game/admin-analytics?page=1&limit=200&range=${range}`, { credentials: 'include' })
+      .then(r => r.ok ? r.json() : {} as any)
+      .then((data: any) => {
+        if (cancelled) return
+        const guests = Array.isArray(data?.guests?.docs) ? data.guests.docs.map((r: any) => normalizeGamePlayer(r, true)) : []
+        const loggedIn = Array.isArray(data?.loggedIn?.docs) ? data.loggedIn.docs.map((r: any) => normalizeGamePlayer(r, false)) : []
+        setRows([...guests, ...loggedIn].sort((a, b) => b.totalCoins - a.totalCoins))
+      })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setLoading(false) })
+    return () => { cancelled = true }
+  }, [range])
+
+  if (loading) {
+    return (
+      <div className="space-y-3 p-4">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="flex items-center gap-4 animate-pulse">
+            <div className="w-8 h-8 rounded-full bg-muted" />
+            <div className="h-4 flex-1 bg-muted rounded" />
+            <div className="h-4 w-16 bg-muted rounded" />
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  if (rows.length === 0) {
+    return <div className="py-16 text-center text-muted-foreground text-sm">No game data yet</div>
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="bg-muted/50 text-xs uppercase text-muted-foreground">
+            <th className="px-4 py-3 text-left w-[300px]">Player</th>
+            <th className="px-4 py-3 text-center">Games Played</th>
+            <th className="px-4 py-3 text-center">Streak</th>
+            <th className="px-4 py-3 text-center">Weekly Won</th>
+            <th className="px-4 py-3 text-center">Total Won</th>
+            <th className="px-4 py-3 text-center">Rank</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {rows.map((row, idx) => (
+            <tr key={row.id || idx} className="hover:bg-muted/30 transition-colors">
+              <td className="px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <span className="text-muted-foreground/50 w-6 text-xs font-mono">#{idx + 1}</span>
+                  {row.isGuest ? (
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center flex-shrink-0">
+                      <UserRound className="w-4 h-4 text-white" />
+                    </div>
+                  ) : row.profileImage ? (
+                    <img src={row.profileImage} alt={row.name} className="w-8 h-8 rounded-full object-cover flex-shrink-0 ring-1 ring-border" />
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 text-xs font-bold text-primary ring-1 ring-primary/30">
+                      {row.name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="font-semibold text-secondary-foreground truncate max-w-[180px]" title={row.name}>{row.name}</span>
+                    {row.isGuest && <span className="flex-shrink-0 text-[9px] px-1.5 py-0.5 rounded-full bg-purple-500/15 text-purple-400 border border-purple-500/20 font-semibold uppercase">Guest</span>}
+                  </div>
+                </div>
+              </td>
+              <td className="px-4 py-3 text-center font-medium">{row.totalGamesPlayed}</td>
+              <td className="px-4 py-3 text-center">
+                {row.currentStreak > 0 ? (
+                  <span className="inline-flex items-center gap-1 text-orange-500 font-bold bg-orange-500/5 px-2 py-0.5 rounded-full">
+                    <Flame className="w-3.5 h-3.5" />{row.currentStreak}d
+                  </span>
+                ) : '—'}
+              </td>
+              <td className="px-4 py-3 text-center">
+                <div className="flex items-center justify-center gap-1 font-medium">
+                  {row.weeklyCoins}
+                  <img src={`${CLOUDFLARE_URL}/coin-png.webp`} className="w-3.5 h-3.5" alt="coins" />
+                </div>
+              </td>
+              <td className="px-4 py-3 text-center font-bold">
+                <div className="flex items-center justify-center gap-1 text-green-600">
+                  {row.totalCoins}
+                  <img src={`${CLOUDFLARE_URL}/coin-png.webp`} className="w-3.5 h-3.5" alt="coins" />
+                </div>
+              </td>
+              <td className="px-4 py-3 text-center capitalize">
+                <span className="px-2 py-1 rounded-md bg-muted/50 text-muted-foreground text-[10px] font-bold">{row.rank}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="text-xs text-muted-foreground text-center py-3">Showing {rows.length} players</div>
+    </div>
+  )
+}
 
 // Map view IDs to internal tab keys
 const VIEW_ID_TO_TAB: Record<string, string> = {
@@ -39,6 +165,7 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'top-spenders': 'spenders',
     'top-creators': 'creators',
     'top-gamers': 'gamers',
+    'game-stats': 'gamers',
     'top-assets': 'assets',
     'top-apps': 'apps',
     'top-battles': 'battles',
@@ -64,7 +191,7 @@ const TABS = [
     { key: 'purchasers', label: 'Top Purchasers', icon: DollarSign, color: 'text-green-600', bgColor: 'bg-green-600/10', description: 'Users who have purchased the most Joules (coins bought via payment)' },
     { key: 'spenders', label: 'Top Spenders', icon: TrendingUp, color: 'text-red-500', bgColor: 'bg-red-500/10', description: 'Users who have spent the most Joules on platform activities' },
     { key: 'creators', label: 'Top Creators', icon: Crown, color: 'text-purple-500', bgColor: 'bg-purple-500/10', description: 'Creators earning the most from sales (excluding coin purchases)' },
-    { key: 'gamers', label: 'Top Gamers', icon: Gamepad2, color: 'text-blue-500', bgColor: 'bg-blue-500/10', description: 'Players who have won the most Joules from AI games' },
+    { key: 'gamers', label: 'Game Stats', icon: Gamepad2, color: 'text-blue-500', bgColor: 'bg-blue-500/10', description: 'All players (guests + logged-in) ranked by Joules earned from AI games' },
     { key: 'referrers', label: 'Top Referrers', icon: Users, color: 'text-emerald-500', bgColor: 'bg-emerald-500/10', description: 'Users earning the most from platform referrals' },
     { key: 'referral_details', label: 'Referral Details', icon: Users, color: 'text-teal-500', bgColor: 'bg-teal-500/10', description: 'All referrers, their codes, and referee names/emails' },
     { key: 'assets', label: 'Top Assets', icon: Image, color: 'text-pink-500', bgColor: 'bg-pink-500/10', description: 'Best performing digital assets ranked by sales count, views, and earnings' },
@@ -543,9 +670,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     }, [viewId])
 
     const handleTabChange = (key: string) => {
-        // Find reverse mapping or just use key
         const view = Object.entries(VIEW_ID_TO_TAB).find(([k, v]) => v === key)?.[0] || 'top-purchasers'
-        // Preserve the current date range when navigating to a new category
         router.push(`/dashboard/analytics/admin/view/${view}?range=${dateRange}`)
     }
 
@@ -569,8 +694,8 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                 return <AdminPerformanceList data={spendersData?.pages.flatMap(p => p.docs) || []} type="spenders" onLoadMore={fetchSpenders} hasMore={hasNextSpenders} isLoading={spendersLoading} isFetchingNextPage={isFetchingSpendersNext} {...commonProps} />
             case 'creators': 
                 return <AdminPerformanceList data={creatorsData?.pages.flatMap(p => p.docs) || []} type="creators" onLoadMore={fetchCreators} hasMore={hasNextCreators} isLoading={creatorsLoading} isFetchingNextPage={isFetchingCreatorsNext} {...commonProps} />
-            case 'gamers': 
-                return <AdminPerformanceList data={gamersData?.pages.flatMap(p => p.docs) || []} type="gamers" onLoadMore={fetchGamers} hasMore={hasNextGamers} isLoading={gamersLoading} isFetchingNextPage={isFetchingGamersNext} {...commonProps} />
+            case 'gamers':
+                return <GameStatsInlineView range={dateRange} />
             case 'referrers': 
                 return <AdminPerformanceList data={referrersData?.pages.flatMap(p => p.docs) || []} type="referrers" onLoadMore={fetchReferrers} hasMore={hasNextReferrers} isLoading={referrersLoading} isFetchingNextPage={isFetchingReferrersNext} {...commonProps} />
             case 'referral_details':

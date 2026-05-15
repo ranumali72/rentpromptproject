@@ -46,19 +46,24 @@ function toNumber(value: unknown): number {
 
 function normalizePlayer(raw: any, isGuestMode: boolean): PlayerRow {
   return {
-    id: String(raw?.id || ''),
-    name: raw?.name || 'Unknown',
-    profileImage: raw?.profileImage || null,
+    id: String(raw?.userId || raw?.id || raw?.token || ''),
+    name: raw?.username || raw?.name || (isGuestMode ? `Guest ${String(raw?.token || '').slice(0, 6)}` : 'Unknown'),
+    profileImage: typeof raw?.profileImage === 'string' && raw.profileImage.startsWith('http') ? raw.profileImage : null,
     isGuest: raw?.isGuest ?? isGuestMode,
-    totalGamesPlayed: toNumber(raw?.totalGamesPlayed || 0),
-    totalCoins: toNumber(raw?.totalCoins || 0),
-    weeklyCoins: toNumber(raw?.weeklyCoins || 0),
-    currentStreak: toNumber(raw?.currentStreak || 0),
+    totalGamesPlayed: toNumber(raw?.totalGamesPlayed ?? raw?.playsUsed ?? 0),
+    totalCoins: toNumber(raw?.totalJoulsEarned ?? raw?.joulsEarned ?? raw?.totalCoins ?? 0),
+    weeklyCoins: toNumber(raw?.weeklyCoins ?? 0),
+    currentStreak: toNumber(raw?.currentStreak ?? 0),
     rank: raw?.rank || '—',
   }
 }
 
-function extractRows(payload: any, mode: 'guests' | 'logged-in'): PlayerRow[] {
+function extractRows(payload: any, mode: 'guests' | 'logged-in' | 'game-stats'): PlayerRow[] {
+  if (mode === 'game-stats') {
+    const guests = Array.isArray(payload?.guests?.docs) ? payload.guests.docs.map((r: any) => normalizePlayer(r, true)) : []
+    const loggedIn = Array.isArray(payload?.loggedIn?.docs) ? payload.loggedIn.docs.map((r: any) => normalizePlayer(r, false)) : []
+    return [...guests, ...loggedIn].sort((a, b) => b.totalCoins - a.totalCoins)
+  }
   const candidate = mode === 'guests' ? payload?.guests : payload?.loggedIn
   const docs = Array.isArray(candidate?.docs) ? candidate.docs : []
   return docs.map((r) => normalizePlayer(r, mode === 'guests'))
@@ -91,7 +96,8 @@ export const AiGamesAnalyticsDetailView = ({ viewId }: { viewId: string }) => {
   const [searchTerm, setSearchTerm] = useState('')
   const [dateRange, setDateRange] = useState('30d')
   
-  const mode = viewId === 'logged-in' ? 'logged-in' : 'guests'
+  const mode: 'guests' | 'logged-in' | 'game-stats' =
+    viewId === 'logged-in' ? 'logged-in' : viewId === 'game-stats' ? 'game-stats' : 'guests'
 
   useEffect(() => {
     let cancelled = false
@@ -99,7 +105,8 @@ export const AiGamesAnalyticsDetailView = ({ viewId }: { viewId: string }) => {
     const load = async () => {
       try {
         setIsLoading(true)
-        const res = await fetch(`${BACKEND_URL}/api/game/admin-analytics?page=1&limit=200&userType=${mode === 'guests' ? 'guest' : 'logged-in'}&range=${dateRange}`, {
+        const userTypeParam = mode === 'guests' ? '&userType=guest' : mode === 'logged-in' ? '&userType=logged-in' : ''
+        const res = await fetch(`${BACKEND_URL}/api/game/admin-analytics?page=1&limit=200${userTypeParam}&range=${dateRange}`, {
           credentials: 'include',
         })
         const data = res.ok ? await res.json() : {}
@@ -121,8 +128,8 @@ export const AiGamesAnalyticsDetailView = ({ viewId }: { viewId: string }) => {
     return rows.filter(r => r.name.toLowerCase().includes(searchTerm.toLowerCase()))
   }, [rows, searchTerm])
 
-  const title = mode === 'guests' ? 'Guest Players' : 'Logged-in Players'
-  const Icon = mode === 'guests' ? UserRound : Users
+  const title = mode === 'guests' ? 'Guest Players' : mode === 'game-stats' ? 'Game Stats' : 'Logged-in Players'
+  const Icon = mode === 'guests' ? UserRound : mode === 'game-stats' ? Gamepad2 : Users
 
   const handleExport = () => {
     const headers = ['Name', 'Games Played', 'Streak', 'Weekly Won', 'Total Won', 'Rank']
@@ -216,6 +223,14 @@ export const AiGamesAnalyticsDetailView = ({ viewId }: { viewId: string }) => {
                             <SelectValue placeholder="Select Category" />
                         </SelectTrigger>
                         <SelectContent>
+                            <SelectItem value="game-stats">
+                                <div className="flex items-center gap-3">
+                                    <div className="p-1.5 rounded-md bg-yellow-500/10">
+                                        <Gamepad2 className="w-4 h-4 text-yellow-500" />
+                                    </div>
+                                    Game Stats
+                                </div>
+                            </SelectItem>
                             <SelectItem value="logged-in">
                                 <div className="flex items-center gap-3">
                                     <div className="p-1.5 rounded-md bg-blue-500/10">
@@ -330,7 +345,12 @@ export const AiGamesAnalyticsDetailView = ({ viewId }: { viewId: string }) => {
                                                         {row.name.charAt(0).toUpperCase()}
                                                     </div>
                                                 )}
-                                                <span className="font-semibold text-secondary-foreground truncate max-w-[200px]" title={row.name}>{row.name}</span>
+                                                <div className="flex items-center gap-1.5 min-w-0">
+                                                  <span className="font-semibold text-secondary-foreground truncate max-w-[180px]" title={row.name}>{row.name}</span>
+                                                  {mode === 'game-stats' && row.isGuest && (
+                                                    <span className="flex-shrink-0 text-[9px] px-1.5 py-0.5 rounded-full bg-purple-500/15 text-purple-400 border border-purple-500/20 font-semibold uppercase">Guest</span>
+                                                  )}
+                                                </div>
                                             </div>
                                         </td>
                                         <td className="px-4 py-3 text-center font-medium">{row.totalGamesPlayed.toLocaleString()}</td>

@@ -233,6 +233,7 @@ export function useTrialSession(user: any) {
         trialExhausted: Boolean(data.trialExhausted) || gameCredits < minCost,
         maxPlays: data.maxPlays ?? 3,
         guestCoinsEarned: data.guestCoinsEarned || 0,
+        hasCachedData: true,
       }
 
       // Write through to module cache + localStorage (for instant render on next visit)

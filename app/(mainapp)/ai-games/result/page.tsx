@@ -157,18 +157,20 @@ export default function GameResultPage() {
                   <Trophy className="w-4 h-4 text-yellow-400" />
                   Leaderboard
                 </button> */}
-                                    <Button
-                  onClick={() => {
-                    sessionStorage.removeItem("gameResult")
-                    router.push("/ai-games/stats")
-                  }}
-            variant="outline" size="lg"
-              className="transition-all duration-200 ease-in-out transform hover:-translate-y-1 max-md:flex-1 max-md:px-2 max-md:text-xs max-md:h-10 gap-1"
-            >
-                       <BarChart2 className="w-4 h-4 text-blue-400" />
-                         My Stats
-               <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
-            </Button>
+                {!result?.isGuestRound && (
+                  <Button
+                    onClick={() => {
+                      sessionStorage.removeItem("gameResult")
+                      router.push("/ai-games/stats")
+                    }}
+                    variant="outline" size="lg"
+                    className="transition-all duration-200 ease-in-out transform hover:-translate-y-1 max-md:flex-1 max-md:px-2 max-md:text-xs max-md:h-10 gap-1"
+                  >
+                    <BarChart2 className="w-4 h-4 text-blue-400" />
+                    My Stats
+                    <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+                  </Button>
+                )}
                 {/* <button
                   onClick={() => {
                     sessionStorage.removeItem("gameResult")
@@ -211,12 +213,7 @@ export default function GameResultPage() {
               >
                 Sign up free
               </button>
-              <button
-                onClick={() => openModal('signin')}
-                className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 transition-all"
-              >
-                Sign in
-              </button>
+              
             </div>
           </motion.div>
         )}
