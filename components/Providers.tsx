@@ -3,11 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/app/context/AuthContext';
-import { UserProvider } from '@/app/context/UserContext';
+import { UserProvider, useUser } from '@/app/context/UserContext';
+import { NotificationProvider } from '@/app/context/NotificationContext';
 import { isTokenExpired } from '@/payload/utilities/isTokenExpired';
 import { SessionProvider } from 'next-auth/react';
 import { AuthModalProvider, useAuthModal } from '@/components/Auth/AuthModal';
 import { restoreAuthFormSnapshot } from '@/lib/authFormPersistence';
+import { useSetCoinBalance } from '@/lib/userStore';
 
 export const Providers: React.FC<{
   children: React.ReactNode;
@@ -20,15 +22,34 @@ export const Providers: React.FC<{
       <AuthProvider>
         <UserProvider initialUser={initialUser}>
           <QueryClientProvider client={queryClient}>
-            <AuthModalProvider>
-              <AuthFormSnapshotRestorer />
-              <TokenExpirationChecker>{children}</TokenExpirationChecker>
-            </AuthModalProvider>
+            <NotificationProvider>
+              <AuthModalProvider>
+                <AuthFormSnapshotRestorer />
+                <UserCoinBalanceSyncer />
+                <TokenExpirationChecker>{children}</TokenExpirationChecker>
+              </AuthModalProvider>
+            </NotificationProvider>
           </QueryClientProvider>
         </UserProvider>
       </AuthProvider>
     </SessionProvider>
   );
+};
+
+// Keeps Zustand coinBalance in sync whenever UserContext user is refreshed.
+// Generate components update Zustand directly after transactions; this covers
+// the refreshUser() path (login, profile reload, etc.).
+const UserCoinBalanceSyncer: React.FC = () => {
+  const { user } = useUser();
+  const setCoinBalance = useSetCoinBalance();
+
+  useEffect(() => {
+    if (user?.coinBalance !== undefined) {
+      setCoinBalance(user.coinBalance);
+    }
+  }, [user?.id, user?.coinBalance]);
+
+  return null;
 };
 
 const AuthFormSnapshotRestorer: React.FC = () => {
