@@ -9,6 +9,7 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import HorizontalScrollContainer from "@/components/ui/HorizontalScrollContainer";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface ProductReelProps {
   title: string;
@@ -323,6 +324,27 @@ const ProductReel = (props: ProductReelProps) => {
                 </div>
               )
             )}
+            {paginate && isLoading && page > 1 && (
+              Array.from({ length: 4 }).map((_, i) => (
+                <div 
+                  key={`skeleton-${i}`} 
+                  className={cn(
+                    "flex-shrink-0 animate-pulse rounded-xl bg-card/30 border border-border/50",
+                    horizontal ? "w-[280px] h-[350px]" : "w-full h-[350px]"
+                  )} 
+                />
+              ))
+            )}
+
+            {paginate && hasNextPage && !isLoading && <div ref={observerRef} className="w-10 flex-shrink-0" />}
+
+            {paginate && !hasNextPage && hasInitiallyLoaded && productsToRender.length > 0 && !horizontal && (
+              <div className="col-span-full w-full">
+                <div className="flex justify-center items-center py-4">
+                  <p className="text-muted-foreground text-sm">No more products to load.</p>
+                </div>
+              </div>
+            )}
           </HorizontalScrollContainer>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full min-w-0 sm:px-0 place-items-center sm:place-items-start">
@@ -357,25 +379,25 @@ const ProductReel = (props: ProductReelProps) => {
                 />
               )
             )}
+
+            {paginate && isLoading && page > 1 && (
+              Array.from({ length: 4 }).map((_, i) => (
+                <div key={`skeleton-grid-${i}`} className="h-[350px] w-full bg-secondary/20 animate-pulse rounded-lg" />
+              ))
+            )}
+
+            {paginate && hasNextPage && !isLoading && <div ref={observerRef} className="col-span-full h-10" />}
+
+            {paginate && !hasNextPage && hasInitiallyLoaded && productsToRender.length > 0 && (
+              <div className="col-span-full w-full">
+                <div className="flex justify-center items-center py-4">
+                  <p className="text-muted-foreground text-sm">No more products to load.</p>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </section>
-
-      {paginate && isLoading && page > 1 && (
-        <div className="flex justify-center items-center py-6">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-        </div>
-      )}
-
-      {paginate && hasNextPage && !isLoading && <div ref={observerRef} className="h-10" />}
-
-      {paginate && !hasNextPage && hasInitiallyLoaded && productsToRender.length > 0 && (
-        <div className="col-span-full w-full">
-          <div className="flex justify-center items-center py-4">
-            <p>No more products to load.</p>
-          </div>
-        </div>
-      )}
     </>
   );
 };

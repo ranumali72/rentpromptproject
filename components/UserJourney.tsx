@@ -223,7 +223,6 @@ type FormData = {
           await markOnboardingComplete();
           toast.success("Account setup successfully, Welcome to RentPrompts.");
           setIsModalOpen(false);
-          router.push("/");
         }
       } catch (err) {
         toast.error("Something went wrong. Please try again.");
@@ -231,12 +230,11 @@ type FormData = {
         setLoading(false);
       }
     };
-    
+
     const handleSkip = async () => {
       await markOnboardingComplete();
       toast.success("You can complete your profile later!");
       setIsModalOpen(false);
-      router.push("/");
     };
 
   // --- Step Components (Refined & Compact) ---

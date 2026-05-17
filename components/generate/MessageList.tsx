@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, memo } from "react";
 import { cn } from "@/lib/utils";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -16,6 +16,7 @@ import {
   Volume2,
   Maximize2,
   X,
+  Loader2,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -30,6 +31,39 @@ import { TextOutputFormatter } from "@/components/generate/TextOutputFormatter";
 import { WebSearchSources } from "@/components/generate/WebSearchSources";
 import { Message } from "./MultiGenChatbot"; // Ensure this is exported from parent or types file
 import axios from "axios";
+
+const DownloadButton = ({ onDownload }: { onDownload: () => void }) => {
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const handleClick = async () => {
+    if (isDownloading) return;
+    setIsDownloading(true);
+    try {
+      await (onDownload() as unknown as Promise<void>);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  return (
+    <button
+      onClick={handleClick}
+      disabled={isDownloading}
+      className={`p-1.5 rounded-lg transition-all ${
+        isDownloading
+          ? "cursor-not-allowed"
+          : "hover:bg-secondary/80 text-muted-foreground hover:text-foreground"
+      }`}
+      title="Download"
+    >
+      {isDownloading ? (
+        <Loader2 className="w-4 h-4 animate-spin" />
+      ) : (
+        <Download className="w-4 h-4" />
+      )}
+    </button>
+  );
+};
 
 interface MessageListProps {
   messages: Message[];
@@ -226,7 +260,7 @@ const MediaLoadingPlaceholder = ({
   );
 };
 
-export const MessageList: React.FC<MessageListProps> = ({
+export const MessageList = memo(function MessageList({
   messages,
   isGenerating,
   isStreaming = false,
@@ -239,7 +273,7 @@ export const MessageList: React.FC<MessageListProps> = ({
   scrollToBottomRef,
   activeTab,
   selectedModel,
-}) => {
+}: MessageListProps) {
   const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
 
@@ -576,13 +610,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                       </button>
 
                       {/* Download */}
-                      <button
-                        onClick={() => handleMessageDownload(msg)}
-                        className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
-                        title="Download"
-                      >
-                        <Download className="w-4 h-4" />
-                      </button>
+                      <DownloadButton onDownload={() => handleMessageDownload(msg)} />
 
                       {/* Share */}
                       <button
@@ -706,13 +734,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                       </button>
 
                       {/* Download */}
-                      <button
-                        onClick={() => handleMessageDownload(msg)}
-                        className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
-                        title="Download"
-                      >
-                        <Download className="w-4 h-4" />
-                      </button>
+                      <DownloadButton onDownload={() => handleMessageDownload(msg)} />
 
                       {/* Share */}
                       <button
@@ -846,13 +868,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                       </button>
 
                       {/* Download */}
-                      <button
-                        onClick={() => handleMessageDownload(msg)}
-                        className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
-                        title="Download"
-                      >
-                        <Download className="w-4 h-4" />
-                      </button>
+                      <DownloadButton onDownload={() => handleMessageDownload(msg)} />
 
                       {/* Share */}
                       <button
@@ -1142,4 +1158,4 @@ export const MessageList: React.FC<MessageListProps> = ({
       )}
     </div>
   );
-};
+});

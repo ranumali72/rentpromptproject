@@ -79,7 +79,7 @@ export default async function auth(req: any, res: any) {
                 role: 'user',
                 followers: [],
                 following: [],
-                coinBalance: 25,
+                coinBalance: 10,
                 _verified: true,
                 _verificationToken: null,
                 user_name: user.name,

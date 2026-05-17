@@ -320,7 +320,7 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                                     transition={{ duration: 0.3, ease: "easeInOut" }}
                                     className="overflow-hidden"
                                 >
-                                    <div className="flex items-center gap-2 px-2 py-3">
+                                    <div className="flex items-center gap-2 px-2 py-3 overflow-x-auto no-scrollbar flex-nowrap">
                                         {isLoadingAssets ? (
                                             <div className="flex gap-2">
                                                 {[1, 2, 3, 4].map(i => (

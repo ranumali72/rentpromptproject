@@ -105,7 +105,7 @@ const ProductSuccessPage = () => {
                 {/* Signup CTA */}
                 <div className="bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20 rounded-lg p-3 space-y-1">
                     <p className="font-medium text-sm text-secondary-foreground">
-                        🎉 Get 25 Free Credits!
+                        🎉 Get 10 Free Credits!
                     </p>
                     <p className="text-xs text-muted-foreground">
                         Sign up to access your purchases anytime.

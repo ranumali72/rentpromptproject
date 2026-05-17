@@ -15,6 +15,7 @@ import Script from "next/script";
 import MetaPixel from "@/components/MetaPixel";
 import dynamic from "next/dynamic";
 const AmplitudeProvider = dynamic(() => import("@/components/AmplitudeProvider"), { ssr: false });
+import GoogleOneTap from "@/components/Auth/GoogleOneTap";
 
 const metadataBaseUrl =
   process.env.SERVER_ENV === "prod"
@@ -203,6 +204,7 @@ export default async function RootLayout({
             <LayoutWrapper user={user}>
               {children}
             </LayoutWrapper>
+            {!user && <GoogleOneTap />}
           </Providers>
         </CoinBalanceProvider>
         {/* <AssistantBubble /> */}

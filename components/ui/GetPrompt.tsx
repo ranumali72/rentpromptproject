@@ -176,7 +176,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
             {!activeUser && (
               <div className="flex items-center gap-1">
                 <span className="text-sm text-green-500 font-semibold">Free</span>
-                <span className="text-base text-white font-bold animate-pulse">25</span>
+                <span className="text-base text-white font-bold animate-pulse">10</span>
                 <Image
                   src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                   alt="Joules"
