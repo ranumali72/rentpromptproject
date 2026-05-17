@@ -96,9 +96,9 @@ const WorkshopQueryModal: React.FC<WorkshopQueryModalProps> = ({
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
             <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-hidden">
-                <DialogHeader>
-                    <DialogTitle>Register your query</DialogTitle>
-                    <DialogDescription>
+                <DialogHeader className="text-left">
+                    <DialogTitle className="text-left">Register your query</DialogTitle>
+                    <DialogDescription className="text-left">
                         <div className="space-y-2 mt-2">
                             <p className="font-semibold text-foreground">{workshop.title}</p>
                         </div>

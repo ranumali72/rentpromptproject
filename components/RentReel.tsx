@@ -485,18 +485,29 @@ const RentReel: React.FC<RentReelProps> = ({
         );
       })}
 
-      {paginate && hasMore && (
-        <div className="col-span-full w-full text-center py-4">
-          <Loader2 className="h-8 w-8 animate-spin font-normal mx-auto" />
-        </div>
+      {paginate && isLoading && page > 1 && (
+        Array.from({ length: 4 }).map((_, i) => (
+          <div
+            key={`rapp-skeleton-more-${i}`}
+            className={cn(
+              preserveWrapperSizing ? "flex flex-col" : "flex w-full flex-col",
+              className
+            )}
+            style={preserveWrapperSizing ? { minWidth: 280, flex: "0 0 auto" } : { maxWidth: "100%", minWidth: 0, flex: "1 1 auto" }}
+          >
+            <div className="w-full h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50" />
+          </div>
+        ))
       )}
-      {paginate && hasMore && !isLoading && !noMoreData && (
-        <div ref={lastItemRef} className="h-1" />
+
+      {paginate && hasMore && !isLoading && (
+        <div ref={lastItemRef} className={cn(preserveWrapperSizing ? "w-10 flex-shrink-0" : "col-span-full h-10")} />
       )}
-      {paginate && noMoreData && (
+
+      {paginate && noMoreData && !preserveWrapperSizing && (
         <div className="col-span-full w-full">
           <div className="flex justify-center items-center py-4">
-            <p>No more apps to load.</p>
+            <p className="text-muted-foreground text-sm">No more apps to load.</p>
           </div>
         </div>
       )}

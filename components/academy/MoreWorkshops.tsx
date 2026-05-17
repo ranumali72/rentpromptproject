@@ -1,7 +1,7 @@
 'use client';
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import WorkshopQueryModal from "./WorkshopQueryModal";
-import EnrollModal from "./enroll-modal";
+import WorkshopFreebieModal from "./WorkshopFreebieModal";
 import { ArrowRight } from "lucide-react";
 
 interface MoreWorkshopsProps {
@@ -16,10 +16,10 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
   currentWorkshopId,
   workshopTitle = "Workshop",
   giftUrl,
-  workshop
+  workshop,
 }) => {
   const [isQueryModalOpen, setIsQueryModalOpen] = useState(false);
-  const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
+  const [isFreebieModalOpen, setIsFreebieModalOpen] = useState(false);
   const [productData, setProductData] = useState<{ name: string; imageUrl: string } | null>(null);
 
   useEffect(() => {
@@ -57,20 +57,25 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
     fetchProduct();
   }, [giftUrl]);
 
+  const bonusDescription = workshop?.giftDescription || "Get The Prompt Bundle Before You Even Show Up";
+
   return (
-    <section className="relative z-10 w-full overflow-hidden">
+    <section className="relative z-10 w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12 overflow-hidden">
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-accent/5 blur-[120px] rounded-full pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-6 md:px-10 relative z-10">
-        <div className="flex flex-col items-center">
-          <div className="flex flex-col items-center mb-6 md:mb-8">
-            <h2 className="text-[31px] md:text-[43px] lg:text-[67px] font-black text-white tracking-tight leading-tight text-center">
-              Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-white/70 via-white to-white/70 animate-gradient">Enrollment Bonus</span>
-            </h2>
-            <div className="w-full max-w-4xl mx-auto mt-2 md:mt-4 flex flex-col items-center gap-2 animate-fade-in-up">
-              <div className="w-24 h-1.5 bg-gradient-to-r from-transparent via-accent to-transparent mx-auto rounded-full" />
-              <p className="text-purple-400 text-base md:text-xl font-bold px-4 text-center tracking-wide">
-                Get the prompt pack worth ₹5000 after you enroll — designed to help you achieve your goals.
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+        <div className="flex flex-col items-center w-full bg-transparent  overflow-hidden">
+          <div className="w-full flex flex-col items-start sm:items-center mb-6 md:mb-8 space-y-4">
+            <p className="heading-2 mb-2 text-secondary-foreground">
+              🎁 Enroll Bonus· Free With Registration 
+            </p>
+            {/* <h2 className="text-[31px] md:text-[43px] lg:text-[67px] font-black text-white tracking-tight leading-tight text-center">
+              🎁 Enroll Bonus · <span className="text-secondary-foreground">Free With Registration </span>
+            </h2> */}
+            <div className="w-full max-w-4xl flex flex-col items-start sm:items-center gap-2 animate-fade-in-up">
+              {/* <div className="w-24 h-1.5 bg-gradient-to-r from-transparent via-secondary-foreground to-transparent mx-auto rounded-full" /> */}
+              <p className="text-white/40 text-base md:text-xl font-medium px-4 sm:text-center tracking-wide text-left">
+                {bonusDescription}
               </p>
             </div>
           </div>
@@ -151,7 +156,7 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
           <div className="text-center space-y-8 animate-fade-in-up">
             {giftUrl ? (
               <button
-                onClick={() => setIsEnrollModalOpen(true)}
+                onClick={() => setIsFreebieModalOpen(true)}
                 className="group relative inline-flex items-center justify-center gap-3 px-10 py-5 !bg-white !text-black rounded-full text-base font-black uppercase tracking-widest overflow-hidden transition-all duration-300 hover:scale-105 shadow-[0_0_30px_rgba(255,255,255,0.2)] hover:shadow-[0_0_50px_rgba(255,255,255,0.4)]"
                 style={{ backgroundColor: '#ffffff', color: '#000000' }}
               >
@@ -189,7 +194,7 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
               {/* <div className="w-full h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent max-w-2xl" /> */}
             </div>
             </div>
-           </div>
+         </div>
           </div>
 
       <WorkshopQueryModal
@@ -201,19 +206,14 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
         }}
       />
 
-      {workshop && (
-        <EnrollModal
-          isOpen={isEnrollModalOpen}
-          onClose={() => setIsEnrollModalOpen(false)}
-          workshop={{
-            id: currentWorkshopId || "general",
-            title: workshopTitle || "",
-            pricing: workshop.pricing || { price: 0 },
-            status: workshop.status || "published",
-            registrationOpen: true
-          }}
-        />
-      )}
+      <WorkshopFreebieModal
+        isOpen={isFreebieModalOpen}
+        onClose={() => setIsFreebieModalOpen(false)}
+        workshop={{
+          id: currentWorkshopId || "",
+          title: workshopTitle,
+        }}
+      />
 
       <style jsx>{`
         .gift-container {

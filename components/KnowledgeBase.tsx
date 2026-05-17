@@ -44,7 +44,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
 
   // Authentication & Onboarding
   "How do I sign up?": {
-    text: "Follow the below steps:\n• Click on the **Sign Up** button.\n• You can register using your Google or GitHub account, or manually with your email and password.\n\n**🔔 Note**: Earn free 25 credits on first Sign-up.",
+    text: "Follow the below steps:\n• Click on the **Sign Up** button.\n• You can register using your Google or GitHub account, or manually with your email and password.\n\n**🔔 Note**: Earn free 10 credits on first Sign-up.",
     link: "https://rentprompts.com/sign-up?from=%2Faboutus",
     linkText: "SignUp",
     alternateQuestions: [

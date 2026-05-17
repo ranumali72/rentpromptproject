@@ -17,6 +17,7 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
+import { trackEvent } from "@/lib/amplitude";
 import Image from "next/image";
 import AuthSplitShell from "../AuthSplitShell";
 
@@ -80,6 +81,10 @@ const Page = () => {
     }
     return "/";
   };
+
+  useEffect(() => {
+    trackEvent('AUTH_SIGNUP_STARTED', { source_page: '/sign-up' })
+  }, [])
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -162,7 +167,7 @@ const Page = () => {
 
       const loginResponse = await axios.post('/api/auth/login', { email, password });
       if (loginResponse.data.success) {
-        toast.success('Account created! Verify your email to receive 25 credits.', { duration: 5000 });
+        toast.success('Account created! Verify your email to receive 10 credits.', { duration: 5000 });
         const params = new URLSearchParams(window.location.search);
         const redirectUrl = params.get("from") || params.get("redirect") || "/";
         window.location.replace(`/onboarding/welcome?from=${encodeURIComponent(redirectUrl)}`);
@@ -191,7 +196,7 @@ const Page = () => {
           <>
             {/* Credit callout */}
             <p className="text-center text-sm font-medium leading-6 text-muted-foreground flex items-center justify-center gap-1">
-              Sign up now. Verify email to get 25{" "}
+              Sign up now. Verify email to get 10{" "}
               <Image
                 src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                 alt="Credits"

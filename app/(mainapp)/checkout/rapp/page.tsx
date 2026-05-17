@@ -233,7 +233,7 @@ const RappCheckout = () => {
                         to use credits.
                     </p>
                     <p className="text-[10px] text-muted-foreground">
-                        <span className="text-green-500 font-medium">Tip:</span> Sign up to get 25 free credits!
+                        <span className="text-green-500 font-medium">Tip:</span> Sign up to get 10 free credits!
                     </p>
                 </div>
             </div>

@@ -217,12 +217,12 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
           {/* Header */}
           <div className="flex justify-between items-start mb-4 sm:mb-6">
             <div className="flex-1 pr-4">
-              <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-foreground dark:text-white line-clamp-2">
+              <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-muted-foreground dark:text-white line-clamp-2">
                 Enroll in {workshop.title}
               </h2>
               <p className="text-base sm:text-lg text-muted-foreground dark:text-gray-300 mt-1">
                 Price:{' '}
-                <span className="font-extrabold text-primary text-xl dark:text-indigo-400">
+                <span className="font-extrabold text-white text-xl dark:text-indigo-400">
                   {new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(price)}
                 </span>
               </p>
@@ -249,7 +249,7 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
                 <input
                   {...register('name')}
                   id="name"
-                  placeholder="Enter Your Full Name"
+                  placeholder="Enter your full name"
                   className="w-full px-4 py-2 rounded-md border border-input dark:border-gray-600 focus:border-primary focus:outline-none text-foreground dark:text-white bg-background dark:bg-gray-800"
                 />
                 {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>}
@@ -265,7 +265,7 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
                   {...register('email')}
                   id="email"
                   type="email"
-                  placeholder="Enter Your Valid Email Address"
+                  placeholder="Enter your valid email address"
                   className="w-full px-4 py-2 rounded-md border border-input dark:border-gray-600 focus:border-primary focus:outline-none text-foreground dark:text-white bg-background dark:bg-gray-800"
                 />
                 {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>}
@@ -290,7 +290,7 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
                     inputMode="numeric"
                     value={phoneValue}
                     onChange={handlePhoneChange}
-                    placeholder="Enter Your 10-Digit Phone Number"
+                    placeholder="Enter your 10-digit phone number"
                     maxLength={INDIA.maxLen}
                     className="flex-1 px-4 py-2 bg-background dark:bg-gray-800 text-foreground dark:text-white placeholder:text-muted-foreground focus:outline-none"
                   />

@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useUser } from "@/app/context/UserContext";
 import { useAuthGuard } from "@/app/hooks/use-auth-guard";
 import { motion, AnimatePresence } from "framer-motion";
-import { surprisePromptsData } from "./surprisePromptsData";
+// surprisePromptsData loaded lazily on first use to avoid bundling ~100KB on every page
 import {
   ImageIcon,
   Type,
@@ -102,12 +102,12 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu";
-import { BackgroundBeams } from "@/components/ui/background-beams";
 import { CommunityRemixGallery } from "./CommunityRemixGallery";
 import { PromptBattleArena } from "./PromptBattleArena";
+import InfiniteDiscoverSection from "./InfiniteDiscoverSection";
 import { PublishModal } from "@/components/ui/PublishModal";
 
-import { PromptSuggestions } from "./PromptSuggestions";
+// PromptSuggestions replaced by Reels + Masonry gallery in GeneratePageContent
 import { StyleSelector } from "./StyleSelector";
 import { MessageList } from "./MessageList";
 import { ChatInputArea } from "./ChatInputArea";
@@ -196,6 +196,8 @@ interface MultiGenChatbotProps {
   onBack?: () => void;
   onTabChange?: (setTab: (tab: GenerationType) => void) => void;
   initialChatId?: string | null; // For loading specific chat from URL
+  landingBar?: boolean; // Render only the fixed-bottom input bar (for /generate landing page)
+  inlineCentered?: boolean; // Render only the input bar inline (centered in document flow)
 }
 
 export const MultiGenChatbot = ({
@@ -204,11 +206,14 @@ export const MultiGenChatbot = ({
   onBack,
   onTabChange,
   initialChatId,
+  landingBar = false,
+  inlineCentered = false,
 }: MultiGenChatbotProps) => {
   const searchParams = useSearchParams();
   const urlType = searchParams.get("type") as GenerationType | null;
   const urlPrompt = searchParams.get("prompt");
   const urlModelId = searchParams.get("modelId");
+  const urlWebSearch = searchParams.get("webSearch") === "true";
 
   const [activeTab, setActiveTab] = useState<GenerationType>(
     urlType || "text",
@@ -238,11 +243,10 @@ export const MultiGenChatbot = ({
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false); // Tracks active text streaming
-  const [webSearchEnabled, setWebSearchEnabled] = useState(false); // Toggle for web search
+  const [webSearchEnabled, setWebSearchEnabled] = useState(urlWebSearch); // Toggle for web search
   const abortControllerRef = useRef<AbortController | null>(null); // For cancelling fetch requests
   const axiosCancelTokenRef = useRef<any>(null); // For cancelling axios requests
   const isCancelledRef = useRef(false); // Track if user cancelled generation
-  const [textareaHeight, setTextareaHeight] = useState(0); // Track textarea height for indicator positioning
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
   const [checkUser, setCheckUser] = useState<any>(null);
@@ -274,6 +278,7 @@ export const MultiGenChatbot = ({
   const setIsInFullChatMode = useSetIsInFullChatMode();
   const backgroundGenIdRef = useRef<string | null>(null);
   const autoGenStartedRef = useRef(false);
+  const intendedModelSlugRef = useRef<string | null>(null);
 
   // Sync activeChatId to store for banner visibility logic
   useEffect(() => {
@@ -337,6 +342,18 @@ export const MultiGenChatbot = ({
     }
   }, [urlPrompt]);
 
+  // When autoSend=true in URL but user is not logged in, prompt sign-in immediately.
+  // Use ctxUser (not checkUser) so both the user value and isLoadingUser come from
+  // the same context and update in the same render — avoids a one-render gap where
+  // isLoadingUser=false but checkUser hasn't been synced yet, which would falsely
+  // open the modal for logged-in users.
+  useEffect(() => {
+    const urlAutoSend = searchParams?.get("autoSend") === "true";
+    if (urlAutoSend && urlPrompt && !isLoadingUser && !ctxUser) {
+      openModal("signin");
+    }
+  }, [searchParams, urlPrompt, ctxUser, isLoadingUser]);
+
   // Load specific chat when initialChatId is provided (from URL params like background gen banner click)
   useEffect(() => {
     if (initialChatId && checkUser?.id) {
@@ -384,6 +401,7 @@ export const MultiGenChatbot = ({
       const urlPrompt = searchParams.get("prompt");
       const urlType = searchParams.get("type") as GenerationType;
       const urlModelId = searchParams.get("modelId");
+      const urlModelSlug = searchParams.get("modelSlug");
       const urlWebSearch = searchParams.get("webSearch");
       // const urlMode = searchParams.get('mode'); // Mode handled in separate effect
 
@@ -392,18 +410,23 @@ export const MultiGenChatbot = ({
         setWebSearchEnabled(true);
       }
 
-      // 1. Sync Tab
+      // 1. Sync Tab — return early so the effect re-fires once the new tab's models are loaded
       if (urlType && urlType !== activeTab) {
         setActiveTab(urlType);
+        return;
       }
 
-      // 2. Sync Model
-      if (urlModelId && urlModelId !== selectedModel?.id) {
-        const model = models.find((m) => m.id === urlModelId);
+      // 2. Sync Model — match by id (legacy) or slug (from reels)
+      const needsModelSync =
+        (urlModelId && urlModelId !== selectedModel?.id) ||
+        (urlModelSlug && urlModelSlug !== selectedModel?.slug);
+
+      if (needsModelSync) {
+        const model = urlModelId
+          ? models.find((m) => m.id === urlModelId)
+          : models.find((m) => m.slug === urlModelSlug);
         if (model) {
-          // Set basic model first for immediate UI feedback
           setSelectedModel(model);
-          // Then fetch full details so imageinput/videoinput flags are populated
           fetchFullModelDetails(model.slug);
           return; // Wait for model state to settle in next render
         }
@@ -417,32 +440,33 @@ export const MultiGenChatbot = ({
       const pendingVideo = sessionStorage.getItem("pendingChatVideo");
       const hasPendingVideo = !!pendingVideo;
 
-      // 4. Pre-fill prompt from URL (DO NOT auto-submit as per user request)
-      if (urlPrompt && selectedModel && !hasPendingImages && !hasPendingVideo) {
-        autoGenStartedRef.current = true;
-        setPrompt(urlPrompt);
+      // 4. Pre-fill prompt — auto-submit when autoSend=true (set by /generate page)
+      const urlAutoSend = searchParams.get("autoSend") === "true";
+      
+      if ((urlPrompt || hasPendingImages || hasPendingVideo) && !selectedModel && models.length === 0) {
+        // Models not loaded yet - wait for next render
+        console.log("[AI-Chat] Models not yet loaded, waiting...");
+        return;
+      }
 
-        // Clear the URL params so it doesn't re-trigger on refresh/back
-        router.replace("/generate/ai-chat", { scroll: false });
-        
-        // Removed: handleGenerate(urlPrompt, urlWebSearch === "true"); 
-      } else if (urlPrompt && !selectedModel && !hasPendingImages) {
-        // Model not yet loaded - pre-fill prompt only and wait
-        console.log("[AI-Chat] Model not yet loaded, pre-filling prompt and waiting...");
-        setPrompt(urlPrompt);
-      } else if (hasPendingImages) {
-        // Images present - pre-fill and let user generate manually
-        console.log(
-          "[AI-Chat] Found pending images, pre-filling prompt and images",
-        );
+      if (urlPrompt || hasPendingImages || hasPendingVideo) {
+        // Only mark as started once we actually process it
+        if (!selectedModel) {
+            // Still waiting for model to be selected
+            console.log("[AI-Chat] Waiting for selected model to populate...");
+            if (urlPrompt) setPrompt(urlPrompt);
+            return;
+        }
+
         autoGenStartedRef.current = true;
+        
         if (urlPrompt) setPrompt(urlPrompt);
 
-        // Load images into state
+        let parsedImages: string[] = [];
         if (hasPendingImages) {
           try {
-            const images = JSON.parse(pendingImages!);
-            setAttachedImages(images);
+            parsedImages = JSON.parse(pendingImages!);
+            setAttachedImages(parsedImages);
             sessionStorage.removeItem("pendingChatImages");
           } catch (e) {
             console.error("Failed to parse pending images:", e);
@@ -455,6 +479,10 @@ export const MultiGenChatbot = ({
         }
 
         router.replace("/generate/ai-chat", { scroll: false });
+
+        if (urlAutoSend && urlPrompt && selectedModel) {
+          handleGenerate(urlPrompt, urlWebSearch === "true", parsedImages.length > 0 ? parsedImages : undefined);
+        }
       }
     }
   }, [
@@ -489,6 +517,11 @@ export const MultiGenChatbot = ({
           // Restore images
           if (data.images && data.images.length > 0) {
             setAttachedImages(data.images);
+          }
+
+          // Restore webSearch
+          if (data.webSearch !== undefined) {
+            setWebSearchEnabled(data.webSearch);
           }
 
           // Clear the pending data
@@ -547,6 +580,10 @@ export const MultiGenChatbot = ({
 
     // Clear background generation state to hide any ongoing generation from previous chat
     clearBackgroundGeneration();
+
+    // Dismiss remix gallery and strip all URL params so ?mode=remix doesn't re-trigger
+    setShowRemixGallery(false);
+    router.replace("/generate/ai-chat", { scroll: false });
   };
 
   const handleDeleteChat = async (chatId: string) => {
@@ -564,7 +601,7 @@ export const MultiGenChatbot = ({
   };
 
   // Handle Community Remix
-  const handleRemix = async (
+  const handleRemix = useCallback(async (
     prompt: string,
     modelName: string,
     generationId: string,
@@ -588,10 +625,6 @@ export const MultiGenChatbot = ({
 
       if (matchingModel) {
         setSelectedModel(matchingModel);
-        // toast.success(`Model "${matchingModel.name}" selected!`);
-      } else {
-        // If no exact match, just show an info toast
-        toast.info(`Prompt loaded! You may need to select a model manually.`);
       }
     }
 
@@ -604,14 +637,14 @@ export const MultiGenChatbot = ({
       console.error("Failed to track remix:", error);
       // Don't block UI if tracking fails
     }
-  };
+  }, [models]);
 
   const handleImageRemix = (imageUrl: string) => {
     // Placeholder for future image-to-image or image context feature
     toast.info("Image remix coming soon");
   };
 
-  const handlePublishClick = (msg: Message) => {
+  const handlePublishClick = useCallback((msg: Message) => {
     if (!msg.content || typeof msg.content !== "string") return; // Only support string content (url) for now
     setPublishData({
       prompt:
@@ -624,7 +657,7 @@ export const MultiGenChatbot = ({
       modelName: msg.modelName,
     });
     setShowPublishModal(true);
-  };
+  }, [messages, selectedModel]);
 
   // New Engagement States
   const [isListening, setIsListening] = useState(false);
@@ -634,11 +667,10 @@ export const MultiGenChatbot = ({
   // NOTE: stylePresets data is now in StyleSelector.tsx component
   // NOTE: promptSuggestions data is now in PromptSuggestions.tsx component
 
-  // Surprise Me - Random prompt generator (using imported static data)
-  const handleSurpriseMe = () => {
-    // Basic implementation - pick random from static imported list
-    const prompts =
-      surprisePromptsData[activeTab as keyof typeof surprisePromptsData];
+  // Surprise Me — lazy-loads the prompt dataset only on first click
+  const handleSurpriseMe = async () => {
+    const { surprisePromptsData } = await import("./surprisePromptsData");
+    const prompts = surprisePromptsData[activeTab as keyof typeof surprisePromptsData];
     if (prompts && prompts.length > 0) {
       const randomPrompt = prompts[Math.floor(Math.random() * prompts.length)];
       setPrompt(randomPrompt);
@@ -655,22 +687,12 @@ export const MultiGenChatbot = ({
 
   const adjustTextareaHeight = (element: HTMLTextAreaElement | null) => {
     if (!element) return;
+    if (element.dataset.expanded === "true") return;
     element.style.height = "auto";
     element.style.height = `${element.scrollHeight}px`;
-
-    // Track the parent container height for free tier indicator positioning
-    const container = element.closest(".w-full.max-w-3xl");
-    if (
-      container &&
-      messages.length === 0 &&
-      !isLoadingMessages &&
-      !activeChatId
-    ) {
-      setTextareaHeight(container.clientHeight);
-    }
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     adjustTextareaHeight(landingTextareaRef.current);
     adjustTextareaHeight(chatTextareaRef.current);
   }, [prompt, activeTab, messages.length, isLoadingMessages, activeChatId]);
@@ -692,6 +714,27 @@ export const MultiGenChatbot = ({
     }
   }, [ctxUser, isLoadingUser]);
 
+  // Listen for global generate-remix event (e.g. from GenerateMasonryGallery)
+  useEffect(() => {
+    const handleRemixEvent = (e: Event) => {
+      const customEvent = e as CustomEvent;
+      const { prompt, modelName, id } = customEvent.detail;
+      handleRemix(prompt, modelName, id);
+
+      // Focus the input
+      setTimeout(() => {
+        if (landingTextareaRef.current) {
+          landingTextareaRef.current.focus();
+        } else if (chatTextareaRef.current) {
+          chatTextareaRef.current.focus();
+        }
+      }, 100);
+    };
+
+    window.addEventListener("generate-remix", handleRemixEvent);
+    return () => window.removeEventListener("generate-remix", handleRemixEvent);
+  }, [models]);
+
 
   // Fetch Models when Tab Changes
   useEffect(() => {
@@ -705,6 +748,14 @@ export const MultiGenChatbot = ({
       // if (!urlPrompt) setPrompt(""); // Don't clear to preserve suggested prompts or tab switching
       setAttachedImages([]);
       setModelSettings({});
+      // Reset intended slug only when there's no URL-requested model, so a normal
+      // tab switch still auto-selects the first model in the new tab.
+      const pendingSlug = new URLSearchParams(window.location.search).get("modelSlug");
+      if (pendingSlug) {
+        intendedModelSlugRef.current = pendingSlug;
+      } else {
+        intendedModelSlugRef.current = null;
+      }
 
       try {
         // Fetch with limit 100 to get "all" models as requested
@@ -714,7 +765,10 @@ export const MultiGenChatbot = ({
 
         if (modelList.length > 0) {
           setModels(modelList);
-          fetchFullModelDetails(modelList[0].slug);
+          // Only auto-select the first model if no specific model is being requested via URL
+          if (!intendedModelSlugRef.current) {
+            fetchFullModelDetails(modelList[0].slug);
+          }
         } else {
           // Fallback empty state is handled by UI
         }
@@ -726,12 +780,18 @@ export const MultiGenChatbot = ({
       }
     };
     loadModels();
-  }, [activeTab, urlPrompt]);
+  // urlPrompt intentionally excluded: models depend only on the active tab, not the prompt.
+  // Including urlPrompt caused loadModels to re-run (and reset to model #1) when the
+  // auto-gen effect cleans up URL params via router.replace after generation starts.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab]);
 
   const fetchFullModelDetails = async (slug: string) => {
+    intendedModelSlugRef.current = slug;
     try {
       const data = await fetchModelBySlug(slug);
-      if (data?.data) {
+      // Discard if a newer fetchFullModelDetails call has since taken over
+      if (data?.data && intendedModelSlugRef.current === slug) {
         setSelectedModel(data.data);
         applyModelDefaults(data.data);
       }
@@ -1058,9 +1118,19 @@ export const MultiGenChatbot = ({
   const handleGenerate = async (
     overridePrompt?: string,
     overrideWebSearch?: boolean,
+    overrideImages?: string[],
   ) => {
     // Guard: still loading or localStorage token present → don't show modal
     if (!requireAuth("signin")) return;
+
+    // requireAuth passes on a stale localStorage token even when the user context
+    // hasn't resolved. If checkUser is still null after that pass, we know the
+    // session is invalid — show the auth modal instead of hitting the balance check.
+    if (!checkUser) {
+      if (!isLoadingUser) openModal("signin");
+      return;
+    }
+
     if (!selectedModel) return;
 
     // Prevent multiple concurrent generations
@@ -1090,7 +1160,7 @@ export const MultiGenChatbot = ({
     const effectivePrompt = pinnedText
       ? `[Context]:\n${pinnedText}\n\n[User]:\n${currentPrompt}`
       : currentPrompt;
-    const allImages = [...attachedImages, ...pinnedImages];
+    const allImages = [...(overrideImages || attachedImages), ...pinnedImages];
 
     // Explicit Prompt Validation
     const isPromptRequired = selectedModel.enablePrompt !== false; // defaults to true
@@ -1860,7 +1930,8 @@ export const MultiGenChatbot = ({
             mediaUrl,
             activeTab as "audio" | "video",
           );
-          usageData.duration = actualDuration;
+          // Round to nearest whole second for usage-based billing (video models)
+          usageData.duration = activeTab === "video" ? Math.round(actualDuration) : actualDuration;
         }
         handlePurchase(selectedModel, usageData);
 
@@ -2122,7 +2193,6 @@ export const MultiGenChatbot = ({
           if (userRes.ok) {
             setCheckUser((await userRes.json()).data);
           }
-          toast.success("Free tier: No charge for this generation");
         } catch (err) {
           console.error("Track text usage error:", err);
         }
@@ -2147,10 +2217,6 @@ export const MultiGenChatbot = ({
           if (userRes.ok) {
             setCheckUser((await userRes.json()).data);
           }
-          const remaining = FREE_IMAGE_LIMIT - freeImageGenerationsUsed - 1;
-          toast.success(
-            `Free tier: ${remaining} free image${remaining !== 1 ? "s" : ""} left`,
-          );
         } catch (err) {
           console.error("Track image usage error:", err);
         }
@@ -2194,11 +2260,12 @@ export const MultiGenChatbot = ({
           const userData = await userRes.json();
           setCoinBalance(userData.data.coinBalance);
 
-          // Show detailed cost info for usage-based pricing
+          // Show detailed cost info for usage-based pricing (skip if free)
           if (hasUsageBasedPricing && purchaseData.details?.costBreakdown) {
             const { costBreakdown } = purchaseData.details;
-            let costInfo = `Cost: ${costBreakdown.totalCost} joules deducted`;
-            toast.success(costInfo);
+            if (costBreakdown.totalCost > 0) {
+              toast.success(`Cost: ${costBreakdown.totalCost} joules deducted`);
+            }
           }
         }
       } else if (purchaseData.status === "error") {
@@ -2226,7 +2293,7 @@ export const MultiGenChatbot = ({
   }, [messages, isGenerating]);
 
   // Handle Download for a specific message
-  const handleMessageDownload = async (msg: Message) => {
+  const handleMessageDownload = useCallback(async (msg: Message) => {
     if (!msg.content) return;
     toast.info("Downloading...");
     try {
@@ -2293,30 +2360,31 @@ export const MultiGenChatbot = ({
       console.error("Download error:", error);
       toast.error("Download failed");
     }
-  };
+  }, [modelSettings]);
 
   // Use external prop control if provided, otherwise fallback to local message state
   const handleFullLayout = isChatActive;
 
   const handleGenerateWrapper = async () => {
     if (!isChatActive) {
-      // Check if user is authenticated before redirecting
-      if (!checkUser && !isLoadingUser && !localStorage.getItem("token")) {
-        // Store prompt and context in sessionStorage for retrieval after sign-in
-        const pendingData = {
-          prompt: prompt,
-          type: activeTab,
-          modelId: selectedModel?.id,
-          images: attachedImages,
-        };
+      // Save pending generate context before the auth check so it's available
+      // after the user signs in (regardless of which branch opens the modal).
+      if (!checkUser) {
         sessionStorage.setItem(
           "pendingGenerateData",
-          JSON.stringify(pendingData),
+          JSON.stringify({
+            prompt,
+            type: activeTab,
+            modelId: selectedModel?.id,
+            images: attachedImages,
+            webSearch: webSearchEnabled,
+          }),
         );
-
-        openModal("signin");
-        return;
       }
+
+      // requireAuth handles all cases: logged in, stale token, loading, logged out.
+      // It opens the sign-in modal when the user is definitively not authenticated.
+      if (!requireAuth("signin")) return;
 
       // Validate required image/video BEFORE redirecting
       if (selectedModel) {
@@ -2355,6 +2423,9 @@ export const MultiGenChatbot = ({
       if (prompt) params.set("prompt", prompt);
       params.set("type", activeTab);
       if (selectedModel?.id) params.set("modelId", selectedModel.id);
+      if (selectedModel?.slug) params.set("modelSlug", selectedModel.slug);
+      if (webSearchEnabled) params.set("webSearch", "true");
+      params.set("autoSend", "true"); // auto-trigger generation on arrival
 
       // Store attached images in sessionStorage (can't pass via URL)
       if (attachedImages.length > 0) {
@@ -2376,6 +2447,126 @@ export const MultiGenChatbot = ({
     }
     await handleGenerate();
   };
+
+  const chatInputAreaProps = {
+    prompt,
+    setPrompt,
+    activeTab,
+    setActiveTab,
+    isGenerating,
+    handleGenerateWrapper,
+    handleStopGeneration,
+    handleMagicPrompt,
+    isEnhancing,
+    pinnedContexts,
+    setPinnedContexts,
+    attachedImages,
+    setAttachedImages,
+    selectedModel,
+    modelSettings,
+    handleSettingsChange,
+    loadingModels,
+    filteredModels,
+    handleModelSelect,
+    modelSearch,
+    setModelSearch,
+    handleSurpriseMe,
+    handleVoiceInput,
+    isListening,
+    setShowBattleArena,
+    setShowRemixGallery,
+    systemPrompt,
+    setSystemPrompt,
+    webSearchEnabled,
+    setWebSearchEnabled,
+    fileInputRef,
+    onFileChange,
+    videoFileInputRef,
+    onVideoFileChange,
+    attachedVideo,
+    setAttachedVideo,
+    isUploadingVideo,
+    chatTextareaRef,
+    adjustTextareaHeight,
+    tabs: [
+      { id: "text", label: "Text", icon: Type },
+      { id: "image", label: "Image", icon: ImageIcon },
+      { id: "audio", label: "Audio", icon: Music },
+      { id: "video", label: "Video", icon: Video },
+    ] as { id: string; label: string; icon: any }[],
+    checkUser,
+  };
+
+  // Inline-centered mode: input bar rendered in normal document flow (centered).
+  // Parent detects scroll-out and shows a floating FAB instead.
+  if (inlineCentered) {
+    return (
+      <div className="w-full">
+        <ChatInputArea {...chatInputAreaProps} className="w-full" />
+      </div>
+    );
+  }
+
+  // Landing-bar mode: render ONLY the input bar fixed at the bottom of the page.
+  // All state/hooks above are still initialised so model loading, surprise-me, etc. work.
+  if (landingBar) {
+    return (
+      <div
+        className="fixed -bottom-3 md:-bottom-1 left-0 right-0 lg:left-[180px] z-50 px-3"
+        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+      >
+        <ChatInputArea
+          prompt={prompt}
+          setPrompt={setPrompt}
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          isGenerating={isGenerating}
+          handleGenerateWrapper={handleGenerateWrapper}
+          handleStopGeneration={handleStopGeneration}
+          handleMagicPrompt={handleMagicPrompt}
+          isEnhancing={isEnhancing}
+          pinnedContexts={pinnedContexts}
+          setPinnedContexts={setPinnedContexts}
+          attachedImages={attachedImages}
+          setAttachedImages={setAttachedImages}
+          selectedModel={selectedModel}
+          modelSettings={modelSettings}
+          handleSettingsChange={handleSettingsChange}
+          loadingModels={loadingModels}
+          filteredModels={filteredModels}
+          handleModelSelect={handleModelSelect}
+          modelSearch={modelSearch}
+          setModelSearch={setModelSearch}
+          handleSurpriseMe={handleSurpriseMe}
+          handleVoiceInput={handleVoiceInput}
+          isListening={isListening}
+          setShowBattleArena={setShowBattleArena}
+          setShowRemixGallery={setShowRemixGallery}
+          systemPrompt={systemPrompt}
+          setSystemPrompt={setSystemPrompt}
+          webSearchEnabled={webSearchEnabled}
+          setWebSearchEnabled={setWebSearchEnabled}
+          fileInputRef={fileInputRef}
+          onFileChange={onFileChange}
+          videoFileInputRef={videoFileInputRef}
+          onVideoFileChange={onVideoFileChange}
+          attachedVideo={attachedVideo}
+          setAttachedVideo={setAttachedVideo}
+          isUploadingVideo={isUploadingVideo}
+          chatTextareaRef={chatTextareaRef}
+          adjustTextareaHeight={adjustTextareaHeight}
+          tabs={[
+            { id: "text", label: "Text", icon: Type },
+            { id: "image", label: "Image", icon: ImageIcon },
+            { id: "audio", label: "Audio", icon: Music },
+            { id: "video", label: "Video", icon: Video },
+          ]}
+          className="mb-4"
+          checkUser={checkUser}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full w-full overflow-hidden bg-background relative">
@@ -2410,14 +2601,13 @@ export const MultiGenChatbot = ({
           }}
           onShowBattleArena={() => router.push("/generate/ai-chat/prompt-battle")}
           onShowRemixGallery={() => router.push("/generate/ai-chat?mode=remix")}
+          user={checkUser}
         />
       )}
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col relative h-full overflow-hidden min-w-0">
         <div className="flex flex-col h-full w-full max-w-full relative overflow-hidden">
-          <BackgroundBeams className="absolute inset-0 z-0 opacity-40" />
-
           {/* Feature Overlays */}
           <CommunityRemixGallery
             isOpen={showRemixGallery}
@@ -2433,32 +2623,45 @@ export const MultiGenChatbot = ({
 
           {/* Mobile Settings Bottom Sheet */}
           {showMobileSettings && (
-            <div className="md:hidden fixed inset-0 z-[100] flex items-end">
+            <div className="md:hidden fixed inset-0 z-[100] flex items-end" onTouchMove={(e) => e.stopPropagation()}>
               <div
                 className="absolute inset-0 bg-black/60 backdrop-blur-sm"
                 onClick={() => setShowMobileSettings(false)}
               />
-              <div className="relative w-full bg-background rounded-t-3xl border-t border-border/50 max-h-[80vh] overflow-hidden animate-in slide-in-from-bottom duration-300">
-                <div className="flex items-center justify-between p-4 border-b border-border/50">
+              <div className="relative w-full bg-background rounded-t-2xl border-t border-border/40 max-h-[82vh] flex flex-col animate-in slide-in-from-bottom duration-300">
+                {/* Drag handle */}
+                <div className="flex justify-center pt-3 pb-1 shrink-0">
+                  <div className="w-9 h-1 rounded-full bg-border/60" />
+                </div>
+
+                {/* Header */}
+                <div className="flex items-center justify-between px-5 py-3 shrink-0">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-500/10 flex items-center justify-center">
-                      <Settings2 className="w-5 h-5 text-slate-500" />
+                    <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+                      <Settings2 className="w-4 h-4 text-primary" />
                     </div>
                     <div>
-                      <h3 className="font-semibold">Model Settings</h3>
-                      <p className="text-xs text-muted-foreground">
+                      <h3 className="text-sm font-semibold text-foreground">Model Settings</h3>
+                      <p className="text-xs text-muted-foreground mt-0.5 truncate max-w-[200px]">
                         {selectedModel?.name}
                       </p>
                     </div>
                   </div>
                   <button
                     onClick={() => setShowMobileSettings(false)}
-                    className="p-2 rounded-full hover:bg-secondary"
+                    className="w-8 h-8 rounded-full flex items-center justify-center bg-secondary/60 hover:bg-secondary transition-colors"
                   >
-                    <X className="w-5 h-5" />
+                    <X className="w-4 h-4 text-muted-foreground" />
                   </button>
                 </div>
-                <div className="p-4 overflow-y-auto max-h-[60vh] no-scrollbar">
+
+                <div className="h-px bg-border/30 mx-5 shrink-0" />
+
+                {/* Content */}
+                <div
+                  className="flex-1 overflow-y-auto overflow-x-hidden px-5 py-4 no-scrollbar overscroll-contain"
+                  style={{ scrollbarWidth: "none", msOverflowStyle: "none", overscrollBehavior: "contain" }}
+                >
                   {selectedModel?.settings &&
                   Object.keys(selectedModel.settings).length > 0 ? (
                     <ModelSettings
@@ -2466,12 +2669,13 @@ export const MultiGenChatbot = ({
                       model={selectedModel}
                       onSettingsChange={handleSettingsChange}
                       showAdvancedSettings={true}
-                      compact={false}
+                      compact={true}
                     />
                   ) : (
-                    <p className="text-center text-muted-foreground py-8">
-                      No settings available for this model
-                    </p>
+                    <div className="flex flex-col items-center gap-2 py-10 text-muted-foreground">
+                      <Settings2 className="w-8 h-8 opacity-20" />
+                      <p className="text-sm">No configurable settings for this model</p>
+                    </div>
                   )}
                 </div>
               </div>
@@ -2579,7 +2783,7 @@ export const MultiGenChatbot = ({
           <div className="relative z-10 flex flex-col h-full w-full">
             {/* Back Button & Mobile Sidebar Toggle */}
             {handleFullLayout && (
-              <div className="absolute top-4 sm:top-8 left-3 sm:left-4 z-50 flex items-center gap-2">
+              <div className="absolute top-3 sm:top-4 left-3 sm:left-4 z-50 flex items-center gap-2">
                 {/* Back Button - Icon only on mobile, with text on desktop */}
                 <motion.button
                   whileHover={{ x: -4, scale: 1.02 }}
@@ -2609,8 +2813,8 @@ export const MultiGenChatbot = ({
               </div>
             )}
 
-            {/* Empty State / Hero Section - Balanced viewport spacing with clear header headroom */}
-            {!handleFullLayout && (
+            {/* Landing hero + input removed — handled by GeneratePageContent fixed bottom bar */}
+            {false && !handleFullLayout && (
               <div className="min-h-screen flex flex-col items-center justify-start text-center p-6 pt-32 md:pt-40 relative overflow-hidden">
                 {/* Visual Accent - Subtle Background Glows */}
                 <div className="absolute top-1/4 left-1/4 w-[32rem] h-[32rem] bg-indigo-500/10 rounded-full blur-[140px] -z-10 animate-pulse" />
@@ -3114,68 +3318,101 @@ export const MultiGenChatbot = ({
                         </div>
                       </div>
 
-                      {/* DESKTOP VIEW */}
-                      <div className="hidden md:flex items-center gap-1 overflow-x-auto scrollbar-hide">
-                        {/* Add Button Menu (Uploads etc) - Extended on Mobile */}
+                      {/* DESKTOP VIEW — clean 4-item toolbar: [+] [Type▾] [Model▾] ... [mic][gen] */}
+                      <div className="hidden md:flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
+
+                        {/* ── + Menu: all secondary tools consolidated ── */}
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <button className="flex items-center justify-center w-9 h-9 md:w-7 md:h-7 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all shrink-0">
-                              <Plus className="w-4 h-4 md:w-3.5 md:h-3.5" />
+                            <button className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all shrink-0">
+                              <Plus className="w-3.5 h-3.5" />
                             </button>
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent align="start" className="w-48">
+                          <DropdownMenuContent align="start" className="w-52">
+                            {/* Attachments */}
+                            <DropdownMenuLabel className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                              Attachments
+                            </DropdownMenuLabel>
                             <DropdownMenuItem
                               onSelect={() => fileInputRef.current?.click()}
                               disabled={
                                 !selectedModel ||
-                                !(
-                                  selectedModel.imageinput ||
-                                  selectedModel.imageinputopt
-                                )
+                                !(selectedModel.imageinput || selectedModel.imageinputopt)
                               }
                               className="cursor-pointer gap-2"
                             >
-                              <ImageIcon className="w-4 h-4" />
+                              <ImageIcon className="w-4 h-4 text-emerald-500" />
                               <span>Upload Image</span>
                             </DropdownMenuItem>
                             {(selectedModel?.videoinput || selectedModel?.videoinputopt) && (
                               <DropdownMenuItem
-                                onSelect={() =>
-                                  videoFileInputRef.current?.click()
-                                }
+                                onSelect={() => videoFileInputRef.current?.click()}
                                 className="cursor-pointer gap-2"
                               >
                                 <Video className="w-4 h-4 text-violet-500" />
-                                <span>
-                                  {isUploadingVideo
-                                    ? "Uploading..."
-                                    : "Upload Video"}
-                                </span>
+                                <span>{isUploadingVideo ? "Uploading…" : "Upload Video"}</span>
                               </DropdownMenuItem>
                             )}
-                            {/* Mobile-only: Extra actions */}
-                            <DropdownMenuSeparator className="md:hidden" />
+                            <DropdownMenuSeparator />
+                            {/* Tools */}
+                            <DropdownMenuLabel className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                              Tools
+                            </DropdownMenuLabel>
                             <DropdownMenuItem
-                              onSelect={handleSurpriseMe}
-                              className="cursor-pointer gap-2 md:hidden"
+                              onClick={handleSurpriseMe}
+                              className="cursor-pointer gap-2"
                             >
-                              <Shuffle className="w-4 h-4" />
+                              <Shuffle className="w-4 h-4 text-pink-500" />
                               <span>Surprise Me</span>
                             </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onSelect={() => setShowRemixGallery(true)}
-                              className="cursor-pointer gap-2 md:hidden"
-                            >
-                              <Sparkles className="w-4 h-4" />
-                              <span>Community Remix</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onSelect={() => setShowBattleArena(true)}
-                              className="cursor-pointer gap-2 md:hidden"
-                            >
-                              <Swords className="w-4 h-4" />
-                              <span>Prompt Battle</span>
-                            </DropdownMenuItem>
+                            {activeTab === "text" && (
+                              <DropdownMenuItem
+                                onClick={() => setWebSearchEnabled(!webSearchEnabled)}
+                                className="cursor-pointer gap-2"
+                              >
+                                <Globe
+                                  className={cn(
+                                    "w-4 h-4",
+                                    webSearchEnabled ? "text-cyan-400" : "text-muted-foreground",
+                                  )}
+                                />
+                                <span>Web Search</span>
+                                {webSearchEnabled && (
+                                  <span className="ml-auto text-[10px] text-cyan-400 font-medium">
+                                    ON
+                                  </span>
+                                )}
+                              </DropdownMenuItem>
+                            )}
+                            {/* Model Settings sub-menu (only when settings exist) */}
+                            {selectedModel?.settings &&
+                              Object.keys(selectedModel.settings || {}).length > 0 && (
+                                <>
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuSub>
+                                    <DropdownMenuSubTrigger className="gap-2">
+                                      <Settings2 className="w-4 h-4 text-slate-400" />
+                                      <span>Model Settings</span>
+                                    </DropdownMenuSubTrigger>
+                                    <DropdownMenuSubContent className="w-[290px] p-0 overflow-hidden">
+                                      <div className="px-4 py-2.5 border-b border-border/50">
+                                        <p className="text-xs font-semibold text-foreground">
+                                          {selectedModel?.name}
+                                        </p>
+                                      </div>
+                                      <div className="p-3 max-h-[340px] overflow-y-auto overflow-x-hidden no-scrollbar" style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
+                                        <ModelSettings
+                                          settings={modelSettings}
+                                          model={selectedModel}
+                                          onSettingsChange={handleSettingsChange}
+                                          showAdvancedSettings={true}
+                                          compact={true}
+                                        />
+                                      </div>
+                                    </DropdownMenuSubContent>
+                                  </DropdownMenuSub>
+                                </>
+                              )}
                           </DropdownMenuContent>
                         </DropdownMenu>
 
@@ -3188,10 +3425,7 @@ export const MultiGenChatbot = ({
                           onChange={onFileChange}
                           disabled={
                             !selectedModel ||
-                            !(
-                              selectedModel.imageinput ||
-                              selectedModel.imageinputopt
-                            )
+                            !(selectedModel.imageinput || selectedModel.imageinputopt)
                           }
                         />
                         <input
@@ -3202,76 +3436,41 @@ export const MultiGenChatbot = ({
                           onChange={onVideoFileChange}
                         />
 
-                        {/* Surprise Me Button - Hidden on mobile, visible on desktop */}
-                        <button
-                          onClick={handleSurpriseMe}
-                          className="hidden md:flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all text-muted-foreground hover:text-foreground shrink-0"
-                          title="Get a random creative prompt"
-                        >
-                          <Shuffle className="w-3 h-3" />
-                          <span>Surprise Me</span>
-                        </button>
-
-                        {/* Divider Removed */}
-
-                        {/* Divider Removed */}
-
-                        {/* Web Search Toggle - Only for Text Generation - Hidden on mobile */}
-                        {activeTab === "text" && (
+                        {/* Web Search active pill — quick-toggle off */}
+                        {activeTab === "text" && webSearchEnabled && (
                           <button
-                            onClick={() =>
-                              setWebSearchEnabled(!webSearchEnabled)
-                            }
-                            className={cn(
-                              "hidden md:flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-all shrink-0",
-                              webSearchEnabled
-                                ? "bg-cyan-500/10 text-cyan-600 border border-cyan-500/20 dark:bg-cyan-500/10 dark:text-cyan-400 dark:border-cyan-500/20"
-                                : "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground",
-                            )}
+                            onClick={() => setWebSearchEnabled(false)}
+                            className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 shrink-0 transition-all hover:bg-cyan-500/20"
+                            title="Web search on — click to disable"
                           >
                             <Globe className="w-3 h-3" />
-                            <span>Web Search</span>
-                            {webSearchEnabled && (
-                              <span className="w-1 h-1 rounded-full bg-cyan-500 animate-pulse" />
-                            )}
+                            <span>Web</span>
+                            <span className="w-1 h-1 rounded-full bg-cyan-400 animate-pulse" />
                           </button>
                         )}
 
-                        {/* Divider */}
-                        {/* <div className="w-px h-5 bg-border/50 mx-1" /> */}
-
-                        {/* Generation Type Selector - Hidden on mobile */}
+                        {/* ── Type Selector ── */}
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <button className="hidden md:flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all text-muted-foreground hover:text-foreground shrink-0">
+                            <button className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all text-muted-foreground hover:text-foreground shrink-0">
                               {React.createElement(
-                                tabs.find((t) => t.id === activeTab)?.icon ||
-                                  Type,
+                                tabs.find((t) => t.id === activeTab)?.icon || Type,
                                 { className: "w-3 h-3" },
                               )}
-                              <span>
-                                {tabs.find((t) => t.id === activeTab)?.label}
-                              </span>
+                              <span>{tabs.find((t) => t.id === activeTab)?.label}</span>
                               <ChevronDown className="w-2.5 h-2.5 opacity-40" />
                             </button>
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            className="w-48"
-                            align="start"
-                            sideOffset={8}
-                          >
+                          <DropdownMenuContent className="w-44" align="start" sideOffset={8}>
                             {tabs.map((tab) => {
                               const Icon = tab.icon;
                               return (
                                 <DropdownMenuItem
                                   key={tab.id}
-                                  onClick={() =>
-                                    setActiveTab(tab.id as GenerationType)
-                                  }
+                                  onClick={() => setActiveTab(tab.id as GenerationType)}
                                   className={cn(
                                     "cursor-pointer flex items-center gap-2",
-                                    activeTab === tab.id &&
-                                      "bg-primary/10 text-primary font-medium",
+                                    activeTab === tab.id && "bg-primary/10 text-primary font-medium",
                                   )}
                                 >
                                   <Icon className="w-4 h-4" />
@@ -3282,20 +3481,14 @@ export const MultiGenChatbot = ({
                           </DropdownMenuContent>
                         </DropdownMenu>
 
-                        {/* Model Selector Pill - Hidden on mobile */}
+                        {/* ── Model Selector ── */}
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <button className="hidden md:flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary transition-all max-w-[140px] shrink-0">
+                            <button className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary transition-all max-w-[150px] shrink-0">
                               {selectedModel ? (
-                                <>
-                                  <span className="truncate">
-                                    {selectedModel.name}
-                                  </span>
-                                </>
+                                <span className="truncate">{selectedModel.name}</span>
                               ) : (
-                                <span className="text-muted-foreground">
-                                  Select Model
-                                </span>
+                                <span className="text-muted-foreground">Select Model</span>
                               )}
                               <ChevronDown className="w-2.5 h-2.5 opacity-60 shrink-0" />
                             </button>
@@ -3459,68 +3652,6 @@ export const MultiGenChatbot = ({
                           </DropdownMenuContent>
                         </DropdownMenu>
 
-                        {/* Settings Pill - Hidden on mobile */}
-                        <DropdownMenu>
-                          <DropdownMenuTrigger
-                            asChild
-                            disabled={
-                              !selectedModel ||
-                              !selectedModel?.settings ||
-                              Object.keys(selectedModel?.settings || {})
-                                .length === 0
-                            }
-                          >
-                            <button
-                              className={cn(
-                                "hidden md:flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-all shrink-0",
-                                selectedModel &&
-                                  selectedModel?.settings &&
-                                  Object.keys(selectedModel?.settings || {})
-                                    .length > 0
-                                  ? "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-muted-foreground hover:text-foreground"
-                                  : "bg-white/[0.01] text-muted-foreground/30 border border-white/5 cursor-not-allowed opacity-50",
-                              )}
-                              disabled={
-                                !selectedModel ||
-                                !selectedModel?.settings ||
-                                Object.keys(selectedModel?.settings || {})
-                                  .length === 0
-                              }
-                            >
-                              <Settings2 className="w-3 h-3" />
-                              <span>Settings</span>
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            className="w-[300px] p-0"
-                            align="start"
-                            sideOffset={8}
-                          >
-                            <div className="px-4 py-3 border-b border-border/50 bg-gradient-to-r from-secondary/50 to-transparent">
-                              <p className="text-sm font-semibold">
-                                Model Settings
-                              </p>
-                              <p className="text-[11px] text-muted-foreground mt-0.5">
-                                {selectedModel?.name}
-                              </p>
-                            </div>
-                            {!selectedModel?.settings ? (
-                              <div className="p-4 text-sm text-muted-foreground text-center">
-                                No settings available
-                              </div>
-                            ) : (
-                              <div className="p-3 max-h-[350px] overflow-y-auto">
-                                <ModelSettings
-                                  settings={modelSettings}
-                                  model={selectedModel}
-                                  onSettingsChange={handleSettingsChange}
-                                  showAdvancedSettings={true}
-                                  compact={true}
-                                />
-                              </div>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
                       </div>
 
                       {/* Send Button Group - Desktop Only */}
@@ -3607,50 +3738,11 @@ export const MultiGenChatbot = ({
                   </div>
                 )}
 
-                {/* Prompt Suggestions Section - Using Extracted Component */}
-                <PromptSuggestions
-                  activeTab={activeTab}
-                  onSelect={(prompt) => setPrompt(prompt)}
-                />
-
-                {/* Full Chat Toggle Button - Floating on the right side of the screen */}
-                <div className="fixed bottom-10 right-10 z-50">
-                  <Link href="/generate/ai-chat">
-                    <motion.button
-                      initial={{ opacity: 0, x: 100 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      whileHover={{
-                        y: -5,
-                        scale: 1.05,
-                        boxShadow:
-                          "0 10px 25px -5px rgba(99, 102, 241, 0.4), 0 10px 10px -5px rgba(99, 102, 241, 0.2)",
-                      }}
-                      whileTap={{ scale: 0.98 }}
-                      className="group relative flex items-center gap-3 px-6 py-4 bg-gradient-to-br from-primary/90 to-indigo-600/90 backdrop-blur-md border border-primary/40 text-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 overflow-hidden"
-                    >
-                      {/* Main content */}
-                      <div className="relative z-10 flex items-center gap-3">
-                        <MessageSquare className="w-5 h-5 text-white" />
-                        <span className="font-bold text-base tracking-tight">
-                          AI Chat
-                        </span>
-                      </div>
-
-                      {/* Animated gradient background */}
-                      <div className="absolute inset-0 bg-gradient-to-r from-primary/80 via-indigo-500/80 to-purple-600/80 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
-                      {/* Shine effect */}
-                      <div className="absolute top-0 -inset-full h-full w-1/2 transform -skew-x-12 bg-gradient-to-r from-transparent to-white/20 group-hover:animate-shine" />
-
-                      {/* Glow effect */}
-                      <div className="absolute -inset-1 bg-primary/20 rounded-2xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    </motion.button>
-                  </Link>
-                </div>
+                {/* PromptSuggestions removed — replaced by Reels + Masonry gallery below */}
               </div>
             )}
 
-            {/* Chat History Area - Skeleton or MessageList */}
+            {/* Chat History Area - Skeleton, Discover (empty state), or MessageList */}
             {handleFullLayout &&
               (isLoadingMessages ? (
                 <div className="flex-1 overflow-y-auto no-scrollbar px-3 md:px-4 pt-20 md:pt-4 pb-4 space-y-6 w-full max-w-5xl mx-auto z-10 animate-pulse">
@@ -3677,6 +3769,9 @@ export const MultiGenChatbot = ({
                     </div>
                   ))}
                 </div>
+              ) : messages.length === 0 && !activeChatId ? (
+                /* Empty state: gallery fills the full container height (behind the input overlay) */
+                <InfiniteDiscoverSection className="absolute inset-0 z-0" onRemix={handleRemix} />
               ) : (
                 <MessageList
                   messages={messages}
@@ -3694,124 +3789,78 @@ export const MultiGenChatbot = ({
                 />
               ))}
 
-            {/* Prompt Box Area - Using Extracted ChatInputArea */}
-            {handleFullLayout && (
-              <>
-                {/* FREE TIER INDICATOR - Show ABOVE when there are messages */}
-                {checkUser && messages.length > 0 && (
-                  <div className="flex justify-center mb-0 px-4 max-w-3xl mx-auto">
-                    {activeTab === "text" &&
-                      (checkUser?.freeTextTokensUsed || 0) < 250000 && (
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                          <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                            Free:{" "}
-                            {(
-                              (250000 - (checkUser?.freeTextTokensUsed || 0)) /
-                              1000
-                            ).toFixed(0)}
-                            K/250K left
-                          </span>
-                        </div>
-                      )}
-                    {activeTab === "image" &&
-                      (checkUser?.freeImageGenerationsUsed || 0) < 2 && (
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                          <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                            Free:{" "}
-                            {2 - (checkUser?.freeImageGenerationsUsed || 0)}/2
-                            images left
-                          </span>
-                        </div>
-                      )}
+            {/* ── EMPTY STATE: input overlaid at bottom over the gallery ── */}
+            {handleFullLayout &&
+              messages.length === 0 &&
+              !activeChatId &&
+              !isLoadingMessages && (
+                <div className="absolute bottom-0 inset-x-0 z-10 pointer-events-none">
+                  <div className="pointer-events-auto px-3 pb-2">
+                    {/* free tier pill */}
+                    {checkUser && (
+                      <div className="flex justify-center mb-1.5">
+                        {activeTab === "text" &&
+                          (checkUser?.freeTextTokensUsed || 0) < 250000 && (
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                              <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                                Free:{" "}
+                                {(
+                                  (250000 -
+                                    (checkUser?.freeTextTokensUsed || 0)) /
+                                  1000
+                                ).toFixed(0)}
+                                K/250K left
+                              </span>
+                            </div>
+                          )}
+                        {activeTab === "image" &&
+                          (checkUser?.freeImageGenerationsUsed || 0) < 2 && (
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-xs">
+                              <span className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
+                              <span className="text-violet-600 dark:text-violet-400 font-medium">
+                                Free:{" "}
+                                {2 - (checkUser?.freeImageGenerationsUsed || 0)}
+                                /2 images left
+                              </span>
+                            </div>
+                          )}
+                      </div>
+                    )}
+                    <ChatInputArea
+                      {...chatInputAreaProps}
+                      className="max-w-3xl mx-auto w-full"
+                    />
                   </div>
-                )}
-                <ChatInputArea
-                  prompt={prompt}
-                  setPrompt={setPrompt}
-                  activeTab={activeTab}
-                  setActiveTab={setActiveTab}
-                  isGenerating={isGenerating}
-                  handleGenerateWrapper={handleGenerateWrapper}
-                  handleStopGeneration={handleStopGeneration}
-                  handleMagicPrompt={handleMagicPrompt}
-                  isEnhancing={isEnhancing}
-                  pinnedContexts={pinnedContexts}
-                  setPinnedContexts={setPinnedContexts}
-                  attachedImages={attachedImages}
-                  setAttachedImages={setAttachedImages}
-                  selectedModel={selectedModel}
-                  modelSettings={modelSettings}
-                  handleSettingsChange={(settings) =>
-                    setModelSettings(settings)
-                  }
-                  loadingModels={loadingModels}
-                  filteredModels={filteredModels}
-                  handleModelSelect={handleModelSelect}
-                  modelSearch={modelSearch}
-                  setModelSearch={setModelSearch}
-                  handleSurpriseMe={handleSurpriseMe}
-                  handleVoiceInput={handleVoiceInput}
-                  isListening={isListening}
-                  setShowBattleArena={setShowBattleArena}
-                  setShowRemixGallery={setShowRemixGallery}
-                  systemPrompt={systemPrompt}
-                  setSystemPrompt={setSystemPrompt}
-                  webSearchEnabled={webSearchEnabled}
-                  setWebSearchEnabled={setWebSearchEnabled}
-                  fileInputRef={fileInputRef}
-                  onFileChange={onFileChange}
-                  videoFileInputRef={videoFileInputRef}
-                  onVideoFileChange={onVideoFileChange}
-                  attachedVideo={attachedVideo}
-                  setAttachedVideo={setAttachedVideo}
-                  isUploadingVideo={isUploadingVideo}
-                  chatTextareaRef={chatTextareaRef}
-                  adjustTextareaHeight={adjustTextareaHeight}
-                  tabs={[
-                    { id: "text", label: "Text", icon: Type },
-                    { id: "image", label: "Image", icon: ImageIcon },
-                    { id: "audio", label: "Audio", icon: Music },
-                    { id: "video", label: "Video", icon: Video },
-                  ]}
-                  className={
-                    messages.length === 0 && !isLoadingMessages && !activeChatId
-                      ? "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-                      : "flex-none mb-4 pt-2"
-                  }
-                  checkUser={checkUser}
-                />
-                {/* FREE TIER INDICATOR - Show ABOVE when new chat (centered) */}
-                {checkUser &&
-                  messages.length === 0 &&
-                  !isLoadingMessages &&
-                  !activeChatId && (
-                    <div
-                      className="flex justify-center px-4 max-w-3xl mx-auto fixed left-1/2 -translate-x-1/2"
-                      style={{
-                        top: `calc(50% - ${textareaHeight / 2}px - 0.5rem)`,
-                        transform: "translateX(-50%)",
-                      }}
-                    >
-                      {activeTab === "text" && (
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                          <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                            Free:{" "}
-                            {(
-                              (250000 - (checkUser?.freeTextTokensUsed || 0)) /
-                              1000
-                            ).toFixed(0)}
-                            K/250K left
-                          </span>
-                        </div>
-                      )}
+                </div>
+              )}
+
+            {/* ── CHAT STATE: input anchored at bottom in normal flex flow ── */}
+            {handleFullLayout &&
+              (messages.length > 0 || !!activeChatId) && (
+                <>
+                  {checkUser && (
+                    <div className="flex justify-center px-4 max-w-3xl mx-auto">
+                      {activeTab === "text" &&
+                        (checkUser?.freeTextTokensUsed || 0) < 250000 && (
+                          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                              Free:{" "}
+                              {(
+                                (250000 -
+                                  (checkUser?.freeTextTokensUsed || 0)) /
+                                1000
+                              ).toFixed(0)}
+                              K/250K left
+                            </span>
+                          </div>
+                        )}
                       {activeTab === "image" &&
                         (checkUser?.freeImageGenerationsUsed || 0) < 2 && (
-                          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-xs">
+                            <span className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
+                            <span className="text-violet-600 dark:text-violet-400 font-medium">
                               Free:{" "}
                               {2 - (checkUser?.freeImageGenerationsUsed || 0)}/2
                               images left
@@ -3820,8 +3869,57 @@ export const MultiGenChatbot = ({
                         )}
                     </div>
                   )}
-              </>
-            )}
+                  <ChatInputArea
+                    prompt={prompt}
+                    setPrompt={setPrompt}
+                    activeTab={activeTab}
+                    setActiveTab={setActiveTab}
+                    isGenerating={isGenerating}
+                    handleGenerateWrapper={handleGenerateWrapper}
+                    handleStopGeneration={handleStopGeneration}
+                    handleMagicPrompt={handleMagicPrompt}
+                    isEnhancing={isEnhancing}
+                    pinnedContexts={pinnedContexts}
+                    setPinnedContexts={setPinnedContexts}
+                    attachedImages={attachedImages}
+                    setAttachedImages={setAttachedImages}
+                    selectedModel={selectedModel}
+                    modelSettings={modelSettings}
+                    handleSettingsChange={handleSettingsChange}
+                    loadingModels={loadingModels}
+                    filteredModels={filteredModels}
+                    handleModelSelect={handleModelSelect}
+                    modelSearch={modelSearch}
+                    setModelSearch={setModelSearch}
+                    handleSurpriseMe={handleSurpriseMe}
+                    handleVoiceInput={handleVoiceInput}
+                    isListening={isListening}
+                    setShowBattleArena={setShowBattleArena}
+                    setShowRemixGallery={setShowRemixGallery}
+                    systemPrompt={systemPrompt}
+                    setSystemPrompt={setSystemPrompt}
+                    webSearchEnabled={webSearchEnabled}
+                    setWebSearchEnabled={setWebSearchEnabled}
+                    fileInputRef={fileInputRef}
+                    onFileChange={onFileChange}
+                    videoFileInputRef={videoFileInputRef}
+                    onVideoFileChange={onVideoFileChange}
+                    attachedVideo={attachedVideo}
+                    setAttachedVideo={setAttachedVideo}
+                    isUploadingVideo={isUploadingVideo}
+                    chatTextareaRef={chatTextareaRef}
+                    adjustTextareaHeight={adjustTextareaHeight}
+                    tabs={[
+                      { id: "text", label: "Text", icon: Type },
+                      { id: "image", label: "Image", icon: ImageIcon },
+                      { id: "audio", label: "Audio", icon: Music },
+                      { id: "video", label: "Video", icon: Video },
+                    ]}
+                    className="flex-none mb-4 pt-2 px-3 md:px-0"
+                    checkUser={checkUser}
+                  />
+                </>
+              )}
             <CommunityRemixGallery
               isOpen={showRemixGallery}
               onClose={() => setShowRemixGallery(false)}

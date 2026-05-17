@@ -234,7 +234,7 @@ const ProductCheckout = () => {
                         to use your credits instead.
                     </p>
                     <p className="text-xs text-muted-foreground mt-2">
-                        <span className="text-green-500 font-medium">Tip:</span> Sign up to get 25 free credits!
+                        <span className="text-green-500 font-medium">Tip:</span> Sign up to get 10 free credits!
                     </p>
                 </div>
             </div>

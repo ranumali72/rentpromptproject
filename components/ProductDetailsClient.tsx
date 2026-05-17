@@ -321,7 +321,7 @@ const ProductDetailsClient = ({
                           Free
                         </span>
                         <span className="text-base text-white font-bold animate-pulse">
-                          25
+                          10
                         </span>
                         <Image
                           src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}

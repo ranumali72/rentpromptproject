@@ -98,8 +98,8 @@ export function WorkshopOverview({
 
   return (
     <section className="relative w-full">
-      <div className="max-w-[1400px] w-full flex flex-col items-center">
-        <div className="mb-12 sm:mb-20 text-center">
+      <div className="max-w-[1400px] w-full flex flex-col items-start sm:items-center">
+        <div className="mb-12 sm:mb-20 text-left sm:text-center w-full">
           <h2 className="text-[35px] md:text-[50px] lg:text-[70px] font-black text-white tracking-tighter leading-tight">
             <span className="text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-white/40">Workshop Overview</span>
           </h2>
@@ -174,7 +174,7 @@ export function WorkshopOverview({
               })}
 
               {/* Dot indicators — mobile */}
-              <div style={{ position: "absolute", bottom: "10px", left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "center", gap: "8px", height: "16px" }}>
+              <div style={{ position: "absolute", bottom: "10px", left: 0, right: 0, display: "flex", justifyContent: "start", alignItems: "center", gap: "8px", height: "16px" }}>
                 {carouselItems.map((_, i) => (
                   <div
                     key={i}

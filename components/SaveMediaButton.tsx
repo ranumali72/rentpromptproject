@@ -211,9 +211,13 @@ export const SaveMediaButton = ({
           isSaving ? 'opacity-50 cursor-not-allowed' : ''
         } ${className}`}
         aria-label={`Save ${mediaType}`}
-        title="Save"
+        title={isSaving ? "Saving..." : "Save"}
       >
-        {buttonProps?.children || <Bookmark className="h-4 w-4" />}
+        {isSaving ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          buttonProps?.children || <Bookmark className="h-4 w-4" />
+        )}
       </button>
 
       <StoragePurchaseModal

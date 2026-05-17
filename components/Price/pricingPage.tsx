@@ -12,6 +12,7 @@ import Link from "next/link";
 import ReferralBanner from "../ui/dashboard/ReferralBanner";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useUser } from "@/app/context/UserContext";
+import { trackEvent } from "@/lib/amplitude";
 
 interface Plan {
   id: string;
@@ -93,6 +94,10 @@ const PricingPage: React.FC = () => {
 
   // ------------------- Fetching the plans and top-up details --------------
   useEffect(() => {
+    trackEvent('PRICING_VIEWED', { source_page: '/pricing' })
+  }, [])
+
+  useEffect(() => {
     const fetchPrices = async () => {
       try {
         const response = await fetch(
@@ -145,6 +150,12 @@ const PricingPage: React.FC = () => {
       return;
     }
 
+    trackEvent('PLAN_SELECTED', {
+      plan_id: plan.id,
+      plan_name: plan.packageName,
+      price: plan.numberOfCoins,
+    })
+
     // Calculate discount: discount reduces the price paid, not increases joule amount
     // Example: 20% discount on 1000 joule means price is 800 rupees (not 1200 joule)
     const basePriceInRupees = plan.numberOfCoins;
@@ -175,10 +186,10 @@ const PricingPage: React.FC = () => {
   // Get specific tier plans
   const freeTier = {
     packageName: "Free",
-    numberOfCoins: 25,
+    numberOfCoins: 10,
     priceInDollars: 0,
     benefits: [
-      "25 FREE Joules on signup",
+      "10 FREE Joules on signup",
       "Unlimited access to all features",
       "List prompts and assets",
       "List public AI apps",
@@ -292,7 +303,7 @@ const PricingPage: React.FC = () => {
                     Get
                   </span>
                   <span className="inline-flex items-center bg-primary text-primary-foreground px-2.5 py-1 rounded-lg font-bold text-sm md:text-base whitespace-nowrap">
-                    25 FREE JOULES
+                    10 FREE JOULES
                   </span>
                   <span className="text-base md:text-lg text-foreground font-medium">
                     on signup

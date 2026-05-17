@@ -13,7 +13,7 @@ const STEPS = [
     color: "#7c3aed",
     tag: "STEP 01 · SIGNUP",
     label: "Sign up",
-    title: "Sign up in seconds and get 25 free Joules",
+    title: "Sign up in seconds and get 10 free Joules",
     desc: "No credit card. No commitments. Create your free account and receive starter Joules instantly.",
     highlight: "In seconds, no card needed",
     href: "/sign-up",

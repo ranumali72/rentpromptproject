@@ -136,7 +136,7 @@ export default function AcademyNavbar() {
         <div className="hidden lg:flex gap-4 relative">
           <Link href={isMainPage ? "#business" : "/ai-academy#business"}>
             <Button
-              variant="outline"
+             variant="outline"
               size="lg"
               className="inline-flex items-center text-center justify-center gap-2 font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-1"
             >
