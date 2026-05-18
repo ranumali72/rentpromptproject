@@ -224,7 +224,7 @@ export default function WorkshopEnrollCTA({
 
                   {/* Steps moved inside the card for mobile */}
                   <div className="pt-8 border-t border-white/5 space-y-6">
-                    <h3 className="text-white/90 text-sm font-black uppercase tracking-[0.2em]">Learn AI by creating real products and earning from them.</h3>
+                    {/* <h3 className="text-white/90 text-sm font-black uppercase tracking-[0.2em]">What happens after you register</h3> */}
                     <div className="space-y-5">
                       {registerSteps.map((step, i) => (
                         <div key={i} className="flex gap-4 items-start">
