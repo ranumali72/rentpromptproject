@@ -103,7 +103,7 @@ export default function EmailVerificationModal({
                     </p>
                     <div className="flex items-end gap-1.5 leading-none">
                       <span className="text-5xl font-black text-white drop-shadow-[0_0_20px_rgba(250,204,21,0.5)]">
-                        25
+                        10
                       </span>
                       <span className="text-lg font-bold text-yellow-400 mb-1">
                         Joules
