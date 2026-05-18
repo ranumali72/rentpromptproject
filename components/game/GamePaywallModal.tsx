@@ -148,60 +148,123 @@ export default function GamePaywallModal({
 
         {/* ── Guest CTAs ── */}
         {!isLoggedIn ? (
-          <div className="relative flex flex-col gap-3">
-            {/* Incentive banner */}
-            <div className="rounded-xl border border-indigo-500/40 bg-gradient-to-b from-indigo-950/60 to-violet-950/60 p-4 shadow-[0_0_30px_rgba(99,102,241,0.12)]">
-              {guestCoinsEarned > 0 ? (
-                <div className="flex items-center justify-center gap-3 mb-3">
-                  <div className="relative">
-                    <div className="absolute inset-0 bg-yellow-400/20 blur-lg rounded-full" />
+          <div className="relative w-full flex flex-col mx-auto">
+            {/* Main Card */}
+            <div className="relative overflow-hidden rounded-[22px] border border-[#2A2344] bg-[#12101D] p-5">
+              {/* Golden Glow */}
+              <div className="absolute right-[-60px] top-[-40px] h-[220px] w-[220px] rounded-full bg-yellow-400/10 blur-3xl" />
+
+              {/* Top Content */}
+              <div className="flex items-start justify-between gap-4">
+                {/* Left */}
+                <div>
+                  <p className="text-[13px] font-medium text-white/60">
+                    {guestCoinsEarned > 0 ? "You've earned" : "Boost your rewards"}
+                  </p>
+
+                  <div className="mt-2 flex items-end gap-2">
+                    <h2 className="text-[54px] font-black leading-none tracking-tight text-[#FFC400]">
+                      {guestCoinsEarned > 0 ? guestCoinsEarned.toLocaleString(undefined, { maximumFractionDigits: 1 }) : '1.5x'}
+                    </h2>
+                  </div>
+
+                  <p className="mt-1 text-[18px] font-semibold text-[#FFC400]">
+                    {guestCoinsEarned > 0 ? "Joules waiting" : "Joules earned"}
+                  </p>
+                </div>
+
+                {/* Right Lightning Icon / Image (Hexagon) */}
+                <div className="relative flex h-[82px] w-[88px] items-center justify-center drop-shadow-[0_0_20px_rgba(255,196,0,0.4)]">
+                  {/* Hexagon Border (Outer) */}
+                  <div 
+                    className="absolute inset-0 bg-gradient-to-b from-yellow-300 via-yellow-500 to-yellow-800"
+                    style={{ clipPath: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)' }}
+                  />
+                  {/* Hexagon Inner (Dark background) */}
+                  <div 
+                    className="absolute inset-[2px] bg-[#12101D]"
+                    style={{ clipPath: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)' }}
+                  />
+                  {/* Hexagon Inner (Glow) */}
+                  <div 
+                    className="absolute inset-[2px] bg-gradient-to-br from-yellow-400/20 to-transparent"
+                    style={{ clipPath: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)' }}
+                  />
+                  {/* Center Glow */}
+                  <div className="absolute inset-0 bg-yellow-400/10 blur-xl" />
+
+                  {guestCoinsEarned > 0 ? (
                     <Image
                       src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                       alt="Joules"
-                      width={36}
-                      height={36}
-                      className="relative drop-shadow-[0_0_10px_rgba(234,179,8,0.6)]"
+                      width={44}
+                      height={44}
+                      className="relative z-10 drop-shadow-[0_0_12px_rgba(234,179,8,0.9)]"
                     />
-                  </div>
-                  <div className="text-left">
-                    <p className="text-[10px] text-gray-400 uppercase tracking-widest">You've earned</p>
-                    <p className="text-2xl font-black text-white leading-none">
-                      {guestCoinsEarned} <span className="text-sm font-semibold text-gray-300">Joules</span>
-                    </p>
-                  </div>
-                </div>
-              ) : null}
-              <div className="flex items-stretch gap-2 mb-3">
-                <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-violet-400/30 bg-violet-500/20 py-3 px-2 text-center">
-                  <span className="text-2xl font-black text-white leading-none">3</span>
-                  <span className="text-[10px] text-violet-200/80 mt-1 font-medium">Free Credits</span>
-                </div>
-                <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-yellow-400/30 bg-yellow-400/10 py-3 px-2 text-center">
-                  <span className="text-2xl font-black text-yellow-400 leading-none">1.5×</span>
-                  <span className="text-[10px] text-yellow-200/70 mt-1 font-medium">Joules earned</span>
-                </div>
-                <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-violet-400/20 bg-violet-500/10 py-3 px-2 text-center">
-                  <Zap className="h-5 w-5 text-violet-400 mb-0.5" />
-                  <span className="text-[10px] text-violet-200/70 mt-0.5 font-medium">Join Free</span>
+                  ) : (
+                    <Zap
+                      className="relative z-10 text-[#FFC400] drop-shadow-[0_0_12px_rgba(255,196,0,0.9)]"
+                      size={34}
+                      strokeWidth={2.5}
+                    />
+                  )}
                 </div>
               </div>
-              <p className="text-xs text-gray-400 text-center">
-                {guestCoinsEarned > 0
-                  ? 'Your earned Joules are waiting — claim them in seconds.'
-                  : 'Top players on the leaderboard all started with a free account.'}
-              </p>
+
+              {/* Golden Swooshes */}
+              <div className="pointer-events-none absolute right-[70px] top-[15px] h-[100px] w-[200px]">
+                <svg viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full opacity-90">
+                  <path d="M 0 70 Q 100 70 190 35 Q 120 60 0 75 Z" fill="url(#gold-swoosh-1)" />
+                  <path d="M 30 85 Q 110 85 190 50 Q 130 70 30 90 Z" fill="url(#gold-swoosh-2)" filter="blur(1px)" opacity="0.8" />
+                  <path d="M 10 80 Q 80 80 180 40 Q 100 65 10 85 Z" fill="url(#gold-swoosh-3)" />
+                  <defs>
+                    <linearGradient id="gold-swoosh-1" x1="0" y1="0" x2="200" y2="0" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#FFC400" stopOpacity="0" />
+                      <stop offset="60%" stopColor="#FFC400" stopOpacity="0.8" />
+                      <stop offset="100%" stopColor="#FFF" stopOpacity="0.9" />
+                    </linearGradient>
+                    <linearGradient id="gold-swoosh-2" x1="0" y1="0" x2="200" y2="0" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#FFC400" stopOpacity="0" />
+                      <stop offset="70%" stopColor="#FFC400" stopOpacity="1" />
+                      <stop offset="100%" stopColor="#FFC400" stopOpacity="0.2" />
+                    </linearGradient>
+                    <linearGradient id="gold-swoosh-3" x1="0" y1="0" x2="200" y2="0" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#FFC400" stopOpacity="0" />
+                      <stop offset="50%" stopColor="#FFC400" stopOpacity="0.6" />
+                      <stop offset="100%" stopColor="#FFF" stopOpacity="0.7" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+
+              {/* Bottom Actions */}
+              <div className="mt-6 grid grid-cols-2 gap-3">
+                <button className="flex h-[46px] items-center justify-center gap-2 rounded-[14px] border border-white/10 bg-[#181424] text-[14px] font-medium text-white/85 transition-all duration-300 hover:border-[#6B46FF]/40 hover:bg-[#1E1830]">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#6B46FF]/20 text-[12px] text-[#B388FF]">
+                    3
+                  </span>
+                  Free Credits
+                </button>
+
+                <button className="flex h-[46px] items-center justify-center gap-2 rounded-[14px] border border-white/10 bg-[#181424] text-[14px] font-medium text-white/85 transition-all duration-300 hover:border-[#6B46FF]/40 hover:bg-[#1E1830]">
+                  <Zap size={15} className="text-[#B388FF]" />
+                  Join Free
+                </button>
+              </div>
             </div>
 
+            {/* CTA */}
             <button
               onClick={onSignup}
-              className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3.5 font-semibold text-white shadow-[0_0_20px_rgba(79,70,229,0.3)] hover:shadow-[0_0_30px_rgba(99,102,241,0.5)] hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98] transition-all"
+              className="relative mt-4 flex h-[50px] w-full items-center justify-center rounded-[16px] bg-gradient-to-r from-[#5B2EFF] via-[#7A3FFF] to-[#8E39FF] text-[16px] font-semibold text-white transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
             >
-              <Sparkles className="h-4 w-4" />
+              <span className="mr-2 text-[16px]">✦</span>
               Create free account
             </button>
+            
             <button
               onClick={onSignin}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/4 px-5 py-3 text-sm font-medium text-gray-300 hover:bg-white/8 hover:text-white active:scale-[0.98] transition-all"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-[14px] border border-white/10 bg-white/5 px-5 py-3 text-sm font-medium text-gray-300 hover:bg-white/10 hover:text-white active:scale-[0.98] transition-all"
             >
               Already have an account? Sign in
             </button>
@@ -227,7 +290,7 @@ export default function GamePaywallModal({
                   </div>
                   <div>
                     <p className="text-[9px] uppercase tracking-widest text-gray-500 font-medium">Your Joules</p>
-                    <p className="text-base font-black text-white leading-tight mt-0.5">{coinBalance.toLocaleString()}</p>
+                    <p className="text-base font-black text-white leading-tight mt-0.5">{coinBalance.toLocaleString(undefined, { maximumFractionDigits: 1 })}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -247,7 +310,7 @@ export default function GamePaywallModal({
                     }`}
                 >
                   <CreditCard className="h-3.5 w-3.5" />
-                  Pay in $
+                  Pay in USD
                 </button>
                 <div className="w-px bg-white/8" />
                 <button
@@ -267,7 +330,7 @@ export default function GamePaywallModal({
 
             {/* Plan cards */}
             <div
-              className={`grid gap-3 mb-3 ${plans.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}
+              className={`grid gap-x-3 gap-y-6 mb-3 ${plans.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}
               // 4 plans: grid-cols-3 puts 3 on row 1, 1 on row 2 (centred via justify-items)
               style={{ paddingTop: plans.some(p => p.badge) ? '14px' : '0' }}
             >
@@ -321,7 +384,7 @@ export default function GamePaywallModal({
                         {usingWallet ? (
                           <>
                             <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={18} height={18} className="mt-1 drop-shadow-[0_0_6px_rgba(234,179,8,0.5)]" />
-                            <span className="text-4xl font-black text-white leading-none ml-0.5">{plan.jouleCost.toLocaleString()}</span>
+                            <span className="text-4xl font-black text-white leading-none ml-0.5">{plan.jouleCost.toLocaleString(undefined, { maximumFractionDigits: 1 })}</span>
                           </>
                         ) : (
                           <>
@@ -352,7 +415,7 @@ export default function GamePaywallModal({
                             <Check className="h-3 w-3 flex-shrink-0 text-indigo-400" />Earn
                           </div>
                           <span className="flex items-center gap-1 text-[11px] font-bold text-white">
-                            up to {plan.maxEarnings.toLocaleString()}
+                            up to {plan.maxEarnings.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                             <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={11} height={11} className="inline-block" />
                             Joules
                           </span>
