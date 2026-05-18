@@ -130,7 +130,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
 
   const [loading, setLoading] = useState<Difficulty | null>(null)
   const [playingNow, setPlayingNow] = useState<number | null>(null)
-  const [topUser, setTopUser] = useState<{ username: string; totalEarned: number } | null>(null)
+  const [topUser, setTopUser] = useState<{ name: string; username: string; totalEarned: number } | null>(null)
   const [totalJoules, setTotalJoules] = useState(0)
   const [dailyResetCountdown, setDailyResetCountdown] = useState("--h --m")
   const [strikeInfo, setStrikeInfo] = useState<{ strikeCount: number; strikeStatus: string } | null>(null)
@@ -175,7 +175,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
         }
         const earningUsers = dashboardData?.daily_stats || []
         if (earningUsers.length > 0) {
-          setTopUser({ username: earningUsers[0].username, totalEarned: earningUsers[0].totalEarned })
+          setTopUser({ name: earningUsers[0].name || earningUsers[0].username, username: earningUsers[0].username, totalEarned: earningUsers[0].totalEarned })
         } else {
           setTopUser(null)
         }
@@ -560,7 +560,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-2">
             <Trophy className="h-4 w-4 text-yellow-400" />
             <span className="font-semibold">Top today:</span>
-            <span className="text-violet-300">{topUser?.username || "-"}</span>
+            <span className="text-violet-300">{topUser?.name || "-"}</span>
           </div>
           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-2">
             <Image
@@ -633,7 +633,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-0.5">
                 {topUser && (
                   <span className="text-xs text-gray-300 flex items-center gap-1">
-                    🏆 <span className="text-white font-semibold">{topUser.username}</span>
+                    🏆 <span className="text-white font-semibold">{topUser.name}</span>
                     <span className="text-gray-500">leading with</span>
                     <span className="text-yellow-400 font-bold flex items-center gap-0.5">
                       {topUser.totalEarned.toLocaleString()}
