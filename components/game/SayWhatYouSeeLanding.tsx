@@ -551,18 +551,18 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
           )}
         </AnimatePresence>
 
-        <div className="mx-auto mb-4 flex max-w-5xl flex-col items-center justify-center gap-3 text-xs sm:flex-row sm:text-sm">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-2">
+        <div className="mx-auto mb-4 flex w-full max-w-5xl flex-row items-center justify-start sm:justify-center gap-3 overflow-x-auto no-scrollbar px-1 text-xs sm:text-sm">
+          <div className="inline-flex flex-shrink-0 items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-2">
             <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
             <span className="font-semibold">{playingNow ?? "-"}</span>
             <span className="text-gray-300">playing now</span>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-2">
+          <div className="inline-flex flex-shrink-0 items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-2">
             <Trophy className="h-4 w-4 text-yellow-400" />
             <span className="font-semibold">Top today:</span>
             <span className="text-violet-300">{topUser?.name || "-"}</span>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-2">
+          <div className="inline-flex flex-shrink-0 items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-2">
             <Image
               src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
               width={16}
@@ -575,7 +575,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
           </div>
         </div>
 
-        <div className="mx-auto mb-4 flex max-w-5xl flex-wrap justify-center gap-2 text-xs">
+        <div className="mx-auto mb-4 flex w-full max-w-5xl flex-row sm:flex-wrap justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar px-1 pb-2 text-xs">
           {categories.map((cat) => {
             const isActive = selectedCategory === cat
             const label = cat.charAt(0).toUpperCase() + cat.slice(1)
@@ -583,7 +583,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`rounded-full border px-3 py-1 text-white ${isActive ? "border-violet-400 bg-violet-500" : "border-white/10 bg-white/5 hover:bg-white/10"}`}
+                className={`flex-shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-white ${isActive ? "border-violet-400 bg-violet-500" : "border-white/10 bg-white/5 hover:bg-white/10"}`}
               >
                 {label}
               </button>

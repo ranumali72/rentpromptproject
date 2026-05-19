@@ -173,41 +173,69 @@ export default function GamePaywallModal({
                   </p>
                 </div>
 
-                {/* Right Lightning Icon / Image (Hexagon) */}
-                <div className="relative flex h-[82px] w-[88px] items-center justify-center drop-shadow-[0_0_20px_rgba(255,196,0,0.4)]">
-                  {/* Hexagon Border (Outer) */}
-                  <div 
-                    className="absolute inset-0 bg-gradient-to-b from-yellow-300 via-yellow-500 to-yellow-800"
-                    style={{ clipPath: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)' }}
+                {/* Right Coins Image */}
+                <div className="relative flex h-[90px] w-[110px] items-center justify-center">
+                  <div className="absolute inset-0 bg-yellow-400/20 blur-2xl rounded-full" />
+                  
+                  {/* Stacked Coins */}
+                  {/* Far Left Background Coin */}
+                  <Image
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                    alt="Joules"
+                    width={24}
+                    height={24}
+                    className="absolute top-4 -left-3 z-0 opacity-40 -rotate-[30deg] drop-shadow-[0_0_4px_rgba(234,179,8,0.3)]"
                   />
-                  {/* Hexagon Inner (Dark background) */}
-                  <div 
-                    className="absolute inset-[2px] bg-[#12101D]"
-                    style={{ clipPath: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)' }}
+                  {/* Small Coin Top Left */}
+                  <Image
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                    alt="Joules"
+                    width={32}
+                    height={32}
+                    className="absolute -top-1 left-2 z-10 opacity-80 -rotate-[15deg] drop-shadow-[0_0_8px_rgba(234,179,8,0.5)]"
                   />
-                  {/* Hexagon Inner (Glow) */}
-                  <div 
-                    className="absolute inset-[2px] bg-gradient-to-br from-yellow-400/20 to-transparent"
-                    style={{ clipPath: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)' }}
+                  {/* Small Coin Bottom Left */}
+                  <Image
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                    alt="Joules"
+                    width={28}
+                    height={28}
+                    className="absolute bottom-0 left-0 z-20 opacity-70 rotate-[20deg] drop-shadow-[0_0_6px_rgba(234,179,8,0.4)]"
                   />
-                  {/* Center Glow */}
-                  <div className="absolute inset-0 bg-yellow-400/10 blur-xl" />
-
-                  {guestCoinsEarned > 0 ? (
-                    <Image
-                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                      alt="Joules"
-                      width={44}
-                      height={44}
-                      className="relative z-10 drop-shadow-[0_0_12px_rgba(234,179,8,0.9)]"
-                    />
-                  ) : (
-                    <Zap
-                      className="relative z-10 text-[#FFC400] drop-shadow-[0_0_12px_rgba(255,196,0,0.9)]"
-                      size={34}
-                      strokeWidth={2.5}
-                    />
-                  )}
+                  
+                  {/* Center Big Coin */}
+                  <Image
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                    alt="Joules"
+                    width={72}
+                    height={72}
+                    className="relative z-30 drop-shadow-[0_0_25px_rgba(234,179,8,1)] scale-[1.05]"
+                  />
+                  
+                  {/* Small Coin Top Right */}
+                  <Image
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                    alt="Joules"
+                    width={30}
+                    height={30}
+                    className="absolute top-0 right-2 z-20 opacity-85 rotate-[25deg] drop-shadow-[0_0_7px_rgba(234,179,8,0.6)]"
+                  />
+                  {/* Small Coin Bottom Right */}
+                  <Image
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                    alt="Joules"
+                    width={38}
+                    height={38}
+                    className="absolute -bottom-1 -right-1 z-40 opacity-95 -rotate-[10deg] drop-shadow-[0_0_10px_rgba(234,179,8,0.8)]"
+                  />
+                  {/* Far Right Background Coin */}
+                  <Image
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                    alt="Joules"
+                    width={20}
+                    height={20}
+                    className="absolute top-5 -right-3 z-0 opacity-50 rotate-[40deg] drop-shadow-[0_0_4px_rgba(234,179,8,0.4)]"
+                  />
                 </div>
               </div>
 
