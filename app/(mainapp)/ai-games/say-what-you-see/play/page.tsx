@@ -241,6 +241,10 @@ export default function GamePlayPage() {
       toast.error("Please write a prompt first!")
       return
     }
+    if (userPrompt.trim().length > 500) {
+      toast.error("Prompt is too long! Keep it under 500 characters.")
+      return
+    }
     if (!roundData?.roundId) return
     trackEvent('GAME_ROUND_SUBMITTED', {
       difficulty: roundData.difficulty,
