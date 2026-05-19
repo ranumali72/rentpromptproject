@@ -111,7 +111,7 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
             setEarnersPage(1);
             try {
                 // Fetch 13: top 3 go to podium, next 10 go to list
-                const earnersResponse = await fetchLeaderboardStats('earners', leaderboardPeriod, 13, 1);
+                const earnersResponse = await fetchLeaderboardStats('earners', leaderboardPeriod, 13, 1, 'battle_remix');
                 if (earnersResponse.success) {
                     const data = earnersResponse.data as LeaderboardUser[];
                     setTopEarners(data);
@@ -132,7 +132,7 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
         setEarnersLoadingMore(true);
         const nextPage = earnersPage + 1;
         try {
-            const result = await fetchLeaderboardStats('earners', leaderboardPeriod, 10, nextPage);
+            const result = await fetchLeaderboardStats('earners', leaderboardPeriod, 10, nextPage, 'battle_remix');
             if (result.success) {
                 const more = result.data as LeaderboardUser[];
                 if (more.length < 10) setEarnersHasMore(false);
