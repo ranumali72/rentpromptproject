@@ -191,11 +191,13 @@ const CourseSection = () => {
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
           {/* Dark gradient for readability */}
-          <img
+          <Image
             src={resolveCourseImageUrl(course)}
             alt={course.title}
+            fill
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             loading={priority ? 'eager' : 'lazy'}
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 from-10% via-black/50 via-55% to-transparent" />
 

@@ -3,6 +3,7 @@
 import React from "react";
 import { motion, useMotionValue, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
 const testimonials = [
   {
@@ -192,17 +193,39 @@ const StarRating = ({ rating }: { rating: number }) => {
 
 const TestimonialCard = ({ item }: { item: (typeof testimonials)[0] & { img?: string; rating?: number; proofImg?: string } }) => {
   const [profileErr, setProfileErr] = React.useState(false);
+  const [inView, setInView] = React.useState(false);
+  const cardRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+
+    const obs = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setInView(true);
+        obs.disconnect(); // only load once
+      }
+    }, {
+      rootMargin: "200px" // Start loading 200px before coming into viewport for zero delay/flicker
+    });
+
+    obs.observe(card);
+    return () => obs.disconnect();
+  }, []);
 
   return (
-    <div className="bg-white/[0.03] backdrop-blur-md rounded-[2rem] shadow-2xl transition-all duration-300 border border-white/10 cursor-pointer w-full flex flex-col relative group overflow-hidden">
+    <div ref={cardRef} className="bg-white/[0.03] backdrop-blur-md rounded-[2rem] shadow-2xl transition-all duration-300 border border-white/10 cursor-pointer w-full flex flex-col relative group overflow-hidden">
       {/* Glow effect on hover */}
       <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none z-0" />
 
       {/* TOP: Proof screenshot + avatar overlapping */}
       <div className="relative w-full flex-shrink-0">
         <div className="w-full h-48 bg-white/[0.02] flex items-center justify-center overflow-hidden rounded-t-[2rem]">
-          {item.proofImg ? (
-            <img src={item.proofImg} alt="proof" className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+          {item.proofImg && inView ? (
+            <Image width={400} height={400} src={item.proofImg} alt="proof" className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+          ) : item.proofImg ? (
+            // Placeholder skeleton during load/offscreen
+            <div className="w-full h-full bg-white/[0.02] animate-pulse" />
           ) : (
             <div className="flex flex-col items-center gap-1 text-white/20 select-none">
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -216,8 +239,10 @@ const TestimonialCard = ({ item }: { item: (typeof testimonials)[0] & { img?: st
 
         {/* Profile avatar — Large and thick border as per screenshot */}
         <div className="absolute -bottom-8 right-6 z-20 w-16 h-16 rounded-full border-[4px] border-white shadow-[0_0_20px_rgba(255,255,255,0.2)] overflow-hidden bg-purple-600 flex items-center justify-center font-bold text-white">
-          {item.img && !profileErr ? (
-            <img src={item.img} alt={item.name} className="w-full h-full object-cover" onError={() => setProfileErr(true)} />
+          {item.img && !profileErr && inView ? (
+            <Image width={64} height={64} src={item.img} alt={item.name} className="w-full h-full object-cover" onError={() => setProfileErr(true)} />
+          ) : item.img && !profileErr ? (
+            <div className="w-full h-full bg-purple-700/50 animate-pulse" />
           ) : (
             <span className="text-xl">{item.name.charAt(0)}</span>
           )}
@@ -227,7 +252,6 @@ const TestimonialCard = ({ item }: { item: (typeof testimonials)[0] & { img?: st
       {/* MIDDLE: Text Content */}
       <div className="px-6 pt-10 pb-4 flex-1 relative z-10">
         <p className="text-white/80 text-sm sm:text-[15px] leading-relaxed italic font-medium">
-          {/* &ldquo;{item.text.replace(/^"|"$/g, "")}&rdquo; */}
           {item.text.replace(/^"|"$/g, "")}
         </p>
       </div>

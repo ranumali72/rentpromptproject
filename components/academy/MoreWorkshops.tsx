@@ -1,5 +1,6 @@
 'use client';
 import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import WorkshopQueryModal from "./WorkshopQueryModal";
 import WorkshopFreebieModal from "./WorkshopFreebieModal";
 import { ArrowRight } from "lucide-react";
@@ -93,9 +94,11 @@ const MoreWorkshops: React.FC<MoreWorkshopsProps> = ({
                 {productData?.imageUrl && (
                   <div className="absolute z-40 w-24 h-24 md:w-32 md:h-32 opacity-0 scale-50 translate-y-10 group-hover:opacity-100 group-hover:scale-100 group-hover:-translate-y-20 transition-all duration-700 cubic-bezier(0.34, 1.56, 0.64, 1) pointer-events-none origin-bottom">
                     <div className="relative w-full h-full rounded-2xl overflow-hidden border-2 border-white/20 shadow-[0_0_30px_rgba(255,255,255,0.3)] bg-black/50">
-                      <img 
+                      <Image 
                         src={productData.imageUrl} 
-                        alt={productData.name} 
+                        alt={productData.name}
+                        width={128}
+                        height={128}
                         className="w-full h-full object-cover opacity-90"
                       />
                       <div className="absolute bottom-0 left-0 right-0 bg-black/90 backdrop-blur-md px-2 py-1.5 border-t border-white/10 min-h-[36px] flex items-center justify-center">

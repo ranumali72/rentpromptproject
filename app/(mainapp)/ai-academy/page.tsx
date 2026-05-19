@@ -88,8 +88,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const AcademyPage = async () => {
-  const nextCookies = cookies();
-  const { user } = await getServerSideUser(nextCookies);
+  // const nextCookies = cookies();
+  // const { user } = await getServerSideUser(nextCookies);
 
   return (
     <>
