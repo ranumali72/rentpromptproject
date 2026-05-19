@@ -575,6 +575,11 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
         <div className="mx-auto mb-4 w-full max-w-5xl px-1 text-xs sm:text-sm">
           {/* Mobile layout */}
           <div className="flex flex-col items-center gap-2 sm:hidden">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-2">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400 flex-shrink-0" />
+              <span className="font-semibold">{playingNow ?? "-"}</span>
+              <span className="text-gray-300">playing now</span>
+            </div>
             <div className="flex items-center justify-center gap-2 w-full">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-3 py-2">
                 <Trophy className="h-3.5 w-3.5 text-yellow-400 flex-shrink-0" />
@@ -586,11 +591,6 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
                 <span className="font-semibold">{totalJoules.toLocaleString()}</span>
                 <span className="text-gray-300">awarded</span>
               </div>
-            </div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-2">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400 flex-shrink-0" />
-              <span className="font-semibold">{playingNow ?? "-"}</span>
-              <span className="text-gray-300">playing now</span>
             </div>
           </div>
           {/* Desktop layout */}
