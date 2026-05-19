@@ -342,7 +342,7 @@ function AuthModalContent({
           await refreshUser();
         }
 
-        toast.success("Account created! Verify your email to receive 25 credits.", { duration: 5000 });
+        toast.success("Account created! Verify your email to receive 10 credits.", { duration: 5000 });
         onClose();
 
         // Execute post-login action if provided
@@ -450,7 +450,7 @@ function AuthModalContent({
             <div className="space-y-2.5">
               {isSignup && (
                 <p className="text-center text-sm font-medium leading-6 text-muted-foreground flex items-center justify-center gap-1">
-                  Sign up now. Verify email to get 25{" "}
+                  Sign up now. Verify email to get 10{" "}
                   <Image
                     src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                     alt="Credits"

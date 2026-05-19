@@ -43,7 +43,7 @@ const VerifyEmail = ({ token, user }: VerifyEmailProps) => {
           if (data.data.message === "Email is already verified") {
             toast.info("Email is already verified");
           } else {
-             toast.success("Verification Successful! 25 Joules added to your account.");
+             toast.success("Verification Successful! 10 Joules added to your account.");
           }
           // router.push('/sign-in')
         }
@@ -132,7 +132,7 @@ const VerifyEmail = ({ token, user }: VerifyEmailProps) => {
             ? "Your email was already verified. You can continue using the platform."
             : (
               <span>
-                Congratulations! You've successfully verified your email and earned 25<Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} width={20} height={20} alt="Joule" className="inline-block mx-1 -mt-1" />credit. You can now start creating amazing AI assets.
+                Congratulations! You've successfully verified your email and earned 10<Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} width={20} height={20} alt="Joule" className="inline-block mx-1 -mt-1" />credit. You can now start creating amazing AI assets.
               </span>
             )}
         </p>
