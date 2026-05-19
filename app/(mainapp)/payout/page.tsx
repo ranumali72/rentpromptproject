@@ -2,7 +2,8 @@
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useUser } from "@/app/context/UserContext";
 import TopHeader from "@/components/ui/topheader";
@@ -37,6 +38,13 @@ export default function UserBankForm() {
 
 
   const { user, isLoadingUser } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isLoadingUser && !user) {
+      router.replace("/sign-in?from=/payout");
+    }
+  }, [isLoadingUser, user, router]);
 
   const validateForm = (updatedData: FormData) => {
     let newErrors: { [key: string]: string } = {};
@@ -266,9 +274,8 @@ export default function UserBankForm() {
 
   if (!user) {
     return (
-      <div className="flex flex-col min-h-screen bg-dash w-full">
-        <TopHeader user={null} title="Payout" buttonName="Payout" />
-        <div className="flex-1" />
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
   }
