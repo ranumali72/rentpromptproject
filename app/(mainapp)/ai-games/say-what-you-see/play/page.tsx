@@ -596,8 +596,8 @@ export default function GamePlayPage() {
 
       {/* Quit confirmation modal */}
       {showQuitConfirm && (
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#0f1117] p-6 shadow-2xl">
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/70 backdrop-blur-sm px-4" onClick={() => setShowQuitConfirm(false)}>
+          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#0f1117] p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
             <h2 className="text-lg font-bold text-white mb-1">Quit this round?</h2>
             <p className="text-sm text-gray-400 mb-5">
               If you quit now, the credit used for this round will not be refunded — it has already been deducted.

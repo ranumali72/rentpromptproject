@@ -571,27 +571,45 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
           )}
         </AnimatePresence>
 
-        <div className="mx-auto mb-4 flex w-full max-w-5xl flex-row items-center justify-start sm:justify-center gap-3 overflow-x-auto no-scrollbar px-1 text-xs sm:text-sm">
-          <div className="inline-flex flex-shrink-0 items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-2">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-            <span className="font-semibold">{playingNow ?? "-"}</span>
-            <span className="text-gray-300">playing now</span>
+        {/* Stats strip — mobile: Top Today + Joules on row 1, Playing Now below; desktop: all 3 in one row */}
+        <div className="mx-auto mb-4 w-full max-w-5xl px-1 text-xs sm:text-sm">
+          {/* Mobile layout */}
+          <div className="flex flex-col items-center gap-2 sm:hidden">
+            <div className="flex items-center justify-center gap-2 w-full">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-3 py-2">
+                <Trophy className="h-3.5 w-3.5 text-yellow-400 flex-shrink-0" />
+                <span className="font-semibold">Top:</span>
+                <span className="text-violet-300 truncate max-w-[80px]">{topUser?.name || "-"}</span>
+              </div>
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-3 py-2">
+                <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} width={13} height={13} alt="Joules" className="object-contain flex-shrink-0" />
+                <span className="font-semibold">{totalJoules.toLocaleString()}</span>
+                <span className="text-gray-300">awarded</span>
+              </div>
+            </div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-2">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400 flex-shrink-0" />
+              <span className="font-semibold">{playingNow ?? "-"}</span>
+              <span className="text-gray-300">playing now</span>
+            </div>
           </div>
-          <div className="inline-flex flex-shrink-0 items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-2">
-            <Trophy className="h-4 w-4 text-yellow-400" />
-            <span className="font-semibold">Top today:</span>
-            <span className="text-violet-300">{topUser?.name || "-"}</span>
-          </div>
-          <div className="inline-flex flex-shrink-0 items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-2">
-            <Image
-              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-              width={16}
-              height={16}
-              alt="Joules"
-              className="object-contain"
-            />
-            <span className="font-semibold">{totalJoules.toLocaleString()}</span>
-            <span className="text-gray-300">Joules awarded today</span>
+          {/* Desktop layout */}
+          <div className="hidden sm:flex flex-row items-center justify-center gap-3">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-2">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+              <span className="font-semibold">{playingNow ?? "-"}</span>
+              <span className="text-gray-300">playing now</span>
+            </div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-2">
+              <Trophy className="h-4 w-4 text-yellow-400" />
+              <span className="font-semibold">Top today:</span>
+              <span className="text-violet-300">{topUser?.name || "-"}</span>
+            </div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-2">
+              <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} width={16} height={16} alt="Joules" className="object-contain" />
+              <span className="font-semibold">{totalJoules.toLocaleString()}</span>
+              <span className="text-gray-300">Joules awarded today</span>
+            </div>
           </div>
         </div>
 

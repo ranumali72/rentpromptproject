@@ -101,10 +101,12 @@ export default function GamePaywallModal({
         visibility: isVisible ? 'visible' : 'hidden',
       }}
       aria-hidden={!isVisible}
+      onClick={onClose}
     >
       <div
         className={`relative w-full rounded-2xl border border-white/10 bg-[#0f1117] shadow-[0_0_50px_-12px_rgba(99,102,241,0.4)] transition-transform duration-300 max-h-[90vh] flex flex-col ${isLoggedIn ? 'max-w-2xl' : 'max-w-md'}`}
         style={{ transform: isVisible ? 'scale(1) translateY(0)' : 'scale(0.94) translateY(16px)' }}
+        onClick={e => e.stopPropagation()}
       >
         {/* Ambient indigo glow */}
         <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-32 bg-indigo-600/15 blur-[60px] rounded-full" />
@@ -368,6 +370,7 @@ export default function GamePaywallModal({
                 const isHighlight = index === 1 && plans.length >= 2
                 const subtitle = PLAN_SUBTITLES[index] || plan.period
                 const usingWallet = globalMethod === 'wallet' && canPayWallet
+                const showWalletPrice = globalMethod === 'wallet' // Show joules price whenever wallet tab is active
 
                 return (
                   <div
@@ -409,7 +412,7 @@ export default function GamePaywallModal({
 
                       {/* Price — switches between $ and J based on global toggle */}
                       <div className="flex items-start gap-0.5 mb-0.5">
-                        {usingWallet ? (
+                        {showWalletPrice ? (
                           <>
                             <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={18} height={18} className="mt-1 drop-shadow-[0_0_6px_rgba(234,179,8,0.5)]" />
                             <span className="text-4xl font-black text-white leading-none ml-0.5">{plan.jouleCost.toLocaleString(undefined, { maximumFractionDigits: 1 })}</span>
@@ -421,12 +424,12 @@ export default function GamePaywallModal({
                           </>
                         )}
                       </div>
-                      {!usingWallet && (
+                      {!showWalletPrice && (
                         <p className="text-[10px] text-gray-500 mb-2.5">
                           one-time <span className="text-gray-600">/ ₹{plan.priceINR}</span>
                         </p>
                       )}
-                      {usingWallet && <p className="text-[10px] text-gray-500 mb-2.5">one-time</p>}
+                      {showWalletPrice && <p className="text-[10px] text-gray-500 mb-2.5">one-time</p>}
 
                       <div className="h-px bg-white/6 mb-2.5" />
 
