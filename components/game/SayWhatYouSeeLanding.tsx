@@ -146,6 +146,18 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
   // Paywall is shown only when user actively tries to start a game and gets blocked.
   // Never auto-show on page load — avoids stale cache triggering popup before server confirms.
 
+  // Notify guest that their credits were claimed on their account
+  useEffect(() => {
+    if (!trial.isLoading && trial.tokenClaimed) {
+      const email = trial.claimedByEmail
+      toast.info(
+        email
+          ? `Your free credits were claimed on ${email}. Login to use them! 🎮`
+          : 'Your free credits were already claimed on your account. Login to use them! 🎮'
+      )
+    }
+  }, [trial.isLoading, trial.tokenClaimed])
+
   // Analytics — fire once when crossing each threshold
   useEffect(() => {
     if (trial.isLoading || trial.isPremium) return
@@ -244,6 +256,14 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
     const activeCategory = categoryOverride ?? selectedCategory
 
     if (!trial.isLoading && trial.trialExhausted && !trial.isPremium) {
+      if (trial.tokenClaimed) {
+        const email = trial.claimedByEmail
+        toast.info(
+          email
+            ? `Your free credits were claimed on ${email}. Login to use them! 🎮`
+            : 'Your free credits were already claimed on your account. Login to use them! 🎮'
+        )
+      }
       setShowPaywall(true)
       setAutoStarting(false)
       emitGameEvent('PAYWALL_SHOWN', { userId: user?.id, guestToken: trial.guestToken, playsUsed: trial.playsUsed })

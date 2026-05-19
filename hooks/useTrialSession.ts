@@ -34,6 +34,8 @@ export interface TrialState {
   guestCoinsEarned: number
   isLoading: boolean
   hasCachedData: boolean
+  tokenClaimed: boolean
+  claimedByEmail: string | null
 }
 
 // Module-level cache — survives re-renders, cleared on user change
@@ -58,6 +60,8 @@ const DEFAULT_STATE: TrialState = {
   guestCoinsEarned: 0,
   isLoading: true,
   hasCachedData: false,
+  tokenClaimed: false,
+  claimedByEmail: null,
 }
 
 // ── localStorage helpers — one cached read per key per session ──────────
@@ -236,6 +240,8 @@ export function useTrialSession(user: any) {
         maxPlays: data.maxPlays ?? 3,
         guestCoinsEarned: data.guestCoinsEarned || 0,
         hasCachedData: true,
+        tokenClaimed: Boolean(data.tokenClaimed),
+        claimedByEmail: data.claimedByEmail ?? null,
       }
 
       // Write through to module cache + localStorage (for instant render on next visit)
