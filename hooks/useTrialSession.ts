@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { useUser } from '@/app/context/UserContext'
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'
 const LS_TOKEN_KEY = 'rp_guest_token'
@@ -149,6 +150,7 @@ async function getOrCreateGuestToken(tokenRef: { current: string | null }): Prom
 }
 
 export function useTrialSession(user: any) {
+  const { refreshUser } = useUser()
   const tokenRef = useRef<string | null>(null)
   const userId = user?.id ?? null
 
@@ -294,6 +296,7 @@ export function useTrialSession(user: any) {
       if (res.ok) {
         // Keep token in localStorage — permanently registered to this user.
         // Next login on same device will re-sync and claim any new guest rounds.
+        await refreshUser()
         fetchStatus()
       } else if (data?.error?.includes('different account')) {
         // Token belongs to another user — clear it so a fresh token is generated
@@ -303,7 +306,7 @@ export function useTrialSession(user: any) {
     } catch (e) {
       console.error('[syncGuestTrial] fetch error:', e)
     }
-  }, [user, fetchStatus])
+  }, [user, fetchStatus, refreshUser])
 
   useEffect(() => {
     if (!user) return
