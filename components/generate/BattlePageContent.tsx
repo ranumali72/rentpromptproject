@@ -462,7 +462,9 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                 </div>
                                 {/* VS badge skeleton */}
                                 <div className="absolute left-1/2 top-[40%] md:top-1/2 -translate-x-1/2 -translate-y-1/2 z-30">
-                                    <div className="w-8 h-8 md:w-14 md:h-14 rounded-full bg-primary/40 border-2 border-primary/30 animate-pulse" />
+                                    <div className="w-8 h-8 md:w-14 md:h-14 rounded-full bg-primary border-2 border-[#0F0A1F] text-white font-black italic text-xs md:text-xl shadow-xl flex items-center justify-center transform rotate-12">
+                                        VS
+                                    </div>
                                 </div>
                                 {/* Right image skeleton */}
                                 <div className="flex-1 flex flex-col gap-3 md:gap-4">
