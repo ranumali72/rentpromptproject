@@ -292,7 +292,7 @@ export const fetchLeaderboardStats = async (
     period: 'week' | 'month' | 'all',
     limit: number = 10,
     page: number = 1,
-    source: 'all' | 'bounty' | 'game' | 'battle' | 'remix' = 'all'
+    source: 'all' | 'bounty' | 'game' | 'battle' | 'remix' | 'battle_remix' = 'all'
 ): Promise<{ success: boolean; data: LeaderboardUser[] | LeaderboardGeneration[] }> => {
     try {
         const response = await axios.get(`${API_URL}/api/community-generations/leaderboard-stats`, {
