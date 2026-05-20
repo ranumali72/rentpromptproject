@@ -12,10 +12,10 @@ export interface Notification {
   createdAt: string;
 }
 
-export const useNotifications = () => {
-  const hasFetchedRef = useRef(false); 
+export const useNotifications = (externalUserId?: string | null) => {
+  const hasFetchedRef = useRef(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [userId, setUserId] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(externalUserId ?? null);
   const [unreadCount, setUnreadCount] = useState(0);
   const [count, setCount] = useState(unreadCount);
   const [totalPages, setTotalPages] = useState(1);
@@ -71,20 +71,10 @@ export const useNotifications = () => {
     }
   };
 
+  // Sync userId when externalUserId changes (login / logout)
   useEffect(() => {
-      const fetchUserData = async () => {
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include'}
-      );
-      const data = await response.json();
-      setUserId(data?.data?.id);
-    } catch (err) {
-      console.error("Error fetching user data:", err);
-    }
-  };
-    fetchUserData();
-  }, []);
+    setUserId(externalUserId ?? null);
+  }, [externalUserId]);
 
   useEffect(() => {
     if (!userId) {

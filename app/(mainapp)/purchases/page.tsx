@@ -18,7 +18,7 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
   const token = nextCookies.get("payload-token");
   const { user } = response;
 
-  if (!user) redirect("/sign-in");
+  if (!user) redirect("/sign-in?from=/purchases");
   // Get page and type from searchParams
   const page = searchParams.page ? parseInt(searchParams.page as string) : 1;
   const purchaseType = (searchParams.type as string) || "assets"; // Default to assets

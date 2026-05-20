@@ -2,33 +2,33 @@
 
 import * as amplitude from '@amplitude/analytics-browser'
 
-// ── API Key ────────────────────────────────────────────────────────────────────
-// NEVER hardcode a fallback key here. Set NEXT_PUBLIC_AMPLITUDE_API_KEY in your
-// .env / production environment. Missing key → silent no-op (no crashes).
-const API_KEY = process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY ?? ''
-const IS_PROD = process.env.NODE_ENV === 'production'
-
-if (!IS_PROD && API_KEY) {
-  console.info('[Amplitude] Non-production environment — events suppressed.')
-}
+// Events route through /api/analytics/collect (server-side proxy).
+// The proxy reads SERVER_ENV and decides whether to forward to Amplitude.
+// No env check here — client-side code cannot read non-NEXT_PUBLIC_ vars.
+const PROXY_ENDPOINT = '/api/analytics/collect'
 
 let _initialized = false
 
-// ── Session-start deduplication key ───────────────────────────────────────────
-// Prevents SESSION_STARTED from firing on every hard refresh within the same
-// browser tab session. Cleared automatically when the tab closes.
 const SESSION_KEY = '_amp_session_v1'
 
 export function initAmplitude(): void {
-  if (_initialized || !IS_PROD || !API_KEY || typeof window === 'undefined') return
+  if (_initialized || typeof window === 'undefined') return
 
-  amplitude.init(API_KEY, { autocapture: false })
-
-  _initialized = true
+  try {
+    amplitude.init('amplitude-proxy', {
+      autocapture: false,
+      serverUrl: PROXY_ENDPOINT,
+      // Prevent SDK from fetching remote config from Amplitude with fake key
+      fetchRemoteConfig: false,
+    })
+    _initialized = true
+  } catch (err) {
+    console.error('[Amplitude] init failed:', err)
+  }
 }
 
 export function isReady(): boolean {
-  return _initialized && !!API_KEY && typeof window !== 'undefined'
+  return _initialized && typeof window !== 'undefined'
 }
 
 /** Returns true only once per browser tab session (clears on tab close). */
@@ -50,9 +50,6 @@ export function getDeviceType(): 'desktop' | 'tablet' | 'mobile' {
 
 export function trackEvent(event: string, props?: Record<string, string | number | boolean>): void {
   if (!isReady()) return
-  if (process.env.NODE_ENV === 'development') {
-    console.debug(`[Amplitude] ▶ ${event}`, props)
-  }
   amplitude.track(event, props)
 }
 
@@ -70,7 +67,6 @@ export function identifyUser(userId: string, props?: Record<string, string | num
 export function resetUser(): void {
   if (!isReady()) return
   amplitude.reset()
-  // Also clear the session dedup key so SESSION_STARTED fires fresh next time.
   if (typeof sessionStorage !== 'undefined') {
     sessionStorage.removeItem(SESSION_KEY)
   }
