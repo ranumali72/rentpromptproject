@@ -42,6 +42,9 @@ const CourseSection = () => {
   useEffect(() => {
     setMounted(true);
 
+    const el = sectionRef.current;
+    if (!el) return;
+
     // Only fetch when section scrolls into view
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -51,10 +54,10 @@ const CourseSection = () => {
           observer.disconnect();
         }
       },
-      { threshold: 0.1 }
+      { rootMargin: "300px" } // Pre-fetch 300px before scroll
     );
 
-    if (sectionRef.current) observer.observe(sectionRef.current);
+    observer.observe(el);
     return () => observer.disconnect();
   }, []);
 

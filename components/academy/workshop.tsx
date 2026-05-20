@@ -19,29 +19,33 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
   const sectionRef = useRef<HTMLElement>(null);
   const fetched = useRef(false);
 
+  const fetchWorkshops = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const params = new URLSearchParams({
+        status: 'published',
+        upcoming: 'true',
+        hasSpots: 'true',
+        limit: limit.toString(),
+        ...(showFeaturedOnly && { featured: 'true' }),
+      });
+      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public?${params.toString()}`);
+      if (!response.ok) throw new Error('Failed to fetch workshops');
+      const data = await response.json();
+      setWorkshops(data.docs || data.data || []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load workshops');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     setMounted(true);
 
-    const fetchWorkshops = async () => {
-      try {
-        setLoading(true);
-        const params = new URLSearchParams({
-          status: 'published',
-          upcoming: 'true',
-          hasSpots: 'true',
-          limit: limit.toString(),
-          ...(showFeaturedOnly && { featured: 'true' }),
-        });
-        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public?${params.toString()}`);
-        if (!response.ok) throw new Error('Failed to fetch workshops');
-        const data = await response.json();
-        setWorkshops(data.docs || data.data || []);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load workshops');
-      } finally {
-        setLoading(false);
-      }
-    };
+    const el = sectionRef.current;
+    if (!el) return;
 
     // Only fetch when section scrolls into view
     const observer = new IntersectionObserver(
@@ -52,11 +56,12 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
           observer.disconnect();
         }
       },
-      { threshold: 0.1 }
+      { rootMargin: "300px" } // Pre-fetch 300px before scroll
     );
 
-    if (sectionRef.current) observer.observe(sectionRef.current);
+    observer.observe(el);
     return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [limit, showFeaturedOnly]);
 
   if (!mounted || loading) {
@@ -104,7 +109,7 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
           <div className="text-center py-8 sm:py-12">
             <p className="text-sm sm:text-base text-muted-foreground mb-4">Failed to load workshops</p>
             <button
-              onClick={() => window.location.reload()}
+              onClick={() => fetchWorkshops()}
               className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors text-sm sm:text-base"
             >
               Try Again

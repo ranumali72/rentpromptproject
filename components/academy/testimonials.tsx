@@ -36,7 +36,7 @@ const testimonials = [
     proofImg: `https://testassets.rentprompts.com/Screenshot%202026-05-14%20at%2011-cc328d1b002e.webp`,
     text: "I used to work in marketing before kids. After a four-year gap nobody wants to hire you, that's just the reality. Tried freelancing on Fiverr — made almost nothing. The Learn-Create-Earn program taught me to build a prompt tool instead of selling my time. I made a social media caption generator. It's not making me lakhs but it makes ₹8-10K a month consistently. For someone who had zero income for four years, that matters more than any amount looks on paper.",
   },
-    {
+  {
     id: "4",
     name: "Rohit",
     location: "Kota, Rajasthan",
@@ -167,7 +167,7 @@ const testimonials = [
     proofImg: `https://assets.rentprompts.com/Shrajik%20Image%202026-05-13%20at%205-83bb3de0a75e.webp`,
     text: "Joined in May 2024 specifically to get hands-on with LangChain. Every other resource was either too theoretical or too advanced with no middle ground. RentPrompts had that middle ground. Worked on real projects with people who actually know what they're doing. The biggest thing I took away isn't a specific skill — it's the habit of building. Before this, I'd read documentation for weeks before starting anything. Now I just start. Build something ugly, make it better, ship it. That mindset came from here.",
   },
-  
+
 ];
 
 const StarRating = ({ rating }: { rating: number }) => {
@@ -462,10 +462,10 @@ const TestimonialsSection = () => (
           <div className="text-muted-foreground font-semibold text-sm mb-3 tracking-wide uppercase">More from the community</div>
           <h2 className="text-4xl xl:text-5xl font-bold text-secondary-foreground leading-tight mb-6">
             In Their Own Words
-            </h2>
+          </h2>
           <p className="text-muted-foreground text-lg leading-relaxed mb-8">
-              Real stories from real people — teachers, dropouts, engineers, designers — who built something meaningful with AI.
-            </p>
+            Real stories from real people — teachers, dropouts, engineers, designers — who built something meaningful with AI.
+          </p>
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">16+</div>

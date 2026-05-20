@@ -46,15 +46,15 @@ export const ACADEMY_CAROUSEL: ReelItem[] = [
 const IconVolumeX = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
     <path d="M11 5L6 9H2v6h4l5 4V5z" fill="white" stroke="none" />
-    <line x1="23" y1="9" x2="17" y2="15" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
-    <line x1="17" y1="9" x2="23" y2="15" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+    <line x1="23" y1="9" x2="17" y2="15" stroke="white" strokeWidth="2.5" strokeLinecap="round" />
+    <line x1="17" y1="9" x2="23" y2="15" stroke="white" strokeWidth="2.5" strokeLinecap="round" />
   </svg>
 );
 const IconVolume = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
     <path d="M11 5L6 9H2v6h4l5 4V5z" fill="white" stroke="none" />
-    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" stroke="white" strokeWidth="2" strokeLinecap="round" fill="none"/>
-    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" stroke="white" strokeWidth="2" strokeLinecap="round" fill="none"/>
+    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" stroke="white" strokeWidth="2" strokeLinecap="round" fill="none" />
+    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" stroke="white" strokeWidth="2" strokeLinecap="round" fill="none" />
   </svg>
 );
 const IconMaximize = () => (
@@ -97,34 +97,35 @@ const ReelCard = ({
   isActivePlay: boolean;
   onActivate: () => void;
 }) => {
-  const videoRef       = useRef<HTMLVideoElement>(null);
-  const cardRef        = useRef<HTMLDivElement>(null);
-  const wasActiveRef   = useRef(false);  // did this card ever enter full-play?
-  const srcLoadedRef   = useRef(false);  // has src been assigned?
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const wasActiveRef = useRef(false);  // did this card ever enter full-play?
+  const srcLoadedRef = useRef(false);  // has src been assigned?
 
-  const [isPlaying,    setIsPlaying]    = useState(false);
-  const [isHovered,    setIsHovered]    = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [previewOn,    setPreviewOn]    = useState(false);  // muted 7s loop running
-  const [isBuffering,  setIsBuffering]  = useState(false);
+  const [previewOn, setPreviewOn] = useState(false);  // muted 7s loop running
+  const [isBuffering, setIsBuffering] = useState(false);
 
-  const width  = isMobile ? 180 : 250;
+  const width = isMobile ? 180 : 250;
   const height = isMobile ? 320 : 445;
 
-  // ── Helper: load src once ──────────────────────────────────
+  // ── Helper: assign src once (no load() — browser respects preload="none") ──
   const ensureSrc = (v: HTMLVideoElement) => {
     if (!srcLoadedRef.current) {
       v.src = item.videoUrl;
-      v.load();
+      // Do NOT call v.load() — that forces download ignoring preload="none"
+      // Browser will start buffering only when play() is called
       srcLoadedRef.current = true;
     }
   };
 
   // ── Helper: start muted 7s preview ────────────────────────
   const startPreview = (v: HTMLVideoElement) => {
-    v.muted       = true;
+    v.muted = true;
     v.currentTime = 0;
-    v.play().then(() => setPreviewOn(true)).catch(() => {});
+    v.play().then(() => setPreviewOn(true)).catch(() => { });
   };
 
   // ── 1. IntersectionObserver: preview on scroll ─────────────
@@ -148,7 +149,7 @@ const ReelCard = ({
 
     obs.observe(card);
     return () => obs.disconnect();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item.videoUrl, isActivePlay]);
 
   // ── 2. Preview loop: reset to 0 after PREVIEW_SECS ─────────
@@ -180,7 +181,7 @@ const ReelCard = ({
     // Just mute THIS video element directly.
     v.muted = true;
     startPreview(v);        // restart 7s preview
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isActivePlay]);
 
   // ── 4. Card click: claim ownership OR pause/play ────────────
@@ -210,7 +211,7 @@ const ReelCard = ({
 
     // Already active: toggle pause/play
     if (v.paused) {
-      v.play().catch(() => {});
+      v.play().catch(() => { });
       setIsPlaying(true);
     } else {
       v.pause();
@@ -241,7 +242,7 @@ const ReelCard = ({
       onActivate();
       onUnmute(instanceId);
       v.muted = false;
-      if (v.paused) v.play().catch(() => {});
+      if (v.paused) v.play().catch(() => { });
       setIsPlaying(true);
     }
     if (v.requestFullscreen) v.requestFullscreen();
@@ -281,7 +282,7 @@ const ReelCard = ({
     }, { threshold: 0.1 });
     obs.observe(card);
     return () => obs.disconnect();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isActivePlay, isUnmuted, onUnmute]);
 
   const hasContent = previewOn || isActivePlay || srcLoadedRef.current;
@@ -373,33 +374,43 @@ const ReelCard = ({
       {/* Center play button
           Preview: dimmer — hints "tap for full video"
           Full play: visible only when paused */}
-      <div
-        onClick={handleClick}
-        style={{
-          position: "absolute", top: "50%", left: "50%",
-          transform: "translate(-50%, -50%)",
-          opacity: (isActivePlay && isPlaying) ? 0 : 1,
-          transition: "opacity 0.3s ease",
-          zIndex: 20,
-          pointerEvents: (isActivePlay && isPlaying) ? "none" : "auto"
-        }}
-      >
-        <div style={{
-          width: isMobile ? 64 : 80, height: isMobile ? 64 : 80, borderRadius: "50%",
-          background: previewOn && !isActivePlay ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.25)",
-          backdropFilter: "blur(12px)",
-          border: "1px solid rgba(255,255,255,0.4)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          boxShadow: "0 0 30px rgba(0,0,0,0.3)",
-          transition: "background 0.3s"
-        }}>
-          <div style={{ marginLeft: 5 }}>
-            <svg width={isMobile ? 28 : 36} height={isMobile ? 28 : 36} viewBox="0 0 24 24" fill="white">
-              <path d="M5 3l14 9-14 9V3z" />
-            </svg>
+      {/* Play/Pause button — only visible when user has manually activated this card */}
+      {isActivePlay && (
+        <div
+          onClick={handleClick}
+          style={{
+            position: "absolute", top: "50%", left: "50%",
+            transform: "translate(-50%, -50%)",
+            opacity: (isPlaying && !isHovered) ? 0 : 1,
+            transition: "opacity 0.3s ease",
+            zIndex: 20,
+            pointerEvents: isPlaying && !isHovered ? "none" : "auto"
+          }}
+        >
+          <div style={{
+            width: isMobile ? 64 : 80, height: isMobile ? 64 : 80, borderRadius: "50%",
+            background: "rgba(255,255,255,0.25)",
+            backdropFilter: "blur(12px)",
+            border: "1px solid rgba(255,255,255,0.4)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            boxShadow: "0 0 30px rgba(0,0,0,0.3)",
+            transition: "background 0.3s"
+          }}>
+            <div style={{ marginLeft: isPlaying ? 0 : 5 }}>
+              {isPlaying ? (
+                <svg width={isMobile ? 28 : 36} height={isMobile ? 28 : 36} viewBox="0 0 24 24" fill="white">
+                  <rect x="6" y="4" width="4" height="16" rx="1" />
+                  <rect x="14" y="4" width="4" height="16" rx="1" />
+                </svg>
+              ) : (
+                <svg width={isMobile ? 28 : 36} height={isMobile ? 28 : 36} viewBox="0 0 24 24" fill="white">
+                  <path d="M5 3l14 9-14 9V3z" />
+                </svg>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* "Preview" badge */}
       {/* {previewOn && !isActivePlay && (
@@ -440,15 +451,16 @@ interface VideoReelCarouselProps {
 
 const VideoReelCarousel = ({
   reels,
-  badge    = "Real learners. Real results.",
+  badge = "Real learners. Real results.",
   title,
   subtitle = "They didn't just learn AI — they used it to start earning.",
 }: VideoReelCarouselProps) => {
-  const [isMobile,        setIsMobile]        = useState(false);
-  const [isPaused,        setIsPaused]        = useState(false);
-  const [unmutedReelId,   setUnmutedReelId]   = useState("");
+  const [isMobile, setIsMobile] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isInteracting, setIsInteracting] = useState(false);
+  const [unmutedReelId, setUnmutedReelId] = useState("");
   // Only ONE card can be in full-play at a time; others stay in 7s preview loop
-  const [activeId,        setActiveId]        = useState("");
+  const [activeId, setActiveId] = useState("");
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 1024);
@@ -459,8 +471,34 @@ const VideoReelCarousel = ({
 
   if (!reels?.length) return null;
 
-  const useMarquee   = isMobile || reels.length > 4;
-  const displayReels = useMarquee ? [...reels, ...reels] : reels;
+  const useScroll = isMobile || reels.length > 4;
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!useScroll) return;
+    let animationFrameId: number;
+    let accumulator = 0;
+
+    const scrollStep = () => {
+      if (!isPaused && scrollRef.current) {
+        // Accumulate sub-pixels to ensure smooth integer scrolling
+        accumulator += 0.5;
+        if (accumulator >= 1) {
+          scrollRef.current.scrollLeft += 1;
+          accumulator -= 1;
+        }
+
+        // Loop back to start if hit the end
+        if (scrollRef.current.scrollLeft >= (scrollRef.current.scrollWidth - scrollRef.current.clientWidth - 1)) {
+          scrollRef.current.scrollLeft = 0;
+        }
+      }
+      animationFrameId = requestAnimationFrame(scrollStep);
+    };
+
+    animationFrameId = requestAnimationFrame(scrollStep);
+    return () => cancelAnimationFrame(animationFrameId);
+  }, [isPaused, useScroll]);
 
   const renderCard = (reel: ReelItem, idx: number, forceMobile = false) => {
     const instanceId = `${reel.id}-${idx}`;
@@ -478,10 +516,22 @@ const VideoReelCarousel = ({
     );
   };
 
+  const handleInteractionStart = () => {
+    setIsPaused(true);
+    setIsInteracting(true);
+  };
+
+  const handleInteractionEnd = () => {
+    setIsPaused(false);
+    setIsInteracting(false);
+  };
+
   return (
     <section
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
+      onMouseEnter={handleInteractionStart}
+      onMouseLeave={handleInteractionEnd}
+      onTouchStart={handleInteractionStart}
+      onTouchEnd={handleInteractionEnd}
       className="max-w-[1400px] mx-auto px-4 sm:px-6"
     >
       <div className="relative py-8 sm:py-12 md:py-16 overflow-hidden">
@@ -495,17 +545,19 @@ const VideoReelCarousel = ({
           <p className="text-white/40 text-base md:text-lg font-medium max-w-2xl">{subtitle}</p>
         </div>
 
-        {useMarquee ? (
-          // Marquee: mobile + tablet (also desktop if > 4 videos)
-          <div style={{ width: "100%", overflow: "hidden" }}>
-            <div style={{
-              display: "flex",
-              width: "max-content",
-              animation: "marquee 40s linear infinite",
-              animationPlayState: isPaused ? "paused" : "running"
-            }}>
-              {displayReels.map((reel, idx) => renderCard(reel, idx, isMobile))}
-            </div>
+        {useScroll ? (
+          // Scrollable list: mobile + tablet (also desktop if > 4 videos)
+          <div
+            ref={scrollRef}
+            className={`flex flex-nowrap overflow-x-auto gap-4 sm:gap-6 pb-6 pt-2 no-scrollbar ${isInteracting ? 'snap-x snap-mandatory' : ''}`}
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
+          >
+            {/* Duplicate reels array once for smoother looping experience */}
+            {[...reels, ...reels].map((reel, idx) => (
+              <div key={idx} className={`${isInteracting ? 'snap-start' : ''} shrink-0`}>
+                {renderCard(reel, idx, isMobile)}
+              </div>
+            ))}
           </div>
         ) : (
           // Static 4-card grid: large desktop only
@@ -515,10 +567,6 @@ const VideoReelCarousel = ({
         )}
 
         <style jsx>{`
-          @keyframes marquee {
-            0%   { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-          }
           @keyframes reel-spin {
             to { transform: rotate(360deg); }
           }
