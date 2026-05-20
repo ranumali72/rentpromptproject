@@ -5,11 +5,10 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useAuthModal } from "@/components/Auth/AuthModal";
-import { useAuth } from "@/app/context/AuthContext";
 
 export default function CommunityCTA() {
   const { openModal } = useAuthModal();
-  const { isAuthenticated } = useAuth();
+ 
 
   return (
     <section className="py-4 relative overflow-hidden">
@@ -42,24 +41,13 @@ export default function CommunityCTA() {
           transition={{ delay: 0.2 }}
           className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4"
         >
-          {isAuthenticated ? (
-            <Link href="/dashboard">
-              <Button
-                size="lg"
-                className="font-black rounded-xl px-10 h-14 text-lg shadow-lg transition-all hover:scale-105 active:scale-95"
-              >
-                Go to Dashboard
-              </Button>
-            </Link>
-          ) : (
-            <Button
-              size="lg"
-              onClick={() => openModal("signup")}
-              className="font-black rounded-xl px-10 h-14 text-lg shadow-lg transition-all hover:scale-105 active:scale-95"
-            >
-              Join for Free
-            </Button>
-          )}
+          <Button
+            size="lg"
+            onClick={() => openModal("signup")}
+            className="font-black rounded-xl px-10 h-14 text-lg shadow-lg transition-all hover:scale-105 active:scale-95"
+          >
+            Join for Free
+          </Button>
           <Link href="https://discord.gg/kPkYbzMvN3">
             <Button variant="outline" size="lg" className="bg-white/5 border-white/10 hover:bg-white/10 text-white font-black rounded-xl px-10 h-14 text-lg backdrop-blur-sm transition-all hover:scale-105 active:scale-95">
               Join Discussion on Discord
