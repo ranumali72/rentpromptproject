@@ -1,948 +1,1878 @@
 "use client";
-import React, { useEffect, useState } from "react";
-import { toast } from "sonner";
+import React, { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import Container from "@/components/ui/container";
-import Image from "next/image";
-import { Check, Info, ArrowRight } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { PricingContactModal } from "@/components/PricingContactModal";
-import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/Icons";
-import Link from "next/link";
 import ReferralBanner from "../ui/dashboard/ReferralBanner";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useUser } from "@/app/context/UserContext";
 import { trackEvent } from "@/lib/amplitude";
+import JoulesGuide from "./JoulesGuide";
 
+/* ─── Types ─────────────────────────────────────────────────────────────────── */
 interface Plan {
-  id: string;
-  packageName: string;
-  numberOfCoins: number;
-  discount: number;
-  benefits: string;
-  priceInDollars?: string | null;
-  tax: number;
-  rate?: number;
+  id: string; packageName: string; numberOfCoins: number;
+  discount: number; benefits: string;
+  priceInDollars?: string | null; tax: number; rate?: number;
+}
+interface TopUp extends Plan {}
+interface PlanOption {
+  price: string;
+  originalPrice?: string;
+  priceSub: string;
+  coins: number;
+  plan?: Plan;
 }
 
-interface TopUp {
-  id: string;
-  packageName: string;
-  numberOfCoins: number;
-  discount: number;
-  benefits: string;
-  priceInDollars?: string | null;
-  tax: number;
-  rate?: number;
+const pageBg = "#070010";
+const rupeesToDollarsRate = 85;
+const coinIconUrl = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`;
+
+/* ─── Exact same TopArtwork as TicketPricingCard ────────────────────────────── */
+function TopArtwork({ topLine, topBg, isTransparent, isPremium }:
+  { topLine: string; topBg: string; isTransparent?: boolean; isPremium?: boolean }) {
+  return (
+    <div style={{
+      position: "absolute", inset: 12, borderRadius: 28,
+      boxShadow: `inset 0 0 0 2px ${topLine}`,
+      background: isTransparent
+        ? "linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02))"
+        : isPremium
+          ? `linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.01)),${topBg}`
+          : `linear-gradient(180deg,rgba(255,255,255,0.18),rgba(255,255,255,0.04)),${topBg}`,
+      pointerEvents: "none",
+    }} />
+  );
 }
 
-declare global {
-  interface Window {
-    Razorpay: any;
+/* ─── Exact same Perforation as TicketPricingCard ──────────────────────────── */
+function Perforation({ fill, hovered, p }: { fill: string; hovered: boolean; p: any }) {
+  return (
+    <div style={{ position:"relative", height:30, background:fill, display:"flex", alignItems:"center" }}>
+      {/* Left Cutout Solid Mask (covers the card's straight border) */}
+      <div style={{
+        position: "absolute", left: -17, top: -2, width: 34, height: 34,
+        borderRadius: "50%", background: pageBg, zIndex: 2
+      }} />
+      {/* Left Cutout Inner Curved Border */}
+      <div style={{ position: "absolute", left: 0, top: -2, width: 17, height: 34, overflow: "hidden", zIndex: 3 }}>
+        <div style={{
+          position: "absolute", left: -17, top: 0, width: 34, height: 34, borderRadius: "50%",
+          background: "transparent",
+          border: `1px solid ${hovered ? p.badgeText : "rgba(255, 255, 255, 0.18)"}`,
+          transition: "border-color .25s ease",
+        }} />
+      </div>
+
+      {/* Right Cutout Solid Mask (covers the card's straight border) */}
+      <div style={{
+        position: "absolute", right: -17, top: -2, width: 34, height: 34,
+        borderRadius: "50%", background: pageBg, zIndex: 2
+      }} />
+      {/* Right Cutout Inner Curved Border */}
+      <div style={{ position: "absolute", right: 0, top: -2, width: 17, height: 34, overflow: "hidden", zIndex: 3 }}>
+        <div style={{
+          position: "absolute", left: 0, top: 0, width: 34, height: 34, borderRadius: "50%",
+          background: "transparent",
+          border: `1px solid ${hovered ? p.badgeText : "rgba(255, 255, 255, 0.18)"}`,
+          transition: "border-color .25s ease",
+        }} />
+      </div>
+      <div style={{ width:"100%", display:"flex", justifyContent:"space-between", padding:"0 18px" }}>
+        {Array.from({ length: 20 }).map((_,i) => (
+          <span key={i} style={{ width:9, height:9, borderRadius:"50%", background:pageBg, flexShrink:0 }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ─── Per-tier config (exact values from TicketPricingCard) ─────────────────── */
+const TIER_CFG = {
+  free: {
+    badgeBg: "rgba(255, 255, 255, 0.16)", badgeText: "#ffffff",
+    cardBg: "linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(12, 10, 20, 0.45) 50%, rgba(3, 2, 8, 0.60) 100%)",
+    topBg: "rgba(255, 255, 255, 0.03)",
+    topLine: "rgba(255, 255, 255, 0.28)",
+    topWave: "rgba(255, 255, 255, 0.12)",
+    topTint: "rgba(255, 255, 255, 0.08)",
+    priceColor: "#ffffff",
+    subColor: "rgba(255, 255, 255, 0.7)",
+    textColor: "#ffffff",
+    mutedColor: "rgba(255, 255, 255, 0.72)",
+    buttonBg: "rgba(255, 255, 255, 0.18)",
+    buttonText: "#ffffff",
+    buttonShadow: "0 10px 20px rgba(255, 255, 255, 0.08)",
+    isTransparent: true,
+    glowColor: "rgba(255, 255, 255, 0.07)",
+    bgOrb: "radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.12) 45%, transparent 70%)",
+  },
+  starter: {
+    badgeBg: "rgba(255, 255, 255, 0.16)", badgeText: "#ffffff",
+    cardBg: "linear-gradient(135deg, rgba(255, 255, 255, 0.065) 0%, rgba(12, 10, 20, 0.55) 50%, rgba(3, 2, 8, 0.72) 100%)",
+    topBg: "rgba(255, 255, 255, 0.03)",
+    topLine: "rgba(255, 255, 255, 0.28)",
+    topWave: "rgba(255, 255, 255, 0.12)",
+    topTint: "rgba(255, 255, 255, 0.08)",
+    priceColor: "#ffffff",
+    subColor: "rgba(255, 255, 255, 0.7)",
+    textColor: "#ffffff",
+    mutedColor: "rgba(255, 255, 255, 0.72)",
+    buttonBg: "rgba(255, 255, 255, 0.18)",
+    buttonText: "#ffffff",
+    buttonShadow: "0 10px 20px rgba(255, 255, 255, 0.08)",
+    isTransparent: true,
+    glowColor: "rgba(236, 72, 153, 0.09)",
+    bgOrb: "radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.12) 45%, transparent 70%)",
+  },
+  creator: {
+    badgeBg: "rgba(255, 255, 255, 0.16)", badgeText: "#ffffff",
+    cardBg: "linear-gradient(135deg, rgba(255, 255, 255, 0.065) 0%, rgba(12, 10, 20, 0.55) 50%, rgba(3, 2, 8, 0.72) 100%)",
+    topBg: "rgba(255, 255, 255, 0.03)",
+    topLine: "rgba(255, 255, 255, 0.28)",
+    topWave: "rgba(255, 255, 255, 0.12)",
+    topTint: "rgba(255, 255, 255, 0.08)",
+    priceColor: "#ffffff",
+    subColor: "rgba(255, 255, 255, 0.7)",
+    textColor: "#ffffff",
+    mutedColor: "rgba(255, 255, 255, 0.72)",
+    buttonBg: "rgba(255, 255, 255, 0.18)",
+    buttonText: "#ffffff",
+    buttonShadow: "0 10px 20px rgba(255, 255, 255, 0.08)",
+    isTransparent: true,
+    glowColor: "rgba(99, 133, 190, 0.09)",
+    bgOrb: "radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.12) 45%, transparent 70%)",
+  },
+  enterprise: {
+    badgeBg: "rgba(255, 255, 255, 0.16)", badgeText: "#ffffff",
+    cardBg: "linear-gradient(135deg, rgba(255, 255, 255, 0.065) 0%, rgba(12, 10, 20, 0.55) 50%, rgba(3, 2, 8, 0.72) 100%)",
+    topBg: "rgba(255, 255, 255, 0.03)",
+    topLine: "rgba(255, 255, 255, 0.28)",
+    topWave: "rgba(255, 255, 255, 0.12)",
+    topTint: "rgba(255, 255, 255, 0.08)",
+    priceColor: "#ffffff",
+    subColor: "rgba(255, 255, 255, 0.7)",
+    textColor: "#ffffff",
+    mutedColor: "rgba(255, 255, 255, 0.72)",
+    buttonBg: "rgba(255, 255, 255, 0.18)",
+    buttonText: "#ffffff",
+    buttonShadow: "0 10px 20px rgba(255, 255, 255, 0.08)",
+    isTransparent: true,
+    glowColor: "rgba(106, 70, 216, 0.09)",
+    bgOrb: "radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.12) 45%, transparent 70%)",
+  },
+} as const;
+
+type TierKey = keyof typeof TIER_CFG;
+
+/* ─── Single card (exact match to TicketPricingCard's PricingCard) ──────────── */
+interface CardProps {
+  tierKey: TierKey;
+  badge: string;
+  price: string;
+  originalPrice?: string;
+  discount?: number;
+  priceSub: string;
+  planOptions?: PlanOption[];
+  features: { text: string; included: boolean }[];
+  onCta: (plan?: Plan) => void;
+  ctaLabel: string;
+  disabled?: boolean;
+  selectedIdx?: number;
+  onSelectIdx?: (idx: number) => void;
+}
+
+const renderPriceSub = (text: string, activeDiscount?: number) => {
+  if (!text) return " ";
+  const match = text.match(/^([\d,]+)\s+Joules(.*)$/i);
+  if (match) {
+    const [, count] = match;
+    return (
+      <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 4, flexWrap: "wrap" }}>
+        <span style={{
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: 20,
+          height: 20,
+          filter: "drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35))",
+        }}>
+          <img src={coinIconUrl} alt="Joules" style={{ width: "100%", height: "100%", objectFit: "contain", transform: "rotate(-12deg)" }} />
+        </span>
+        <span style={{
+          fontSize: 18,
+          fontWeight: 900,
+          color: "#ffd54f",
+          textShadow: "0 2px 4px rgba(0, 0, 0, 0.4)",
+          letterSpacing: "0.03em",
+        }}>{count}</span>
+
+      </span>
+    );
   }
+  return (
+    <span style={{ opacity: 0.7, fontSize: 11.5, fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 6 }}>
+      {text}
+
+    </span>
+  );
+};
+
+const renderFeatureText = (text: string, included: boolean, p: any) => {
+  if (!text.includes("Joules") && !text.includes("⚡")) {
+    return text;
+  }
+  const parts = text.split(/(Joules|⚡)/g);
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 3, verticalAlign: "middle" }}>
+      {parts.map((part, index) => {
+        if (part === "Joules" || part === "⚡") {
+          return (
+            <span key={index} style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
+              <span style={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: 12,
+                height: 12,
+                filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.35))",
+                transform: "translateY(0.5px)"
+              }}>
+                <img src={coinIconUrl} alt="Joules" style={{ width: "100%", height: "100%", objectFit: "contain", transform: "rotate(-12deg)" }} />
+              </span>
+              <span style={{ fontWeight: 600 }}>{part}</span>
+            </span>
+          );
+        }
+        return <span key={index}>{part}</span>;
+      })}
+    </span>
+  );
+};
+
+const formatCoins = (n: number): string => {
+  if (n >= 1_000_000) return `${parseFloat((n / 1_000_000).toFixed(1))}M`;
+  if (n >= 1_000) return `${parseFloat((n / 1_000).toFixed(1))}K`;
+  return `${n}`;
+};
+
+function PlanToggle({ options, selectedIdx, onSelect, p, hovered }: {
+  options: PlanOption[];
+  selectedIdx: number;
+  onSelect: (idx: number) => void;
+  p: typeof TIER_CFG[TierKey];
+  hovered: boolean;
+}) {
+  return (
+    <div style={{ position:"relative", height:30, background:"rgba(255,255,255,0.04)", display:"flex", alignItems:"center" }}>
+      {/* Left Cutout Solid Mask (covers the card's straight border) */}
+      <div style={{
+        position: "absolute", left: -17, top: -2, width: 34, height: 34,
+        borderRadius: "50%", background: pageBg, zIndex: 2
+      }} />
+      {/* Left Cutout Inner Curved Border */}
+      <div style={{ position: "absolute", left: 0, top: -2, width: 17, height: 34, overflow: "hidden", zIndex: 3 }}>
+        <div style={{
+          position: "absolute", left: -17, top: 0, width: 34, height: 34, borderRadius: "50%",
+          background: "transparent",
+          border: `1px solid ${hovered ? p.badgeText : "rgba(255, 255, 255, 0.18)"}`,
+          transition: "border-color .25s ease",
+        }} />
+      </div>
+
+      {/* Right Cutout Solid Mask (covers the card's straight border) */}
+      <div style={{
+        position: "absolute", right: -17, top: -2, width: 34, height: 34,
+        borderRadius: "50%", background: pageBg, zIndex: 2
+      }} />
+      {/* Right Cutout Inner Curved Border */}
+      <div style={{ position: "absolute", right: 0, top: -2, width: 17, height: 34, overflow: "hidden", zIndex: 3 }}>
+        <div style={{
+          position: "absolute", left: 0, top: 0, width: 34, height: 34, borderRadius: "50%",
+          background: "transparent",
+          border: `1px solid ${hovered ? p.badgeText : "rgba(255, 255, 255, 0.18)"}`,
+          transition: "border-color .25s ease",
+        }} />
+      </div>
+      {/* Buttons row — replaces the dots */}
+      <div style={{ width:"100%", display:"flex", justifyContent:"space-evenly", alignItems:"center", padding:"0 13px", position:"relative", zIndex:1 }}>
+        {options.map((opt, i) => (
+          <button
+            key={i}
+            onClick={() => onSelect(i)}
+            style={{
+              padding: "1px 4px",
+              borderRadius: 999,
+              background: selectedIdx === i ? p.buttonBg : "transparent",
+              color: "#fff",
+              border: selectedIdx === i ? "none" : "1px solid rgba(255,255,255,0.18)",
+              cursor: "pointer",
+              fontSize: 12,
+              fontWeight: 800,
+              lineHeight: 1.2,
+              transition: "all 0.2s ease",
+              whiteSpace: "nowrap",
+              flexShrink: 1,
+              minWidth: 0,
+              boxShadow: selectedIdx === i ? "0 2px 6px rgba(0,0,0,0.3)" : "none",
+              letterSpacing: "0.02em",
+            }}
+          >
+            <span style={{ display:"inline-flex", alignItems:"center", gap:3 }}>
+              {formatCoins(opt.coins)}
+              <img src={coinIconUrl} alt="J" style={{ width:10, height:10, objectFit:"contain", transform:"rotate(-12deg)", display:"block" }} />
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
+function PricingTicketCard({
+  tierKey,
+  badge,
+  price,
+  originalPrice,
+  discount,
+  priceSub,
+  planOptions,
+  features,
+  onCta,
+  ctaLabel,
+  disabled,
+  selectedIdx: propSelectedIdx,
+  onSelectIdx,
+}: CardProps) {
+  const [hovered, setHovered] = useState(false);
+  const [localSelectedIdx, setLocalSelectedIdx] = useState(() => planOptions && planOptions.length > 1 ? planOptions.length - 1 : 0);
+  const p = TIER_CFG[tierKey];
+  const LAYERS = 10;
+
+  const selectedIdx = propSelectedIdx !== undefined && propSelectedIdx !== -1 ? propSelectedIdx : localSelectedIdx;
+  const setSelectedIdx = onSelectIdx !== undefined ? onSelectIdx : setLocalSelectedIdx;
+
+  // Use selected plan option if available, else fall back to static props
+  const currentOpt = planOptions && planOptions.length > 0 ? planOptions[selectedIdx] : null;
+  const activePrice = currentOpt ? currentOpt.price : price;
+  const activeOriginalPrice = currentOpt ? currentOpt.originalPrice : originalPrice;
+  const activePriceSub = currentOpt ? currentOpt.priceSub : priceSub;
+  const displayPrice = activePrice.endsWith(".00") ? activePrice.slice(0, -3) : activePrice;
+  const displayOriginalPrice = activeOriginalPrice && activeOriginalPrice.endsWith(".00") ? activeOriginalPrice.slice(0, -3) : activeOriginalPrice;
+  const displayJoules = useMemo(() => {
+    const match = activePriceSub.match(/^([\d,]+)\s+Joules(.*)$/i);
+    return match ? match[1] : activePriceSub;
+  }, [activePriceSub]);
+
+  const activeDiscount = useMemo(() => {
+    if (currentOpt && currentOpt.plan) {
+      const p = currentOpt.plan;
+      if (p.discount !== undefined && p.discount !== null && p.discount > 0) {
+        return p.discount;
+      }
+      if (p.packageName.toLowerCase().startsWith("enterprise")) {
+        return 15;
+      }
+      return 0;
+    }
+    return discount;
+  }, [currentOpt, discount]);
+
+  return (
+    <div style={{ position:"relative", width:"100%", maxWidth:"100%" }}>
+
+
+
+      {/* Shine border ring */}
+      <div style={{
+        position:"absolute", inset:-1, borderRadius:35, overflow:"hidden", zIndex:0, pointerEvents:"none",
+        opacity: hovered ? 0.55 : 0,
+        transition: "opacity 0.4s ease",
+      }}>
+        {hovered && (
+          <div className="shine-spin" style={{
+            position:"absolute", top:"50%", left:"50%", width:"220%", height:"220%",
+            background:`conic-gradient(from 0deg,transparent 0%,transparent 68%,${p.badgeText} 74%,rgba(255,255,255,0.95) 78%,${p.badgeText} 82%,transparent 88%,transparent 100%)`,
+          }} />
+        )}
+      </div>
+
+      {/* Card face */}
+      <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+        style={{
+          position:"relative", zIndex:1, width:"100%",
+          borderRadius:34, overflow:"visible",
+          background: p.cardBg,
+          boxShadow: hovered
+            ? `0 20px 45px rgba(0,0,0,0.52), inset 0 0 16px rgba(255, 255, 255, 0.18)`
+            : `0 14px 32px rgba(0,0,0,0.42), inset 0 0 8px rgba(255, 255, 255, 0.08)`,
+          backdropFilter: "blur(30px)",
+          WebkitBackdropFilter: "blur(30px)",
+          transition:"transform .25s ease, box-shadow .25s ease",
+          transform: hovered
+            ? "translateY(var(--card-hover-y, -10px)) translateX(var(--card-hover-x, -5px))"
+            : "translateY(0) translateX(0)",
+        }}>
+
+        {/* Top-right corner radial glow (inspired by UnfairAdvantageSection corner glow) */}
+        <div style={{
+          position: "absolute",
+          inset: 0,
+          borderRadius: 34,
+          overflow: "hidden",
+          pointerEvents: "none",
+          zIndex: 0,
+        }}>
+          <div style={{
+            position: "absolute",
+            inset: 0,
+            background: `linear-gradient(to right, ${p.glowColor} 0%, transparent 55%)`,
+            opacity: hovered ? 1.0 : 0.75,
+            transition: "opacity 0.3s ease",
+          }} />
+        </div>
+
+        {/* Shine glare mask container inside the card */}
+        <div style={{ position:"absolute", inset:0, borderRadius:34, overflow:"hidden", pointerEvents:"none", zIndex:5 }}>
+          <div className="shimmer-card-glare" style={{
+            animation: hovered ? "shimmer-sweep 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards" : "none"
+          }} />
+        </div>
+
+        {/* Top section */}
+        <div style={{
+          position:"relative", minHeight: 198, padding:"20px 20px 12px",
+          borderRadius:"34px 34px 0 0", overflow:"hidden",
+          background: "linear-gradient(180deg,rgba(255,255,255,0.10),rgba(255,255,255,0.04))",
+          borderTop: `1px solid ${hovered ? p.badgeText : "rgba(255, 255, 255, 0.18)"}`,
+          borderLeft: `1px solid ${hovered ? p.badgeText : "rgba(255, 255, 255, 0.18)"}`,
+          borderRight: `1px solid ${hovered ? p.badgeText : "rgba(255, 255, 255, 0.18)"}`,
+          transition: "border-color .25s ease",
+        }}>
+          <TopArtwork
+            topLine={p.topLine} topBg={p.topBg}
+            isTransparent={p.isTransparent} isPremium={tierKey === "creator"}
+          />
+          {activeDiscount !== undefined && activeDiscount > 0 && (
+            <svg width="34" height="45" viewBox="0 0 30 40" fill="none" xmlns="http://www.w3.org/2000/svg" style={{
+              position: "absolute",
+              top: 15,
+              right: 18,
+              zIndex: 10,
+              filter: hovered ? "drop-shadow(0 5px 8px rgba(0,0,0,0.55))" : "drop-shadow(0 3px 5px rgba(0,0,0,0.4))",
+              transition: "filter 0.3s ease",
+              animation: hovered ? "tag-swing 1.5s ease-in-out infinite" : "tag-swing 3s ease-in-out infinite",
+              transformOrigin: "15px 2px",
+              pointerEvents: "none",
+            }}>
+              {/* The Tag Body with cutout hole using evenodd (No thread!) */}
+              <path 
+                d="M 15 2 L 3 10 L 3 36 C 3 38, 5 39, 6 39 L 24 39 C 25 39, 27 38, 27 36 L 27 10 Z M 15 11 A 1.5 1.5 0 1 1 15 8 A 1.5 1.5 0 0 1 15 11"
+                fill={`url(#tagGradient-${tierKey})`}
+                fillRule="evenodd"
+              />
+
+              {/* Text inside the tag */}
+              <text x="15" y="22.5" textAnchor="middle" fill="#ffffff" style={{ fontFamily: "Inter, sans-serif" }}>
+                <tspan x="15" dy="0" fontSize="8.5px" fontWeight="900" letterSpacing="-0.02em">{activeDiscount}%</tspan>
+                <tspan x="15" dy="7.5px" fontSize="5.5px" fontWeight="800" letterSpacing="0.04em">OFF</tspan>
+              </text>
+            </svg>
+          )}
+          <div style={{ position:"relative", zIndex:1, textAlign:"center", marginTop:0 }}>
+            <div style={{ marginBottom: tierKey === "free" ? 4 : 2 }}>
+              <span style={{
+                display:"inline-block",
+                padding: tierKey === "free" ? "8px 18px" : "4px 12px",
+                borderRadius:999,
+                background:p.badgeBg, color:p.badgeText,
+                fontSize: tierKey === "free" ? 12 : 11,
+                lineHeight:1,
+                fontWeight:800,
+                border: `1px solid ${p.topLine}`,
+                boxShadow: "none",
+                transition: "box-shadow 0.3s ease",
+              }}>{badge}</span>
+            </div>
+            <div style={{ marginTop:0 }}>
+              <div style={{
+                display:"flex",
+                alignItems:"center",
+                justifyContent:"center",
+                gap: tierKey === "free" ? 2 : 3,
+                marginTop:0,
+                transform: tierKey === "free" ? "translateY(6px)" : "translateY(4px)",
+                height: tierKey === "free" ? 64 : 48, // Fixed height prevents shifting of elements below when font-size dynamically adjusts
+              }}>
+                <span style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: tierKey === "free" ? 50 : 32,
+                  height: tierKey === "free" ? 50 : 32,
+                  filter: "drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45))",
+                  flexShrink: 0,
+                }}>
+                  <img src={coinIconUrl} alt="Joules" style={{ width: "100%", height: "100%", objectFit: "contain", transform: "rotate(-12deg)" }} />
+                </span>
+                <span style={{
+                  fontSize: tierKey === "free" ? 50 : (displayJoules.length <= 3 ? 42 : displayJoules.length <= 4 ? 38 : displayJoules.length <= 5 ? 34 : displayJoules.length <= 6 ? 30 : 26),
+                  lineHeight:1, fontWeight:900, letterSpacing:"-0.02em", color:"#ffd54f",
+                  textShadow: hovered ? `0 0 12px rgba(255, 213, 79, 0.45)` : "0 2px 4px rgba(0, 0, 0, 0.4)",
+                  transition: "text-shadow 0.3s ease",
+                  flexShrink: 1, minWidth: 0,
+                }}>{displayJoules}</span>
+              </div>
+              <div style={{
+                marginTop: tierKey === "free" ? 4 : 4,
+                fontSize: tierKey === "free" ? 36 : 18,
+                lineHeight: 1.2,
+                color: p.priceColor,
+                fontWeight: 800,
+                position: "relative",
+                display: "flex",
+                alignItems: "baseline",
+                justifyContent: "center",
+                gap: 5,
+              }}>
+                <span>{displayPrice}</span>
+                {displayOriginalPrice && (
+                  <>
+                    <span style={{ fontSize: 13, color: "#ffffff", opacity: 0.45, fontWeight: 500 }}>/</span>
+                    <span style={{
+                      fontSize: 13,
+                      color: "#ffffff",
+                      textDecoration: "line-through",
+                      fontWeight: 500,
+                      opacity: 0.65,
+                    }}>{displayOriginalPrice}</span>
+                  </>
+                )}
+              </div>
+              
+              {planOptions && planOptions.length > 1 && (
+                <div style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginTop: 6,
+                  width: "100%",
+                  padding: "0 12px",
+                  boxSizing: "border-box"
+                }}>
+                  <span style={{ 
+                    fontSize: 10, 
+                    fontWeight: 800, 
+                    color: "rgba(255, 255, 255, 0.45)", 
+                    marginBottom: 4,
+                    letterSpacing: "0.05em",
+                    textTransform: "uppercase"
+                  }}>
+                    Flexible Plans
+                  </span>
+                  <div style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 4,
+                    width: "100%",
+                    boxSizing: "border-box"
+                  }}>
+                    {planOptions.map((opt, i) => (
+                      <button
+                        key={i}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedIdx(i);
+                        }}
+                        style={{
+                          flex: 1,
+                          height: 26,
+                          borderRadius: 999,
+                          background: selectedIdx === i ? p.buttonBg : "rgba(255, 255, 255, 0.04)",
+                          color: selectedIdx === i ? "#fff" : "rgba(255, 255, 255, 0.55)",
+                          border: selectedIdx === i ? `1px solid ${p.topLine}` : "1px solid rgba(255,255,255,0.06)",
+                          cursor: "pointer",
+                          fontSize: 10,
+                          fontWeight: 800,
+                          lineHeight: 1,
+                          transition: "all 0.2s ease",
+                          textAlign: "center",
+                          boxShadow: selectedIdx === i ? "0 2px 6px rgba(0,0,0,0.3)" : "none",
+                          padding: "0 2px",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center"
+                        }}
+                      >
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 2 }}>
+                          {formatCoins(opt.coins)}
+                          <img src={coinIconUrl} alt="J" style={{ width: 9, height: 9, objectFit: "contain", transform: "rotate(-12deg)", display: "block" }} />
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+            </div>
+          </div>
+        </div>
+
+        {/* Plan Toggle or Perforation */}
+        <Perforation fill="rgba(255,255,255,0.04)" hovered={hovered} p={p} />
+
+        {/* Bottom section */}
+        <div style={{
+          background: "linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.03))",
+          borderRadius:"0 0 34px 34px",
+          padding:"10px 20px 12px",
+          minHeight:195,
+          display:"flex", flexDirection:"column",
+          borderBottom: `1px solid ${hovered ? p.badgeText : "rgba(255, 255, 255, 0.18)"}`,
+          borderLeft: `1px solid ${hovered ? p.badgeText : "rgba(255, 255, 255, 0.18)"}`,
+          borderRight: `1px solid ${hovered ? p.badgeText : "rgba(255, 255, 255, 0.18)"}`,
+          transition: "border-color .25s ease",
+        }}>
+          <ul style={{ listStyle:"none", margin:0, padding:0, display:"flex", flexDirection:"column", gap:7, flex:1 }}>
+            {features.map((f,i) => (
+              <li key={i} style={{ display:"flex", alignItems:"flex-start", gap:8 }}>
+                <span style={{
+                  width:18, height:18, borderRadius:"999px",
+                  display:"inline-flex", alignItems:"center", justifyContent:"center",
+                  background: f.included ? p.buttonBg : "rgba(255, 255, 255, 0.15)",
+                  border: f.included ? "none" : "1px solid rgba(255, 255, 255, 0.25)",
+                  flexShrink:0,
+                  boxShadow: "none",
+                  transition: "box-shadow 0.3s ease",
+                  marginTop: 1,
+                }}>
+                  {f.included
+                    ? <Check size={9} strokeWidth={3} color="#ffffff" />
+                    : <X size={9} strokeWidth={3} color="rgba(255, 255, 255, 0.75)" />}
+                </span>
+                <span className="card-feature-text" style={{
+                  fontSize:11.5, lineHeight:1.35, fontWeight:500,
+                  color: f.included ? p.textColor : p.mutedColor,
+                }}>{renderFeatureText(f.text, f.included, p)}</span>
+              </li>
+            ))}
+          </ul>
+
+          <a onClick={e => { e.preventDefault(); if (!disabled) onCta(currentOpt?.plan); }} href="#"
+            style={{
+              margin:"10px auto 0", minWidth:172, minHeight:46,
+              padding:"0 20px", borderRadius:999,
+              display:"inline-flex", alignItems:"center", justifyContent:"center", gap:12,
+              textDecoration:"none",
+              background: "#5346FF", color: "#fff",
+              fontSize:13, fontWeight:800,
+              boxShadow: hovered ? "0 10px 24px rgba(83,70,255,0.55)" : "0 4px 14px rgba(83,70,255,0.35)",
+              transition:"transform .18s ease, box-shadow .18s ease, filter .18s ease",
+              cursor: disabled ? "not-allowed" : "pointer",
+              opacity: disabled ? 0.6 : 1,
+            }}
+            onMouseEnter={e => { if (!disabled) { e.currentTarget.style.transform="translateY(-2px) scale(1.02)"; e.currentTarget.style.filter="brightness(1.1)"; }}}
+            onMouseLeave={e => { e.currentTarget.style.transform="translateY(0) scale(1)"; e.currentTarget.style.filter="brightness(1)"; }}
+          >
+            <Check size={18} strokeWidth={3} />
+            {disabled ? "Loading..." : ctaLabel}
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Main page ─────────────────────────────────────────────────────────────── */
 const PricingPage: React.FC = () => {
   const router = useRouter();
   const { openModal } = useAuthModal();
   const { user, isLoadingUser: userLoading } = useUser();
   const [plans, setPlans] = useState<Plan[]>([]);
-  const [topUp, setTopUp] = useState<TopUp[]>([]);
   const [loading, setLoading] = useState(true);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
 
-  // Tier Benefits Data
-  const tierBenefits = {
-    starter: [
-      "List Unlimited Prompts/Assets",
-      "List Unlimited AI Apps (Rapps)",
-      "Create Unlimited Private AI Apps",
-      "Create and Apply Unlimited Bounties",
-      "Access Unlimited Models",
-      "Community Support",
-    ],
-    creator: [
-      "Everything in Starter Tier",
-      "Priority Listing & Featured Spots",
-      "Advanced Analytics Dashboard",
-      "API Access for Integrations",
-      "Early Access to New Features",
-      "Priority Community Support",
-      "Custom Branding Options",
-      "Bulk Operations & Automation",
-    ],
-    enterprise: [
-      "AI Consulting Services",
-      "Branding Assets Creation",
-      "Lead Generations",
-      "Create Unlimited Bounties",
-      "AI App APIs and UI Integrations",
-      "Unlimited Private AI Apps",
-      "Custom AI Models and Apps",
-      "Fine Tune Your Models",
-      "Business Process Automation",
-      "Dedicated Support",
-    ],
+  // States for dynamic compare table integration
+  const [starterIdx, setStarterIdx] = useState<number>(-1);
+  const [creatorIdx, setCreatorIdx] = useState<number>(-1);
+  const [enterpriseIdx, setEnterpriseIdx] = useState<number>(-1);
+
+  // States and refs for mobile carousel swiper
+  const [activeCardIdx, setActiveCardIdx] = useState(1);
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+
+  const scrollToCard = (idx: number) => {
+    if (!scrollRef.current) return;
+    const container = scrollRef.current;
+    const cardElements = container.children;
+    if (cardElements[idx]) {
+      (cardElements[idx] as HTMLElement).scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "center",
+      });
+      setActiveCardIdx(idx);
+    }
   };
 
-  // Conversion rates:
-  // 1 rupee = 1 Joule
-  // 85 rupees = 85 Joules = 1 USD
-  // So: 1 USD = 85 INR = 85 Joules
-  // To convert rupees (joules) to dollars: dollars = rupees / 85
-  const rupeesToDollarsRate = 85; // 1 dollar = 85 rupees (85 joules)
+  const handleScroll = () => {
+    if (!scrollRef.current) return;
+    const container = scrollRef.current;
+    const cardElements = container.children;
+    let closestIdx = 0;
+    let minDiff = Infinity;
+    const containerCenter = container.getBoundingClientRect().left + container.clientWidth / 2;
 
-  // ------------------- Fetching the plans and top-up details --------------
+    for (let i = 0; i < cardElements.length; i++) {
+      const card = cardElements[i] as HTMLElement;
+      const cardCenter = card.getBoundingClientRect().left + card.clientWidth / 2;
+      const diff = Math.abs(cardCenter - containerCenter);
+      if (diff < minDiff) {
+        minDiff = diff;
+        closestIdx = i;
+      }
+    }
+    setActiveCardIdx(closestIdx);
+  };
+
   useEffect(() => {
-    trackEvent('PRICING_VIEWED', { source_page: '/pricing' })
-  }, [])
+    if (!loading && scrollRef.current) {
+      setTimeout(() => {
+        scrollToCard(1);
+      }, 300);
+    }
+  }, [loading]);
+
+  useEffect(() => { trackEvent('PRICING_VIEWED', { source_page: '/pricing' }) }, []);
 
   useEffect(() => {
     const fetchPrices = async () => {
       try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/prices?limit=20`
-        );
-        const data = await response.json();
-
-        if (!data) {
-          setLoading(false);
-          return;
-        }
-
-        const isPlans = data.docs.filter((card: any) => card.isTopUp === false);
-        // Sort plans to ensure proper order: Free, Starter, Creator, Enterprise
-        const sortedPlans = isPlans.sort((a: any, b: any) => {
-          const order: { [key: string]: number } = {
-            free: 0,
-            starter: 1,
-            creator: 2,
-            enterprise: 3,
-          };
-          const aOrder = order[a.packageName?.toLowerCase()] ?? 99;
-          const bOrder = order[b.packageName?.toLowerCase()] ?? 99;
-          return aOrder - bOrder;
-        });
-        setPlans(sortedPlans);
-
-        const isTopUp = data.docs.filter((card: any) => card.isTopUp === true);
-        // Sort top-up packages by numberOfCoins (ascending)
-        const sortedTopUp = isTopUp.sort(
-          (a: any, b: any) => a.numberOfCoins - b.numberOfCoins
-        );
-        setTopUp(sortedTopUp);
-
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/prices?limit=100`);
+        const data = await res.json();
+        if (!data) { setLoading(false); return; }
+        // Keep all plans (both topup and subscription) for tier matching
+        const allPlans = data.docs || [];
+        const order: Record<string, number> = { free:0, starter:1, "starter tier":1, creator:2, "creator tier":2, enterprise:3 };
+        setPlans(allPlans.sort((a: any, b: any) =>
+          (order[a.packageName?.toLowerCase()] ?? 99) - (order[b.packageName?.toLowerCase()] ?? 99)
+        ));
         setLoading(false);
-      } catch (error) {
-        console.error("Error fetching prices:", error);
-        setLoading(false);
-      }
+      } catch { setLoading(false); }
     };
-
     fetchPrices();
   }, []);
 
-
+  const getPlanDiscount = (plan: Plan | TopUp) => {
+    // Use DB discount if set, otherwise default 15% ONLY for Enterprise plan, 0% for other plans
+    if (plan.discount !== undefined && plan.discount !== null && plan.discount > 0) {
+      return plan.discount;
+    }
+    if (plan.packageName.toLowerCase().startsWith("enterprise")) {
+      return 15;
+    }
+    return 0;
+  };
 
   const handlePayClick = (plan: Plan | TopUp) => {
-    if (!user) {
-      openModal("signin");
-      return;
-    }
-
-    trackEvent('PLAN_SELECTED', {
-      plan_id: plan.id,
-      plan_name: plan.packageName,
-      price: plan.numberOfCoins,
-    })
-
-    // Calculate discount: discount reduces the price paid, not increases joule amount
-    // Example: 20% discount on 1000 joule means price is 800 rupees (not 1200 joule)
-    const basePriceInRupees = plan.numberOfCoins;
-    const discountAmount = (basePriceInRupees * plan.discount) / 100;
-    const finalPriceInRupees = basePriceInRupees - discountAmount;
-    const totalTax = ((plan?.tax ? plan?.tax : 0) / 100) * finalPriceInRupees;
-    const total = finalPriceInRupees + totalTax;
-
-    // Joules received is the numberOfCoins (no bonus, discount only affects price)
-    const receivedCoins = plan.numberOfCoins;
-
+    if (!user) { openModal("signin"); return; }
+    trackEvent('PLAN_SELECTED', { plan_id:plan.id, plan_name:plan.packageName, price:plan.numberOfCoins });
+    const base = plan.numberOfCoins;
+    const discountPercent = getPlanDiscount(plan);
+    const disc = (base * discountPercent) / 100;
+    const final = base - disc;
+    const tax = ((plan.tax || 0) / 100) * final;
     const params = new URLSearchParams({
-      packageId: plan.id,
-      packageName: plan.packageName,
-      packageAmount: finalPriceInRupees.toFixed(2),
-      packageTax: totalTax.toFixed(2),
-      totalPaidAmount: total.toFixed(2),
-      receivedCoins: receivedCoins.toString(),
-      userName: user.name || user.user_name || "",
-      userEmail: user.email || "",
-      originalAmount: basePriceInRupees.toFixed(2),
-      discountPercentage: plan.discount.toString(),
-      discountAmount: discountAmount.toFixed(2),
+      packageId:plan.id, packageName:plan.packageName,
+      packageAmount:final.toFixed(2), packageTax:tax.toFixed(2),
+      totalPaidAmount:(final+tax).toFixed(2),
+      receivedCoins:plan.numberOfCoins.toString(),
+      userName:(user as any).name || (user as any).user_name || "",
+      userEmail:user.email || "",
+      originalAmount:base.toFixed(2),
+      discountPercentage:discountPercent.toString(),
+      discountAmount:disc.toFixed(2),
     });
     router.push(`/checkout?${params.toString()}`);
   };
 
-  // Get specific tier plans
-  const freeTier = {
-    packageName: "Free",
-    numberOfCoins: 10,
-    priceInDollars: 0,
-    benefits: [
-      "10 FREE Joules on signup",
-      "Unlimited access to all features",
-      "List prompts and assets",
-      "List public AI apps",
-      "Apply unlimited bounties",
-      "Ad-free experience",
-      "Community support on discord",
-    ],
-  };
-
-  const starterTier = plans.find(
-    (p) => p.packageName.toLowerCase() === "starter"
-  );
-  const creatorTier = plans.find(
-    (p) => p.packageName.toLowerCase() === "creator"
-  );
-  const enterpriseTier = plans.find(
-    (p) => p.packageName.toLowerCase() === "enterprise"
-  );
-
-  // Helper function to calculate final price with discount
-  // Discount reduces the price paid, not increases the joule amount
-  // numberOfCoins = price in rupees = joule amount (1 rupee = 1 joule)
-  const calculateFinalPrice = (plan: Plan | TopUp) => {
-    // If priceInDollars is already set, use it after applying discount
+  const calcPrice = (plan: Plan) => {
+    const discountPercent = getPlanDiscount(plan);
     if (plan.priceInDollars) {
-      const basePriceInDollars = parseFloat(plan.priceInDollars);
-      const discountInDollars = (basePriceInDollars * plan.discount) / 100;
-      return basePriceInDollars - discountInDollars;
+      const b = parseFloat(plan.priceInDollars);
+      return b - (b * discountPercent) / 100;
     }
-
-    // numberOfCoins represents both the joule amount and base price in rupees
-    const basePriceInRupees = plan.numberOfCoins;
-
-    // Calculate discount: reduces price, not increases joule
-    const discountAmount = (basePriceInRupees * plan.discount) / 100;
-    const finalPriceInRupees = basePriceInRupees - discountAmount;
-
-    // Convert rupees to dollars: 1 USD = 85 INR (85 Joules)
-    // Use rate from backend if available, otherwise use default rate
-    const rate = plan.rate || rupeesToDollarsRate;
-    const priceInDollars = finalPriceInRupees / rate;
-
-    return priceInDollars;
+    const ratePerCoin = plan.rate || 1;
+    const totalRupees = plan.numberOfCoins * ratePerCoin;
+    const discountedRupees = totalRupees - (totalRupees * discountPercent) / 100;
+    return discountedRupees / rupeesToDollarsRate;
   };
 
-  // Helper function to format benefits
-  const formatBenefits = (benefits: string) => {
-    if (!benefits) return [];
-    return benefits.split('",').filter((b) => b.trim() !== "");
+  const calcOriginalPrice = (plan: Plan) => {
+    if (plan.priceInDollars) return parseFloat(plan.priceInDollars);
+    const ratePerCoin = plan.rate || 1;
+    return (plan.numberOfCoins * ratePerCoin) / rupeesToDollarsRate;
   };
 
-  if (loading) {
-    return (
-      <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50">
-        <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
-      </div>
-    );
-  }
+  const formatBenefits = (benefits: string) =>
+    benefits ? benefits.split('",').filter(b => b.trim()).map(b => ({ text:b.replace(/"/g,"").trim(), included:true })) : [];
+
+  // Match plans by name prefix (e.g. 'starter' matches 'Starter Tier', 'Starter' etc.)
+  const getLastByTier = (keyword: string) => {
+    const matched = plans.filter((p: Plan) => p.packageName.toLowerCase().startsWith(keyword.toLowerCase()));
+    return matched[matched.length - 1];
+  };
+  const getAllByTier = (keyword: string): Plan[] =>
+    plans
+      .filter((p: Plan) => p.packageName.toLowerCase().startsWith(keyword.toLowerCase()))
+      .sort((a: Plan, b: Plan) => a.numberOfCoins - b.numberOfCoins);
+  const buildPlanOptions = (planArr: Plan[]): PlanOption[] =>
+    planArr.map(plan => {
+      const orig = calcOriginalPrice(plan)?.toFixed(2);
+      const curr = calcPrice(plan).toFixed(2);
+      return {
+        price: `$${curr}`,
+        originalPrice: orig && orig !== curr ? `$${orig}` : undefined,
+        priceSub: `${plan.numberOfCoins.toLocaleString()} Joules`,
+        coins: plan.numberOfCoins,
+        plan,
+      };
+    });
+  const starterTier    = getLastByTier("starter");
+  const creatorTier    = getLastByTier("creator");
+  const enterpriseTier = getLastByTier("enterprise");
+
+  const starterOptions    = useMemo(() => buildPlanOptions(getAllByTier("starter")), [plans]);
+  const creatorOptions    = useMemo(() => buildPlanOptions(getAllByTier("creator")), [plans]);
+  const enterpriseOptions  = useMemo(() => buildPlanOptions(getAllByTier("enterprise")), [plans]);
+
+  useEffect(() => {
+    if (starterOptions.length > 0 && starterIdx === -1) {
+      setStarterIdx(starterOptions.length - 1);
+    }
+  }, [starterOptions, starterIdx]);
+
+  useEffect(() => {
+    if (creatorOptions.length > 0 && creatorIdx === -1) {
+      setCreatorIdx(creatorOptions.length - 1);
+    }
+  }, [creatorOptions, creatorIdx]);
+
+  useEffect(() => {
+    if (enterpriseOptions.length > 0 && enterpriseIdx === -1) {
+      setEnterpriseIdx(enterpriseOptions.length - 1);
+    }
+  }, [enterpriseOptions, enterpriseIdx]);
+
+  const activeStarterCoins = starterIdx !== -1 && starterOptions[starterIdx]
+    ? starterOptions[starterIdx].coins
+    : (starterOptions[starterOptions.length - 1]?.coins ?? 500);
+
+  const activeCreatorCoins = creatorIdx !== -1 && creatorOptions[creatorIdx]
+    ? creatorOptions[creatorIdx].coins
+    : (creatorOptions[creatorOptions.length - 1]?.coins ?? 5000);
+
+  const activeEnterpriseCoins = enterpriseIdx !== -1 && enterpriseOptions[enterpriseIdx]
+    ? enterpriseOptions[enterpriseIdx].coins
+    : (enterpriseOptions[enterpriseOptions.length - 1]?.coins ?? 50000);
+
+  const freeFeatures = [
+    { text: "10 FREE Joules on signup", included: true },
+    { text: "List prompts and assets", included: true },
+    { text: "List public AI apps", included: true },
+    { text: "Apply unlimited bounties", included: true },
+    { text: "Ad-free experience", included: true },
+    { text: "Access to all AI models", included: false },
+    { text: "Priority listing & featured", included: false },
+    { text: "Advanced analytics dashboard", included: false },
+    { text: "API access for integrations", included: false },
+  ];
+
+  const makeFeatures = (plan: Plan, extras: { text:string; included:boolean }[] = []) =>
+    [...formatBenefits(plan.benefits), ...extras].slice(0, 10);
+
+  const enterpriseFeatures = [
+    { text: "AI Consulting Services", included: true },
+    { text: "Branding Assets Creation", included: true },
+    { text: "Lead Generations", included: true },
+    { text: "AI App APIs and UI Integrations", included: true },
+    { text: "Unlimited Private AI Apps", included: true },
+    { text: "Custom AI Models and Apps", included: true },
+    { text: "Fine Tune Your Models", included: true },
+    { text: "Business Process Automation", included: true },
+    { text: "Dedicated Support", included: true },
+  ];
+
+  if (loading) return (
+    <div className="fixed flex inset-0 items-center justify-center bg-black/20 backdrop-blur-md z-50">
+      <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
+    </div>
+  );
 
   return (
     <>
-      <Container>
-        {/* Hero Section */}
-        <div className="flex flex-col items-center pt-24 sm:pt-20 mb-10 mx-4 md:mx-8 text-center">
-          <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
+      <style>{`
+        @keyframes shine-rotate {
+          from { transform: translate(-50%,-50%) rotate(0deg); }
+          to   { transform: translate(-50%,-50%) rotate(360deg); }
+        }
+        .shine-spin { animation: shine-rotate 4s linear infinite; transform-origin: 0 0; }
+        @keyframes tag-swing {
+          0% { transform: rotate(-4deg); }
+          50% { transform: rotate(4deg); }
+          100% { transform: rotate(-4deg); }
+        }
+        @keyframes shimmer-sweep {
+          0% { transform: translateX(-150%) skewX(-25deg); }
+          100% { transform: translateX(150%) skewX(-25deg); }
+        }
+        @keyframes orb-pulse-free {
+          0%, 100% { transform: scale(1) translate(0, 0); opacity: 0.82; }
+          50% { transform: scale(1.1) translate(-6px, 6px); opacity: 0.95; }
+        }
+        @keyframes orb-pulse-starter {
+          0%, 100% { transform: scale(1) translate(0, 0); opacity: 0.82; }
+          50% { transform: scale(1.12) translate(6px, -6px); opacity: 0.98; }
+        }
+        @keyframes orb-pulse-creator {
+          0%, 100% { transform: scale(1) translate(0, 0); opacity: 0.82; }
+          50% { transform: scale(1.1) translate(-4px, -8px); opacity: 0.98; }
+        }
+        @keyframes orb-pulse-enterprise {
+          0%, 100% { transform: scale(1) translate(0, 0); opacity: 0.82; }
+          50% { transform: scale(1.12) translate(8px, 6px); opacity: 0.98; }
+        }
+        .shimmer-card-glare {
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(
+            90deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.0) 20%,
+            rgba(255, 255, 255, 0.28) 45%,
+            rgba(255, 255, 255, 0.45) 50%,
+            rgba(255, 255, 255, 0.28) 55%,
+            rgba(255, 255, 255, 0.0) 80%,
+            transparent 100%
+          );
+          transform: translateX(-150%) skewX(-25deg);
+          pointer-events: none;
+          z-index: 2;
+        }
+        .pricing-guide-shell {
+          max-width: 1360px;
+          margin: 0 auto;
+          padding: 0 32px 80px;
+          position: relative;
+          overflow: hidden;
+          border-radius: 32px;
+        }
+        .pricing-guide-frame {
+          background: transparent;
+          border: none;
+          border-radius: 28px;
+          padding: 0;
+          box-shadow: none;
+        }
+        .pricing-guide-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 20px;
+          margin-bottom: 24px;
+          flex-wrap: wrap;
+        }
+        .pricing-guide-note {
+          display: inline-flex;
+          align-items: center;
+          border-radius: 999px;
+          padding: 10px 16px;
+          border: 1px solid rgba(255,255,255,0.08);
+          color: rgba(255,255,255,0.74);
+          background: rgba(255,255,255,0.04);
+          font-size: 13px;
+          font-weight: 700;
+        }
+        .pricing-guide-toggle {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px;
+          border-radius: 999px;
+          background: rgba(255,255,255,0.05);
+          border: 1px solid rgba(255,255,255,0.08);
+        }
+        .pricing-guide-toggle span {
+          padding: 9px 16px;
+          border-radius: 999px;
+          font-size: 13px;
+          font-weight: 700;
+          color: rgba(255,255,255,0.58);
+        }
+        .pricing-guide-toggle .is-active {
+          background: #6385be;
+          color: #fff;
+          box-shadow: 0 8px 18px rgba(99,133,190,0.24);
+        }
+        .pricing-guide-section {
+          margin-top: 22px;
+          border: none;
+          border-radius: 0;
+          overflow: visible;
+          background: transparent;
+        }
+        .pricing-guide-title {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 0 4px 12px;
+          font-size: 14.5px;
+          font-weight: 800;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: rgba(255,255,255,0.75);
+          border-bottom: none;
+          background: transparent;
+        }
+        .pricing-guide-content {
+          overflow-x: auto;
+          border: 1px solid rgba(255,255,255,0.08);
+          border-radius: 22px;
+          background: rgba(255,255,255,0.03);
+          margin-top: 8px;
+        }
+        .pricing-guide-content table {
+          width: 100%;
+          border-collapse: separate;
+          border-spacing: 0 0;
+          min-width: 920px;
+          background: transparent;
+          table-layout: fixed;
+        }
+        .pricing-guide-content thead th {
+          padding: 14px 12px;
+          text-align: center;
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: rgba(255,255,255,0.7);
+          background: rgba(255,255,255,0.02);
+          border-bottom: 1px solid rgba(255,255,255,0.08);
+          vertical-align: top;
+        }
+        .pricing-guide-content thead th:first-child,
+        .pricing-guide-content thead th:nth-child(2) {
+          text-align: left;
+        }
+        .pricing-guide-content thead th:first-child,
+        .pricing-guide-content tbody td:first-child {
+          width: 28%;
+        }
+        .pricing-guide-content thead th:nth-child(2),
+        .pricing-guide-content tbody td:nth-child(2) {
+          width: 12%;
+        }
+        .pricing-guide-content thead th:nth-child(2) {
+          text-align: center;
+          padding-left: 0;
+          padding-right: 0;
+        }
+        .pricing-guide-content thead th:nth-child(3),
+        .pricing-guide-content thead th:nth-child(4),
+        .pricing-guide-content thead th:nth-child(5),
+        .pricing-guide-content thead th:nth-child(6),
+        .pricing-guide-content tbody td:nth-child(3),
+        .pricing-guide-content tbody td:nth-child(4),
+        .pricing-guide-content tbody td:nth-child(5),
+        .pricing-guide-content tbody td:nth-child(6) {
+          width: 15%;
+        }
+        .pricing-guide-content thead .th-free,
+        .pricing-guide-content thead .th-s,
+        .pricing-guide-content thead .th-c,
+        .pricing-guide-content thead .th-e {
+          color: #ffffff;
+          background: rgba(255,255,255,0.02);
+        }
+        .pricing-guide-content thead .th-free,
+        .pricing-guide-content thead .th-s,
+        .pricing-guide-content thead .th-c,
+        .pricing-guide-content thead th:first-child,
+        .pricing-guide-content thead th:nth-child(2) {
+          font-size: 12px;
+          line-height: 1.2;
+        }
+        .pricing-guide-content tbody td {
+          padding: 12px;
+          text-align: center;
+          color: rgba(255,255,255,0.68);
+          vertical-align: middle;
+          font-size: 12.5px;
+          background: transparent;
+          background-clip: padding-box;
+          border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .pricing-guide-content tbody td:first-child {
+          text-align: left;
+          color: #ffffff;
+          font-weight: 700;
+        }
+        .pricing-guide-content tbody td:nth-child(2) {
+          text-align: center;
+          color: rgba(255,255,255,0.58);
+        }
+        .pricing-guide-content thead th:nth-child(3),
+        .pricing-guide-content tbody td:nth-child(3) {
+          color: rgba(255,255,255,0.78);
+          border-left: 1px solid rgba(255,255,255,0.06);
+        }
+        .pricing-guide-content thead th:nth-child(4),
+        .pricing-guide-content tbody td:nth-child(4) {
+          color: rgba(255,255,255,0.78);
+          border-left: 1px solid rgba(255,255,255,0.06);
+        }
+        .pricing-guide-content thead th:nth-child(5),
+        .pricing-guide-content tbody td:nth-child(5) {
+          color: rgba(255,255,255,0.78);
+          border-left: 1px solid rgba(255,255,255,0.06);
+        }
+        .pricing-guide-content thead th:nth-child(6),
+        .pricing-guide-content tbody td:nth-child(6) {
+          color: rgba(255,255,255,0.78);
+          border-left: 1px solid rgba(255,255,255,0.06);
+          border-right: 1px solid rgba(255,255,255,0.06);
+        }
+        .pricing-guide-content tbody td:nth-child(3) {
+          background: transparent;
+        }
+        .pricing-guide-content tbody td:nth-child(4) {
+          background: transparent;
+        }
+        .pricing-guide-content tbody td:nth-child(5) {
+          background: transparent;
+        }
+        .pricing-guide-content tbody td:nth-child(6) {
+          background: transparent;
+        }
+        .pricing-guide-content thead th:nth-child(3),
+        .pricing-guide-content thead th:nth-child(4),
+        .pricing-guide-content thead th:nth-child(5),
+        .pricing-guide-content thead th:nth-child(6) {
+          border-radius: 0;
+          border-bottom: 1px solid rgba(255,255,255,0.08);
+          padding-top: 14px;
+          padding-bottom: 14px;
+        }
+        .pricing-guide-content .sub {
+          display: block;
+          margin-top: 4px;
+          color: rgba(255,255,255,0.36);
+          font-size: 10.5px;
+          font-weight: 500;
+        }
+        .pricing-guide-content tbody td:nth-child(3) .sub { color: rgba(255,250,246,0.72); }
+        .pricing-guide-content tbody td:nth-child(4) .sub { color: rgba(125,68,103,0.82); }
+        .pricing-guide-content tbody td:nth-child(5) .sub { color: rgba(243,248,255,0.82); }
+        .pricing-guide-content tbody td:nth-child(6) .sub { color: rgba(73,54,140,0.72); }
+        .pricing-guide-content .cost {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 999px;
+          padding: 4px 10px;
+          background: rgba(255,255,255,0.08);
+          color: rgba(255,255,255,0.8);
+          font-size: 11px;
+          font-weight: 700;
+        }
+        .pricing-guide-content .free-tag { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.75); }
+        .pricing-guide-content .earn-tag { background: rgba(255, 228, 181, 0.14); color: #f5b348; }
+        .pricing-guide-content .vf,
+        .pricing-guide-content .vs,
+        .pricing-guide-content .vc,
+        .pricing-guide-content .ve { color: rgba(255,255,255,0.82); font-weight: 800; }
+        .pricing-guide-content .dash {
+          display: inline-flex; align-items: center; justify-content: center;
+          width: 20px; height: 20px; border-radius: 50%;
+          background: rgba(255,255,255,0.07);
+          color: rgba(255,255,255,0.9); font-size: 13px; font-weight: 900;
+          line-height: 1;
+        }
+        .pricing-guide-content .formula,
+        .pricing-guide-content .note {
+          margin: 18px;
+          border-radius: 18px;
+          padding: 14px 16px;
+          font-size: 12.5px;
+          line-height: 1.7;
+        }
+        .pricing-guide-content .formula {
+          background: rgba(99,133,190,0.08);
+          border: 1px dashed rgba(99,133,190,0.24);
+          color: rgba(255,255,255,0.72);
+        }
+        .pricing-guide-content .note {
+          background: rgba(106,70,216,0.08);
+          border: 1px solid rgba(106,70,216,0.18);
+          color: rgba(255,255,255,0.72);
+        }
+        .pricing-guide-content .formula strong,
+        .pricing-guide-content .note strong {
+          color: #ffffff;
+        }
+        .pricing-guide-content .earn-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 14px;
+          padding: 0 18px 18px;
+        }
+        .pricing-guide-content .earn-card {
+          border-radius: 18px;
+          background: rgba(255,255,255,0.04);
+          border: 1px solid rgba(255,255,255,0.08);
+          padding: 16px;
+          box-shadow: none;
+        }
+        .pricing-guide-content .earn-card h4 {
+          font-size: 13px;
+          font-weight: 800;
+          margin-bottom: 10px;
+          color: #6385be;
+        }
+        .pricing-guide-content .earn-card ul {
+          list-style: none;
+          font-size: 12px;
+          color: rgba(255,255,255,0.7);
+          line-height: 1.9;
+          padding: 0;
+          margin: 0;
+        }
+        .pricing-guide-content .earn-card ul li::before {
+          content: "";
+        }
+        .coin-inline {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 11px;
+          height: 11px;
+          margin: 0 2px;
+          vertical-align: -1px;
+          filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));
+          transform: translateY(1px);
+        }
+        .coin-inline img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          transform: rotate(-12deg);
+          display: inline-block;
+        }
+        .pricing-guide-content .plan-count {
+          display: block;
+          margin-top: 8px;
+          font-size: 16px;
+          line-height: 1.1;
+          font-weight: 800;
+          color: rgba(255,255,255,0.96);
+        }
+        .plan-count .coin-inline {
+          width: 15px;
+          height: 15px;
+          margin-left: 4px;
+          margin-right: 0;
+          transform: translateY(2px);
+        }
+        .pricing-guide-content .th-suffix {
+          display: inline-block;
+          font-size: 11px;
+          opacity: 0.6;
+          font-weight: 600;
+          margin-left: 4px;
+          vertical-align: middle;
+        }
+
+        .pricing-cards-shell {
+          position: relative;
+          z-index: 1;
+          max-width: 1300px;
+          margin: 0 auto;
+          padding: 0 32px 80px;
+        }
+        .pricing-cards-grid {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 24px;
+          align-items: start;
+        }
+        .pricing-hero {
+          position: relative;
+          z-index: 1;
+          text-align: center;
+          padding: 80px 24px 40px;
+        }
+        .plans-heading {
+          position: relative;
+          z-index: 1;
+          text-align: center;
+          padding-top: 15px;
+          margin-bottom: 40px;
+        }
+        .business-contact-shell {
+          position: relative;
+          z-index: 1;
+          max-width: 960px;
+          margin: 0 auto;
+          padding: 0 24px 80px;
+        }
+        .business-contact-card {
+          background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+          border: 1px solid rgba(255,255,255,0.08);
+          backdrop-filter: blur(24px);
+          -webkit-backdrop-filter: blur(24px);
+          border-radius: 24px;
+          padding: 48px 32px;
+          text-align: center;
+          position: relative;
+          overflow: hidden;
+          box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4), inset 0 0 12px rgba(255,255,255,0.02);
+        }
+        :root {
+          --card-3d-x: 2px;
+          --card-3d-y: 3px;
+          --card-hover-x: -5px;
+          --card-hover-y: -10px;
+        }
+        .card-feature-text {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        
+        /* Swiper Styles */
+        .mobile-swiper-container {
+          display: flex;
+          overflow-x: auto;
+          scroll-snap-type: x mandatory;
+          scroll-behavior: smooth;
+          -webkit-overflow-scrolling: touch;
+          padding-left: 10vw;
+          padding-right: 10vw;
+          gap: 16px;
+          position: relative;
+          z-index: 10;
+          padding-top: 20px;
+          padding-bottom: 30px;
+        }
+        .mobile-swiper-container::-webkit-scrollbar {
+          display: none;
+        }
+        .mobile-swiper-card-wrapper {
+          flex: 0 0 80vw;
+          scroll-snap-align: center;
+          position: relative;
+          transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        .mobile-swiper-card-wrapper.inactive {
+          transform: scale(0.94);
+          opacity: 0.65;
+        }
+        
+        .pricing-cards-desktop-wrapper {
+          display: block;
+        }
+        .pricing-cards-mobile-wrapper {
+          display: none;
+        }
+
+        @media (max-width: 1200px) {
+          .pricing-cards-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 28px;
+          }
+          .pricing-cards-shell {
+            padding: 0 24px 60px;
+          }
+        }
+        @media (max-width: 768px) {
+          :root {
+            --card-3d-x: 0px;
+            --card-3d-y: 1.5px;
+            --card-hover-x: 0px;
+            --card-hover-y: -6px;
+          }
+          .pricing-cards-desktop-wrapper {
+            display: none !important;
+          }
+          .pricing-cards-mobile-wrapper {
+            display: block !important;
+          }
+          .card-feature-text {
+            white-space: normal;
+            word-break: break-word;
+          }
+          .pricing-cards-grid {
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 40px;
+            max-width: 420px;
+            width: 100%;
+            margin: 0 auto;
+          }
+          .pricing-cards-shell {
+            padding: 0 24px 60px;
+          }
+          .pricing-hero {
+            padding: 100px 20px 24px;
+          }
+          .plans-heading {
+            margin-bottom: 32px;
+            padding-top: 12px;
+          }
+          .business-contact-shell {
+            padding: 0 20px 60px;
+          }
+          .business-contact-card {
+            padding: 36px 20px;
+          }
+          .pricing-guide-shell {
+            padding: 0 20px 60px;
+          }
+          .pricing-guide-content .earn-grid {
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 12px;
+          }
+        }
+      `}</style>
+
+      <div style={{ background:pageBg, minHeight:"100vh", fontFamily:"'Inter','Outfit',sans-serif", position:"relative", overflow:"hidden", isolation:"isolate", zIndex:0 }}>
+
+        {/* Global SVG gradients for corner tags */}
+        <svg style={{ position: "absolute", width: 0, height: 0, pointerEvents: "none" }} aria-hidden="true">
+          <defs>
+            <linearGradient id="tagGradient-free" x1="3" y1="2" x2="27" y2="39" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#22c55e" />
+              <stop offset="100%" stopColor="#15803d" />
+            </linearGradient>
+            <linearGradient id="tagGradient-starter" x1="3" y1="2" x2="27" y2="39" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#22c55e" />
+              <stop offset="100%" stopColor="#15803d" />
+            </linearGradient>
+            <linearGradient id="tagGradient-creator" x1="3" y1="2" x2="27" y2="39" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#22c55e" />
+              <stop offset="100%" stopColor="#15803d" />
+            </linearGradient>
+            <linearGradient id="tagGradient-enterprise" x1="3" y1="2" x2="27" y2="39" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#22c55e" />
+              <stop offset="100%" stopColor="#15803d" />
+            </linearGradient>
+          </defs>
+        </svg>
+
+        {/* Large ambient glowing lights in the background of the page */}
+        <div style={{
+          position: "absolute",
+          top: "-5%",
+          left: "-10%",
+          width: "40vw",
+          height: "40vw",
+          background: "radial-gradient(circle, rgba(99,133,190,0.05) 0%, transparent 70%)",
+          filter: "blur(100px)",
+          pointerEvents: "none",
+          zIndex: 0
+        }} />
+        <div style={{
+          position: "absolute",
+          top: "25%",
+          right: "-10%",
+          width: "35vw",
+          height: "35vw",
+          background: "radial-gradient(circle, rgba(236,72,153,0.04) 0%, transparent 70%)",
+          filter: "blur(100px)",
+          pointerEvents: "none",
+          zIndex: 0
+        }} />
+        <div style={{
+          position: "absolute",
+          bottom: "10%",
+          left: "-10%",
+          width: "38vw",
+          height: "38vw",
+          background: "radial-gradient(circle, rgba(106,70,216,0.04) 0%, transparent 70%)",
+          filter: "blur(100px)",
+          pointerEvents: "none",
+          zIndex: 0
+        }} />
+
+        {/* Hero */}
+        <div className="pricing-hero">
+          <h1 style={{ margin:0, color:"#fff", fontSize:"clamp(2.4rem,5vw,3.8rem)", fontWeight:900, lineHeight:1.1, textShadow: "0 0 30px rgba(255,255,255,0.1)" }}>
             Start Free Today
           </h1>
-          <p className="text-sm md:text-base text-muted-foreground max-w-2xl">
+          <p style={{ margin:"12px 0 0", color:"rgba(255,255,255,0.5)", fontSize:16, fontWeight:500 }}>
             Pay as you go later
           </p>
         </div>
 
-        {/* Referral Promo Banner */}
-        <div className="w-full max-w-5xl mx-auto px-4 md:px-6 mb-10">
+        {/* Referral Banner */}
+        <div style={{ position:"relative", zIndex:1, maxWidth:960, margin:"0 auto 40px", padding:"0 24px" }}>
           <ReferralBanner
             ctaText={user ? "Start Referring" : "Sign In to Refer"}
-            onCtaClick={() => {
-              if (user) {
-                router.push("/dashboard/refer-and-earn");
-              } else {
-                openModal("signin");
-              }
-            }}
+            onCtaClick={() => user ? router.push("/dashboard/refer-and-earn") : openModal("signin")}
           />
         </div>
 
-        {/* Free Tier Section - Landscape Layout */}
-        <div className="w-full max-w-5xl mx-auto px-4 md:px-6 mb-10">
-          <div className="bg-card/50 backdrop-blur-sm border border-border rounded-2xl p-5 md:p-6 shadow-xl relative overflow-hidden">
-            {/* Decorative background elements */}
-            <div className="absolute top-0 right-0 w-40 h-40 bg-primary/5 rounded-full blur-3xl"></div>
-            <div className="absolute bottom-0 left-0 w-32 h-32 bg-violet-500/5 rounded-full blur-2xl"></div>
-
-            <div className="relative z-10 flex flex-col md:grid md:grid-cols-2 gap-4 md:gap-6">
-              {/* Left Side - Title & Joules Info */}
-              <div className="flex flex-col justify-center text-center md:text-left">
-                <h3 className="text-xl md:text-2xl font-bold text-foreground mb-3">
-                  Free Plan
-                </h3>
-
-                {/* Joules Display */}
-                <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-                  <Image
-                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                    alt="Joules"
-                    width={24}
-                    height={24}
-                    className="-rotate-12"
-                  />
-                  <span className="text-base md:text-lg text-foreground font-medium">
-                    Get
-                  </span>
-                  <span className="inline-flex items-center bg-primary text-primary-foreground px-2.5 py-1 rounded-lg font-bold text-sm md:text-base whitespace-nowrap">
-                    10 FREE JOULES
-                  </span>
-                  <span className="text-base md:text-lg text-foreground font-medium">
-                    on signup
-                  </span>
-                </div>
-              </div>
-
-              {/* Right Side - Benefits & Button */}
-              <div className="flex flex-col justify-between">
-                {/* Benefits List */}
-                <div className="space-y-2 mb-4">
-                  {freeTier.benefits.map((benefit, index) => (
-                    <div key={index} className="flex items-center gap-2">
-                      <div className="bg-primary p-1 rounded-full flex-shrink-0">
-                        <Check className="w-3 h-3 text-white" />
-                      </div>
-                      <span className="text-xs md:text-sm text-foreground leading-snug">
-                        {benefit}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* CTA Button */}
-                <Button
-                  onClick={() => {
-                    if (!user) {
-                      openModal("signin");
-                    } else {
-                      router.push("/marketplace");
-                    }
-                  }}
-                  disabled={userLoading}
-                  className="w-full bg-gradient-to-r from-primary to-violet-500 hover:from-primary/90 hover:to-violet-500/90 text-white font-semibold py-2.5 px-6 rounded-lg text-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
-                >
-                  {userLoading ? "Loading..." : "Try it for Free"}
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Credit Pack Section */}
-        <div className="w-full max-w-7xl mx-auto px-4 md:px-8 pb-12">
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-8 text-center">
-            Credit Pack
+        {/* Plans Heading */}
+        <div className="plans-heading">
+          <h2 style={{ color: "#fff", fontSize: "clamp(2.4rem, 5vw, 3.2rem)", fontWeight: 800, margin: 0, textShadow: "0 0 20px rgba(255,255,255,0.05)" }}>
+            Choose The Plan
           </h2>
-
-          {loading ? (
-            <div className="space-y-8 mb-12">
-              {[...Array(3)].map((_, rowIndex) => (
-                <div key={rowIndex}>
-                  <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-                    {[...Array(4)].map((_, i) => (
-                      <div
-                        key={i}
-                        className="bg-card/50 backdrop-blur-sm border border-border rounded-xl p-6 animate-pulse"
-                      >
-                        <div className="h-12 bg-muted rounded mb-3"></div>
-                        <div className="h-8 bg-muted rounded mb-4"></div>
-                        <div className="h-10 bg-muted rounded"></div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="space-y-8 mb-12">
-              {/* Starter Tier Row */}
-              <div>
-                <div className="flex items-center gap-2 mb-3 md:mb-4 px-2">
-                  <h3 className="text-base md:text-lg font-semibold text-foreground">
-                    Starter Tier
-                  </h3>
-                  <div className="group relative">
-                    <button className="p-1 rounded-full hover:bg-primary/10 transition-colors">
-                      <Info className="w-4 h-4 text-muted-foreground group-hover:text-primary" />
-                    </button>
-                    {/* Tooltip */}
-                    <div className="absolute left-0 top-full mt-2 w-64 p-3 bg-card border border-border rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-20">
-                      <div className="text-sm space-y-1">
-                        {tierBenefits.starter.map((benefit, index) => (
-                          <div key={index} className="flex items-start gap-2">
-                            <Check className="w-3 h-3 text-green-500 mt-0.5 flex-shrink-0" />
-                            <span className="text-xs text-foreground">
-                              {benefit}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 md:gap-6">
-                  {topUp.slice(0, 4).map((pkg) => {
-                    const joules = pkg.numberOfCoins;
-                    const originalPrice =
-                      Number(pkg.priceInDollars) ||
-                      pkg.numberOfCoins / rupeesToDollarsRate;
-                    const discountedPrice =
-                      originalPrice - (originalPrice * pkg.discount) / 100;
-
-                    return (
-                      <div
-                        key={pkg.id}
-                        className="group relative bg-card/50 backdrop-blur-sm border border-border rounded-xl p-4 md:p-6 transition-all duration-300 hover:shadow-xl hover:scale-105 hover:border-primary/50 flex flex-col"
-                      >
-                        {/* Coin Icon with integrated discount badge */}
-                        <div className="relative flex flex-col items-center mb-2 md:mb-3">
-                          <div className="flex items-center gap-1.5 md:gap-2">
-                            <Image
-                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                              width={28}
-                              height={28}
-                              alt="Joule"
-                              className="-rotate-12"
-                            />
-                            <span className="text-2xl md:text-4xl font-bold text-foreground">
-                              {joules}
-                            </span>
-                          </div>
-                          {/* Discount Badge - Below coins on all devices */}
-                          {pkg.discount > 0 && (
-                            <div className="mt-1">
-                              <span className="inline-block bg-gradient-to-r from-green-500 to-emerald-500 text-white text-[10px] md:text-xs font-bold px-1.5 md:px-2 py-0.5 rounded-full shadow-md">
-                                {pkg.discount}% OFF
-                              </span>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Dollar Price */}
-                        <div className="text-center mb-3 md:mb-4 flex-grow">
-                          {pkg.discount > 0 ? (
-                            <div className="flex flex-col items-center gap-0.5 md:gap-1">
-                              <span className="text-sm md:text-lg line-through text-muted-foreground">
-                                ${originalPrice.toFixed(2)}
-                              </span>
-                              <span className="text-xl md:text-3xl font-bold text-secondary-foreground">
-                                ${discountedPrice.toFixed(2)}
-                              </span>
-                            </div>
-                          ) : (
-                            <span className="text-xl md:text-3xl font-bold text-secondary-foreground">
-                              ${originalPrice.toFixed(2)}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Purchase Button */}
-                        <button
-                          onClick={() => handlePayClick(pkg)}
-                          disabled={userLoading}
-                          className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-2 md:py-3 px-4 md:px-6 rounded-lg text-xs md:text-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg mt-auto"
-                        >
-                          {userLoading ? "Loading..." : "Purchase"}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Creator Tier Row */}
-              <div>
-                <div className="flex items-center gap-2 mb-3 md:mb-4 px-2">
-                  <h3 className="text-base md:text-lg font-semibold text-foreground">
-                    Creator Tier
-                  </h3>
-                  <div className="group relative">
-                    <button className="p-1 rounded-full hover:bg-primary/10 transition-colors">
-                      <Info className="w-4 h-4 text-muted-foreground group-hover:text-primary" />
-                    </button>
-                    {/* Tooltip */}
-                    <div className="absolute left-0 top-full mt-2 w-64 p-3 bg-card border border-border rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-20">
-                      <div className="text-sm space-y-1">
-                        {tierBenefits.creator.map((benefit, index) => (
-                          <div key={index} className="flex items-start gap-2">
-                            <Check className="w-3 h-3 text-green-500 mt-0.5 flex-shrink-0" />
-                            <span className="text-xs text-foreground">
-                              {benefit}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 md:gap-6">
-                  {topUp.slice(4, 8).map((pkg) => {
-                    const joules = pkg.numberOfCoins;
-                    const originalPrice =
-                      Number(pkg.priceInDollars) ||
-                      pkg.numberOfCoins / rupeesToDollarsRate;
-                    const discountedPrice =
-                      originalPrice - (originalPrice * pkg.discount) / 100;
-
-                    return (
-                      <div
-                        key={pkg.id}
-                        className="group relative bg-card/50 backdrop-blur-sm border border-border rounded-xl p-4 md:p-6 transition-all duration-300 hover:shadow-xl hover:scale-105 hover:border-primary/50 flex flex-col"
-                      >
-                        {/* Coin Icon with integrated discount badge */}
-                        <div className="relative flex flex-col items-center mb-2 md:mb-3">
-                          <div className="flex items-center gap-1.5 md:gap-2">
-                            <Image
-                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                              width={28}
-                              height={28}
-                              alt="Joule"
-                              className="-rotate-12"
-                            />
-                            <span className="text-2xl md:text-4xl font-bold text-foreground">
-                              {joules}
-                            </span>
-                          </div>
-                          {/* Discount Badge - Below coins on all devices */}
-                          {pkg.discount > 0 && (
-                            <div className="mt-1">
-                              <span className="inline-block bg-gradient-to-r from-green-500 to-emerald-500 text-white text-[10px] md:text-xs font-bold px-1.5 md:px-2 py-0.5 rounded-full shadow-md">
-                                {pkg.discount}% OFF
-                              </span>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Dollar Price */}
-                        <div className="text-center mb-3 md:mb-4 flex-grow">
-                          {pkg.discount > 0 ? (
-                            <div className="flex flex-col items-center gap-0.5 md:gap-1">
-                              <span className="text-sm md:text-lg line-through text-muted-foreground">
-                                ${originalPrice.toFixed(2)}
-                              </span>
-                              <span className="text-xl md:text-3xl font-bold text-secondary-foreground">
-                                ${discountedPrice.toFixed(2)}
-                              </span>
-                            </div>
-                          ) : (
-                            <span className="text-xl md:text-3xl font-bold text-secondary-foreground">
-                              ${originalPrice.toFixed(2)}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Purchase Button */}
-                        <button
-                          onClick={() => handlePayClick(pkg)}
-                          disabled={userLoading}
-                          className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-2 md:py-3 px-4 md:px-6 rounded-lg text-xs md:text-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg mt-auto"
-                        >
-                          {userLoading ? "Loading..." : "Purchase"}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Enterprise Tier Row */}
-              <div>
-                <div className="flex items-center gap-2 mb-3 md:mb-4 px-2">
-                  <h3 className="text-base md:text-lg font-semibold text-foreground">
-                    Enterprise Tier
-                  </h3>
-                  <div className="group relative">
-                    <button className="p-1 rounded-full hover:bg-primary/10 transition-colors">
-                      <Info className="w-4 h-4 text-muted-foreground group-hover:text-primary" />
-                    </button>
-                    {/* Tooltip */}
-                    <div className="absolute left-0 top-full mt-2 w-72 p-3 bg-card border border-border rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-20">
-                      <div className="text-sm space-y-1">
-                        {tierBenefits.enterprise.map((benefit, index) => (
-                          <div key={index} className="flex items-start gap-2">
-                            <Check className="w-3 h-3 text-green-500 mt-0.5 flex-shrink-0" />
-                            <span className="text-xs text-foreground">
-                              {benefit}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 md:gap-6">
-                  {topUp.slice(8, 12).map((pkg) => {
-                    const joules = pkg.numberOfCoins;
-                    const originalPrice =
-                      Number(pkg.priceInDollars) ||
-                      pkg.numberOfCoins / rupeesToDollarsRate;
-                    const discountedPrice =
-                      originalPrice - (originalPrice * pkg.discount) / 100;
-
-                    return (
-                      <div
-                        key={pkg.id}
-                        className="group relative bg-card/50 backdrop-blur-sm border border-border rounded-xl p-4 md:p-6 transition-all duration-300 hover:shadow-xl hover:scale-105 hover:border-primary/50 flex flex-col"
-                      >
-                        {/* Coin Icon with integrated discount badge */}
-                        <div className="relative flex flex-col items-center mb-2 md:mb-3">
-                          <div className="flex items-center gap-1.5 md:gap-2">
-                            <Image
-                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                              width={28}
-                              height={28}
-                              alt="Joule"
-                              className="-rotate-12"
-                            />
-                            <span className="text-2xl md:text-4xl font-bold text-foreground">
-                              {joules}
-                            </span>
-                          </div>
-                          {/* Discount Badge - Below coins on all devices */}
-                          {pkg.discount > 0 && (
-                            <div className="mt-1">
-                              <span className="inline-block bg-gradient-to-r from-green-500 to-emerald-500 text-white text-[10px] md:text-xs font-bold px-1.5 md:px-2 py-0.5 rounded-full shadow-md">
-                                {pkg.discount}% OFF
-                              </span>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Dollar Price */}
-                        <div className="text-center mb-3 md:mb-4 flex-grow">
-                          {pkg.discount > 0 ? (
-                            <div className="flex flex-col items-center gap-0.5 md:gap-1">
-                              <span className="text-sm md:text-lg line-through text-muted-foreground">
-                                ${originalPrice.toFixed(2)}
-                              </span>
-                              <span className="text-xl md:text-3xl font-bold text-secondary-foreground">
-                                ${discountedPrice.toFixed(2)}
-                              </span>
-                            </div>
-                          ) : (
-                            <span className="text-xl md:text-3xl font-bold text-secondary-foreground">
-                              ${originalPrice.toFixed(2)}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Purchase Button */}
-                        <button
-                          onClick={() => handlePayClick(pkg)}
-                          disabled={userLoading}
-                          className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-2 md:py-3 px-4 md:px-6 rounded-lg text-xs md:text-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg mt-auto"
-                        >
-                          {userLoading ? "Loading..." : "Purchase"}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
         </div>
 
-        {/* Subscription Tiers Section */}
-        <div className="w-full max-w-7xl mx-auto px-4 md:px-8 pb-0">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Starter Tier - First Card */}
-            {starterTier && (
-              <div className="bg-card/50 backdrop-blur-sm border border-border rounded-xl p-6 md:p-8 shadow-lg flex flex-col hover:shadow-xl transition-shadow relative">
-                <div className="text-center mb-4">
-                  <h3 className="text-2xl md:text-3xl font-bold text-foreground mb-3">
-                    {starterTier.packageName}
-                  </h3>
-                  {/* Joules Display */}
-                  <div className="flex items-center justify-center gap-2 mb-4">
-                    <Image
-                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                      alt="Joules"
-                      width={32}
-                      height={32}
-                      className="-rotate-12"
-                    />
-                    <span className="text-3xl md:text-4xl font-bold text-foreground">
-                      {starterTier.numberOfCoins}
-                    </span>
-                  </div>
+        {/* 4 Cards - Desktop Wrapper */}
+        <div className="pricing-cards-desktop-wrapper pricing-cards-shell">
+          <div className="pricing-cards-grid">
 
-                  {/* Price with Discount */}
-                  <div className="flex flex-col items-center gap-2 mb-4">
-                    {starterTier.discount > 0 ? (
-                      <>
-                        <span className="text-lg line-through text-muted-foreground">
-                          $
-                          {(
-                            Number(starterTier.priceInDollars) ||
-                            starterTier.numberOfCoins /
-                            (starterTier.rate || rupeesToDollarsRate)
-                          ).toFixed(2)}
-                        </span>
-                        <span className="text-2xl md:text-3xl font-bold text-secondary-foreground">
-                          ${calculateFinalPrice(starterTier).toFixed(2)}
-                        </span>
-                        <span className="inline-block bg-gradient-to-r from-green-500 to-emerald-500 text-white text-sm font-bold px-3 py-1 rounded-full">
-                          {starterTier.discount}% OFF
-                        </span>
-                      </>
-                    ) : (
-                      <span className="text-2xl md:text-3xl font-bold text-secondary-foreground">
-                        $
-                        {(
-                          Number(starterTier.priceInDollars) ||
-                          starterTier.numberOfCoins /
-                          (starterTier.rate || rupeesToDollarsRate)
-                        ).toFixed(2)}
-                      </span>
-                    )}
-                  </div>
-                </div>
+            {/* FREE */}
+            <PricingTicketCard
+              tierKey="free" badge="Free" price="$0" priceSub="10 Joules"
+              features={freeFeatures}
+              ctaLabel={user ? "Try Now" : "Signup"}
+              onCta={() => user ? router.push("/marketplace") : router.push("/sign-up")}
+              disabled={userLoading}
+            />
 
-                <div className="space-y-3 mb-6 flex-grow mt-4">
-                  {formatBenefits(starterTier.benefits).map(
-                    (benefit, index) => (
-                      <div key={index} className="flex items-start gap-3">
-                        <div className="bg-primary p-1.5 rounded-full mt-0.5 flex-shrink-0">
-                          <Check className="w-4 h-4 text-white" />
-                        </div>
-                        <span className="text-sm text-foreground leading-relaxed">
-                          {benefit.replace(/"/g, "")}
-                        </span>
-                      </div>
-                    )
-                  )}
-                </div>
+            {/* STARTER */}
+            <PricingTicketCard
+              tierKey="starter" badge="Starter"
+              price={starterTier ? `$${calcPrice(starterTier).toFixed(2)}` : "$5.00"}
+              originalPrice={starterTier ? (() => { const orig = calcOriginalPrice(starterTier)!.toFixed(2); const curr = calcPrice(starterTier).toFixed(2); return orig !== curr ? `$${orig}` : undefined; })() : "$5.88"}
+              priceSub={starterTier ? `${starterTier.numberOfCoins.toLocaleString()} Joules` : "500 Joules"}
+              planOptions={starterOptions.length > 1 ? starterOptions : undefined}
+              selectedIdx={starterIdx}
+              onSelectIdx={setStarterIdx}
+              features={[
+                { text: "List Unlimited Prompts/Assets", included: true },
+                { text: "List Unlimited AI Apps (Rapps)", included: true },
+                { text: "Create Unlimited Private AI Apps", included: true },
+                { text: "Create and Apply Unlimited Bounties", included: true },
+                { text: "Access Unlimited Models", included: true },
+                { text: "Community Support", included: true },
+                { text: "Priority listing & featured", included: false },
+                { text: "Advanced analytics dashboard", included: false },
+                { text: "API access for integrations", included: false },
+              ]}
+              ctaLabel="Buy now"
+              onCta={(plan) => { const t = plan || starterTier; if (t) handlePayClick(t); else openModal("signin"); }}
+              disabled={userLoading}
+            />
 
-                <Button
-                  onClick={() => handlePayClick(starterTier)}
-                  disabled={userLoading}
-                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-4 px-6 rounded-lg text-base transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg mt-auto"
-                >
-                  {userLoading ? "Loading..." : "Purchase"}
-                </Button>
-              </div>
-            )}
+            {/* CREATOR */}
+            <PricingTicketCard
+              tierKey="creator" badge="Creator"
+              price={creatorTier ? `$${calcPrice(creatorTier).toFixed(2)}` : "$50.00"}
+              originalPrice={creatorTier ? (() => { const orig = calcOriginalPrice(creatorTier)!.toFixed(2); const curr = calcPrice(creatorTier).toFixed(2); return orig !== curr ? `$${orig}` : undefined; })() : "$58.82"}
+              priceSub={creatorTier ? `${creatorTier.numberOfCoins.toLocaleString()} Joules` : "5000 Joules"}
+              planOptions={creatorOptions.length > 1 ? creatorOptions : undefined}
+              selectedIdx={creatorIdx}
+              onSelectIdx={setCreatorIdx}
+              features={[
+                { text: "Everything in Starter Tier", included: true },
+                { text: "Priority Listing & Featured Spots", included: true },
+                { text: "Advanced Analytics Dashboard", included: true },
+                { text: "API Access for Integrations", included: true },
+                { text: "Priority Community Support", included: true },
+                { text: "Custom Branding Options", included: true },
+                { text: "Bulk Operations & Automation", included: true },
+                { text: "Custom AI models & fine-tuning", included: false },
+                { text: "Dedicated support & SLA", included: false },
+              ]}
+              ctaLabel="Buy now"
+              onCta={(plan) => { const t = plan || creatorTier; if (t) handlePayClick(t); else openModal("signin"); }}
+              disabled={userLoading}
+            />
 
-            {/* Creator Tier - Second Card */}
-            {creatorTier && (
-              <div className="bg-gradient-to-br from-primary/5 to-violet-500/5 dark:from-primary/10 dark:to-violet-500/10 backdrop-blur-sm border-2 border-primary rounded-xl p-6 md:p-8 shadow-lg flex flex-col hover:shadow-xl transition-shadow relative overflow-hidden">
-                {/* Decorative background elements */}
-                <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full blur-2xl"></div>
-                <div className="absolute bottom-0 left-0 w-20 h-20 bg-violet-500/10 rounded-full blur-xl"></div>
-
-                <div className="absolute top-4 right-4 z-10">
-                  <span className="bg-gradient-to-r from-green-500 to-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full">
-                    🔥 Best
-                  </span>
-                </div>
-                <div className="text-center mb-4 relative z-10">
-                  <h3 className="text-2xl md:text-3xl font-bold text-foreground mb-3">
-                    {creatorTier.packageName}
-                  </h3>
-
-                  {/* Joules Display */}
-                  <div className="flex items-center justify-center gap-2 mb-4">
-                    <Image
-                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                      alt="Joules"
-                      width={32}
-                      height={32}
-                      className="-rotate-12"
-                    />
-                    <span className="text-3xl md:text-4xl font-bold text-foreground">
-                      {creatorTier.numberOfCoins}
-                    </span>
-                  </div>
-
-                  {/* Price with Discount */}
-                  <div className="flex flex-col items-center gap-2 mb-4">
-                    {creatorTier.discount > 0 ? (
-                      <>
-                        <span className="text-lg line-through text-muted-foreground">
-                          $
-                          {(
-                            Number(creatorTier.priceInDollars) ||
-                            creatorTier.numberOfCoins /
-                            (creatorTier.rate || rupeesToDollarsRate)
-                          ).toFixed(2)}
-                        </span>
-                        <span className="text-2xl md:text-3xl font-bold text-secondary-foreground">
-                          ${calculateFinalPrice(creatorTier).toFixed(2)}
-                        </span>
-                        <span className="inline-block bg-gradient-to-r from-green-500 to-emerald-500 text-white text-sm font-bold px-3 py-1 rounded-full">
-                          {creatorTier.discount}% OFF
-                        </span>
-                      </>
-                    ) : (
-                      <span className="text-2xl md:text-3xl font-bold text-secondary-foreground">
-                        $
-                        {(
-                          Number(creatorTier.priceInDollars) ||
-                          creatorTier.numberOfCoins /
-                          (creatorTier.rate || rupeesToDollarsRate)
-                        ).toFixed(2)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-3 mb-6 flex-grow relative z-10 mt-4">
-                  {formatBenefits(creatorTier.benefits).map(
-                    (benefit, index) => (
-                      <div key={index} className="flex items-start gap-3">
-                        <div className="bg-primary p-1.5 rounded-full mt-0.5 flex-shrink-0">
-                          <Check className="w-4 h-4 text-white" />
-                        </div>
-                        <span className="text-sm text-foreground leading-relaxed">
-                          {benefit.replace(/"/g, "")}
-                        </span>
-                      </div>
-                    )
-                  )}
-                </div>
-
-                <Button
-                  onClick={() => handlePayClick(creatorTier)}
-                  disabled={userLoading}
-                  className="w-full bg-gradient-to-r from-primary to-violet-500 hover:from-primary/90 hover:to-violet-500/90 text-white font-bold py-4 px-6 rounded-lg text-base transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl mt-auto relative z-10"
-                >
-                  {userLoading ? "Loading..." : "Purchase"}
-                </Button>
-              </div>
-            )}
-
-            {/* Enterprise Tier - Third Card */}
-            {enterpriseTier && (
-              <div className="bg-card/50 backdrop-blur-sm border border-border rounded-xl p-6 md:p-8 shadow-lg flex flex-col hover:shadow-xl transition-shadow">
-                <div className="text-center mb-4">
-                  <h3 className="text-2xl md:text-3xl font-bold text-foreground mb-3">
-                    {enterpriseTier.packageName}
-                  </h3>
-
-                  {/* Joules Display */}
-                  <div className="flex items-center justify-center gap-2 mb-4">
-                    <Image
-                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                      alt="Joules"
-                      width={32}
-                      height={32}
-                      className="-rotate-12"
-                    />
-                    <span className="text-3xl md:text-4xl font-bold text-foreground">
-                      {enterpriseTier.numberOfCoins}
-                    </span>
-                  </div>
-
-                  {/* Price with Discount */}
-                  <div className="flex flex-col items-center gap-2 mb-4">
-                    {enterpriseTier.discount > 0 ? (
-                      <>
-                        <span className="text-lg line-through text-muted-foreground">
-                          $
-                          {(
-                            Number(enterpriseTier.priceInDollars) ||
-                            enterpriseTier.numberOfCoins /
-                            (enterpriseTier.rate || rupeesToDollarsRate)
-                          ).toFixed(2)}
-                        </span>
-                        <span className="text-2xl md:text-3xl font-bold text-secondary-foreground">
-                          ${calculateFinalPrice(enterpriseTier).toFixed(2)}
-                        </span>
-                        <span className="inline-block bg-gradient-to-r from-green-500 to-emerald-500 text-white text-sm font-bold px-3 py-1 rounded-full">
-                          {enterpriseTier.discount}% OFF
-                        </span>
-                      </>
-                    ) : (
-                      <span className="text-2xl md:text-3xl font-bold text-secondary-foreground">
-                        $
-                        {(
-                          Number(enterpriseTier.priceInDollars) ||
-                          enterpriseTier.numberOfCoins /
-                          (enterpriseTier.rate || rupeesToDollarsRate)
-                        ).toFixed(2)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-3 mb-6 flex-grow mt-4">
-                  {formatBenefits(enterpriseTier.benefits).map(
-                    (benefit, index) => (
-                      <div key={index} className="flex items-start gap-3">
-                        <div className="bg-primary p-1.5 rounded-full mt-0.5 flex-shrink-0">
-                          <Check className="w-4 h-4 text-white" />
-                        </div>
-                        <span className="text-sm text-foreground leading-relaxed">
-                          {benefit.replace(/"/g, "")}
-                        </span>
-                      </div>
-                    )
-                  )}
-                </div>
-
-                <Button
-                  onClick={() => handlePayClick(enterpriseTier)}
-                  disabled={userLoading}
-                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-4 px-6 rounded-lg text-base transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg mt-auto"
-                >
-                  {userLoading ? "Loading..." : "Purchase"}
-                </Button>
-              </div>
-            )}
+            {/* ENTERPRISE */}
+            <PricingTicketCard
+              tierKey="enterprise" badge="Enterprise"
+              price={enterpriseTier ? `$${calcPrice(enterpriseTier).toFixed(2)}` : "$500.00"}
+              originalPrice={enterpriseTier ? (() => { const orig = calcOriginalPrice(enterpriseTier)!.toFixed(2); const curr = calcPrice(enterpriseTier).toFixed(2); return orig !== curr ? `$${orig}` : undefined; })() : "$588.24"}
+              discount={enterpriseTier ? getPlanDiscount(enterpriseTier) : 15}
+              priceSub={enterpriseTier ? `${enterpriseTier.numberOfCoins.toLocaleString()} Joules` : "50000 Joules"}
+              planOptions={enterpriseOptions.length > 1 ? enterpriseOptions : undefined}
+              selectedIdx={enterpriseIdx}
+              onSelectIdx={setEnterpriseIdx}
+              features={enterpriseFeatures}
+              ctaLabel="Buy now"
+              onCta={(plan) => { const t = plan || enterpriseTier; if (t) handlePayClick(t); else openModal("signin"); }}
+              disabled={userLoading}
+            />
           </div>
         </div>
 
-        {/* Business Contact Widget */}
-        <div className="w-full max-w-5xl mx-auto px-4 md:px-6 pt-8 pb-16">
-          <div className="relative bg-white dark:bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-8 md:p-12 shadow-2xl overflow-hidden">
-            {/* Decorative elements */}
-            <div className="absolute top-0 right-0 w-40 h-40 bg-primary/10 rounded-full blur-3xl"></div>
-            <div className="absolute bottom-0 left-0 w-32 h-32 bg-violet-500/10 rounded-full blur-2xl"></div>
+        {/* 4 Cards - Mobile Swiper Wrapper */}
+        <div className="pricing-cards-mobile-wrapper" style={{ position: "relative", width: "100%", overflow: "hidden", paddingBottom: 24 }}>
+          {/* Floating Left Arrow */}
+          {activeCardIdx > 0 && (
+            <button 
+              onClick={() => scrollToCard(activeCardIdx - 1)}
+              style={{
+                position: "absolute",
+                left: "4vw",
+                top: "50%",
+                transform: "translateY(-50%)",
+                zIndex: 30,
+                width: 38,
+                height: 38,
+                borderRadius: "50%",
+                background: "rgba(10, 10, 15, 0.8)",
+                border: "1px solid rgba(255, 255, 255, 0.15)",
+                color: "#fff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                backdropFilter: "blur(6px)",
+                WebkitBackdropFilter: "blur(6px)",
+                boxShadow: "0 4px 12px rgba(0,0,0,0.5)",
+              }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+          )}
 
-            <div className="relative z-10 text-center">
-              <h2 className="text-3xl md:text-4xl font-extrabold text-foreground mb-4">
+          {/* Floating Right Arrow */}
+          {activeCardIdx < 3 && (
+            <button 
+              onClick={() => scrollToCard(activeCardIdx + 1)}
+              style={{
+                position: "absolute",
+                right: "4vw",
+                top: "50%",
+                transform: "translateY(-50%)",
+                zIndex: 30,
+                width: 38,
+                height: 38,
+                borderRadius: "50%",
+                background: "rgba(10, 10, 15, 0.8)",
+                border: "1px solid rgba(255, 255, 255, 0.15)",
+                color: "#fff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                backdropFilter: "blur(6px)",
+                WebkitBackdropFilter: "blur(6px)",
+                boxShadow: "0 4px 12px rgba(0,0,0,0.5)",
+              }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          )}
+
+          {/* Swiper Scroll Container */}
+          <div 
+            ref={scrollRef} 
+            onScroll={handleScroll}
+            className="mobile-swiper-container"
+          >
+            {/* Card 0: FREE */}
+            <div className={`mobile-swiper-card-wrapper ${activeCardIdx !== 0 ? "inactive" : ""}`}>
+              <PricingTicketCard
+                tierKey="free" badge="Free" price="$0" priceSub="10 Joules"
+                features={freeFeatures}
+                ctaLabel={user ? "Try Now" : "Signup"}
+                onCta={() => user ? router.push("/marketplace") : router.push("/sign-up")}
+                disabled={userLoading}
+              />
+            </div>
+
+            {/* Card 1: STARTER */}
+            <div className={`mobile-swiper-card-wrapper ${activeCardIdx !== 1 ? "inactive" : ""}`}>
+              <PricingTicketCard
+                tierKey="starter" badge="Starter"
+                price={starterTier ? `$${calcPrice(starterTier).toFixed(2)}` : "$5.00"}
+                originalPrice={starterTier ? (() => { const orig = calcOriginalPrice(starterTier)!.toFixed(2); const curr = calcPrice(starterTier).toFixed(2); return orig !== curr ? `$${orig}` : undefined; })() : "$5.88"}
+                priceSub={starterTier ? `${starterTier.numberOfCoins.toLocaleString()} Joules` : "500 Joules"}
+                planOptions={starterOptions.length > 1 ? starterOptions : undefined}
+                selectedIdx={starterIdx}
+                onSelectIdx={setStarterIdx}
+                features={[
+                  { text: "List Unlimited Prompts/Assets", included: true },
+                  { text: "List Unlimited AI Apps (Rapps)", included: true },
+                  { text: "Create Unlimited Private AI Apps", included: true },
+                  { text: "Create and Apply Unlimited Bounties", included: true },
+                  { text: "Access Unlimited Models", included: true },
+                  { text: "Community Support", included: true },
+                  { text: "Priority listing & featured", included: false },
+                  { text: "Advanced analytics dashboard", included: false },
+                  { text: "API access for integrations", included: false },
+                ]}
+                ctaLabel="Buy now"
+                onCta={(plan) => { const t = plan || starterTier; if (t) handlePayClick(t); else openModal("signin"); }}
+                disabled={userLoading}
+              />
+            </div>
+
+            {/* Card 2: CREATOR */}
+            <div className={`mobile-swiper-card-wrapper ${activeCardIdx !== 2 ? "inactive" : ""}`}>
+              <PricingTicketCard
+                tierKey="creator" badge="Creator"
+                price={creatorTier ? `$${calcPrice(creatorTier).toFixed(2)}` : "$50.00"}
+                originalPrice={creatorTier ? (() => { const orig = calcOriginalPrice(creatorTier)!.toFixed(2); const curr = calcPrice(creatorTier).toFixed(2); return orig !== curr ? `$${orig}` : undefined; })() : "$58.82"}
+                priceSub={creatorTier ? `${creatorTier.numberOfCoins.toLocaleString()} Joules` : "5000 Joules"}
+                planOptions={creatorOptions.length > 1 ? creatorOptions : undefined}
+                selectedIdx={creatorIdx}
+                onSelectIdx={setCreatorIdx}
+                features={[
+                  { text: "Everything in Starter Tier", included: true },
+                  { text: "Priority Listing & Featured Spots", included: true },
+                  { text: "Advanced Analytics Dashboard", included: true },
+                  { text: "API Access for Integrations", included: true },
+                  { text: "Priority Community Support", included: true },
+                  { text: "Custom Branding Options", included: true },
+                  { text: "Bulk Operations & Automation", included: true },
+                  { text: "Custom AI models & fine-tuning", included: false },
+                  { text: "Dedicated support & SLA", included: false },
+                ]}
+                ctaLabel="Buy now"
+                onCta={(plan) => { const t = plan || creatorTier; if (t) handlePayClick(t); else openModal("signin"); }}
+                disabled={userLoading}
+              />
+            </div>
+
+            {/* Card 3: ENTERPRISE */}
+            <div className={`mobile-swiper-card-wrapper ${activeCardIdx !== 3 ? "inactive" : ""}`}>
+              <PricingTicketCard
+                tierKey="enterprise" badge="Enterprise"
+                price={enterpriseTier ? `$${calcPrice(enterpriseTier).toFixed(2)}` : "$500.00"}
+                originalPrice={enterpriseTier ? (() => { const orig = calcOriginalPrice(enterpriseTier)!.toFixed(2); const curr = calcPrice(enterpriseTier).toFixed(2); return orig !== curr ? `$${orig}` : undefined; })() : "$588.24"}
+                discount={enterpriseTier ? getPlanDiscount(enterpriseTier) : 15}
+                priceSub={enterpriseTier ? `${enterpriseTier.numberOfCoins.toLocaleString()} Joules` : "50000 Joules"}
+                planOptions={enterpriseOptions.length > 1 ? enterpriseOptions : undefined}
+                selectedIdx={enterpriseIdx}
+                onSelectIdx={setEnterpriseIdx}
+                features={enterpriseFeatures}
+                ctaLabel="Buy now"
+                onCta={(plan) => { const t = plan || enterpriseTier; if (t) handlePayClick(t); else openModal("signin"); }}
+                disabled={userLoading}
+              />
+            </div>
+          </div>
+
+          {/* Swiper Pagination Dots */}
+          <div style={{ display: "flex", justifyContent: "center", gap: 8, marginTop: 12 }}>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <button
+                key={i}
+                onClick={() => scrollToCard(i)}
+                style={{
+                  width: activeCardIdx === i ? 24 : 8,
+                  height: 8,
+                  borderRadius: 4,
+                  background: activeCardIdx === i ? "#fff" : "rgba(255, 255, 255, 0.3)",
+                  border: "none",
+                  cursor: "pointer",
+                  transition: "all 0.3s ease",
+                }}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="pricing-guide-shell" style={{ position:"relative", zIndex: isGuideModalOpen ? 999999 : 1 }}>
+          <div className="pricing-guide-frame" style={{ position: "relative" }}>
+            
+            {/* Glowing background orbs for Compare Plans section */}
+            <div style={{
+              position: "absolute",
+              top: "15%",
+              left: "5%",
+              width: "380px",
+              height: "380px",
+              background: "radial-gradient(circle, rgba(99,133,190,0.07) 0%, transparent 70%)",
+              filter: "blur(80px)",
+              borderRadius: "50%",
+              zIndex: -1,
+              pointerEvents: "none"
+            }} />
+            <div style={{
+              position: "absolute",
+              bottom: "15%",
+              right: "5%",
+              width: "380px",
+              height: "380px",
+              background: "radial-gradient(circle, rgba(106,70,216,0.06) 0%, transparent 70%)",
+              filter: "blur(80px)",
+              borderRadius: "50%",
+              zIndex: -1,
+              pointerEvents: "none"
+            }} />
+
+            <div className="plans-heading">
+              <h2 style={{ color: "#fff", fontSize: "clamp(2.4rem, 5vw, 3.2rem)", fontWeight: 800, margin: 0, textShadow: "0 0 20px rgba(255,255,255,0.05)" }}>
+                Compare Plans
+              </h2>
+            </div>
+
+            <JoulesGuide
+              starterCoins={activeStarterCoins}
+              creatorCoins={activeCreatorCoins}
+              enterpriseCoins={activeEnterpriseCoins}
+              onModalOpenChange={setIsGuideModalOpen}
+            />
+          </div>
+        </div>
+
+        {/* Business Contact */}
+        <div className="business-contact-shell" style={{ position: "relative", zIndex: isGuideModalOpen ? 0 : 1 }}>
+          <div className="business-contact-card">
+            {/* Top-right corner radial glow matching other cards */}
+            <div style={{
+              position: "absolute",
+              inset: 0,
+              borderRadius: 24,
+              overflow: "hidden",
+              pointerEvents: "none",
+              zIndex: 0,
+            }}>
+              <div style={{
+                position: "absolute",
+                inset: 0,
+                background: "radial-gradient(circle at top right, rgba(106, 70, 216, 0.16), transparent 38%)",
+              }} />
+            </div>
+            <div style={{ position:"relative", zIndex: 1 }}>
+              <h2 style={{ color:"#fff", fontSize:"clamp(1.6rem,3vw,2.2rem)", fontWeight:800, margin:"0 0 12px", textShadow: "0 0 15px rgba(255,255,255,0.1)" }}>
                 For Business Inquiries
               </h2>
-              <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto mb-8 font-medium">
-                Need a custom solution? Contact our team to discuss enterprise
-                plans and special pricing.
+              <p style={{ color:"rgba(255,255,255,0.6)", fontSize:15, maxWidth:520, margin:"0 auto 28px", fontWeight: 500 }}>
+                Need a custom solution? Contact our team to discuss enterprise plans and special pricing.
               </p>
-
-              <Button
-                onClick={() => setIsContactModalOpen(true)}
-                className="bg-gradient-to-r from-primary to-violet-500 hover:from-primary/90 hover:to-violet-500/90 text-white font-bold py-4 px-10 rounded-lg text-base md:text-lg transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105"
-              >
-                Write to us
-              </Button>
+              <button onClick={() => setIsContactModalOpen(true)} style={{
+                background:"linear-gradient(90deg,#5346FF,#9D39FF)", color:"#fff",
+                fontWeight:800, fontSize:15, padding:"13px 36px", borderRadius:12,
+                border:"none", cursor:"pointer", boxShadow:"0 6px 24px rgba(83,70,255,0.4)",
+                transition: "transform 0.2s ease, box-shadow 0.2s ease",
+              }}
+              onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 8px 28px rgba(83,70,255,0.6)"; }}
+              onMouseLeave={e => { e.currentTarget.style.transform = "none"; e.currentTarget.style.boxShadow = "0 6px 24px rgba(83,70,255,0.4)"; }}
+              >Write to us</button>
             </div>
           </div>
         </div>
-      </Container>
 
-      {/* Contact Form Modal */}
-      <PricingContactModal
-        isOpen={isContactModalOpen}
-        onClose={() => setIsContactModalOpen(false)}
-      />
+      </div>
+
+      <PricingContactModal isOpen={isContactModalOpen} onClose={() => setIsContactModalOpen(false)} />
     </>
   );
 };
