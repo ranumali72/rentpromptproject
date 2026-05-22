@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Check, X } from "lucide-react";
+import { Check, X, ShoppingCart, BookOpen, Gamepad2, Trophy } from "lucide-react";
 import { PricingContactModal } from "@/components/PricingContactModal";
 import { Icons } from "@/components/Icons";
 import ReferralBanner from "../ui/dashboard/ReferralBanner";
@@ -347,6 +347,7 @@ function PricingTicketCard({
 }: CardProps) {
   const [hovered, setHovered] = useState(false);
   const [localSelectedIdx, setLocalSelectedIdx] = useState(() => planOptions && planOptions.length > 1 ? planOptions.length - 1 : 0);
+  const [freeTabIdx, setFreeTabIdx] = useState(-1); // Start with none highlighted
   const p = TIER_CFG[tierKey];
   const LAYERS = 10;
 
@@ -433,6 +434,29 @@ function PricingTicketCard({
           }} />
         </div>
 
+        {/* Floating Tier Badge (Half inside, half outside) */}
+        <div style={{
+          position: "absolute",
+          top: 0,
+          left: "50%",
+          transform: "translate(-50%, -50%)",
+          zIndex: 20,
+        }}>
+          <span style={{
+            display:"inline-block",
+            padding: "6px 14px",
+            borderRadius:999,
+            background: `linear-gradient(${p.badgeBg}, ${p.badgeBg}), #070010`, // Restores original color but blocks border underneath
+            color: p.badgeText,
+            fontSize: 12,
+            lineHeight:1,
+            fontWeight:800,
+            border: `1px solid ${hovered ? p.badgeText : "rgba(255, 255, 255, 0.18)"}`, // Matches the card's border hover effect
+            boxShadow: "0 4px 12px rgba(0,0,0,0.3)", // Adds a slight pop to the floating badge
+            transition: "all 0.3s ease", // Smooth transition for the border hover
+          }}>{badge}</span>
+        </div>
+
         {/* Shine glare mask container inside the card */}
         <div style={{ position:"absolute", inset:0, borderRadius:34, overflow:"hidden", pointerEvents:"none", zIndex:5 }}>
           <div className="shimmer-card-glare" style={{
@@ -442,18 +466,18 @@ function PricingTicketCard({
 
         {/* Top section */}
         <div style={{
-          position:"relative", minHeight: 198, padding:"20px 20px 12px",
+          position:"relative", minHeight: 198, padding:"20px 20px 5px",
           borderRadius:"34px 34px 0 0", overflow:"hidden",
           background: "linear-gradient(180deg,rgba(255,255,255,0.10),rgba(255,255,255,0.04))",
           borderTop: `1px solid ${hovered ? p.badgeText : "rgba(255, 255, 255, 0.18)"}`,
           borderLeft: `1px solid ${hovered ? p.badgeText : "rgba(255, 255, 255, 0.18)"}`,
           borderRight: `1px solid ${hovered ? p.badgeText : "rgba(255, 255, 255, 0.18)"}`,
           transition: "border-color .25s ease",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
         }}>
-          <TopArtwork
-            topLine={p.topLine} topBg={p.topBg}
-            isTransparent={p.isTransparent} isPremium={tierKey === "creator"}
-          />
+          {/* TopArtwork removed as per user request to keep the card design simple */}
           {activeDiscount !== undefined && activeDiscount > 0 && (
             <svg width="34" height="45" viewBox="0 0 30 40" fill="none" xmlns="http://www.w3.org/2000/svg" style={{
               position: "absolute",
@@ -480,54 +504,13 @@ function PricingTicketCard({
               </text>
             </svg>
           )}
-          <div style={{ position:"relative", zIndex:1, textAlign:"center", marginTop:0 }}>
-            <div style={{ marginBottom: tierKey === "free" ? 4 : 2 }}>
-              <span style={{
-                display:"inline-block",
-                padding: tierKey === "free" ? "8px 18px" : "4px 12px",
-                borderRadius:999,
-                background:p.badgeBg, color:p.badgeText,
-                fontSize: tierKey === "free" ? 12 : 11,
-                lineHeight:1,
-                fontWeight:800,
-                border: `1px solid ${p.topLine}`,
-                boxShadow: "none",
-                transition: "box-shadow 0.3s ease",
-              }}>{badge}</span>
-            </div>
+          <div style={{ position:"relative", zIndex:1, textAlign:"center", marginTop: 0 }}>
             <div style={{ marginTop:0 }}>
+              {/* DOLLAR PRICE (Now on top) */}
               <div style={{
-                display:"flex",
-                alignItems:"center",
-                justifyContent:"center",
-                gap: tierKey === "free" ? 2 : 3,
-                marginTop:0,
-                transform: tierKey === "free" ? "translateY(6px)" : "translateY(4px)",
-                height: tierKey === "free" ? 64 : 48, // Fixed height prevents shifting of elements below when font-size dynamically adjusts
-              }}>
-                <span style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: tierKey === "free" ? 50 : 32,
-                  height: tierKey === "free" ? 50 : 32,
-                  filter: "drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45))",
-                  flexShrink: 0,
-                }}>
-                  <img src={coinIconUrl} alt="Joules" style={{ width: "100%", height: "100%", objectFit: "contain", transform: "rotate(-12deg)" }} />
-                </span>
-                <span style={{
-                  fontSize: tierKey === "free" ? 50 : (displayJoules.length <= 3 ? 42 : displayJoules.length <= 4 ? 38 : displayJoules.length <= 5 ? 34 : displayJoules.length <= 6 ? 30 : 26),
-                  lineHeight:1, fontWeight:900, letterSpacing:"-0.02em", color:"#ffd54f",
-                  textShadow: hovered ? `0 0 12px rgba(255, 213, 79, 0.45)` : "0 2px 4px rgba(0, 0, 0, 0.4)",
-                  transition: "text-shadow 0.3s ease",
-                  flexShrink: 1, minWidth: 0,
-                }}>{displayJoules}</span>
-              </div>
-              <div style={{
-                marginTop: tierKey === "free" ? 4 : 4,
-                fontSize: tierKey === "free" ? 36 : 18,
-                lineHeight: 1.2,
+                marginTop: 0,
+                fontSize: 28,
+                lineHeight: 1.0,
                 color: p.priceColor,
                 fontWeight: 800,
                 position: "relative",
@@ -550,6 +533,39 @@ function PricingTicketCard({
                   </>
                 )}
               </div>
+
+              {/* JOULES COUNT (Now below) */}
+              <div style={{
+                display:"flex",
+                alignItems:"center",
+                justifyContent:"center",
+                gap: 5,
+                marginTop: 6,
+                position: "relative",
+                top: 5,
+                marginLeft: -7,
+                height: 48,
+              }}>
+                <span style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: 38,
+                  height: 38,
+                  filter: "drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45))",
+                  flexShrink: 0,
+                }}>
+                  <img src={coinIconUrl} alt="Joules" style={{ width: "100%", height: "100%", objectFit: "contain", transform: "rotate(-12deg)" }} />
+                </span>
+                <span style={{
+                  fontSize: 46,
+                  lineHeight:1, fontWeight:900, letterSpacing:"-0.02em", color:"#ffd54f",
+                  textShadow: hovered ? `0 0 12px rgba(255, 213, 79, 0.45)` : "0 2px 4px rgba(0, 0, 0, 0.4)",
+                  transition: "text-shadow 0.3s ease",
+                  flexShrink: 1, minWidth: 0,
+                  textAlign: "center"
+                }}>{displayJoules}</span>
+              </div>
               
               {planOptions && planOptions.length > 1 && (
                 <div style={{
@@ -557,13 +573,16 @@ function PricingTicketCard({
                   flexDirection: "column",
                   alignItems: "center",
                   justifyContent: "center",
-                  marginTop: 6,
-                  width: "100%",
-                  padding: "0 12px",
+                  marginTop: 2, // Reduced to prevent card expansion
+                  position: "relative",
+                  top: 14, // Visually shifts the toggles down further by 3px
+                  width: "106%", // Make toggles visually wider
+                  marginLeft: "-3%", // Re-center the wider container
+                  padding: "0", // Remove padding to maximize button width
                   boxSizing: "border-box"
                 }}>
                   <span style={{ 
-                    fontSize: 10, 
+                    fontSize: 9.5, 
                     fontWeight: 800, 
                     color: "rgba(255, 255, 255, 0.45)", 
                     marginBottom: 4,
@@ -576,9 +595,11 @@ function PricingTicketCard({
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    gap: 4,
+                    gap: 6,
                     width: "100%",
-                    boxSizing: "border-box"
+                    boxSizing: "border-box",
+                    position: "relative",
+                    top: 9, // Shift only the buttons down further, leaving the text label in place
                   }}>
                     {planOptions.map((opt, i) => (
                       <button
@@ -589,7 +610,7 @@ function PricingTicketCard({
                         }}
                         style={{
                           flex: 1,
-                          height: 26,
+                          height: 28,
                           borderRadius: 999,
                           background: selectedIdx === i ? p.buttonBg : "rgba(255, 255, 255, 0.04)",
                           color: selectedIdx === i ? "#fff" : "rgba(255, 255, 255, 0.55)",
@@ -613,6 +634,107 @@ function PricingTicketCard({
                         </span>
                       </button>
                     ))}
+                  </div>
+                </div>
+              )}
+
+              {/* NO CARD REQUIRED & TOGGLES (Only for Free Card) */}
+              {tierKey === "free" && (
+                <div style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginTop: 2,
+                  position: "relative",
+                  top: 14, // Matches the alignment of the Flexible Plans block
+                  width: "106%", // Make toggles visually wider
+                  marginLeft: "-3%", // Re-center the wider container
+                  padding: "0",
+                  boxSizing: "border-box"
+                }}>
+                  <span style={{ 
+                    fontSize: 9.5, 
+                    fontWeight: 800, 
+                    color: "rgba(255, 255, 255, 0.45)", 
+                    marginBottom: 4, // Matches the spacing of Flexible Plans
+                    letterSpacing: "0.05em",
+                    textTransform: "uppercase"
+                  }}>
+                    Explore Features
+                  </span>
+                  
+                  {/* 4 Toggle Buttons */}
+                  <div style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 6,
+                    width: "100%",
+                    boxSizing: "border-box",
+                    position: "relative",
+                    top: 9, // Shift only the buttons down
+                  }}>
+                    {[{Icon: ShoppingCart, id: "Marketplace", href: "/marketplace"}, {Icon: BookOpen, id: "Blogs", href: "/blog"}, {Icon: Gamepad2, id: "AI Games", href: "/ai-games"}, {Icon: Trophy, id: "Bounty", href: "/bounties"}].map((item, idx) => {
+                      const isActive = freeTabIdx === idx;
+                      return (
+                      <button
+                        key={idx}
+                        onMouseEnter={() => setFreeTabIdx(idx)}
+                        onMouseLeave={() => setFreeTabIdx(-1)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (ctaLabel === "Signup") {
+                            window.location.href = `/sign-up?callbackUrl=${encodeURIComponent(item.href)}`;
+                          } else {
+                            window.location.href = item.href;
+                          }
+                        }}
+                        style={{
+                          flex: 1, // Stretches to fill space exactly like the paid cards
+                          height: 28,
+                          position: "relative", // Ensures the absolute tooltip aligns to the button
+                          borderRadius: 999,
+                          background: isActive ? p.buttonBg : "rgba(255, 255, 255, 0.04)",
+                          color: isActive ? "#ffffff" : "rgba(255, 255, 255, 0.55)",
+                          border: isActive ? `1px solid ${p.topLine}` : "1px solid rgba(255,255,255,0.1)",
+                          cursor: "pointer",
+                          boxShadow: isActive ? "0 2px 6px rgba(0,0,0,0.3)" : "none",
+                          padding: "0",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          pointerEvents: "auto",
+                          transition: "all 0.2s ease" // Smooth hover transition
+                        }}
+                      >
+                        <item.Icon size={13} strokeWidth={isActive ? 3 : 2.5} opacity={isActive ? 1 : 0.7} />
+                        
+                        {/* Instant Custom Tooltip */}
+                        <div style={{
+                          position: "absolute",
+                          bottom: "100%",
+                          left: "50%",
+                          transform: isActive ? "translate(-50%, -6px)" : "translate(-50%, 2px)",
+                          opacity: isActive ? 1 : 0,
+                          pointerEvents: "none",
+                          background: `linear-gradient(${p.badgeBg}, ${p.badgeBg}), #070010`, // Exact same composite color as the card tag
+                          color: p.badgeText,    // Matched to the tag text
+                          padding: "4px 8px",
+                          borderRadius: 6,
+                          fontSize: 9.5,
+                          fontWeight: 700,
+                          letterSpacing: "0.02em",
+                          whiteSpace: "nowrap",
+                          border: `1px solid ${p.topLine}`, // Match border to card theme
+                          boxShadow: "0 4px 12px rgba(0,0,0,0.5)",
+                          transition: "all 0.15s cubic-bezier(0.4, 0, 0.2, 1)",
+                          zIndex: 50
+                        }}>
+                          {item.id}
+                        </div>
+                      </button>
+                    )})}
                   </div>
                 </div>
               )}
@@ -642,16 +764,16 @@ function PricingTicketCard({
                 <span style={{
                   width:18, height:18, borderRadius:"999px",
                   display:"inline-flex", alignItems:"center", justifyContent:"center",
-                  background: f.included ? p.buttonBg : "rgba(255, 255, 255, 0.15)",
-                  border: f.included ? "none" : "1px solid rgba(255, 255, 255, 0.25)",
+                  background: "transparent",
+                  border: f.included ? "1px solid rgba(16, 185, 129, 0.4)" : "1px solid rgba(239, 68, 68, 0.4)",
                   flexShrink:0,
                   boxShadow: "none",
                   transition: "box-shadow 0.3s ease",
                   marginTop: 1,
                 }}>
                   {f.included
-                    ? <Check size={9} strokeWidth={3} color="#ffffff" />
-                    : <X size={9} strokeWidth={3} color="rgba(255, 255, 255, 0.75)" />}
+                    ? <Check size={9} strokeWidth={3} color="#10b981" />
+                    : <X size={9} strokeWidth={3} color="#ef4444" />}
                 </span>
                 <span className="card-feature-text" style={{
                   fontSize:11.5, lineHeight:1.35, fontWeight:500,
@@ -667,9 +789,13 @@ function PricingTicketCard({
               padding:"0 20px", borderRadius:999,
               display:"inline-flex", alignItems:"center", justifyContent:"center", gap:12,
               textDecoration:"none",
-              background: "#5346FF", color: "#fff",
-              fontSize:13, fontWeight:800,
-              boxShadow: hovered ? "0 10px 24px rgba(83,70,255,0.55)" : "0 4px 14px rgba(83,70,255,0.35)",
+              background: `radial-gradient(ellipse at top right, ${p.glowColor.replace(/0\.0[79]/, "0.15")}, transparent 70%), linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%), ${p.cardBg}`, // Added subtle white wash to lighten the black
+              backdropFilter: "blur(30px)",
+              WebkitBackdropFilter: "blur(30px)",
+              border: `1px solid rgba(255, 255, 255, 0.08)`, // Neutral border with no color glow
+              color: "#fff",
+              fontSize: 15, fontWeight: 800, // Increased font size slightly
+              boxShadow: hovered ? `inset 0 0 12px rgba(255, 255, 255, 0.15)` : `inset 0 0 8px rgba(255, 255, 255, 0.08)`, // Removed outer drop shadow glow
               transition:"transform .18s ease, box-shadow .18s ease, filter .18s ease",
               cursor: disabled ? "not-allowed" : "pointer",
               opacity: disabled ? 0.6 : 1,
@@ -677,7 +803,6 @@ function PricingTicketCard({
             onMouseEnter={e => { if (!disabled) { e.currentTarget.style.transform="translateY(-2px) scale(1.02)"; e.currentTarget.style.filter="brightness(1.1)"; }}}
             onMouseLeave={e => { e.currentTarget.style.transform="translateY(0) scale(1)"; e.currentTarget.style.filter="brightness(1)"; }}
           >
-            <Check size={18} strokeWidth={3} />
             {disabled ? "Loading..." : ctaLabel}
           </a>
         </div>
@@ -1424,23 +1549,23 @@ const PricingPage: React.FC = () => {
             margin: 0 auto;
           }
           .pricing-cards-shell {
-            padding: 0 24px 60px;
+            padding: 0 18px 60px;
           }
           .pricing-hero {
-            padding: 100px 20px 24px;
+            padding: 100px 14px 24px;
           }
           .plans-heading {
             margin-bottom: 32px;
             padding-top: 12px;
           }
           .business-contact-shell {
-            padding: 0 20px 60px;
+            padding: 0 14px 60px;
           }
           .business-contact-card {
-            padding: 36px 20px;
+            padding: 36px 14px;
           }
           .pricing-guide-shell {
-            padding: 0 20px 60px;
+            padding: 0 14px 60px;
           }
           .pricing-guide-content .earn-grid {
             grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -1623,25 +1748,25 @@ const PricingPage: React.FC = () => {
               style={{
                 position: "absolute",
                 left: "4vw",
-                top: "50%",
+                top: 233, // Aligns perfectly with the ticket notch (20px padding + 198px card top + 15px half notch)
                 transform: "translateY(-50%)",
                 zIndex: 30,
-                width: 38,
-                height: 38,
+                width: 28,
+                height: 28,
                 borderRadius: "50%",
-                background: "rgba(10, 10, 15, 0.8)",
-                border: "1px solid rgba(255, 255, 255, 0.15)",
-                color: "#fff",
+                background: "rgba(255, 255, 255, 0.22)", // Stronger whiting effect
+                border: "1px solid rgba(255, 255, 255, 0.45)", // Stronger white edge
+                color: "#ffffff", // White icon
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 cursor: "pointer",
                 backdropFilter: "blur(6px)",
                 WebkitBackdropFilter: "blur(6px)",
-                boxShadow: "0 4px 12px rgba(0,0,0,0.5)",
+                boxShadow: "0 4px 12px rgba(255, 255, 255, 0.15)", // Stronger whiting glow
               }}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <polyline points="15 18 9 12 15 6" />
               </svg>
             </button>
@@ -1654,25 +1779,25 @@ const PricingPage: React.FC = () => {
               style={{
                 position: "absolute",
                 right: "4vw",
-                top: "50%",
+                top: 233, // Aligns perfectly with the ticket notch
                 transform: "translateY(-50%)",
                 zIndex: 30,
-                width: 38,
-                height: 38,
+                width: 28,
+                height: 28,
                 borderRadius: "50%",
-                background: "rgba(10, 10, 15, 0.8)",
-                border: "1px solid rgba(255, 255, 255, 0.15)",
-                color: "#fff",
+                background: "rgba(255, 255, 255, 0.22)", // Stronger whiting effect
+                border: "1px solid rgba(255, 255, 255, 0.45)", // Stronger white edge
+                color: "#ffffff", // White icon
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 cursor: "pointer",
                 backdropFilter: "blur(6px)",
                 WebkitBackdropFilter: "blur(6px)",
-                boxShadow: "0 4px 12px rgba(0,0,0,0.5)",
+                boxShadow: "0 4px 12px rgba(255, 255, 255, 0.15)", // Stronger whiting glow
               }}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <polyline points="9 18 15 12 9 6" />
               </svg>
             </button>

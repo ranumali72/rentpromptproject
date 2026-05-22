@@ -1237,7 +1237,7 @@ export default function JoulesGuide({
                           gap: 6,
                           padding: "10px 18px",
                           borderRadius: 999,
-                          background: isActive ? "linear-gradient(90deg, #5346FF, #9D39FF)" : "rgba(255, 255, 255, 0.04)",
+                          background: isActive ? "hsl(var(--primary))" : "rgba(255, 255, 255, 0.04)",
                           border: isActive ? "none" : "1px solid rgba(255, 255, 255, 0.06)",
                           color: "#fff",
                           fontSize: 13,
