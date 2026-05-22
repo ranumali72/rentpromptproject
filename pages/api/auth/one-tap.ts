@@ -1,22 +1,35 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { OAuth2Client } from 'google-auth-library';
 
 const PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL!;
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID!;
 
-// ─── Decode Google's GSI credential (JWT) ────────────────────────────────────
-// Google's GSI library validates the token on the client before calling our
-// callback, so we just need to extract the payload — no backend verification.
-function decodeGoogleJwt(token: string): {
+const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
+
+// ─── Verify Google's GSI credential (JWT) server-side ───────────────────────
+// Uses google-auth-library to validate the RS256 signature against Google's
+// public keys and check the audience (client_id). Never trust the payload
+// before this verification passes.
+async function verifyGoogleJwt(token: string): Promise<{
   sub: string;
   email: string;
   name?: string;
   picture?: string;
-} {
-  const base64Payload = token.split('.')[1];
-  if (!base64Payload) throw new Error('Malformed JWT');
-  const json = Buffer.from(base64Payload, 'base64url').toString('utf-8');
-  const decoded = JSON.parse(json);
-  if (!decoded.sub || !decoded.email) throw new Error('Missing required fields in JWT');
-  return decoded as { sub: string; email: string; name?: string; picture?: string };
+}> {
+  const ticket = await googleClient.verifyIdToken({
+    idToken: token,
+    audience: GOOGLE_CLIENT_ID,
+  });
+  const payload = ticket.getPayload();
+  if (!payload || !payload.sub || !payload.email) {
+    throw new Error('Missing required fields in verified JWT payload');
+  }
+  return {
+    sub: payload.sub,
+    email: payload.email,
+    name: payload.name,
+    picture: payload.picture,
+  };
 }
 
 // ─── Build the HttpOnly payload-token cookie ──────────────────────────────────
@@ -35,16 +48,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(400).json({ error: 'Missing credential' });
   }
 
-  // 1️⃣  Decode Google JWT — get user info directly from the token
+  // 1️⃣  Verify Google JWT — cryptographically validate signature + audience
   let googleUser: { sub: string; email: string; name?: string; picture?: string };
   try {
-    googleUser = decodeGoogleJwt(credential);
+    googleUser = await verifyGoogleJwt(credential);
   } catch {
-    return res.status(400).json({ error: 'Invalid credential format' });
+    return res.status(400).json({ error: 'Invalid or expired Google credential' });
   }
 
   const { sub: providerId, email, name, picture } = googleUser;
-  // provderId (Google's stable "sub") is used as the Payload password for OAuth
+  // providerId (Google's stable "sub") is used as the Payload password for OAuth
   // users — same pattern that [...nextauth].ts uses with providerAccountId.
   const oauthPassword = providerId;
   const referralCode = req.cookies?.referralCode ?? '';
@@ -61,11 +74,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const checkData = await checkRes.json();
       existingUser = checkData.formattedUser ?? null;
     } else if (checkRes.status !== 404) {
-      console.error('[one-tap] get-by-email unexpected status:', checkRes.status);
       return res.status(500).json({ error: 'Failed to look up account' });
     }
-  } catch (err) {
-    console.error('[one-tap] get-by-email error:', err);
+  } catch {
     return res.status(500).json({ error: 'Failed to look up account' });
   }
 
@@ -120,12 +131,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
 
       if (!createRes.ok) {
-        const createErr = await createRes.json().catch(() => ({}));
-        console.error('[one-tap] User creation failed:', createErr);
         return res.status(500).json({ error: 'Failed to create account' });
       }
-    } catch (err) {
-      console.error('[one-tap] create user error:', err);
+    } catch {
       return res.status(500).json({ error: 'Failed to create account' });
     }
   }
@@ -141,11 +149,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     loginResult = await loginRes.json();
 
     if (!loginRes.ok || !loginResult.token) {
-      console.error('[one-tap] Login failed:', loginResult);
       return res.status(401).json({ error: 'Login failed after Google sign-in' });
     }
-  } catch (err) {
-    console.error('[one-tap] login error:', err);
+  } catch {
     return res.status(500).json({ error: 'Login service unavailable' });
   }
 
