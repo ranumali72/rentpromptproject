@@ -91,7 +91,7 @@ function Perforation({ fill, hovered, p }: { fill: string; hovered: boolean; p: 
 /* ─── Per-tier config (exact values from TicketPricingCard) ─────────────────── */
 const TIER_CFG = {
   free: {
-    badgeBg: "rgba(255, 255, 255, 0.16)", badgeText: "#ffffff",
+    badgeBg: "#22c55e", badgeText: "#ffffff",
     cardBg: "linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(12, 10, 20, 0.45) 50%, rgba(3, 2, 8, 0.60) 100%)",
     topBg: "rgba(255, 255, 255, 0.03)",
     topLine: "rgba(255, 255, 255, 0.28)",
@@ -446,7 +446,7 @@ function PricingTicketCard({
             display:"inline-block",
             padding: "6px 14px",
             borderRadius:999,
-            background: `linear-gradient(${p.badgeBg}, ${p.badgeBg}), #070010`, // Restores original color but blocks border underneath
+            background: p.badgeBg.includes("gradient") ? p.badgeBg : `linear-gradient(${p.badgeBg}, ${p.badgeBg}), #070010`, // Handles both solid and gradient backgrounds while blocking border underneath
             color: p.badgeText,
             fontSize: 12,
             lineHeight:1,
@@ -675,7 +675,7 @@ function PricingTicketCard({
                     position: "relative",
                     top: 9, // Shift only the buttons down
                   }}>
-                    {[{Icon: ShoppingCart, id: "Marketplace", href: "/marketplace"}, {Icon: BookOpen, id: "Blogs", href: "/blog"}, {Icon: Gamepad2, id: "AI Games", href: "/ai-games"}, {Icon: Trophy, id: "Bounty", href: "/bounties"}].map((item, idx) => {
+                    {[{Icon: ShoppingCart, id: "Marketplace", href: "/marketplace"}, {Icon: BookOpen, id: "Blogs", href: "/blog"}, {Icon: Gamepad2, id: "AI Games", href: "/ai-games"}, {Icon: Trophy, id: "Bounty", href: "https://rentprompts.ai/bounties"}].map((item, idx) => {
                       const isActive = freeTabIdx === idx;
                       return (
                       <button
@@ -684,11 +684,7 @@ function PricingTicketCard({
                         onMouseLeave={() => setFreeTabIdx(-1)}
                         onClick={(e) => {
                           e.stopPropagation();
-                          if (ctaLabel === "Signup") {
-                            window.location.href = `/sign-up?callbackUrl=${encodeURIComponent(item.href)}`;
-                          } else {
-                            window.location.href = item.href;
-                          }
+                          window.location.href = item.href;
                         }}
                         style={{
                           flex: 1, // Stretches to fill space exactly like the paid cards
@@ -718,7 +714,7 @@ function PricingTicketCard({
                           transform: isActive ? "translate(-50%, -6px)" : "translate(-50%, 2px)",
                           opacity: isActive ? 1 : 0,
                           pointerEvents: "none",
-                          background: `linear-gradient(${p.badgeBg}, ${p.badgeBg}), #070010`, // Exact same composite color as the card tag
+                          background: `linear-gradient(rgba(255,255,255,0.16), rgba(255,255,255,0.16)), #070010`,
                           color: p.badgeText,    // Matched to the tag text
                           padding: "4px 8px",
                           borderRadius: 6,
@@ -776,7 +772,8 @@ function PricingTicketCard({
                     : <X size={9} strokeWidth={3} color="#ef4444" />}
                 </span>
                 <span className="card-feature-text" style={{
-                  fontSize:11.5, lineHeight:1.35, fontWeight:500,
+                  fontFamily: '"Inter", sans-serif',
+                  fontSize:11.5, lineHeight:1.45, fontWeight:400, letterSpacing: "0.01em",
                   color: f.included ? p.textColor : p.mutedColor,
                 }}>{renderFeatureText(f.text, f.included, p)}</span>
               </li>
@@ -1667,7 +1664,7 @@ const PricingPage: React.FC = () => {
               tierKey="free" badge="Free" price="$0" priceSub="10 Joules"
               features={freeFeatures}
               ctaLabel={user ? "Try Now" : "Signup"}
-              onCta={() => user ? router.push("/marketplace") : router.push("/sign-up")}
+              onCta={() => router.push("/marketplace")}
               disabled={userLoading}
             />
 
@@ -1815,7 +1812,7 @@ const PricingPage: React.FC = () => {
                 tierKey="free" badge="Free" price="$0" priceSub="10 Joules"
                 features={freeFeatures}
                 ctaLabel={user ? "Try Now" : "Signup"}
-                onCta={() => user ? router.push("/marketplace") : router.push("/sign-up")}
+                onCta={() => router.push("/marketplace")}
                 disabled={userLoading}
               />
             </div>

@@ -5,7 +5,39 @@ import { createPortal } from "react-dom";
 
 const coinIconUrl = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`;
 
-// Coin icon JSX helper
+// Header Coin Icon JSX helper (decoupled specifically for top row headers)
+const HeaderCoinIcon = ({ style = {} }: { style?: React.CSSProperties }) => (
+  <span 
+    className="coin-inline" 
+    style={{ 
+      display: "inline-flex", 
+      alignItems: "center", 
+      justifyContent: "center", 
+      width: 14, 
+      height: 14, 
+      marginLeft: 0, 
+      marginRight: 0, 
+      verticalAlign: "-1px", 
+      filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.35))", 
+      transform: "translateY(0.5px)", 
+      ...style 
+    }}
+  >
+    <img 
+      src={coinIconUrl} 
+      alt="Joules coin" 
+      style={{ 
+        width: "100%", 
+        height: "100%", 
+        objectFit: "contain", 
+        transform: "rotate(-12deg)", 
+        display: "inline-block" 
+      }} 
+    />
+  </span>
+);
+
+// Body Coin Icon JSX helper (specifically for body columns/rows)
 const CoinIcon = ({ className = "coin-inline", style = {} }: { className?: string; style?: React.CSSProperties }) => (
   <span 
     className={className} 
@@ -15,10 +47,10 @@ const CoinIcon = ({ className = "coin-inline", style = {} }: { className?: strin
       justifyContent: "center", 
       width: 11, 
       height: 11, 
-      margin: "0 2px", 
+      margin: "0 1px", 
       verticalAlign: "-1px", 
       filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.35))", 
-      transform: "translateY(1px)", 
+      transform: "translateY(0.3px)", 
       ...style 
     }}
   >
@@ -213,7 +245,7 @@ const getStaticCategoryRows = (type: string): StaticRow[] => {
       {
         name: "Small Pack (+20 MB)",
         description: "",
-        cost: "10 Joules",
+        cost: "10 ⚡",
         freeVal: "1 pack → 50 MB total",
         starterVal: (c) => getStorageText(c, 10, 20),
         creatorVal: (c) => getStorageText(c, 10, 20),
@@ -222,7 +254,7 @@ const getStaticCategoryRows = (type: string): StaticRow[] => {
       {
         name: "Medium Pack (+45 MB)",
         description: "",
-        cost: "20 Joules",
+        cost: "20 ⚡",
         freeVal: "✕",
         starterVal: (c) => getStorageText(c, 20, 45),
         creatorVal: (c) => getStorageText(c, 20, 45),
@@ -231,7 +263,7 @@ const getStaticCategoryRows = (type: string): StaticRow[] => {
       {
         name: "Large Pack (+100 MB)",
         description: "",
-        cost: "30 Joules",
+        cost: "30 ⚡",
         freeVal: "✕",
         starterVal: (c) => getStorageText(c, 30, 100),
         creatorVal: (c) => getStorageText(c, 30, 100),
@@ -254,7 +286,7 @@ const getStaticCategoryRows = (type: string): StaticRow[] => {
       {
         name: "3 Session Pack",
         description: "",
-        cost: "50 Joules",
+        cost: "50 ⚡",
         freeVal: "✕",
         starterVal: (c) => getBountyText(c, 50, 3),
         creatorVal: (c) => getBountyText(c, 50, 3),
@@ -263,7 +295,7 @@ const getStaticCategoryRows = (type: string): StaticRow[] => {
       {
         name: "5 Session Pack",
         description: "",
-        cost: "75 Joules",
+        cost: "75 ⚡",
         freeVal: "✕",
         starterVal: (c) => getBountyText(c, 75, 5),
         creatorVal: (c) => getBountyText(c, 75, 5),
@@ -272,7 +304,7 @@ const getStaticCategoryRows = (type: string): StaticRow[] => {
       {
         name: "10 Session Pack",
         description: "",
-        cost: "100 Joules",
+        cost: "100 ⚡",
         freeVal: "✕",
         starterVal: (c) => getBountyText(c, 100, 10),
         creatorVal: (c) => getBountyText(c, 100, 10),
@@ -845,8 +877,9 @@ export default function JoulesGuide({
       return (
         <div style={{ padding: "0 16px" }}>
           {staticRows.map((r, rIdx) => {
-            const costNode = typeof r.cost === "string" && r.cost.includes("⚡") ? (
-              <>{r.cost.replace("⚡", "")} <CoinIcon className="coin-inline" /></>
+            const hasCoin = typeof r.cost === "string" && (r.cost.includes("⚡") || r.cost.toLowerCase().includes("joules"));
+            const costNode = hasCoin ? (
+              <>{r.cost.replace(/(⚡|Joules)/gi, "").trim()}<CoinIcon className="coin-inline" /></>
             ) : r.cost;
 
             return (
@@ -1297,9 +1330,10 @@ export default function JoulesGuide({
               const visibleRows = isExpanded ? staticRows : staticRows.slice(0, 4);
 
               displayRowsNode = visibleRows.map((r, rIdx) => {
-                const costNode = typeof r.cost === "string" && r.cost.includes("⚡") ? (
+                const hasCoin = typeof r.cost === "string" && (r.cost.includes("⚡") || r.cost.toLowerCase().includes("joules"));
+                const costNode = hasCoin ? (
                   <span className="cost">
-                    {r.cost.replace("⚡", "")} <CoinIcon />
+                    {r.cost.replace(/(⚡|Joules)/gi, "").trim()}<CoinIcon />
                   </span>
                 ) : r.cost === "FREE" ? (
                   <span className="free-tag cost">FREE</span>
@@ -1412,16 +1446,16 @@ export default function JoulesGuide({
                         <th>Model Name</th>
                         <th>{getCostHeaderLabel(section.type)}</th>
                         <th className="th-free text-center">
-                          Free <span className="plan-count">10 <CoinIcon className="coin-inline" style={{ width: 14, height: 14, marginLeft: 0, marginRight: 0, transform: "translateY(2px)" }} /></span>
+                          Free <span className="plan-count">10<HeaderCoinIcon /></span>
                         </th>
                         <th className="th-s text-center">
-                          Starter <span className="plan-count">{starterCoins.toLocaleString()} <CoinIcon className="coin-inline" style={{ width: 14, height: 14, marginLeft: 0, marginRight: 0, transform: "translateY(2px)" }} /></span>
+                          Starter <span className="plan-count">{starterCoins.toLocaleString()}<HeaderCoinIcon /></span>
                         </th>
                         <th className="th-c text-center">
-                          Creator <span className="plan-count">{creatorCoins.toLocaleString()} <CoinIcon className="coin-inline" style={{ width: 14, height: 14, marginLeft: 0, marginRight: 0, transform: "translateY(2px)" }} /></span>
+                          Creator <span className="plan-count">{creatorCoins.toLocaleString()}<HeaderCoinIcon /></span>
                         </th>
                         <th className="th-e text-center">
-                          Enterprise <span className="plan-count">{enterpriseCoins.toLocaleString()} <CoinIcon className="coin-inline" style={{ width: 14, height: 14, marginLeft: 0, marginRight: 0, transform: "translateY(2px)" }} /></span>
+                          Enterprise <span className="plan-count">{enterpriseCoins.toLocaleString()}<HeaderCoinIcon /></span>
                         </th>
                       </tr>
                     </thead>
