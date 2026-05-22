@@ -3,11 +3,24 @@
 import React from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useUser } from "@/app/context/UserContext";
 
 export default function CommunityCTA() {
   const { openModal } = useAuthModal();
+  const { user } = useUser();
+  const router = useRouter();
+
+  const handleJoin = () => {
+    if (user) {
+      // Already logged in → send to a useful destination
+      router.push("/generate");
+    } else {
+      openModal("signup");
+    }
+  };
  
 
   return (
@@ -43,10 +56,10 @@ export default function CommunityCTA() {
         >
           <Button
             size="lg"
-            onClick={() => openModal("signup")}
+            onClick={handleJoin}
             className="font-black rounded-xl px-10 h-14 text-lg shadow-lg transition-all hover:scale-105 active:scale-95"
           >
-            Join for Free
+            {user ? "Start Generating" : "Join for Free"}
           </Button>
           <Link href="https://discord.gg/kPkYbzMvN3">
             <Button variant="outline" size="lg" className="bg-white/5 border-white/10 hover:bg-white/10 text-white font-black rounded-xl px-10 h-14 text-lg backdrop-blur-sm transition-all hover:scale-105 active:scale-95">
