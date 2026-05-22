@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { useUser } from '@/app/context/UserContext'
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'
 const LS_TOKEN_KEY = 'rp_guest_token'
@@ -34,8 +33,6 @@ export interface TrialState {
   guestCoinsEarned: number
   isLoading: boolean
   hasCachedData: boolean
-  tokenClaimed: boolean
-  claimedByEmail: string | null
 }
 
 // Module-level cache — survives re-renders, cleared on user change
@@ -60,8 +57,6 @@ const DEFAULT_STATE: TrialState = {
   guestCoinsEarned: 0,
   isLoading: true,
   hasCachedData: false,
-  tokenClaimed: false,
-  claimedByEmail: null,
 }
 
 // ── localStorage helpers — one cached read per key per session ──────────
@@ -154,7 +149,6 @@ async function getOrCreateGuestToken(tokenRef: { current: string | null }): Prom
 }
 
 export function useTrialSession(user: any) {
-  const { refreshUser } = useUser()
   const tokenRef = useRef<string | null>(null)
   const userId = user?.id ?? null
 
@@ -240,8 +234,6 @@ export function useTrialSession(user: any) {
         maxPlays: data.maxPlays ?? 3,
         guestCoinsEarned: data.guestCoinsEarned || 0,
         hasCachedData: true,
-        tokenClaimed: Boolean(data.tokenClaimed),
-        claimedByEmail: data.claimedByEmail ?? null,
       }
 
       // Write through to module cache + localStorage (for instant render on next visit)
@@ -302,7 +294,6 @@ export function useTrialSession(user: any) {
       if (res.ok) {
         // Keep token in localStorage — permanently registered to this user.
         // Next login on same device will re-sync and claim any new guest rounds.
-        await refreshUser()
         fetchStatus()
       } else if (data?.error?.includes('different account')) {
         // Token belongs to another user — clear it so a fresh token is generated
@@ -312,7 +303,7 @@ export function useTrialSession(user: any) {
     } catch (e) {
       console.error('[syncGuestTrial] fetch error:', e)
     }
-  }, [user, fetchStatus, refreshUser])
+  }, [user, fetchStatus])
 
   useEffect(() => {
     if (!user) return
