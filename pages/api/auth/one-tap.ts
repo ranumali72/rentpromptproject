@@ -142,7 +142,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     if (!loginRes.ok || !loginResult.token) {
       console.error('[one-tap] Login failed:', loginResult);
-      return res.status(401).json({ error: 'Login failed after Google sign-in' });
+      const message = loginResult?.message || loginResult?.errors?.[0]?.message || 'Login failed after Google sign-in';
+      return res.status(loginRes.status).json({ success: false, message, error: message });
     }
   } catch (err) {
     console.error('[one-tap] login error:', err);

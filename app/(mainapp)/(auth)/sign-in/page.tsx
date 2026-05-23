@@ -53,7 +53,9 @@ const SignInContent = () => {
   const encodedCredentials = searchParams.get("credentials");
   const authError = searchParams.get("error");
   const errorEmail = searchParams.get("email");
+  const errorMessage = searchParams.get("message");
   const hasRun = useRef(false);
+  const hasShownUrlError = useRef(false);
   const [lockoutError, setLockoutError] = useState<{ type: string; email: string } | null>(null);
 
   const {
@@ -89,6 +91,19 @@ const SignInContent = () => {
     checkUser();
   }, []);
 
+  const showAuthError = (message: string) => {
+    const isAccountIssue = message.toLowerCase().includes('blocked') || message.toLowerCase().includes('suspended') || message.toLowerCase().includes('locked');
+    if (isAccountIssue) {
+      toast.error(message, {
+        id: 'auth-error',
+        duration: 8000,
+        action: { label: 'Contact Us', onClick: () => window.open('/aboutus#write-to-us', '_self') },
+      });
+    } else {
+      toast.error(message, { id: 'auth-error' });
+    }
+  };
+
   // Handle auth errors
   useEffect(() => {
     if (errorEmail) setValue("email", errorEmail);
@@ -97,8 +112,11 @@ const SignInContent = () => {
       if (authError === 'email_account') {
         setView("email-form");
       }
+    } else if (authError && errorMessage && !hasShownUrlError.current) {
+      hasShownUrlError.current = true;
+      showAuthError(errorMessage);
     }
-  }, [authError, errorEmail, setValue]);
+  }, [authError, errorEmail, errorMessage, setValue]);
 
   // Handle OAuth callback with migration logic
   useEffect(() => {
@@ -189,7 +207,7 @@ const SignInContent = () => {
       const { data }: { data: CustomEndPointResponse } = await axios.post(`/api/auth/login`, { email, password });
       if (data.success === false) {
         setIsLoading(false);
-        toast.error(data.message);
+        showAuthError(data.message);
         return;
       }
       const userData = data?.data;
@@ -205,7 +223,7 @@ const SignInContent = () => {
       }
     } catch (e: any) {
       setIsLoading(false);
-      toast.error(e.response?.data?.errors?.[0]?.message || "Invalid email or password");
+      showAuthError(e.response?.data?.errors?.[0]?.message || "Invalid email or password");
       setValue("email", "");
       setValue("password", "");
     }
