@@ -17,7 +17,7 @@ export default function PromptBattleInChat({ topGenerationsLabel }: { topGenerat
   const [chats, setChats] = useState<MultiGenChat[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const [isLoadingChats, setIsLoadingChats] = useState(false);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { user: checkUser } = useUser();
   const hasLoadedChatsRef = useRef(false);
 
@@ -31,12 +31,7 @@ export default function PromptBattleInChat({ topGenerationsLabel }: { topGenerat
     };
   }, []);
 
-  // Close sidebar on mobile by default
-  useEffect(() => {
-    if (typeof window !== "undefined" && window.innerWidth < 768) {
-      setIsSidebarOpen(false);
-    }
-  }, []);
+
 
 
   // Load chats once user is ready
@@ -91,6 +86,7 @@ export default function PromptBattleInChat({ topGenerationsLabel }: { topGenerat
         onShowBattleArena={() => router.push("/generate/ai-chat/prompt-battle")}
         onShowRemixGallery={() => router.push("/generate/ai-chat?mode=remix")}
         user={checkUser}
+        hideUserHistory={true}
       />
 
       {/* RIGHT: Full Battle Page Content (arena + leaderboard + history) */}
