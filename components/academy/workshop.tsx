@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { WorkshopCard } from "./WorkshopCard";
 import { Workshop } from "@/server/payload-types";
 
@@ -16,48 +16,57 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const fetched = useRef(false);
+
+  const fetchWorkshops = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const params = new URLSearchParams({
+        status: 'published',
+        upcoming: 'true',
+        hasSpots: 'true',
+        limit: limit.toString(),
+        ...(showFeaturedOnly && { featured: 'true' }),
+      });
+      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public?${params.toString()}`);
+      if (!response.ok) throw new Error('Failed to fetch workshops');
+      const data = await response.json();
+      setWorkshops(data.docs || data.data || []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load workshops');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     setMounted(true);
-    const fetchWorkshops = async () => {
-      try {
-        setLoading(true);
-        const params = new URLSearchParams({
-          status: 'published',
-          upcoming: 'true', // Only upcoming workshops
-          hasSpots: 'true', // Only workshops with available spots
-          limit: limit.toString(),
-          ...(showFeaturedOnly && { featured: 'true' }),
-        });
 
-        // Use our custom public endpoint with query parameters
-        // Backend now handles all filtering - no client-side filtering needed
-        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public?${params.toString()}`);
+    const el = sectionRef.current;
+    if (!el) return;
 
-        if (!response.ok) {
-          throw new Error('Failed to fetch workshops');
+    // Only fetch when section scrolls into view
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !fetched.current) {
+          fetched.current = true;
+          fetchWorkshops();
+          observer.disconnect();
         }
+      },
+      { rootMargin: "300px" } // Pre-fetch 300px before scroll
+    );
 
-        const data = await response.json();
-        const workshops = data.docs || data.data || [];
-
-        // Backend already filtered, just set the data
-        setWorkshops(workshops);
-      } catch (err) {
-        // console.error('Error fetching workshops:', err);
-        setError(err instanceof Error ? err.message : 'Failed to load workshops');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchWorkshops();
+    observer.observe(el);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [limit, showFeaturedOnly]);
 
-  // Prevent hydration mismatch by not rendering loading state on server
   if (!mounted || loading) {
     return (
-      <section id="workshops" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12">
+      <section ref={sectionRef} id="workshops" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
           <div className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">
             INTERACTIVE SESSIONS
@@ -100,7 +109,7 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
           <div className="text-center py-8 sm:py-12">
             <p className="text-sm sm:text-base text-muted-foreground mb-4">Failed to load workshops</p>
             <button
-              onClick={() => window.location.reload()}
+              onClick={() => fetchWorkshops()}
               className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors text-sm sm:text-base"
             >
               Try Again
@@ -174,7 +183,7 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
   }
 
   return (
-    <section id="workshops" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12">
+    <section ref={sectionRef} id="workshops" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <div className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">
           HANDS-ON LEARNING

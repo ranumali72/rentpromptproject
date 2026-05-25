@@ -146,17 +146,17 @@ export default function GameLeaderboardPreview({
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleShare(entry)}
-                      className="inline-flex h-10 items-center justify-center rounded-xl border border-violet-500/30 bg-violet-500/15 px-3 text-violet-100 transition-colors hover:bg-violet-500/25"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-violet-500/20 bg-violet-500/10 text-violet-200 transition-colors hover:bg-violet-500/20"
                       aria-label={`Share ${entry.username}'s challenge`}
                     >
-                      <Share2 className="h-4 w-4" />
+                      <Share2 className="h-3.5 w-3.5" />
                     </button>
                     <button
                       onClick={() => handleCopy(entry)}
-                      className="inline-flex h-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 px-3 text-white transition-colors hover:bg-white/15"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-gray-300 transition-colors hover:bg-white/15 hover:text-white"
                       aria-label={`Copy ${entry.username}'s challenge link`}
                     >
-                      <Copy className="h-4 w-4" />
+                      <Copy className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>

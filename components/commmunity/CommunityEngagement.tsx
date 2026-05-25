@@ -544,7 +544,13 @@ export default function CommunityEngagement() {
                         </div>
                      ) : (
                         <div className="p-8 text-center text-muted-foreground bg-card/30 rounded-2xl border border-dashed border-border/50">
-                            No earnings data available yet.
+                            {timeFilter === 'week'
+                                ? 'No earners available this week'
+                                : timeFilter === 'month'
+                                ? 'No earners available this month'
+                                : sourceFilter !== 'all'
+                                ? `No ${sourceFilter} earnings recorded yet`
+                                : 'No earnings data available'}
                         </div>
                      )}
                 </div>
