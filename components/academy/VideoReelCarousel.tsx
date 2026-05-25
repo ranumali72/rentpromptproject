@@ -4,12 +4,20 @@ import React, { useRef, useState, useEffect } from "react";
 
 const R2 = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2;
 
+const isSlowConnection = () => {
+  if (typeof navigator === "undefined") return false;
+  const conn = (navigator as any).connection;
+  if (!conn) return false;
+  if (conn.saveData) return true;
+  const type = conn.effectiveType;
+  return type === "slow-2g" || type === "2g" || type === "3g";
+};
+
 export interface ReelItem {
   id: string;
   personName: string;
   designation?: string;
   videoUrl: string;
-  thumbnailUrl?: string;
 }
 
 // ────────────────────────────────────────────────────────────
@@ -76,9 +84,10 @@ const PREVIEW_SECS = 6;
 
 // ── Single Card ───────────────────────────────────────────────
 // Behavior:
-//   • Card scrolls into view   → src loaded, 7s muted preview plays on loop
+//   • Card scrolls into view   → native seek-thumbnail displays instantly (metadata only)
+//   • User hovers              → video starts downloading, plays from 0s unmuted
 //   • User clicks              → full video plays with sound (this card is "active")
-//   • Another card is clicked  → this card goes BACK to 7s muted preview loop
+//   • Another card is clicked  → this card goes BACK to native seek-thumbnail
 //   • Card scrolls out         → preview pauses (bandwidth saved)
 const ReelCard = ({
   item,
@@ -100,57 +109,49 @@ const ReelCard = ({
   const videoRef = useRef<HTMLVideoElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const wasActiveRef = useRef(false);  // did this card ever enter full-play?
-  const srcLoadedRef = useRef(false);  // has src been assigned?
-
   const [isPlaying, setIsPlaying] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [previewOn, setPreviewOn] = useState(false);  // muted 7s loop running
   const [isBuffering, setIsBuffering] = useState(false);
 
   const width = isMobile ? 180 : 250;
   const height = isMobile ? 320 : 445;
 
-  // ── Helper: assign src once (no load() — browser respects preload="none") ──
-  const ensureSrc = (v: HTMLVideoElement) => {
-    if (!srcLoadedRef.current) {
-      v.src = item.videoUrl;
-      // Do NOT call v.load() — that forces download ignoring preload="none"
-      // Browser will start buffering only when play() is called
-      srcLoadedRef.current = true;
+  // ── Helper: play video securely ─────────────────────────────
+  const playVideo = (v: HTMLVideoElement, unmute: boolean = false) => {
+    v.muted = !unmute;
+    const playPromise = v.play();
+    if (playPromise !== undefined) {
+      playPromise.catch((error) => {
+        console.log("Autoplay unmuted blocked, falling back to muted:", error);
+        v.muted = true;
+        v.play().catch(() => {});
+      });
     }
   };
 
-  // ── Helper: start muted 7s preview ────────────────────────
-  const startPreview = (v: HTMLVideoElement) => {
-    v.muted = true;
-    v.currentTime = 0;
-    v.play().then(() => setPreviewOn(true)).catch(() => { });
-  };
-
-  // ── 1. IntersectionObserver: preview on scroll ─────────────
-  //    Only when NOT in full-play mode
+  // ── 1. Hover-based Preloading, Preview and Sound ───────────
   useEffect(() => {
-    const card = cardRef.current;
-    if (!card || isActivePlay) return;
+    if (isActivePlay) return;
+    const v = videoRef.current;
+    if (!v) return;
 
-    const obs = new IntersectionObserver(([entry]) => {
-      const v = videoRef.current;
-      if (!v || isActivePlay) return;
-
-      if (entry.isIntersecting) {
-        ensureSrc(v);
-        startPreview(v);
-      } else {
-        if (!v.paused) v.pause();
-        setPreviewOn(false);
+    if (isHovered) {
+      v.preload = "auto";
+      v.currentTime = 0; // Play from the start of the video clip
+      playVideo(v, true); // Play unmuted on hover
+    } else {
+      v.pause();
+      // Seek back to 1.5s to display the speak-frame as the native thumbnail
+      try {
+        if (v.readyState >= 1) {
+          v.currentTime = 1.5;
+        }
+      } catch (e) {
+        v.currentTime = 0;
       }
-    }, { threshold: 0.35 });
-
-    obs.observe(card);
-    return () => obs.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [item.videoUrl, isActivePlay]);
+    }
+  }, [isHovered, isActivePlay]);
 
   // ── 2. Preview loop: reset to 0 after PREVIEW_SECS ─────────
   useEffect(() => {
@@ -165,7 +166,7 @@ const ReelCard = ({
     return () => v.removeEventListener("timeupdate", tick);
   }, [isActivePlay]);
 
-  // ── 3. isActivePlay → false: go back to preview ────────────
+  // ── 3. isActivePlay → false: go back to native thumbnail ───
   useEffect(() => {
     if (isActivePlay) {
       wasActiveRef.current = true;
@@ -176,12 +177,13 @@ const ReelCard = ({
     if (!v) return;
     wasActiveRef.current = false;
     setIsPlaying(false);
-    // ⚠️ DO NOT call onUnmute("") here!
-    // That would erase the newly-active card's unmuted state.
-    // Just mute THIS video element directly.
     v.muted = true;
-    startPreview(v);        // restart 7s preview
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    v.pause();
+    try {
+      v.currentTime = 1.5;
+    } catch (e) {
+      v.currentTime = 0;
+    }
   }, [isActivePlay]);
 
   // ── 4. Card click: claim ownership OR pause/play ────────────
@@ -193,10 +195,8 @@ const ReelCard = ({
 
     if (!isActivePlay) {
       // Claim full-play
-      ensureSrc(v);
       onActivate();
       onUnmute(instanceId);
-      setPreviewOn(false);
       v.muted = false;
       if (v.paused) {
         setIsBuffering(true);
@@ -238,7 +238,6 @@ const ReelCard = ({
     const v = videoRef.current;
     if (!v) return;
     if (!isActivePlay) {
-      ensureSrc(v);
       onActivate();
       onUnmute(instanceId);
       v.muted = false;
@@ -277,15 +276,16 @@ const ReelCard = ({
       if (!entry.isIntersecting) {
         if (!v.paused) { v.pause(); setIsPlaying(false); }
         v.muted = true; // mute directly — don't wipe global unmuted state
-        startPreview(v);     // return to preview while off-screen
+        try {
+          v.currentTime = 1.5;
+        } catch (e) {
+          v.currentTime = 0;
+        }
       }
     }, { threshold: 0.1 });
     obs.observe(card);
     return () => obs.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isActivePlay, isUnmuted, onUnmute]);
-
-  const hasContent = previewOn || isActivePlay || srcLoadedRef.current;
 
   return (
     <div
@@ -302,12 +302,13 @@ const ReelCard = ({
         background: "#18181b", marginRight: isMobile ? 16 : 28, cursor: "pointer"
       }}
     >
-      {/* Video — no src until first visible in viewport */}
+      {/* Video element with native seek-thumbnail starting at #t=1.5 to bypass start transition screen */}
       <video
         ref={videoRef}
-        poster={item.thumbnailUrl}
-        playsInline muted
-        preload="none"
+        src={item.videoUrl + "#t=1.5"}
+        playsInline
+        muted
+        preload="metadata"
         controlsList="nodownload"
         onPlay={() => { if (isActivePlay) setIsPlaying(true); }}
         onPause={() => { if (isActivePlay) setIsPlaying(false); }}
@@ -317,24 +318,15 @@ const ReelCard = ({
           position: "absolute", inset: 0, width: "100%", height: "100%",
           objectFit: isFullscreen ? "contain" : "cover",
           background: isFullscreen ? "black" : "transparent",
-          opacity: hasContent ? 1 : 0, transition: "opacity 0.5s"
+          opacity: 1, transition: "opacity 0.5s"
         }}
       />
-
-      {/* Placeholder shown before any video content */}
-      {!hasContent && (
-        <div style={{
-          position: "absolute", inset: 0,
-          background: item.thumbnailUrl
-            ? `url(${item.thumbnailUrl}) center/cover no-repeat`
-            : "linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%)",
-        }} />
-      )}
 
       {/* Dark gradient overlay */}
       <div style={{
         position: "absolute", inset: 0, zIndex: 1,
-        background: "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.15) 55%, transparent 100%)"
+        background: "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.15) 55%, transparent 100%)",
+        pointerEvents: "none"
       }} />
 
       {/* Buffering spinner */}
@@ -371,10 +363,7 @@ const ReelCard = ({
         <div />
       </div>
 
-      {/* Center play button
-          Preview: dimmer — hints "tap for full video"
-          Full play: visible only when paused */}
-      {/* Play/Pause button — only visible when user has manually activated this card */}
+      {/* Center play button */}
       {isActivePlay && (
         <div
           onClick={handleClick}
@@ -412,20 +401,6 @@ const ReelCard = ({
         </div>
       )}
 
-      {/* "Preview" badge */}
-      {/* {previewOn && !isActivePlay && (
-        <div style={{
-          position: "absolute", top: 12, left: 12, zIndex: 15,
-          background: "rgba(0,0,0,0.45)", backdropFilter: "blur(8px)",
-          border: "1px solid rgba(255,255,255,0.12)",
-          borderRadius: 20, padding: "3px 10px",
-          color: "rgba(255,255,255,0.65)", fontSize: 10, fontWeight: 600,
-          letterSpacing: "0.05em", textTransform: "uppercase"
-        }}>
-          Preview
-        </div>
-      )} */}
-
       {/* Name + Designation */}
       <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "16px", zIndex: 5 }}>
         <p style={{ color: "#fff", fontSize: isMobile ? 14 : 17, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.02em", margin: 0 }}>
@@ -459,7 +434,7 @@ const VideoReelCarousel = ({
   const [isPaused, setIsPaused] = useState(false);
   const [isInteracting, setIsInteracting] = useState(false);
   const [unmutedReelId, setUnmutedReelId] = useState("");
-  // Only ONE card can be in full-play at a time; others stay in 7s preview loop
+  // Only ONE card can be in full-play at a time; others stay in muted preview loop
   const [activeId, setActiveId] = useState("");
 
   useEffect(() => {
