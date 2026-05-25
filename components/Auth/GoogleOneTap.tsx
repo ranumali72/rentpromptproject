@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { useAuthModal } from '@/components/Auth/AuthModal';
 import { useUser } from '@/app/context/UserContext';
+import { usePathname } from 'next/navigation';
 
 declare global {
   interface Window {
@@ -30,9 +31,16 @@ interface Props {
 export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabled = false }: Props) {
   const { openModal } = useAuthModal();
   const { user } = useUser();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (user) {
+      window.google?.accounts?.id?.cancel?.();
+      return;
+    }
+
+    const isAcademyRoute = pathname ? (pathname === '/ai-academy' || pathname.startsWith('/ai-academy/')) : false;
+    if (isAcademyRoute) {
       window.google?.accounts?.id?.cancel?.();
       return;
     }
@@ -123,7 +131,7 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
     return () => {
       window.google?.accounts?.id?.cancel?.();
     };
-  }, [openModal, user]);
+  }, [openModal, user, pathname]);
 
   return null;
 }
