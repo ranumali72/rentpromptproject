@@ -110,22 +110,10 @@ const ReelCard = ({
   const [isHovered, setIsHovered] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
+  const [inView, setInView] = useState(false);
 
   const width = isMobile ? 180 : 250;
   const height = isMobile ? 320 : 445;
-
-  // ── Helper: play video securely ─────────────────────────────
-  const playVideo = (v: HTMLVideoElement, unmute: boolean = false) => {
-    v.muted = !unmute;
-    const playPromise = v.play();
-    if (playPromise !== undefined) {
-      playPromise.catch((error) => {
-        console.log("Autoplay unmuted blocked, falling back to muted:", error);
-        v.muted = true;
-        v.play().catch(() => {});
-      });
-    }
-  };
 
   // ── 1. Hover-based Sound and Playback Control ──────────────
   useEffect(() => {
@@ -134,17 +122,43 @@ const ReelCard = ({
     if (!v) return;
 
     if (isHovered) {
-      // Hover: seek to 1.5s (start of speech) and play unmuted
+      // Hover: seek to 1.5s (start of speech) and request parent to unmute this card
       try {
         v.currentTime = 1.5;
       } catch (e) {}
-      playVideo(v, true); // Play unmuted
+      onUnmute(instanceId);
     } else {
-      // Unhover: just mute the sound and keep playing silently!
-      v.muted = true;
-      v.play().catch(() => {});
+      // Unhover: if this card was the unmuted one, request mute
+      if (isUnmuted) {
+        onUnmute("");
+      }
     }
-  }, [isHovered, isActivePlay]);
+  }, [isHovered, isActivePlay, instanceId, onUnmute, isUnmuted]);
+
+  // ── 2. Strict Mute and Playback Sync with isUnmuted and isActivePlay ─
+  useEffect(() => {
+    if (!inView) return;
+    const v = videoRef.current;
+    if (!v) return;
+
+    if (isUnmuted) {
+      v.muted = false;
+      v.play().catch(() => {});
+      if (isActivePlay) {
+        setIsPlaying(true);
+      }
+    } else {
+      v.muted = true;
+      if (isActivePlay) {
+        // If it was the active playing video but loses unmuted focus, pause it!
+        v.pause();
+        setIsPlaying(false);
+      } else {
+        // Keep looping silently in background once loaded and in view
+        v.play().catch(() => {});
+      }
+    }
+  }, [isUnmuted, isActivePlay, inView]);
 
   // ── 3. isActivePlay → false: go back to silent loop ─────────
   useEffect(() => {
@@ -177,20 +191,12 @@ const ReelCard = ({
       // Claim full-play
       onActivate();
       onUnmute(instanceId);
-      v.muted = false;
-      if (v.paused) {
-        setIsBuffering(true);
-        v.play()
-          .then(() => { setIsPlaying(true); setIsBuffering(false); })
-          .catch(() => setIsBuffering(false));
-      } else {
-        setIsPlaying(true);
-      }
       return;
     }
 
     // Already active: toggle pause/play
     if (v.paused) {
+      onUnmute(instanceId);
       v.play().catch(() => { });
       setIsPlaying(true);
     } else {
@@ -199,20 +205,14 @@ const ReelCard = ({
     }
   };
 
-  // ── 5. Muted sync ──────────────────────────────────────────
-  useEffect(() => {
-    const v = videoRef.current;
-    if (v && isActivePlay) v.muted = !isUnmuted;
-  }, [isUnmuted, isActivePlay]);
-
-  // ── 6. Mute button ─────────────────────────────────────────
+  // ── 5. Mute button ─────────────────────────────────────────
   const toggleMute = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!isUnmuted) onUnmute(instanceId);
     else onUnmute("");
   };
 
-  // ── 7. Fullscreen ──────────────────────────────────────────
+  // ── 6. Fullscreen ──────────────────────────────────────────
   const toggleFullscreen = (e: React.MouseEvent) => {
     e.stopPropagation();
     const v = videoRef.current;
@@ -220,9 +220,6 @@ const ReelCard = ({
     if (!isActivePlay) {
       onActivate();
       onUnmute(instanceId);
-      v.muted = false;
-      if (v.paused) v.play().catch(() => { });
-      setIsPlaying(true);
     }
     if (v.requestFullscreen) v.requestFullscreen();
     else if ((v as any).webkitRequestFullscreen) (v as any).webkitRequestFullscreen();
@@ -230,7 +227,7 @@ const ReelCard = ({
     onUnmute(instanceId);
   };
 
-  // ── 8. Fullscreen change ────────────────────────────────────
+  // ── 7. Fullscreen change ────────────────────────────────────
   useEffect(() => {
     const onFS = () => {
       const v = videoRef.current;
@@ -246,28 +243,31 @@ const ReelCard = ({
     };
   }, [onUnmute, instanceId]);
 
-  // ── 9. Pause video when scrolled out to save CPU/GPU resources ─
+  // ── 8. Pre-warming Intersection Observer for lazy-loading and resource saving ─
   useEffect(() => {
     const card = cardRef.current;
     if (!card) return;
     const obs = new IntersectionObserver(([entry]) => {
-      const v = videoRef.current;
-      if (!v) return;
-      if (!entry.isIntersecting) {
-        v.pause();
-      } else {
-        if (isActivePlay) {
+      if (entry.isIntersecting) {
+        setInView(true);
+        const v = videoRef.current;
+        if (v) {
           v.muted = !isUnmuted;
           v.play().catch(() => {});
-        } else {
-          v.muted = true;
-          v.play().catch(() => {});
+        }
+      } else {
+        const v = videoRef.current;
+        if (v) {
+          v.pause();
         }
       }
-    }, { threshold: 0.1 });
+    }, {
+      rootMargin: "300px", // Warm up 300px before appearing
+      threshold: 0.01
+    });
     obs.observe(card);
     return () => obs.disconnect();
-  }, [isActivePlay, isUnmuted]);
+  }, [isUnmuted]);
 
   return (
     <div
@@ -284,27 +284,59 @@ const ReelCard = ({
         background: "#18181b", marginRight: isMobile ? 16 : 28, cursor: "pointer"
       }}
     >
-      {/* Video element with native seek-thumbnail starting at #t=1.5, autoplays silently by default on load */}
-      <video
-        ref={videoRef}
-        src={item.videoUrl + "#t=1.5"}
-        playsInline
-        autoPlay
-        muted
-        loop
-        preload="auto"
-        controlsList="nodownload"
-        onPlay={() => { if (isActivePlay) setIsPlaying(true); }}
-        onPause={() => { if (isActivePlay) setIsPlaying(false); }}
-        onWaiting={() => setIsBuffering(true)}
-        onCanPlay={() => setIsBuffering(false)}
-        style={{
-          position: "absolute", inset: 0, width: "100%", height: "100%",
-          objectFit: isFullscreen ? "contain" : "cover",
-          background: isFullscreen ? "black" : "transparent",
-          opacity: 1, transition: "opacity 0.5s"
-        }}
-      />
+      {inView ? (
+        <video
+          ref={videoRef}
+          src={item.videoUrl + "#t=1.5"}
+          playsInline
+          autoPlay
+          muted
+          loop
+          preload="auto"
+          controlsList="nodownload"
+          onPlay={() => { if (isActivePlay) setIsPlaying(true); }}
+          onPause={() => { if (isActivePlay) setIsPlaying(false); }}
+          onWaiting={() => setIsBuffering(true)}
+          onCanPlay={() => setIsBuffering(false)}
+          style={{
+            position: "absolute", inset: 0, width: "100%", height: "100%",
+            objectFit: isFullscreen ? "contain" : "cover",
+            background: isFullscreen ? "black" : "transparent",
+            opacity: 1, transition: "opacity 0.5s"
+          }}
+        />
+      ) : (
+        /* Premium tech gradient initial placeholder during offscreen to save bandwidth */
+        <div style={{
+          position: "absolute", inset: 0,
+          background: "linear-gradient(135deg, #18181b 0%, #09090b 100%)",
+          display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+          padding: "24px", border: "1px solid rgba(255,255,255,0.05)", borderRadius: "20px"
+        }}>
+          <div style={{
+            width: isMobile ? 56 : 72, height: isMobile ? 56 : 72, borderRadius: "50%",
+            background: "linear-gradient(135deg, #7c3aed 0%, #2563eb 100%)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            color: "#fff", fontSize: isMobile ? 20 : 26, fontWeight: 800,
+            boxShadow: "0 12px 24px rgba(124, 58, 237, 0.25)",
+            marginBottom: 16
+          }}>
+            {item.personName.split(" ").map(n => n[0]).join("")}
+          </div>
+          {/* Pulsing loading bar */}
+          <div style={{
+            width: 32, height: 3, borderRadius: 1.5,
+            background: "rgba(255,255,255,0.1)",
+            overflow: "hidden", position: "relative"
+          }}>
+            <div style={{
+              position: "absolute", left: 0, top: 0, bottom: 0, width: "50%",
+              background: "rgba(255,255,255,0.4)", borderRadius: 1.5,
+              animation: "reel-spin 1.5s infinite linear"
+            }} />
+          </div>
+        </div>
+      )}
 
       {/* Dark gradient overlay */}
       <div style={{

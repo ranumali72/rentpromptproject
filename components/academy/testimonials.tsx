@@ -238,11 +238,11 @@ const TestimonialCard = ({ item }: { item: (typeof testimonials)[0] & { img?: st
         </div>
 
         {/* Profile avatar — Large and thick border as per screenshot */}
-        <div className="absolute -bottom-8 right-6 z-20 w-16 h-16 rounded-full border-[4px] border-white shadow-[0_0_20px_rgba(255,255,255,0.2)] overflow-hidden bg-purple-600 flex items-center justify-center font-bold text-white">
+        <div className="absolute -bottom-8 right-6 z-20 w-16 h-16 rounded-full border-[4px] border-white shadow-[0_0_20px_rgba(255,255,255,0.2)] overflow-hidden bg-transparent flex items-center justify-center font-bold text-white">
           {item.img && !profileErr && inView ? (
-            <div className="w-full h-full relative flex items-center justify-center bg-purple-600">
+            <div className="w-full h-full relative flex items-center justify-center bg-transparent">
               {/* Premium vector profile icon acting as instant loading thumbnail */}
-              <div className="absolute inset-0 flex items-center justify-center bg-purple-600 z-0">
+              <div className="absolute inset-0 flex items-center justify-center bg-transparent z-0">
                 <svg className="w-8 h-8 text-white/50" viewBox="0 0 24 24" fill="currentColor">
                   <path fillRule="evenodd" d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.751 20.105a8.25 8.25 0 0116.498 0 .75.75 0 01-.437.695A18.683 18.683 0 0112 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 01-.437-.695z" clipRule="evenodd" />
                 </svg>
@@ -257,7 +257,7 @@ const TestimonialCard = ({ item }: { item: (typeof testimonials)[0] & { img?: st
               />
             </div>
           ) : item.img && !profileErr ? (
-            <div className="w-full h-full bg-purple-700/50 flex items-center justify-center animate-pulse">
+            <div className="w-full h-full bg-transparent flex items-center justify-center animate-pulse">
               <svg className="w-8 h-8 text-white/30" viewBox="0 0 24 24" fill="currentColor">
                 <path fillRule="evenodd" d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.751 20.105a8.25 8.25 0 0116.498 0 .75.75 0 01-.437.695A18.683 18.683 0 0112 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 01-.437-.695z" clipRule="evenodd" />
               </svg>
