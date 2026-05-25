@@ -163,7 +163,7 @@ const StagesSection = () => (
             </h2>
           </div>
           <div
-            className="w-full h-[240px] overflow-hidden flex flex-col justify-end p-6 mb-6 rounded-xl border border-white/20"
+            className="w-full h-[280px] overflow-hidden flex flex-col justify-end p-6 mb-6 rounded-xl border border-white/20 relative"
             style={{
               backgroundImage:
                 'url("https://testassets.rentprompts.com/download _25_webp - Upscaled-d6c3e7f2cdbe.webp")',
@@ -171,18 +171,21 @@ const StagesSection = () => (
               backgroundPosition: "center left",
             }}
           >
-            <h3 className="text-white text-2xl font-mackinac font-medium mb-1">
-              0-2 Yrs
-            </h3>
-            <p className="text-white text-sm font-normal font-figtree mb-4">
-              of Exp
-            </p>
-            <p className="text-[#FFFFFD99] text-sm font-normal font-figtree">
-              Stand out early by leveraging AI as your competitive edge. This stage is ideal for anyone looking for an AI course for beginners, helping you understand fundamentals, tools, and workflows while you learn AI tools through practical use cases.
-            </p>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent rounded-xl" />
+            <div className="relative z-10">
+              <h3 className="text-white text-2xl font-mackinac font-medium mb-1">
+                0-2 Yrs
+              </h3>
+              <p className="text-white text-sm font-normal font-figtree mb-2">
+                of Exp
+              </p>
+              <p className="text-[#FFFFFFCC] text-sm font-normal font-figtree">
+                Stand out early by leveraging AI as your competitive edge. 
+              </p>
+            </div>
           </div>
           <div
-            className="w-full h-[240px] overflow-hidden flex flex-col justify-end p-6 mb-6 rounded-xl border border-white/20"
+            className="w-full h-[280px] overflow-hidden flex flex-col justify-end p-6 mb-6 rounded-xl border border-white/20 relative"
             style={{
               backgroundImage:
                 'url("https://testassets.rentprompts.com/download _25_webp - Upscaled-d6c3e7f2cdbe.webp")',
@@ -190,18 +193,21 @@ const StagesSection = () => (
               backgroundPosition: "center center",
             }}
           >
-            <h3 className="text-white text-2xl font-mackinac font-medium mb-1">
-              3-8 Yrs
-            </h3>
-            <p className="text-white text-sm font-normal font-figtree mb-4">
-              of Exp
-            </p>
-            <p className="text-[#FFFFFD99] text-sm font-normal font-figtree">
-              Lead AI-driven projects and deliver impactful solutions.
-            </p>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent rounded-xl" />
+            <div className="relative z-10">
+              <h3 className="text-white text-2xl font-mackinac font-medium mb-1">
+                3-8 Yrs
+              </h3>
+              <p className="text-white text-sm font-normal font-figtree mb-2">
+                of Exp
+              </p>
+              <p className="text-[#FFFFFFCC] text-sm font-normal font-figtree">
+                Lead AI-driven projects and deliver impactful solutions.
+              </p>
+            </div>
           </div>
           <div
-            className="w-full h-[240px] overflow-hidden flex flex-col justify-end p-6 mb-6 rounded-xl border border-white/20"
+            className="w-full h-[280px] overflow-hidden flex flex-col justify-end p-6 mb-6 rounded-xl border border-white/20 relative"
             style={{
               backgroundImage:
                 'url("https://testassets.rentprompts.com/download _25_webp - Upscaled-d6c3e7f2cdbe.webp")',
@@ -209,15 +215,18 @@ const StagesSection = () => (
               backgroundPosition: "center right",
             }}
           >
-            <h3 className="text-white text-2xl font-mackinac font-medium mb-1">
-              10+ Yrs
-            </h3>
-            <p className="text-white text-sm font-normal font-figtree mb-4">
-              of Exp
-            </p>
-            <p className="text-[#FFFFFD99] text-sm font-normal font-figtree">
-              Manage AI teams and drive organizational transformation.
-            </p>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent rounded-xl" />
+            <div className="relative z-10">
+              <h3 className="text-white text-2xl font-mackinac font-medium mb-1">
+                10+ Yrs
+              </h3>
+              <p className="text-white text-sm font-normal font-figtree mb-2">
+                of Exp
+              </p>
+              <p className="text-[#FFFFFFCC] text-sm font-normal font-figtree">
+                Manage AI teams and drive organizational transformation.
+              </p>
+            </div>
           </div>
         </div>
       </section>

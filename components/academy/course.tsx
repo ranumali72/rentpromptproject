@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,10 +36,29 @@ const CourseSection = () => {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [mounted, setMounted] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const fetched = useRef(false);
 
   useEffect(() => {
     setMounted(true);
-    fetchCourses();
+
+    const el = sectionRef.current;
+    if (!el) return;
+
+    // Only fetch when section scrolls into view
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !fetched.current) {
+          fetched.current = true;
+          fetchCourses();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "300px" } // Pre-fetch 300px before scroll
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   const fetchCourses = async () => {
@@ -175,11 +194,13 @@ const CourseSection = () => {
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
           {/* Dark gradient for readability */}
-          <img
+          <Image
             src={resolveCourseImageUrl(course)}
             alt={course.title}
+            fill
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             loading={priority ? 'eager' : 'lazy'}
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 from-10% via-black/50 via-55% to-transparent" />
 
@@ -221,7 +242,7 @@ const CourseSection = () => {
 
   if (!mounted || loading) {
     return (
-      <section id="courses" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12">
+      <section ref={sectionRef} id="courses" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
           <div className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">FIND YOUR NEXT BIG STEP</div>
           <h2 className="heading-2 mb-6 sm:mb-8 text-secondary-foreground">Explore Courses</h2>
@@ -238,7 +259,7 @@ const CourseSection = () => {
   }
 
   return (
-    <section id="courses" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12">
+    <section ref={sectionRef} id="courses" className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <div className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">FIND YOUR NEXT BIG STEP</div>
         <h2 className="heading-2 mb-6 sm:mb-8 text-secondary-foreground">Explore Courses</h2>

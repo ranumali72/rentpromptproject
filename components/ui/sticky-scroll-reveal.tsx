@@ -70,7 +70,7 @@ export const StickyScroll = ({
               </motion.span>
             </div>
           ))}
-          <div className="h-40" />
+          <div className="lg:h-40 sm:h-20 h-10" />
         </div>
       </div>
       <motion.div

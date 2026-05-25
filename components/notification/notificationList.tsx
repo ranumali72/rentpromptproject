@@ -80,7 +80,7 @@ const NotificationList = ({
       <div className="flex-grow flex items-start gap-3">
         <div className="flex-grow">
           <div
-            className={`text-sm font-medium line-clamp-3 ${
+            className={`text-sm font-medium line-clamp-3 break-all ${
               notif?.read ? "text-muted-foreground" : "text-muted-foreground"
             }`}
           >
