@@ -52,7 +52,7 @@ export default function GenerateMasonryGallery({ onRemix }: GenerateMasonryGalle
   useEffect(() => {
     if (hasFetchedRef.current) return;
     hasFetchedRef.current = true;
-    load("trending");
+    load("newest");
   }, [load]);
 
   return (

@@ -110,7 +110,7 @@ export default function WorkshopEnrollCTA({
         <div className="lg:hidden text-left mb-10 space-y-4">
           <p className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">YOUR SEAT IS WAITING</p>
           <h2 className="heading-2 mb-2 text-secondary-foreground">One Decision. <br/> <span className="text-secondary-foreground">{priceDisplay}.</span></h2>
-          <p className="text-white/40 text-base md:text-lg font-medium max-w-2xl">Stop learning about AI. Start shipping with it.</p>
+          <p className="text-white/40 text-base md:text-lg font-medium max-w-2xl">Learn AI by creating real products and earning from them.</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start">
@@ -122,7 +122,7 @@ export default function WorkshopEnrollCTA({
               <h2 className="heading-2 mb-2 text-secondary-foreground">
                 One Decision. <br /> <span className="text-secondary-foreground">{priceDisplay}.</span>
               </h2>
-              <h3 className="text-white/40 text-base md:text-lg font-medium max-w-2xl">What happens after you register</h3>
+              <h3 className="text-white/40 text-base md:text-lg font-medium max-w-2xl">Learn AI by creating real products and earning from them.</h3>
             </div>
 
             <div className="space-y-5">
@@ -224,7 +224,7 @@ export default function WorkshopEnrollCTA({
 
                   {/* Steps moved inside the card for mobile */}
                   <div className="pt-8 border-t border-white/5 space-y-6">
-                    <h3 className="text-white/90 text-sm font-black uppercase tracking-[0.2em]">What happens after you register</h3>
+                    {/* <h3 className="text-white/90 text-sm font-black uppercase tracking-[0.2em]">What happens after you register</h3> */}
                     <div className="space-y-5">
                       {registerSteps.map((step, i) => (
                         <div key={i} className="flex gap-4 items-start">

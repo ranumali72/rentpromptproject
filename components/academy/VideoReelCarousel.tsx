@@ -14,11 +14,6 @@ export interface ReelItem {
 
 // ────────────────────────────────────────────────────────────
 // 🎬 ACADEMY REELS DATA — Sirf yahan edit karo
-//
-// Nayi video add karna ho:
-//   1. Payload Media mein video upload karo
-//   2. Filename neeche paste karo
-//   3. Dono pages (ai-academy + workshop) automatic update ho jayenge!
 // ────────────────────────────────────────────────────────────
 export const ACADEMY_CAROUSEL: ReelItem[] = [
   {
@@ -45,56 +40,21 @@ export const ACADEMY_CAROUSEL: ReelItem[] = [
     designation: "Developer -> CTO",
     videoUrl: `https://assets.rentprompts.com/WhatsApp%20Video%202026-04-30%20at%207-bb1bed4860ba.mp4`,
   },
-  //   {
-  //   id: "5",
-  //   personName: "ANSHIKA MATHUR",
-  //   designation: "Designation 5",
-  //   videoUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/downloaded-video (3)-78d5ef842b89.mp4`,
-  // },
-  // {
-  //   id: "6",
-  //   personName: "PRIYA PATIDAR",
-  //   designation: "Designation 6",
-  //   videoUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Demo_Video_Tutorial-dfedb4f07f0b.webm`,
-  // },
-  // {
-  //   id: "7",
-  //   personName: "TISHA JOSHI",
-  //   designation: "Designation 7",
-  //   videoUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/8120416-hd_1080_1920_25fps-506cab3088ab.mp4`,
-  // },
-  // {
-  //   id: "8",
-  //   personName: "GARIMA GOSWAMI",
-  //   designation: "Designation 8",
-  //   videoUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Sample Video-eb084412966d-2f37676cca9a-0583c16ff9e8.mp4`,
-  // },
 ];
 
 // ── Inline SVG Icons ─────────────────────────────────────────
-const IconPlay = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="white" stroke="none">
-    <polygon points="5 3 19 12 5 21 5 3" />
-  </svg>
-);
-const IconPause = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="white" stroke="none">
-    <rect x="6" y="4" width="4" height="16" rx="1" />
-    <rect x="14" y="4" width="4" height="16" rx="1" />
-  </svg>
-);
 const IconVolumeX = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
     <path d="M11 5L6 9H2v6h4l5 4V5z" fill="white" stroke="none" />
-    <line x1="23" y1="9" x2="17" y2="15" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
-    <line x1="17" y1="9" x2="23" y2="15" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+    <line x1="23" y1="9" x2="17" y2="15" stroke="white" strokeWidth="2.5" strokeLinecap="round" />
+    <line x1="17" y1="9" x2="23" y2="15" stroke="white" strokeWidth="2.5" strokeLinecap="round" />
   </svg>
 );
 const IconVolume = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
     <path d="M11 5L6 9H2v6h4l5 4V5z" fill="white" stroke="none" />
-    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" stroke="white" strokeWidth="2" strokeLinecap="round" fill="none"/>
-    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" stroke="white" strokeWidth="2" strokeLinecap="round" fill="none"/>
+    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" stroke="white" strokeWidth="2" strokeLinecap="round" fill="none" />
+    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" stroke="white" strokeWidth="2" strokeLinecap="round" fill="none" />
   </svg>
 );
 const IconMaximize = () => (
@@ -103,209 +63,370 @@ const IconMaximize = () => (
   </svg>
 );
 
-// ── Single Card Component ─────────────────────────────────────
-const ReelCard = ({ 
+// ── Style constants ───────────────────────────────────────────
+const miniBtnStyle: React.CSSProperties = {
+  width: 36, height: 36, borderRadius: "50%",
+  background: "rgba(0,0,0,0.6)", border: "1px solid rgba(255,255,255,0.3)",
+  backdropFilter: "blur(10px)", display: "flex", alignItems: "center", justifyContent: "center",
+  cursor: "pointer", padding: 0
+};
+
+// Seconds of preview clip before looping
+const PREVIEW_SECS = 6;
+
+// ── Single Card ───────────────────────────────────────────────
+// Behavior:
+//   • Card scrolls into view   → src loaded, 7s muted preview plays on loop
+//   • User clicks              → full video plays with sound (this card is "active")
+//   • Another card is clicked  → this card goes BACK to 7s muted preview loop
+//   • Card scrolls out         → preview pauses (bandwidth saved)
+const ReelCard = ({
   item,
   instanceId,
-  isMobile, 
-  isUnmuted, 
-  onUnmute 
-}: { 
+  isMobile,
+  isUnmuted,
+  onUnmute,
+  isActivePlay,  // true = this card owns full-play
+  onActivate,    // call when user claims full-play ownership
+}: {
   item: ReelItem;
   instanceId: string;
   isMobile: boolean;
   isUnmuted: boolean;
   onUnmute: (id: string) => void;
+  isActivePlay: boolean;
+  onActivate: () => void;
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const wasActiveRef = useRef(false);  // did this card ever enter full-play?
+  const srcLoadedRef = useRef(false);  // has src been assigned?
+
+  const [isPlaying, setIsPlaying] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [previewOn, setPreviewOn] = useState(false);  // muted 7s loop running
+  const [isBuffering, setIsBuffering] = useState(false);
 
   const width = isMobile ? 180 : 250;
   const height = isMobile ? 320 : 445;
 
-  // Sync muted state with parent
-  useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.muted = !isUnmuted;
+  // ── Helper: assign src once (no load() — browser respects preload="none") ──
+  const ensureSrc = (v: HTMLVideoElement) => {
+    if (!srcLoadedRef.current) {
+      v.src = item.videoUrl;
+      // Do NOT call v.load() — that forces download ignoring preload="none"
+      // Browser will start buffering only when play() is called
+      srcLoadedRef.current = true;
     }
-  }, [isUnmuted]);
+  };
 
-  const togglePlay = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  // ── Helper: start muted 7s preview ────────────────────────
+  const startPreview = (v: HTMLVideoElement) => {
+    v.muted = true;
+    v.currentTime = 0;
+    v.play().then(() => setPreviewOn(true)).catch(() => { });
+  };
 
-    // If in fullscreen, let native controls handle it
-    if (document.fullscreenElement === videoRef.current ||
-        (document as any).webkitFullscreenElement === videoRef.current) return;
+  // ── 1. IntersectionObserver: preview on scroll ─────────────
+  //    Only when NOT in full-play mode
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card || isActivePlay) return;
 
+    const obs = new IntersectionObserver(([entry]) => {
+      const v = videoRef.current;
+      if (!v || isActivePlay) return;
+
+      if (entry.isIntersecting) {
+        ensureSrc(v);
+        startPreview(v);
+      } else {
+        if (!v.paused) v.pause();
+        setPreviewOn(false);
+      }
+    }, { threshold: 0.35 });
+
+    obs.observe(card);
+    return () => obs.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item.videoUrl, isActivePlay]);
+
+  // ── 2. Preview loop: reset to 0 after PREVIEW_SECS ─────────
+  useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
+    const tick = () => {
+      if (!isActivePlay && v.currentTime >= PREVIEW_SECS) {
+        v.currentTime = 0;
+      }
+    };
+    v.addEventListener("timeupdate", tick);
+    return () => v.removeEventListener("timeupdate", tick);
+  }, [isActivePlay]);
 
+  // ── 3. isActivePlay → false: go back to preview ────────────
+  useEffect(() => {
+    if (isActivePlay) {
+      wasActiveRef.current = true;
+      return;
+    }
+    if (!wasActiveRef.current) return;  // never was active
+    const v = videoRef.current;
+    if (!v) return;
+    wasActiveRef.current = false;
+    setIsPlaying(false);
+    // ⚠️ DO NOT call onUnmute("") here!
+    // That would erase the newly-active card's unmuted state.
+    // Just mute THIS video element directly.
+    v.muted = true;
+    startPreview(v);        // restart 7s preview
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isActivePlay]);
+
+  // ── 4. Card click: claim ownership OR pause/play ────────────
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const v = videoRef.current;
+    if (!v) return;
+    if (document.fullscreenElement === v || (document as any).webkitFullscreenElement === v) return;
+
+    if (!isActivePlay) {
+      // Claim full-play
+      ensureSrc(v);
+      onActivate();
+      onUnmute(instanceId);
+      setPreviewOn(false);
+      v.muted = false;
+      if (v.paused) {
+        setIsBuffering(true);
+        v.play()
+          .then(() => { setIsPlaying(true); setIsBuffering(false); })
+          .catch(() => setIsBuffering(false));
+      } else {
+        setIsPlaying(true);
+      }
+      return;
+    }
+
+    // Already active: toggle pause/play
     if (v.paused) {
-      // Video is paused → play and unmute
-      v.play().catch(() => {});
+      v.play().catch(() => { });
       setIsPlaying(true);
-      onUnmute(instanceId);
-    } else if (v.muted) {
-      // Video is playing muted (autoplay state) → just unmute, don't pause
-      onUnmute(instanceId);
     } else {
-      // Video is playing and unmuted → pause
       v.pause();
       setIsPlaying(false);
     }
   };
 
+  // ── 5. Muted sync ──────────────────────────────────────────
+  useEffect(() => {
+    const v = videoRef.current;
+    if (v && isActivePlay) v.muted = !isUnmuted;
+  }, [isUnmuted, isActivePlay]);
+
+  // ── 6. Mute button ─────────────────────────────────────────
   const toggleMute = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!videoRef.current) return;
-    if (!isUnmuted) {
-      onUnmute(instanceId);
-    } else {
-      onUnmute(""); // Mute all
-    }
+    if (!isUnmuted) onUnmute(instanceId);
+    else onUnmute("");
   };
 
+  // ── 7. Fullscreen ──────────────────────────────────────────
   const toggleFullscreen = (e: React.MouseEvent) => {
     e.stopPropagation();
     const v = videoRef.current;
-    if (v) {
-      if (v.requestFullscreen) v.requestFullscreen();
-      else if ((v as any).webkitRequestFullscreen) (v as any).webkitRequestFullscreen();
-      else if ((v as any).webkitEnterFullscreen) (v as any).webkitEnterFullscreen(); // iOS
-      
-      // Auto unmute and notify parent when going fullscreen
+    if (!v) return;
+    if (!isActivePlay) {
+      ensureSrc(v);
+      onActivate();
       onUnmute(instanceId);
+      v.muted = false;
+      if (v.paused) v.play().catch(() => { });
+      setIsPlaying(true);
     }
+    if (v.requestFullscreen) v.requestFullscreen();
+    else if ((v as any).webkitRequestFullscreen) (v as any).webkitRequestFullscreen();
+    else if ((v as any).webkitEnterFullscreen) (v as any).webkitEnterFullscreen();
+    onUnmute(instanceId);
   };
 
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
+  // ── 8. Fullscreen change ────────────────────────────────────
   useEffect(() => {
-    const handleFS = () => {
+    const onFS = () => {
       const v = videoRef.current;
       const isFS = document.fullscreenElement === v || (document as any).webkitFullscreenElement === v;
       setIsFullscreen(isFS);
-      if (isFS) {
-        onUnmute(instanceId);
-      }
+      if (isFS) onUnmute(instanceId);
     };
-    document.addEventListener("fullscreenchange", handleFS);
-    document.addEventListener("webkitfullscreenchange", handleFS);
+    document.addEventListener("fullscreenchange", onFS);
+    document.addEventListener("webkitfullscreenchange", onFS);
     return () => {
-      document.removeEventListener("fullscreenchange", handleFS);
-      document.removeEventListener("webkitfullscreenchange", handleFS);
+      document.removeEventListener("fullscreenchange", onFS);
+      document.removeEventListener("webkitfullscreenchange", onFS);
     };
   }, [onUnmute, instanceId]);
 
-  // Auto-mute when scrolling away
+  // ── 9. Pause active card when scrolled out ─────────────────
   useEffect(() => {
-    const card = videoRef.current?.parentElement;
-    if (!card) return;
+    const card = cardRef.current;
+    if (!card || !isActivePlay) return;
+    const obs = new IntersectionObserver(([entry]) => {
+      const v = videoRef.current;
+      if (!v) return;
+      if (!entry.isIntersecting) {
+        if (!v.paused) { v.pause(); setIsPlaying(false); }
+        v.muted = true; // mute directly — don't wipe global unmuted state
+        startPreview(v);     // return to preview while off-screen
+      }
+    }, { threshold: 0.1 });
+    obs.observe(card);
+    return () => obs.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isActivePlay, isUnmuted, onUnmute]);
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting && isUnmuted) {
-          onUnmute(""); // Mute this and all others
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    observer.observe(card);
-    return () => observer.disconnect();
-  }, [isUnmuted, onUnmute, instanceId]);
+  const hasContent = previewOn || isActivePlay || srcLoadedRef.current;
 
   return (
     <div
+      ref={cardRef}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      onClick={togglePlay} // Clicking the card toggles play and unmutes
+      onClick={handleClick}
       style={{
-        position: "relative",
-        flexShrink: 0,
-        borderRadius: "20px",
-        overflow: "hidden",
-        width: width,
-        height: height,
+        position: "relative", flexShrink: 0, borderRadius: "20px",
+        overflow: "hidden", width, height,
         transition: "transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
         transform: isHovered ? "translateY(-10px) scale(1.02)" : "scale(1)",
         boxShadow: isHovered ? "0 25px 50px rgba(0,0,0,0.5)" : "none",
-        background: "#18181b",
-        marginRight: isMobile ? 16 : 28,
-        cursor: "pointer"
+        background: "#18181b", marginRight: isMobile ? 16 : 28, cursor: "pointer"
       }}
     >
+      {/* Video — no src until first visible in viewport */}
       <video
         ref={videoRef}
-        src={item.videoUrl}
         poster={item.thumbnailUrl}
-        loop autoPlay muted playsInline preload="metadata"
+        playsInline muted
+        preload="none"
         controlsList="nodownload"
-        style={{ 
-          position: "absolute", 
-          inset: 0, 
-          width: "100%", 
-          height: "100%", 
-          // Normal mode: cover. Fullscreen: contain (to avoid cutting)
+        onPlay={() => { if (isActivePlay) setIsPlaying(true); }}
+        onPause={() => { if (isActivePlay) setIsPlaying(false); }}
+        onWaiting={() => setIsBuffering(true)}
+        onCanPlay={() => setIsBuffering(false)}
+        style={{
+          position: "absolute", inset: 0, width: "100%", height: "100%",
           objectFit: isFullscreen ? "contain" : "cover",
-          background: isFullscreen ? "black" : "transparent"
+          background: isFullscreen ? "black" : "transparent",
+          opacity: hasContent ? 1 : 0, transition: "opacity 0.5s"
         }}
       />
-      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.2) 50%, transparent 100%)", zIndex: 1 }} />
 
-      {/* Controls visible on hover */}
-      <div style={{ 
+      {/* Placeholder shown before any video content */}
+      {!hasContent && (
+        <div style={{
+          position: "absolute", inset: 0,
+          background: item.thumbnailUrl
+            ? `url(${item.thumbnailUrl}) center/cover no-repeat`
+            : "linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%)",
+        }} />
+      )}
+
+      {/* Dark gradient overlay */}
+      <div style={{
+        position: "absolute", inset: 0, zIndex: 1,
+        background: "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.15) 55%, transparent 100%)"
+      }} />
+
+      {/* Buffering spinner */}
+      {isBuffering && (
+        <div style={{
+          position: "absolute", inset: 0, zIndex: 25,
+          display: "flex", alignItems: "center", justifyContent: "center"
+        }}>
+          <div style={{
+            width: 32, height: 32, borderRadius: "50%",
+            border: "3px solid rgba(255,255,255,0.15)",
+            borderTopColor: "rgba(255,255,255,0.8)",
+            animation: "reel-spin 0.7s linear infinite"
+          }} />
+        </div>
+      )}
+
+      {/* Top controls: mute + fullscreen (on hover) */}
+      <div style={{
         position: "absolute", inset: 0, zIndex: 10,
         display: "flex", flexDirection: "column", justifyContent: "space-between",
         padding: "16px", opacity: isHovered ? 1 : 0, transition: "opacity 0.3s"
       }}>
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-          <button onClick={toggleMute} style={miniBtnStyle}>
-            {!isUnmuted ? <IconVolumeX /> : <IconVolume />}
-          </button>
+          {isActivePlay && (
+            <button onClick={toggleMute} style={miniBtnStyle}>
+              {!isUnmuted ? <IconVolumeX /> : <IconVolume />}
+            </button>
+          )}
           <button onClick={toggleFullscreen} style={miniBtnStyle}>
             <IconMaximize />
           </button>
         </div>
-
-        {/* Large Center Play Button (YouTube Style) */}
-        <div 
-          onClick={togglePlay}
-          style={{ 
-            position: "absolute", 
-            top: "50%", 
-            left: "50%", 
-            transform: "translate(-50%, -50%)",
-            opacity: isPlaying ? 0 : 1,
-            transition: "opacity 0.3s ease, transform 0.3s ease",
-            scale: isPlaying ? "0.8" : "1",
-            zIndex: 20
-          }}
-        >
-          <div style={{
-            width: isMobile ? 64 : 80,
-            height: isMobile ? 64 : 80,
-            borderRadius: "50%",
-            background: "rgba(255,255,255,0.25)",
-            backdropFilter: "blur(12px)",
-            border: "1px solid rgba(255,255,255,0.4)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            boxShadow: "0 0 30px rgba(0,0,0,0.2)"
-          }}>
-            <div style={{ marginLeft: 5 }}>
-              <svg width={isMobile ? 32 : 40} height={isMobile ? 32 : 40} viewBox="0 0 24 24" fill="white">
-                <path d="M5 3l14 9-14 9V3z" />
-              </svg>
-            </div>
-          </div>
-        </div>
-
         <div />
       </div>
 
+      {/* Center play button
+          Preview: dimmer — hints "tap for full video"
+          Full play: visible only when paused */}
+      {/* Play/Pause button — only visible when user has manually activated this card */}
+      {isActivePlay && (
+        <div
+          onClick={handleClick}
+          style={{
+            position: "absolute", top: "50%", left: "50%",
+            transform: "translate(-50%, -50%)",
+            opacity: (isPlaying && !isHovered) ? 0 : 1,
+            transition: "opacity 0.3s ease",
+            zIndex: 20,
+            pointerEvents: isPlaying && !isHovered ? "none" : "auto"
+          }}
+        >
+          <div style={{
+            width: isMobile ? 64 : 80, height: isMobile ? 64 : 80, borderRadius: "50%",
+            background: "rgba(255,255,255,0.25)",
+            backdropFilter: "blur(12px)",
+            border: "1px solid rgba(255,255,255,0.4)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            boxShadow: "0 0 30px rgba(0,0,0,0.3)",
+            transition: "background 0.3s"
+          }}>
+            <div style={{ marginLeft: isPlaying ? 0 : 5 }}>
+              {isPlaying ? (
+                <svg width={isMobile ? 28 : 36} height={isMobile ? 28 : 36} viewBox="0 0 24 24" fill="white">
+                  <rect x="6" y="4" width="4" height="16" rx="1" />
+                  <rect x="14" y="4" width="4" height="16" rx="1" />
+                </svg>
+              ) : (
+                <svg width={isMobile ? 28 : 36} height={isMobile ? 28 : 36} viewBox="0 0 24 24" fill="white">
+                  <path d="M5 3l14 9-14 9V3z" />
+                </svg>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* "Preview" badge */}
+      {/* {previewOn && !isActivePlay && (
+        <div style={{
+          position: "absolute", top: 12, left: 12, zIndex: 15,
+          background: "rgba(0,0,0,0.45)", backdropFilter: "blur(8px)",
+          border: "1px solid rgba(255,255,255,0.12)",
+          borderRadius: 20, padding: "3px 10px",
+          color: "rgba(255,255,255,0.65)", fontSize: 10, fontWeight: 600,
+          letterSpacing: "0.05em", textTransform: "uppercase"
+        }}>
+          Preview
+        </div>
+      )} */}
+
+      {/* Name + Designation */}
       <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "16px", zIndex: 5 }}>
         <p style={{ color: "#fff", fontSize: isMobile ? 14 : 17, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.02em", margin: 0 }}>
           {item.personName}
@@ -320,20 +441,7 @@ const ReelCard = ({
   );
 };
 
-const miniBtnStyle: React.CSSProperties = {
-  width: 36, height: 36, borderRadius: "50%",
-  background: "rgba(0,0,0,0.6)", border: "1px solid rgba(255,255,255,0.3)",
-  backdropFilter: "blur(10px)", display: "flex", alignItems: "center", justifyContent: "center",
-  cursor: "pointer", padding: 0
-};
-
-const playBtnStyle: React.CSSProperties = {
-  width: 56, height: 56, borderRadius: "50%", background: "rgba(255,255,255,0.2)",
-  backdropFilter: "blur(10px)", border: "1.5px solid rgba(255,255,255,0.4)",
-  display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer"
-};
-
-// ── Main Carousel Component ────────────────────────────────────
+// ── Main Carousel ─────────────────────────────────────────────
 interface VideoReelCarouselProps {
   reels: ReelItem[];
   badge?: string;
@@ -341,19 +449,21 @@ interface VideoReelCarouselProps {
   subtitle?: string;
 }
 
-const VideoReelCarousel = ({ 
-  reels, 
-  badge = "Real students. Real results.", 
-  title, 
-  subtitle = "They didn’t just learn AI — they used it to start earning." 
+const VideoReelCarousel = ({
+  reels,
+  badge = "Real learners. Real results.",
+  title,
+  subtitle = "They didn't just learn AI — they used it to start earning.",
 }: VideoReelCarouselProps) => {
   const [isMobile, setIsMobile] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
-  const [unmutedReelId, setUnmutedReelId] = useState<string>("");
+  const [isInteracting, setIsInteracting] = useState(false);
+  const [unmutedReelId, setUnmutedReelId] = useState("");
+  // Only ONE card can be in full-play at a time; others stay in 7s preview loop
+  const [activeId, setActiveId] = useState("");
 
   useEffect(() => {
-    // <= 1366px = mobile/tablet (includes iPad Pro at 1024px) → always marquee
-    const check = () => setIsMobile(window.innerWidth <= 1366);
+    const check = () => setIsMobile(window.innerWidth < 1024);
     check();
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
@@ -361,94 +471,107 @@ const VideoReelCarousel = ({
 
   if (!reels?.length) return null;
 
-  const MARQUEE_THRESHOLD = 4; // Desktop: marquee only if MORE than 4 videos
-  // Mobile/iPad: always marquee. Desktop: only if > 4 videos
-  const useMarquee = isMobile || reels.length > MARQUEE_THRESHOLD;
+  const useScroll = isMobile || reels.length > 4;
+  const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Double the reels only for marquee (seamless loop)
-  const displayReels = useMarquee ? [...reels, ...reels] : reels;
+  useEffect(() => {
+    if (!useScroll) return;
+    let animationFrameId: number;
+    let accumulator = 0;
 
+    const scrollStep = () => {
+      if (!isPaused && scrollRef.current) {
+        // Accumulate sub-pixels to ensure smooth integer scrolling
+        accumulator += 0.5;
+        if (accumulator >= 1) {
+          scrollRef.current.scrollLeft += 1;
+          accumulator -= 1;
+        }
 
+        // Loop back to start if hit the end
+        if (scrollRef.current.scrollLeft >= (scrollRef.current.scrollWidth - scrollRef.current.clientWidth - 1)) {
+          scrollRef.current.scrollLeft = 0;
+        }
+      }
+      animationFrameId = requestAnimationFrame(scrollStep);
+    };
+
+    animationFrameId = requestAnimationFrame(scrollStep);
+    return () => cancelAnimationFrame(animationFrameId);
+  }, [isPaused, useScroll]);
+
+  const renderCard = (reel: ReelItem, idx: number, forceMobile = false) => {
+    const instanceId = `${reel.id}-${idx}`;
+    return (
+      <ReelCard
+        key={instanceId}
+        item={reel}
+        instanceId={instanceId}
+        isMobile={forceMobile || isMobile}
+        isUnmuted={unmutedReelId === instanceId}
+        onUnmute={setUnmutedReelId}
+        isActivePlay={activeId === instanceId}
+        onActivate={() => setActiveId(instanceId)}
+      />
+    );
+  };
+
+  const handleInteractionStart = () => {
+    setIsPaused(true);
+    setIsInteracting(true);
+  };
+
+  const handleInteractionEnd = () => {
+    setIsPaused(false);
+    setIsInteracting(false);
+  };
 
   return (
-    <section 
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
+    <section
+      onMouseEnter={handleInteractionStart}
+      onMouseLeave={handleInteractionEnd}
+      onTouchStart={handleInteractionStart}
+      onTouchEnd={handleInteractionEnd}
       className="max-w-[1400px] mx-auto px-4 sm:px-6"
-      // style={{ width: "100%", padding: isMobile ? "48px 0" : "80px 0", background: "#09090b", overflow: "hidden" }}
     >
       <div className="relative py-8 sm:py-12 md:py-16 overflow-hidden">
         <div style={{ marginBottom: isMobile ? 32 : 56 }}>
-          <p className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">{badge}</p>
-             <h2 className="heading-2 mb-2 text-secondary-foreground">
-       People Who Actually Built
-      </h2>
+          <p className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">
+            {badge}
+          </p>
+          <h2 className="heading-2 mb-2 text-secondary-foreground">
+            People Who Actually Built
+          </h2>
           <p className="text-white/40 text-base md:text-lg font-medium max-w-2xl">{subtitle}</p>
         </div>
-     
 
-      {useMarquee ? (
-        // ── Marquee Slider (6+ videos) ──────────────────────────
-        <div style={{ width: "100%", overflow: "hidden" }}>
-          <div 
-            style={{ 
-              display: "flex", 
-              width: "max-content",
-              animation: `marquee 40s linear infinite`,
-              animationPlayState: isPaused ? "paused" : "running"
-            }}
+        {useScroll ? (
+          // Scrollable list: mobile + tablet (also desktop if > 4 videos)
+          <div
+            ref={scrollRef}
+            className={`flex flex-nowrap overflow-x-auto gap-4 sm:gap-6 pb-6 pt-2 no-scrollbar ${isInteracting ? 'snap-x snap-mandatory' : ''}`}
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
           >
-            {displayReels.map((reel, idx) => {
-              const instanceId = `${reel.id}-${idx}`;
-              return (
-                <ReelCard 
-                  key={instanceId}
-                  item={reel}
-                  instanceId={instanceId}
-                  isMobile={isMobile}
-                  isUnmuted={unmutedReelId === instanceId}
-                  onUnmute={setUnmutedReelId}
-                />
-              );
-            })}
+            {/* Duplicate reels array once for smoother looping experience */}
+            {[...reels, ...reels].map((reel, idx) => (
+              <div key={idx} className={`${isInteracting ? 'snap-start' : ''} shrink-0`}>
+                {renderCard(reel, idx, isMobile)}
+              </div>
+            ))}
           </div>
-        </div>
-      ) : (
-        // ── Static Centered Layout (5 or fewer videos) ──────────
-        <div style={{ 
-          maxWidth: 1400, 
-          margin: "0 auto", 
-          padding: isMobile ? "0 16px" : "0 32px",
-          display: "flex", 
-          gap: isMobile ? 16 : 28, 
-          justifyContent: "center",
-          flexWrap: isMobile ? "nowrap" : "wrap",
-          overflowX: isMobile ? "auto" : "visible",
-          scrollbarWidth: "none",
-        }}>
-          {reels.map((reel, idx) => {
-            const instanceId = `${reel.id}-${idx}`;
-            return (
-              <ReelCard 
-                key={instanceId}
-                item={reel}
-                instanceId={instanceId}
-                isMobile={isMobile}
-                isUnmuted={unmutedReelId === instanceId}
-                onUnmute={setUnmutedReelId}
-              />
-            );
-          })}
-        </div>
-      )}
+        ) : (
+          // Static 4-card grid: large desktop only
+          <div className="flex flex-nowrap justify-center">
+            {reels.slice(0, 4).map((reel, idx) => renderCard(reel, idx, false))}
+          </div>
+        )}
 
-      <style jsx>{`
-        @keyframes marquee {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-      `}</style>
-       </div>
+        <style jsx>{`
+          @keyframes reel-spin {
+            to { transform: rotate(360deg); }
+          }
+        `}</style>
+      </div>
     </section>
   );
 };

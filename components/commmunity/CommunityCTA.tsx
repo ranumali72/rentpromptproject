@@ -8,6 +8,7 @@ import { useAuthModal } from "@/components/Auth/AuthModal";
 
 export default function CommunityCTA() {
   const { openModal } = useAuthModal();
+ 
 
   return (
     <section className="py-4 relative overflow-hidden">
