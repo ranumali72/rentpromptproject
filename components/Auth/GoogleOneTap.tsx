@@ -39,8 +39,18 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
       return;
     }
 
-    const isAcademyRoute = pathname ? (pathname === '/ai-academy' || pathname.startsWith('/ai-academy/')) : false;
-    if (isAcademyRoute) {
+    const shouldSuppress = pathname ? (
+      // AI Academy routes
+      pathname === '/ai-academy' || pathname.startsWith('/ai-academy/') ||
+      // Specific checkouts
+      pathname === '/checkout/course' || pathname.startsWith('/checkout/course/') ||
+      pathname === '/checkout/workshop' || pathname.startsWith('/checkout/workshop/') ||
+      // Specific success pages
+      pathname === '/thank-you/course-success' || pathname.startsWith('/thank-you/course-success/') ||
+      pathname === '/thank-you/workshop-success' || pathname.startsWith('/thank-you/workshop-success/')
+    ) : false;
+
+    if (shouldSuppress) {
       window.google?.accounts?.id?.cancel?.();
       return;
     }
