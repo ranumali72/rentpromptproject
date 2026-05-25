@@ -96,7 +96,6 @@ export default function CommunityEngagement() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [page, setPage] = useState(1);
 
-  const observerTarget = React.useRef(null);
   const listContainerRef = React.useRef<HTMLDivElement>(null);
   
   // Carousel Scroll Logic
@@ -233,25 +232,14 @@ export default function CommunityEngagement() {
     setLoadingMore(false);
   };
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      entries => {
-        if (entries[0].isIntersecting && hasMore && !loadingMore) {
-          loadMoreEarners();
-        }
-      },
-      {
-        root: listContainerRef.current,  // watch inside the list box, not the full viewport
-        threshold: 0.1,                  // fire as soon as 10% of target is visible
-      }
-    );
-
-    if (observerTarget.current) {
-        observer.observe(observerTarget.current);
+  const handleListScroll = () => {
+    const el = listContainerRef.current;
+    if (!el || loadingMore || !hasMore) return;
+    // Fire when within 100px of the bottom of the scroll container
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 100) {
+      loadMoreEarners();
     }
-
-    return () => observer.disconnect();
-  }, [hasMore, loadingMore, page]);
+  };
 
   return (
     <section className="py-4 relative overflow-hidden">
@@ -430,7 +418,7 @@ export default function CommunityEngagement() {
 
                             {/* List (Rank 4+) - Scrollable Container */}
                             {topEarners.length > 3 && (
-                                <div ref={listContainerRef} className="bg-card/40 backdrop-blur-md rounded-2xl border border-white/10 divide-y divide-white/5 overflow-hidden shadow-2xl relative z-20 top-[-20px] mx-auto max-w-3xl max-h-[400px] overflow-y-auto no-scrollbar scroll-smooth">
+                                <div ref={listContainerRef} onScroll={handleListScroll} className="bg-card/40 backdrop-blur-md rounded-2xl border border-white/10 divide-y divide-white/5 overflow-hidden shadow-2xl relative z-20 top-[-20px] mx-auto max-w-3xl max-h-[400px] overflow-y-auto no-scrollbar scroll-smooth">
                                     {topEarners.slice(3).map((creator, index) => {
                                         const actualRank = index + 4;
                                         const prevEarner = topEarners[index + 2]; // 3 is index 2
@@ -484,12 +472,10 @@ export default function CommunityEngagement() {
                                         );
                                     })}
                                     
-                                    {hasMore && (
-                                        <div ref={observerTarget} className="py-6 flex justify-center w-full bg-white/5">
-                                            {loadingMore ? (
+                                    {(hasMore || loadingMore) && (
+                                        <div className="py-6 flex justify-center w-full">
+                                            {loadingMore && (
                                                 <Loader2 className="w-6 h-6 text-primary animate-spin" />
-                                            ) : (
-                                                <div className="h-4" />
                                             )}
                                         </div>
                                     )}
@@ -558,7 +544,13 @@ export default function CommunityEngagement() {
                         </div>
                      ) : (
                         <div className="p-8 text-center text-muted-foreground bg-card/30 rounded-2xl border border-dashed border-border/50">
-                            No earnings data available yet.
+                            {timeFilter === 'week'
+                                ? 'No earners available this week'
+                                : timeFilter === 'month'
+                                ? 'No earners available this month'
+                                : sourceFilter !== 'all'
+                                ? `No ${sourceFilter} earnings recorded yet`
+                                : 'No earnings data available'}
                         </div>
                      )}
                 </div>

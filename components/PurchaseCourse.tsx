@@ -99,6 +99,8 @@ const PurchasesPage = ({
     setShowAllDescription(purchase);
   };
 
+  const validPurchases = purchases.filter((purchase: any) => purchase?.course && typeof purchase.course === 'object');
+
   return (
     <>
       <Loader />
@@ -115,7 +117,7 @@ const PurchasesPage = ({
           </div>
         </div>
 
-        {purchases.length === 0 ? (
+        {validPurchases.length === 0 ? (
           <div className="text-center mt-20 mb-20 text-muted-foreground">
             <div className="flex flex-col items-center gap-4">
               <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center">
@@ -136,7 +138,7 @@ const PurchasesPage = ({
           <>
             {/* Courses Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 py-4 sm:py-6">
-              {purchases.map((purchase: any) => (
+              {validPurchases.map((purchase: any) => (
                 <div
                   key={purchase.id}
                   className="bg-card border border-border p-4 sm:p-6 rounded-lg 
@@ -228,7 +230,7 @@ const PurchasesPage = ({
                       onClick={loadMorePurchases}
                       className="text-sm px-4 py-2 h-auto"
                     >
-                      Load More ({purchases.length} of {pagination.totalDocs})
+                      Load More ({validPurchases.length} of {pagination.totalDocs})
                     </Button>
                   )}
                 </div>

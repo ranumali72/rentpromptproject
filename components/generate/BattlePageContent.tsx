@@ -9,7 +9,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import confetti from 'canvas-confetti';
-import { fetchBattlePairs, voteBattle, fetchLeaderboardStats, getMyRank, fetchBattleHistory, LeaderboardUser, LeaderboardGeneration, BattleHistoryItem } from '@/services/community/communityServices';
+import { fetchBattlePairs, voteBattle, fetchLeaderboardStats, /*getMyRank,*/ fetchBattleHistory, LeaderboardUser, LeaderboardGeneration, BattleHistoryItem } from '@/services/community/communityServices';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import TopGenerationsCarousel from '@/components/shared/TopGenerationsCarousel';
@@ -61,7 +61,6 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
     const [earnersHasMore, setEarnersHasMore] = useState(true);
     const [earnersLoadingMore, setEarnersLoadingMore] = useState(false);
     const earnersListRef = React.useRef<HTMLDivElement>(null);
-    const earnersSentinelRef = React.useRef<HTMLDivElement>(null);
 
     // Copy state for Battle Recap modal
     const [copiedRecapSide, setCopiedRecapSide] = useState<'left' | 'right' | null>(null);
@@ -109,13 +108,14 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
         const fetchEarners = async () => {
             setEarnersLoading(true);
             setEarnersPage(1);
+            setEarnersHasMore(true);
+            setTopEarners([]);
             try {
-                // Fetch 13: top 3 go to podium, next 10 go to list
-                const earnersResponse = await fetchLeaderboardStats('earners', leaderboardPeriod, 13, 1);
+                const earnersResponse = await fetchLeaderboardStats('earners', leaderboardPeriod, 10, 1, 'battle_remix');
                 if (earnersResponse.success) {
                     const data = earnersResponse.data as LeaderboardUser[];
                     setTopEarners(data);
-                    setEarnersHasMore(data.length === 13);
+                    setEarnersHasMore(data.length === 10);
                 }
             } catch (error) {
                 console.error('Error fetching earners:', error);
@@ -126,13 +126,13 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
         fetchEarners();
     }, [leaderboardPeriod]);
 
-    // Load more earners (infinite scroll)
+    // Load more earners (infinite scroll) — plain async like CommunityEngagement, fresh closure each render
     const loadMoreEarners = async () => {
         if (earnersLoadingMore || !earnersHasMore) return;
         setEarnersLoadingMore(true);
         const nextPage = earnersPage + 1;
         try {
-            const result = await fetchLeaderboardStats('earners', leaderboardPeriod, 10, nextPage);
+            const result = await fetchLeaderboardStats('earners', leaderboardPeriod, 10, nextPage, 'battle_remix');
             if (result.success) {
                 const more = result.data as LeaderboardUser[];
                 if (more.length < 10) setEarnersHasMore(false);
@@ -154,21 +154,14 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
         }
     };
 
-    // IntersectionObserver for earners infinite scroll (inside scrollable container)
-    useEffect(() => {
-        const scrollEl = earnersListRef.current;
-        if (!scrollEl) return;
-        const observer = new IntersectionObserver(
-            entries => {
-                if (entries[0].isIntersecting && earnersHasMore && !earnersLoadingMore) {
-                    loadMoreEarners();
-                }
-            },
-            { root: scrollEl, threshold: 0.1 }
-        );
-        if (earnersSentinelRef.current) observer.observe(earnersSentinelRef.current);
-        return () => observer.disconnect();
-    }, [earnersHasMore, earnersLoadingMore, earnersPage]);
+    // onScroll handler for earners list — same pattern as CommunityEngagement
+    const handleEarnersScroll = () => {
+        const el = earnersListRef.current;
+        if (!el || earnersLoadingMore || !earnersHasMore) return;
+        if (el.scrollTop + el.clientHeight >= el.scrollHeight - 100) {
+            loadMoreEarners();
+        }
+    };
 
     // Fetch Most Voted whenever period changes
     useEffect(() => {
@@ -188,20 +181,20 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
         fetchVoted();
     }, [mostVotedPeriod]);
 
-    // Fetch user rank
-    useEffect(() => {
-        if (user) {
-            const fetchRank = async () => {
-                try {
-                    const rankData = await getMyRank();
-                    setMyRank(rankData);
-                } catch (error) {
-                    console.error('Error fetching user rank:', error);
-                }
-            };
-            fetchRank();
-        }
-    }, [user]);
+    // Fetch user rank — temporarily disabled
+    // useEffect(() => {
+    //     if (user) {
+    //         const fetchRank = async () => {
+    //             try {
+    //                 const rankData = await getMyRank();
+    //                 setMyRank(rankData);
+    //             } catch (error) {
+    //                 console.error('Error fetching user rank:', error);
+    //             }
+    //         };
+    //         fetchRank();
+    //     }
+    // }, [user]);
 
     // Fetch history
     useEffect(() => {
@@ -462,7 +455,9 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                 </div>
                                 {/* VS badge skeleton */}
                                 <div className="absolute left-1/2 top-[40%] md:top-1/2 -translate-x-1/2 -translate-y-1/2 z-30">
-                                    <div className="w-8 h-8 md:w-14 md:h-14 rounded-full bg-primary/40 border-2 border-primary/30 animate-pulse" />
+                                    <div className="w-8 h-8 md:w-14 md:h-14 rounded-full bg-primary border-2 border-[#0F0A1F] text-white font-black italic text-xs md:text-xl shadow-xl flex items-center justify-center transform rotate-12">
+                                        VS
+                                    </div>
                                 </div>
                                 {/* Right image skeleton */}
                                 <div className="flex-1 flex flex-col gap-3 md:gap-4">
@@ -767,8 +762,12 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                     </div>
                                 </div>
                             ) : topEarners.length === 0 ? (
-                                <div className="text-center py-20 text-muted-foreground bg-card/40 rounded-xl border border-dashed border-white/5">
-                                    No data available for this period
+                                <div className="py-20 text-center text-muted-foreground bg-card/40 rounded-xl border border-dashed border-white/5">
+                                    {leaderboardPeriod === 'week'
+                                        ? 'No earners available this week'
+                                        : leaderboardPeriod === 'month'
+                                        ? 'No earners available this month'
+                                        : 'No earnings data available'}
                                 </div>
                             ) : (
                                 <div className="space-y-2">
@@ -975,7 +974,8 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                             <div className="divide-y divide-white/5 overflow-hidden relative z-0 bg-[#0A0A0B]">
                                                 <div
                                                     ref={earnersListRef}
-                                                    className="max-h-[300px] md:max-h-[400px] overflow-y-auto custom-scrollbar"
+                                                    onScroll={handleEarnersScroll}
+                                                    className="max-h-[300px] md:max-h-[400px] overflow-y-auto no-scrollbar scroll-smooth"
                                                 >
                                                     {topEarners.slice(3).map((earner, i) => {
                                                         // Skip current user — they appear in the pinned My Rank row
@@ -987,9 +987,10 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                                         return (
                                                             <motion.div
                                                                 key={earner.id}
-                                                                initial={{ opacity: 0, y: 10 }}
-                                                                animate={{ opacity: 1, y: 0 }}
-                                                                transition={{ delay: Math.min(i, 10) * 0.05 }}
+                                                                initial={{ opacity: 0, x: -20 }}
+                                                                whileInView={{ opacity: 1, x: 0 }}
+                                                                viewport={{ once: true }}
+                                                                transition={{ delay: 0.05 + (i * 0.04), duration: 0.3 }}
                                                                 className="block transition-all duration-300"
                                                             >
                                                                 <div className="flex items-center justify-between px-3 md:px-6 py-2 md:py-3 w-full h-full hover:bg-white/5 transition-colors group">
@@ -1030,12 +1031,14 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                                         );
                                                     })}
 
-                                                    {/* Infinite scroll sentinel — inside scrollable div */}
-                                                    <div ref={earnersSentinelRef} className="py-3 flex justify-center">
-                                                        {earnersLoadingMore && (
-                                                            <Loader2 className="w-5 h-5 text-primary animate-spin" />
-                                                        )}
-                                                    </div>
+                                                    {/* Loading spinner — same as CommunityEngagement */}
+                                                    {(earnersHasMore || earnersLoadingMore) && (
+                                                        <div className="py-6 flex justify-center w-full">
+                                                            {earnersLoadingMore && (
+                                                                <Loader2 className="w-5 h-5 text-primary animate-spin" />
+                                                            )}
+                                                        </div>
+                                                    )}
                                                 </div>
                                             </div>
                                         )}
