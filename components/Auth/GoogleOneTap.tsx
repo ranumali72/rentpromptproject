@@ -69,12 +69,14 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
             const msg = data.message || data.error || 'Sign in failed. Please try again.';
             const isAccountIssue = msg.toLowerCase().includes('blocked') || msg.toLowerCase().includes('suspended') || msg.toLowerCase().includes('locked');
             if (isAccountIssue) {
+              toast.dismiss('auth-error');
               toast.error(msg, {
-                id: 'auth-error',
+                id: 'auth-account-error',
                 duration: 8000,
                 action: { label: 'Contact Us', onClick: () => window.open('/aboutus#write-to-us', '_self') },
               });
             } else {
+              toast.dismiss('auth-account-error');
               toast.error(msg, { id: 'auth-error' });
             }
           }

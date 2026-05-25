@@ -94,12 +94,14 @@ const SignInContent = () => {
   const showAuthError = (message: string) => {
     const isAccountIssue = message.toLowerCase().includes('blocked') || message.toLowerCase().includes('suspended') || message.toLowerCase().includes('locked');
     if (isAccountIssue) {
+      toast.dismiss('auth-error');
       toast.error(message, {
-        id: 'auth-error',
+        id: 'auth-account-error',
         duration: 8000,
         action: { label: 'Contact Us', onClick: () => window.open('/aboutus#write-to-us', '_self') },
       });
     } else {
+      toast.dismiss('auth-account-error');
       toast.error(message, { id: 'auth-error' });
     }
   };
