@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { useAuthModal } from '@/components/Auth/AuthModal';
 import { useUser } from '@/app/context/UserContext';
+import { usePathname } from 'next/navigation';
 
 declare global {
   interface Window {
@@ -30,6 +31,7 @@ interface Props {
 export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabled = false }: Props) {
   const { openModal } = useAuthModal();
   const { user } = useUser();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (user) {
@@ -37,11 +39,20 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
       return;
     }
 
-    // Don't auto-prompt if we were just redirected back from a failed OAuth attempt —
-    // the sign-in page already shows the error toast; a second One Tap attempt would
-    // hit the same block and produce a duplicate toast.
+    const shouldSuppress = pathname ? (
+      // AI Academy routes
+      pathname === '/ai-academy' || pathname.startsWith('/ai-academy/') ||
+      // Specific checkouts
+      pathname === '/checkout/course' || pathname.startsWith('/checkout/course/') ||
+      pathname === '/checkout/workshop' || pathname.startsWith('/checkout/workshop/') ||
+      // Specific success pages
+      pathname === '/thank-you/course-success' || pathname.startsWith('/thank-you/course-success/') ||
+      pathname === '/thank-you/workshop-success' || pathname.startsWith('/thank-you/workshop-success/')
+    ) : false;
+    
     const urlError = new URLSearchParams(window.location.search).get('error');
-    if (urlError === 'login_failed' || urlError === 'oauth_failed') {
+
+    if (shouldSuppress || urlError === 'login_failed' || urlError === 'oauth_failed') {
       window.google?.accounts?.id?.cancel?.();
       return;
     }
@@ -144,7 +155,7 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
     return () => {
       window.google?.accounts?.id?.cancel?.();
     };
-  }, [openModal, user]);
+  }, [openModal, user, pathname]);
 
   return null;
 }
