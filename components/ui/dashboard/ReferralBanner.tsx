@@ -277,7 +277,7 @@ export default function ReferralBanner({
       {/* Background Image */}
       <div className="referral-banner-bg">
         <img 
-          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/referral-banner.png`} 
+          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/referral-banner-fb025cc1d175.webp`} 
           alt="Refer and Earn" 
         />
       </div>
