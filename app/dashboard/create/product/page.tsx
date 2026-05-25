@@ -479,6 +479,12 @@ export default function MultiStepForm() {
         hasError = true;
       }
 
+      const priceVal = parseFloat(formData.price);
+      if (!isNaN(priceVal) && priceVal > 0 && priceVal < 15) {
+        currentErrors.price = "Price must be 0 (free) or at least 15 joules. Values between 1 and 14 are not allowed.";
+        hasError = true;
+      }
+
       if (hasError) {
         setFormErrors(currentErrors);
         toast.error("Please fill all the required fields.");

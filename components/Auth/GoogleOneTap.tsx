@@ -49,8 +49,10 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
       pathname === '/thank-you/course-success' || pathname.startsWith('/thank-you/course-success/') ||
       pathname === '/thank-you/workshop-success' || pathname.startsWith('/thank-you/workshop-success/')
     ) : false;
+    
+    const urlError = new URLSearchParams(window.location.search).get('error');
 
-    if (shouldSuppress) {
+    if (shouldSuppress || urlError === 'login_failed' || urlError === 'oauth_failed') {
       window.google?.accounts?.id?.cancel?.();
       return;
     }
@@ -70,12 +72,24 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
 
         if (!res.ok || !data.success) {
           if (data.authMethod === 'email') {
-            toast.error('This account uses email & password. Please sign in.');
+            toast.error('This account uses email & password. Please sign in.', { id: 'auth-error' });
             openModal('signin');
           } else if (data.authMethod) {
-            toast.error(`This email is linked to ${data.authMethod}. Please use ${data.authMethod} to sign in.`);
+            toast.error(`This email is linked to ${data.authMethod}. Please use ${data.authMethod} to sign in.`, { id: 'auth-error' });
           } else {
-            toast.error(data.message || data.error || 'Sign in failed. Please try again.');
+            const msg = data.message || data.error || 'Sign in failed. Please try again.';
+            const isAccountIssue = msg.toLowerCase().includes('blocked') || msg.toLowerCase().includes('suspended') || msg.toLowerCase().includes('locked');
+            if (isAccountIssue) {
+              toast.dismiss('auth-error');
+              toast.error(msg, {
+                id: 'auth-account-error',
+                duration: 8000,
+                action: { label: 'Contact Us', onClick: () => window.open('/aboutus#write-to-us', '_self') },
+              });
+            } else {
+              toast.dismiss('auth-account-error');
+              toast.error(msg, { id: 'auth-error' });
+            }
           }
           return;
         }
@@ -97,7 +111,7 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
           window.location.replace(destination);
         }
       } catch {
-        toast.error('Something went wrong. Please try again.');
+        toast.error('Something went wrong. Please try again.', { id: 'auth-error' });
       }
     };
 
