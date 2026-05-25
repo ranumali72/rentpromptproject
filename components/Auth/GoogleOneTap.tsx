@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { useAuthModal } from '@/components/Auth/AuthModal';
 import { useUser } from '@/app/context/UserContext';
+import { usePathname } from 'next/navigation';
 
 declare global {
   interface Window {
@@ -30,9 +31,28 @@ interface Props {
 export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabled = false }: Props) {
   const { openModal } = useAuthModal();
   const { user } = useUser();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (user) {
+      window.google?.accounts?.id?.cancel?.();
+      return;
+    }
+
+    const shouldSuppress = pathname ? (
+      // AI Academy routes
+      pathname === '/ai-academy' || pathname.startsWith('/ai-academy/') ||
+      // Specific checkouts
+      pathname === '/checkout/course' || pathname.startsWith('/checkout/course/') ||
+      pathname === '/checkout/workshop' || pathname.startsWith('/checkout/workshop/') ||
+      // Specific success pages
+      pathname === '/thank-you/course-success' || pathname.startsWith('/thank-you/course-success/') ||
+      pathname === '/thank-you/workshop-success' || pathname.startsWith('/thank-you/workshop-success/')
+    ) : false;
+    
+    const urlError = new URLSearchParams(window.location.search).get('error');
+
+    if (shouldSuppress || urlError === 'login_failed' || urlError === 'oauth_failed') {
       window.google?.accounts?.id?.cancel?.();
       return;
     }
@@ -52,12 +72,24 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
 
         if (!res.ok || !data.success) {
           if (data.authMethod === 'email') {
-            toast.error('This account uses email & password. Please sign in.');
+            toast.error('This account uses email & password. Please sign in.', { id: 'auth-error' });
             openModal('signin');
           } else if (data.authMethod) {
-            toast.error(`This email is linked to ${data.authMethod}. Please use ${data.authMethod} to sign in.`);
+            toast.error(`This email is linked to ${data.authMethod}. Please use ${data.authMethod} to sign in.`, { id: 'auth-error' });
           } else {
-            toast.error(data.message || data.error || 'Sign in failed. Please try again.');
+            const msg = data.message || data.error || 'Sign in failed. Please try again.';
+            const isAccountIssue = msg.toLowerCase().includes('blocked') || msg.toLowerCase().includes('suspended') || msg.toLowerCase().includes('locked');
+            if (isAccountIssue) {
+              toast.dismiss('auth-error');
+              toast.error(msg, {
+                id: 'auth-account-error',
+                duration: 8000,
+                action: { label: 'Contact Us', onClick: () => window.open('/aboutus#write-to-us', '_self') },
+              });
+            } else {
+              toast.dismiss('auth-account-error');
+              toast.error(msg, { id: 'auth-error' });
+            }
           }
           return;
         }
@@ -79,7 +111,7 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
           window.location.replace(destination);
         }
       } catch {
-        toast.error('Something went wrong. Please try again.');
+        toast.error('Something went wrong. Please try again.', { id: 'auth-error' });
       }
     };
 
@@ -123,7 +155,7 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
     return () => {
       window.google?.accounts?.id?.cancel?.();
     };
-  }, [openModal, user]);
+  }, [openModal, user, pathname]);
 
   return null;
 }
