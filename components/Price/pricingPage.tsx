@@ -346,6 +346,13 @@ function PricingTicketCard({
   onSelectIdx,
 }: CardProps) {
   const [hovered, setHovered] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
   const [localSelectedIdx, setLocalSelectedIdx] = useState(() => planOptions && planOptions.length > 1 ? planOptions.length - 1 : 0);
   const [freeTabIdx, setFreeTabIdx] = useState(-1); // Start with none highlighted
   const p = TIER_CFG[tierKey];
@@ -411,7 +418,7 @@ function PricingTicketCard({
           backdropFilter: "blur(30px)",
           WebkitBackdropFilter: "blur(30px)",
           transition:"transform .25s ease, box-shadow .25s ease",
-          transform: hovered
+          transform: hovered && !isMobile
             ? "translateY(var(--card-hover-y, -10px)) translateX(var(--card-hover-x, -5px))"
             : "translateY(0) translateX(0)",
         }}>
@@ -832,10 +839,12 @@ const PricingPage: React.FC = () => {
     const container = scrollRef.current;
     const cardElements = container.children;
     if (cardElements[idx]) {
-      (cardElements[idx] as HTMLElement).scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "center",
+      // Use scrollLeft directly to avoid browser window vertical jumping / scrolling.
+      const card = cardElements[idx] as HTMLElement;
+      const targetScrollLeft = card.offsetLeft - (container.clientWidth / 2) + (card.clientWidth / 2);
+      container.scrollTo({
+        left: targetScrollLeft,
+        behavior: "smooth"
       });
       setActiveCardIdx(idx);
     }
@@ -1445,6 +1454,13 @@ const PricingPage: React.FC = () => {
           padding-top: 15px;
           margin-bottom: 40px;
         }
+        .referral-banner-shell {
+          position: relative;
+          z-index: 1;
+          max-width: 960px;
+          margin: 0 auto 40px;
+          padding: 0 24px;
+        }
         .business-contact-shell {
           position: relative;
           z-index: 1;
@@ -1458,7 +1474,7 @@ const PricingPage: React.FC = () => {
           backdrop-filter: blur(24px);
           -webkit-backdrop-filter: blur(24px);
           border-radius: 24px;
-          padding: 48px 32px;
+          padding: 48px 0;
           text-align: center;
           position: relative;
           overflow: hidden;
@@ -1485,7 +1501,7 @@ const PricingPage: React.FC = () => {
           -webkit-overflow-scrolling: touch;
           padding-left: 10vw;
           padding-right: 10vw;
-          gap: 16px;
+          gap: 21px;
           position: relative;
           z-index: 10;
           padding-top: 20px;
@@ -1501,8 +1517,8 @@ const PricingPage: React.FC = () => {
           transition: transform 0.3s ease, opacity 0.3s ease;
         }
         .mobile-swiper-card-wrapper.inactive {
-          transform: scale(0.94);
-          opacity: 0.65;
+          transform: scale(1);
+          opacity: 1;
         }
         
         .pricing-cards-desktop-wrapper {
@@ -1546,7 +1562,7 @@ const PricingPage: React.FC = () => {
             margin: 0 auto;
           }
           .pricing-cards-shell {
-            padding: 0 18px 60px;
+            padding: 0 12px 60px;
           }
           .pricing-hero {
             padding: 100px 14px 24px;
@@ -1555,14 +1571,21 @@ const PricingPage: React.FC = () => {
             margin-bottom: 32px;
             padding-top: 12px;
           }
+          .referral-banner-shell {
+            padding: 0 12px;
+          }
           .business-contact-shell {
-            padding: 0 14px 60px;
+            padding: 0 12px 60px;
+            max-width: 100% !important;
+            margin: 0 !important;
           }
           .business-contact-card {
-            padding: 36px 14px;
+            padding: 36px 0;
           }
           .pricing-guide-shell {
-            padding: 0 14px 60px;
+            padding: 0 12px 60px;
+            max-width: 100% !important;
+            margin: 0 !important;
           }
           .pricing-guide-content .earn-grid {
             grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -1641,7 +1664,7 @@ const PricingPage: React.FC = () => {
         </div>
 
         {/* Referral Banner */}
-        <div style={{ position:"relative", zIndex:1, maxWidth:960, margin:"0 auto 40px", padding:"0 24px" }}>
+        <div className="referral-banner-shell">
           <ReferralBanner
             ctaText={user ? "Start Referring" : "Sign In to Refer"}
             onCtaClick={() => user ? router.push("/dashboard/refer-and-earn") : openModal("signin")}
@@ -1663,8 +1686,8 @@ const PricingPage: React.FC = () => {
             <PricingTicketCard
               tierKey="free" badge="Free" price="$0" priceSub="10 Joules"
               features={freeFeatures}
-              ctaLabel={user ? "Try Now" : "Signup"}
-              onCta={() => router.push("/marketplace")}
+              ctaLabel="Signup"
+              onCta={() => router.push("/sign-up?from=/pricing")}
               disabled={userLoading}
             />
 
@@ -1811,8 +1834,8 @@ const PricingPage: React.FC = () => {
               <PricingTicketCard
                 tierKey="free" badge="Free" price="$0" priceSub="10 Joules"
                 features={freeFeatures}
-                ctaLabel={user ? "Try Now" : "Signup"}
-                onCta={() => router.push("/marketplace")}
+                ctaLabel="Signup"
+                onCta={() => router.push("/sign-up?from=/pricing")}
                 disabled={userLoading}
               />
             </div>

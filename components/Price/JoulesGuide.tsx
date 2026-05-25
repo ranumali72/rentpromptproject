@@ -688,7 +688,19 @@ export default function JoulesGuide({
   useEffect(() => {
     setMounted(true);
     const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
+      // If resized to desktop while modal is open, close modal and unlock body
+      if (!mobile) {
+        setIsModalOpen(false);
+        const top = document.body.style.top;
+        document.body.style.overflow = "";
+        document.body.style.position = "";
+        document.body.style.top = "";
+        document.body.style.width = "";
+        document.documentElement.style.overflow = "";
+        if (top) window.scrollTo(0, parseInt(top || "0") * -1);
+      }
     };
     checkMobile();
     window.addEventListener("resize", checkMobile);
@@ -697,12 +709,29 @@ export default function JoulesGuide({
 
   useEffect(() => {
     if (isModalOpen) {
+      const scrollY = window.scrollY;
       document.body.style.overflow = "hidden";
+      document.body.style.position = "fixed";
+      document.body.style.top = `-${scrollY}px`;
+      document.body.style.width = "100%";
+      document.documentElement.style.overflow = "hidden";
     } else {
+      const top = document.body.style.top;
       document.body.style.overflow = "";
+      document.body.style.position = "";
+      document.body.style.top = "";
+      document.body.style.width = "";
+      document.documentElement.style.overflow = "";
+      if (top) {
+        window.scrollTo(0, parseInt(top || "0") * -1);
+      }
     }
     return () => {
       document.body.style.overflow = "";
+      document.body.style.position = "";
+      document.body.style.top = "";
+      document.body.style.width = "";
+      document.documentElement.style.overflow = "";
     };
   }, [isModalOpen]);
 
@@ -758,7 +787,7 @@ export default function JoulesGuide({
     if (!section.isStatic) {
       const categoryModels = models.filter(m => m.type === section.type);
       return (
-        <div style={{ padding: "0 16px" }}>
+        <div style={{ padding: "0" }}>
           {categoryModels.map((m, rIdx) => {
             const totalCost = getModelTotalCost(m);
             const freeAllowance = Math.floor(10 / totalCost);
@@ -768,12 +797,30 @@ export default function JoulesGuide({
 
             const formatMobileAllowance = (allowance: number, type: string) => {
               if (allowance === 0) return <span className="dash">✕</span>;
-              if (type === "text") return `${allowance.toLocaleString()} gen${allowance !== 1 ? 's' : ''}`;
-              if (type === "image") return `${allowance.toLocaleString()} image${allowance !== 1 ? 's' : ''}`;
-              if (type === "vision") return `${allowance.toLocaleString()} run${allowance !== 1 ? 's' : ''}`;
-              if (type === "audio") return `~${allowance.toLocaleString()} clip${allowance !== 1 ? 's' : ''}`;
-              if (type === "video") return `${allowance.toLocaleString()} video${allowance !== 1 ? 's' : ''}`;
-              return `${allowance.toLocaleString()} gens`;
+              
+              const formatLabel = (val: number, t: string) => {
+                if (t === "text") return val !== 1 ? "gens" : "gen";
+                if (t === "image") return val !== 1 ? "images" : "image";
+                if (t === "vision") return val !== 1 ? "runs" : "run";
+                if (t === "audio") return val !== 1 ? "clips" : "clip";
+                if (t === "video") return val !== 1 ? "videos" : "video";
+                return "gens";
+              };
+
+              const label = formatLabel(allowance, type);
+              const numStr = allowance.toLocaleString();
+              const prefix = type === "audio" ? "~" : "";
+
+              return (
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                  <span style={{ fontSize: 12, fontWeight: 900, color: "#fff", lineHeight: 1.1 }}>
+                    {prefix}{numStr}
+                  </span>
+                  <span style={{ fontSize: 9, fontWeight: 600, color: "#fff", marginTop: 2, display: "block", letterSpacing: "0.02em" }}>
+                    {label}
+                  </span>
+                </div>
+              );
             };
 
             const getMobileCostNode = () => {
@@ -833,7 +880,7 @@ export default function JoulesGuide({
                       whiteSpace: "nowrap",
                       display: "inline-flex",
                       alignItems: "center",
-                      gap: 4
+                      gap: 1.5
                     }}
                   >
                     {getMobileCostNode()}
@@ -841,27 +888,27 @@ export default function JoulesGuide({
                 </div>
 
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginTop: 12 }}>
-                  <div style={{ background: "rgba(255, 255, 255, 0.02)", padding: 6, borderRadius: 8, textAlign: "center" }}>
+                  <div style={{ background: "rgba(255, 255, 255, 0.02)", padding: 6, borderRadius: 8, textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 52 }}>
                     <span style={{ fontSize: 8.5, color: "rgba(255,255,255,0.4)", fontWeight: 800, display: "block" }}>FREE</span>
-                    <span style={{ fontSize: 11, color: "#fff", fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 3, marginTop: 2 }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "100%", flex: 1, marginTop: 4 }}>
                       {formatMobileAllowance(freeAllowance, m.type)}
                     </span>
                   </div>
-                  <div style={{ background: "rgba(255, 255, 255, 0.02)", padding: 6, borderRadius: 8, textAlign: "center" }}>
+                  <div style={{ background: "rgba(255, 255, 255, 0.02)", padding: 6, borderRadius: 8, textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 52 }}>
                     <span style={{ fontSize: 8.5, color: "rgba(255,255,255,0.4)", fontWeight: 800, display: "block" }}>STARTER</span>
-                    <span style={{ fontSize: 11, color: "#fff", fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 3, marginTop: 2 }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "100%", flex: 1, marginTop: 4 }}>
                       {formatMobileAllowance(starterAllowance, m.type)}
                     </span>
                   </div>
-                  <div style={{ background: "rgba(255, 255, 255, 0.02)", padding: 6, borderRadius: 8, textAlign: "center" }}>
+                  <div style={{ background: "rgba(255, 255, 255, 0.02)", padding: 6, borderRadius: 8, textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 52 }}>
                     <span style={{ fontSize: 8.5, color: "rgba(255,255,255,0.4)", fontWeight: 800, display: "block" }}>CREATOR</span>
-                    <span style={{ fontSize: 11, color: "#fff", fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 3, marginTop: 2 }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "100%", flex: 1, marginTop: 4 }}>
                       {formatMobileAllowance(creatorAllowance, m.type)}
                     </span>
                   </div>
-                  <div style={{ background: "rgba(255, 255, 255, 0.02)", padding: 6, borderRadius: 8, textAlign: "center" }}>
+                  <div style={{ background: "rgba(255, 255, 255, 0.02)", padding: 6, borderRadius: 8, textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 52 }}>
                     <span style={{ fontSize: 8.5, color: "rgba(255,255,255,0.4)", fontWeight: 800, display: "block" }}>ENT.</span>
-                    <span style={{ fontSize: 11, color: "#fff", fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 3, marginTop: 2 }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "100%", flex: 1, marginTop: 4 }}>
                       {formatMobileAllowance(enterpriseAllowance, m.type)}
                     </span>
                   </div>
@@ -875,7 +922,7 @@ export default function JoulesGuide({
       // STATIC CATEGORIES IN MOBILE VIEW
       const staticRows = getStaticCategoryRows(section.type);
       return (
-        <div style={{ padding: "0 16px" }}>
+        <div style={{ padding: "0" }}>
           {staticRows.map((r, rIdx) => {
             const hasCoin = typeof r.cost === "string" && (r.cost.includes("⚡") || r.cost.toLowerCase().includes("joules"));
             const costNode = hasCoin ? (
@@ -986,13 +1033,31 @@ export default function JoulesGuide({
     const enterpriseAllowance = Math.floor(enterpriseCoins / totalCost);
 
     const formatAllowance = (allowance: number, type: string) => {
-      if (allowance === 0) return "✕";
-      if (type === "text") return `${allowance.toLocaleString()} gen${allowance !== 1 ? 's' : ''}`;
-      if (type === "image") return `${allowance.toLocaleString()} image${allowance !== 1 ? 's' : ''}`;
-      if (type === "vision") return `${allowance.toLocaleString()} run${allowance !== 1 ? 's' : ''}`;
-      if (type === "audio") return `~${allowance.toLocaleString()} clip${allowance !== 1 ? 's' : ''}`;
-      if (type === "video") return `${allowance.toLocaleString()} video${allowance !== 1 ? 's' : ''}`;
-      return `${allowance.toLocaleString()} gens`;
+      if (allowance === 0) return <span className="dash">✕</span>;
+
+      const formatLabel = (val: number, t: string) => {
+        if (t === "text") return val !== 1 ? "gens" : "gen";
+        if (t === "image") return val !== 1 ? "images" : "image";
+        if (t === "vision") return val !== 1 ? "runs" : "run";
+        if (t === "audio") return val !== 1 ? "clips" : "clip";
+        if (t === "video") return val !== 1 ? "videos" : "video";
+        return "gens";
+      };
+
+      const label = formatLabel(allowance, type);
+      const numStr = allowance.toLocaleString();
+      const prefix = type === "audio" ? "~" : "";
+
+      return (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+          <span style={{ fontSize: 12, fontWeight: 900, color: "#fff", lineHeight: 1.1 }}>
+            {prefix}{numStr}
+          </span>
+          <span style={{ fontSize: 9, fontWeight: 600, color: "#fff", marginTop: 2, display: "block", letterSpacing: "0.02em" }}>
+            {label}
+          </span>
+        </div>
+      );
     };
 
     const getMobileCostLabel = (m: ModelItem, costVal: number) => {
@@ -1053,9 +1118,9 @@ export default function JoulesGuide({
               width: 11px !important;
               height: 11px !important;
               margin: 0 0px !important;
-              vertical-align: -1px !important;
+              vertical-align: middle !important;
               filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35)) !important;
-              transform: translateY(1px) !important;
+              transform: translateY(-0.3px) !important;
             }
             .coin-inline img {
               width: 100% !important;
@@ -1074,7 +1139,7 @@ export default function JoulesGuide({
           `}</style>
 
           {/* Featured Models List */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 16, padding: "0 16px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 16, padding: "0" }}>
             {featuredList.map((model, index) => (
               <div 
                 key={index}
@@ -1118,7 +1183,7 @@ export default function JoulesGuide({
                     borderRadius: 8,
                     display: "inline-flex",
                     alignItems: "center",
-                    gap: 3
+                    gap: 1.5
                   }}
                   >
                     {model.cost.includes("J/30s") ? (
@@ -1132,27 +1197,27 @@ export default function JoulesGuide({
                 </div>
 
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginTop: 16 }}>
-                  <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid rgba(255, 255, 255, 0.03)", padding: 8, borderRadius: 12, textAlign: "center" }}>
+                  <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid rgba(255, 255, 255, 0.03)", padding: 8, borderRadius: 12, textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 52 }}>
                     <span style={{ fontSize: 9, color: "rgba(255,255,255,0.4)", fontWeight: 800, display: "block" }}>FREE</span>
-                    <span style={{ fontSize: 12, color: "#fff", fontWeight: 800, display: "block", marginTop: 4 }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "100%", flex: 1, marginTop: 4 }}>
                       {model.freeVal === "✕" ? <span className="dash">✕</span> : model.freeVal}
                     </span>
                   </div>
-                  <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid rgba(255, 255, 255, 0.03)", padding: 8, borderRadius: 12, textAlign: "center" }}>
+                  <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid rgba(255, 255, 255, 0.03)", padding: 8, borderRadius: 12, textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 52 }}>
                     <span style={{ fontSize: 9, color: "rgba(255,255,255,0.4)", fontWeight: 800, display: "block" }}>STARTER</span>
-                    <span style={{ fontSize: 12, color: "#fff", fontWeight: 800, display: "block", marginTop: 4 }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "100%", flex: 1, marginTop: 4 }}>
                       {model.starterVal === "✕" ? <span className="dash">✕</span> : model.starterVal}
                     </span>
                   </div>
-                  <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid rgba(255, 255, 255, 0.03)", padding: 8, borderRadius: 12, textAlign: "center" }}>
+                  <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid rgba(255, 255, 255, 0.03)", padding: 8, borderRadius: 12, textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 52 }}>
                     <span style={{ fontSize: 9, color: "rgba(255,255,255,0.4)", fontWeight: 800, display: "block" }}>CREATOR</span>
-                    <span style={{ fontSize: 12, color: "#fff", fontWeight: 800, display: "block", marginTop: 4 }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "100%", flex: 1, marginTop: 4 }}>
                       {model.creatorVal === "✕" ? <span className="dash">✕</span> : model.creatorVal}
                     </span>
                   </div>
-                  <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid rgba(255, 255, 255, 0.03)", padding: 8, borderRadius: 12, textAlign: "center" }}>
+                  <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid rgba(255, 255, 255, 0.03)", padding: 8, borderRadius: 12, textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 52 }}>
                     <span style={{ fontSize: 9, color: "rgba(255,255,255,0.4)", fontWeight: 800, display: "block" }}>ENT.</span>
-                    <span style={{ fontSize: 12, color: "#fff", fontWeight: 800, display: "block", marginTop: 4 }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "100%", flex: 1, marginTop: 4 }}>
                       {model.enterpriseVal === "✕" ? <span className="dash">✕</span> : model.enterpriseVal}
                     </span>
                   </div>
