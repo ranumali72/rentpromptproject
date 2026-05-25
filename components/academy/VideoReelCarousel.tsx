@@ -79,9 +79,6 @@ const miniBtnStyle: React.CSSProperties = {
   cursor: "pointer", padding: 0
 };
 
-// Seconds of preview clip before looping
-const PREVIEW_SECS = 6;
-
 // ── Single Card ───────────────────────────────────────────────
 // Behavior:
 //   • Card scrolls into view   → native seek-thumbnail displays instantly (metadata only)
@@ -130,43 +127,26 @@ const ReelCard = ({
     }
   };
 
-  // ── 1. Hover-based Preloading, Preview and Sound ───────────
+  // ── 1. Hover-based Sound and Playback Control ──────────────
   useEffect(() => {
     if (isActivePlay) return;
     const v = videoRef.current;
     if (!v) return;
 
     if (isHovered) {
-      v.preload = "auto";
-      v.currentTime = 0; // Play from the start of the video clip
-      playVideo(v, true); // Play unmuted on hover
-    } else {
-      v.pause();
-      // Seek back to 1.5s to display the speak-frame as the native thumbnail
+      // Hover: seek to 1.5s (start of speech) and play unmuted
       try {
-        if (v.readyState >= 1) {
-          v.currentTime = 1.5;
-        }
-      } catch (e) {
-        v.currentTime = 0;
-      }
+        v.currentTime = 1.5;
+      } catch (e) {}
+      playVideo(v, true); // Play unmuted
+    } else {
+      // Unhover: just mute the sound and keep playing silently!
+      v.muted = true;
+      v.play().catch(() => {});
     }
   }, [isHovered, isActivePlay]);
 
-  // ── 2. Preview loop: reset to 0 after PREVIEW_SECS ─────────
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    const tick = () => {
-      if (!isActivePlay && v.currentTime >= PREVIEW_SECS) {
-        v.currentTime = 0;
-      }
-    };
-    v.addEventListener("timeupdate", tick);
-    return () => v.removeEventListener("timeupdate", tick);
-  }, [isActivePlay]);
-
-  // ── 3. isActivePlay → false: go back to native thumbnail ───
+  // ── 3. isActivePlay → false: go back to silent loop ─────────
   useEffect(() => {
     if (isActivePlay) {
       wasActiveRef.current = true;
@@ -177,13 +157,13 @@ const ReelCard = ({
     if (!v) return;
     wasActiveRef.current = false;
     setIsPlaying(false);
+    
+    // Resume silent looping
     v.muted = true;
-    v.pause();
     try {
       v.currentTime = 1.5;
-    } catch (e) {
-      v.currentTime = 0;
-    }
+    } catch (e) {}
+    v.play().catch(() => {});
   }, [isActivePlay]);
 
   // ── 4. Card click: claim ownership OR pause/play ────────────
@@ -266,26 +246,28 @@ const ReelCard = ({
     };
   }, [onUnmute, instanceId]);
 
-  // ── 9. Pause active card when scrolled out ─────────────────
+  // ── 9. Pause video when scrolled out to save CPU/GPU resources ─
   useEffect(() => {
     const card = cardRef.current;
-    if (!card || !isActivePlay) return;
+    if (!card) return;
     const obs = new IntersectionObserver(([entry]) => {
       const v = videoRef.current;
       if (!v) return;
       if (!entry.isIntersecting) {
-        if (!v.paused) { v.pause(); setIsPlaying(false); }
-        v.muted = true; // mute directly — don't wipe global unmuted state
-        try {
-          v.currentTime = 1.5;
-        } catch (e) {
-          v.currentTime = 0;
+        v.pause();
+      } else {
+        if (isActivePlay) {
+          v.muted = !isUnmuted;
+          v.play().catch(() => {});
+        } else {
+          v.muted = true;
+          v.play().catch(() => {});
         }
       }
     }, { threshold: 0.1 });
     obs.observe(card);
     return () => obs.disconnect();
-  }, [isActivePlay, isUnmuted, onUnmute]);
+  }, [isActivePlay, isUnmuted]);
 
   return (
     <div
@@ -302,13 +284,15 @@ const ReelCard = ({
         background: "#18181b", marginRight: isMobile ? 16 : 28, cursor: "pointer"
       }}
     >
-      {/* Video element with native seek-thumbnail starting at #t=1.5 to bypass start transition screen */}
+      {/* Video element with native seek-thumbnail starting at #t=1.5, autoplays silently by default on load */}
       <video
         ref={videoRef}
         src={item.videoUrl + "#t=1.5"}
         playsInline
+        autoPlay
         muted
-        preload="metadata"
+        loop
+        preload="auto"
         controlsList="nodownload"
         onPlay={() => { if (isActivePlay) setIsPlaying(true); }}
         onPause={() => { if (isActivePlay) setIsPlaying(false); }}

@@ -240,9 +240,28 @@ const TestimonialCard = ({ item }: { item: (typeof testimonials)[0] & { img?: st
         {/* Profile avatar — Large and thick border as per screenshot */}
         <div className="absolute -bottom-8 right-6 z-20 w-16 h-16 rounded-full border-[4px] border-white shadow-[0_0_20px_rgba(255,255,255,0.2)] overflow-hidden bg-purple-600 flex items-center justify-center font-bold text-white">
           {item.img && !profileErr && inView ? (
-            <Image width={64} height={64} src={item.img} alt={item.name} className="w-full h-full object-cover" onError={() => setProfileErr(true)} />
+            <div className="w-full h-full relative flex items-center justify-center bg-purple-600">
+              {/* Premium vector profile icon acting as instant loading thumbnail */}
+              <div className="absolute inset-0 flex items-center justify-center bg-purple-600 z-0">
+                <svg className="w-8 h-8 text-white/50" viewBox="0 0 24 24" fill="currentColor">
+                  <path fillRule="evenodd" d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.751 20.105a8.25 8.25 0 0116.498 0 .75.75 0 01-.437.695A18.683 18.683 0 0112 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 01-.437-.695z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <Image 
+                width={64} 
+                height={64} 
+                src={item.img} 
+                alt={item.name} 
+                className="w-full h-full object-cover relative z-10" 
+                onError={() => setProfileErr(true)} 
+              />
+            </div>
           ) : item.img && !profileErr ? (
-            <div className="w-full h-full bg-purple-700/50 animate-pulse" />
+            <div className="w-full h-full bg-purple-700/50 flex items-center justify-center animate-pulse">
+              <svg className="w-8 h-8 text-white/30" viewBox="0 0 24 24" fill="currentColor">
+                <path fillRule="evenodd" d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.751 20.105a8.25 8.25 0 0116.498 0 .75.75 0 01-.437.695A18.683 18.683 0 0112 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 01-.437-.695z" clipRule="evenodd" />
+              </svg>
+            </div>
           ) : (
             <span className="text-xl">{item.name.charAt(0)}</span>
           )}
@@ -267,7 +286,7 @@ const TestimonialCard = ({ item }: { item: (typeof testimonials)[0] & { img?: st
   );
 };
 
-const MarqueeColumn = ({
+const TestimonialColumn = ({
   items,
   reverse = false,
 }: {
@@ -276,40 +295,44 @@ const MarqueeColumn = ({
 }) => {
   const shouldReduceMotion = useReducedMotion();
   const y = useMotionValue(0);
-  const wrapperRef = useRef<HTMLDivElement>(null);   // outer wrapper — native touch listeners go here
+  const wrapperRef = useRef<HTMLDivElement>(null);   // outer wrapper
   const containerRef = useRef<HTMLDivElement>(null); // inner scrolling content
   const animationFrame = useRef(0);
   const lastTime = useRef(performance.now());
   const isPaused = useRef(false);
-  const [halfHeight, setHalfHeight] = useState(0);
-  const halfHeightRef = useRef(0); // ref mirror — stays fresh inside native event closures
-  const speed = shouldReduceMotion ? 0 : 35;
+  const [maxScroll, setMaxScroll] = useState(0);
+  const maxScrollRef = useRef(0);
+  const speed = shouldReduceMotion ? 0 : 25; // Gentler speed for one-way reading
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    const wrapper = wrapperRef.current;
+    if (!container || !wrapper) return;
 
     const recalculate = () => {
-      const total = container.scrollHeight;
-      const half = total / 2;
-      setHalfHeight(half);
-      halfHeightRef.current = half;
-      y.set(reverse ? -half : 0);
+      const distance = Math.max(0, container.scrollHeight - wrapper.clientHeight);
+      setMaxScroll(distance);
+      maxScrollRef.current = distance;
+      y.set(reverse ? -distance : 0);
     };
 
-    recalculate();
+    // Delay a bit to ensure Next.js image loading doesn't shift the height immediately
+    const timer = setTimeout(recalculate, 100);
 
-    // Recalculate on resize (desktop ↔ mobile switch in DevTools)
     const observer = new ResizeObserver(() => {
       recalculate();
     });
     observer.observe(container);
+    observer.observe(wrapper);
 
-    return () => observer.disconnect();
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+    };
   }, [items.length, reverse]);
 
   useEffect(() => {
-    if (shouldReduceMotion || halfHeight === 0) return;
+    if (shouldReduceMotion || maxScroll === 0) return;
 
     const animate = (time: number) => {
       const delta = time - lastTime.current;
@@ -321,10 +344,14 @@ const MarqueeColumn = ({
         const currentY = y.get();
         let newY = currentY + distance;
 
-        if (!reverse && newY <= -halfHeight) {
-          newY = 0;
+        // Clamping to one-way boundaries
+        const limit = -maxScroll;
+        if (!reverse && newY <= limit) {
+          newY = limit;
+          isPaused.current = true; // Stop when reached the end of the unique list
         } else if (reverse && newY >= 0) {
-          newY = -halfHeight;
+          newY = 0;
+          isPaused.current = true; // Stop when reached the start
         }
 
         y.set(newY);
@@ -335,63 +362,90 @@ const MarqueeColumn = ({
 
     animationFrame.current = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animationFrame.current);
-  }, [halfHeight, reverse, shouldReduceMotion, speed]);
+  }, [maxScroll, reverse, shouldReduceMotion, speed]);
 
   // ─── Native touch + wheel listeners ─────────────────────────────────────
-  // React synthetic events are passive by default → cannot call preventDefault()
-  // passive:false on touchmove/wheel lets us block the PAGE scroll while user
-  // interacts inside this testimonials column.
-  const touchLastY = useRef(0);
-  const wheelPauseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   useEffect(() => {
     const el = wrapperRef.current;
     if (!el) return;
 
-    // ── Touch (mobile) ──────────────────────────────────────────────────────
+    const touchLastY = { current: 0 };
+    const wheelPauseTimer = { current: null as any };
+
+    // Touch
     const onTouchStart = (e: TouchEvent) => {
       isPaused.current = true;
       touchLastY.current = e.touches[0].clientY;
     };
 
     const onTouchMove = (e: TouchEvent) => {
-      e.preventDefault();
       const cy = e.touches[0].clientY;
       const delta = cy - touchLastY.current;
       touchLastY.current = cy;
 
-      const half = halfHeightRef.current;
-      if (half === 0) return;
-      let newY = y.get() + delta;
-      if (newY <= -half) newY = newY + half;
-      if (newY >= 0) newY = newY - half;
+      const limit = maxScrollRef.current;
+      if (limit === 0) return;
+
+      const currentY = y.get();
+
+      // delta < 0 means swiping up (moving content up / scroll page down)
+      // delta > 0 means swiping down (moving content down / scroll page up)
+      if (delta < 0 && currentY <= -limit) {
+        return; // Allow page to scroll down
+      }
+      if (delta > 0 && currentY >= 0) {
+        return; // Allow page to scroll up
+      }
+
+      e.preventDefault();
+      isPaused.current = true;
+      let newY = currentY + delta;
+      newY = Math.max(-limit, Math.min(0, newY));
       y.set(newY);
     };
 
     const onTouchEnd = () => {
       lastTime.current = performance.now();
-      isPaused.current = false;
+      const limit = maxScrollRef.current;
+      // Only resume if we haven't hit the end/start limits
+      if (!reverse && y.get() > -limit) {
+        isPaused.current = false;
+      } else if (reverse && y.get() < 0) {
+        isPaused.current = false;
+      }
     };
 
-    // ── Mouse wheel / trackpad (desktop) ────────────────────────────────────
+    // Wheel
     const onWheel = (e: WheelEvent) => {
-      e.preventDefault(); // stop page from scrolling
+      const limit = maxScrollRef.current;
+      if (limit === 0) return;
 
-      const half = halfHeightRef.current;
-      if (half === 0) return;
+      const currentY = y.get();
 
+      // e.deltaY > 0 means wheeling down (scrolling page down)
+      // e.deltaY < 0 means wheeling up (scrolling page up)
+      if (e.deltaY > 0 && currentY <= -limit) {
+        return; // Allow page to scroll down
+      }
+      if (e.deltaY < 0 && currentY >= 0) {
+        return; // Allow page to scroll up
+      }
+
+      e.preventDefault(); // Stop page from scrolling
       isPaused.current = true;
 
-      let newY = y.get() - e.deltaY; // deltaY positive = scroll down = move content up
-      if (newY <= -half) newY = newY + half;
-      if (newY >= 0) newY = newY - half;
+      let newY = currentY - e.deltaY;
+      newY = Math.max(-limit, Math.min(0, newY));
       y.set(newY);
 
-      // Resume auto-scroll 1.2s after user stops wheeling
       if (wheelPauseTimer.current) clearTimeout(wheelPauseTimer.current);
       wheelPauseTimer.current = setTimeout(() => {
         lastTime.current = performance.now();
-        isPaused.current = false;
+        if (!reverse && y.get() > -limit) {
+          isPaused.current = false;
+        } else if (reverse && y.get() < 0) {
+          isPaused.current = false;
+        }
       }, 1200);
     };
 
@@ -407,15 +461,15 @@ const MarqueeColumn = ({
       el.removeEventListener("wheel", onWheel);
       if (wheelPauseTimer.current) clearTimeout(wheelPauseTimer.current);
     };
-  }, []); // runs once on mount — uses refs so no stale closures
-
-  const repeatedItems = [...items, ...items];
+  }, [reverse]);
 
   return (
     <div
       ref={wrapperRef}
-      className="relative overflow-hidden h-full"
+      className="relative overflow-hidden h-full pr-2"
       style={{
+        scrollbarWidth: "none",
+        msOverflowStyle: "none",
         maskImage: "linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)",
         WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)",
       }}
@@ -426,12 +480,17 @@ const MarqueeColumn = ({
         onMouseEnter={() => (isPaused.current = true)}
         onMouseLeave={() => {
           lastTime.current = performance.now();
-          isPaused.current = false;
+          const limit = maxScrollRef.current;
+          if (!reverse && y.get() > -limit) {
+            isPaused.current = false;
+          } else if (reverse && y.get() < 0) {
+            isPaused.current = false;
+          }
         }}
         className="flex flex-col gap-6"
       >
-        {repeatedItems.map((item, i) => (
-          <TestimonialCard key={i} item={item} />
+        {items.map((item, i) => (
+          <TestimonialCard key={item.id || i} item={item} />
         ))}
       </motion.div>
     </div>
@@ -450,7 +509,7 @@ const TestimonialsSection = () => (
           <h2 className="text-3xl font-bold text-secondary-foreground leading-tight">In Their Own Words</h2>
         </div>
         <div className="h-[600px]">
-          <MarqueeColumn items={testimonials} reverse={false} />
+          <TestimonialColumn items={testimonials} reverse={false} />
         </div>
       </div>
 
@@ -482,10 +541,10 @@ const TestimonialsSection = () => (
           </div>
         </div>
 
-        {/* Right: two vertical scrolling columns */}
+        {/* Right: two vertical columns */}
         <div className="w-3/5 grid grid-cols-2 gap-4 h-[700px]">
-          <MarqueeColumn items={testimonials.slice(0, 8)} reverse={false} />
-          <MarqueeColumn items={testimonials.slice(8, 16)} reverse={false} />
+          <TestimonialColumn items={testimonials.slice(0, 8)} reverse={false} />
+          <TestimonialColumn items={testimonials.slice(8, 16)} reverse={true} />
         </div>
 
       </div>
