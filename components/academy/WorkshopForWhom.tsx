@@ -5,12 +5,12 @@ import { Check } from 'lucide-react';
 
 export default function WorkshopForWhom() {
   const points = [
-    { text: 'Freelancers wanting to earn more', icon: '💼' },
-    { text: 'College students (any stream)', icon: '🎓' },
-    { text: 'Beginners & first-timers', icon: '🌱' },
-    { text: 'Career switchers into AI', icon: '🔄' },
-    { text: 'Startup / product enthusiasts', icon: '💡' },
-    { text: 'Anyone tired of just watching', icon: '🔥' }
+    { text: 'Freelancers ready to increase their income', icon: '💼' },
+    { text: 'Students from any academic background', icon: '🎓' },
+    { text: 'Complete beginners and first-time builders', icon: '🌱' },
+    { text: 'Career switchers entering AI', icon: '🔄' },
+    { text: 'Startup and product-minded people', icon: '💡' },
+    { text: 'Anyone tired of just watching and ready to build', icon: '🔥' }
   ];
 
   const requirements = [
@@ -27,7 +27,7 @@ export default function WorkshopForWhom() {
         {/* Section Heading - Updated to match standardized pattern */}
         <div className="mb-12 md:mb-16">
           <p className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">
-            WHO IT&apos;S FOR
+           Who It Is For
           </p>
           <h2 className="heading-2 mb-2 text-secondary-foreground">
             This workshop is built for you if…
@@ -38,7 +38,7 @@ export default function WorkshopForWhom() {
         </div>
 
         {/* 2-Column Grid - Constrained width to bring columns closer on desktop */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-stretch max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-stretch max-w-6xl mx-auto lg:flex">
           
           {/* Left Column: Points - Now using Badge Chips */}
           <div className="flex flex-wrap items-start content-start gap-3">
@@ -48,7 +48,7 @@ export default function WorkshopForWhom() {
                 className="flex items-center gap-3 px-5 py-3 rounded-full bg-white/[0.03] border border-white/10 hover:bg-white/[0.06] transition-colors"
               >
                 <span className="text-xl">{point.icon}</span>
-                <p className="text-white font-semibold text-sm sm:text-base tracking-tight">
+                <p className="text-white font-semibold text-sm  tracking-tight">
                   {point.text}
                 </p>
               </div>
@@ -59,7 +59,7 @@ export default function WorkshopForWhom() {
           <div className="relative w-full h-full">
             <div className="absolute -inset-1 bg-secondary-foreground/5 rounded-[1.5rem] blur-xl opacity-40" />
             
-            <div className="relative h-full border border-white/10 rounded-[1.5rem] p-6 sm:p-8 flex flex-col justify-between shadow-2xl">
+            <div className="relative h-full border border-white/10 rounded-[1.5rem] p-6 sm:p-4 flex flex-col justify-between shadow-2xl">
               <div>
                 <p className="text-white/40 font-bold text-[9px] uppercase tracking-[0.2em] mb-6">WHAT YOU NEED TO BRING</p>
                 

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface FAQItemProps {
@@ -54,39 +54,16 @@ const FAQItem = ({ question, answer, isOpen, onClick }: FAQItemProps) => {
   );
 };
 
-export const WorkshopFAQ = () => {
-  const [openIndex, setOpenIndex] = useState<number | null>(1); // Default second item open like in image
 
-  const faqs = [
-    {
-      question: "Do I need coding experience?",
-      answer: "Absolutely not. RentPrompts is a no-code platform. The mentors will walk you through every step live. If you can use Google Docs, you can build here. The workshop was specifically designed for non-technical people."
-    },
-    {
-      question: "When and where is this workshop?",
-      answer: "It's a curated set of 15 high-quality prompts for content creation, business automation, and product building — live on your RentPrompts account. You can try them immediately and come to the workshop already familiar with the platform. Any doubts from exploring the bundle can be answered live during the workshop."
-    },
-    {
-      question: "What exactly is the prompt bundle I get?",
-      answer: "Yes — 100%. The AI product you build is live on your RentPrompts account and you own it entirely. You can use it in your portfolio, share the link with employers, sell it on the marketplace, or take it to clients. It's yours."
-    },
-    {
-      question: "Will I actually own what I build?",
-      answer: "Yes, 100%. Everything you build during the session is yours to keep, deploy, and even monetize. We'll show you how to host your apps for free so they stay live forever."
-    },
-    {
-      question: "What language is the workshop in?",
-      answer: "Hinglish — a comfortable Hindi + English mix. Technical terms will be explained clearly. You don't need to be fluent in either language to follow along and build."
-    },
-    {
-      question: "Why is this only ₹99?",
-      answer: " This is our first cohort launch price. We want to build community and get real feedback. Once this batch fills, the price goes back to ₹999. You're reading this while the ₹99 window is still open — it won't be for long."
-    },
-    {
-      question: "What if I don't find it useful?",
-      answer: "We offer a 100% refund — no questions asked — if you attend and don't build something live by the end of the session. We're that confident you'll leave with a working product."
-    }
-  ];
+interface WorkshopFAQProps {
+  faqs?: { question: string; answer: string }[];
+}
+
+export const WorkshopFAQ = ({ faqs }: WorkshopFAQProps) => {
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  // Don't render if no Payload data
+  if (!faqs || faqs.length === 0) return null;
 
   return (
     <section className="relative w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12 overflow-hidden">

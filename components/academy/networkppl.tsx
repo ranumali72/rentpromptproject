@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 
 const people = [
   {
@@ -50,9 +51,11 @@ const NetworkSection = () => (
           >
             {/* Top: Image and Name */}
             <div className="flex items-center gap-5 px-6 pt-6 pb-2 w-full">
-              <img
+              <Image
                 src={person.img}
                 alt={person.name}
+                width={70}
+                height={70}
                 className="w-[70px] h-[70px] rounded-xl object-cover bg-muted"
               />
               <div className="flex flex-col gap-1 w-full">
@@ -87,7 +90,7 @@ const NetworkSection = () => (
                 rel="noopener noreferrer"
                 className="card-title flex items-center gap-2 bg-card text-card-foreground border border-border rounded-lg px-5 py-2 font-semibold text-lg no-underline mt-2 transition-colors duration-200 hover:bg-primary hover:text-primary-foreground hover:border-primary"
               >
-                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/linkedin-icon.png`} alt="LinkedIn" className="w-[22px] h-[22px] rounded bg-white" />
+                <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/linkedin-icon.png`} alt="LinkedIn" width={22} height={22} className="w-[22px] h-[22px] rounded bg-white" />
                 Connect
               </a>
             </div>
