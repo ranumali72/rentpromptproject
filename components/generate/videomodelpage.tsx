@@ -95,6 +95,24 @@ const VideoModelDetails = () => {
       const currentScroll = window.scrollY;
       const tabsTop = tabsRef.current.getBoundingClientRect().top + currentScroll;
       setIsSticky(currentScroll >= tabsTop - stickyOffset);
+
+      setActiveTab((prev) => {
+        if (prev === "api") return prev;
+        let currentSection = prev;
+        const scrollPosition = window.scrollY + 250;
+
+        TABS.forEach((tab) => {
+          if (tab.id === "api") return;
+          const element = document.getElementById(tab.id);
+          if (element) {
+            const top = element.getBoundingClientRect().top + window.scrollY;
+            if (top <= scrollPosition) {
+              currentSection = tab.id;
+            }
+          }
+        });
+        return currentSection;
+      });
     };
     window.addEventListener("scroll", handleScroll);
     window.addEventListener("resize", handleScroll);
@@ -537,7 +555,7 @@ const VideoModelDetails = () => {
       </div>
 
       {/* ── MAIN CONTENT ── */}
-      <main className="max-w-7xl mx-auto pb-40 space-y-24">
+      <main className="max-w-7xl mx-auto  space-y-24">
         {activeTab === "api" ? (
           <div className="flex flex-col lg:flex-row gap-12 animate-in fade-in slide-in-from-bottom-5 duration-700">
             {/* Same API Documentation */}
