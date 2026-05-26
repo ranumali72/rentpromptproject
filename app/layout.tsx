@@ -86,14 +86,6 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gilroy:wght@400;700&family=Abril+Fatface&family=Anton&family=Bebas+Neue&family=Cinzel&family=Cormorant&family=DM+Sans&family=Dancing+Script&family=EB+Garamond&family=Great+Vibes&family=Lobster&family=Merriweather&family=Montserrat&family=Nunito&family=Open+Sans&family=Pacifico&family=Playfair+Display&family=Poppins&family=Raleway&family=Roboto&display=swap" />
 
-        {/* ── Performance: preload critical auth image (LCP on sign-in/up page) ── */}
-        <link
-          rel="preload"
-          href="https://assets.rentprompts.com/Celestial%20Laptop%20Mockup-cb3adf3d5af1.webp"
-          as="image"
-          type="image/webp"
-          fetchPriority="high"
-        />
         {/* ── Performance: early DNS + connection to Cloudflare R2 CDN ── */}
         <link rel="preconnect" href={process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 ?? "https://testassets.rentprompts.com"} crossOrigin="anonymous" />
         <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 ?? "https://testassets.rentprompts.com"} />

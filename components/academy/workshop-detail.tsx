@@ -10,47 +10,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import EnrollModal from './enroll-modal';
 import Image from 'next/image';
 import WorkshopQueryModal from './WorkshopQueryModal';
-import dynamic from 'next/dynamic';
 import { WorkshopOverview } from './workshop-overview';
-import { ACADEMY_CAROUSEL } from './VideoReelCarousel';
+import VideoReelCarousel, { ACADEMY_CAROUSEL } from './VideoReelCarousel';
+import { WorkshopWhatYouLearn } from './workshop-what-you-learn';
+import WorkshopInstructor from './WorkshopInstructor';
+import WorkshopEnrollCTA from './WorkshopEnrollCTA';
+import WorkshopForWhom from './WorkshopForWhom';
+import TestimonialsSection from './testimonials';
+import WorkshopCTAWrapper from './WorkshopCTAWrapper';
+import MoreWorkshops from './MoreWorkshops';
 
-const WorkshopWhatYouLearn = dynamic(() => import('./workshop-what-you-learn').then(m => m.WorkshopWhatYouLearn), { ssr: false });
-const WorkshopInstructor = dynamic(() => import('./WorkshopInstructor'), { ssr: false });
-const WorkshopEnrollCTA = dynamic(() => import('./WorkshopEnrollCTA'), { ssr: false });
-const WorkshopForWhom = dynamic(() => import('./WorkshopForWhom'), { ssr: false });
-const VideoReelCarousel = dynamic(() => import('./VideoReelCarousel'), { ssr: false });
-const TestimonialsSection = dynamic(() => import('./testimonials'), { ssr: false });
-const WorkshopCTAWrapper = dynamic(() => import('./WorkshopCTAWrapper'), { ssr: false });
-const MoreWorkshops = dynamic(() => import('./MoreWorkshops'), { ssr: false });
-
-// ─── Reusable Lazy Load Section Wrapper ──────────────────────────────────────
-const LazySection = ({ children }: { children: React.ReactNode }) => {
-  const [inView, setInView] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    const obs = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setInView(true);
-        obs.disconnect(); // Load once
-      }
-    }, {
-      rootMargin: "300px" // Load 300px before coming into view for flawless user experience
-    });
-
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
-  return (
-    <div ref={ref} className="w-full min-h-[50px]">
-      {inView ? children : <div className="w-full h-24 bg-white/[0.01] rounded-2xl animate-pulse" />}
-    </div>
-  );
-};
 
 // ─── Countdown Timer Component ──────────────────────────────────────────────
 const CountdownTimer = ({ targetDate, workshop, compact = false }: { targetDate: string; workshop?: Workshop | null; compact?: boolean }) => {
@@ -139,14 +108,36 @@ const CountdownTimer = ({ targetDate, workshop, compact = false }: { targetDate:
   );
 };
 
+
+
 const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps) => {
   const [workshop, setWorkshop] = useState<Workshop | null>(initialWorkshop);
   const [loading, setLoading] = useState(!initialWorkshop);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDemoPlaying, setIsDemoPlaying] = useState(false);
-  const [isDemoHovered, setIsDemoHovered] = useState(false);
+  const [isDemoLoaded, setIsDemoLoaded] = useState(false);
+  const [isUserInteracted, setIsUserInteracted] = useState(false);
   const demoVideoRef = useRef<HTMLVideoElement>(null);
   const demoContainerRef = useRef<HTMLDivElement>(null);
+  const [isDemoFullscreen, setIsDemoFullscreen] = useState(false);
+
+  useEffect(() => {
+    const handleFS = () => {
+      const v = demoVideoRef.current;
+      const c = demoContainerRef.current;
+      const isFS = document.fullscreenElement === c || 
+                   document.fullscreenElement === v ||
+                   (document as any).webkitFullscreenElement === c ||
+                   (document as any).webkitFullscreenElement === v;
+      setIsDemoFullscreen(isFS);
+    };
+    document.addEventListener("fullscreenchange", handleFS);
+    document.addEventListener("webkitfullscreenchange", handleFS);
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFS);
+      document.removeEventListener("webkitfullscreenchange", handleFS);
+    };
+  }, []);
 
   const toggleDemoFullscreen = () => {
     const c = demoContainerRef.current;
@@ -160,6 +151,11 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
   };
   const [isQueryModalOpen, setIsQueryModalOpen] = useState(false);
   const [isDownloadingBrochure, setIsDownloadingBrochure] = useState(false);
+
+  const demoVideo = (workshop as any)?.demoVideo;
+  const demoVideoUrl = typeof demoVideo === 'object' && demoVideo?.url
+    ? demoVideo.url
+    : typeof demoVideo === 'string' ? demoVideo : null;
 
   // Sync Demo Video state: auto-mute + pause when video scrolls out of view
   useEffect(() => {
@@ -181,7 +177,9 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
     return () => {
       observer.disconnect();
     };
-  }, []);
+  }, [isDemoLoaded]);
+
+
 
   useEffect(() => {
     // Inject static brand styles
@@ -606,9 +604,18 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                     <div 
                       ref={demoContainerRef}
                       className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden group border border-white/10"
-                      onMouseEnter={() => setIsDemoHovered(true)}
-                      onMouseLeave={() => setIsDemoHovered(false)}
+                      onMouseEnter={() => {
+                        setIsDemoLoaded(true);
+                      }}
+                      onTouchStart={() => {
+                        setIsDemoLoaded(true);
+                      }}
                       onClick={(e) => {
+                        if (!isDemoLoaded) {
+                          setIsDemoLoaded(true);
+                          setIsUserInteracted(true);
+                          return;
+                        }
                         // Fullscreen mode mein native controls handle karte hain
                         if (document.fullscreenElement) return;
                         const v = demoVideoRef.current;
@@ -619,34 +626,58 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                         if (clickY > rect.height - 54) return;
                         if (v.paused) {
                           v.muted = false;
+                          setIsUserInteracted(true);
                           v.play().catch(() => {});
                         } else {
                           v.pause();
                         }
                       }}
                     >
-                     <video
-                      ref={demoVideoRef}
-                      src={demoVideoUrl}
-                      controls
-                      controlsList="nodownload"
-                      preload="metadata"
-                      onPlay={() => setIsDemoPlaying(true)}
-                      onPause={() => setIsDemoPlaying(false)}
-                      className="w-full h-full object-cover cursor-pointer"
-                      poster={getImageUrl()}
-                      // Note: Native click listener in useEffect handles fullscreen toggle
-                      />
+                      {isDemoLoaded && demoVideoUrl ? (
+                        <video
+                          ref={demoVideoRef}
+                          src={demoVideoUrl}
+                          controls
+                          controlsList="nodownload"
+                          preload="auto"
+                          autoPlay
+                          playsInline
+                          muted={!isUserInteracted}
+                          onPlay={() => setIsDemoPlaying(true)}
+                          onPause={() => setIsDemoPlaying(false)}
+                          className={`w-full h-full cursor-pointer ${
+                            isDemoFullscreen ? "object-contain bg-black" : "object-cover"
+                          }`}
+                          poster={getImageUrl()}
+                        />
+                      ) : (
+                        <div className="absolute inset-0 w-full h-full">
+                          <Image
+                            src={getImageUrl()}
+                            alt="Workshop preview poster"
+                            fill
+                            priority
+                            sizes="(max-width: 768px) 100vw, 800px"
+                            className="object-cover"
+                          />
+                        </div>
+                      )}
                       
-                      <div className={`absolute inset-0 flex items-center justify-center transition-all duration-300 pointer-events-none z-10 ${(!isDemoPlaying || isDemoHovered) ? 'opacity-100' : 'opacity-0'}`}>
+                      <div className={`absolute inset-0 flex items-center justify-center transition-all duration-300 pointer-events-none z-10 ${!isDemoPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
                         <div 
-                           className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-black/40 backdrop-blur-xl border border-white/20 flex items-center justify-center shadow-2xl cursor-pointer pointer-events-auto active:scale-95 transition-transform"
+                           className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-black/40 backdrop-blur-xl border border-white/20 flex items-center justify-center shadow-2xl cursor-pointer pointer-events-auto active:scale-95 transition-transform"
                            onClick={(e) => {
                              e.stopPropagation();
+                             if (!isDemoLoaded) {
+                               setIsDemoLoaded(true);
+                               setIsUserInteracted(true);
+                               return;
+                             }
                              const v = demoVideoRef.current;
                              if (!v) return;
                              if (v.paused) {
                                v.muted = false; // Unmute when user manually plays
+                               setIsUserInteracted(true);
                                v.play().catch(() => {});
                              } else {
                                v.pause();
@@ -654,12 +685,12 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                            }}
                         >
                           {isDemoPlaying ? (
-                            <svg width="40" height="40" viewBox="0 0 24 24" fill="white" className="sm:w-12 sm:h-12">
+                            <svg viewBox="0 0 24 24" fill="white" className="w-5 h-5 sm:w-6 sm:h-6">
                               <rect x="6" y="4" width="4" height="16" rx="1" />
                               <rect x="14" y="4" width="4" height="16" rx="1" />
                             </svg>
                           ) : (
-                            <svg width="40" height="40" viewBox="0 0 24 24" fill="white" className="ml-2 sm:w-12 sm:h-12">
+                            <svg viewBox="0 0 24 24" fill="white" className="w-5 h-5 sm:w-6 sm:h-6 ml-0.5 sm:ml-1">
                               <path d="M5 3l14 9-14 9V3z" />
                             </svg>
                           )}
@@ -791,6 +822,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
       <EnrollModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
+        showCancelButton={false}
         workshop={{
           id: workshop?.id || '',
           title: workshop?.title || '',
@@ -812,65 +844,51 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
 
       {/* Workshop Details Section */}
       <div className="min-h-screen space-y-12">
-        <LazySection>
-          <VideoReelCarousel reels={ACADEMY_CAROUSEL} />
-        </LazySection>
+        <VideoReelCarousel reels={ACADEMY_CAROUSEL} />
 
         {/* What You'll Learn */}
-        <LazySection>
-          <div className='max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4 md:space-y-6'>
-            <WorkshopWhatYouLearn items={(workshop as any)?.whatToExpect || []} />
-          </div>
-        </LazySection>
+        <div className='max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4 md:space-y-6'>
+          <WorkshopWhatYouLearn items={(workshop as any)?.whatToExpect || []} />
+        </div>
 
         {/* ── Section 2: Who is this workshop for? ── */}
-        <LazySection>
-          <WorkshopForWhom
-            items={(workshop as any)?.forWhom || []}
-            personImage={(workshop as any)?.forWhomImage?.url}
-            personName={workshopData.instructor.name}
-            personTitle={workshopData.instructor.credentials}
-          />
-        </LazySection>
+        <WorkshopForWhom
+          items={(workshop as any)?.forWhom || []}
+          personImage={(workshop as any)?.forWhomImage?.url}
+          personName={workshopData.instructor.name}
+          personTitle={workshopData.instructor.credentials}
+        />
 
         {/* Testimonials */}
-        <LazySection>
-          <TestimonialsSection />
-        </LazySection>
+        <TestimonialsSection />
 
         {/* Instructor */}
-        <LazySection>
-          <div className=''>
-            <WorkshopInstructor
-              mentors={workshopData.mentors}
-              workshopTitle={workshopData.title}
-            />
-          </div>
-        </LazySection>
+        <div className=''>
+          <WorkshopInstructor
+            mentors={workshopData.mentors}
+            workshopTitle={workshopData.title}
+          />
+        </div>
 
         {/* More Workshops section / Gift Section */}
-        <LazySection>
-          <MoreWorkshops 
-            currentWorkshopId={workshop.id} 
-            workshopTitle={workshop.title} 
-            limit={4} 
-            giftUrl={workshop.giftUrl}
-            workshop={workshop}
-          />
-        </LazySection>
+        <MoreWorkshops 
+          currentWorkshopId={workshop.id} 
+          workshopTitle={workshop.title} 
+          limit={4} 
+          giftUrl={workshop.giftUrl}
+          workshop={workshop}
+        />
 
         {/* Enroll CTA */}
-        <LazySection>
-          <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-            <WorkshopEnrollCTA
-              workshop={workshop}
-              isDownloadingBrochure={isDownloadingBrochure}
-              onEnroll={() => setIsModalOpen(true)}
-              onDownloadBrochure={workshop?.brochure ? handleDownloadBrochure : undefined}
-              showCounter={true}
-            />
-          </div>
-        </LazySection>
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+          <WorkshopEnrollCTA
+            workshop={workshop}
+            isDownloadingBrochure={isDownloadingBrochure}
+            onEnroll={() => setIsModalOpen(true)}
+            onDownloadBrochure={workshop?.brochure ? handleDownloadBrochure : undefined}
+            showCounter={true}
+          />
+        </div>
       </div>
 
       {/* Sticky Bottom Bar */}
