@@ -200,42 +200,42 @@ const Footer = () => {
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
-                  href="/marketplace?search=best-prompts"
+                  href="/marketplace?tags=LearningAndDevelopment"
                 >
                   Best prompts
                 </Link>
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground"
-                  href="/marketplace?search=ai-art-apps"
+                  href="/marketplace?category=visualarts"
                 >
                   AI Art Apps
                 </Link>
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground"
-                  href="/marketplace?search=veo3-prompts"
+                  href="/marketplace?model=veo-3-fast"
                 >
-                  Veo3 prompts
+                  Veo3 fast
                 </Link>
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
-                  href="/marketplace?search=sora2-prompts"
+                  href="/marketplace?model=flux-2-pro"
                 >
-                  Sora 2 prompts
+                  Flux 2 pro
                 </Link>
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground"
-                  href="/marketplace?search=marketing-agents"
+                  href="/marketplace?category=social-media"
                 >
                   Marketing Agents
                 </Link>
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
-                  href="marketplace?search=photography-prompts"
+                  href="marketplace?category=Photography"
                 >
                   Photography prompts
                 </Link>

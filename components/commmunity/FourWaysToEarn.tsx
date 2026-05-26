@@ -63,7 +63,7 @@ const EARN_PATHS = [
 
 export default function FourWaysToEarn() {
   return (
-    <section className="py-6 md:py-24 relative overflow-hidden">
+    <section className="py-6 md:py-18 relative overflow-hidden">
       <div className="container px-5 mx-auto space-y-8 md:space-y-20">
         
         {/* Header */}

@@ -776,7 +776,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 <CardContent
                   className={` ${productCard ? "my-1 sm:my-4" : "mt-4"}`}
                 >
-                  {modelName && (
+                  {modelName && showCostInfo && (
                     <Badge
                       className="px-4 mb-4 text-sm font-medium shadow-sm"
                       variant="outline"
@@ -784,7 +784,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       {modelName}
                     </Badge>
                   )}
-                  {organization && (
+                  {organization && showCostInfo && (
                     <Badge
                       className="px-4 mb-4 text-sm font-medium shadow-sm"
                       variant="outline"
@@ -801,11 +801,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   </h3>
                 </CardContent>
                 <CardFooter
-                  className={`flex justify-between gap-2 ${
-                    productCard && "pb-0 sm:pb-4"
-                  } ${footerClass}`}
+                  className={cn(
+                    "flex justify-between gap-2",
+                    productCard && "pb-0 sm:pb-4",
+                    footerClass
+                  )}
                 >
-                  {showCostInfo && (
+                  {showCostInfo ? (
                     <Badge
                       className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm"
                       variant="secondary"
@@ -832,6 +834,15 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                         </span>
                       )}
                     </Badge>
+                  ) : (
+                    (modelName || organization) && (
+                      <Badge
+                        className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm capitalize"
+                        variant="secondary"
+                      >
+                        {modelName || organization}
+                      </Badge>
+                    )
                   )}
 
                   {showDateInFooter && createdAt && (
