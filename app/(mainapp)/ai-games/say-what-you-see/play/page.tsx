@@ -314,9 +314,8 @@ export default function GamePlayPage() {
             </div>
           </div>
 
-          {/* LEFT: Target Image */}
           <div className="flex flex-col gap-3">
-            <div className="flex min-h-14 items-center justify-between">
+            <div className="flex min-h-14 items-center justify-between max-w-[500px] mx-auto w-full">
               <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
                 <Eye className={`w-4 h-4 ${theme.icon}`} />
                 Target Image
@@ -387,9 +386,8 @@ export default function GamePlayPage() {
             </motion.div>
           </div>
 
-          {/* RIGHT: Your Creation */}
           <div className="flex flex-col gap-3">
-            <div className="flex min-h-14 items-center justify-between gap-3">
+            <div className="flex min-h-14 items-center justify-between gap-3 max-w-[500px] mx-auto w-full">
               <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
                 <Sparkles className={`w-4 h-4 ${theme.icon}`} />
                 Your Creation

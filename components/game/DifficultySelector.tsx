@@ -395,7 +395,7 @@ export default function DifficultySelector() {
               <div className="flex items-start justify-between mb-3 w-full gap-2">
                 <h3 className="text-2xl font-bold text-white">{cfg.label}</h3>
                 <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${cfg.badgeColor} flex items-center`}>
-                  Up to {cfg.maxCoins}
+                  Earn up to {cfg.maxCoins}
                   <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" width={14} height={14} className="inline-block ml-1" />
                 </span>
               </div>

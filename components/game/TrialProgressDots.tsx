@@ -91,8 +91,7 @@ export default function TrialProgressDots({ gameCredits, creditCosts, initialFre
       )}
 
       {/* Row 3 — tier pills */}
-      <div className="flex items-center gap-2">
-        <span className="text-[11px] text-white">Uses:</span>
+      <div className="flex items-center justify-center gap-2">
         <span className="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
           Easy · {creditCosts.easy} Credit
         </span>

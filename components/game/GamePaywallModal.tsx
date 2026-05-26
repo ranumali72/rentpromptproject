@@ -271,7 +271,7 @@ export default function GamePaywallModal({
                 </div>
 
                 <p className="text-[11px] text-gray-500 leading-relaxed">
-                  A new account will be created with this email. Your <strong className="text-gray-300">login password</strong> will be sent to this address so you can sign in later.
+                  A new account will be created with this email. Your <strong className="text-gray-300">login password</strong> will be sent to this provided email address so you can sign in later.
                 </p>
 
                 <button
@@ -282,7 +282,7 @@ export default function GamePaywallModal({
                   {isProcessing ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Opening payment...
+                      Processing...
                     </>
                   ) : (
                     <>
@@ -485,18 +485,27 @@ export default function GamePaywallModal({
                     Pay in USD
                   </button>
                   <div className="w-px bg-white/8" />
-                  <button
-                    onClick={() => setGlobalMethod('wallet')}
-                    disabled={coinBalance <= 0}
-                    className={`flex flex-1 items-center justify-center gap-2 py-3 text-xs font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed
-                      ${globalMethod === 'wallet'
-                        ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white'
-                        : 'text-gray-400 hover:text-white hover:bg-white/5'
-                      }`}
-                  >
-                    <Wallet className="h-3.5 w-3.5" />
-                    Pay with Joules
-                  </button>
+                  <div className="relative group flex-1 flex">
+                    <button
+                      onClick={() => setGlobalMethod('wallet')}
+                      disabled={coinBalance <= 0}
+                      className={`flex w-full items-center justify-center gap-2 py-3 text-xs font-semibold transition-all disabled:opacity-40 disabled:pointer-events-none
+                        ${globalMethod === 'wallet'
+                          ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white'
+                          : 'text-gray-400 hover:text-white hover:bg-white/5'
+                        }`}
+                    >
+                      <Wallet className="h-3.5 w-3.5" />
+                      Pay with Joules
+                    </button>
+                    {coinBalance <= 0 && (
+                      <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max rounded-lg bg-gray-900 border border-white/10 px-3 py-1.5 text-[10px] font-semibold text-gray-200 shadow-xl transition-all duration-150 scale-0 group-hover:scale-100 z-50 pointer-events-none">
+                        You don't have enough Joules
+                        {/* Tooltip arrow */}
+                        <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-gray-900" />
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 

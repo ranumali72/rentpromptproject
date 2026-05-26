@@ -498,8 +498,10 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
               description: getPlanLabel(gamePlans, planId) || planId,
               order_id: razorpayOrderId,
               prefill: { email },
-              theme: { color: '#7c3aed' },
               handler: async (response: any) => {
+                // Close modal immediately so user sees the page instead of the processing email modal
+                setShowPaywall(false)
+                
                 // 3. Verify + create account on backend
                 toast.loading('Setting up your account…')
                 try {
@@ -520,7 +522,8 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
                     toast.dismiss()
                     const bonusMsg = verifyData.bonusCredits > 0 ? ` (+${verifyData.bonusCredits} bonus!)` : ''
                     if (verifyData.isNewUser) {
-                      toast.success(`Account created! ${verifyData.creditsAdded} Credits added${bonusMsg} — check ${email} for login password 🎮`, { duration: 6000 })
+                      const freeMsg = verifyData.freeCreditsAdded > 0 ? ` (includes ${verifyData.freeCreditsAdded} FREE signup credits!)` : ''
+                      toast.success(`Account created! ${verifyData.creditsAdded} Credits added${bonusMsg}${freeMsg} — check ${email} for login password 🎮`, { duration: 8000 })
                     } else {
                       toast.success(`${getPlanLabel(gamePlans, planId)} activated! ${verifyData.creditsAdded} Credits added${bonusMsg} 🎮`)
                     }
@@ -531,11 +534,13 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
                   } else {
                     toast.dismiss()
                     toast.error(verifyData.error || 'Payment verification failed')
+                    setShowPaywall(true)
                     reject(new Error(verifyData.error || 'Verification failed'))
                   }
                 } catch {
                   toast.dismiss()
                   toast.error('Verification failed — please contact support')
+                  setShowPaywall(true)
                   reject(new Error('Verification failed'))
                 }
               },
@@ -809,7 +814,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
             <div className="mb-3 flex w-full items-start justify-between gap-2">
               <h3 className="text-2xl font-bold">{cfg.label}</h3>
               <span className={`flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${cfg.badgeColor}`}>
-                Up to {cfg.maxCoins}
+                Earn up to {cfg.maxCoins}
                 <Image
                   src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                   alt="Coin"
