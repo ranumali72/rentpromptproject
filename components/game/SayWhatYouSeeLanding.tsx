@@ -140,11 +140,20 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
   const [showPaywall, setShowPaywall] = useState(false)
   const [gamePlans, setGamePlans] = useState<DynamicPlan[]>([])
   const autoplayFiredRef = useRef(false)
+  const paywallAutoShownRef = useRef(false)
 
   // Guest sync is handled inside useTrialSession automatically on user change
 
-  // Paywall is shown only when user actively tries to start a game and gets blocked.
-  // Never auto-show on page load — avoids stale cache triggering popup before server confirms.
+  // Paywall is shown when: user clicks play and is blocked, OR auto-shown once server confirms credits are exhausted.
+
+  // Auto-show paywall when trial is fully exhausted (after loading completes)
+  useEffect(() => {
+    if (!trial.isLoading && trial.trialExhausted && !trial.isPremium && !showPaywall && !paywallAutoShownRef.current) {
+      setShowPaywall(true)
+      paywallAutoShownRef.current = true
+      emitGameEvent('PAYWALL_AUTO_SHOWN', { userId: user?.id, guestToken: trial.guestToken, playsUsed: trial.playsUsed })
+    }
+  }, [trial.isLoading, trial.trialExhausted, trial.isPremium, showPaywall, user?.id, trial.guestToken, trial.playsUsed])
 
   // Notify guest that their credits were claimed on their account
   useEffect(() => {
@@ -373,7 +382,8 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
               })
               const data = await res.json()
               if (data.success) {
-                toast.success(`${getPlanLabel(gamePlans, planId)} activated! ${data.creditsAdded} Credits added 🎮`)
+                const bonusMsg = data.bonusCredits > 0 ? ` (+${data.bonusCredits} bonus!)` : ''
+                toast.success(`${getPlanLabel(gamePlans, planId)} activated! ${data.creditsAdded} Credits added${bonusMsg} 🎮`)
                 emitGameEvent('PLAN_PURCHASED', { userId: user?.id, planId, method: 'wallet' })
                 setShowPaywall(false)
                 setTimeout(() => window.location.reload(), 800)
@@ -437,7 +447,8 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
                   const verifyData = await verifyRes.json()
                   if (verifyData.success) {
                     toast.dismiss()
-                    toast.success(`${getPlanLabel(gamePlans, planId)} activated! Credits added 🎮`)
+                    const bonusMsg = verifyData.bonusCredits > 0 ? ` (+${verifyData.bonusCredits} bonus!)` : ''
+                    toast.success(`${getPlanLabel(gamePlans, planId)} activated! ${verifyData.creditsAdded} Credits added${bonusMsg} 🎮`)
                     emitGameEvent('PLAN_PURCHASED', { userId: user?.id, planId })
                     setShowPaywall(false)
                     // Refetch trial status so buttons unlock immediately
@@ -457,6 +468,86 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
           } catch (err: any) {
             toast.error(err.message || 'Payment error')
           }
+        }}
+        onGuestPlanSelect={async (planId, email) => {
+          emitGameEvent('GUEST_CHECKOUT_INITIATED', { guestToken: trial.guestToken, planId, email })
+
+          const loaded = await loadRazorpayScript()
+          if (!loaded) { toast.error('Could not load payment gateway. Please try again.'); throw new Error('Razorpay load failed') }
+
+          // 1. Create Razorpay order via guest-init (no auth required)
+          const initRes = await fetch(`${BACKEND_URL}/api/game/purchase/guest-init`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ planId, email, gameName: GAME_NAME }),
+          })
+          const initData = await initRes.json()
+          if (!initRes.ok || !initData.success) {
+            throw new Error(initData.error || 'Failed to start payment')
+          }
+
+          const { razorpayOrderId, amount, currency, keyId } = initData
+
+          // 2. Open Razorpay checkout
+          return new Promise<void>((resolve, reject) => {
+            const rzp = new (window as any).Razorpay({
+              key: keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY,
+              amount: String(amount),
+              currency: currency || 'INR',
+              name: 'RentPrompts',
+              description: getPlanLabel(gamePlans, planId) || planId,
+              order_id: razorpayOrderId,
+              prefill: { email },
+              theme: { color: '#7c3aed' },
+              handler: async (response: any) => {
+                // 3. Verify + create account on backend
+                toast.loading('Setting up your account…')
+                try {
+                  const verifyRes = await fetch(`${BACKEND_URL}/api/game/purchase/guest-verify`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      razorpay_payment_id: response.razorpay_payment_id,
+                      razorpay_order_id: response.razorpay_order_id,
+                      razorpay_signature: response.razorpay_signature,
+                      planId, email, gameName: GAME_NAME,
+                      guestToken: trial.guestToken,
+                    }),
+                  })
+                  const verifyData = await verifyRes.json()
+                  if (verifyData.success) {
+                    toast.dismiss()
+                    const bonusMsg = verifyData.bonusCredits > 0 ? ` (+${verifyData.bonusCredits} bonus!)` : ''
+                    if (verifyData.isNewUser) {
+                      toast.success(`Account created! ${verifyData.creditsAdded} Credits added${bonusMsg} — check ${email} for login password 🎮`, { duration: 6000 })
+                    } else {
+                      toast.success(`${getPlanLabel(gamePlans, planId)} activated! ${verifyData.creditsAdded} Credits added${bonusMsg} 🎮`)
+                    }
+                    emitGameEvent('GUEST_CHECKOUT_COMPLETED', { guestToken: trial.guestToken, planId, email })
+                    setShowPaywall(false)
+                    setTimeout(() => window.location.reload(), 1500)
+                    resolve()
+                  } else {
+                    toast.dismiss()
+                    toast.error(verifyData.error || 'Payment verification failed')
+                    reject(new Error(verifyData.error || 'Verification failed'))
+                  }
+                } catch {
+                  toast.dismiss()
+                  toast.error('Verification failed — please contact support')
+                  reject(new Error('Verification failed'))
+                }
+              },
+              modal: {
+                ondismiss: () => {
+                  toast.info('Payment cancelled')
+                  reject(new Error('Payment cancelled'))
+                },
+              },
+            })
+            rzp.open()
+          })
         }}
       />
 
@@ -510,7 +601,6 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
                 isPremium={trial.isPremium}
                 guestCoinsEarned={trial.guestCoinsEarned}
                 onGetMore={() => {
-                  if (!trial.isLoggedIn) { openModal('signin'); return }
                   setShowPaywall(true)
                 }}
               />
@@ -679,13 +769,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
                     </span>
                   </span>
                 )}
-                {totalJoules > 0 && (
-                  <span className="text-xs text-gray-500 flex items-center gap-0.5">
-                    · {totalJoules.toLocaleString()}
-                    <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={11} height={11} className="inline-block" />
-                    awarded today
-                  </span>
-                )}
+                {/* Removed totalJoules awarded today */}
               </div>
 
               {/* Streak bonus hint */}
