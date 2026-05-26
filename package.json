@@ -72,6 +72,7 @@
     "file-saver": "^2.0.5",
     "framer-motion": "^11.9.0",
     "fuse.js": "^7.1.0",
+    "google-auth-library": "^10.6.2",
     "gsap": "^3.13.0",
     "html2pdf.js": "^0.10.3",
     "i18next": "^25.4.0",

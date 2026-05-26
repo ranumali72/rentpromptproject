@@ -105,6 +105,26 @@ export const UserProvider: React.FC<{
 
       const data = await response.json();
 
+      const userData = data.data || data.user || data;
+
+      // If the account was blocked/suspended after login, force logout immediately.
+      // The JWT carries the status from login time (stale), so we must check the DB here.
+      if (userData?.accountStatus === 'blocked' || userData?.accountStatus === 'suspended') {
+        setUser(null);
+        // Clear HttpOnly cookie via Payload logout and any local token
+        await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/logout`,
+          { method: 'POST', credentials: 'include' },
+        ).catch(() => {});
+        localStorage.removeItem('token');
+        const msg =
+          userData.accountStatus === 'blocked'
+            ? 'Your account has been permanently blocked due to a violation of our terms of service.'
+            : 'Your account has been temporarily suspended.';
+        window.location.replace(`/sign-in?error=login_failed&message=${encodeURIComponent(msg)}`);
+        return;
+      }
+
       if (data.data) setUser(data.data);
       else if (data.user) setUser(data.user);
       else setUser(data);
@@ -117,14 +137,11 @@ export const UserProvider: React.FC<{
   }, []);
 
   /**
-   * Initial fetch
+   * Initial fetch — always run to detect blocked/suspended status changes
+   * even when initialUser was provided from server-side rendering (stale JWT).
    */
   useEffect(() => {
-    if (!initialUser) {
-      refreshUser();
-    } else {
-      setIsLoadingUser(false);
-    }
+    refreshUser();
   }, []);
 
   /**

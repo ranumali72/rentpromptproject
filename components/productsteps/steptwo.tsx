@@ -380,9 +380,18 @@ export const Step2 = ({ prevStep, formData, setFormData, errors, setErrors }) =>
     if (name === "price") {
       if (!/^\d*\.?\d{0,1}$/.test(value) && value !== "") return;
       if (parseFloat(value) < 0) return;
+      const num = parseFloat(value);
+      if (!isNaN(num) && num > 0 && num < 15) {
+        setErrors((prev) => ({
+          ...prev,
+          price: "Price must be 0 (free) or at least 15 joules. Values between 1 and 14 are not allowed.",
+        }));
+      } else {
+        setErrors((prev) => ({ ...prev, price: "" }));
+      }
     }
     setFormData((prev) => ({ ...prev, [name]: value }));
-    if (value.trim() !== "") setErrors((prev) => ({ ...prev, [name]: "" }));
+    if (name !== "price" && value.trim() !== "") setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
   const handleProductChange = (selectedOption) => {
@@ -1072,8 +1081,14 @@ export const Step2 = ({ prevStep, formData, setFormData, errors, setErrors }) =>
                   />
                 </div>
               </div>
-              <p className="text-xs text-white/50 mt-4 font-bold tracking-wide uppercase flex items-center gap-1.5">
-                {parseFloat(formData.price) > 0 ? (
+              {errors.price && (
+                <p className="text-xs text-red-400 mt-2 font-semibold flex items-center gap-1.5">
+                  <span>⚠</span>
+                  {errors.price}
+                </p>
+              )}
+              <p className="text-xs text-white/50 mt-3 font-bold tracking-wide uppercase flex items-center gap-1.5">
+                {parseFloat(formData.price) > 0 && parseFloat(formData.price) >= 15 ? (
                   <span className="text-emerald-400">
                     ≈ $
                     {(parseFloat(formData.price) * 0.012).toLocaleString(
@@ -1083,7 +1098,7 @@ export const Step2 = ({ prevStep, formData, setFormData, errors, setErrors }) =>
                     USD
                   </span>
                 ) : (
-                  <span>SET 0 FOR FREE.</span>
+                  <span>Set 0 for free · or min 15 joules to sell.</span>
                 )}
               </p>
             </div>
