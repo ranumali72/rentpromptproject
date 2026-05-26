@@ -108,6 +108,8 @@ const CountdownTimer = ({ targetDate, workshop, compact = false }: { targetDate:
   );
 };
 
+
+
 const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps) => {
   const [workshop, setWorkshop] = useState<Workshop | null>(initialWorkshop);
   const [loading, setLoading] = useState(!initialWorkshop);
@@ -117,6 +119,25 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
   const [isUserInteracted, setIsUserInteracted] = useState(false);
   const demoVideoRef = useRef<HTMLVideoElement>(null);
   const demoContainerRef = useRef<HTMLDivElement>(null);
+  const [isDemoFullscreen, setIsDemoFullscreen] = useState(false);
+
+  useEffect(() => {
+    const handleFS = () => {
+      const v = demoVideoRef.current;
+      const c = demoContainerRef.current;
+      const isFS = document.fullscreenElement === c || 
+                   document.fullscreenElement === v ||
+                   (document as any).webkitFullscreenElement === c ||
+                   (document as any).webkitFullscreenElement === v;
+      setIsDemoFullscreen(isFS);
+    };
+    document.addEventListener("fullscreenchange", handleFS);
+    document.addEventListener("webkitfullscreenchange", handleFS);
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFS);
+      document.removeEventListener("webkitfullscreenchange", handleFS);
+    };
+  }, []);
 
   const toggleDemoFullscreen = () => {
     const c = demoContainerRef.current;
@@ -130,6 +151,11 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
   };
   const [isQueryModalOpen, setIsQueryModalOpen] = useState(false);
   const [isDownloadingBrochure, setIsDownloadingBrochure] = useState(false);
+
+  const demoVideo = (workshop as any)?.demoVideo;
+  const demoVideoUrl = typeof demoVideo === 'object' && demoVideo?.url
+    ? demoVideo.url
+    : typeof demoVideo === 'string' ? demoVideo : null;
 
   // Sync Demo Video state: auto-mute + pause when video scrolls out of view
   useEffect(() => {
@@ -607,7 +633,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                         }
                       }}
                     >
-                      {isDemoLoaded ? (
+                      {isDemoLoaded && demoVideoUrl ? (
                         <video
                           ref={demoVideoRef}
                           src={demoVideoUrl}
@@ -619,7 +645,9 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                           muted={!isUserInteracted}
                           onPlay={() => setIsDemoPlaying(true)}
                           onPause={() => setIsDemoPlaying(false)}
-                          className="w-full h-full object-cover cursor-pointer"
+                          className={`w-full h-full cursor-pointer ${
+                            isDemoFullscreen ? "object-contain bg-black" : "object-cover"
+                          }`}
                           poster={getImageUrl()}
                         />
                       ) : (

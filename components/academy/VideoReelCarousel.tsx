@@ -21,7 +21,7 @@ export interface ReelItem {
 }
 
 // ────────────────────────────────────────────────────────────
-// 🎬 ACADEMY REELS DATA — Sirf yahan edit karo
+// 🎬 ACADEMY REELS DATA — 
 // ────────────────────────────────────────────────────────────
 export const ACADEMY_CAROUSEL: ReelItem[] = [
   {
@@ -78,6 +78,8 @@ const miniBtnStyle: React.CSSProperties = {
   backdropFilter: "blur(10px)", display: "flex", alignItems: "center", justifyContent: "center",
   cursor: "pointer", padding: 0
 };
+
+
 
 // ── Single Card ───────────────────────────────────────────────
 // Behavior:
@@ -287,13 +289,18 @@ const ReelCard = ({
       {inView ? (
         <video
           ref={videoRef}
-          src={item.videoUrl + "#t=1.5"}
+          src={item.videoUrl}
           playsInline
           autoPlay
           muted
           loop
           preload="auto"
           controlsList="nodownload"
+          onLoadedMetadata={(e) => {
+            try {
+              e.currentTarget.currentTime = 1.5;
+            } catch (err) {}
+          }}
           onPlay={() => { if (isActivePlay) setIsPlaying(true); }}
           onPause={() => { if (isActivePlay) setIsPlaying(false); }}
           onWaiting={() => setIsBuffering(true)}
