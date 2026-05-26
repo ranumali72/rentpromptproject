@@ -5,13 +5,16 @@ import ReactDOM from "react-dom";
 import "tui-image-editor/dist/tui-image-editor.css";
 import ImageEditor from "@toast-ui/react-image-editor";
 import customTheme from "./customTheme";
-import Image from "next/image";
+
+
 interface ImageWithEditorProps {
   imageSrc: string;
+  onDownload?: () => void;
 }
 
 const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
   imageSrc,
+  onDownload,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [editedImage, setEditedImage] = useState<string | null>(null);
@@ -113,41 +116,52 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
   }, [isOpen, imageSrc]);
 
   return (
-    <div className="relative">
-      <div className="flex flex-col items-center mb-4">
-        <div className="relative group">
-          <Image
-            src={editedImage || imageSrc || fallbackImage}
-            alt="Preview"
-            className="border rounded shadow-lg"
-            width={500}
-            height={0} // actual height
-          />
-          {/* Mobile Edit Button - Only visible on mobile */}
-          <button
-            onClick={openModal}
-            type="button"
-            className="absolute top-2 right-2 md:hidden bg-primary text-white hover:bg-primary/90 rounded-full p-2 shadow-md transition-all duration-200 flex items-center justify-center"
-            aria-label="Edit Image"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-            >
-              <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
-            </svg>
-          </button>
-        </div>
-        {/* Desktop Edit Button - Only visible on md and up */}
+    <div className="relative w-full">
+      {/* Image + mobile pencil button */}
+      <div className="relative group w-full">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={editedImage || imageSrc || fallbackImage}
+          alt="Preview"
+          className="w-full h-auto object-contain rounded-lg shadow-lg block"
+        />
+        {/* Mobile: small pencil circle ON image - top right */}
         <button
           onClick={openModal}
           type="button"
-          className="hidden md:block mt-4 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-lg transition hover:bg-primary/80"
+          className="absolute top-2 right-2 md:hidden bg-primary text-white hover:bg-primary/90 rounded-full p-2.5 shadow-lg transition-all duration-200 flex items-center justify-center"
+          aria-label="Edit Image"
         >
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Desktop: Open in Editor + Download buttons below image in one row */}
+      <div className="hidden md:flex justify-center items-center gap-3 mt-4">
+        <button
+          onClick={openModal}
+          type="button"
+          className="flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-lg transition hover:bg-primary/80 hover:scale-105"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+          </svg>
           Open in Editor
         </button>
+        {onDownload && (
+          <button
+            onClick={onDownload}
+            type="button"
+            className="flex items-center gap-2 rounded-full border border-border bg-secondary px-5 py-2 text-sm font-semibold text-foreground shadow transition hover:bg-secondary/80 hover:scale-105"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
+            </svg>
+            Download
+          </button>
+        )}
       </div>
 
       {isOpen &&

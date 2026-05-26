@@ -52,10 +52,10 @@ function ImageUploader({ model, setBase64Image, base64Image}) {
   };
 
   return (
-    <div className="mb-8">
+    <div className="mb-0">
       <label
         htmlFor="image"
-        className="card-title text-card-foreground font-bold mb-2 block"
+        className="text-[15px] md:text-base font-bold text-secondary-foreground mb-2 block"
       >
         {model.name === "PuLID-Image Editing" ? (
           <>
