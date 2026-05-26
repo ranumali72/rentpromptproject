@@ -22,8 +22,17 @@ export default async function handler(
     const data = await response.json();
 
     if (!response.ok || !data.token) {
-      const message = data?.message ?? "Login failed";
+      const message = data?.message ?? data?.errors?.[0]?.message ?? "Login failed";
       
+      // Prioritize account status errors — check before lockout to avoid substring collisions
+      if (message.toLowerCase().includes('blocked') || message.toLowerCase().includes('suspended')) {
+        return res.status(response.status).json({
+          success: false,
+          message,
+          errors: [{ message }],
+        });
+      }
+
       // Handle lockout specifically
       if (message === 'Logged out due to too many failed attempts' || data.error === 'Locked' || message.includes('locked')) {
         return res.status(401).json({

@@ -57,10 +57,11 @@ interface EnrollModalProps {
   };
   isOpen: boolean;
   onClose: () => void;
+  showCancelButton?: boolean;
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
+const EnrollModal = ({ workshop, isOpen, onClose, showCancelButton = true }: EnrollModalProps) => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [phoneValue, setPhoneValue] = useState('');
@@ -208,7 +209,7 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
   const currency = (workshop.pricing?.currency ?? 'INR').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || 'INR';
 
   return (
-    <div className="fixed inset-0 bg-black/60 z-50 flex justify-center items-center p-4">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] flex justify-center items-center p-4">
       <div className="bg-card border border-border dark:bg-gray-900 rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
 
         {/* Scrollable content */}
@@ -308,13 +309,15 @@ const EnrollModal = ({ workshop, isOpen, onClose }: EnrollModalProps) => {
 
         {/* Footer — always visible */}
         <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 px-4 sm:px-6 md:px-8 py-4 border-t border-border dark:border-gray-700 flex-shrink-0">
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full sm:w-auto px-6 py-2.5 text-sm font-medium text-muted-foreground dark:text-gray-200 bg-muted dark:bg-gray-700 rounded-md hover:bg-muted/80 dark:hover:bg-gray-600 transition-colors"
-          >
-            Cancel
-          </button>
+          {showCancelButton && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-full sm:w-auto px-6 py-2.5 text-sm font-medium text-muted-foreground dark:text-gray-200 bg-muted dark:bg-gray-700 rounded-md hover:bg-muted/80 dark:hover:bg-gray-600 transition-colors"
+            >
+              Cancel
+            </button>
+          )}
           <button
             type="submit"
             form="enroll-form"

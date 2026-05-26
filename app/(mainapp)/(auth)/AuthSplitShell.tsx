@@ -67,6 +67,15 @@ export default function AuthSplitShell({
   const router = useRouter();
   const [activeSlide, setActiveSlide] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [closeHref, setCloseHref] = useState("/");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const back = params.get("from") || params.get("redirect");
+      if (back) setCloseHref(back);
+    }
+  }, []);
 
   const goToSlide = useCallback((index: number) => {
     if (index === activeSlide) return;
@@ -101,7 +110,7 @@ export default function AuthSplitShell({
           {/* Close button */}
           <button
             type="button"
-            onClick={() => router.push("/")}
+            onClick={() => router.push(closeHref)}
             className="absolute right-4 top-4 z-50 p-1 text-muted-foreground transition-colors hover:text-foreground lg:hidden"
             aria-label="Close"
           >
