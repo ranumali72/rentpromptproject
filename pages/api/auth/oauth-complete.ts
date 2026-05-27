@@ -23,7 +23,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const loginResult = await loginResponse.json();
 
     if (!loginResponse.ok || !loginResult.token) {
-      return res.redirect('/sign-in?error=login_failed');
+      const message = loginResult?.message || loginResult?.errors?.[0]?.message || '';
+      const errorUrl = message
+        ? `/sign-in?error=login_failed&message=${encodeURIComponent(message)}`
+        : '/sign-in?error=login_failed';
+      return res.redirect(errorUrl);
     }
 
     // Set the JWT cookie
