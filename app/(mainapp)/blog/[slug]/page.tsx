@@ -14,6 +14,8 @@ import { BackButton } from "@/components/ui/helper/backbutton";
 import BlogPostSchema from "@/components/seo/BlogPostSchema";
 import { BlogViewTracker } from "@/components/BlogViewTracker";
 import DescriptionToggle from "@/components/DescriptionToggle";
+import BlogLikeButton from "@/components/BlogLikeButton";
+import BlogShareButton from "@/components/BlogShareButton";
 
 interface PageProps {
   params: {
@@ -36,19 +38,30 @@ type BlogResponse = {
   meta?: any;
   needsRedirect?: boolean;
   canonicalSlug?: string;
+  likeCount?: number;
+  isLiked?: boolean;
 };
 
 const FALLBACK_BLOG_IMAGE =
   "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
 
 async function fetchBlogData(slug: string): Promise<BlogResponse> {
+  let cookieHeader = "";
+  try {
+    const cookieStore = cookies();
+    cookieHeader = cookieStore.toString();
+  } catch {
+    // Gracefully handle environments (like build time) where cookies() is not available
+  }
+
   const response = await fetch(
     `${
       process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
     }/api/blogs/getBlogSlug/${encodeURIComponent(slug)}`,
     {
       method: "GET",
-       cache: "no-store", // Disable caching for large blog responses (>2MB)
+      cache: "no-store", // Disable caching for large blog responses (>2MB)
+      headers: cookieHeader ? { Cookie: cookieHeader } : undefined,
     }
   );
 
@@ -335,6 +348,24 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                       </Badge>
                     </div>
                   </div>
+                  {blogId && (
+                    <div className="pt-4 border-t border-border space-y-3">
+                      <h3 className="text-sm font-semibold text-foreground">
+                        Engagement
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <BlogLikeButton
+                          blogId={blogId}
+                          initialLikes={blogData?.likeCount ?? 0}
+                          isInitiallyLiked={Boolean(blogData?.isLiked)}
+                        />
+                        <BlogShareButton
+                          blogTitle={blogData?.title ?? ""}
+                          blogUrl={`${process.env.NEXT_PUBLIC_SERVER_URL}/blog/${slug}`}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </aside>

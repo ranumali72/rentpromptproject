@@ -114,7 +114,10 @@ const BlogChild = () => {
     try {
       const queryString = buildQueryString();
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getAllBlogs?${queryString}`
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getAllBlogs?${queryString}`,
+        {
+          credentials: "include",
+        }
       );
 
       if (!response.ok) throw new Error("Failed to load blogs");
@@ -479,7 +482,9 @@ const BlogChild = () => {
                 showCostInfo={false}
                 name={blog.title}
                 description={blog.content.substring(0, 250) + "..."}
-                // isBlog={true}
+                isBlog={true}
+                likes={blog.likeCount || 0}
+                isLiked={blog.isLiked}
                 images={[{ image: { url: getBlogCardImage(blog, index) } }]}
                 isFeatured={blog.isFeatured}
                 href={`/blog/${blog.slug}`}
