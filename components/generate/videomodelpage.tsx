@@ -16,6 +16,7 @@ import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useAuthGuard } from "@/app/hooks/use-auth-guard";
 import { fetchModelBySlug } from "@/services/models/modelServices";
 import { useUser } from "@/app/context/UserContext";
+import Image from "next/image";
 import { BackButton } from "@/components/ui/helper/backbutton";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/Icons";
@@ -190,9 +191,30 @@ const VideoModelDetails = () => {
       setLoading(true);
       try {
         const data = await fetchModelBySlug(slug);
-        setModel(data.data);
-        const initialSettings = getInitialSettings(data.data.settings.replicatevideosettings);
-        setModelSettings(initialSettings);
+        const fetchedModel = data.data;
+        setModel(fetchedModel);
+        if (fetchedModel.settings?.replicatevideosettings) {
+          const initialSettings = getInitialSettings(fetchedModel.settings.replicatevideosettings);
+          setModelSettings(initialSettings);
+        }
+
+        const savedData = localStorage.getItem(STORAGE_KEY_FORM);
+        const parsed = savedData ? JSON.parse(savedData) : null;
+        const savedPrompt = parsed?.prompt || "";
+
+        if (fetchedModel?.examples?.length > 0) {
+          const matchingEx = fetchedModel.examples.find((ex: any) => (ex.prompt || ex.example) === savedPrompt);
+          if (matchingEx) {
+            setPrompt(matchingEx.prompt || matchingEx.example || "");
+            const outUrl = matchingEx.output?.media?.url || matchingEx.image || matchingEx.mediaUrl;
+            if (outUrl) setOutput(outUrl);
+          } else if (!savedPrompt) {
+            const firstEx = fetchedModel.examples[0];
+            setPrompt(firstEx.prompt || firstEx.example || "");
+            const outUrl = firstEx.output?.media?.url || firstEx.image || firstEx.mediaUrl;
+            if (outUrl) setOutput(outUrl);
+          }
+        }
       } catch (error) {
         console.error("Error fetching model:", error);
       } finally {
@@ -469,7 +491,7 @@ const VideoModelDetails = () => {
             <div className="min-w-0 flex-1 flex items-start gap-4">
               <div className={`mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl shadow-lg overflow-hidden ${model.organizationImage ? "bg-white p-1" : "bg-white/5 border border-white/10"}`}>
                 {model.organizationImage ? (
-                  <img src={model.organizationImage} alt={model.organization} className="h-full w-full object-contain rounded-lg" />
+                  <Image unoptimized src={model.organizationImage || ""} alt={model.organization || "logo"} width={48} height={48} className="h-full w-full object-contain rounded-lg" />
                 ) : (
                   <Icons.logo className="h-6 w-6 text-primary fill-current" />
                 )}
@@ -490,21 +512,21 @@ const VideoModelDetails = () => {
             </div>
 
             {/* Right: Action Buttons */}
-            <div className="flex flex-row md:flex-col items-center justify-start md:items-end gap-3 shrink-0 mt-2 md:mt-0">
+            {/* <div className="flex flex-row md:flex-col items-center justify-start md:items-end gap-3 shrink-0 mt-2 md:mt-0">
               <Button variant="outline" className="px-5 py-2 text-[12px] rounded-xl hover:scale-105 transition-all duration-300">
                 <Zap className="mr-2 h-4 w-4" /> Run with API
               </Button>
               <Button onClick={() => { navigator.clipboard.writeText(window.location.href); toast.success("Link Copied!"); }} variant="gradient" className="flex items-center justify-center gap-2 px-5 py-2 text-[12px] rounded-xl hover:scale-105 transition-all duration-200">
                 <Copy className="mr-1 h-4 w-4" /> Copy page <ChevronDown className="h-4 w-4 opacity-60" />
               </Button>
-            </div>
+            </div> */}
           </div>
 
           {/* Description and Pricing (Full width below logo) */}
           <div className="w-full">
             <p className="max-w-3xl text-[14px] leading-relaxed text-muted-foreground font-medium first-letter:uppercase">{model.description}</p>
             <div className="mt-3 flex items-center gap-2">
-              <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" className="w-4 h-4 object-contain" />
+              <Image unoptimized src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" width={16} height={16} className="w-4 h-4 object-contain" />
               <p className="text-[12px] text-muted-foreground font-medium">
                 Pricing: <span className="text-foreground font-semibold">
                   {isFree ? "Free" : model.costPerSecond ? `${model.costPerSecond} credits/second` : `${model.cost} credits/generation`}
@@ -524,7 +546,7 @@ const VideoModelDetails = () => {
             </div>
           </div>
           <div className="flex items-center gap-3 px-5 py-2.5 bg-card rounded-2xl border border-border shadow-sm">
-            <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" className="w-4 h-4 object-contain" />
+            <Image unoptimized src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" width={16} height={16} className="w-4 h-4 object-contain" />
             <p className="text-[12px] font-semibold text-muted-foreground">
               Usage: <span className="text-foreground">
                 {isFree ? "Free" : model.costPerSecond ? `${model.costPerSecond} credits / sec` : `${model.cost} credits / gen`}
@@ -536,13 +558,13 @@ const VideoModelDetails = () => {
 
       {/* ── STICKY TABS BAR ── */}
       <div ref={tabsRef} className="h-[52px] mb-10">
-        <div className={`${isSticky ? "fixed top-[58px] sm:top-[71px] lg:w-[calc(100%-17rem)] w-full" : "relative"} z-[49] bg-background/90 backdrop-blur-md border-y border-border shadow-sm transition-all duration-300`}>
+        <div className={`${isSticky ? "fixed top-[56px] sm:top-[64px] lg:w-[calc(100%-226px)] w-full" : "relative"} z-[49] bg-background/90 backdrop-blur-md border-y border-border shadow-sm transition-all duration-300`}>
           <div className="max-w-7xl mx-auto px-4 md:px-6">
             <div className="flex overflow-x-auto no-scrollbar gap-2 py-2.5">
               {TABS.map((t) => (
                 <button
                   key={t.id}
-                  onClick={() => scrollToSection(t.id)}
+                  onClick={() => t.id === "api" ? window.open("/apidocs", "_blank") : scrollToSection(t.id)}
                   className={`relative px-5 py-2 rounded-full text-[13px] font-semibold transition-all duration-200 whitespace-nowrap flex items-center gap-2 ${activeTab === t.id ? "bg-secondary text-secondary-foreground border border-border shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"}`}
                 >
                   <span>{t.icon}</span>
@@ -556,216 +578,175 @@ const VideoModelDetails = () => {
 
       {/* ── MAIN CONTENT ── */}
       <main className="max-w-7xl mx-auto  space-y-24">
-        {activeTab === "api" ? (
-          <div className="flex flex-col lg:flex-row gap-12 animate-in fade-in slide-in-from-bottom-5 duration-700">
-            {/* Same API Documentation */}
-            <aside className="lg:w-72 shrink-0 space-y-10">
-              <div>
-                <div className="flex items-center gap-3 mb-5 text-primary">
-                  <Code className="w-5 h-5" />
-                  <span className="text-[10px] font-black uppercase tracking-[0.3em]">API ENDPOINTS</span>
+
+        {/* ── PLAYGROUND ── */}
+        <section id="playground" ref={sectionRefs.playground} className="scroll-mt-40">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 lg:items-stretch items-start">
+
+            {/* INPUT CARD */}
+            <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col">
+              <div className="flex items-center justify-between mb-4 md:mb-5">
+                <span className="text-lg md:text-xl font-bold text-foreground">Input</span>
+                {/* <div className="flex bg-secondary border border-border p-1 rounded-xl">
+                      <button onClick={() => setInputView("form")} className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${inputView === "form" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>Form</button>
+                      <button onClick={() => setInputView("json")} className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${inputView === "json" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>JSON</button>
+                    </div> */}
+              </div>
+              <div className="flex-1">
+                {inputView === "form" ? (
+                  <form className="space-y-4" id="pg-form" onSubmit={handleOnSubmit}>
+                    {model.enablePrompt && (
+                      <div className="space-y-1.5">
+                        <label className="text-[15px] md:text-base font-bold text-secondary-foreground block">Enter Prompt: <span className="text-red-500">*</span></label>
+                        <Textarea
+                          name="prompt" id="prompt"
+                          className="w-full bg-background border-border rounded-xl p-3 text-[13px] min-h-[100px] lg:min-h-[120px] text-foreground placeholder:text-muted-foreground focus:border-primary/50 transition-all resize-none leading-relaxed"
+                          placeholder="Describe the video you want to generate..."
+                          required value={prompt} onChange={(e) => setPrompt(e.target.value)}
+                        />
+                      </div>
+                    )}
+
+                    {(model.imageinput || model.imageinputopt) && (
+                      <div className="space-y-1.5">
+                        {base64Image && (
+                          <div className="flex justify-end">
+                            <button type="button" onClick={() => setBase64Image(null)} className="text-[11px] font-medium text-red-500/70 hover:text-red-500 transition-colors">Remove</button>
+                          </div>
+                        )}
+                        <ImageUploader model={model} setBase64Image={setBase64Image} base64Image={base64Image} />
+                      </div>
+                    )}
+
+                    {(model.videoinput || model.videoinputopt) && (
+                      <div className="space-y-1.5">
+                        {base64Video && (
+                          <div className="flex justify-end">
+                            <button type="button" onClick={() => setBase64Video(null)} className="text-[11px] font-medium text-red-500/70 hover:text-red-500 transition-colors">Remove</button>
+                          </div>
+                        )}
+                        <VideoUploader model={model} setBase64Video={setBase64Video} base64Video={base64Video} />
+                      </div>
+                    )}
+
+                    {model?.settings?.length > 0 && (
+                      <div className="pt-3 border-t border-border mt-2">
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-3">Advanced Settings</p>
+                        <ModelSettings settings={modelSettings} model={model} onSettingsChange={handleSettingsChange} showAdvancedSettings={true} />
+                      </div>
+                    )}
+                  </form>
+                ) : (
+                  <div className="bg-background rounded-xl p-4 border border-border font-mono text-[11px] text-primary/80 leading-relaxed overflow-auto max-h-[360px]">
+                    <pre>{JSON.stringify({ prompt, base64Image: base64Image ? "[base64]" : null, base64Video: base64Video ? "[base64]" : null, settings: modelSettings }, null, 2)}</pre>
+                  </div>
+                )}
+              </div>
+              <div className="mt-5 pt-4 border-t border-border flex gap-2 justify-end">
+                <Button type="button" onClick={() => { setPrompt(""); setBase64Image(null); setBase64Video(null); setModelSettings({}); }} variant="outline" className="px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all">RESET</Button>
+                <Button form="pg-form" type="submit" disabled={spinLoading || userLoading} variant="gradient" className="flex items-center gap-2 px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                  {spinLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3 h-3 fill-current" />}
+                  {userLoading ? "Loading..." : spinLoading ? "Generating..." : "RUN"}
+                </Button>
+              </div>
+            </div>
+
+            {/* OUTPUT CARD */}
+            <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col">
+              <div className="flex items-center justify-between mb-4 md:mb-5">
+                <div className="flex items-center gap-2">
+                  <span className="text-lg md:text-xl font-bold text-foreground">Output</span>
+                  <span className="px-2 py-0.5 rounded-md text-primary text-[10px] font-bold bg-primary/10 border border-primary/20 uppercase">VIDEO</span>
                 </div>
-                <div className="space-y-3">
-                  <Button variant="gradient" className="w-full flex items-center justify-between px-5 py-3 text-[12px] rounded-xl">
-                    <div className="flex items-center gap-3"><Zap className="w-4 h-4" /><span>Create Task</span></div>
-                    <span className="text-[8px] font-black opacity-60">POST</span>
-                  </Button>
+                <div className="flex items-center gap-2">
+                  {output && (
+                    <MediaActionsDropdown output={output} mediaType="video" sourceType="model" modelName={model?.name} onDownload={handleDownloadVideo} onShare={handleShareVideo} />
+                  )}
+                  {/* <div className="flex bg-secondary border border-border p-1 rounded-xl">
+                        <button onClick={() => setOutputView("preview")} className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${outputView === "preview" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>Preview</button>
+                        <button onClick={() => setOutputView("json")} className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${outputView === "json" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>JSON</button>
+                      </div> */}
                 </div>
               </div>
-              <div className="pt-6 border-t border-border">
-                <div className="flex items-center gap-3 mb-4 text-muted-foreground">
-                  <span className="text-[10px] font-black uppercase tracking-[0.3em]">AUTHENTICATION</span>
-                </div>
-                <p className="text-[11px] text-muted-foreground mb-4 leading-relaxed">All APIs require authentication via Bearer Token.</p>
-                <div className="p-4 rounded-xl bg-card border border-border font-mono">
-                  <p className="text-[9px] text-muted-foreground uppercase mb-2">Authorization: Bearer</p>
-                  <p className="text-[11px] text-primary font-bold">YOUR_API_KEY</p>
-                </div>
-              </div>
-            </aside>
-            <div className="flex-1 space-y-10">
-              <div>
-                <div className="flex flex-wrap items-center gap-4 mb-6">
-                  <div className="px-3 py-1 bg-green-500/10 border border-green-500/20 rounded-md">
-                    <span className="text-[10px] font-black text-green-500 uppercase tracking-widest">POST</span>
+              <div className="flex-1 flex flex-col">
+                {outputView === "preview" ? (
+                  output ? (
+                    <div className="relative w-full animate-in fade-in zoom-in-95 duration-500">
+                      <video src={output} controls loop autoPlay playsInline className="w-full rounded-xl" />
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center gap-3 py-10 lg:py-16 text-center h-full">
+                      <Video className={`w-10 h-10 transition-all duration-1000 ${spinLoading ? "animate-pulse text-primary" : "text-foreground/20"}`} />
+                      <div>
+                        <p className="text-[14px] font-semibold text-foreground/60">
+                          {spinLoading ? "Generating video (this may take a while)..." : "Output will be displayed here"}
+                        </p>
+                        {!spinLoading && (
+                          <p className="text-[12px] text-muted-foreground/50 mt-1 max-w-[260px] mx-auto">
+                            Fill in the inputs on the left and hit RUN to preview the results.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )
+                ) : (
+                  <div className="bg-background rounded-xl p-4 border border-border font-mono text-[11px] text-primary/80 leading-relaxed overflow-auto max-h-[360px]">
+                    <pre>{JSON.stringify({ url: output || null, timestamp: new Date().toISOString() }, null, 2)}</pre>
                   </div>
-                  <div className="flex-1 h-[48px] bg-card rounded-xl border border-border flex items-center px-4 justify-between group hover:border-primary/30 transition-all">
-                    <code className="text-muted-foreground text-sm font-mono truncate">{`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || "https://api.rentprompts.com"}/api/v1/jobs/createTask`}</code>
-                    <button onClick={() => { navigator.clipboard.writeText(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/v1/jobs/createTask`); toast.success("Copied!"); }} className="p-2 opacity-0 group-hover:opacity-100 transition-all hover:text-primary">
-                      <Copy className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-                <h2 className="text-3xl font-black text-foreground tracking-tight mb-3">Create Task</h2>
-                <p className="text-muted-foreground text-base">Submit a new generation request to the processing queue.</p>
+                )}
               </div>
             </div>
           </div>
-        ) : (
-          <>
-            {/* ── PLAYGROUND ── */}
-            <section id="playground" ref={sectionRefs.playground} className="scroll-mt-40">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 lg:items-stretch items-start">
+        </section>
 
-                {/* INPUT CARD */}
-                <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col">
-                  <div className="flex items-center justify-between mb-4 md:mb-5">
-                    <span className="text-lg md:text-xl font-bold text-foreground">Input</span>
-                    <div className="flex bg-secondary border border-border p-1 rounded-xl">
-                      <button onClick={() => setInputView("form")} className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${inputView === "form" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>Form</button>
-                      <button onClick={() => setInputView("json")} className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${inputView === "json" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>JSON</button>
-                    </div>
-                  </div>
-                  <div className="flex-1">
-                    {inputView === "form" ? (
-                      <form className="space-y-4" id="pg-form" onSubmit={handleOnSubmit}>
-                        {model.enablePrompt && (
-                          <div className="space-y-1.5">
-                            <label className="text-[15px] md:text-base font-bold text-secondary-foreground block">Enter Prompt: <span className="text-red-500">*</span></label>
-                            <Textarea
-                              name="prompt" id="prompt"
-                              className="w-full bg-background border-border rounded-xl p-3 text-[13px] min-h-[100px] lg:min-h-[120px] text-foreground placeholder:text-muted-foreground focus:border-primary/50 transition-all resize-none leading-relaxed"
-                              placeholder="Describe the video you want to generate..."
-                              required value={prompt} onChange={(e) => setPrompt(e.target.value)}
-                            />
-                          </div>
-                        )}
-
-                        {(model.imageinput || model.imageinputopt) && (
-                          <div className="space-y-1.5">
-                            {base64Image && (
-                              <div className="flex justify-end">
-                                <button type="button" onClick={() => setBase64Image(null)} className="text-[11px] font-medium text-red-500/70 hover:text-red-500 transition-colors">Remove</button>
-                              </div>
-                            )}
-                            <ImageUploader model={model} setBase64Image={setBase64Image} base64Image={base64Image} />
-                          </div>
-                        )}
-
-                        {(model.videoinput || model.videoinputopt) && (
-                          <div className="space-y-1.5">
-                            {base64Video && (
-                              <div className="flex justify-end">
-                                <button type="button" onClick={() => setBase64Video(null)} className="text-[11px] font-medium text-red-500/70 hover:text-red-500 transition-colors">Remove</button>
-                              </div>
-                            )}
-                            <VideoUploader model={model} setBase64Video={setBase64Video} base64Video={base64Video} />
-                          </div>
-                        )}
-
-                        {model?.settings?.length > 0 && (
-                          <div className="pt-3 border-t border-border mt-2">
-                            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-3">Advanced Settings</p>
-                            <ModelSettings settings={modelSettings} model={model} onSettingsChange={handleSettingsChange} showAdvancedSettings={true} />
-                          </div>
-                        )}
-                      </form>
-                    ) : (
-                      <div className="bg-background rounded-xl p-4 border border-border font-mono text-[11px] text-primary/80 leading-relaxed overflow-auto max-h-[360px]">
-                        <pre>{JSON.stringify({ prompt, base64Image: base64Image ? "[base64]" : null, base64Video: base64Video ? "[base64]" : null, settings: modelSettings }, null, 2)}</pre>
-                      </div>
-                    )}
-                  </div>
-                  <div className="mt-5 pt-4 border-t border-border flex gap-2 justify-end">
-                    <Button type="button" onClick={() => { setPrompt(""); setBase64Image(null); setBase64Video(null); setModelSettings({}); }} variant="outline" className="px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all">RESET</Button>
-                    <Button form="pg-form" type="submit" disabled={spinLoading || userLoading} variant="gradient" className="flex items-center gap-2 px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
-                      {spinLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3 h-3 fill-current" />}
-                      {userLoading ? "Loading..." : spinLoading ? "Generating..." : "RUN"}
-                    </Button>
-                  </div>
-                </div>
-
-                {/* OUTPUT CARD */}
-                <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col">
-                  <div className="flex items-center justify-between mb-4 md:mb-5">
-                    <div className="flex items-center gap-2">
-                      <span className="text-lg md:text-xl font-bold text-foreground">Output</span>
-                      <span className="px-2 py-0.5 rounded-md text-primary text-[10px] font-bold bg-primary/10 border border-primary/20 uppercase">VIDEO</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {output && (
-                        <MediaActionsDropdown output={output} mediaType="video" sourceType="model" modelName={model?.name} onDownload={handleDownloadVideo} onShare={handleShareVideo} />
-                      )}
-                      <div className="flex bg-secondary border border-border p-1 rounded-xl">
-                        <button onClick={() => setOutputView("preview")} className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${outputView === "preview" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>Preview</button>
-                        <button onClick={() => setOutputView("json")} className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${outputView === "json" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>JSON</button>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex-1 flex flex-col">
-                    {outputView === "preview" ? (
-                      output ? (
-                        <div className="relative w-full animate-in fade-in zoom-in-95 duration-500">
-                          <video src={output} controls loop autoPlay playsInline className="w-full rounded-xl" />
-                        </div>
+        {/* ── EXAMPLES ── */}
+        <section id="examples" ref={sectionRefs.examples} className="scroll-mt-48">
+          <div className="bg-card rounded-2xl border border-border shadow-xl overflow-hidden">
+            <div className="p-6 md:p-8 border-b border-border">
+              <h3 className="text-xl font-bold text-foreground">Examples</h3>
+              <p className="text-muted-foreground text-[13px] mt-1 font-medium">Explore different use cases and parameter configurations</p>
+            </div>
+            <div className="p-6 md:p-8">
+              {model.examples?.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                  {model.examples.map((ex: any, idx: number) => (
+                    <div
+                      key={ex.id || idx}
+                      onClick={() => {
+                        setPrompt(ex.prompt || ex.example);
+                        const outUrl = ex.output?.media?.url || ex.image || ex.mediaUrl;
+                        if (outUrl) setOutput(outUrl);
+                        scrollToSection("playground");
+                        toast.success("Prompt & Output loaded!");
+                      }}
+                      className="group relative rounded-xl overflow-hidden border border-border bg-background cursor-pointer hover:border-primary/50 transition-all duration-300 active:scale-95 shadow-md aspect-square"
+                    >
+                      {(ex.output?.media?.url || ex.image || ex.mediaUrl) ? (
+                        <video src={ex.output?.media?.url || ex.image || ex.mediaUrl} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
                       ) : (
-                        <div className="flex flex-col items-center justify-center gap-3 py-10 lg:py-16 text-center h-full">
-                          <Video className={`w-10 h-10 transition-all duration-1000 ${spinLoading ? "animate-pulse text-primary" : "text-foreground/20"}`} />
-                          <div>
-                            <p className="text-[14px] font-semibold text-foreground/60">
-                              {spinLoading ? "Generating video (this may take a while)..." : "Output will be displayed here"}
-                            </p>
-                            {!spinLoading && (
-                              <p className="text-[12px] text-muted-foreground/50 mt-1 max-w-[260px] mx-auto">
-                                Fill in the inputs on the left and hit RUN to preview the results.
-                              </p>
-                            )}
-                          </div>
+                        <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-card to-background">
+                          <Video className="w-6 h-6 text-muted-foreground/30 mb-2" />
+                          <p className="text-[10px] text-muted-foreground/50 text-center line-clamp-2 font-medium px-2 italic">&quot;{ex.prompt || ex.example}&quot;</p>
                         </div>
-                      )
-                    ) : (
-                      <div className="bg-background rounded-xl p-4 border border-border font-mono text-[11px] text-primary/80 leading-relaxed overflow-auto max-h-[360px]">
-                        <pre>{JSON.stringify({ url: output || null, timestamp: new Date().toISOString() }, null, 2)}</pre>
+                      )}
+                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-lg shadow-primary/30 scale-90 group-hover:scale-100 transition-all">
+                          <Play className="w-4 h-4 text-white ml-0.5" />
+                        </div>
                       </div>
-                    )}
-                  </div>
+                      <div className="absolute bottom-2 left-2 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded text-[8px] font-black text-white uppercase tracking-wider">VIDEO</div>
+                    </div>
+                  ))}
                 </div>
-              </div>
-            </section>
+              ) : (
+                <div className="text-center py-20 border border-dashed border-border rounded-2xl">
+                  <p className="text-muted-foreground/40 text-[11px] uppercase font-black tracking-[0.5em]">No examples yet...</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
 
-            {/* ── EXAMPLES ── */}
-            <section id="examples" ref={sectionRefs.examples} className="scroll-mt-48">
-              <div className="bg-card rounded-2xl border border-border shadow-xl overflow-hidden">
-                <div className="p-6 md:p-8 border-b border-border">
-                  <h3 className="text-xl font-bold text-foreground">Examples</h3>
-                  <p className="text-muted-foreground text-[13px] mt-1 font-medium">Explore different use cases and parameter configurations</p>
-                </div>
-                <div className="p-6 md:p-8">
-                  {model.examples?.length > 0 ? (
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                      {model.examples.map((ex: any, idx: number) => (
-                        <div
-                          key={ex.id || idx}
-                          onClick={() => { setPrompt(ex.example); scrollToSection("playground"); toast.success("Prompt loaded!"); }}
-                          className="group relative rounded-xl overflow-hidden border border-border bg-background cursor-pointer hover:border-primary/50 transition-all duration-300 active:scale-95 shadow-md aspect-video"
-                        >
-                          {(ex.image || ex.mediaUrl) ? (
-                            <img src={ex.image || ex.mediaUrl} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="example" />
-                          ) : (
-                            <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-card to-background">
-                              <Video className="w-6 h-6 text-muted-foreground/30 mb-2" />
-                              <p className="text-[10px] text-muted-foreground/50 text-center line-clamp-2 font-medium px-2 italic">&quot;{ex.example}&quot;</p>
-                            </div>
-                          )}
-                          <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-lg shadow-primary/30 scale-90 group-hover:scale-100 transition-all">
-                              <Play className="w-4 h-4 text-white ml-0.5" />
-                            </div>
-                          </div>
-                          <div className="absolute bottom-2 left-2 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded text-[8px] font-black text-white uppercase tracking-wider">VIDEO</div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-center py-20 border border-dashed border-border rounded-2xl">
-                      <p className="text-muted-foreground/40 text-[11px] uppercase font-black tracking-[0.5em]">No examples yet...</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </section>
-          </>
-        )}
       </main>
     </div>
   );

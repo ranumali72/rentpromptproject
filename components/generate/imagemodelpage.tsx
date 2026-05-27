@@ -19,6 +19,7 @@ import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useAuthGuard } from "@/app/hooks/use-auth-guard";
 import { fetchModelBySlug } from "@/services/models/modelServices";
 import { useUser } from "@/app/context/UserContext";
+import Image from "next/image";
 import dynamic from "next/dynamic";
 import { BackButton } from "@/components/ui/helper/backbutton";
 import { Button } from "@/components/ui/button";
@@ -48,7 +49,7 @@ export interface Model {
   imageinput: boolean;
   imageinputopt: boolean;
   provider: string;
-  examples: { example: string; id: string; image?: string; mediaUrl?: string }[];
+  examples: { prompt?: string; example?: string; id: string; image?: string; mediaUrl?: string; output?: { media?: { url?: string }; text?: string; answer?: string } }[];
   settings: any;
   organizationImage?: string;
   markdownreadme?: string;
@@ -187,7 +188,30 @@ const ImageModelDetails = () => {
       setLoading(true);
       try {
         const data = await fetchModelBySlug(slug);
-        setModel(data.data);
+        const fetchedModel = data.data;
+        setModel(fetchedModel);
+
+        const savedData = localStorage.getItem(STORAGE_KEY_FORM);
+        const parsed = savedData ? JSON.parse(savedData) : null;
+        const savedPrompt = parsed?.prompt || "";
+
+        if (fetchedModel?.examples?.length > 0) {
+          const matchingEx = fetchedModel.examples.find((ex: any) => (ex.prompt || ex.example) === savedPrompt);
+          if (matchingEx) {
+            setPrompt(matchingEx.prompt || matchingEx.example || "");
+            const outUrl = matchingEx.output?.media?.url || matchingEx.image || matchingEx.mediaUrl;
+            const outText = matchingEx.output?.text || matchingEx.output?.answer;
+            if (outUrl) setOutput(outUrl);
+            else if (outText) setOutput(outText);
+          } else if (!savedPrompt) {
+            const firstEx = fetchedModel.examples[0];
+            setPrompt(firstEx.prompt || firstEx.example || "");
+            const outUrl = firstEx.output?.media?.url || firstEx.image || firstEx.mediaUrl;
+            const outText = firstEx.output?.text || firstEx.output?.answer;
+            if (outUrl) setOutput(outUrl);
+            else if (outText) setOutput(outText);
+          }
+        }
       } catch (error) {
         console.error("Error fetching model:", error);
       } finally {
@@ -449,7 +473,7 @@ const ImageModelDetails = () => {
             <div className="min-w-0 flex-1 flex items-start gap-4">
               <div className={`mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl shadow-lg overflow-hidden ${model.organizationImage ? "bg-white p-1" : "bg-white/5 border border-white/10"}`}>
                 {model.organizationImage ? (
-                  <img src={model.organizationImage} alt={model.organization} className="h-full w-full object-contain rounded-lg" />
+                  <Image unoptimized src={model.organizationImage} alt={model.organization || "logo"} width={48} height={48} className="h-full w-full object-contain rounded-lg" />
                 ) : (
                   <Icons.logo className="h-6 w-6 text-primary fill-current" />
                 )}
@@ -470,21 +494,21 @@ const ImageModelDetails = () => {
             </div>
 
             {/* Right: Action Buttons */}
-            <div className="flex flex-row md:flex-col items-center justify-start md:items-end gap-3 shrink-0 mt-2 md:mt-0">
+            {/* <div className="flex flex-row md:flex-col items-center justify-start md:items-end gap-3 shrink-0 mt-2 md:mt-0">
               <Button variant="outline" className="px-5 py-2 text-[12px] rounded-xl hover:scale-105 transition-all duration-300">
                 <Zap className="mr-2 h-4 w-4" /> Run with API
               </Button>
               <Button onClick={() => { navigator.clipboard.writeText(window.location.href); toast.success("Link Copied!"); }} variant="gradient" className="flex items-center justify-center gap-2 px-5 py-2 text-[12px] rounded-xl hover:scale-105 transition-all duration-200">
                 <Copy className="mr-1 h-4 w-4" /> Copy page <ChevronDown className="h-4 w-4 opacity-60" />
               </Button>
-            </div>
+            </div> */}
           </div>
 
           {/* Description and Pricing (Full width below logo) */}
           <div className="w-full">
             <p className="max-w-3xl text-[14px] leading-relaxed text-muted-foreground font-medium first-letter:uppercase">{model.description}</p>
             <div className="mt-3 flex items-center gap-2">
-              <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" className="w-4 h-4 object-contain" />
+              <Image unoptimized src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" width={16} height={16} className="w-4 h-4 object-contain" />
               <p className="text-[12px] text-muted-foreground font-medium">
                 Pricing: <span className="text-foreground font-semibold">{isFree ? "Free" : `${model.cost} credits`}</span> per generation
               </p>
@@ -503,7 +527,7 @@ const ImageModelDetails = () => {
             </div>
           </div>
           <div className="flex items-center gap-3 px-5 py-2.5 bg-card rounded-2xl border border-border shadow-sm">
-            <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" className="w-4 h-4 object-contain" />
+            <Image unoptimized src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" width={16} height={16} className="w-4 h-4 object-contain" />
             <p className="text-[12px] font-semibold text-muted-foreground">
               Usage: <span className="text-foreground">{isFree ? "Free" : `${model.cost} credits`}</span> per generation
             </p>
@@ -513,13 +537,13 @@ const ImageModelDetails = () => {
 
       {/* ── STICKY TABS BAR ── */}
       <div ref={tabsRef} className="h-[52px] mb-10">
-        <div className={`${isSticky ? "fixed top-[58px] sm:top-[71px] lg:w-[calc(100%-17rem)] w-full" : "relative"} z-[49] bg-background/90 backdrop-blur-md border-y border-border shadow-sm transition-all duration-300`}>
+        <div className={`${isSticky ? "fixed top-[56px] sm:top-[64px] lg:w-[calc(100%-226px)] w-full" : "relative"} z-[49] bg-background/90 backdrop-blur-md border-y border-border shadow-sm transition-all duration-300`}>
           <div className="max-w-7xl mx-auto px-4 md:px-6">
             <div className="flex overflow-x-auto no-scrollbar gap-2 py-2.5">
               {TABS.map((t) => (
                 <button
                   key={t.id}
-                  onClick={() => scrollToSection(t.id)}
+                  onClick={() => t.id === "api" ? window.open("/apidocs", "_blank") : scrollToSection(t.id)}
                   className={`relative px-5 py-2 rounded-full text-[13px] font-semibold transition-all duration-200 whitespace-nowrap flex items-center gap-2 ${activeTab === t.id ? "bg-secondary text-secondary-foreground border border-border shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"}`}
                 >
                   <span>{t.icon}</span>
@@ -533,266 +557,214 @@ const ImageModelDetails = () => {
 
       {/* ── MAIN CONTENT ── */}
       <main className="max-w-7xl mx-auto  space-y-24">
-        {activeTab === "api" ? (
 
-          /* ── API DOCUMENTATION ── */
-          <div className="flex flex-col lg:flex-row gap-12 animate-in fade-in slide-in-from-bottom-5 duration-700">
-            <aside className="lg:w-72 shrink-0 space-y-10">
-              <div>
-                <div className="flex items-center gap-3 mb-5 text-primary">
-                  <Code className="w-5 h-5" />
-                  <span className="text-[10px] font-black uppercase tracking-[0.3em]">API ENDPOINTS</span>
-                </div>
-                <div className="space-y-3">
-                  <Button variant="gradient" className="w-full flex items-center justify-between px-5 py-3 text-[12px] rounded-xl">
-                    <div className="flex items-center gap-3"><Zap className="w-4 h-4" /><span>Create Task</span></div>
-                    <span className="text-[8px] font-black opacity-60">POST</span>
-                  </Button>
-                </div>
-              </div>
-              <div className="pt-6 border-t border-border">
-                <div className="flex items-center gap-3 mb-4 text-muted-foreground">
-                  <span className="text-[10px] font-black uppercase tracking-[0.3em]">AUTHENTICATION</span>
-                </div>
-                <p className="text-[11px] text-muted-foreground mb-4 leading-relaxed">All APIs require authentication via Bearer Token.</p>
-                <div className="p-4 rounded-xl bg-card border border-border font-mono">
-                  <p className="text-[9px] text-muted-foreground uppercase mb-2">Authorization: Bearer</p>
-                  <p className="text-[11px] text-primary font-bold">YOUR_API_KEY</p>
-                </div>
-              </div>
-            </aside>
+        {/* ── PLAYGROUND ── */}
+        <section id="playground" ref={sectionRefs.playground} className="scroll-mt-40">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 lg:items-stretch items-start">
 
-            <div className="flex-1 space-y-10">
-              <div>
-                <div className="flex flex-wrap items-center gap-4 mb-6">
-                  <div className="px-3 py-1 bg-green-500/10 border border-green-500/20 rounded-md">
-                    <span className="text-[10px] font-black text-green-500 uppercase tracking-widest">POST</span>
-                  </div>
-                  <div className="flex-1 h-[48px] bg-card rounded-xl border border-border flex items-center px-4 justify-between group hover:border-primary/30 transition-all">
-                    <code className="text-muted-foreground text-sm font-mono truncate">{`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || "https://api.rentprompts.com"}/api/v1/jobs/createTask`}</code>
-                    <button onClick={() => { navigator.clipboard.writeText(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/v1/jobs/createTask`); toast.success("Copied!"); }} className="p-2 opacity-0 group-hover:opacity-100 transition-all hover:text-primary">
-                      <Copy className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-                <h2 className="text-3xl font-black text-foreground tracking-tight mb-3">Create Task</h2>
-                <p className="text-muted-foreground text-base">Submit a new generation request to the processing queue.</p>
-              </div>
-
-              <div className="rounded-2xl border border-border overflow-hidden shadow-xl">
-                <div className="bg-card px-6 py-4 border-b border-border flex items-center gap-3">
-                  <Code className="w-4 h-4 text-muted-foreground" />
-                  <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">REQUEST BODY</span>
-                </div>
-                <div className="p-6 bg-background font-mono text-sm text-primary/80 leading-8">
-                  <pre>{`{
-  "model": "string",
-  "callbackUrl": "string (optional)",
-  "input": {
-    // Model-specific parameters
-  }
-}`}</pre>
-                </div>
-              </div>
-
-              <div className="overflow-x-auto rounded-2xl border border-border shadow-xl">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="bg-card border-b border-border">
-                      <th className="px-6 py-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest">PARAMETER</th>
-                      <th className="px-6 py-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest">TYPE</th>
-                      <th className="px-6 py-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest">DESCRIPTION</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[
-                      { param: "model", type: "string", desc: "The unique identifier of the AI model.", required: true },
-                      { param: "callBackUrl", type: "string", desc: "Webhook URL to receive results.", required: false },
-                      { param: "input", type: "object", desc: "Config object for the model (prompt, image, steps, aspect ratio).", required: false },
-                    ].map((row) => (
-                      <tr key={row.param} className="border-b border-border last:border-0 hover:bg-secondary/20 transition-all">
-                        <td className="px-6 py-5 font-mono text-sm text-primary font-bold">{row.param}</td>
-                        <td className="px-6 py-5"><span className="px-2 py-1 bg-card rounded-md text-[11px] font-bold text-muted-foreground border border-border uppercase">{row.type}</span></td>
-                        <td className="px-6 py-5 text-muted-foreground text-sm">{row.desc}{row.required && <span className="text-red-500/80 font-bold text-[10px] ml-1">REQUIRED</span>}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-        ) : (
-          <>
-            {/* ── PLAYGROUND ── */}
-            <section id="playground" ref={sectionRefs.playground} className="scroll-mt-40">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 lg:items-stretch items-start">
-
-                {/* ── INPUT CARD ── */}
-                <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col">
-                  {/* Header */}
-                  <div className="flex items-center justify-between mb-4 md:mb-5">
-                    <span className="text-lg md:text-xl font-bold text-foreground">Input</span>
-                    <div className="flex bg-secondary border border-border p-1 rounded-xl">
+            {/* ── INPUT CARD ── */}
+            <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col">
+              {/* Header */}
+              <div className="flex items-center justify-between mb-4 md:mb-5">
+                <span className="text-lg md:text-xl font-bold text-foreground">Input</span>
+                {/* <div className="flex bg-secondary border border-border p-1 rounded-xl">
                       <button onClick={() => setInputView("form")} className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${inputView === "form" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>Form</button>
                       <button onClick={() => setInputView("json")} className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${inputView === "json" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>JSON</button>
-                    </div>
-                  </div>
+                    </div> */}
+              </div>
 
-                  {/* Body */}
-                  <div className="flex-1">
-                    {inputView === "form" ? (
-                      <form className="space-y-4" id="pg-form" onSubmit={handleOnSubmit}>
+              {/* Body */}
+              <div className="flex-1">
+                {inputView === "form" ? (
+                  <form className="space-y-4" id="pg-form" onSubmit={handleOnSubmit}>
 
-                        {/* Prompt field */}
-                        {model.enablePrompt && (
-                          <div className="space-y-1.5">
-                            <label className="text-[15px] md:text-base font-bold text-secondary-foreground block">
-                              Enter Prompt: <span className="text-red-500">*</span>
-                            </label>
-                            <Textarea
-                              name="prompt" id="prompt"
-                              className="w-full bg-background border-border rounded-xl p-3 text-[13px] min-h-[100px] lg:min-h-[120px] text-foreground placeholder:text-muted-foreground focus:border-primary/50 transition-all resize-none leading-relaxed"
-                              placeholder="Type your prompt here..."
-                              required value={prompt} onChange={(e) => setPrompt(e.target.value)}
-                            />
-                          </div>
-                        )}
-
-                        {/* Image upload */}
-                        {(model.imageinput || model.imageinputopt) && (
-                          <div className="space-y-1.5">
-                            {base64Image && (
-                              <div className="flex justify-end">
-                                <button type="button" onClick={() => setBase64Image(null)} className="text-[11px] font-medium text-red-500/70 hover:text-red-500 transition-colors">Remove</button>
-                              </div>
-                            )}
-                            <ImageUploader model={model} setBase64Image={setBase64Image} base64Image={base64Image} />
-                          </div>
-                        )}
-
-                        {/* Advanced settings */}
-                        {model?.settings?.length > 0 && (
-                          <div className="pt-3 border-t border-border mt-2">
-                            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-3">Advanced Settings</p>
-                            <ModelSettings settings={modelSettings} model={model} onSettingsChange={handleSettingsChange} showAdvancedSettings={true} />
-                          </div>
-                        )}
-
-                        {!model.enablePrompt && !model.imageinput && !model.imageinputopt && model?.settings?.length === 0 && (
-                          <p className="text-[12px] text-muted-foreground/60 italic">This model does not require any input.</p>
-                        )}
-                      </form>
-                    ) : (
-                      <div className="bg-background rounded-xl p-4 border border-border font-mono text-[11px] text-primary/80 leading-relaxed overflow-auto max-h-[360px]">
-                        <pre>{JSON.stringify({ prompt, base64Image: base64Image ? "[base64 data]" : null, settings: modelSettings }, null, 2)}</pre>
+                    {/* Prompt field */}
+                    {model.enablePrompt && (
+                      <div className="space-y-1.5">
+                        <label className="text-[15px] md:text-base font-bold text-secondary-foreground block">
+                          Enter Prompt: <span className="text-red-500">*</span>
+                        </label>
+                        <Textarea
+                          name="prompt" id="prompt"
+                          className="w-full bg-background border-border rounded-xl p-3 text-[13px] min-h-[100px] lg:min-h-[120px] text-foreground placeholder:text-muted-foreground focus:border-primary/50 transition-all resize-none leading-relaxed"
+                          placeholder="Type your prompt here..."
+                          required value={prompt} onChange={(e) => setPrompt(e.target.value)}
+                        />
                       </div>
                     )}
-                  </div>
 
-                  {/* Footer */}
-                  <div className="mt-5 pt-4 border-t border-border flex gap-2 justify-end">
-                    <Button type="button" onClick={() => { setPrompt(""); setBase64Image(null); setModelSettings({}); }} variant="outline" className="px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all">RESET</Button>
-                    <Button form="pg-form" type="submit" disabled={spinLoading || userLoading} variant="gradient" className="flex items-center gap-2 px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
-                      {spinLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3 h-3 fill-current" />}
-                      {userLoading ? "Loading..." : spinLoading ? "Generating..." : "RUN"}
-                    </Button>
+                    {/* Image upload */}
+                    {(model.imageinput || model.imageinputopt) && (
+                      <div className="space-y-1.5">
+                        {base64Image && (
+                          <div className="flex justify-end">
+                            <button type="button" onClick={() => setBase64Image(null)} className="text-[11px] font-medium text-red-500/70 hover:text-red-500 transition-colors">Remove</button>
+                          </div>
+                        )}
+                        <ImageUploader model={model} setBase64Image={setBase64Image} base64Image={base64Image} />
+                      </div>
+                    )}
+
+                    {/* Advanced settings */}
+                    {model?.settings?.length > 0 && (
+                      <div className="pt-3 border-t border-border mt-2">
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-3">Advanced Settings</p>
+                        <ModelSettings settings={modelSettings} model={model?.settings} onSettingsChange={handleSettingsChange} showAdvancedSettings={true} />
+                      </div>
+                    )}
+
+                    {!model.enablePrompt && !model.imageinput && !model.imageinputopt && model?.settings?.length === 0 && (
+                      <p className="text-[12px] text-muted-foreground/60 italic">This model does not require any input.</p>
+                    )}
+                  </form>
+                ) : (
+                  <div className="bg-background rounded-xl p-4 border border-border font-mono text-[11px] text-primary/80 leading-relaxed overflow-auto max-h-[360px]">
+                    <pre>{JSON.stringify({ prompt, base64Image: base64Image ? "[base64 data]" : null, settings: modelSettings }, null, 2)}</pre>
                   </div>
+                )}
+              </div>
+
+              {/* Footer */}
+              <div className="mt-5 pt-4 border-t border-border flex gap-2 justify-end">
+                <Button type="button" onClick={() => { setPrompt(""); setBase64Image(null); setModelSettings({}); }} variant="outline" className="px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all">RESET</Button>
+                <Button form="pg-form" type="submit" disabled={spinLoading || userLoading} variant="gradient" className="flex items-center gap-2 px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
+                  {spinLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3 h-3 fill-current" />}
+                  {userLoading ? "Loading..." : spinLoading ? "Generating..." : "RUN"}
+                </Button>
+              </div>
+            </div>
+
+            {/* ── OUTPUT CARD ── */}
+            <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col">
+              {/* Header */}
+              <div className="flex items-center justify-between mb-4 md:mb-5">
+                <div className="flex items-center gap-2">
+                  <span className="text-lg md:text-xl font-bold text-foreground">Output</span>
+                  <span className="px-2 py-0.5 rounded-md text-primary text-[10px] font-bold bg-primary/10 border border-primary/20 uppercase">
+                    {model.type === "text" ? "TEXT" : model.type === "audio" ? "AUDIO" : model.type === "video" ? "VIDEO" : "IMAGE"}
+                  </span>
                 </div>
-
-                {/* ── OUTPUT CARD ── */}
-                <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col">
-                  {/* Header */}
-                  <div className="flex items-center justify-between mb-4 md:mb-5">
-                    <div className="flex items-center gap-2">
-                      <span className="text-lg md:text-xl font-bold text-foreground">Output</span>
-                      <span className="px-2 py-0.5 rounded-md text-primary text-[10px] font-bold bg-primary/10 border border-primary/20 uppercase">IMAGE</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {output && (
-                        <MediaActionsDropdown output={output} mediaType="image" sourceType="model" modelName={model?.name} onDownload={handleDownloadImage} onShare={handleShareImage} />
-                      )}
-                      <div className="flex bg-secondary border border-border p-1 rounded-xl">
+                <div className="flex items-center gap-2">
+                  {output && model.type !== "text" && (
+                    <MediaActionsDropdown output={output} mediaType="image" sourceType="model" modelName={model?.name} onDownload={handleDownloadImage} onShare={handleShareImage} />
+                  )}
+                  {output && model.type === "text" && (
+                    <button onClick={handleCopy} className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold rounded-lg border border-border bg-secondary hover:bg-secondary/80 transition-all">
+                      <Copy className="w-3.5 h-3.5" /> Copy
+                    </button>
+                  )}
+                  {/* <div className="flex bg-secondary border border-border p-1 rounded-xl">
                         <button onClick={() => setOutputView("preview")} className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${outputView === "preview" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>Preview</button>
                         <button onClick={() => setOutputView("json")} className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${outputView === "json" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>JSON</button>
-                      </div>
-                    </div>
-                  </div>
+                      </div> */}
+                </div>
+              </div>
 
-                  {/* Body */}
-                  <div className="flex-1 flex flex-col">
-                    {outputView === "preview" ? (
-                      output ? (
-                        <div className="relative w-full flex-1 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-500 rounded-xl">
-                          <ImageWithAspectRatio imageSrc={output} />
-                        </div>
-                      ) : (
-                        <div className="flex flex-col items-center justify-center gap-3 py-10 lg:py-16 text-center h-full">
-                          <Sparkles className={`w-10 h-10 transition-all duration-1000 ${spinLoading ? "animate-spin text-primary" : "text-foreground/20"}`} />
-                          <div>
-                            <p className="text-[14px] font-semibold text-foreground/60">
-                              {spinLoading ? "Generating image (this may take a while)..." : "Output will be displayed here"}
-                            </p>
-                            {!spinLoading && (
-                              <p className="text-[12px] text-muted-foreground/50 mt-1 max-w-[260px] mx-auto">
-                                Fill in the inputs on the left and hit RUN to preview the results.
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      )
+              {/* Body */}
+              <div className="flex-1 flex flex-col">
+                {outputView === "preview" ? (
+                  output ? (
+                    model.type === "text" ? (
+                      <div className="relative w-full flex-1 overflow-auto animate-in fade-in duration-500 rounded-xl bg-background border border-border p-4">
+                        <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}
+                          components={{
+                            p: ({ children }) => <p className="mb-3 text-[13px] leading-relaxed text-foreground/90">{children}</p>,
+                            h1: ({ children }) => <h1 className="text-xl font-bold mb-3 text-foreground">{children}</h1>,
+                            h2: ({ children }) => <h2 className="text-lg font-bold mb-2 text-foreground">{children}</h2>,
+                            h3: ({ children }) => <h3 className="text-base font-bold mb-2 text-foreground">{children}</h3>,
+                            code: ({ children, className }) => className ? <code className="block bg-secondary/50 rounded-lg p-3 text-[11px] font-mono overflow-auto my-2">{children}</code> : <code className="bg-secondary/50 rounded px-1.5 py-0.5 text-[11px] font-mono text-primary">{children}</code>,
+                            ul: ({ children }) => <ul className="list-disc list-inside mb-3 space-y-1 text-[13px] text-foreground/90">{children}</ul>,
+                            ol: ({ children }) => <ol className="list-decimal list-inside mb-3 space-y-1 text-[13px] text-foreground/90">{children}</ol>,
+                            strong: ({ children }) => <strong className="font-bold text-foreground">{children}</strong>,
+                          }}
+                        >{output}</ReactMarkdown>
+                      </div>
                     ) : (
-                      <div className="bg-background rounded-xl p-4 border border-border font-mono text-[11px] text-primary/80 leading-relaxed overflow-auto max-h-[360px]">
-                        <pre>{JSON.stringify({ url: output || null, timestamp: new Date().toISOString() }, null, 2)}</pre>
+                      <div className="relative w-full flex-1 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-500 rounded-xl">
+                        <ImageWithAspectRatio imageSrc={output} />
                       </div>
-                    )}
-                  </div>
-                </div>
-
-              </div>
-            </section>
-
-
-            {/* ── EXAMPLES ── */}
-            <section id="examples" ref={sectionRefs.examples} className="scroll-mt-48">
-              <div className="bg-card rounded-2xl border border-border shadow-xl overflow-hidden">
-                <div className="p-6 md:p-8 border-b border-border">
-                  <h3 className="text-xl font-bold text-foreground">Examples</h3>
-                  <p className="text-muted-foreground text-[13px] mt-1 font-medium">Explore different use cases and parameter configurations</p>
-                </div>
-                <div className="p-6 md:p-8">
-                  {model.examples?.length > 0 ? (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                      {model.examples.map((ex: any, idx: number) => (
-                        <div
-                          key={ex.id || idx}
-                          onClick={() => { setPrompt(ex.example); scrollToSection("playground"); toast.success("Prompt loaded!"); }}
-                          className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-background cursor-pointer hover:border-primary/50 transition-all duration-300 active:scale-95 shadow-md"
-                        >
-                          {ex.image || ex.mediaUrl ? (
-                            <img src={ex.image || ex.mediaUrl} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="example" />
-                          ) : (
-                            <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-card to-background">
-                              <BookOpen className="w-6 h-6 text-muted-foreground/30 mb-2" />
-                              <p className="text-[10px] text-muted-foreground/50 text-center line-clamp-3 font-medium px-2 italic">&quot;{ex.example}&quot;</p>
-                            </div>
-                          )}
-                          <div className="absolute bottom-2 left-2 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded text-[8px] font-black text-white uppercase tracking-wider">{model.type}</div>
-                          <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                        </div>
-                      ))}
-                    </div>
+                    )
                   ) : (
-                    <div className="text-center py-20 border border-dashed border-border rounded-2xl">
-                      <p className="text-muted-foreground/40 text-[11px] uppercase font-black tracking-[0.5em]">No examples yet...</p>
+                    <div className="flex flex-col items-center justify-center gap-3 py-10 lg:py-16 text-center h-full">
+                      <Sparkles className={`w-10 h-10 transition-all duration-1000 ${spinLoading ? "animate-spin text-primary" : "text-foreground/20"}`} />
+                      <div>
+                        <p className="text-[14px] font-semibold text-foreground/60">
+                          {spinLoading ? `Generating ${model.type} (this may take a while)...` : "Output will be displayed here"}
+                        </p>
+                        {!spinLoading && (
+                          <p className="text-[12px] text-muted-foreground/50 mt-1 max-w-[260px] mx-auto">
+                            Fill in the inputs on the left and hit RUN to preview the results.
+                          </p>
+                        )}
+                      </div>
                     </div>
-                  )}
-                </div>
+                  )
+                ) : (
+                  <div className="bg-background rounded-xl p-4 border border-border font-mono text-[11px] text-primary/80 leading-relaxed overflow-auto max-h-[360px]">
+                    <pre>{JSON.stringify({ output: output || null, type: model.type, timestamp: new Date().toISOString() }, null, 2)}</pre>
+                  </div>
+                )}
               </div>
-            </section>
+            </div>
 
-            {/* ── README ── */}
-            {/* <section id="readme" ref={sectionRefs.readme} className="scroll-mt-48">
+          </div>
+        </section>
+
+
+        {/* ── EXAMPLES ── */}
+        <section id="examples" ref={sectionRefs.examples} className="scroll-mt-48">
+          <div className="bg-card rounded-2xl border border-border shadow-xl overflow-hidden">
+            <div className="p-6 md:p-8 border-b border-border">
+              <h3 className="text-xl font-bold text-foreground">Examples</h3>
+              <p className="text-muted-foreground text-[13px] mt-1 font-medium">Explore different use cases and parameter configurations</p>
+            </div>
+            <div className="p-6 md:p-8">
+              {model.examples?.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                  {model.examples.map((ex: any, idx: number) => (
+                    <div
+                      key={ex.id || idx}
+                      onClick={() => {
+                        setPrompt(ex.prompt || ex.example || "");
+                        const outUrl = ex.output?.media?.url || ex.image || ex.mediaUrl;
+                        const outText = ex.output?.text || ex.output?.answer;
+                        if (outUrl) setOutput(outUrl);
+                        else if (outText) setOutput(outText);
+                        else setOutput(undefined);
+                        scrollToSection("playground");
+                        toast.success("Prompt & Output loaded!");
+                      }}
+                      className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-background cursor-pointer hover:border-primary/50 transition-all duration-300 active:scale-95 shadow-md"
+                    >
+                      {ex.output?.media?.url || ex.image || ex.mediaUrl ? (
+                        <Image unoptimized src={ex.output?.media?.url || ex.image || ex.mediaUrl || ""} fill className="object-cover group-hover:scale-110 transition-transform duration-700" alt="example" />
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-card to-background">
+                          <BookOpen className="w-6 h-6 text-muted-foreground/30 mb-2" />
+                          <p className="text-[10px] text-muted-foreground/50 text-center line-clamp-4 font-medium px-2 italic leading-relaxed">
+                            {ex.output?.text || ex.output?.answer
+                              ? (ex.output.text || ex.output.answer).slice(0, 120) + ((ex.output.text || ex.output.answer).length > 120 ? "..." : "")
+                              : `"${ex.prompt || ex.example}"`
+                            }
+                          </p>
+                        </div>
+                      )}
+                      <div className="absolute bottom-2 left-2 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded text-[8px] font-black text-white uppercase tracking-wider">{model.type}</div>
+                      <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-20 border border-dashed border-border rounded-2xl">
+                  <p className="text-muted-foreground/40 text-[11px] uppercase font-black tracking-[0.5em]">No examples yet...</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* ── README ── */}
+        {/* <section id="readme" ref={sectionRefs.readme} className="scroll-mt-48">
               <div className="mb-8">
                 <span className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground mb-2 block">DOCUMENTATION</span>
                 <h2 className="text-3xl font-bold text-foreground tracking-tight">Product Guide</h2>
@@ -844,8 +816,8 @@ const ImageModelDetails = () => {
               )}
             </section> */}
 
-            {/* ── CAPABILITIES ── */}
-            {/* <section className="scroll-mt-48">
+        {/* ── CAPABILITIES ── */}
+        {/* <section className="scroll-mt-48">
               <div className="flex items-center justify-between mb-12 px-4 md:px-0">
                 <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-border" />
                 <span className="px-10 text-[10px] font-black uppercase tracking-[0.5em] text-muted-foreground/50 leading-none">CORE CAPABILITIES</span>
@@ -868,8 +840,7 @@ const ImageModelDetails = () => {
                 ))}
               </div>
             </section> */}
-          </>
-        )}
+
       </main>
     </div>
   );
