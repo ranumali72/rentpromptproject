@@ -852,13 +852,6 @@ export function AuthModalProvider({ children }: { children: React.ReactNode }) {
   const [onLoginSuccess, setOnLoginSuccess] = useState<(() => void) | undefined>(undefined);
   const pathname = usePathname();
 
-  // Preload all slide images on provider mount so they're cached when modal opens
-  useEffect(() => {
-    MODAL_SLIDES.forEach((s) => {
-      const img = new window.Image();
-      img.src = s.image;
-    });
-  }, []);
 
   const openModal = useCallback((defaultView: "signin" | "signup" = "signin", callback?: () => void) => {
     // Prevent modal from opening if we're already on a dedicated auth page

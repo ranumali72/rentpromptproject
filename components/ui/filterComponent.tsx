@@ -159,9 +159,10 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
 
                 <div
                   className={cn(
-                    "mt-4 transition-all duration-300 ease-in-out overflow-hidden",
-                    isMobileView && !isExpanded ? "max-h-0 mt-0" : "max-h-[1000px]",
-                    !isMobileView && "mt-2"
+                    "mt-4 transition-all duration-300 ease-in-out",
+                    isMobileView 
+                      ? (isExpanded ? "max-h-[3000px] overflow-hidden" : "max-h-0 overflow-hidden mt-0")
+                      : "mt-2 max-h-none overflow-visible"
                   )}
                 >
                   <div className={cn(

@@ -748,7 +748,7 @@ const Checkout = () => {
   const paymentGatewayCharge = (finalAmount * 0.02).toFixed(2);
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-start justify-center px-4 pt-20 pb-8">
       <div className="bg-card border border-border shadow-lg rounded-lg max-w-md w-full p-6 space-y-6">
         <h1 className="text-2xl font-bold text-secondary-foreground text-center">
           Checkout

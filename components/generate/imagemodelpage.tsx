@@ -189,66 +189,89 @@ const ImageModelDetails = () => {
       if (!response.ok) {
         const errorData = await response.json();
         toast.error(errorData.message || "Generation failed");
+        setSpinLoading(false);
         return;
       }
 
-      // Handle SSE response format
-      const reader = response.body?.getReader();
-      const decoder = new TextDecoder();
-      let imageUrl = "";
-      let usageData: any = {};
-      let buffer = ""; // Buffer for incomplete SSE messages
+      const contentType = response.headers.get("content-type");
+      let generationSuccess = false;
 
-      if (reader) {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-
-          const chunk = decoder.decode(value, { stream: true });
-          buffer += chunk;
+      if (contentType && contentType.includes("application/json")) {
+        const responseData = await response.json();
+        if (responseData.success) {
+          let finalOutput = "";
+          if (typeof responseData.data === 'string') finalOutput = responseData.data;
+          else if (typeof responseData.output === 'string') finalOutput = responseData.output;
+          else if (responseData.output?.result) finalOutput = responseData.output.result;
+          else if (responseData.data?.result) finalOutput = responseData.data.result;
+          else if (responseData.url) finalOutput = responseData.url;
+          else finalOutput = JSON.stringify(responseData.output || responseData.data || "");
           
-          // Split by newlines and process complete lines
-          const lines = buffer.split('\n');
-          // Keep the last potentially incomplete line in buffer
-          buffer = lines.pop() || "";
+          setOutput(finalOutput);
+          generationSuccess = true;
+          setSpinLoading(false);
+        } else {
+          toast.error(responseData.message || responseData.error || "Generation failed");
+          setSpinLoading(false);
+          return;
+        }
+      } else {
+        // Handle SSE response format
+        const reader = response.body?.getReader();
+        const decoder = new TextDecoder();
+        let imageUrl = "";
+        let usageData: any = {};
+        let buffer = ""; // Buffer for incomplete SSE messages
 
-          for (const line of lines) {
-            if (line.startsWith('data: ')) {
-              try {
-                const data = JSON.parse(line.slice(6));
-                
-                if (data.type === 'preview') {
-                  // INSTANT: Show preview image immediately
-                  imageUrl = data.url;
-                  usageData = data.usage || {};
+        if (reader) {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            const chunk = decoder.decode(value, { stream: true });
+            buffer += chunk;
+            
+            // Split by newlines and process complete lines
+            const lines = buffer.split('\n');
+            // Keep the last potentially incomplete line in buffer
+            buffer = lines.pop() || "";
+
+            for (const line of lines) {
+              if (line.startsWith('data: ')) {
+                try {
+                  const data = JSON.parse(line.slice(6));
                   
-                  // Display preview instantly - use URL directly
-                  setOutput(imageUrl);
-                  setSpinLoading(false);
-                }
+                  if (data.type === 'preview') {
+                    // INSTANT: Show preview image immediately
+                    imageUrl = data.url;
+                    usageData = data.usage || {};
+                    
+                    // Display preview instantly - use URL directly
+                    setOutput(imageUrl);
+                    generationSuccess = true;
+                    setSpinLoading(false);
+                  }
 
-                if (data.type === 'error') {
-                  toast.error(data.error || "Generation failed");
-                  setSpinLoading(false);
-                  return;
+                  if (data.type === 'error') {
+                    toast.error(data.error || "Generation failed");
+                    setSpinLoading(false);
+                    return;
+                  }
+                } catch (e) {
+                  // Ignore parse errors for incomplete chunks
+                  console.log("[SSE] Parse error (incomplete chunk):", e);
                 }
-              } catch (e) {
-                // Ignore parse errors for incomplete chunks
-                console.log("[SSE] Parse error (incomplete chunk):", e);
               }
             }
           }
         }
-      }
 
-      if (!imageUrl) {
-        toast.error("Currently Model are not available, Please try after some time.");
-        return;
+        if (!generationSuccess) {
+          toast.error("Currently Model are not available, Please try after some time.");
+          setSpinLoading(false);
+          return;
+        }
       }
-
-      // Note: Image is already displayed from SSE events above
-      // No need to fetch and convert to base64 - URL is displayed directly
-      setSpinLoading(false);
 
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,
