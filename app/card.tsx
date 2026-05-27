@@ -847,7 +847,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                                 />
                                 {Number.isInteger(rappCost)
                                   ? rappCost
-                                  : rappCost.toFixed(2)}
+                                  : rappCost.toFixed(1)}
                               </span>
                             </Badge>
                           );
