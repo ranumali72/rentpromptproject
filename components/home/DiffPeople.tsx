@@ -484,9 +484,9 @@ export default function PersonaSection() {
                 data-persona-btn={p.id}
                 onClick={() => switchTab(p.id)}
                 style={{
-                  borderColor: i === 0 ? "#f5a623"               : "rgba(255,255,255,0.2)",
-                  background:  i === 0 ? "rgba(245,166,35,0.12)" : "transparent",
-                  color:       i === 0 ? "#f5a623"               : "rgba(255,255,255,0.6)",
+                  borderColor: i === 0 ? "#232ef5"               : "rgba(255,255,255,0.2)",
+                  background:  i === 0 ? "#2f35ad"               : "transparent",
+                  color:       i === 0 ? "#f3f1ee"               : "rgba(255,255,255,0.6)",
                 }}
                 className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-2 text-[11px] font-medium leading-[1.05] tracking-tight text-center transition-all duration-200 hover:text-white cursor-pointer md:w-auto md:flex-none md:flex-row md:gap-0 md:rounded-full md:px-5 md:py-2.5 md:text-sm md:leading-normal md:tracking-normal"
               >

@@ -4,6 +4,7 @@ import { User } from "@/server/payload-types";
 import { toast } from "sonner";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
+import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
 
 interface FollowButtonProps {
   userPortfolio: User;
@@ -22,6 +23,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
   const [isFollowing, setIsFollowing] = useState(false);
   const [followersCount, setFollowersCount] = useState(followers);
   const [followingCount, setFollowingCount] = useState(following);
+  const redirectToSignIn = useRedirectToSignIn();
 
   const userId = userPortfolio?.id;
   const userName = userPortfolio?.user_name;
@@ -150,7 +152,11 @@ const FollowButton: React.FC<FollowButtonProps> = ({
   }, [userId]);
 
   const handleFollow = async () => {
-    if (!loginUser) return toast.error("You are not logged in.");
+    if (!loginUser) {
+      toast.error("You are not logged in.");
+      redirectToSignIn();
+      return;
+    }
 
     setLoading(true);
     

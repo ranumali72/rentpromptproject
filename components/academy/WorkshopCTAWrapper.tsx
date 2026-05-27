@@ -23,6 +23,7 @@ const WorkshopCTAWrapper = ({ workshop }: WorkshopCTAWrapperProps) => {
       <EnrollModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
+        showCancelButton={false}
         workshop={{
           id: workshop.id,
           title: workshop.title,

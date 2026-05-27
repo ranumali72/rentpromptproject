@@ -205,8 +205,9 @@ const MultiModelInterface = () => {
   // Tracks models whose results were actually received by the frontend during SSE.
   // Used by both normal completion and stop handler to call purchaseMultipleModels
   // with EXACTLY the right models — not what the backend ran, but what WE got.
+  // NOTE: Only modelId is sent — backend fetches price from DB (security fix).
   const receivedSuccessfulModelsRef = useRef<
-    { modelId: string; cost: number; commission: number }[]
+    { modelId: string }[]
   >([]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1017,13 +1018,10 @@ const MultiModelInterface = () => {
                 const imageUrl = result.output?.Url;
                 if (imageUrl) {
                   // Track this as a model we actually received (for deduction)
+                  // Only send modelId — backend fetches price from DB (security fix)
                   receivedSuccessfulModelsRef.current = [
                     ...receivedSuccessfulModelsRef.current,
-                    {
-                      modelId: result.modelId,
-                      cost: result.cost || model.cost || 0,
-                      commission: result.commission || model.commission || 0,
-                    },
+                    { modelId: result.modelId },
                   ];
                   // Store the URL directly instead of converting to base64
                   setChatHistory((prev) =>

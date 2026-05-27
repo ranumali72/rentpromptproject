@@ -9,6 +9,7 @@ import Image from 'next/image'
 import { toast } from 'sonner'
 import Loader from "@/components/Loader";
 import { CodeBlock, dracula } from "react-code-blocks";
+import { useUser } from '@/app/context/UserContext';
 
 const modelsData = [
   // Text Models
@@ -192,6 +193,8 @@ public class Main {
 
 export default function ApiDocsPage() {
   const [copied, setCopied] = useState(false)
+  const { user } = useUser()
+  const accountHref = user ? '/profile' : '/sign-in'
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text)
@@ -218,7 +221,7 @@ export default function ApiDocsPage() {
             To use the API, you need a secret key. Follow these steps to generate one:
           </p>
           <ol className="list-decimal pl-10 mb-6 space-y-2">
-            <li>Log in to your <Link href="/sign-in" className="text-primary hover:underline">RentPrompts Account</Link>.</li>
+            <li>Log in to your <Link href={accountHref} className="text-primary hover:underline">RentPrompts Account</Link>.</li>
             <li>Go to your <strong>Profile</strong> (Click your avatar on the top right).</li>
             <li>Click <strong>"Generate API Key"</strong>.</li>
             <li>Copy your key and keep it secure.</li>
