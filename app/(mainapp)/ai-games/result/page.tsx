@@ -7,7 +7,9 @@ import ScoreReveal from "@/components/game/ScoreReveal"
 import CoinRain from "@/components/game/CoinRain"
 import RankBadge from "@/components/game/RankBadge"
 import PromptAnalyzerCard, { PromptAnalysis } from "@/components/game/PromptAnalyzerCard"
-import { Trophy, RefreshCw, BarChart2, ChevronRight, Coins, Target, CheckCircle2, Flame, MessageSquare, Key, Gamepad2, Sparkles, Calendar } from "lucide-react"
+import { Trophy, RefreshCw, BarChart2, ChevronRight, Coins, Target, CheckCircle2, Flame, MessageSquare, Key, Gamepad2, Sparkles, Calendar, Gift } from "lucide-react"
+import { BackButton } from "@/components/ui/helper/backbutton"
+import { useAuthModal } from "@/components/Auth/AuthModal"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button";
 
@@ -34,6 +36,7 @@ interface GameResult {
   newStreak: number
   newRank: string
   newTotalCoins: number
+  isGuestRound?: boolean
   promptAnalysis?: PromptAnalysis
   difficulty?: string
   category?: string
@@ -41,6 +44,7 @@ interface GameResult {
 
 export default function GameResultPage() {
   const router = useRouter()
+  const { openModal } = useAuthModal()
   const [result, setResult] = useState<GameResult | null>(null)
   const [showCoins, setShowCoins] = useState(false)
   const [showImages, setShowImages] = useState(false)
@@ -82,8 +86,9 @@ export default function GameResultPage() {
           animate={{ opacity: 1, y: 0 }}
           className="flex flex-col md:flex-row items-center justify-between gap-4"
         >
-          {/* Left: Title */}
+          {/* Left: Back + Title */}
           <div className="flex items-center gap-3">
+            <BackButton fallbackUrl="/ai-games/say-what-you-see" className="border-white/10 bg-white/5 hover:bg-white/10" />
             <div className="bg-violet-500/10 border border-violet-500/20 rounded-full p-3">
               <Gamepad2 className="w-7 h-7 text-violet-400" />
             </div>
@@ -100,7 +105,7 @@ export default function GameResultPage() {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.3 }}
-                className="flex flex-col md:flex-row gap-3 md:w-auto"
+                className="flex flex-row gap-2 md:gap-3 w-full md:w-auto"
               >
                 {/* <button
                   onClick={() => {
@@ -123,7 +128,7 @@ export default function GameResultPage() {
                   }}
                 variant="gradient"
                size="lg"
-              className="inline-flex items-center text-center justify-center gap-2 transition-all duration-200 ease-in-out transform hover:-translate-y-1 max-md:w-full max-md:h-12 max-md:px-7 max-md:text-[15px]"
+              className="inline-flex items-center text-center justify-center gap-1.5 transition-all duration-200 ease-in-out transform hover:-translate-y-1 max-md:flex-1 max-md:px-2 max-md:text-xs max-md:h-10"
             >
                <RefreshCw className="h-4 w-4 flex-shrink-0" />
               Play Again
@@ -135,7 +140,7 @@ export default function GameResultPage() {
                     router.push("/community#leaderboard")
                   }}
             variant="outline" size="lg"
-              className="transition-all duration-200 ease-in-out transform hover:-translate-y-1 max-md:w-full max-md:h-12 max-md:px-7 max-md:text-[15px] gap-1"
+              className="transition-all duration-200 ease-in-out transform hover:-translate-y-1 max-md:flex-1 max-md:px-2 max-md:text-xs max-md:h-10 gap-1"
             >
                 <Trophy className="h-4 text-yellow-400" />
                 Leaderboard
@@ -152,18 +157,20 @@ export default function GameResultPage() {
                   <Trophy className="w-4 h-4 text-yellow-400" />
                   Leaderboard
                 </button> */}
-                                    <Button
-                  onClick={() => {
-                    sessionStorage.removeItem("gameResult")
-                    router.push("/ai-games/stats")
-                  }}
-            variant="outline" size="lg"
-              className="transition-all duration-200 ease-in-out transform hover:-translate-y-1 max-md:w-full max-md:h-12 max-md:px-7 max-md:text-[15px] gap-1"
-            >
-                       <BarChart2 className="w-4 h-4 text-blue-400" />
-                         My Stats
-               <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
-            </Button>
+                {!result?.isGuestRound && (
+                  <Button
+                    onClick={() => {
+                      sessionStorage.removeItem("gameResult")
+                      router.push("/ai-games/stats")
+                    }}
+                    variant="outline" size="lg"
+                    className="transition-all duration-200 ease-in-out transform hover:-translate-y-1 max-md:flex-1 max-md:px-2 max-md:text-xs max-md:h-10 gap-1"
+                  >
+                    <BarChart2 className="w-4 h-4 text-blue-400" />
+                    My Stats
+                    <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
+                  </Button>
+                )}
                 {/* <button
                   onClick={() => {
                     sessionStorage.removeItem("gameResult")
@@ -178,6 +185,38 @@ export default function GameResultPage() {
             )}
           </AnimatePresence>
         </motion.div>
+
+        {/* Guest CTA banner — shown when round was played without an account */}
+        {result.isGuestRound && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 to-violet-500/10 px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-4"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/20 flex-shrink-0">
+                <Gift className="h-5 w-5 text-emerald-400" />
+              </div>
+              <div>
+                <p className="font-bold text-white text-sm">
+                  You scored {result.similarityScore}%! Create a free account to start earning Joules.
+                </p>
+                <p className="text-xs text-gray-400 mt-0.5">
+                  Logged-in players get <span className="text-emerald-400 font-semibold">1.5× Joule bonus</span> on their first 10 plays · 15 free plays/day
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-2 flex-shrink-0">
+              <button
+                onClick={() => openModal('signup')}
+                className="rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 px-4 py-2 text-sm font-bold text-white hover:opacity-90 active:scale-95 transition-all"
+              >
+                Sign up free
+              </button>
+              
+            </div>
+          </motion.div>
+        )}
 
         {/* 2-Column Dashboard Grid on Desktop */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
@@ -350,16 +389,6 @@ export default function GameResultPage() {
                     transition={{ delay: 0.5 }}
                     className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4"
                   >
-                    {/* Your Prompt */}
-                    <div className="bg-[#0a0414]/60 backdrop-blur-xl border border-violet-500/20 rounded-2xl p-5 space-y-3 shadow-2xl">
-                      <h3 className="text-xs font-semibold text-white/80 uppercase tracking-wider flex items-center gap-1.5">
-                        <MessageSquare className="w-4 h-4 text-gray-400" /> Your Prompt
-                      </h3>
-                      <p className="text-gray-300 text-sm leading-relaxed">
-                        "{result.userPrompt || "No prompt available"}"
-                      </p>
-                    </div>
-
                     {/* Target Prompt */}
                     <div className="bg-[#0a0414]/60 backdrop-blur-xl border border-violet-500/20 rounded-2xl p-5 space-y-3 shadow-2xl">
                       <h3 className="text-xs font-semibold text-white/80 uppercase tracking-wider flex items-center gap-1.5">
@@ -367,6 +396,16 @@ export default function GameResultPage() {
                       </h3>
                       <p className="text-gray-300 text-sm leading-relaxed">
                         "{result.targetPrompt}"
+                      </p>
+                    </div>
+
+                    {/* Your Prompt */}
+                    <div className="bg-[#0a0414]/60 backdrop-blur-xl border border-violet-500/20 rounded-2xl p-5 space-y-3 shadow-2xl">
+                      <h3 className="text-xs font-semibold text-white/80 uppercase tracking-wider flex items-center gap-1.5">
+                        <MessageSquare className="w-4 h-4 text-gray-400" /> Your Prompt
+                      </h3>
+                      <p className="text-gray-300 text-sm leading-relaxed">
+                        "{result.userPrompt || "No prompt available"}"
                       </p>
                     </div>
                   </motion.div>

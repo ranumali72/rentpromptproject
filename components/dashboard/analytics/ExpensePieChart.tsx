@@ -24,6 +24,7 @@ export const ExpensePieChart = ({ data, isLoading }: ExpensePieChartProps) => {
   // Helper to get formatted labels (same as before)
   const getLabel = (source: string) => {
     switch(source) {
+        case 'ai_games': return 'AI Games';
         case 'gen_cost': return 'AI Gen';
         case 'usage_cost': return 'Assets';
         case 'purchase': return 'Storage';
@@ -65,7 +66,7 @@ export const ExpensePieChart = ({ data, isLoading }: ExpensePieChartProps) => {
               ))}
             </Pie>
             <Tooltip 
-              formatter={(value: number) => [`${value.toLocaleString(undefined, { maximumFractionDigits: 2 })} Joules`, 'Amount']}
+              formatter={(value: number) => [`${value.toLocaleString(undefined, { maximumFractionDigits: 2 })} Coins`, 'Amount']}
             />
             <Legend formatter={(value) => <span className="capitalize">{getLabel(String(value))}</span>} />
           </PieChart>
