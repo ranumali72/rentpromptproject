@@ -901,6 +901,18 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     };
   }, []);
 
+  const getDefaultOutputFormat = (model: any): string => {
+    if (model?.settings && Array.isArray(model.settings)) {
+      const formatSetting = model.settings.find(
+        (s: any) => s.name === "output_format",
+      );
+      if (formatSetting && formatSetting.defaultValueString) {
+        return formatSetting.defaultValueString;
+      }
+    }
+    return "png"; // Global fallback
+  };
+
   const handleDownloadImage = async () => {
     setSpinLoading(true);
     if (output) {
@@ -914,7 +926,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
         const link = document.createElement("a");
 
-        const format = modelSettings.output_format || "png";
+        const format =
+          rapp?.settings?.output_format || getDefaultOutputFormat(rapp.model);
         link.href = url;
         link.download = `output.${format}`;
         document.body.appendChild(link);
@@ -1479,7 +1492,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             </div>
           ) : null}
 
-          {(rapp.videoinput || rapp.videoinputopt) ? (
+          {rapp.videoinput || rapp.videoinputopt ? (
             <div className="space-y-1">
               <VideoUploader
                 model={rapp}
@@ -1670,7 +1683,13 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                         onShare={handleShareImage}
                       />
                     </div>
-                    <ImageWithAspectRatio imageSrc={output} />
+                    <ImageWithAspectRatio
+                      imageSrc={output}
+                      originalFormat={
+                        (rapp?.settings?.output_format as string) ||
+                        getDefaultOutputFormat(rapp.model)
+                      }
+                    />
                   </div>
                 ) : null}
 
