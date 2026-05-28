@@ -121,7 +121,7 @@ export const StatsCards = ({ stats, isLoading, variant = 'all', dateRange }: Sta
                <img 
                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} 
                  className="w-5 h-5 object-contain"
-                 alt="Joules"
+                 alt="Coins"
                />
              </h2>
              <p className="text-xs text-muted-foreground">{card.desc}</p>

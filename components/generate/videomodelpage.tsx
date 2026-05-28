@@ -705,7 +705,7 @@ const VideoModelDetails = () => {
                     Output Preview
                   </h3>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Generated results will appear here after you run the app.
+                    Generated Video will appear here after you run the Model.
                   </p>
                 </div>
               </div>
