@@ -1,5 +1,7 @@
 'use client'
 import { NotifyUserModal } from './NotifyUserModal'
+import { BountyAdminSection } from './BountyAnalytics'
+import { BountyAgentAnalytics } from './BountyAgentAnalytics'
 
 import { AnalyticsSystemNotice } from './AnalyticsSystemNotice'
 import { SearchAnalyticsTable } from './SearchAnalyticsTable'
@@ -7,7 +9,7 @@ import { AdminOrdersTable } from './AdminOrdersTable'
 import { AdminPayoutsTable } from './AdminPayoutsTable'
 import { useAdminStats } from '@/app/hooks/use-analytics'
 import { motion } from 'framer-motion'
-import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image, ArrowRight, Swords, Podcast, Wallet, Landmark, Video, GraduationCap, Box, MessageSquare, Gamepad2 } from 'lucide-react'
+import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image, ArrowRight, Swords, Podcast, Wallet, Landmark, Video, GraduationCap, Box, MessageSquare, Gamepad2, Gift, Bot } from 'lucide-react'
 import Link from 'next/link'
 
 import { AdminContentPerformance } from './AdminContentPerformance'
@@ -503,6 +505,24 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
         {/* SECTION 4: CONTENT PERFORMANCE */}
         <div>
              <AdminContentPerformance stats={stats?.leaderboards} dateRange={dateRange} />
+        </div>
+
+        {/* SECTION 4.5: BOUNTY ANALYTICS */}
+        <div className="mt-8">
+            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <Gift className="w-5 h-5 text-orange-500" />
+                Bounty Analytics
+            </h2>
+            <BountyAdminSection />
+        </div>
+
+        {/* SECTION 4.6: BOUNTY AGENT ANALYTICS */}
+        <div className="mt-8">
+            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <Bot className="w-5 h-5 text-primary" />
+                Bounty Agent Analytics
+            </h2>
+            <BountyAgentAnalytics dateRange={dateRange} />
         </div>
 
          {/* SECTION 5: FEATURE TRAFFIC BREAKDOWN */}

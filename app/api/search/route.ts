@@ -105,7 +105,7 @@ const COLLECTION_CONFIG: Record<string, CollectionConfig> = {
     titleField: 'title',
     imageField: null,
     descriptionField: 'content',
-    type: 'bounty',
+    type: 'bounties',
     uiTypeLabel: 'Bounty'
   },
 };
@@ -425,9 +425,6 @@ export async function GET(req: Request) {
           // For other models (audio, image, video, etc.)
           url = `/${pathTypeForUrl}/${modelTypePathSegment}/${slugForUrl}`;
         }
-      } else if (collectionName === 'bounties') {
-        // Bounties live exclusively on the AI Studio subdomain
-        url = `https://rentprompts.ai/bounties/${slugForUrl}`;
       } else {
         // For all other collections
         url = `/${pathTypeForUrl}/${slugForUrl}`;
@@ -602,7 +599,7 @@ export async function GET(req: Request) {
                    // Simplified title/url extraction for fallback fix
                    const titleField = config.titleField.split('.').reduce((obj, key) => obj?.[key], doc) || 'Untitled';
                    const slug = doc.slug || doc.id;
-                   const url = doc._collection === 'bounties' ? `https://rentprompts.ai/bounties/${slug}` : `/${config.type}/${slug}`;
+                   const url = `/${config.type}/${slug}`;
 
                    return {
                      id: doc.id,
