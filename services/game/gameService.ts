@@ -13,30 +13,42 @@ const fetchWithAuth = async (url: string, options: RequestInit = {}) => {
     })
 }
 
-export const startGameRound = async (difficulty: 'easy' | 'medium' | 'hard', category?: string) => {
+export const startGameRound = async (
+    difficulty: 'easy' | 'medium' | 'hard',
+    category?: string,
+    guestToken?: string | null,
+    gameName: string = 'say-what-you-see',
+) => {
     const res = await fetchWithAuth(`${BACKEND_URL}/api/game/start`, {
         method: 'POST',
-        body: JSON.stringify({ difficulty, category }),
+        body: JSON.stringify({ difficulty, category, guestToken: guestToken || undefined, gameName }),
     })
     const data = await res.json()
     if (!res.ok) throw new Error(data.error || 'Failed to start round')
     return data
 }
 
-export const generateGameImage = async (roundId: string, userPrompt: string) => {
+export const generateGameImage = async (
+    roundId: string,
+    userPrompt: string,
+    guestToken?: string | null,
+) => {
     const res = await fetchWithAuth(`${BACKEND_URL}/api/game/generate`, {
         method: 'POST',
-        body: JSON.stringify({ roundId, userPrompt }),
+        body: JSON.stringify({ roundId, userPrompt, guestToken: guestToken || undefined }),
     })
     const data = await res.json()
     if (!res.ok) throw new Error(data.error || 'Failed to generate image')
     return data
 }
 
-export const compareGameRound = async (roundId: string) => {
+export const compareGameRound = async (
+    roundId: string,
+    guestToken?: string | null,
+) => {
     const res = await fetchWithAuth(`${BACKEND_URL}/api/game/compare`, {
         method: 'POST',
-        body: JSON.stringify({ roundId }),
+        body: JSON.stringify({ roundId, guestToken: guestToken || undefined }),
     })
     const data = await res.json()
     if (!res.ok) throw new Error(data.error || 'Failed to compare round')
@@ -71,3 +83,29 @@ export const fetchGameDashboardStats = async () => {
     return data
 }
 
+export const fetchTrialStatus = async (guestToken?: string | null) => {
+    const url = guestToken
+        ? `${BACKEND_URL}/api/game/trial-status?gt=${encodeURIComponent(guestToken)}`
+        : `${BACKEND_URL}/api/game/trial-status`
+    const res = await fetchWithAuth(url)
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error || 'Failed to load trial status')
+    return data
+}
+
+export const fetchGameConfig = async (gameName: string) => {
+    const res = await fetchWithAuth(`${BACKEND_URL}/api/game/config?game=${encodeURIComponent(gameName)}`)
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error || 'Failed to load game config')
+    return data
+}
+
+export const syncGuestTrialState = async (guestToken: string) => {
+    const res = await fetchWithAuth(`${BACKEND_URL}/api/game/trial-sync`, {
+        method: 'POST',
+        body: JSON.stringify({ guestToken }),
+    })
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error || 'Failed to sync trial state')
+    return data
+}
