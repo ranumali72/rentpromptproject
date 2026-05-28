@@ -152,6 +152,7 @@ export default function AnalyticsView({ user }: { user: any }) {
                     <AdminAnalyticsView dateRange={dateRange} />
                 </TabsContent>
             )}
+
         </Tabs>
 
       </div>

@@ -110,7 +110,7 @@ export const OrderHistoryTable = ({ isWidget = false }: OrderHistoryTableProps) 
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="flex items-center  justify-between gap-4">
                     <h3 className="text-lg font-semibold">
-                        {isWidget ? "Recent Orders" : "Joule Purchase History"}
+                        {isWidget ? "Recent Orders" : "Coin Purchase History"}
                     </h3>
                     {isWidget && (
                         <Link href="/dashboard/analytics/view/my-orders">
@@ -156,7 +156,7 @@ export const OrderHistoryTable = ({ isWidget = false }: OrderHistoryTableProps) 
                     <TableHeader>
                         <TableRow className="bg-muted/50 hover:bg-muted/50">
                             <TableHead>Date</TableHead>
-                            <TableHead>Joules</TableHead>
+                            <TableHead>Coins</TableHead>
                             <TableHead>Amount</TableHead>
                             <TableHead>Method</TableHead>
                             <TableHead className="text-right">Status</TableHead>

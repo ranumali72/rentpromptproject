@@ -113,7 +113,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           email,
           password: oauthPassword,
           role: 'user',
-          coinBalance: 25,
+          coinBalance: 10,
           _verified: true,
           _verificationToken: null,
           user_name: name || email.split('@')[0],

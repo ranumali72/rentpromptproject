@@ -232,9 +232,16 @@ type FormData = {
     };
 
     const handleSkip = async () => {
-      await markOnboardingComplete();
-      toast.success("You can complete your profile later!");
-      setIsModalOpen(false);
+      if (step < totalSteps) {
+        // Move to the next step
+        setDirection(1);
+        setStep(s => s + 1);
+      } else {
+        // On last step, skip closes the modal
+        await markOnboardingComplete();
+        toast.success("You can complete your profile later!");
+        setIsModalOpen(false);
+      }
     };
 
   // --- Step Components (Refined & Compact) ---
