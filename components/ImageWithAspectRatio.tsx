@@ -20,6 +20,7 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
   const [editedImage, setEditedImage] = useState<string | null>(null);
   const editorRef = useRef<any>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [proxiedSrc, setProxiedSrc] = useState<string | null>(null);
 
   const [isMobile, setIsMobile] = useState(false);
 
@@ -86,32 +87,43 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
 
   useEffect(() => {
     if (isOpen && imageSrc) {
-      setIsLoading(true); // Show loading spinner
-      setTimeout(() => {
-        if (editorRef.current) {
-          const editorInstance = editorRef.current.getInstance();
-          if (editorInstance) {
-            editorInstance
-              .loadImageFromURL(imageSrc, "Editable Image")
-              .then(() => {
-                setIsLoading(false); // Hide loading spinner
-              })
-              .catch((error) => {
-                console.error("Error loading image:", error);
-                alert("Failed to load the image. Please check the URL.");
-                setIsLoading(false); // Hide loading spinner
-              });
-          } else {
-            console.error("Editor instance is not available.");
-            setIsLoading(false); // Hide loading spinner
+      setIsLoading(true);
+      const fetchImage = async () => {
+        let finalSrc = imageSrc;
+        if (imageSrc.startsWith("http") && !imageSrc.includes(window.location.host)) {
+          try {
+            const fetchSrc = `/api/download-proxy?url=${encodeURIComponent(imageSrc)}`;
+            const res = await fetch(fetchSrc);
+            if (!res.ok) {
+              throw new Error(`Proxy error: ${res.status}`);
+            }
+            const blob = await res.blob();
+            let mimeType = res.headers.get("content-type") || "image/jpeg";
+            if (mimeType.includes("application/octet-stream") || mimeType.includes("application/json")) {
+              const ext = imageSrc.split('.').pop()?.toLowerCase();
+              if (ext === 'png') mimeType = 'image/png';
+              else if (ext === 'webp') mimeType = 'image/webp';
+              else mimeType = 'image/jpeg';
+            }
+            const imageBlob = new Blob([blob], { type: mimeType });
+
+            finalSrc = await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onloadend = () => resolve(reader.result as string);
+              reader.onerror = reject;
+              reader.readAsDataURL(imageBlob);
+            });
+          } catch (fetchErr) {
+            console.warn("Failed to fetch image via proxy, falling back to direct URL:", fetchErr);
           }
-        } else {
-          console.error("Editor ref is not available.");
-          setIsLoading(false); // Hide loading spinner
         }
-      }, 500);
-    } else {
-      setIsLoading(true); // Show spinner if imageSrc is null or undefined
+        setProxiedSrc(finalSrc);
+        setIsLoading(false);
+      };
+      
+      fetchImage();
+    } else if (!isOpen) {
+      setProxiedSrc(null);
     }
   }, [isOpen, imageSrc]);
 
@@ -167,7 +179,7 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
       {isOpen &&
         ReactDOM.createPortal(
           <div
-            className="fixed top-0 left-0 w-full h-200 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 overflow-y-auto"
+            className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-[9999] flex items-center justify-center p-4 overflow-hidden"
             onClick={closeModal}
           >
             <div
@@ -249,7 +261,7 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
                     ref={editorRef}
                     includeUI={{
                       loadImage: {
-                        path: validImageSrc,
+                        path: proxiedSrc || validImageSrc,
                         name: "Editable Image",
                       },
                       theme: customTheme,

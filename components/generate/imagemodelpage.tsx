@@ -394,7 +394,11 @@ const ImageModelDetails = () => {
   const handleDownloadImage = async () => {
     if (output) {
       try {
-        const response = await axios.get(output, { responseType: "blob" });
+        let fetchUrl = output;
+        if (output.startsWith("http") && !output.includes(window.location.host)) {
+          fetchUrl = `/api/download-proxy?url=${encodeURIComponent(output)}`;
+        }
+        const response = await axios.get(fetchUrl, { responseType: "blob" });
         const blob = new Blob([response.data], { type: response.headers["content-type"] || "image/png" });
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement("a");
@@ -526,7 +530,7 @@ const ImageModelDetails = () => {
               </Button>
             </div>
           </div>
-          <div className="flex items-center gap-3 px-5 py-2.5 bg-card rounded-2xl border border-border shadow-sm">
+          <div className="flex items-center gap-3 px-2 py-2 rounded-2xl border border-border shadow-sm">
             <Image unoptimized src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" width={16} height={16} className="w-4 h-4 object-contain" />
             <p className="text-[12px] font-semibold text-muted-foreground">
               Usage: <span className="text-foreground">{isFree ? "Free" : `${model.cost} credits`}</span> per generation
@@ -713,12 +717,12 @@ const ImageModelDetails = () => {
 
         {/* ── EXAMPLES ── */}
         <section id="examples" ref={sectionRefs.examples} className="scroll-mt-48">
-          <div className="bg-card rounded-2xl border border-border shadow-xl overflow-hidden">
-            <div className="p-6 md:p-8 border-b border-border">
+          <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col">
+            <div className="pb-2 md:pb-2 border-b border-border">
               <h3 className="text-xl font-bold text-foreground">Examples</h3>
               <p className="text-muted-foreground text-[13px] mt-1 font-medium">Explore different use cases and parameter configurations</p>
             </div>
-            <div className="p-6 md:p-8">
+            <div className="py-4 md:py-6 ">
               {model.examples?.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                   {model.examples.map((ex: any, idx: number) => (
@@ -732,7 +736,6 @@ const ImageModelDetails = () => {
                         else if (outText) setOutput(outText);
                         else setOutput(undefined);
                         scrollToSection("playground");
-                        toast.success("Prompt & Output loaded!");
                       }}
                       className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-background cursor-pointer hover:border-primary/50 transition-all duration-300 active:scale-95 shadow-md"
                     >

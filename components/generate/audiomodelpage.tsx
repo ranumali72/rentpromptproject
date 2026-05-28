@@ -518,7 +518,7 @@ const AudioModelDetails = () => {
               </Button>
             </div>
           </div>
-          <div className="flex items-center gap-3 px-5 py-2.5 bg-card rounded-2xl border border-border shadow-sm">
+          <div className="flex items-center gap-3 px-2 py-2  rounded-2xl border border-border shadow-sm">
             <Image unoptimized src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" width={16} height={16} className="w-4 h-4 object-contain" />
             <p className="text-[12px] font-semibold text-muted-foreground">
               Usage: <span className="text-foreground">{isFree ? "Free" : `${model.cost} credits`}</span> per generation
@@ -668,7 +668,6 @@ const AudioModelDetails = () => {
                         const outUrl = ex.output?.media?.url || ex.image || ex.mediaUrl;
                         if (outUrl) setOutput(outUrl);
                         scrollToSection("playground");
-                        toast.success("Prompt & Output loaded!");
                       }}
                       className="group relative rounded-xl overflow-hidden border border-border bg-background cursor-pointer hover:border-primary/50 transition-all duration-300 active:scale-95 shadow-md p-6 flex items-center justify-center min-h-[160px]"
                     >
