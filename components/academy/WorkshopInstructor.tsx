@@ -24,7 +24,7 @@ interface WorkshopInstructorProps {
 const WorkshopInstructor = ({ mentors, workshopTitle }: WorkshopInstructorProps) => {
   const [isMobile, setIsMobile] = React.useState(false);
   const [isPaused, setIsPaused] = React.useState(false);
-  
+
   React.useEffect(() => {
     const check = () => setIsMobile(window.innerWidth <= 1024); // Mobile & Tablet
     check();
@@ -34,7 +34,7 @@ const WorkshopInstructor = ({ mentors, workshopTitle }: WorkshopInstructorProps)
 
   // Ensure mentors is an array
   const mentorList = Array.isArray(mentors) ? mentors : [];
-  
+
   // Conditionally use marquee: 
   // 1. Always on mobile/tablet (isMobile)
   // 2. On Desktop only if more than 2 mentors
@@ -47,37 +47,37 @@ const WorkshopInstructor = ({ mentors, workshopTitle }: WorkshopInstructorProps)
         {/* Section Heading */}
         <div className="mb-12 md:mb-16 ">
           <p className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">
-            YOUR INSTRUCTORS
+            EXPERT-LED LEARNING
           </p>
           <h2 className="heading-2 mb-2 text-secondary-foreground">
-            Meet The Mentors
+            Learn from AI Leaders, Not Influencers
           </h2>
           <p className="text-white/40 text-base md:text-lg font-medium max-w-2xl">
             Not just teachers. Practitioners who&apos;ve shipped real AI products.
           </p>
         </div>
- 
 
-      <div 
-        className="relative w-full overflow-hidden"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-      >
-        {useMarquee ? (
-          <div className="flex w-max animate-marquee" style={{ animationPlayState: isPaused ? 'paused' : 'running' }}>
-            {displayMentors.map((mentor, index) => (
-              <MentorCard key={`${mentor.name}-${index}`} mentor={mentor} isMarquee={true} />
-            ))}
-          </div>
-        ) : (
-          <div className="flex justify-center gap-12 lg:gap-24 max-w-5xl mx-auto px-4">
-            {mentorList.map((mentor, index) => (
-              <MentorCard key={index} mentor={mentor} isMarquee={false} />
-            ))}
-          </div>
-        )}
+
+        <div
+          className="relative w-full overflow-hidden"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
+          {useMarquee ? (
+            <div className="flex w-max animate-marquee" style={{ animationPlayState: isPaused ? 'paused' : 'running' }}>
+              {displayMentors.map((mentor, index) => (
+                <MentorCard key={`${mentor.name}-${index}`} mentor={mentor} isMarquee={true} />
+              ))}
+            </div>
+          ) : (
+            <div className="flex justify-center gap-12 lg:gap-24 max-w-5xl mx-auto px-4">
+              {mentorList.map((mentor, index) => (
+                <MentorCard key={index} mentor={mentor} isMarquee={false} />
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-</div>
       <style jsx global>{`
         @keyframes marquee {
           0% { transform: translateX(0); }
@@ -92,8 +92,8 @@ const WorkshopInstructor = ({ mentors, workshopTitle }: WorkshopInstructorProps)
 };
 
 const MentorCard = ({ mentor, isMarquee }: { mentor: Mentor, isMarquee: boolean }) => {
-  const imageUrl = mentor.image && typeof mentor.image === 'object' 
-    ? (mentor.image as any).url 
+  const imageUrl = mentor.image && typeof mentor.image === 'object'
+    ? (mentor.image as any).url
     : (typeof mentor.image === 'string' ? mentor.image : null);
 
   return (
@@ -103,8 +103,8 @@ const MentorCard = ({ mentor, isMarquee }: { mentor: Mentor, isMarquee: boolean 
         {/* Image Container - Premium asymmetric rounding */}
         <div className="relative flex-shrink-0 w-[240px] sm:w-[280px] aspect-[1/1.1] rounded-[24px] rounded-tr-[100px] overflow-hidden bg-[#1a1a1a] border border-white/5 shadow-2xl">
           {imageUrl ? (
-            <Image 
-              src={imageUrl} 
+            <Image
+              src={imageUrl}
               alt={mentor.name}
               fill
               className="object-cover transition-all duration-700 ease-in-out group-hover:scale-110"
@@ -120,9 +120,9 @@ const MentorCard = ({ mentor, isMarquee }: { mentor: Mentor, isMarquee: boolean 
         {/* Social Links Column */}
         <div className="flex flex-col gap-3 pb-2 min-w-[40px]">
           {mentor.linkedin && (
-            <a 
-              href={mentor.linkedin} 
-              target="_blank" 
+            <a
+              href={mentor.linkedin}
+              target="_blank"
               rel="noopener noreferrer"
               className="w-10 h-10 rounded-lg bg-[#333333] flex items-center justify-center text-white hover:bg-white hover:text-black transition-all duration-300"
               title="LinkedIn"
@@ -131,9 +131,9 @@ const MentorCard = ({ mentor, isMarquee }: { mentor: Mentor, isMarquee: boolean 
             </a>
           )}
           {mentor.instagram && (
-            <a 
-              href={mentor.instagram} 
-              target="_blank" 
+            <a
+              href={mentor.instagram}
+              target="_blank"
               rel="noopener noreferrer"
               className="w-10 h-10 rounded-lg bg-[#333333] flex items-center justify-center text-white hover:bg-white hover:text-black transition-all duration-300"
               title="Instagram"
@@ -142,9 +142,9 @@ const MentorCard = ({ mentor, isMarquee }: { mentor: Mentor, isMarquee: boolean 
             </a>
           )}
           {mentor.youtube && (
-            <a 
-              href={mentor.youtube} 
-              target="_blank" 
+            <a
+              href={mentor.youtube}
+              target="_blank"
               rel="noopener noreferrer"
               className="w-10 h-10 rounded-lg bg-[#333333] flex items-center justify-center text-white hover:bg-white hover:text-black transition-all duration-300"
               title="YouTube"
