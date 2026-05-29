@@ -29,7 +29,8 @@ export default function LayoutWrapper({
     pathname.startsWith("/forgot-password") ||
     pathname.startsWith("/reset-password") ||
     pathname.startsWith("/verify-email");
-  const useBareLayout = isAcademy || isDashboard || isAuth;
+  const isBusiness = pathname.startsWith("/business");
+  const useBareLayout = isAcademy || isDashboard || isAuth || isBusiness;
 
   return (
     <div className="flex flex-col min-h-screen bg-background">

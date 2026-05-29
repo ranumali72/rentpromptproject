@@ -1,0 +1,250 @@
+import Link from "next/link";
+import { Product } from "../_data";
+import { ArrowRight, ArrowLeft, Btn, Eyebrow, FmtEm } from "./ui";
+import CtaButton from "./CtaButton";
+import HeroVisual from "./HeroVisuals";
+import { Reveal, Stagger, StaggerItem, Aurora } from "./motion";
+
+export default function LandingPage({
+  item,
+  kind,
+}: {
+  item: Product;
+  kind: "products" | "services";
+}) {
+  const breadcrumbHref = kind === "products" ? "/business/products" : "/business/services";
+  const breadcrumbLabel = kind === "products" ? "Products" : "Services";
+  const itemTitle = `${item.name}${item.nameEm}`.trim();
+  const bodyMark = item.body.kind === "checks" ? "What it does" : "Capabilities";
+
+  return (
+    <>
+      {/* ============================== HERO ============================== */}
+      <section className="relative overflow-hidden pb-24 pt-12 max-[720px]:pb-16 max-[720px]:pt-9">
+        <Aurora className="opacity-[0.3]" />
+        <div className="relative mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
+          {/* breadcrumb */}
+          <Link
+            href={breadcrumbHref}
+            className="group mb-12 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#9892b0] transition-colors hover:text-[#a78bfa]"
+          >
+            <ArrowLeft className="h-3 w-3 transition-transform group-hover:-translate-x-0.5" />
+            {breadcrumbLabel} <span className="text-white/20">/</span>{" "}
+            <span className="text-[#cdc8e0]">{itemTitle}</span>
+          </Link>
+
+          <div className="grid grid-cols-1 items-center gap-[72px] max-[960px]:gap-11 lg:grid-cols-[1.15fr_1fr]">
+            <Reveal immediate>
+              <Eyebrow>{item.hero.eyebrow}</Eyebrow>
+              <h1 className="mb-6 font-display text-[clamp(38px,5.2vw,68px)] font-normal leading-[0.99] tracking-[-0.03em] text-[#f5f1ea]">
+                {item.hero.title}
+                <em className="not-italic italic text-[#a78bfa]">{item.hero.titleEm}</em>
+                {item.hero.titleTail}
+              </h1>
+              <p className="mb-9 max-w-[560px] text-[19px] leading-[1.6] text-[#cdc8e0]">{item.hero.lede}</p>
+
+              {item.hero.metas.length > 0 && (
+                <div className="mb-9 flex flex-wrap gap-px overflow-hidden rounded-xl border border-white/10 bg-white/[0.06]">
+                  {item.hero.metas.map((m, i) => (
+                    <div key={i} className="flex-1 bg-[#0c0518] px-5 py-4 max-[520px]:min-w-[45%]">
+                      <div className="font-display text-[28px] leading-none tracking-[-0.02em] text-[#a78bfa]">
+                        {m.num}
+                        <em className="not-italic italic text-[#f59e0b]">{m.numEm}</em>
+                        {m.numTail}
+                      </div>
+                      <div className="mt-2 text-[11.5px] leading-snug text-[#9892b0]">{m.label}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-3.5">
+                <CtaButton variant="primary" interest={itemTitle}>
+                  {item.hero.primary.label} <ArrowRight />
+                </CtaButton>
+                {item.hero.secondary.href ? (
+                  <Btn href={item.hero.secondary.href} variant="ghost" external={item.hero.secondary.external}>
+                    {item.hero.secondary.label}
+                  </Btn>
+                ) : (
+                  <CtaButton variant="ghost" interest={itemTitle}>
+                    {item.hero.secondary.label}
+                  </CtaButton>
+                )}
+              </div>
+            </Reveal>
+
+            <Reveal immediate delay={0.12} y={36}>
+              <HeroVisual item={item} kind={kind} />
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================== BODY (editorial spread) ============================== */}
+      <section className={`border-t border-white/10 py-24 max-[720px]:py-16 ${item.body.alt ? "bg-[#0a0414]" : ""}`}>
+        <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
+          <div className="grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-[0.82fr_1.55fr]">
+            {/* left — sticky section heading */}
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <Reveal>
+                <SectionMark num="01" label={bodyMark} />
+                <h2 className="font-display text-[clamp(28px,3.4vw,42px)] font-normal leading-[1.05] tracking-[-0.025em] text-[#f5f1ea]">
+                  {item.body.h2}
+                  <em className="not-italic italic text-[#a78bfa]">{item.body.h2Em}</em>
+                </h2>
+                <p className="mt-5 max-w-[420px] text-[16px] leading-[1.55] text-[#9892b0]">{item.body.sub}</p>
+              </Reveal>
+            </div>
+
+            {/* right — checklist or features */}
+            <div>
+              {item.body.kind === "checks" && item.body.checks && (
+                <Stagger className="border-t border-white/10">
+                  {item.body.checks.map((c, i) => (
+                    <StaggerItem
+                      key={i}
+                      className="group flex items-start gap-5 border-b border-white/10 py-5 transition-colors"
+                    >
+                      <span className="mt-0.5 font-mono text-[12px] tabular-nums tracking-[0.1em] text-[#a78bfa]/70 transition-colors group-hover:text-[#a78bfa]">
+                        {(i + 1).toString().padStart(2, "0")}
+                      </span>
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full ring-1 ring-white/15 transition-colors group-hover:bg-[#a78bfa]/15 group-hover:ring-[#a78bfa]/50">
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#a78bfa" strokeWidth={2.4}>
+                          <path d="M20 6L9 17l-5-5" />
+                        </svg>
+                      </span>
+                      <span className="text-[15.5px] leading-[1.5] text-[#cdc8e0] transition-colors group-hover:text-[#f5f1ea]">
+                        {c}
+                      </span>
+                    </StaggerItem>
+                  ))}
+                </Stagger>
+              )}
+
+              {item.body.kind === "features" && item.body.features && (
+                <Stagger className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  {item.body.features.map((f, i) => (
+                    <StaggerItem
+                      key={i}
+                      className="group relative overflow-hidden rounded-xl border border-white/10 bg-[#120822] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_30px_60px_-30px_rgba(124,92,222,0.5)]"
+                    >
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
+                        style={{ background: "radial-gradient(circle,rgba(167,139,250,0.4),transparent 70%)" }}
+                      />
+                      <div className="relative flex items-center justify-between">
+                        <div className="flex h-[44px] w-[44px] items-center justify-center rounded-[10px] border border-white/10 bg-white/5 text-[#a78bfa] transition-transform duration-300 group-hover:scale-105">
+                          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth={1.8}>
+                            <path d={f.iconPath} />
+                          </svg>
+                        </div>
+                        <span className="font-mono text-[11px] tabular-nums tracking-[0.1em] text-[#9892b0]">
+                          {(i + 1).toString().padStart(2, "0")}
+                        </span>
+                      </div>
+                      <h4 className="relative mb-2.5 mt-5 font-display text-xl font-medium tracking-tight text-[#f5f1ea]">
+                        {f.title}
+                      </h4>
+                      <p className="relative text-sm leading-[1.55] text-[#b8b2cc]">{f.desc}</p>
+                    </StaggerItem>
+                  ))}
+                </Stagger>
+              )}
+            </div>
+          </div>
+
+          {/* proof — editorial pull-quote */}
+          <Reveal>
+            <figure className="relative mt-20 overflow-hidden rounded-2xl border border-white/10 bg-[#0c0518] px-10 py-12 max-[620px]:px-7 max-[620px]:py-9">
+              <span
+                aria-hidden
+                className="pointer-events-none absolute -left-2 -top-10 select-none font-display text-[170px] leading-none text-[#f59e0b]/10"
+              >
+                &ldquo;
+              </span>
+              <span className="relative mb-5 inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-[#f59e0b]">
+                <span className="h-px w-6 bg-[#f59e0b]" />
+                {item.body.proofLabel}
+              </span>
+              <blockquote className="relative max-w-[820px] font-display text-[clamp(20px,2.4vw,29px)] font-normal leading-[1.35] tracking-[-0.01em] text-[#f5f1ea]">
+                <FmtEm text={item.body.proofText} />
+              </blockquote>
+            </figure>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ============================== SPEC SHEET ============================== */}
+      {item.body.extra && (
+        <section className="border-t border-white/10 bg-[#0a0414] py-24 max-[720px]:py-16">
+          <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
+            <Reveal>
+              <SectionMark num="02" label="Spec sheet" />
+              <h2 className="font-display text-[clamp(28px,3.4vw,42px)] font-normal leading-[1.05] tracking-[-0.025em] text-[#f5f1ea]">
+                {item.body.extra.h2}
+                <em className="not-italic italic text-[#a78bfa]">{item.body.extra.h2Em}</em>
+                {item.body.extra.h2Tail}
+              </h2>
+              <p className="mb-12 mt-5 max-w-[640px] text-[16px] leading-[1.55] text-[#9892b0]">
+                {item.body.extra.sub}
+              </p>
+            </Reveal>
+            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 lg:grid-cols-4">
+              {item.body.extra.specs.map((s, i) => (
+                <div key={i} className="group relative bg-[#0c0518] p-6 transition-colors hover:bg-[#120822]">
+                  <span className="absolute left-0 top-0 h-[2px] w-full origin-left scale-x-0 bg-gradient-to-r from-[#a78bfa] to-[#f59e0b] transition-transform duration-500 group-hover:scale-x-100" />
+                  <div className="mb-3 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#9892b0]">{s.label}</div>
+                  <div className="font-display text-[26px] tracking-[-0.02em] text-[#f5f1ea]">
+                    {s.val}
+                    <em className="not-italic italic text-[#a78bfa]"> {s.valEm}</em>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ============================== CTA ============================== */}
+      <section className="py-24 max-[720px]:py-16">
+        <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
+          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0a0414] px-14 py-16 text-center max-[620px]:px-7 max-[620px]:py-11">
+            <Aurora className="opacity-70" />
+            <div className="relative z-[2]">
+              <span className="mb-6 inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#f59e0b]">
+                <span className="h-px w-6 bg-[#f59e0b]" />
+                {kind === "products" ? "Own it" : "Build it"}
+              </span>
+              <h3 className="mb-5 font-display text-[clamp(28px,4vw,46px)] font-normal leading-[1.05] tracking-[-0.025em] text-[#f5f1ea]">
+                {item.cta2.title}
+                <em className="not-italic italic text-[#f59e0b]">{item.cta2.titleEm}</em>
+              </h3>
+              <p className="mx-auto mb-9 max-w-[520px] text-[17px] leading-[1.55] text-[#f5f1ea]/75">{item.cta2.lede}</p>
+              <div className="flex flex-wrap justify-center gap-3.5">
+                <CtaButton variant="primary" interest={itemTitle}>
+                  {item.cta2.primary} <ArrowRight />
+                </CtaButton>
+                <Btn href={item.cta2.secondaryHref} variant="ghost">
+                  {item.cta2.secondary}
+                </Btn>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+/* Editorial section marker — index numeral + hairline + mono label. */
+function SectionMark({ num, label }: { num: string; label: string }) {
+  return (
+    <div className="mb-6 flex items-center gap-3">
+      <span className="font-mono text-[12px] tabular-nums tracking-[0.1em] text-[#f59e0b]">{num}</span>
+      <span className="h-px w-8 bg-white/15" />
+      <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#9892b0]">{label}</span>
+    </div>
+  );
+}
