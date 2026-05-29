@@ -247,13 +247,13 @@ const TestimonialCard = ({ item }: { item: (typeof testimonials)[0] & { img?: st
                   <path fillRule="evenodd" d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.751 20.105a8.25 8.25 0 0116.498 0 .75.75 0 01-.437.695A18.683 18.683 0 0112 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 01-.437-.695z" clipRule="evenodd" />
                 </svg>
               </div>
-              <Image 
-                width={64} 
-                height={64} 
-                src={item.img} 
-                alt={item.name} 
-                className="w-full h-full object-cover relative z-10" 
-                onError={() => setProfileErr(true)} 
+              <Image
+                width={64}
+                height={64}
+                src={item.img}
+                alt={item.name}
+                className="w-full h-full object-cover relative z-10"
+                onError={() => setProfileErr(true)}
               />
             </div>
           ) : item.img && !profileErr ? (
@@ -560,7 +560,7 @@ const TestimonialRow = ({
       const cy = e.touches[0].clientY;
       const deltaX = cx - touchLastX.current;
       const deltaY = cy - touchLastY.current;
-      
+
       touchLastX.current = cx;
       touchLastY.current = cy;
 
@@ -693,16 +693,16 @@ const TestimonialsSection = () => (
           </p>
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">16+</div>
-              <span className="text-sm text-muted-foreground font-medium">Success stories and counting</span>
+              <div className="text-muted-foreground font-bold text-lg">16+</div>
+              <span className="text-sm text-muted-foreground font-medium">Success stories and counting </span>
             </div>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">₹99</div>
+              <div className="text-muted-foreground font-bold text-lg">₹99</div>
               <span className="text-sm text-muted-foreground font-medium">Starting investment that changed lives</span>
             </div>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">🏙️</div>
-              <span className="text-sm text-muted-foreground font-medium">From Kota to Warangal, across India</span>
+              <div className="  justify-center text-muted-foreground font-bold text-lg">🌍</div>
+              <span className="text-sm text-muted-foreground font-medium">Across all over the globe</span>
             </div>
           </div>
         </div>
