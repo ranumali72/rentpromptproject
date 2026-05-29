@@ -16,6 +16,7 @@ import { BlogViewTracker } from "@/components/BlogViewTracker";
 import DescriptionToggle from "@/components/DescriptionToggle";
 import BlogLikeButton from "@/components/BlogLikeButton";
 import BlogShareButton from "@/components/BlogShareButton";
+import BlogTableOfContents, { TocHeading } from "@/components/BlogTableOfContents";
 
 interface PageProps {
   params: {
@@ -148,6 +149,42 @@ export async function generateMetadata({
   }
 }
 
+/** Extract headings from Lexical richText JSON to build Table of Contents */
+function extractTocHeadings(richText: any): TocHeading[] {
+  if (!richText?.root?.children) return [];
+  const headings: TocHeading[] = [];
+  const HEADING_TYPES = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
+
+  const walk = (nodes: any[], depth = 0) => {
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      if (!node) continue;
+      // Handle direct heading type (h1..h6)
+      if (HEADING_TYPES.has(node.type)) {
+        const text = (node.children ?? []).map((c: any) => c.text || "").join("");
+        if (text.trim()) {
+          const level = parseInt(node.type[1], 10);
+          const id = text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + `-${i}`;
+          headings.push({ id, text: text.trim(), level });
+        }
+      }
+      // Handle "heading" type with tag property
+      if (node.type === "heading" && node.tag && node.tag.match(/^h[1-6]$/)) {
+        const text = (node.children ?? []).map((c: any) => c.text || "").join("");
+        if (text.trim()) {
+          const level = parseInt(node.tag[1], 10);
+          const id = text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + `-${i}`;
+          headings.push({ id, text: text.trim(), level });
+        }
+      }
+      if (node.children) walk(node.children, depth + 1);
+    }
+  };
+
+  walk(richText.root.children);
+  return headings;
+}
+
 const BlogDetails = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
@@ -199,6 +236,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
   const canPrefetchAuthor = Boolean(authorSlug);
   const summarySource = blogData?.content?.trim() ?? "";
   const blogSummary = summarySource || "Stay tuned for fresh insights and strategies from the RentPrompts team.";
+  const tocHeadings = extractTocHeadings(blogData?.richText);
   const publishedDate = blogData?.createdAt
     ? new Date(blogData.createdAt).toLocaleDateString("en-US", {
         year: "numeric",
@@ -307,6 +345,24 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                       status={status}
                     />
                   )}
+
+                  {/* Like, Share & Tag — same row as author, right side */}
+                  {blogId && (
+                    <div className="flex flex-wrap items-center gap-2 ml-auto">
+                      <BlogLikeButton
+                        blogId={blogId}
+                        initialLikes={blogData?.likeCount ?? 0}
+                        isInitiallyLiked={Boolean(blogData?.isLiked)}
+                      />
+                      <BlogShareButton
+                        blogTitle={blogData?.title ?? ""}
+                        blogUrl={`${process.env.NEXT_PUBLIC_SERVER_URL}/blog/${slug}`}
+                      />
+                      <Badge className="capitalize bg-accent text-accent-foreground text-xs">
+                        #{blogData?.tags ?? "general"}
+                      </Badge>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -317,57 +373,9 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
               </div>
             </div>
 
-            {/* Right Side */}
-            <aside className="lg:w-3/12 max-w-sm space-y-4">
-              <div className="mt-10 rounded-2xl border border-border bg-card/60 p-6 shadow-sm">
-                <h2 className="heading-2 mb-4 text-foreground">Quick facts</h2>
-                <div className="space-y-3 text-sm text-muted-foreground">
-                  {publishedDate && (
-                    <div className="flex items-center justify-between">
-                      <span>Published</span>
-                      <span className="font-medium text-foreground">
-                        {publishedDate}
-                      </span>
-                    </div>
-                  )}
-                  {readingTime && (
-                    <div className="flex items-center justify-between">
-                      <span>Reading time</span>
-                      <span className="font-medium text-foreground">
-                        {readingTime}
-                      </span>
-                    </div>
-                  )}
-                  <div className="pt-2">
-                    <h3 className="text-sm font-semibold text-foreground">
-                      Tags
-                    </h3>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      <Badge className="capitalize bg-accent text-accent-foreground">
-                        #{blogData?.tags ?? "general"}
-                      </Badge>
-                    </div>
-                  </div>
-                  {blogId && (
-                    <div className="pt-4 border-t border-border space-y-3">
-                      <h3 className="text-sm font-semibold text-foreground">
-                        Engagement
-                      </h3>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <BlogLikeButton
-                          blogId={blogId}
-                          initialLikes={blogData?.likeCount ?? 0}
-                          isInitiallyLiked={Boolean(blogData?.isLiked)}
-                        />
-                        <BlogShareButton
-                          blogTitle={blogData?.title ?? ""}
-                          blogUrl={`${process.env.NEXT_PUBLIC_SERVER_URL}/blog/${slug}`}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
+            {/* Right Side — Sticky Table of Contents */}
+            <aside className="lg:w-3/12 max-w-sm sticky top-24 self-start mt-20">
+              <BlogTableOfContents headings={tocHeadings} />
             </aside>
           </div>
         </TracingBeam>
