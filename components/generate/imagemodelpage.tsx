@@ -468,16 +468,16 @@ const ImageModelDetails = () => {
       {/* ── MODEL HEADER ── */}
       <div className="mx-auto flex max-w-7xl flex-col items-start gap-0">
         <div className="mb-4 flex w-full justify-start">
-          <BackButton className="!rounded-full !w-10 !h-10 !p-0 flex items-center justify-center !border !border-primary/30 !bg-background hover:!bg-secondary !text-foreground transition-all shadow-sm" />
+          <BackButton fallbackUrl="/generate" />
         </div>
 
         <div className="flex w-full flex-col gap-4">
           <div className="flex w-full flex-col md:flex-row md:items-start justify-between gap-4">
             {/* Left: Icon + Title */}
             <div className="min-w-0 flex-1 flex items-start gap-4">
-              <div className={`mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl shadow-lg overflow-hidden ${model.organizationImage ? "bg-white p-1" : "bg-white/5 border border-white/10"}`}>
+              <div className="mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl shadow-lg overflow-hidden border border-border bg-secondary">
                 {model.organizationImage ? (
-                  <Image unoptimized src={model.organizationImage} alt={model.organization || "logo"} width={48} height={48} className="h-full w-full object-contain rounded-lg" />
+                  <Image unoptimized src={model.organizationImage} alt={model.organization || "logo"} width={48} height={48} className="h-full w-full object-cover" />
                 ) : (
                   <Icons.logo className="h-6 w-6 text-primary fill-current" />
                 )}

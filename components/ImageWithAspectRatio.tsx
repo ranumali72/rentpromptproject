@@ -179,35 +179,37 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
       {isOpen &&
         ReactDOM.createPortal(
           <div
-            className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-[9999] flex items-center justify-center p-4 overflow-hidden"
+            className="fixed inset-0 bg-black/70 z-[9999] flex items-center justify-center overflow-hidden"
             onClick={closeModal}
           >
             <div
-              className="relative w-full max-w-7xl h-[600px] md:h-[700px] lg:h-[750px] rounded-2xl border border-gray-600/30 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm shadow-2xl flex flex-col overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+              className="relative flex flex-col bg-[#1a1a1a] rounded-2xl shadow-2xl overflow-hidden"
+              style={{
+                width: "min(95vw, 1200px)",
+                height: "min(95vh, 850px)",
+              }}
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Responsive Header (Visible on sm and md, Hidden on lg) */}
-              <div className="flex justify-between items-center bg-gray-800/50 backdrop-blur-sm p-2 rounded-t-lg shadow-md md:hidden">
-                {/* "Edit Image" Label */}
-                <div className="text-white text-sm font-medium p-2">
+              {/* Unified Top Header — always visible on all screens */}
+              <div className="flex-shrink-0 flex justify-between items-center bg-gray-900/80 backdrop-blur-sm px-4 py-2 border-b border-gray-700/50">
+                <div className="text-white text-sm font-semibold tracking-wide">
                   Edit Image
                 </div>
-
-                {/* Buttons */}
-                <div className="flex items-center">
+                <div className="flex items-center gap-2">
                   <button
                     onClick={handleSaveAndDownload}
-                    className="rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground shadow transition hover:bg-primary/80 whitespace-nowrap"
+                    className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground shadow transition hover:bg-primary/80 whitespace-nowrap"
                   >
-                    Save & Download
+                    Save &amp; Download
                   </button>
                   <button
                     onClick={closeModal}
-                    className="ml-2 rounded-full bg-primary px-2 py-1 text-sm font-semibold text-primary-foreground shadow-lg transition hover:bg-primary/80"
+                    className="rounded-full bg-red-500 hover:bg-red-600 p-1.5 text-white shadow-lg transition flex items-center justify-center"
+                    aria-label="Close"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      className="w-6 h-6"
+                      className="w-5 h-5"
                       viewBox="0 0 20 20"
                       fill="currentColor"
                       aria-hidden="true"
@@ -222,36 +224,8 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
                 </div>
               </div>
 
-              {/* Save & Download Button (Visible on lg) */}
-              <button
-                onClick={handleSaveAndDownload}
-                className="absolute top-4 right-20 z-10 hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-lg transition hover:bg-primary/80 md:block"
-              >
-                Save & Download
-              </button>
-
-              {/* Cross Button (Visible on lg) */}
-              <button
-                onClick={closeModal}
-                className="absolute top-4 right-4 z-10 hidden rounded-full bg-red-500 hover:bg-red-600 p-2 text-white shadow-lg transition md:block"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="w-6 h-6"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M4.293 4.293a1 1 0 011.414 0L10 7.586l4.293-4.293a1 1 0 111.414 1.414L11.414 9l4.293 4.293a1 1 0 11-1.414 1.414L10 10.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 9 4.293 4.707a1 1 0 010-1.414z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
-
               {/* Image Editor Container */}
-              <div className="w-full h-full [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] overflow-auto">
+              <div className="flex-1 w-full min-h-0 overflow-hidden">
                 {isLoading ? (
                   <div className="flex items-center justify-center h-full">
                     <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-indigo-500"></div>
@@ -281,25 +255,14 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
                         height: "100%",
                       },
                       menuBarPosition: "bottom",
-                      toolbar: {
-                        menu: [
-                          "crop",
-                          "flip",
-                          "rotate",
-                          "draw",
-                          "shape",
-                          "text",
-                          "filter",
-                        ],
-                      },
                     }}
-                    cssMaxHeight={700}
-                    cssMaxWidth={1000}
+                    cssMaxHeight={isMobile ? 400 : 680}
+                    cssMaxWidth={isMobile ? 360 : 1100}
                     selectionStyle={{
                       cornerSize: 20,
                       rotatingPointOffset: 70,
                     }}
-                    usageStatistics={true}
+                    usageStatistics={false}
                   />
                 )}
               </div>
