@@ -20,6 +20,10 @@ import TestimonialsSection from './testimonials';
 import WorkshopCTAWrapper from './WorkshopCTAWrapper';
 import MoreWorkshops from './MoreWorkshops';
 import Link from 'next/link';
+import WorkshopHeroA from './WorkshopHeroA';
+import WorkshopHeroB from './WorkshopHeroB';
+import WorkshopHeroC from './WorkshopHeroC';
+import WorkshopHeroD from './WorkshopHeroD';
 
 
 // ─── Countdown Timer Component ──────────────────────────────────────────────
@@ -558,9 +562,24 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
 
   return (
     <>
-      {/* ── NEW HERO SECTION ─────────────────────────────────────── */}
+      {/* ── HERO SECTION (variant-switched) ─────────────────────── */}
       <div className=''>
-        <div className="relative overflow-hidden pt-28 sm:pt-32 pb-4 sm:pb-10">
+        {(() => {
+          const heroProps = {
+            workshop,
+            workshopData,
+            isFree,
+            onEnroll: () => setIsModalOpen(true),
+            thumbnailUrl: getImageUrl(),
+            spotsLeft,
+          };
+          const variant = (workshop as any)?.heroVariant || 'centered-stack';
+          if (variant === 'cta-first')    return <WorkshopHeroB {...heroProps} />;
+          if (variant === 'split-layout') return <WorkshopHeroC {...heroProps} />;
+          if (variant === 'video-first')  return <WorkshopHeroD {...heroProps} />;
+          return <WorkshopHeroA {...heroProps} />;
+        })()}
+        <div className="hidden">
           {/* Background glow effects */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1000px] h-[600px] bg-purple-600/5 blur-[120px] rounded-full pointer-events-none" />
           <div className="absolute -top-24 -left-24 w-96 h-96 bg-purple-500/5 blur-[100px] rounded-full pointer-events-none" />
@@ -853,32 +872,50 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
 
         {/* Workshop Details Section */}
         <div className="min-h-screen space-y-12">
-          <VideoReelCarousel reels={ACADEMY_CAROUSEL} />
-
-
-
+          <VideoReelCarousel
+            reels={(workshop as any)?.videoReels?.length > 0 ? (workshop as any).videoReels : ACADEMY_CAROUSEL}
+            badge={(workshop as any)?.videoReelSection?.badge}
+            title={(workshop as any)?.videoReelSection?.heading}
+            subtitle={(workshop as any)?.videoReelSection?.subtitle}
+          />
 
           <div className=''>
             <WorkshopInstructor
               mentors={workshopData.mentors}
               workshopTitle={workshopData.title}
+              sectionBadge={(workshop as any)?.instructorSection?.badge}
+              sectionHeading={(workshop as any)?.instructorSection?.heading}
+              sectionSubheading={(workshop as any)?.instructorSection?.subheading}
             />
           </div>
 
           {/* What You'll Learn */}
           <div className='max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4 md:space-y-6'>
-            <WorkshopWhatYouLearn items={(workshop as any)?.whatToExpect || []} />
+            <WorkshopWhatYouLearn
+              items={(workshop as any)?.whatToExpect || []}
+              sectionBadge={(workshop as any)?.curriculumSection?.badge}
+              sectionHeading={(workshop as any)?.curriculumSection?.heading}
+              sectionSubheading={(workshop as any)?.curriculumSection?.subheading}
+            />
           </div>
 
           {/* Testimonials */}
-          <TestimonialsSection />
+          <TestimonialsSection
+            items={(workshop as any)?.testimonials?.length > 0 ? (workshop as any).testimonials : undefined}
+            sectionBadge={(workshop as any)?.testimonialsSection?.badge}
+            sectionHeading={(workshop as any)?.testimonialsSection?.heading}
+            sectionDescription={(workshop as any)?.testimonialsSection?.description}
+            stats={(workshop as any)?.testimonialStats?.length > 0 ? (workshop as any).testimonialStats : undefined}
+          />
 
-          {/* ── Section 2: Who is this workshop for? ── */}
+          {/* Who Is This For */}
           <WorkshopForWhom
             items={(workshop as any)?.forWhom || []}
-            personImage={(workshop as any)?.forWhomImage?.url}
-            personName={workshopData.instructor.name}
-            personTitle={workshopData.instructor.credentials}
+            requirements={(workshop as any)?.requirements || []}
+            sectionBadge="Who It Is For"
+            sectionHeading={(workshop as any)?.forWhomSection?.heading}
+            sectionSubheading={(workshop as any)?.forWhomSection?.subheading}
+            requirementsLabel={(workshop as any)?.forWhomSection?.requirementsLabel}
           />
 
 

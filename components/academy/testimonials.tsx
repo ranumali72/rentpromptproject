@@ -663,59 +663,79 @@ const TestimonialRow = ({
   );
 };
 
-const TestimonialsSection = () => (
-  <section className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12 overflow-hidden">
-    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 relative z-10">
+const DEFAULT_STATS = [
+  { value: '16+', label: 'Success stories and counting' },
+  { value: '₹99', label: 'Starting investment that changed lives' },
+  { value: '🌍', label: 'Across all over the globe' },
+];
 
-      {/* Mobile: stacked — heading on top, horizontal scrolling rows below */}
-      <div className="lg:hidden flex flex-col gap-6">
-        <div>
-          <div className="text-muted-foreground font-semibold text-xs mb-2 tracking-wide uppercase">MORE FROM THE COMMUNITY</div>
-          <h2 className="text-3xl font-bold text-secondary-foreground leading-tight">In Their Own Words</h2>
-        </div>
-        <div className="flex flex-col gap-[1px]">
-          <TestimonialRow items={testimonials.slice(0, 8)} reverse={false} />
-          <TestimonialRow items={testimonials.slice(8, 16)} reverse={true} />
-        </div>
-      </div>
+interface TestimonialsSectionProps {
+  items?: typeof testimonials;
+  sectionBadge?: string;
+  sectionHeading?: string;
+  sectionDescription?: string;
+  stats?: { value: string; label: string }[];
+}
 
-      {/* Desktop: left content centered + right two horizontal scrolling rows */}
-      <div className="hidden lg:flex gap-12 items-center">
+const TestimonialsSection = ({
+  items,
+  sectionBadge = 'More from the community',
+  sectionHeading = 'In Their Own Words',
+  sectionDescription = 'Real stories from real people — teachers, dropouts, engineers, designers — who built something meaningful with AI.',
+  stats,
+}: TestimonialsSectionProps) => {
+  const displayItems = items && items.length > 0 ? items : testimonials;
+  const displayStats = stats && stats.length > 0 ? stats : DEFAULT_STATS;
+  const half = Math.ceil(displayItems.length / 2);
 
-        {/* Left: centered vertically */}
-        <div className="w-2/5 flex-shrink-0">
-          <div className="text-muted-foreground font-semibold text-sm mb-3 tracking-wide uppercase">More from the community</div>
-          <h2 className="text-4xl xl:text-5xl font-bold text-secondary-foreground leading-tight mb-6">
-            In Their Own Words
-          </h2>
-          <p className="text-muted-foreground text-lg leading-relaxed mb-8">
-            Real stories from real people — teachers, dropouts, engineers, designers — who built something meaningful with AI.
-          </p>
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <div className="text-muted-foreground font-bold text-lg">16+</div>
-              <span className="text-sm text-muted-foreground font-medium">Success stories and counting </span>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="text-muted-foreground font-bold text-lg">₹99</div>
-              <span className="text-sm text-muted-foreground font-medium">Starting investment that changed lives</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="  justify-center text-muted-foreground font-bold text-lg">🌍</div>
-              <span className="text-sm text-muted-foreground font-medium">Across all over the globe</span>
-            </div>
+  return (
+    <section className="w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12 overflow-hidden">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 relative z-10">
+
+        {/* Mobile: stacked — heading on top, horizontal scrolling rows below */}
+        <div className="lg:hidden flex flex-col gap-6">
+          <div>
+            <div className="text-muted-foreground font-semibold text-xs mb-2 tracking-wide uppercase">{sectionBadge}</div>
+            <h2 className="text-3xl font-bold text-secondary-foreground leading-tight">{sectionHeading}</h2>
+          </div>
+          <div className="flex flex-col gap-[1px]">
+            <TestimonialRow items={displayItems.slice(0, half)} reverse={false} />
+            <TestimonialRow items={displayItems.slice(half)} reverse={true} />
           </div>
         </div>
 
-        {/* Right: two vertical scrolling columns */}
-        <div className="w-3/5 grid grid-cols-2 gap-6 h-[820px]">
-          <TestimonialColumn items={testimonials.slice(0, 8)} reverse={false} />
-          <TestimonialColumn items={testimonials.slice(8, 16)} reverse={true} />
-        </div>
+        {/* Desktop: left content centered + right two horizontal scrolling rows */}
+        <div className="hidden lg:flex gap-12 items-center">
 
+          {/* Left: centered vertically */}
+          <div className="w-2/5 flex-shrink-0">
+            <div className="text-muted-foreground font-semibold text-sm mb-3 tracking-wide uppercase">{sectionBadge}</div>
+            <h2 className="text-4xl xl:text-5xl font-bold text-secondary-foreground leading-tight mb-6">
+              {sectionHeading}
+            </h2>
+            <p className="text-muted-foreground text-lg leading-relaxed mb-8">
+              {sectionDescription}
+            </p>
+            <div className="flex flex-col gap-4">
+              {displayStats.map((stat, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <div className="text-muted-foreground font-bold text-lg">{stat.value}</div>
+                  <span className="text-sm text-muted-foreground font-medium">{stat.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right: two vertical scrolling columns */}
+          <div className="w-3/5 grid grid-cols-2 gap-6 h-[820px]">
+            <TestimonialColumn items={displayItems.slice(0, half)} reverse={false} />
+            <TestimonialColumn items={displayItems.slice(half)} reverse={true} />
+          </div>
+
+        </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 export default TestimonialsSection;
