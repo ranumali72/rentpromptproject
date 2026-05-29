@@ -99,10 +99,8 @@ const BlogTableOfContents = ({ headings }: BlogTableOfContentsProps) => {
                     }
                     setActiveId(h.id);
                   }}
-                  className={`block text-sm py-1 px-2 rounded-md transition-all duration-200 leading-snug ${
-                    isActive
-                      ? "text-primary font-medium bg-primary/10 border-l-2 border-primary pl-3"
-                      : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
+                  className={`block rounded-md px-2 py-1 text-sm leading-snug text-muted-foreground transition-colors duration-200 hover:text-foreground hover:bg-accent/60 ${
+                    isActive ? "font-normal" : ""
                   }`}
                 >
                   {h.text}
