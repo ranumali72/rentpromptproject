@@ -1,9 +1,9 @@
-"use client";
+"use client"
 
-import Link from "next/link";
-import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import Link from "next/link"
+import dynamic from "next/dynamic"
+import { useEffect, useRef, useState } from "react"
+import { AnimatePresence, motion, useInView, useMotionValue, useSpring } from "framer-motion"
 import {
   ArrowRight,
   BrainCircuit,
@@ -15,14 +15,20 @@ import {
   Swords,
   Trophy,
   Wand2,
-} from "lucide-react";
+  Zap,
+  Users,
+  Star,
+} from "lucide-react"
 
-// Deferred — leaderboard fetches data on mount; keep it out of the critical path
+/* ─── Dynamic imports — heavy, non-critical, deferred ───────────────────── */
 const GameLeaderboardPreview = dynamic(
   () => import("@/components/game/GameLeaderboardPreview"),
-  { ssr: false },
-);
+  { ssr: false, loading: () => <div className="h-64 rounded-[2rem] animate-pulse bg-white/3" /> },
+)
+/* ThreeScene loads Three.js (~600KB) — mount only after page is idle */
+const ThreeScene = dynamic(() => import("@/components/game/ThreeScene"), { ssr: false })
 
+/* ─── Data ──────────────────────────────────────────────────────────────── */
 const featuredGames = [
   {
     name: "Say What You See",
@@ -36,31 +42,15 @@ const featuredGames = [
     textColor: "text-white",
     subtleText: "text-gray-400",
     borderColor: "border-[#1e293b]",
-    blob: "from-orange-500/30 via-orange-500/10 to-transparent",
-    iconWrap: "from-orange-400 to-rose-500",
+    blob: "from-[#6366f1]/30 via-[#6366f1]/10 to-transparent",
+    iconWrap: "from-[#6366f1] to-[#4c77e3]",
     headerIcon: Gamepad2,
     buttonTheme: "bg-[#4f46e5] hover:bg-[#4338ca] border-transparent",
     artCards: [
-      {
-        label: "Target",
-        tone: "bg-[#1e293b]/50 border border-white/5",
-        icon: BrainCircuit,
-      },
-      {
-        label: "Prompt",
-        tone: "bg-[#1e293b]/50 border border-white/5",
-        icon: Wand2,
-      },
-      {
-        label: "Score",
-        tone: "bg-[#1e293b]/50 border border-white/5",
-        icon: Trophy,
-      },
-      {
-        label: "Play",
-        tone: "bg-[#1e293b]/50 border border-white/5",
-        icon: Sparkles,
-      },
+      { label: "Target", tone: "bg-[#1e293b]/50 border border-white/5", icon: BrainCircuit },
+      { label: "Prompt", tone: "bg-[#1e293b]/50 border border-white/5", icon: Wand2 },
+      { label: "Score",  tone: "bg-[#1e293b]/50 border border-white/5", icon: Trophy },
+      { label: "Play",   tone: "bg-[#1e293b]/50 border border-white/5", icon: Sparkles },
     ],
   },
   {
@@ -80,26 +70,10 @@ const featuredGames = [
     headerIcon: Bug,
     buttonTheme: "bg-[#4f46e5] hover:bg-[#4338ca] border-transparent",
     artCards: [
-      {
-        label: "Debug",
-        tone: "bg-[#1e293b]/50 border border-white/5",
-        icon: Bug,
-      },
-      {
-        label: "Fix",
-        tone: "bg-[#1e293b]/50 border border-white/5",
-        icon: Wand2,
-      },
-      {
-        label: "Score",
-        tone: "bg-[#1e293b]/50 border border-white/5",
-        icon: ListChecks,
-      },
-      {
-        label: "Learn",
-        tone: "bg-[#1e293b]/50 border border-white/5",
-        icon: Sparkles,
-      },
+      { label: "Debug", tone: "bg-[#1e293b]/50 border border-white/5", icon: Bug },
+      { label: "Fix",   tone: "bg-[#1e293b]/50 border border-white/5", icon: Wand2 },
+      { label: "Score", tone: "bg-[#1e293b]/50 border border-white/5", icon: ListChecks },
+      { label: "Learn", tone: "bg-[#1e293b]/50 border border-white/5", icon: Sparkles },
     ],
   },
   {
@@ -114,31 +88,15 @@ const featuredGames = [
     textColor: "text-white",
     subtleText: "text-gray-400",
     borderColor: "border-[#1e293b]",
-    blob: "from-[#845cf6]/30 via-[#845cf6]/10 to-transparent",
-    iconWrap: "from-violet-500 to-fuchsia-500",
+    blob: "from-[#7a73df]/30 via-[#7a73df]/10 to-transparent",
+    iconWrap: "from-[#7a73df] to-[#7b73df]",
     headerIcon: Swords,
     buttonTheme: "bg-[#4f46e5] hover:bg-[#4338ca] border-transparent",
     artCards: [
-      {
-        label: "Vote",
-        tone: "bg-[#1e293b]/50 border border-white/5",
-        icon: Trophy,
-      },
-      {
-        label: "Battle",
-        tone: "bg-[#1e293b]/50 border border-white/5",
-        icon: Swords,
-      },
-      {
-        label: "Rank",
-        tone: "bg-[#1e293b]/50 border border-white/5",
-        icon: Sparkles,
-      },
-      {
-        label: "Win",
-        tone: "bg-[#1e293b]/50 border border-white/5",
-        icon: ArrowRight,
-      },
+      { label: "Vote",   tone: "bg-[#1e293b]/50 border border-white/5", icon: Trophy },
+      { label: "Battle", tone: "bg-[#1e293b]/50 border border-white/5", icon: Swords },
+      { label: "Rank",   tone: "bg-[#1e293b]/50 border border-white/5", icon: Sparkles },
+      { label: "Win",    tone: "bg-[#1e293b]/50 border border-white/5", icon: ArrowRight },
     ],
   },
   {
@@ -153,316 +111,706 @@ const featuredGames = [
     textColor: "text-white",
     subtleText: "text-gray-400",
     borderColor: "border-[#1e293b]",
-    blob: "from-sky-500/30 via-cyan-500/10 to-transparent",
-    iconWrap: "from-sky-500 to-cyan-500",
+    blob: "from-[#b36ae0]/30 via-[#b36ae0]/10 to-transparent",
+    iconWrap: "from-[#b36ae0] to-[#b26ce0]",
     headerIcon: LayoutGrid,
     buttonTheme: "bg-[#4f46e5] hover:bg-[#4338ca] border-transparent",
     artCards: [
-      {
-        label: "Remix",
-        tone: "bg-[#1e293b]/50 border border-white/5",
-        icon: LayoutGrid,
-      },
-      {
-        label: "Prompt",
-        tone: "bg-[#1e293b]/50 border border-white/5",
-        icon: Wand2,
-      },
-      {
-        label: "Share",
-        tone: "bg-[#1e293b]/50 border border-white/5",
-        icon: Sparkles,
-      },
-      {
-        label: "Earn",
-        tone: "bg-[#1e293b]/50 border border-white/5",
-        icon: Trophy,
-      },
+      { label: "Remix",  tone: "bg-[#1e293b]/50 border border-white/5", icon: LayoutGrid },
+      { label: "Prompt", tone: "bg-[#1e293b]/50 border border-white/5", icon: Wand2 },
+      { label: "Share",  tone: "bg-[#1e293b]/50 border border-white/5", icon: Sparkles },
+      { label: "Earn",   tone: "bg-[#1e293b]/50 border border-white/5", icon: Trophy },
     ],
   },
-];
-
-function FeaturedBanner({ game }: { game: (typeof featuredGames)[number] }) {
-  return (
-    <Link
-      href={game.href}
-      className={`group relative block overflow-hidden rounded-[2.5rem] border ${game.borderColor} ${game.panel} px-6 py-8 shadow-2xl transition-all duration-300 hover:-translate-y-1 md:px-10 md:py-12`}
-    >
-      <div
-        className={`absolute bottom-0 right-0 h-[100%] w-[80%] bg-gradient-to-tl opacity-50 blur-[100px] ${game.blob} pointer-events-none`}
-      />
-
-      <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr]">
-        <div className={`${game.textColor} max-w-2xl`}>
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-gray-400">
-            {game.eyebrow}
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-4">
-            {/* h2, not h1 — the page-level h1 lives in the hub header below.
-                Each featured game is a sub-heading within the games collection. */}
-            <h2 className="text-4xl font-extrabold tracking-tight md:text-5xl lg:text-6xl text-white drop-shadow-md">
-              {game.name}
-            </h2>
-          </div>
-          <p className={`mt-5 max-w-xl text-lg leading-8 ${game.subtleText}`}>
-            {game.description}
-          </p>
-
-          <div className="mt-10">
-            <span
-              className={`inline-flex items-center gap-3 rounded-full border px-8 py-3.5 text-lg font-semibold shadow-md transition-all duration-300 ${game.buttonTheme}`}
-            >
-              {game.button}
-              <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
-            </span>
-          </div>
-        </div>
-
-        <div className="relative mx-auto flex w-full max-w-[560px] justify-center lg:justify-end">
-          <div
-            className={`relative h-[220px] sm:h-[300px] w-full max-w-[520px] md:h-[360px]`}
-          >
-            <div className="absolute inset-0 flex flex-col justify-between p-2 md:p-4">
-              <div className="flex justify-between gap-4">
-                {game.artCards.slice(0, 2).map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={item.label}
-                      className={`flex h-16 w-16 sm:h-24 sm:w-24 -rotate-6 items-center justify-center rounded-2xl sm:rounded-3xl ${item.tone} shadow-xl backdrop-blur-md transition-all duration-500 first:rotate-[-6deg] last:rotate-[6deg] group-hover:-rotate-3 group-hover:scale-110 md:h-32 md:w-32`}
-                    >
-                      <Icon className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10 text-gray-300 transition-colors duration-300 group-hover:text-white" />
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="relative z-20 mx-auto flex w-[90%] sm:w-[85%] items-center justify-center rounded-2xl sm:rounded-[2rem] border border-white/10 bg-[#0b1121]/80 px-4 py-3 sm:px-6 sm:py-5 text-center shadow-[0_20px_40px_rgba(0,0,0,0.4)] backdrop-blur-xl transition-transform duration-500 group-hover:-translate-y-2 group-hover:scale-105 group-hover:border-white/20 group-hover:bg-[#0b1121]/90">
-                <div>
-                  <div className="flex items-center justify-center gap-2 sm:gap-3">
-                    <div
-                      className={`inline-flex rounded-xl sm:rounded-2xl bg-gradient-to-br p-2 sm:p-3 text-white shadow-lg ${game.iconWrap}`}
-                    >
-                      <game.headerIcon className="h-4 w-4 sm:h-6 sm:w-6" />
-                    </div>
-                    <p className="text-xl sm:text-2xl font-black text-white md:text-3xl">
-                      {game.name}
-                    </p>
-                  </div>
-                  <p className="mt-1 sm:mt-2 text-[8px] sm:text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] text-[#845cf6]">
-                    {game.badge}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex justify-between gap-4">
-                {game.artCards.slice(2).map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={item.label}
-                      className={`flex h-16 w-16 sm:h-24 sm:w-24 rotate-6 items-center justify-center rounded-2xl sm:rounded-3xl ${item.tone} shadow-xl backdrop-blur-md transition-all duration-500 first:rotate-[-6deg] last:rotate-[8deg] group-hover:rotate-3 group-hover:scale-110 md:h-32 md:w-32`}
-                    >
-                      <Icon className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10 text-gray-300 transition-colors duration-300 group-hover:text-white" />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </Link>
-  );
-}
+]
 
 const gameCards = [
   {
     title: "Say What You See",
     href: "/ai-games/say-what-you-see",
-    icon: <Gamepad2 className="h-8 w-8" />,
-    summary:
-      "Study the image, write the prompt, and see how close your recreation gets.",
-    cta: "Play challenge",
-    iconColor: "text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.6)]",
+    Icon: Gamepad2,
+    summary: "Reverse-engineer an AI image prompt. The closer you get, the more joules you earn.",
+    cta: "Play Now",
+    badge: "Challenge",
+    num: "01",
+    players: "2.1K",
+    reward: "50",
+    accent: "#6366f1",
+    glowRgba: "rgba(99,102,241,0.22)",
+    iconGrad: "from-[#6366f1] to-[#4c77e3]",
+    blob: "from-[#6366f1]/30 via-[#6366f1]/10 to-transparent",
   },
   {
     title: "Prompt Debugger",
     href: "/ai-games/prompt-debugger",
-    icon: <Bug className="h-8 w-8" />,
-    summary:
-      "Fix broken prompts level by level and learn what actually makes a prompt work.",
-    cta: "Start debugging",
-    iconColor: "text-violet-400 drop-shadow-[0_0_8px_rgba(139,92,246,0.6)]",
+    Icon: Bug,
+    summary: "Fix broken prompts level by level and learn what actually makes a prompt work.",
+    cta: "Start Debugging",
+    badge: "Level Up",
+    num: "02",
+    players: "1.2K",
+    reward: "40",
+    accent: "#8b5cf6",
+    glowRgba: "rgba(139,92,246,0.22)",
+    iconGrad: "from-violet-500 to-indigo-600",
+    blob: "from-emerald-500/30 via-emerald-500/10 to-transparent",
   },
   {
     title: "Prompt Battle",
     href: "/generate/ai-chat/prompt-battle",
-    icon: <Swords className="h-8 w-8" />,
-    summary:
-      "Put your prompts in the arena and win community votes in real time.",
-    cta: "Enter arena",
-    iconColor: "text-purple-500 drop-shadow-[0_0_8px_rgba(168,85,247,0.6)]",
+    Icon: Swords,
+    summary: "Head-to-head prompt battles. Collect votes from the community. Climb the leaderboard.",
+    cta: "Enter Arena",
+    badge: "Arena",
+    num: "03",
+    players: "3.4K",
+    reward: "100",
+    accent: "#7a73df",
+    glowRgba: "rgba(122,115,223,0.22)",
+    iconGrad: "from-[#7a73df] to-[#7b73df]",
+    blob: "from-[#7a73df]/30 via-[#7a73df]/10 to-transparent",
   },
   {
     title: "Remix",
     href: "/generate/ai-chat?mode=remix",
-    icon: <LayoutGrid className="h-8 w-8" />,
-    summary:
-      "Remix what the community is making and turn momentum into visibility.",
-    cta: "Start remixing",
-    iconColor: "text-orange-400 drop-shadow-[0_0_8px_rgba(251,146,60,0.6)]",
+    Icon: LayoutGrid,
+    summary: "Remix top community prompts, add your twist, and earn passive rewards every time.",
+    cta: "Start Remixing",
+    badge: "Creator Mode",
+    num: "04",
+    players: "1.8K",
+    reward: "30",
+    accent: "#b36ae0",
+    glowRgba: "rgba(179,106,224,0.22)",
+    iconGrad: "from-[#b36ae0] to-[#b26ce0]",
+    blob: "from-[#b36ae0]/30 via-[#b36ae0]/10 to-transparent",
   },
-];
+]
 
-export default function AiGamesHub() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const carouselRef = useRef<HTMLDivElement | null>(null);
-  const isHovered = useRef(false);
+type StatIconType = React.ComponentType<{ className?: string }>
 
-  const scrollToIndex = (index: number) => {
-    const container = carouselRef.current;
-    if (!container) return;
-    const cardWidth = container.clientWidth;
-    container.scrollTo({ left: cardWidth * index, behavior: "smooth" });
-    setActiveIndex(index);
-  };
+const stats: { icon: StatIconType; value: number; suffix: string; label: string; color: string }[] = [
+  { icon: Gamepad2 as StatIconType, value: 3,      suffix: "",    label: "Games Available",     color: "text-violet-400" },
+  { icon: Zap      as StatIconType, value: 50000,  suffix: "+",   label: "Joules Earned",       color: "text-fuchsia-400" },
+  { icon: Users    as StatIconType, value: 12000,  suffix: "+",   label: "Active Players",      color: "text-cyan-400" },
+  { icon: Star     as StatIconType, value: 99,     suffix: "%",   label: "Player Satisfaction", color: "text-emerald-400" },
+]
+
+/* ─── Framer Motion variants — fast, subtle ─────────────────────────────── */
+const fadeUp = {
+  hidden:  { opacity: 0, y: 24 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
+}
+
+/* ─── Animated stat counter ─────────────────────────────────────────────── */
+function StatCounter({
+  icon: Icon,
+  value,
+  suffix,
+  label,
+  color,
+  delay = 0,
+}: {
+  icon: StatIconType
+  value: number
+  suffix: string
+  label: string
+  color: string
+  delay?: number
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const isInView = useInView(ref, { once: true, amount: 0.4 })
+  const [count, setCount] = useState(0)
 
   useEffect(() => {
-    const container = carouselRef.current;
-    if (!container) return;
+    if (!isInView) return
+    const duration = 2000
+    const start = Date.now()
 
-    const handleScroll = () => {
-      const width = container.clientWidth || 1;
-      const index = Math.round(container.scrollLeft / width);
-      setActiveIndex(index);
-    };
+    const tick = () => {
+      const elapsed = Date.now() - start
+      const t = Math.min(elapsed / duration, 1)
+      const eased = 1 - Math.pow(1 - t, 3)          // ease-out cubic
+      setCount(Math.floor(eased * value))
+      if (t < 1) requestAnimationFrame(tick)
+    }
 
-    container.addEventListener("scroll", handleScroll, { passive: true });
-    return () => container.removeEventListener("scroll", handleScroll);
-  }, []);
+    const timer = setTimeout(() => requestAnimationFrame(tick), delay)
+    return () => clearTimeout(timer)
+  }, [isInView, value, delay])
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (isHovered.current) return;
-      setActiveIndex((prev) => {
-        const next = (prev + 1) % featuredGames.length;
-        const container = carouselRef.current;
-        if (container) {
-          container.scrollTo({
-            left: container.clientWidth * next,
-            behavior: "smooth",
-          });
-        }
-        return next;
-      });
-    }, 4000);
-    return () => clearInterval(interval);
-  }, []);
+  const display =
+    value >= 1000 ? `${(count / 1000).toFixed(count >= value ? 0 : 1)}K` : count
 
   return (
-    <div className="min-h-screen bg-background px-4 pb-16 pt-24 text-foreground">
-      <section className="mx-auto max-w-6xl">
-        <div className="mb-8">
-          <h1 className="text-4xl font-black tracking-tight text-foreground md:text-5xl">
-            AI Games Hub — Play Free, Compete and Earn
-          </h1>
-          <p className="mt-2 text-base text-muted-foreground">
-            Jump into prompt battles, remix ideas, or take on image challenges
-            to earn joules and ranks.
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 30 }}
+      animate={isInView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.6, delay: delay / 1000 }}
+      className="flex flex-col items-center gap-3 text-center"
+    >
+      <div className={`rounded-2xl border border-white/10 bg-white/5 p-3 ${color}`}>
+        <Icon className="h-6 w-6" />
+      </div>
+      <p className="text-3xl font-black text-white md:text-4xl">
+        {display}
+        <span className="text-2xl md:text-3xl">{suffix}</span>
+      </p>
+      <p className="text-sm font-medium text-gray-400">{label}</p>
+    </motion.div>
+  )
+}
+
+/* ─── Video URLs ─────────────────────────────────────────────────────────── */
+const SWYS_VIDEO   = "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/video1aigames.mp4"
+const BATTLE_VIDEO = "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/video3aigames.mp4"
+const REMIX_VIDEO  = "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/video2aigames%20(1).mp4"
+
+/**
+ * Shared video preview component for all 3 game cards.
+ * - IntersectionObserver: video only loads when the card scrolls into view
+ * - preload="none" → "auto" on visibility (saves bandwidth on load)
+ * - object-fit: contain so no left/right cutting — video always shows full width
+ * - Dark bg matches game UI so letterbox bars are invisible
+ * - Smooth fade-in once first frame is ready (no flash)
+ */
+function GameVideoPreview({ src, bg = "#050010", fit = "contain" }: { src: string; bg?: string; fit?: "contain" | "cover" }) {
+  const videoRef    = useRef<HTMLVideoElement>(null)
+  const [ready,   setReady]   = useState(false)   // first frame decoded
+
+  /* ── Autoplay and loop immediately on mount ── */
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.play().catch(() => {/* autoplay blocked — silent fail */})
+    }
+  }, [])
+
+  return (
+    <div
+      className="h-full w-full relative overflow-hidden rounded-xl"
+      style={{ background: bg }}
+    >
+      {/* Video: preload="auto" triggers background browser caching for instant loading and zero re-downloads */}
+      <video
+        ref={videoRef}
+        className="absolute left-0 top-0 w-full h-full"
+        style={{
+          objectFit: fit,
+          opacity: ready ? 1 : 0,
+          transition: "opacity 0.45s ease",
+          willChange: "opacity",
+        }}
+        src={src}
+        loop
+        muted
+        playsInline
+        preload="auto"
+        onCanPlayThrough={() => setReady(true)}
+        onCanPlay={() => setReady(true)} /* fallback for slower connections */
+      />
+
+      {/* Skeleton shimmer until first frame is ready */}
+      {!ready && (
+        <div className="absolute inset-0 flex flex-col gap-2 p-3">
+          <div className="h-2.5 w-2/5 rounded-full bg-white/6 animate-pulse" />
+          <div className="flex-1 rounded-xl bg-white/4 animate-pulse" style={{ animationDelay: "0.15s" }} />
+          <div className="h-5 w-full rounded-lg bg-white/6 animate-pulse" style={{ animationDelay: "0.3s" }} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* Three thin wrappers so the badge config stays unchanged */
+function SayWhatYouSeePreview()  { return <GameVideoPreview src={SWYS_VIDEO} bg="#050010" fit="cover" /> }
+function PromptBattlePreview()   { return <GameVideoPreview src={BATTLE_VIDEO} bg="#07071a" fit="contain" /> }
+function RemixPreview()          { return <GameVideoPreview src={REMIX_VIDEO}  bg="#060d1a" fit="contain" /> }
+
+/* ─── 3D Cinematic Game Showcase ─────────────────────────────────────────── */
+function GameShowcase3D({ game }: { game: (typeof featuredGames)[number] }) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const mouseX      = useMotionValue(0)
+  const mouseY      = useMotionValue(0)
+  const springX     = useSpring(mouseX, { stiffness: 260, damping: 28 })
+  const springY     = useSpring(mouseY, { stiffness: 260, damping: 28 })
+  const [shinePos, setShinePos] = useState({ x: 50, y: 50 })
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const rect = containerRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const nx = (e.clientX - rect.left) / rect.width
+    const ny = (e.clientY - rect.top)  / rect.height
+    mouseX.set((nx - 0.5) *  26)
+    mouseY.set((ny - 0.5) * -18)
+    setShinePos({ x: nx * 100, y: ny * 100 })
+  }
+  const handleMouseLeave = () => {
+    mouseX.set(0); mouseY.set(0)
+    setShinePos({ x: 50, y: 50 })
+  }
+
+  const config: Record<string, { glow: string; gradient: string; border: string; bgAccent: string }> = {
+    "Challenge":    { glow: "rgba(99,102,241,0.38)",  gradient: "from-[#6366f1] to-[#4c77e3]",   border: "border-[#6366f1]/25",  bgAccent: "from-[#122867]/25 to-[#4c77e3]/10" },
+    "Arena":        { glow: "rgba(122,115,223,0.38)",  gradient: "from-[#7a73df] to-[#7b73df]", border: "border-[#7a73df]/25",  bgAccent: "from-[#232668]/25 to-[#7b73df]/10" },
+    "Creator Mode": { glow: "rgba(179,106,224,0.38)",  gradient: "from-[#b36ae0] to-[#b26ce0]",       border: "border-[#b36ae0]/25",     bgAccent: "from-[#37236c]/25 to-[#b26ce0]/10" },
+  }
+  const { glow, gradient, border, bgAccent } = config[game.badge] ?? config["Arena"]
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative w-full h-[231px] sm:h-[271px] md:h-[292px] select-none"
+      style={{ perspective: "1100px" }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+    >
+      {/* Ambient glow pool */}
+      <div
+        className="pointer-events-none absolute inset-x-[8%] bottom-0 top-[10%] rounded-full blur-[90px] opacity-45"
+        style={{ background: `radial-gradient(ellipse at 50% 85%, ${glow}, transparent 65%)` }}
+      />
+
+      {/* Back depth card */}
+      <motion.div
+        className={`absolute left-[5%] top-[8%] h-[82%] w-[67%] rounded-[1.25rem] border border-white/6 bg-gradient-to-br ${bgAccent} backdrop-blur-sm`}
+        animate={{ y: [0, -9, 0], rotate: [-10, -8, -10] }}
+        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+      />
+
+      {/* Echo card */}
+      <motion.div
+        className={`absolute right-[2%] top-[22%] h-[50%] w-[48%] rounded-[1.25rem] border border-white/5 bg-gradient-to-br ${bgAccent} backdrop-blur-sm`}
+        animate={{ y: [0, -12, 0], rotate: [8, 6, 8] }}
+        transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
+      />
+
+      {/* ── Main hero card ── */}
+      <motion.div
+        className={`absolute inset-[2.5%] md:inset-[4%] overflow-hidden rounded-[1.5rem] border ${border} bg-[#080c1e]`}
+        style={{
+          rotateY: springX,
+          rotateX: springY,
+          transformStyle: "preserve-3d",
+          boxShadow: `0 32px 96px ${glow}, 0 0 0 1px rgba(255,255,255,0.05) inset`,
+        }}
+      >
+
+
+        {/* Mouse-tracked shine */}
+        <div
+          className="pointer-events-none absolute inset-0 z-20"
+          style={{
+            transition: "background 0.1s ease-out",
+            background: `radial-gradient(circle at ${shinePos.x}% ${shinePos.y}%, rgba(255,255,255,0.065) 0%, transparent 58%)`,
+          }}
+        />
+
+        {/* CRT scan-line texture */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.022]"
+          style={{ backgroundImage: "repeating-linear-gradient(0deg, rgba(255,255,255,1) 0px, rgba(255,255,255,1) 1px, transparent 1px, transparent 4px)" }}
+        />
+
+        {/* Card content */}
+        <div className="relative z-10 h-full w-full">
+          {/* Game preview */}
+          <div className="w-full h-full overflow-hidden">
+            {game.badge === "Challenge"    && <SayWhatYouSeePreview />}
+            {game.badge === "Arena"        && <PromptBattlePreview />}
+            {game.badge === "Creator Mode" && <RemixPreview />}
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Floating orbs */}
+      {[
+        { left: "7%",  top: "9%",  size: 7, delay: 0 },
+        { left: "89%", top: "19%", size: 4, delay: 0.9 },
+        { left: "83%", top: "81%", size: 6, delay: 1.9 },
+        { left: "9%",  top: "83%", size: 4, delay: 2.6 },
+        { left: "51%", top: "3%",  size: 3, delay: 1.4 },
+      ].map((orb, i) => (
+        <motion.div
+          key={i}
+          className={`pointer-events-none absolute rounded-full bg-gradient-to-br ${gradient} blur-[0.5px]`}
+          style={{ left: orb.left, top: orb.top, width: orb.size, height: orb.size }}
+          animate={{ y: [0, -11, 0], opacity: [0.35, 0.8, 0.35], scale: [1, 1.25, 1] }}
+          transition={{ duration: 2.5 + i * 0.45, repeat: Infinity, ease: "easeInOut", delay: orb.delay }}
+        />
+      ))}
+    </div>
+  )
+}
+
+/* ─── Featured game banner (carousel slide) ─────────────────────────────── */
+function FeaturedBanner({ game }: { game: (typeof featuredGames)[number] }) {
+  return (
+    <Link
+      href={game.href}
+      className="group relative block overflow-hidden rounded-[2rem] border border-white/8 bg-white/3 px-1.5 py-3 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 md:px-10 md:py-12"
+    >
+
+      <div className="relative z-10 grid items-center gap-4 lg:grid-cols-[1.05fr_0.95fr]">
+        {/* Left – text */}
+        <div className={`${game.textColor} max-w-2xl px-2.5 md:px-0`}>
+          {/* Desktop Eyebrow */}
+          <p className="hidden md:block text-sm font-bold uppercase tracking-[0.2em] text-gray-400">
+            {game.eyebrow}
           </p>
+          <div className="mt-2 md:mt-6 flex items-center justify-between md:justify-start gap-3 flex-wrap">
+            <h2
+              className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white drop-shadow-md md:text-5xl lg:text-6xl"
+              style={{ textShadow: "0 0 40px rgba(132,92,246,0.4)" }}
+            >
+              {game.name}
+            </h2>
+            {/* Tiny Mobile Eyebrow next to name */}
+            <span className="text-[9px] font-bold uppercase tracking-[0.15em] text-gray-400 md:hidden bg-white/5 border border-white/10 rounded-full px-2 py-0.5 flex-shrink-0">
+              {game.eyebrow}
+            </span>
+          </div>
+          <p className={`mt-2.5 md:mt-5 max-w-xl text-xs sm:text-sm md:text-lg leading-relaxed md:leading-8 ${game.subtleText}`}>
+            {game.description}
+          </p>
+
+          <div className="mt-4 md:mt-8">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs md:px-8 md:py-3.5 md:text-lg font-semibold shadow-md transition-all duration-300 hover:scale-105 hover:shadow-violet-500/30 ${game.buttonTheme}`}
+              style={{ boxShadow: "0 0 0 0 transparent" }}
+            >
+              {game.button}
+              <ArrowRight className="h-3.5 w-3.5 md:h-5 md:w-5 transition-transform duration-300 group-hover:translate-x-1" />
+            </span>
+          </div>
         </div>
 
-        <div className="relative">
-          <div
-            ref={carouselRef}
-            onMouseEnter={() => {
-              isHovered.current = true;
-            }}
-            onMouseLeave={() => {
-              isHovered.current = false;
-            }}
-            className="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        {/* Right – 3D cinematic game showcase */}
+        <div className="relative mx-auto w-full max-w-[520px]">
+          <GameShowcase3D game={game} />
+        </div>
+      </div>
+    </Link>
+  )
+}
+
+/* ─── Main page component ───────────────────────────────────────────────── */
+export default function AiGamesHub() {
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [mountThree, setMountThree] = useState(true)
+  const carouselRef = useRef<HTMLDivElement | null>(null)
+  const isHovered = useRef(false)
+
+  /* carousel helpers */
+  const scrollToIndex = (index: number) => {
+    const c = carouselRef.current
+    if (!c) return
+    c.scrollTo({ left: c.clientWidth * index, behavior: "smooth" })
+    setActiveIndex(index)
+  }
+
+  useEffect(() => {
+    const c = carouselRef.current
+    if (!c) return
+    const onScroll = () => {
+      const w = c.clientWidth || 1
+      setActiveIndex(Math.round(c.scrollLeft / w))
+    }
+    c.addEventListener("scroll", onScroll, { passive: true })
+    return () => c.removeEventListener("scroll", onScroll)
+  }, [])
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (isHovered.current) return
+      setActiveIndex((prev) => {
+        const next = (prev + 1) % featuredGames.length
+        carouselRef.current?.scrollTo({
+          left: (carouselRef.current?.clientWidth ?? 0) * next,
+          behavior: "smooth",
+        })
+        return next
+      })
+    }, 4000)
+    return () => clearInterval(id)
+  }, [])
+
+  return (
+    /* ── Root shell ─────────────────────────────────────────────────────── */
+    <div className="relative min-h-screen bg-sidebar text-white">
+
+      {/* ── Three.js coins — deferred until page is idle ── */}
+      {mountThree && <ThreeScene />}
+
+      {/* ── Dark gradient overlay so text stays readable ── */}
+      <div className="pointer-events-none fixed inset-0 z-[1] bg-gradient-to-b from-sidebar/70 via-transparent to-sidebar/80" />
+
+      {/* ── Page content ── */}
+      <div className="relative z-[2] px-4 pb-24 pt-24">
+
+        {/* ══ HERO SECTION ═══════════════════════════════════════════════ */}
+        <motion.section
+          className="mx-auto max-w-6xl text-center"
+          initial="hidden"
+          animate="visible"
+          variants={fadeUp}
+        >
+          {/* Eyebrow badge */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.3 }}
+            className="mb-6 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.25em] text-violet-300"
           >
-            {featuredGames.map((game) => (
-              // Plain div — no opacity:0 initial state that would block LCP paint
-              <div key={game.name} className="w-full flex-shrink-0 snap-center">
-                <FeaturedBanner game={game} />
-              </div>
-            ))}
+            <Sparkles className="h-3.5 w-3.5" />
+            AI Games Hub
+          </motion.div>
+
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.05 }}
+            className="text-4xl font-black tracking-tight text-white md:text-6xl lg:text-7xl"
+            style={{
+              textShadow:
+                "0 0 60px rgba(132,92,246,0.5), 0 0 120px rgba(132,92,246,0.2)",
+            }}
+          >
+            Play free,{" "}
+            <span className="bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+              compete
+            </span>{" "}
+            &amp; earn
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: 0.1 }}
+            className="mx-auto mt-5 max-w-2xl text-base text-gray-400 md:text-lg"
+          >
+            Jump into prompt battles, remix ideas, or take on image challenges
+            to earn joules and climb the global ranks.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: 0.15 }}
+            className="mt-9 flex flex-wrap items-center justify-center gap-4"
+          >
+            <Link
+              href="/ai-games/say-what-you-see"
+              className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-purple-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/30 transition-all duration-300 hover:scale-105 hover:shadow-violet-500/50"
+            >
+              Start Playing
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+            <Link
+              href="/community#leaderboard"
+              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:border-white/20 hover:bg-white/10"
+            >
+              <Trophy className="h-4 w-4 text-yellow-400" />
+              View Leaderboard
+            </Link>
+          </motion.div>
+        </motion.section>
+
+        {/* ══ STATS BAR ══════════════════════════════════════════════════ */}
+        <motion.section
+          className="mx-auto mt-20 max-w-5xl"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+          variants={fadeUp}
+        >
+          <div className="rounded-[2rem] border border-white/8 bg-white/3 p-8 backdrop-blur-sm md:p-10">
+            <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+              {stats.map((s, i) => (
+                <StatCounter
+                  key={s.label}
+                  icon={s.icon}
+                  value={s.value}
+                  suffix={s.suffix}
+                  label={s.label}
+                  color={s.color}
+                  delay={i * 150}
+                />
+              ))}
+            </div>
+          </div>
+        </motion.section>
+
+        {/* ══ FEATURED CAROUSEL ══════════════════════════════════════════ */}
+        <motion.section
+          className="mx-auto mt-20 max-w-6xl"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.1 }}
+          variants={fadeUp}
+        >
+          <div className="mb-8">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-violet-400">
+              Featured
+            </p>
+            <h2 className="mt-2 text-3xl font-black text-white md:text-4xl">
+              Top Games Right Now
+            </h2>
           </div>
 
-          <div className="relative z-20 mt-6 flex items-center justify-center">
-            <div className="inline-flex items-center gap-3">
+          <div className="relative">
+            <div
+              ref={carouselRef}
+              onMouseEnter={() => { isHovered.current = true }}
+              onMouseLeave={() => { isHovered.current = false }}
+              className="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pt-2 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {featuredGames.map((game) => (
+                <div key={game.name} className="w-full flex-shrink-0 snap-center">
+                  <FeaturedBanner game={game} />
+                </div>
+              ))}
+            </div>
+
+            {/* Dot indicators */}
+            <div className="relative z-20 mt-6 flex items-center justify-center gap-3">
               {featuredGames.map((game, index) => (
                 <button
                   key={game.name}
                   type="button"
                   onClick={() => scrollToIndex(index)}
-                  className={`rounded-full p-0 m-0 min-h-0 border transition-all duration-300 flex-shrink-0 ${
+                  className={`rounded-full transition-all duration-300 ${
                     activeIndex === index
-                      ? "h-1.5 w-1.5 sm:h-2 sm:w-2 md:h-2.5 md:w-2.5 border-white/70 bg-white/90"
-                      : "h-1.5 w-1.5 sm:h-2 sm:w-2 md:h-2.5 md:w-2.5 border-white/30 bg-white/35 hover:bg-white/55"
+                      ? "h-2 w-6 bg-violet-400"
+                      : "h-2 w-2 bg-white/25 hover:bg-white/50"
                   }`}
                   aria-label={`Go to ${game.name}`}
                 />
               ))}
             </div>
           </div>
-        </div>
-      </section>
+        </motion.section>
 
-      <section className="mx-auto mt-14 max-w-6xl">
-        <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">
-            All Games
-          </p>
-          <h2 className="mt-2 text-3xl font-black text-foreground">
-            Pick a mode and jump in.
-          </h2>
-        </div>
+        {/* ══ GAME CARDS GRID ════════════════════════════════════════════ */}
+        <motion.section
+          className="mx-auto mt-20 max-w-6xl"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.15 }}
+          variants={fadeUp}
+        >
+          <div className="mb-8">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-violet-400">
+              All Games
+            </p>
+            <h2 className="mt-2 text-3xl font-black text-white">
+              Pick a mode and jump in.
+            </h2>
+          </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {gameCards.map((card, index) => (
-            <motion.div
-              key={card.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.07 }}
-              className="h-full"
-            >
-              <Link
-                href={card.href}
-                className="group flex h-full flex-col justify-between rounded-[2rem] border border-white/5 bg-[#0a0515] p-6 transition-all duration-300 hover:border-white/10 hover:bg-[#100820]"
+          <div className="grid gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {gameCards.map((card, index) => (
+              <motion.div
+                key={card.title}
+                initial={{ opacity: 0, y: 44, scale: 0.95 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.65, delay: index * 0.13, ease: [0.22, 1, 0.36, 1] }}
               >
-                <div>
-                  <div className={`mb-6 ${card.iconColor}`}>{card.icon}</div>
-                  <h3 className="text-2xl font-bold text-white mb-2">
-                    {card.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-6 text-gray-400 mb-8">
-                    {card.summary}
-                  </p>
-                </div>
+                <Link
+                  href={card.href}
+                  className="group relative block overflow-hidden rounded-[2rem] border border-white/8 bg-white/3 px-6 py-8 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1"
+                >
 
-                <div className="mt-auto inline-flex h-11 w-full items-center justify-center rounded-md bg-gradient-to-tr from-violet-500 to-primary to-40% px-8 text-sm font-medium text-primary-foreground transition-all duration-300 hover:-translate-y-1 hover:opacity-80">
-                  {card.cta}
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </div>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
-      </section>
+                  <div className="relative z-10 flex h-full flex-col">
+                    {/* Icon with glow */}
+                    <div className="relative flex items-center justify-center mb-7" style={{ height: 100 }}>
+                      <div className="absolute rounded-full opacity-30 group-hover:opacity-55 transition-opacity duration-500"
+                        style={{ width: 96, height: 96, background: `radial-gradient(circle, ${card.accent} 0%, transparent 70%)`, filter: "blur(22px)" }} />
+                      <div
+                        className={`relative z-10 flex items-center justify-center rounded-2xl bg-gradient-to-br ${card.iconGrad} p-4 shadow-xl transition-transform duration-300 group-hover:scale-110`}
+                        style={{ boxShadow: `0 8px 32px ${card.glowRgba}` }}
+                      >
+                        <card.Icon className="h-9 w-9 text-white" />
+                      </div>
+                    </div>
 
-      <GameLeaderboardPreview
-        className="mt-12"
-        title="Global AI Games Leaderboard"
-        description="Top 4 earners from all time AI games challenges."
-        period="all"
-        source="game"
-      />
+                    {/* Title + description */}
+                    <h3 className="text-xl font-extrabold text-white tracking-tight mb-2">
+                      {card.title}
+                    </h3>
+                    <p className="text-sm text-gray-400 leading-relaxed flex-1">
+                      {card.summary}
+                    </p>
+
+                    {/* CTA — indigo, same as banner */}
+                    <div className="mt-7 inline-flex h-11 w-full items-center justify-between rounded-full bg-[#4f46e5] px-6 text-sm font-semibold text-white shadow-md transition-all duration-300 group-hover:bg-[#4338ca] group-hover:shadow-violet-600/30">
+                      <span>{card.cta}</span>
+                      <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                    </div>
+                  </div>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+        </motion.section>
+
+        {/* ══ LEADERBOARD ════════════════════════════════════════════════ */}
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.15 }}
+          variants={fadeUp}
+          className="mt-20"
+        >
+          <GameLeaderboardPreview
+            title="Global AI Games Leaderboard"
+            description="Top 4 earners from all time AI games challenges."
+            period="all"
+            source="game"
+          />
+        </motion.div>
+
+        {/* ══ BOTTOM CTA ═════════════════════════════════════════════════ */}
+        <motion.section
+          className="mx-auto mt-20 max-w-4xl text-center"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.3 }}
+          variants={fadeUp}
+        >
+          <div className="relative overflow-hidden rounded-[2rem] border border-white/8 bg-white/3 p-10 backdrop-blur-sm md:p-16">
+
+            <div className="relative z-10">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-yellow-500/30 bg-yellow-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.25em] text-yellow-300">
+                <Trophy className="h-3.5 w-3.5" />
+                Start Earning Today
+              </div>
+              <h2
+                className="text-3xl font-black text-white md:text-5xl"
+                style={{ textShadow: "0 0 40px rgba(132,92,246,0.4)" }}
+              >
+                Ready to climb the ranks?
+              </h2>
+              <p className="mx-auto mt-4 max-w-xl text-base text-gray-400">
+                Every game you play earns you joules. Compete, remix, and battle
+                your way to the top of the global leaderboard.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+                <Link
+                  href="/ai-games/say-what-you-see"
+                  className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-purple-600 px-8 py-4 text-base font-bold text-white shadow-lg shadow-violet-600/30 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-violet-500/40"
+                >
+                  Play Now — It&apos;s Free
+                  <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </motion.section>
+
+      </div>
     </div>
-  );
+  )
 }

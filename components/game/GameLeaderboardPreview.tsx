@@ -87,7 +87,7 @@ export default function GameLeaderboardPreview({
 
   return (
     <section className={`max-w-6xl mx-auto ${className}`}>
-      <div className="rounded-[2rem] border border-white/10 bg-[#110d22] p-5 md:p-7 shadow-[0_25px_80px_rgba(0,0,0,0.35)]">
+      <div className="rounded-[2rem] border border-white/8 bg-white/3 p-5 md:p-7 backdrop-blur-sm">
         <div className="mb-5 flex items-center justify-between gap-4">
           <div>
             <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-yellow-500/20 bg-yellow-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.25em] text-yellow-300">
@@ -115,7 +115,7 @@ export default function GameLeaderboardPreview({
             entries.slice(0, 4).map((entry) => (
               <div
                 key={`${entry.rank}-${entry.username}`}
-                className="flex flex-col gap-3 rounded-2xl border border-white/6 bg-[#120c1f] p-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-2xl border border-white/6 bg-white/3 p-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                   <span className="w-6 text-center text-sm font-black text-violet-300">#{entry.rank}</span>
@@ -150,17 +150,17 @@ export default function GameLeaderboardPreview({
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleShare(entry)}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-violet-500/20 bg-violet-500/10 text-violet-200 transition-colors hover:bg-violet-500/20"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-violet-500/20 bg-violet-500/10 text-violet-200 transition-colors hover:bg-violet-500/20"
                       aria-label={`Share ${entry.username}'s challenge`}
                     >
-                      <Share2 className="h-3.5 w-3.5" />
+                      <Share2 className="h-3 w-3" />
                     </button>
                     <button
                       onClick={() => handleCopy(entry)}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-gray-300 transition-colors hover:bg-white/15 hover:text-white"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-white/10 bg-white/5 text-gray-300 transition-colors hover:bg-white/15 hover:text-white"
                       aria-label={`Copy ${entry.username}'s challenge link`}
                     >
-                      <Copy className="h-3.5 w-3.5" />
+                      <Copy className="h-3 w-3" />
                     </button>
                   </div>
                 </div>
