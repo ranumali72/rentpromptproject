@@ -54,7 +54,7 @@ const LinkedInLogo = ({ className }: { className?: string }) => (
   </svg>
 );
 
-const InstagramLogo = ({ className }: { className?: string }) => (
+const RedditLogo = ({ className }: { className?: string }) => (
   <svg
     className={className}
     viewBox="0 0 24 24"
@@ -62,7 +62,7 @@ const InstagramLogo = ({ className }: { className?: string }) => (
     aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
   >
-    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
+    <path d="M24 11.5c0-1.65-1.35-3-3-3-.96 0-1.86.48-2.42 1.24-1.64-1-3.75-1.64-5.99-1.72l1.27-3.99 4.15.88c.03 1.03.88 1.86 1.91 1.86 1.05 0 1.9-0.85 1.9-1.9s-0.85-1.9-1.9-1.9c-0.83 0-1.54.54-1.79 1.29l-4.57-0.97c-0.24-0.05-0.48.09-0.55.33l-1.42 4.47c-2.31.06-4.5.7-6.19 1.73-0.56-.73-1.44-1.19-2.43-1.19-1.65 0-3 1.35-3 3 0 1.11.61 2.07 1.51 2.58-.06.42-.09.84-.09 1.27 0 3.86 4.49 7 10 7s10-3.14 10-7c0-.42-.03-.84-.08-1.25.9-.5 1.5-1.47 1.5-2.58zM6 13.5c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2zm10.96 4.72c-1.04 1.04-3 1.12-3.46 1.12s-2.42-.08-3.46-1.12c-.2-.2-.2-.51 0-.71.19-.19.51-.19.7 0 .73.73 2.11.85 2.76.85s2.03-.12 2.76-.85c.19-.2.51-.2.7 0 .2.2.2.51 0 .71zm-.46-2.72c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z" />
   </svg>
 );
 
@@ -105,11 +105,11 @@ const getShareOptions = (title: string, url: string) => [
     href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(`Check out: ${title}`)}`,
   },
   {
-    id: "instagram",
-    label: "Share on Instagram",
-    CustomIcon: InstagramLogo,
-    color: "text-pink-500",
-    note: "copy", // Instagram doesn't support web share links; copy link instead
+    id: "reddit",
+    label: "Share on Reddit",
+    CustomIcon: RedditLogo,
+    color: "text-[#FF4500]",
+    href: `https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${encodeURIComponent(`Check out this blog: ${title}`)}`,
   },
 ];
 
@@ -250,17 +250,10 @@ const BlogShareButton = ({ blogTitle, blogUrl }: BlogShareButtonProps) => {
     option: ReturnType<typeof getShareOptions>[0];
   }) => {
     const isCopyOption = option.id === "copy";
-    const isInstagram = option.id === "instagram";
 
     const handleClick = () => {
-      if (isCopyOption || isInstagram) {
+      if (isCopyOption) {
         handleCopyLink();
-        if (isInstagram) {
-          toast.info(
-            "Instagram doesn't support web links. Link copied — paste it in your story or bio!",
-            { duration: 4000 }
-          );
-        }
       } else if ((option as any).href) {
         openUrl((option as any).href);
       }
@@ -290,11 +283,6 @@ const BlogShareButton = ({ blogTitle, blogUrl }: BlogShareButtonProps) => {
         <span className="text-sm">
           {isCopyOption ? (copied ? "Copied!" : "Copy link") : option.label}
         </span>
-        {isInstagram && (
-          <span className="ml-auto text-[10px] text-muted-foreground bg-accent/60 px-1.5 py-0.5 rounded">
-            Copy
-          </span>
-        )}
       </button>
     );
   };

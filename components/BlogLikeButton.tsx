@@ -150,16 +150,12 @@ const BlogLikeButton = ({
       type="button"
       id={`blog-like-btn-${blogId}`}
       onClick={handleLikeClick}
-      disabled={loading}
       aria-pressed={isLiked}
       aria-label={`${isLiked ? "Unlike" : "Like"} this blog. ${likes} likes.`}
       className={`
-        inline-flex items-center gap-2 rounded-full border border-border bg-transparent
-        px-4 py-2 sm:px-3 sm:py-1.5 transition-all duration-200
-        hover:border-red-400/60 hover:bg-red-500/5
-        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/40
-        disabled:opacity-60 disabled:cursor-not-allowed
-        ${loading ? "opacity-70" : ""}
+        inline-flex items-center gap-2 rounded-full border border-border bg-transparent transition-all duration-200
+        px-4 py-2 sm:px-3 sm:py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/40
+        hover:border-muted-foreground/30 hover:bg-white/5 text-foreground
       `}
     >
       <Heart
@@ -167,7 +163,7 @@ const BlogLikeButton = ({
           isLiked
             ? "fill-red-500 text-red-500 scale-110"
             : "text-muted-foreground"
-        } ${loading ? "animate-pulse" : ""}`}
+        }`}
       />
       <span className="text-sm font-medium text-foreground tabular-nums">
         {likes}

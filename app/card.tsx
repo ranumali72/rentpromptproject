@@ -292,6 +292,27 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       return;
     }
 
+    // Save previous state for potential rollback
+    const previousIsLiked = isLiked;
+    const previousLikeCount = likeCount;
+
+    // Optimistically update the UI states immediately
+    const optimisticIsLiked = !previousIsLiked;
+    const optimisticLikeCount = Math.max(0, previousLikeCount + (optimisticIsLiked ? 1 : -1));
+
+    setIsLiked(optimisticIsLiked);
+    setLikeCount(optimisticLikeCount);
+
+    // Call onLikeChange immediately to update parent state optimistically
+    if (onLikeChange && activeUser?.id) {
+      const updatedUserIds = optimisticIsLiked
+        ? [...(likes_user_id || []), activeUser.id].filter(
+            (id, index, self) => self.indexOf(id) === index
+          )
+        : (likes_user_id || []).filter((uid) => uid !== activeUser.id);
+      onLikeChange(optimisticLikeCount, updatedUserIds);
+    }
+
     setLoading(true);
 
     try {
@@ -312,23 +333,29 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       });
 
       if (!result.ok) {
+        // Rollback state if server returns error
+        setIsLiked(previousIsLiked);
+        setLikeCount(previousLikeCount);
+        if (onLikeChange) {
+          onLikeChange(previousLikeCount, likes_user_id);
+        }
         console.log("Server error. Are you online?", result);
+        toast.error("Failed to update like");
         return;
       }
 
       const body = await result.json();
 
+      // Ensure state is synced with the exact count from server response
       setLikeCount(body.likeCount);
       setIsLiked(body.isLikeUpdated);
 
-      // Update parent component with new like state
       if (onLikeChange && activeUser?.id) {
-        // Update the likes_user_id array based on the new like state
         const updatedUserIds = body.isLikeUpdated
           ? [...(likes_user_id || []), activeUser.id].filter(
               (id, index, self) => self.indexOf(id) === index,
-            ) // Add user ID if liked (remove duplicates)
-          : (likes_user_id || []).filter((uid) => uid !== activeUser.id); // Remove user ID if unliked
+            )
+          : (likes_user_id || []).filter((uid) => uid !== activeUser.id);
 
         onLikeChange(body.likeCount, updatedUserIds);
       }
@@ -337,6 +364,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         onLikeClick(id);
       }
     } catch (error) {
+      // Rollback state on network exception
+      setIsLiked(previousIsLiked);
+      setLikeCount(previousLikeCount);
+      if (onLikeChange) {
+        onLikeChange(previousLikeCount, likes_user_id);
+      }
       console.error("Error liking item:", error);
       toast.error("Failed to update like");
     } finally {
