@@ -196,6 +196,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
       if (response.status === 200) {
         toast.success('Applied successfully!')
         setIsApplied(true)
+        setDialogOpen(false)
         bountyApplied({
           bountyId: bounty.id,
           bountySlug: bounty.slug,
@@ -272,7 +273,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
           <>
             {!isCompleted && !isExpired && !isApplyExpired ? (
               <div className="flex flex-row items-start">
-                <Dialog open={dialogOpen}>
+                <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                   <DialogTrigger asChild>
                     <div className="relative flex items-center w-full group">
                       <Button

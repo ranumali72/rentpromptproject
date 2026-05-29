@@ -3,18 +3,24 @@ import React from 'react'
 import DynamicSquareBackground from '@/components/landingWiget'
 import { useRouter } from 'next/navigation'
 import { useAuthModal } from '@/components/Auth/AuthModal'
-import { useAuth } from '@/app/context/AuthContext'
+import { useUser } from '@/app/context/UserContext'
 
 const CreateBountyForm = () => {
   const router = useRouter()
   const { openModal } = useAuthModal()
-  const { user } = useAuth()
+  const userContext = useUser()
+  const user = userContext?.user
+  const isLoadingUser = userContext?.isLoadingUser ?? true
 
   const handleCreateBounty = () => {
+    // Still fetching session — do nothing to avoid flash-opening the modal
+    if (isLoadingUser) return
+
     if (!user) {
       openModal()
       return
     }
+
     router.push('/dashboard/bounty/create')
   }
 

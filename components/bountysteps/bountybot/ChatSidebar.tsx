@@ -1886,7 +1886,7 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
     if (balance < price) {
       // Instead of throwing an ugly toast, simulate the AI rejecting the publish
       // so it shows up natively in the chat stream with the recharge link.
-      const errMsg = `INSUFFICIENT_BALANCE: The bounty price is ${price} Joules, but the user only has ${balance} Joules. You must tell the user: "The bounty price is ${price} Joules but you have only ${balance} Joules. We can't proceed with this amount. Either you can handle it by [purchasing Joules](/dashboard/pricing/plans) or creating with a lower price, but this is not a sufficient amount for this bounty."`
+      const errMsg = `INSUFFICIENT_BALANCE: The bounty price is ${price} Joules, but the user only has ${balance} Joules. You must tell the user: "The bounty price is ${price} Joules but you have only ${balance} Joules. We can't proceed with this amount. Either you can handle it by [purchasing Joules](/pricing) or creating with a lower price, but this is not a sufficient amount for this bounty."`
       
       const botMsgId = nextId()
       setMessages((prev) => [

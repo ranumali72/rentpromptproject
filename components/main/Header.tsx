@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
-import { Globe, Menu, Search, X, Home, BarChart3, FolderOpen, CircleDollarSign, Gamepad2 } from "lucide-react";
+import { Globe, Menu, Search, X, Home, BarChart3, FolderOpen, CircleDollarSign, Gamepad2, Trophy } from "lucide-react";
 import SearchWrapper from "../SearchWrapper";
 import { HiOutlineCpuChip } from "react-icons/hi2";
 import React, { useState, useEffect } from "react";
@@ -352,6 +352,14 @@ const Navbar = ({ user: serverUser }) => {
                   <Link href="/marketplace" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                     <Icons.exploreicon />
                     MARKETPLACE
+                  </Link>
+                </li>
+
+                {/* Bounties - Always visible */}
+                <li>
+                  <Link href="/bounties" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                    <Trophy className="h-6 w-6" />
+                    BOUNTIES
                   </Link>
                 </li>
 
