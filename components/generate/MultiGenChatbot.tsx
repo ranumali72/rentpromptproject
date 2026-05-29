@@ -159,6 +159,7 @@ export interface Message {
   timestamp: number;
   attachments?: any[]; // Allow for both string[] and object[] for now to avoid breaking existing logic
   sources?: Array<{ title: string; url: string; snippet: string }>; // Web search sources
+  outputFormat?: string; // Original generation format (e.g. 'png', 'jpeg', 'webp')
 }
 
 const tabs = [
@@ -817,12 +818,30 @@ export const MultiGenChatbot = ({
     }
   };
 
+  const getDefaultOutputFormat = (model: any): string => {
+    if (model?.settings && Array.isArray(model.settings)) {
+      const formatSetting = model.settings.find((s: any) => s.name === 'output_format');
+      if (formatSetting && formatSetting.defaultValueString) {
+        return formatSetting.defaultValueString;
+      }
+    }
+    return "png"; // Global fallback if model has no output_format setting
+  };
+
   const applyModelDefaults = (model: any) => {
     if (model?.settings && Array.isArray(model.settings)) {
       const defaults: Record<string, any> = {};
       model.settings.forEach((setting: any) => {
-        if (setting.name && setting.defaultValue !== undefined) {
+        if (!setting.name) return;
+        if (['integer', 'float'].includes(setting.type) && setting.defaultValue !== undefined) {
+          // numeric default
           defaults[setting.name] = setting.defaultValue;
+        } else if (['string', 'select'].includes(setting.type) && setting.defaultValueString !== undefined && setting.defaultValueString !== '') {
+          // text/select default
+          defaults[setting.name] = setting.defaultValueString;
+        } else if (setting.type === 'boolean' && setting.defaultValueBoolean !== undefined) {
+          // boolean default
+          defaults[setting.name] = setting.defaultValueBoolean;
         }
       });
       setModelSettings(defaults);
@@ -831,6 +850,7 @@ export const MultiGenChatbot = ({
 
     setModelSettings({});
   };
+
 
   const [modelSearch, setModelSearch] = useState("");
 
@@ -1838,6 +1858,7 @@ export const MultiGenChatbot = ({
               type: activeTab,
               modelName: selectedModel.name,
               timestamp: Date.now(),
+              outputFormat: modelSettings?.output_format || getDefaultOutputFormat(selectedModel),
             };
             setMessages((prev) => [...prev, assistantMessage!]);
             setIsGenerating(false);
@@ -1885,6 +1906,7 @@ export const MultiGenChatbot = ({
                       type: activeTab,
                       modelName: selectedModel.name,
                       timestamp: Date.now(),
+                      outputFormat: modelSettings?.output_format || getDefaultOutputFormat(selectedModel),
                     };
                     setMessages((prev) => [...prev, assistantMessage!]);
                     setIsGenerating(false);
@@ -2337,13 +2359,17 @@ export const MultiGenChatbot = ({
           return;
         }
 
-        const ext =
-          msg.type === "image"
-            ? modelSettings?.output_format || "webp"
-            : msg.type === "audio"
-              ? "wav"
-              : "mp4";
-        const filename = `generated-${msg.type}-${Date.now()}.${ext}`;
+        // Helper: derive extension from a MIME type string
+        const extFromMime = (mime: string): string | null => {
+          if (mime.includes("jpeg") || mime.includes("jpg")) return "jpeg";
+          if (mime.includes("png")) return "png";
+          if (mime.includes("webp")) return "webp";
+          if (mime.includes("gif")) return "gif";
+          if (mime.includes("mp4")) return "mp4";
+          if (mime.includes("mp3") || mime.includes("mpeg")) return "mp3";
+          if (mime.includes("wav")) return "wav";
+          return null;
+        };
 
         // For R2 URLs or external URLs, use the download proxy to bypass CORS
         if (
@@ -2357,6 +2383,23 @@ export const MultiGenChatbot = ({
 
             if (response.ok) {
               const blob = await response.blob();
+
+              // Determine extension from the blob's real Content-Type (most accurate)
+              // Fall back to: modelSettings.output_format → URL path → type-default
+              const mimeExt = extFromMime(blob.type || "");
+              const urlExt = (() => {
+                const p = url.split("?")[0];
+                const m = p.match(/\.(jpeg|jpg|png|webp|gif|mp4|mp3|wav)$/i);
+                return m ? m[1].toLowerCase() : null;
+              })();
+              const ext =
+                msg.type === "image"
+                  ? msg.outputFormat || mimeExt || modelSettings?.output_format || urlExt || "png"
+                  : msg.type === "audio"
+                    ? mimeExt || urlExt || "wav"
+                    : mimeExt || urlExt || "mp4";
+
+              const filename = `generated-${msg.type}-${Date.now()}.${ext}`;
               const blobUrl = window.URL.createObjectURL(blob);
               const link = document.createElement("a");
               link.href = blobUrl;
@@ -2380,7 +2423,16 @@ export const MultiGenChatbot = ({
           }
         }
 
-        // For blob/data URLs, use direct download
+        // For blob/data URLs — detect ext from the data URI prefix
+        const dataUriMime = url.match(/^data:(image\/[a-z+]+);/)?.[1] || "";
+        const ext =
+          msg.type === "image"
+            ? extFromMime(dataUriMime) || modelSettings?.output_format || "png"
+            : msg.type === "audio"
+              ? "wav"
+              : "mp4";
+        const filename = `generated-${msg.type}-${Date.now()}.${ext}`;
+
         const link = document.createElement("a");
         link.href = url;
         link.download = filename;
