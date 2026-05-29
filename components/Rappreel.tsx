@@ -329,6 +329,10 @@ const RappReel = (props: RappReelProps) => {
                     description={rapp.description}
                     totalCost={rapp.totalCost}
                     price={rapp.price}
+                    costPerSecond={rapp.costPerSecond}
+                    commission={rapp.commission}
+                    settings={rapp.settings}
+                    appCost={rapp.appCost}
                     images={validUrls}
                     modelType={rapp.modelType}
                     modelName={modelNameValue}
