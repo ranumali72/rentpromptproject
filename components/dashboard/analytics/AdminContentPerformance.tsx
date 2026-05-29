@@ -2,8 +2,9 @@
 
 import { useState } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ShoppingCart, Zap, Cpu, ArrowRight, Image, Info, Box, Terminal, GraduationCap, Users, FileText } from 'lucide-react'
+import { ShoppingCart, Zap, Cpu, ArrowRight, Image, Info, Box, Terminal, GraduationCap, Users, FileText, Gamepad2 } from 'lucide-react'
 import Link from 'next/link'
+import { AiGamesAnalytics } from './AiGamesAnalytics'
 import {
     Tooltip,
     TooltipContent,
@@ -31,9 +32,11 @@ interface AdminStats {
     topCourses?: PerformanceItem[]
     topWorkshops?: PerformanceItem[]
     topBlogs?: PerformanceItem[]
+    topBattles?: PerformanceItem[]
+    topRemixes?: PerformanceItem[]
 }
 
-export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
+export const AdminContentPerformance = ({ stats, dateRange }: { stats?: AdminStats; dateRange?: string }) => {
     const [activeTab, setActiveTab] = useState('assets')
 
     const PerformanceTable = ({ data, type }: { data: PerformanceItem[], type: 'assets' | 'apps' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' }) => {
@@ -196,6 +199,7 @@ export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
                     {/* <TabsTrigger value="workshops" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><Users className="w-4 h-4"/> Top Workshops</TabsTrigger> */}
                     <TabsTrigger value="blogs" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><FileText className="w-4 h-4"/> Top Blogs</TabsTrigger>
                     <TabsTrigger value="models" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><Cpu className="w-4 h-4"/> Top Models</TabsTrigger>
+                    <TabsTrigger value="ai-games" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><Gamepad2 className="w-4 h-4"/> AI Games</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="assets" className="animate-in fade-in-50 mt-0">
@@ -218,6 +222,9 @@ export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
                 </TabsContent>
                 <TabsContent value="models" className="animate-in fade-in-50 mt-0">
                     <PerformanceTable data={stats?.topModels || []} type="models" />
+                </TabsContent>
+                <TabsContent value="ai-games" className="animate-in fade-in-50 mt-0">
+                    <AiGamesAnalytics dateRange={dateRange} />
                 </TabsContent>
             </Tabs>
         </div>

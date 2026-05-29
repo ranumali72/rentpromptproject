@@ -77,8 +77,8 @@ export default function DifficultySelector() {
   const [loading, setLoading] = useState<Difficulty | null>(null)
   const [livePlayers, setLivePlayers] = useState({ easy: 0, medium: 0, hard: 0, total: 0 })
   const [playingNow, setPlayingNow] = useState<number | null>(null)
-  const [topUser, setTopUser] = useState<{ username: string; totalEarned: number } | null>(null)
-  const [dailyTopEarners, setDailyTopEarners] = useState<Array<{ rank: number; username: string; totalEarned: number; gamesCount: number; profileImage?: string | null }>>([])
+  const [topUser, setTopUser] = useState<{ name: string; username: string; totalEarned: number } | null>(null)
+  const [dailyTopEarners, setDailyTopEarners] = useState<Array<{ rank: number; name: string; username: string; totalEarned: number; gamesCount: number; profileImage?: string | null }>>([])
   const [totalJoules, setTotalJoules] = useState(0)
   const [dailyResetCountdown, setDailyResetCountdown] = useState("--h --m")
   const [strikeInfo, setStrikeInfo] = useState<{ strikeCount: number; strikeStatus: string } | null>(null)
@@ -105,7 +105,7 @@ export default function DifficultySelector() {
 
         const earningUsers = dashboardData?.daily_stats || []
         if (earningUsers.length > 0) {
-          setTopUser({ username: earningUsers[0].username, totalEarned: earningUsers[0].totalEarned })
+          setTopUser({ name: earningUsers[0].name || earningUsers[0].username, username: earningUsers[0].username, totalEarned: earningUsers[0].totalEarned })
         } else {
           setTopUser(null)
         }
@@ -273,7 +273,7 @@ export default function DifficultySelector() {
             <div className="bg-black/40 border border-white/10 rounded-full px-4 py-2 inline-flex items-center gap-2">
               <Trophy className="w-4 h-4 text-yellow-400" />
               <span className="text-white font-semibold">Top today:</span>
-              <span className="text-violet-300">{topUser?.username || '—'}</span>
+              <span className="text-violet-300">{topUser?.name || '—'}</span>
             </div>
             <div className="bg-black/40 border border-white/10 rounded-full px-4 py-2 inline-flex items-center gap-2">
              
@@ -395,7 +395,7 @@ export default function DifficultySelector() {
               <div className="flex items-start justify-between mb-3 w-full gap-2">
                 <h3 className="text-2xl font-bold text-white">{cfg.label}</h3>
                 <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${cfg.badgeColor} flex items-center`}>
-                  Up to {cfg.maxCoins}
+                  Earn up to {cfg.maxCoins}
                   <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" width={14} height={14} className="inline-block ml-1" />
                 </span>
               </div>
@@ -441,7 +441,7 @@ export default function DifficultySelector() {
             <div key={entry.rank} className="flex flex-col gap-3 rounded-xl bg-[#120c1f] p-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3 min-w-0">
                 <span className="text-sm font-bold text-violet-300">#{entry.rank}</span>
-                <span className="text-sm text-white truncate">{entry.username}</span>
+                <span className="text-sm text-white truncate">{entry.name || entry.username}</span>
               </div>
               <div className="flex items-center justify-between gap-2 sm:justify-end">
                 <div className="text-left sm:text-right">
