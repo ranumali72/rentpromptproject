@@ -1,9 +1,9 @@
 "use client"
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
-import { Check, Copy } from 'lucide-react'
+import { Check, Copy, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { toast } from 'sonner'
@@ -11,81 +11,69 @@ import Loader from "@/components/Loader";
 import { CodeBlock, dracula } from "react-code-blocks";
 import { useUser } from '@/app/context/UserContext';
 
-const modelsData = [
-  // Text Models
-  {
-    name: "gpt-5.2",
-    type: "Text Model",
-    task: "Advanced Reasoning",
-    description: "Next-gen reasoning and coding capabilities.",
-    input: "Text, Image",
-    output: "Text",
-    cost: "1.7",
-    unit: "/ 1k tokens"
-  },
-  {
-    name: "grok-4",
-    type: "Text Model",
-    task: "Sarcastic Chat",
-    description: "Witty, rebellious, and smart conversationalist.",
-    input: "Text",
-    output: "Text",
-    cost: "2.31",
-    unit: "/ 1k tokens"
-  },
-  {
-    name: "gpt-4o",
-    type: "Text Model",
-    task: "Smart Chat / Code",
-    description: "The smartest AI. Best for complex logic, coding, and writing.",
-    input: "Text, Image",
-    output: "Text",
-    cost: "1.16",
-    unit: "/ 1k tokens"
-  },
-  {
-    name: "LLAMA3.3-70B",
-    type: "Text Model",
-    task: "Fast Chat",
-    description: "Very fast and efficient open-source model.",
-    input: "Text",
-    output: "Text",
-    cost: "0.31",
-    unit: "/ 1k tokens"
-  },
-  // Image Models
-  {
-    name: "nano-banana-pro",
-    type: "Image Model",
-    task: "Creative Generation",
-    description: "High-speed creative image generation.",
-    input: "Text, Image",
-    output: "Image",
-    cost: "12.6",
-    unit: " per image"
-  },
-  {
-    name: "flux-2-pro",
-    type: "Image Model",
-    task: "Pro Image Gen",
-    description: "Professional grade realistic images.",
-    input: "Text, Image",
-    output: "Image",
-    cost: "3.61",
-    unit: " per image"
-  },
-  {
-    name: "gpt-image-1",
-    type: "Image Model",
-    task: "High-Fidelity Gen",
-    description: "High-fidelity semantic image generation.",
-    input: "Text, Image",
-    output: "Image",
-    cost: "10.79",
-    unit: " per image"
-  }
+// ─── Types ────────────────────────────────────────────────────────────────────
+interface ApiModel {
+  id: string
+  name: string
+  type: string          // "text" | "image" | "video" | "audio" | "vision"
+  description: string
+  cost: number
+  inputTokenRate?: number
+  outputTokenRate?: number
+  baseImageRate?: number
+  costPerSecond?: number
+  imageinput?: boolean
+  imageinputopt?: boolean
+  videoinput?: boolean
+  videoinputopt?: boolean
+  commision?: number
+  commissionapplicable?: boolean
+}
+
+// ─── Constants ────────────────────────────────────────────────────────────────
+const MODEL_FILTER_TABS = [
+  { value: "all",    label: "All"   },
+  { value: "text",   label: "Text"  },
+  { value: "image",  label: "Image" },
+  { value: "video",  label: "Video" },
+  { value: "audio",  label: "Audio" },
 ]
 
+/** Human-readable label that maps backend `type` value → display string */
+const TYPE_LABEL: Record<string, string> = {
+  text:   "Text Model",
+  image:  "Image Model",
+  video:  "Video Model",
+  audio:  "Audio Model",
+  vision: "Vision Model",
+}
+
+/**
+ * Truncates a string to a specified number of words, adding an ellipsis if truncated.
+ */
+function truncateWords(text: string, maxWords: number): string {
+  if (!text) return ""
+  const words = text.trim().split(/\s+/)
+  if (words.length <= maxWords) return text
+  return words.slice(0, maxWords).join(" ") + "..."
+}
+
+/**
+ * Returns a concise cost unit string based on model type.
+ * Prefers the more specific token/image/second rate when available.
+ */
+function getCostUnit(model: ApiModel): string {
+  if (model.type === "text" || model.type === "vision") {
+    return model.inputTokenRate ? "/ 1k tokens" : "/ 1k tokens"
+  }
+  if (model.type === "image") return "per image"
+  if (model.type === "video" || model.type === "audio") {
+    return model.costPerSecond ? "per second" : "per generation"
+  }
+  return ""
+}
+
+// ─── Code Examples ────────────────────────────────────────────────────────────
 const codeExamples = {
   python: {
     label: "Python",
@@ -157,8 +145,8 @@ public class Main {
         
         // JSON Body
         String jsonInputString = "{"
-                + "\\"model\\": \\"gpt-4o\\","
-                + "\\"prompt\\": \\"Hello Java!\\","
+                + "\\"model\\": \\"gpt-4o\\"," 
+                + "\\"prompt\\": \\"Hello Java!\\"," 
                 + "\\"settings\\": { \\"temperature\\": 0.7 }"
                 + "}";
 
@@ -191,10 +179,89 @@ public class Main {
   }
 }
 
+// ─── Component ────────────────────────────────────────────────────────────────
 export default function ApiDocsPage() {
   const [copied, setCopied] = useState(false)
+  const [activeModelFilter, setActiveModelFilter] = useState("all")
+  const [models, setModels] = useState<ApiModel[]>([])
+  const [loadingModels, setLoadingModels] = useState(true)
+  const [expandedModels, setExpandedModels] = useState<Record<string, boolean>>({})
   const { user } = useUser()
+
+  const toggleExpand = (id: string) => {
+    setExpandedModels(prev => ({ ...prev, [id]: !prev[id] }))
+  }
   const accountHref = user ? '/profile' : '/sign-in'
+
+  // Fetch models from backend — cap at 7 text, 7 image, 3 video, 3 audio (20 total)
+  useEffect(() => {
+    const LIMITS: Record<string, number> = {
+      text: 7, image: 7, video: 3, audio: 3,
+    }
+
+    const fetchModels = async () => {
+      try {
+        const baseUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'https://payload.rentprompts.com'
+        // Only fetch the 5-6 fields we actually need — drop heavy fields
+        const fields = [
+          'name', 'type', 'description', 'cost',
+          'commision', 'commissionapplicable',
+          'imageinput', 'imageinputopt',
+          'videoinput', 'videoinputopt',
+          'inputTokenRate', 'costPerSecond',
+        ]
+        const selectParams = fields.map(f => `select[${f}]=true`).join('&')
+        const res = await fetch(`${baseUrl}/api/models/getAll?${selectParams}`, {
+          next: { revalidate: 300 },
+        } as RequestInit)
+        if (!res.ok) throw new Error('Failed to fetch models')
+        const json = await res.json()
+        const all: ApiModel[] = json.data ?? []
+
+        // Track how many we've taken per category
+        const counts: Record<string, number> = {}
+        const sliced: ApiModel[] = []
+        for (const model of all) {
+          const limit = LIMITS[model.type]
+          if (limit === undefined) continue          // skip vision / unknown
+          const taken = counts[model.type] ?? 0
+          if (taken < limit) {
+            // Prune the model object to only have the fields we need
+            const prunedModel: ApiModel = {
+              id: model.id,
+              name: model.name,
+              type: model.type,
+              description: model.description,
+              cost: model.cost,
+              inputTokenRate: model.inputTokenRate,
+              outputTokenRate: model.outputTokenRate,
+              baseImageRate: model.baseImageRate,
+              costPerSecond: model.costPerSecond,
+              imageinput: model.imageinput,
+              imageinputopt: model.imageinputopt,
+              videoinput: model.videoinput,
+              videoinputopt: model.videoinputopt,
+              commision: model.commision,
+              commissionapplicable: model.commissionapplicable,
+            }
+            sliced.push(prunedModel)
+            counts[model.type] = taken + 1
+          }
+          // Stop early if all buckets are full
+          const done = Object.keys(LIMITS).every(t => (counts[t] ?? 0) >= LIMITS[t])
+          if (done) break
+        }
+
+        setModels(sliced)
+      } catch (err) {
+        console.error('Error fetching models:', err)
+        toast.error('Could not load models list')
+      } finally {
+        setLoadingModels(false)
+      }
+    }
+    fetchModels()
+  }, [])
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text)
@@ -202,6 +269,10 @@ export default function ApiDocsPage() {
     toast.success("Copied to clipboard")
     setTimeout(() => setCopied(false), 2000)
   }
+
+  const filteredModels = activeModelFilter === "all"
+    ? models
+    : models.filter(m => m.type === activeModelFilter)
 
   return (
     <>
@@ -223,7 +294,7 @@ export default function ApiDocsPage() {
           <ol className="list-decimal pl-10 mb-6 space-y-2">
             <li>Log in to your <Link href={accountHref} className="text-primary hover:underline">RentPrompts Account</Link>.</li>
             <li>Go to your <strong>Profile</strong> (Click your avatar on the top right).</li>
-            <li>Click <strong>"Generate API Key"</strong>.</li>
+            <li>Click <strong>&quot;Generate API Key&quot;</strong>.</li>
             <li>Copy your key and keep it secure.</li>
           </ol>
 
@@ -231,49 +302,149 @@ export default function ApiDocsPage() {
           <h2 className="text-2xl font-semibold mb-2 text-card-foreground">
             2. Available Models
           </h2>
-          <p className="pl-4 mb-6 text-gray-400">
+          <p className="pl-4 mb-4 text-gray-400">
             Below are most popular models. You can use any model using their names.
           </p>
+
+          {/* Filter Pills */}
+          <div className="pl-4 mb-3">
+            <div className="flex gap-2 flex-wrap">
+              {MODEL_FILTER_TABS.map(tab => {
+                const count = tab.value === "all"
+                  ? models.length
+                  : models.filter(m => m.type === tab.value).length
+                return (
+                  <button
+                    key={tab.value}
+                    onClick={() => setActiveModelFilter(tab.value)}
+                    className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all border ${
+                      activeModelFilter === tab.value
+                        ? "bg-primary text-white border-primary shadow-md"
+                        : "bg-transparent text-gray-400 border-gray-700 hover:border-gray-500 hover:text-gray-200"
+                    }`}
+                  >
+                    {tab.label}
+                    <span className={`ml-1.5 text-xs px-1.5 py-0.5 rounded-full ${
+                      activeModelFilter === tab.value ? "bg-white/20" : "bg-gray-800"
+                    }`}>
+                      {count}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
           <div className="pl-4 mb-8">
             <div className="overflow-x-auto border border-gray-700 rounded-lg no-scrollbar">
-            <table className="min-w-[800px] w-full text-sm text-left">
-              <thead className="bg-gray-800 text-gray-200 font-semibold">
-                <tr>
-                  <th className="px-4 py-3 border-b border-gray-700">Model Name</th>
-                  <th className="px-4 py-3 border-b border-gray-700">Type</th>
-                  <th className="px-4 py-3 border-b border-gray-700">Task</th>
-                  <th className="px-4 py-3 border-b border-gray-700">Input/Output</th>
-                  <th className="px-4 py-3 border-b border-gray-700">Cost (Est.)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {modelsData.map((model, index) => (
-                  <tr key={index} className="border-b border-gray-800 hover:bg-gray-800/30">
-                    <td className="px-4 py-3 font-mono text-white font-medium">{model.name}</td>
-                    <td className="px-4 py-3 text-gray-300">{model.type}</td>
-                    <td className="px-4 py-3">{model.task}</td>
-                    <td className="px-4 py-3">
-                        <div>In: {model.input}</div>
-                        <div>Out: {model.output}</div>
-                    </td>
-                    <td className="px-4 py-3 text-gray-400">
-                        <div className="flex items-center gap-1">
-                            <span className="font-semibold text-gray-200">{model.cost}</span>
-                            <Image
+              <table className="min-w-[800px] w-full text-sm text-left">
+                <thead className="bg-gray-800 text-gray-200 font-semibold">
+                  <tr>
+                    <th className="px-4 py-3 border-b border-gray-700">Model Name</th>
+                    <th className="px-4 py-3 border-b border-gray-700">Type</th>
+                    <th className="px-4 py-3 border-b border-gray-700">Description</th>
+                    <th className="px-4 py-3 border-b border-gray-700">Input/Output</th>
+                    <th className="px-4 py-3 border-b border-gray-700">Cost (Est.)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {loadingModels ? (
+                    Array.from({ length: 7 }).map((_, index) => (
+                      <tr key={`skeleton-${index}`} className="border-b border-gray-800 animate-pulse">
+                        <td className="px-4 py-4">
+                          <div className="h-4 bg-gray-700/60 rounded w-28"></div>
+                        </td>
+                        <td className="px-4 py-4">
+                          <div className="h-4 bg-gray-700/60 rounded w-24"></div>
+                        </td>
+                        <td className="px-4 py-4 max-w-[220px]">
+                          <div className="h-3 bg-gray-700/60 rounded w-full mb-2"></div>
+                          <div className="h-3 bg-gray-700/60 rounded w-5/6"></div>
+                        </td>
+                        <td className="px-4 py-4">
+                          <div className="h-3 bg-gray-700/60 rounded w-16 mb-1.5"></div>
+                          <div className="h-3 bg-gray-700/60 rounded w-12"></div>
+                        </td>
+                        <td className="px-4 py-4">
+                          <div className="flex items-center gap-1.5">
+                            <div className="h-4 bg-gray-700/60 rounded w-10"></div>
+                            <div className="w-4 h-4 rounded-full bg-gray-700/60"></div>
+                            <div className="h-3 bg-gray-700/60 rounded w-14"></div>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  ) : filteredModels.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-4 py-8 text-center text-gray-500">
+                        No models found.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredModels.map((model) => {
+                      const isLong = model.description && model.description.trim().split(/\s+/).length > 8
+                      const isExpanded = expandedModels[model.id]
+                      return (
+                        <tr key={model.id} className="border-b border-gray-800 hover:bg-gray-800/30">
+                          <td className="px-4 py-3 font-mono text-white font-medium">{model.name}</td>
+                          <td className="px-4 py-3 text-gray-300">
+                            {TYPE_LABEL[model.type] ?? model.type}
+                          </td>
+                          <td className="px-4 py-3 text-gray-400 max-w-[220px]">
+                            <div>
+                              {isLong
+                                ? (isExpanded ? model.description : truncateWords(model.description, 8))
+                                : model.description
+                              }
+                              {isLong && (
+                                <button
+                                  onClick={() => toggleExpand(model.id)}
+                                  className="text-gray-400 hover:text-gray-200 underline transition-colors ml-1.5 font-medium inline-block text-xs"
+                                >
+                                  {isExpanded ? "Read Less" : "Read More"}
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3">
+                            <div>
+                              In: {(() => {
+                                const inputs = ["Text"]
+                                if (model.imageinput || model.imageinputopt) inputs.push("Image")
+                                if (model.videoinput || model.videoinputopt) inputs.push("Video")
+                                return inputs.join(", ")
+                              })()}
+                            </div>
+                            <div>Out: {TYPE_LABEL[model.type]?.split(" ")[0] ?? model.type}</div>
+                          </td>
+                          <td className="px-4 py-3 text-gray-400">
+                            <div className="flex items-center gap-1">
+                              <span className="font-semibold text-gray-200">
+                                {(() => {
+                                  const rawCost = (model.type === "video" || model.type === "audio") && model.costPerSecond
+                                    ? (model.costPerSecond + (model.commision ?? 0))
+                                    : parseFloat(model.cost as any)
+                                  if (isNaN(rawCost)) return model.cost
+                                  return rawCost % 1 === 0 ? rawCost.toString() : rawCost.toFixed(2)
+                                })()}
+                              </span>
+                              <Image
                                 src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                                 alt="Joules"
                                 width={16}
                                 height={16}
                                 className="w-4 h-4"
-                            />
-                            <span className="text-xs">{model.unit}</span>
-                        </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                              />
+                              <span className="text-xs">{getCostUnit(model)}</span>
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
 
           {/* 3. Usage Guide */}
