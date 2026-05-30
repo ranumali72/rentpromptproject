@@ -400,12 +400,12 @@ function LightDeviceGallery({
   return (
     <Link
       href={href}
-      className={`group relative flex aspect-[16/10] sm:aspect-[21/9] lg:aspect-auto lg:h-full w-full items-center justify-center overflow-hidden rounded-3xl bg-transparent ${className}`}
+      className={`group relative flex aspect-[16/10] sm:aspect-[21/9] lg:aspect-auto lg:h-full w-full items-center justify-center overflow-hidden rounded-3xl bg-white border border-zinc-200/50 ${className}`}
     >
       <img
         src={`/images/${item.slug}.png`}
         alt={`${item.name} showcase`}
-        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+        className="h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.025]"
       />
     </Link>
   );
