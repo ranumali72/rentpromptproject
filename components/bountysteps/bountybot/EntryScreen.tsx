@@ -72,6 +72,7 @@ export default function EntryScreen({ onStartManual, onStartBot, isGuest = false
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounty-guest/start`,
         {
           method: 'POST',
+          credentials: 'include', // required: saves rp_guest_id cookie for cross-origin deployments
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ fingerprintId: fingerprintIdRef.current }),
         },
@@ -84,7 +85,8 @@ export default function EntryScreen({ onStartManual, onStartBot, isGuest = false
       }
 
       if (res.status === 429) {
-        router.push('/sign-in?callbackUrl=/dashboard/bounty/create%3Fmode%3Dbot')
+        // Rate-limited — prompt sign-in so they get full account sessions
+        router.push(`/sign-in?callbackUrl=${encodeURIComponent('/dashboard/bounty/create?mode=bot')}`)
         return
       }
 
@@ -143,7 +145,7 @@ export default function EntryScreen({ onStartManual, onStartBot, isGuest = false
       <div className="relative flex flex-col items-center justify-center min-h-[80vh] w-full px-4 py-8 animate-in fade-in duration-500">
         <div className="absolute top-4 left-4 sm:top-6 sm:left-6">
           <button
-            onClick={() => router.push('/dashboard/bounty')}
+            onClick={() => router.push('/bounties')}
             className="flex items-center gap-1.5 text-sm font-medium transition-opacity hover:opacity-70 text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft size={16} />
@@ -183,7 +185,7 @@ export default function EntryScreen({ onStartManual, onStartBot, isGuest = false
     <div className="relative flex flex-col items-center justify-center min-h-[80vh] w-full px-4 py-8 animate-in fade-in duration-500">
       <div className="absolute top-4 left-4 sm:top-6 sm:left-6">
         <button
-          onClick={() => router.push(isGuest ? '/' : '/dashboard/bounty')}
+          onClick={() => router.push(isGuest ? '/bounties' : '/dashboard/bounty')}
           className="flex items-center gap-1.5 text-sm font-medium transition-opacity hover:opacity-70 text-muted-foreground hover:text-foreground"
           aria-label="Go back"
         >

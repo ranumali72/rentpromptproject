@@ -40,7 +40,7 @@ export default function CreateBountyLayout({ user, isGuest = false, botOnlyMode 
   })
 
   return (
-    <div className={`w-full h-full flex flex-col ${mode === 'bot' ? 'p-0 my-0' : 'px-4 my-2'}`}>
+    <div className={`w-full h-full flex flex-col ${mode === 'bot' ? 'p-0 my-0' : 'my-2'}`}>
       {mode === 'entry' && (
         <div className="h-full">
           <EntryScreen

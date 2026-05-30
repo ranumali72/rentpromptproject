@@ -156,7 +156,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
                   className="w-4 h-4 flex-shrink-0"
                   loading="lazy"
                 />
-                <span className="text-xl font-extrabold text-primary tabular-nums leading-none">
+                <span className="text-xl font-extrabold text-foreground tabular-nums leading-none">
                   {(bounty?.estimatedPrice ?? 0).toLocaleString()}
                 </span>
               </div>
@@ -165,7 +165,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
           </div>
 
           {/* Row 3: Title */}
-          <h3 className="text-base font-bold text-foreground leading-snug line-clamp-2 mb-2 group-hover:text-primary transition-colors capitalize pr-2">
+          <h3 className="text-base font-bold text-foreground leading-snug line-clamp-2 mb-2 capitalize pr-2">
             {bounty?.title || 'Untitled Bounty'}
           </h3>
 

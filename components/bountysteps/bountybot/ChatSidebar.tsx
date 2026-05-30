@@ -11,6 +11,7 @@ import { CustomDialogWithDash } from '@/components/bountysteps/CustomDialog'
 import ConfirmationModal from '@/components/ui/dashboard/confirmdelete'
 
 import { useUser } from '@/app/context/UserContext'
+import { useAuthModal } from '@/components/Auth/AuthModal'
 import { useTheme } from '@/hooks/useTheme'
 import { useVoiceInput } from '@/hooks/useVoiceInput'
 import { useEndChatSessionOnExit } from '@/hooks/useDeleteCookie'
@@ -83,7 +84,7 @@ export function renderMarkdown(text: string, onPublish?: () => void, onModify?: 
         ? new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(numValue)
         : digits
       
-      return `${formattedNum} <img src="/coin-png.png" alt="" class="inline-block w-[14px] h-[14px] -mt-0.5 -rotate-45" /> Joules`
+      return `${formattedNum} <img src="${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp" alt="" class="inline-block w-[14px] h-[14px] -mt-0.5 -rotate-45" /> Joules`
     })
     
     return str
@@ -304,7 +305,7 @@ export function renderMarkdown(text: string, onPublish?: () => void, onModify?: 
         <div key={key++} className="mt-2 mb-5 border-l-2 border-indigo-400/60 pl-3 max-w-lg">
           <div className="flex items-start gap-3">
             <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-500/10 border border-indigo-500/15 shrink-0 mt-0.5">
-              <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.png`} alt="Joules" width={16} height={16} className="-rotate-45" />
+              <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={16} height={16} className="-rotate-45" />
             </div>
             <div>
               <div className="text-[10px] font-semibold text-indigo-300 uppercase tracking-[0.16em] mb-1">Budget Rationale</div>
@@ -632,6 +633,7 @@ function restoreMessages(
 
 export default function ChatSidebar({ formData, setFormData, onBack, isGuest = false, openHistory = false }: ChatSidebarProps) {
   const { user, setUser } = useUser() || {}
+  const { openModal } = useAuthModal()
   const { isIndigoTheme, getThemeValue } = useTheme()
   const router = useRouter()
 
@@ -675,6 +677,7 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
   const [historyPage, setHistoryPage] = useState(1)
   const [historyHasMore, setHistoryHasMore] = useState(false)
   const [showHistoryDropdown, setShowHistoryDropdown] = useState(false)
+  const [historyDropdownPos, setHistoryDropdownPos] = useState<{ top: number; right: number }>({ top: 64, right: 16 })
   const [historySearch, setHistorySearch] = useState('')
   const [isReadOnlySession, setIsReadOnlySession] = useState(false)
   const [isCurrentSessionCharged, setIsCurrentSessionCharged] = useState(false)
@@ -946,6 +949,14 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
     if (showHistoryDropdown) {
       setShowHistoryDropdown(false)
       return
+    }
+    // Capture button position so the fixed dropdown is anchored to it
+    if (historyDropdownRef.current) {
+      const rect = historyDropdownRef.current.getBoundingClientRect()
+      setHistoryDropdownPos({
+        top: rect.bottom + 8,
+        right: Math.max(8, window.innerWidth - rect.right),
+      })
     }
     setHistorySearch('')
     setShowHistoryDropdown(true)
@@ -1308,6 +1319,7 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
           try {
             const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounty-guest/start`, {
               method: 'POST',
+              credentials: 'include', // required: saves rp_guest_id cookie for cross-origin deployments
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ fingerprintId: fingerprintIdRef.current }),
             })
@@ -1335,7 +1347,8 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
             }
 
             if (res.status === 429) {
-              router.push('/sign-in?callbackUrl=/dashboard/bounty/create%3Fmode%3Dbot')
+              // Rate-limited — prompt sign-in so they can use full account sessions
+              router.push(`/sign-in?callbackUrl=${encodeURIComponent('/dashboard/bounty/create?mode=bot')}`)
               return
             }
 
@@ -2456,7 +2469,13 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
 
               {showHistoryDropdown && (
                 <div
-                  className="absolute right-0 top-[46px] z-[120] w-[320px] md:w-[360px] rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl overflow-visible"
+                  style={{
+                    position: 'fixed',
+                    top: historyDropdownPos.top,
+                    right: historyDropdownPos.right,
+                    maxWidth: 'min(360px, calc(100vw - 32px))',
+                  }}
+                  className="z-[9999] w-[360px] rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl overflow-hidden"
                   onMouseDown={(e) => e.stopPropagation()}
                 >
                   <div className="px-3 py-2 border-b border-border bg-popover">
@@ -2567,19 +2586,12 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
               <>
                 <button
                   onClick={() => setFeedbackOpen(true)}
-                  className="hidden sm:flex items-center gap-1.5 text-xs px-4 py-2 rounded-lg border border-gray-700 bg-gray-800 text-gray-300 transition-all hover:bg-gray-700 font-medium whitespace-nowrap"
+                  className="flex items-center gap-1.5 text-xs px-4 py-2 rounded-lg border border-gray-700  transition-all  bg-transparent font-medium whitespace-nowrap"
                 >
                   Share Feedback
                 </button>
                 <button
-                  onClick={() => {
-                    if (isMemoryExhausted || sessionCreditsLeft === 0) {
-                      setGuestModalIntent('session_ended')
-                    } else {
-                      setGuestModalIntent('publish')
-                    }
-                    setGuestModalOpen(true)
-                  }}
+                  onClick={() => openModal()}
                   className="flex items-center gap-1.5 text-xs px-4 py-2 rounded-lg font-semibold transition-all bg-indigo-600 hover:bg-indigo-500 text-white"
                 >
                   {isMemoryExhausted || sessionCreditsLeft === 0 ? 'Sign in for Free Sessions' : 'Sign in'}
@@ -2735,9 +2747,7 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
                 <div
                   className={`relative text-[15px] leading-relaxed break-words whitespace-pre-wrap transition-opacity duration-200 ${
                     msg.type === 'user'
-                      ? msg.clarificationAnswers
-                        ? 'shadow-sm rounded-2xl rounded-tr-sm bg-indigo-600 text-white px-3.5 pt-2.5 pb-2.5'
-                        : 'shadow-sm rounded-2xl rounded-tr-sm bg-indigo-600 text-white px-3 pb-1.5'
+                      ? 'shadow-sm rounded-2xl rounded-tr-sm bg-indigo-600 text-white px-3 py-1.5'
                       : 'text-gray-200 w-full px-3 pb-1.5'
                   }`}
                 >
@@ -3221,6 +3231,8 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
 
         <CustomDialogWithDash
           isOpen={showPublishConfirm}
+          isPublish={true}
+          joules={Number(formData?.estimatedPrice) || 0}
           onClose={() => setShowPublishConfirm(false)}
           onConfirm={() => {
             setShowPublishConfirm(false)

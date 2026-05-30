@@ -392,6 +392,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   }
 
   const handleSendFinalSubmission = async () => {
+    // Hard guard against double-submit — React disabled state has a brief race window
+    if (isUploading) return
     if (!finalSubmissionPreview || !selectedApplicant || !user || !isValidId(user.id)) {
       setError('Invalid user or applicant')
       return
@@ -403,7 +405,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       // 1. Upload the file first
       const { smartUpload } = await import('@/lib/utils/presignedUpload')
       const uploadData = await smartUpload(finalSubmissionPreview.file, 'product_files')
-      const uploadedFileId = (uploadData as any).doc?.id || uploadData.id
+      // uploadData.id is always the Payload doc ID — consistent across presigned & legacy paths
+      const uploadedFileId = uploadData.id
 
       // 2. Submit via the secure custom endpoint — NEVER call PATCH /api/bounties/:id directly
       //    (the raw Payload endpoint has no per-applicant guards and would allow any authenticated
@@ -436,7 +439,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   notes: submissionNotes || '',
                   status: 'pending',
                   filename: finalSubmissionPreview.filename,
-                  url: (uploadData as any).doc?.url,
+                  url: uploadData.url,
                 },
               ],
             }

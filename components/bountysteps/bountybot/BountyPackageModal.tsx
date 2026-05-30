@@ -124,7 +124,7 @@ export const BountyPackageModal = ({
                   <span className="flex items-center font-bold text-lg text-yellow-400">
                     {option.cost}
                     <Image
-                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.png`}
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                       alt="coin"
                       width={16}
                       height={16}

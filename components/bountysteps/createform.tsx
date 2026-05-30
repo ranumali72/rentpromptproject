@@ -245,13 +245,13 @@ function BountyPreview({ formData }: { formData: any }) {
 const Field = ({ label, required, hint, error, children }: {
   label: string; required?: boolean; hint?: string; error?: string; children: React.ReactNode
 }) => (
-  <div className="flex flex-col gap-1">
-    <label className="text-sm font-medium text-foreground">
+  <div className="flex flex-col gap-1 w-full min-w-0">
+    <label className="text-sm font-medium text-foreground break-words">
       {label} {required && <span className="text-destructive">*</span>}
     </label>
     {children}
-    {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
-    {error && <p className="text-xs text-destructive flex items-center gap-1"><AlertCircle className="w-3 h-3 flex-shrink-0" />{error}</p>}
+    {hint && !error && <p className="text-xs text-muted-foreground break-words">{hint}</p>}
+    {error && <p className="text-xs text-destructive flex items-center gap-1 break-words"><AlertCircle className="w-3 h-3 flex-shrink-0" />{error}</p>}
   </div>
 )
 
@@ -548,21 +548,21 @@ export default function CreateBountyForm() {
     <>
       <button
         onClick={() => setIsModalOpen(true)}
-        className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors px-4 py-2 rounded-lg hover:bg-secondary/60"
+        className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors px-3 py-2 rounded-lg hover:bg-secondary/60 flex-shrink-0"
       >
         Cancel
       </button>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 flex-shrink-0">
         <button
           onClick={() => {
             if (formData.status === 'approved') handleSubmitWrapper('submit')
             else { setClickedButton('submit'); setSubmitConfirmModal(true) }
           }}
           disabled={isFormIncomplete || clickedButton === 'publish'}
-          className="h-9 px-5 rounded-lg text-sm font-semibold bg-secondary text-foreground border border-border hover:bg-secondary/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          className="h-9 px-3 sm:px-5 rounded-lg text-xs sm:text-sm font-semibold bg-secondary text-foreground border border-border hover:bg-secondary/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 whitespace-nowrap"
         >
           {isLoading && clickedButton === 'submit'
-            ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving…</>
+            ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /><span className="hidden sm:inline"> Saving…</span></>
             : id ? 'Update' : 'Save Draft'}
         </button>
         <button
@@ -571,10 +571,10 @@ export default function CreateBountyForm() {
             else { setClickedButton('publish'); setSubmitConfirmModal(true) }
           }}
           disabled={isFormIncomplete || clickedButton === 'submit'}
-          className="h-9 px-6 rounded-lg text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-sm shadow-primary/20"
+          className="h-9 px-4 sm:px-6 rounded-lg text-xs sm:text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 whitespace-nowrap shadow-sm shadow-primary/20"
         >
           {isLoading && clickedButton === 'publish'
-            ? <><Loader2 className="w-4 h-4 animate-spin" /> Publishing…</>
+            ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /><span className="hidden sm:inline"> Publishing…</span></>
             : 'Publish'}
         </button>
       </div>
@@ -594,14 +594,14 @@ export default function CreateBountyForm() {
         action bar (~64px), so the outer scroll container never needs
         to scroll on desktop. Sidebar and header remain untouched.
       */}
-      <div className="w-full">
+      <div className="w-full overflow-x-hidden">
 
         {/* ── Split panels ───────────────────────────────────────────────────── */}
         <div className="grid grid-cols-1 lg:grid-cols-2 lg:divide-x lg:divide-border/40 lg:h-[calc(100vh-160px)]">
 
           {/* ═══ LEFT: form fields ═══ */}
-          <div className="lg:overflow-y-auto lg:no-scrollbar px-0 md:px-8 py-6">
-            <div className="w-full space-y-5">
+          <div className="lg:overflow-y-auto lg:no-scrollbar px-4 md:px-8 py-6 pb-24 lg:pb-6 min-w-0">
+            <div className="w-full min-w-0 space-y-5">
 
               {/* Title */}
               <Field label="Bounty Title" required hint="Keep it short and descriptive." error={errors.title}>
@@ -685,7 +685,7 @@ export default function CreateBountyForm() {
                             </div>
                             <div className="flex items-center gap-1 flex-shrink-0">
                               <span className={`text-xs font-bold ${active ? 'text-primary' : 'text-muted-foreground'}`}>{uc.price}</span>
-                              <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.png`} width={13} height={13} alt="J" className="-rotate-45" />
+                              <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} width={13} height={13} alt="J" className="-rotate-45" />
                             </div>
                           </button>
                         )
@@ -727,7 +727,7 @@ export default function CreateBountyForm() {
               </div>
 
               {/* Dates */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="Completion Deadline" required error={errors.completionDate}>
                   <DateInput
                     name="completionDate" min={today}
@@ -825,7 +825,7 @@ export default function CreateBountyForm() {
               </Field>
 
               {/* Terms */}
-              <div className="flex items-start gap-3 rounded-xl border border-border bg-secondary/20 p-3.5">
+              <div className="flex items-start gap-3 rounded-xl border border-border bg-secondary/20 p-3.5 min-w-0">
                 <input
                   type="checkbox" name="termsAccepted" id="terms"
                   checked={Boolean(formData.termsAccepted)}
@@ -847,8 +847,8 @@ export default function CreateBountyForm() {
           </div>
 
           {/* ═══ RIGHT: live preview ═══ */}
-          <div className="lg:overflow-y-auto lg:no-scrollbar px-0 md:px-8 py-6 border-t border-border/30 lg:border-t-0 bg-secondary/5">
-            <div className="w-full">
+          <div className="lg:overflow-y-auto lg:no-scrollbar px-4 md:px-8 py-6 pb-24 lg:pb-6 border-t border-border/30 lg:border-t-0 bg-secondary/5 min-w-0">
+            <div className="w-full min-w-0">
               <BountyPreview formData={formData} />
             </div>
           </div>
@@ -861,7 +861,7 @@ export default function CreateBountyForm() {
         </div>
 
         {/* ── Mobile: fixed viewport bottom bar ─────────────────────────────── */}
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-[100] flex items-center justify-between gap-3 border-t border-border bg-card/95 backdrop-blur-md px-4 py-3 safe-area-pb">
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-[100] flex items-center justify-between gap-2 border-t border-border bg-card/95 backdrop-blur-md px-3 py-3 safe-area-pb min-w-0 overflow-hidden">
           <ActionButtons />
         </div>
 

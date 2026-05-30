@@ -284,7 +284,7 @@ const BudgetOptionCard = ({
         </div>
         <div className="shrink-0 rounded-2xl border border-white/6 bg-black/15 px-3 py-2 text-left sm:text-right">
           <div className="flex items-center gap-1.5 text-2xl font-bold text-foreground sm:justify-end">
-            <Image src="/coin-png.png" alt="" width={18} height={18} className="rounded-full" />
+            <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="" width={18} height={18} className="rounded-full" />
             {option.price.toLocaleString()}
           </div>
           <div className="flex items-center gap-1.5 sm:justify-end">
@@ -1347,7 +1347,7 @@ export const ARIAMessageRenderer = ({
                        />
                      ) : (
 	                       <span className="flex w-fit items-center gap-1.5 rounded-xl border border-white/6 bg-white/[0.04] px-2.5 py-1.5 text-sm font-medium text-foreground">
-                          <Image src="/coin-png.png" alt="" width={16} height={16} className="rounded-full" />
+                          <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="" width={16} height={16} className="rounded-full" />
                           {comp.bounty.estimatedPrice ? `${Number(comp.bounty.estimatedPrice).toLocaleString()} Joules` : 'TBD'}
                        </span>
                      )}
@@ -1626,7 +1626,7 @@ export const ARIAMessageRenderer = ({
                   <div className="rounded-2xl border border-white/6 bg-black/12 p-2.5">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                       <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/8 bg-background px-3">
-                        <Image src="/coin-png.png" alt="" width={16} height={16} className="shrink-0 rounded-full" />
+                        <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="" width={16} height={16} className="shrink-0 rounded-full" />
                         <input
                           type="text"
                           inputMode="numeric"
@@ -1781,7 +1781,7 @@ export const ARIAMessageRenderer = ({
                 <div className="text-left sm:text-right">
                   <span className="text-xs text-muted-foreground uppercase tracking-wide">Total Budget</span>
                   <div className="flex items-center gap-2 text-2xl font-bold text-indigo-400 sm:justify-end">
-                    <Image src="/coin-png.png" alt="" width={24} height={24} className="rounded-full" />
+                    <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="" width={24} height={24} className="rounded-full" />
                     {sections.budget.total.toLocaleString()} Joules
                   </div>
                 </div>

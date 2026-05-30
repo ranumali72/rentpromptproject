@@ -181,7 +181,7 @@ const StepOne = ({ formData, setFormData, errors, setErrors, id, validateStepOne
                         </p>
                         <div className="flex -rotate-45">
                           <Image
-                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.png`}
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                             width={20}
                             height={20}
                             alt="Coin"
