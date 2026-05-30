@@ -21,7 +21,15 @@ export default function LandingPage({
     <>
       {/* ============================== HERO ============================== */}
       <section className="relative overflow-hidden pb-24 pt-12 max-[720px]:pb-16 max-[720px]:pt-9">
-        <Aurora className="opacity-[0.3]" />
+        {/* Faint dotted grid background for developer aesthetic */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{
+            backgroundImage: "radial-gradient(rgba(255,255,255,0.15) 1px, transparent 1px)",
+            backgroundSize: "24px 24px",
+          }}
+        />
         <div className="relative mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
           {/* breadcrumb */}
           <Link
@@ -38,7 +46,7 @@ export default function LandingPage({
               <Eyebrow>{item.hero.eyebrow}</Eyebrow>
               <h1 className="mb-6 font-display text-[clamp(38px,5.2vw,68px)] font-normal leading-[0.99] tracking-[-0.03em] text-[#f5f1ea]">
                 {item.hero.title}
-                <em className="not-italic italic text-[#a78bfa]">{item.hero.titleEm}</em>
+                <em className="bg-gradient-to-r from-[#c4b5fd] to-[#818cf8] bg-clip-text text-transparent not-italic italic">{item.hero.titleEm}</em>
                 {item.hero.titleTail}
               </h1>
               <p className="mb-9 max-w-[560px] text-[19px] leading-[1.6] text-[#cdc8e0]">{item.hero.lede}</p>

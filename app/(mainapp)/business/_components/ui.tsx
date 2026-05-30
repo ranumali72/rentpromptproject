@@ -20,6 +20,14 @@ export function ArrowRight({ className = "" }: { className?: string }) {
   );
 }
 
+export function LongArrowRight({ className = "" }: { className?: string }) {
+  return (
+    <svg className={`transition-transform duration-300 ${className}`} width="26" height="12" viewBox="0 0 28 14" fill="none" stroke="currentColor" strokeWidth={2}>
+      <path d="M2 7h24M19 1l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function ArrowLeft({ className = "" }: { className?: string }) {
   return (
     <svg className={className} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -44,25 +52,57 @@ type BtnProps = {
 };
 
 // Shared button styling — reused by <Btn> (links) and <CtaButton> (modal triggers).
+// The fill is an animated pseudo-element that wipes up from the bottom on hover
+// (a real fill animation, not an instant background-color swap).
 export const BTN_BASE =
-  "inline-flex items-center gap-2.5 px-[26px] py-[15px] rounded-full text-[15px] font-medium border border-transparent transition-all hover:-translate-y-0.5 cursor-pointer";
+  "group relative isolate overflow-hidden inline-flex items-center gap-3.5 px-8 py-3.5 rounded-full text-[14px] font-semibold border transition-[color,transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 cursor-pointer select-none custom-cta-btn";
+
 export const btnVariant = (variant: "primary" | "ghost") =>
   variant === "primary"
-    ? "bg-[#f5f1ea] text-[#0a0414] hover:bg-[#a78bfa] hover:text-[#f5f1ea]"
-    : "bg-transparent text-[#f5f1ea] border border-[#f5f1ea]/40 hover:bg-[#f5f1ea] hover:text-[#0a0414]";
+    ? "bg-transparent text-white border-[#ea580c] [--bg-fill:#ea580c]"
+    : "bg-transparent text-[#f5f1ea] border-[#a78bfa]/40 [--bg-fill:#6d28d9] hover:border-[#7c3aed]";
 
 export function Btn({ href, children, variant = "primary", external }: BtnProps) {
   const cls = btnVariant(variant);
   const base = BTN_BASE;
+  const styleTag = (
+    <style dangerouslySetInnerHTML={{ __html: `
+      .custom-cta-btn {
+        position: relative !important;
+        isolate: isolate !important;
+        overflow: hidden !important;
+      }
+      .custom-cta-btn::before {
+        content: '' !important;
+        position: absolute !important;
+        inset: 0 !important;
+        z-index: -10 !important;
+        border-radius: 9999px !important;
+        background-color: var(--bg-fill) !important;
+        transform: scale(1.35) skewX(-20deg) translateX(-150%) translateY(0) !important;
+        opacity: 0 !important;
+        /* Exit transition: 0ms delay, fast 600ms reset */
+        transition: transform 600ms cubic-bezier(0.25, 1, 0.33, 1) 0ms, opacity 600ms cubic-bezier(0.25, 1, 0.33, 1) 0ms !important;
+      }
+      .custom-cta-btn:hover::before {
+        transform: scale(1.35) skewX(-20deg) translateX(0) translateY(0) !important;
+        opacity: 1 !important;
+        /* Hover entrance transition: smooth 850ms glide starting instantly */
+        transition: transform 850ms cubic-bezier(0.25, 1, 0.33, 1) 0ms, opacity 850ms cubic-bezier(0.25, 1, 0.33, 1) 0ms !important;
+      }
+    `}} />
+  );
   if (external) {
     return (
       <a href={href} target="_blank" rel="noopener" className={`${base} ${cls}`}>
+        {styleTag}
         {children}
       </a>
     );
   }
   return (
     <Link href={href} className={`${base} ${cls}`}>
+      {styleTag}
       {children}
     </Link>
   );

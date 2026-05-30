@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PRODUCTS, SERVICES } from "../_data";
 import CatalogueCard from "./CatalogueCard";
+import ReferenceShowcase from "./ReferenceShowcase";
 import { Reveal, Stagger, StaggerItem, Aurora } from "./motion";
 import { Btn, ArrowRight, ArrowLeft } from "./ui";
 import CtaButton from "./CtaButton";
@@ -24,7 +25,7 @@ const COPY: Record<
     title: (
       <>
         Finished products you <br className="hidden sm:block" />
-        can <em className="not-italic italic text-[#a78bfa]">own &amp; self-host.</em>
+        can <em className="bg-gradient-to-r from-[#c4b5fd] to-[#818cf8] bg-clip-text text-transparent not-italic italic">own &amp; self-host.</em>
       </>
     ),
     sub: "Boring, reliable tools your business runs on — built by operators, maintained by the community. Buy one, plug it in, self-host on day one. Each entry below has its own page, so you can evaluate it on its own terms.",
@@ -46,7 +47,7 @@ const COPY: Record<
     title: (
       <>
         An execution partner, <br className="hidden sm:block" />
-        <em className="not-italic italic text-[#a78bfa]">catalogued</em> the way you buy.
+        <em className="bg-gradient-to-r from-[#c4b5fd] to-[#818cf8] bg-clip-text text-transparent not-italic italic">catalogued</em> the way you buy.
       </>
     ),
     sub: "When you don't want a product off the shelf, we build it. Six service tracks across the full AI stack — each with its own page, each sellable on its own. Your cloud or on-prem. Full control. Full security.",
@@ -76,7 +77,15 @@ export default function CatalogueIndex({ kind }: { kind: Kind }) {
     <>
       {/* ============================== MASTHEAD ============================== */}
       <section className="relative overflow-hidden pt-10 max-[720px]:pt-7">
-        <Aurora className="opacity-[0.35]" />
+        {/* Faint dotted grid background for developer aesthetic */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{
+            backgroundImage: "radial-gradient(rgba(255,255,255,0.15) 1px, transparent 1px)",
+            backgroundSize: "24px 24px",
+          }}
+        />
         {/* fine engraving grid, masked to fade out */}
         <div
           aria-hidden
@@ -186,16 +195,7 @@ export default function CatalogueIndex({ kind }: { kind: Kind }) {
       {/* ============================== GRID ============================== */}
       <section className="pb-24 pt-8 max-[720px]:pb-16">
         <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
-          <Stagger className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:auto-rows-fr lg:grid-cols-3">
-            <StaggerItem className="lg:col-span-2 lg:row-span-2">
-              <CatalogueCard item={featured} hrefBase={hrefBase} index={1} featured />
-            </StaggerItem>
-            {rest.map((it, i) => (
-              <StaggerItem key={it.slug}>
-                <CatalogueCard item={it} hrefBase={hrefBase} index={i + 2} />
-              </StaggerItem>
-            ))}
-          </Stagger>
+          <ReferenceShowcase kind={kind} variant="full" />
         </div>
       </section>
 

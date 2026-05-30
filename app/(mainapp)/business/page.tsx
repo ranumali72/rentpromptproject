@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { PRODUCTS, SERVICES } from "./_data";
 import CatalogueCard from "./_components/CatalogueCard";
+import ReferenceShowcase from "./_components/ReferenceShowcase";
 import Testimonials from "./_components/Testimonials";
 import DeliveryModels from "./_components/DeliveryModels";
 import HeroShowcase from "./_components/HeroShowcase";
 import { Reveal, Stagger, StaggerItem, Marquee, Aurora, CountUp } from "./_components/motion";
-import { Btn, Eyebrow, ArrowRight } from "./_components/ui";
+import { Btn, Eyebrow, ArrowRight, LongArrowRight } from "./_components/ui";
 import CtaButton from "./_components/CtaButton";
 
 export const metadata: Metadata = {
@@ -28,7 +29,7 @@ const LOGOS = [
   { name: "Fairfax", cls: "font-display text-[20px] font-medium" },
   { name: "Odyssey Group", cls: "font-display text-[20px] font-medium italic" },
   { name: "Quantic", cls: "font-display text-[20px] font-medium" },
-  { name: "+ 40K MORE", cls: "font-mono text-[13px] tracking-[0.2em]" },
+  { name: "+ 40K Individuals & businesses", cls: "font-mono text-[13px] tracking-[0.2em]" },
 ];
 
 const SECTION_HEAD = "font-display font-normal text-[clamp(34px,4.6vw,56px)] leading-[1.05] tracking-[-0.025em] text-[#f5f1ea]";
@@ -41,33 +42,38 @@ export default function BusinessPage() {
     <>
       {/* ============================== HERO ============================== */}
       <section className="relative overflow-hidden pb-16 pt-16 max-[720px]:pt-8">
-        <Aurora className="opacity-50" />
+        {/* Faint dotted grid background for developer aesthetic */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{
+            backgroundImage: "radial-gradient(rgba(255,255,255,0.15) 1px, transparent 1px)",
+            backgroundSize: "24px 24px",
+          }}
+        />
         <div className="relative mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
           <div className="grid grid-cols-1 items-center gap-16 lg:grid-cols-[1.05fr_0.95fr] max-[960px]:gap-10">
             <div>
               <Reveal immediate>
-                <Eyebrow>RentPrompts for Business</Eyebrow>
-              </Reveal>
-              <Reveal immediate delay={0.06}>
                 <h1 className="mb-7 font-display text-[clamp(42px,6vw,82px)] font-normal leading-[0.98] tracking-[-0.035em] text-[#f5f1ea]">
-                  Every AI <em className="font-light not-italic italic text-[#a78bfa]">product</em> and{" "}
-                  <em className="font-light not-italic italic text-[#a78bfa]">service</em> your business needs — in one place.
+                  Every AI <em className="bg-gradient-to-r from-[#c4b5fd] to-[#818cf8] bg-clip-text text-transparent font-light not-italic italic">product</em> and{" "}
+                  <em className="bg-gradient-to-r from-[#c4b5fd] to-[#818cf8] bg-clip-text text-transparent font-light not-italic italic">service</em> your business needs in one place.
                 </h1>
               </Reveal>
-              <Reveal immediate delay={0.12}>
+              <Reveal immediate delay={0.06}>
                 <p className="mb-9 max-w-[540px] text-[19px] leading-[1.55] text-[#cdc8e0]">
                   Buy a finished product and self-host it in a day. Or hire us as your execution partner across
                   infrastructure, agentic AI, core ML, content, and automations. One ecosystem. Your cloud or ours. You
                   own the outcome.
                 </p>
               </Reveal>
-              <Reveal immediate delay={0.18}>
+              <Reveal immediate delay={0.12}>
                 <div className="flex flex-wrap gap-3.5">
                   <CtaButton variant="primary">
-                    Book a strategy call <ArrowRight />
+                    Book a strategy call <LongArrowRight />
                   </CtaButton>
                   <Btn href="#products" variant="ghost">
-                    Browse the catalogue
+                    Browse the catalogue <LongArrowRight />
                   </Btn>
                 </div>
               </Reveal>
@@ -82,7 +88,9 @@ export default function BusinessPage() {
           <Reveal delay={0.1}>
             <div className="mt-20 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 lg:grid-cols-4">
               {STATS.map((s) => (
-                <div key={s.label} className="group relative bg-[#0c0518] p-7 transition-colors hover:bg-[#120822]">
+                <div key={s.label} className="group relative overflow-hidden bg-[#0c0518] p-7 transition-colors hover:bg-[#120822]">
+                  {/* Subtle sheen sweep on hover */}
+                  <span className="pointer-events-none absolute -inset-x-20 top-0 h-[200%] w-[250%] -translate-x-full rotate-[35deg] bg-gradient-to-r from-transparent via-white/[0.03] to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full" />
                   <span className="absolute left-0 top-0 h-[2px] w-full origin-left scale-x-0 bg-gradient-to-r from-[#a78bfa] to-[#f59e0b] transition-transform duration-500 group-hover:scale-x-100" />
                   <div className="mb-2 font-display text-[clamp(34px,3.4vw,48px)] font-normal leading-none tracking-[-0.03em] text-[#a78bfa]">
                     <CountUp to={s.to} prefix={s.prefix} suffix={s.suffix} />
@@ -112,52 +120,54 @@ export default function BusinessPage() {
       {/* ============================ PRODUCTS =========================== */}
       <section id="products" className="py-28 max-[720px]:py-[72px]">
         <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
-          <Reveal className="mb-14 max-w-[760px]">
-            <span className="mb-4 block font-mono text-xs tracking-widest text-[#a78bfa]">01 / Products</span>
-            <h2 className={SECTION_HEAD}>
-              Finished products you can <em className="not-italic italic text-[#a78bfa]">own and self-host.</em>
-            </h2>
-            <p className="mt-5 max-w-[620px] text-lg leading-[1.55] text-[#cdc8e0]">
-              Boring, reliable tools your business runs on — built by operators, maintained by the community. Buy one,
-              plug it in, self-host on day one. Each has its own page so you can evaluate it on its own terms.
-            </p>
+          <Reveal className="mb-14">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-[760px]">
+                <span className="mb-4 block font-mono text-xs tracking-widest text-[#a78bfa]">01 / Products</span>
+                <h2 className={SECTION_HEAD}>
+                  Finished products you can <em className="not-italic italic text-[#a78bfa]">own and self-host.</em>
+                </h2>
+                <p className="mt-5 max-w-[620px] text-lg leading-[1.55] text-[#cdc8e0]">
+                  Boring, reliable tools your business runs on — built by operators, maintained by the community. Buy one,
+                  plug it in, self-host on day one. Each has its own page so you can evaluate it on its own terms.
+                </p>
+              </div>
+              <div className="flex-shrink-0">
+                <Btn href="/business/products" variant="ghost">
+                  View more products <LongArrowRight />
+                </Btn>
+              </div>
+            </div>
           </Reveal>
-          <Stagger className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:auto-rows-fr lg:grid-cols-3">
-            <StaggerItem className="lg:col-span-2 lg:row-span-2">
-              <CatalogueCard item={featuredP} hrefBase="/business/products" featured />
-            </StaggerItem>
-            {restP.map((p) => (
-              <StaggerItem key={p.slug}>
-                <CatalogueCard item={p} hrefBase="/business/products" />
-              </StaggerItem>
-            ))}
-          </Stagger>
+          {/* Teaser grid following the reference editorial showcase layout */}
+          <ReferenceShowcase kind="products" variant="teaser" limit={6} />
         </div>
       </section>
 
       {/* ============================ SERVICES =========================== */}
       <section id="services" className="bg-[#0a0414] py-28 max-[720px]:py-[72px]">
         <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
-          <Reveal className="mb-14 max-w-[760px]">
-            <span className="mb-4 block font-mono text-xs tracking-widest text-[#a78bfa]">02 / Services</span>
-            <h2 className={SECTION_HEAD}>
-              An execution partner, <em className="not-italic italic text-[#a78bfa]">catalogued</em> the way you buy.
-            </h2>
-            <p className="mt-5 max-w-[620px] text-lg leading-[1.55] text-[#cdc8e0]">
-              When you don&apos;t want a product off the shelf, we build it. Six service tracks across the full AI stack —
-              each with its own page, each sellable on its own. Your cloud or on-prem. Full control. Full security.
-            </p>
+          <Reveal className="mb-14">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-[760px]">
+                <span className="mb-4 block font-mono text-xs tracking-widest text-[#a78bfa]">02 / Services</span>
+                <h2 className={SECTION_HEAD}>
+                  An execution partner, <em className="not-italic italic text-[#a78bfa]">catalogued</em> the way you buy.
+                </h2>
+                <p className="mt-5 max-w-[620px] text-lg leading-[1.55] text-[#cdc8e0]">
+                  When you don&apos;t want a product off the shelf, we build it. Six service tracks across the full AI stack —
+                  each with its own page, each sellable on its own. Your cloud or on-prem. Full control. Full security.
+                </p>
+              </div>
+              <div className="flex-shrink-0">
+                <Btn href="/business/services" variant="ghost">
+                  View more services <LongArrowRight />
+                </Btn>
+              </div>
+            </div>
           </Reveal>
-          <Stagger className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:auto-rows-fr lg:grid-cols-3">
-            <StaggerItem className="lg:col-span-2 lg:row-span-2">
-              <CatalogueCard item={featuredS} hrefBase="/business/services" featured />
-            </StaggerItem>
-            {restS.map((s) => (
-              <StaggerItem key={s.slug}>
-                <CatalogueCard item={s} hrefBase="/business/services" />
-              </StaggerItem>
-            ))}
-          </Stagger>
+          {/* Teaser grid following the reference editorial showcase layout */}
+          <ReferenceShowcase kind="services" variant="teaser" limit={6} />
         </div>
       </section>
 
@@ -233,10 +243,10 @@ export default function BusinessPage() {
             </p>
             <div className="flex flex-wrap justify-center gap-3.5">
               <CtaButton variant="primary">
-                Book a 30-min walkthrough <ArrowRight />
+                Book a 30-min walkthrough <LongArrowRight />
               </CtaButton>
               <Btn href="#products" variant="ghost">
-                See the catalogue
+                See the catalogue <LongArrowRight />
               </Btn>
             </div>
           </Reveal>

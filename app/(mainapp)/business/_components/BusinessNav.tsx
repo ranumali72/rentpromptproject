@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Icons } from "@/components/Icons";
 import { PRODUCTS, SERVICES, type Product } from "../_data";
 import { useBusinessContact } from "./ContactProvider";
+import { BTN_BASE, btnVariant } from "./ui";
 
 type DDKey = "products" | "services";
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -106,7 +107,7 @@ export default function BusinessNav() {
           initial={false}
           animate={{
             marginTop: scrolled ? 12 : 0,
-            maxWidth: scrolled ? 980 : 1280,
+            maxWidth: 1280,
             borderRadius: scrolled ? 22 : 0,
           }}
           transition={{ duration: 0.45, ease: EASE }}
@@ -129,10 +130,10 @@ export default function BusinessNav() {
           <motion.div
             initial={false}
             animate={{
-              paddingTop: scrolled ? 12 : 18,
-              paddingBottom: scrolled ? 12 : 18,
-              paddingLeft: scrolled ? 24 : 32,
-              paddingRight: scrolled ? 24 : 32,
+              paddingTop: 18,
+              paddingBottom: 18,
+              paddingLeft: 32,
+              paddingRight: 32,
             }}
             transition={{ duration: 0.45, ease: EASE }}
             className={`flex items-center justify-between gap-6 w-full ${scrolled ? "" : "max-w-[1280px] mx-auto"}`}
@@ -399,14 +400,57 @@ function CtaCard({
   accent?: string;
   onContact?: () => void;
 }) {
+  const isPrimary = button === "Get a quote";
+  const variant = isPrimary ? "primary" : "ghost";
+
   const cardCls =
     "group flex flex-col rounded-2xl border border-white/10 bg-[#160c2a] p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_24px_50px_-26px_rgba(124,92,222,0.6)]";
+  
+  const styleTag = (
+    <style dangerouslySetInnerHTML={{ __html: `
+      .custom-cta-btn {
+        position: relative !important;
+        isolate: isolate !important;
+        overflow: hidden !important;
+      }
+      .custom-cta-btn::before {
+        content: '' !important;
+        position: absolute !important;
+        inset: 0 !important;
+        z-index: -10 !important;
+        border-radius: 9999px !important;
+        background-color: var(--bg-fill) !important;
+        transform: scale(1.35) skewX(-20deg) translateX(-150%) translateY(0) !important;
+        opacity: 0 !important;
+        /* Exit transition: 0ms delay, fast 600ms reset */
+        transition: transform 600ms cubic-bezier(0.25, 1, 0.33, 1) 0ms, opacity 600ms cubic-bezier(0.25, 1, 0.33, 1) 0ms !important;
+      }
+      .custom-cta-btn:hover::before,
+      .group:hover .custom-cta-btn::before {
+        transform: scale(1.35) skewX(-20deg) translateX(0) translateY(0) !important;
+        opacity: 1 !important;
+        /* Hover entrance transition: smooth 850ms glide starting instantly */
+        transition: transform 850ms cubic-bezier(0.25, 1, 0.33, 1) 0ms, opacity 850ms cubic-bezier(0.25, 1, 0.33, 1) 0ms !important;
+      }
+      .group:hover .custom-cta-btn[data-variant="primary"] {
+        border-color: #ea580c !important;
+      }
+      .group:hover .custom-cta-btn[data-variant="ghost"] {
+        border-color: #7c3aed !important;
+      }
+    `}} />
+  );
+
   const inner = (
     <>
+      {styleTag}
       <CardVisual iconPath={iconPath} accent={accent} />
       <h5 className="mt-4 font-display text-[19px] font-medium leading-tight tracking-tight text-[#f5f1ea]">{title}</h5>
       <p className="mt-1 text-[12.5px] leading-snug text-[#9892b0]">{sub}</p>
-      <span className="mt-4 inline-flex w-max items-center gap-2 rounded-full border border-white/25 px-4 py-2 text-[12.5px] font-semibold text-[#f5f1ea] transition-colors group-hover:border-transparent group-hover:bg-[#f5f1ea] group-hover:text-[#0a0414]">
+      <span
+        data-variant={variant}
+        className={`${BTN_BASE} ${btnVariant(variant)} mt-4 !px-4 !py-2 !text-[12.5px] !gap-2 hover:-translate-y-0`}
+      >
         {button}
         <svg className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>
           <path d="M5 12h14M13 5l7 7-7 7" />
