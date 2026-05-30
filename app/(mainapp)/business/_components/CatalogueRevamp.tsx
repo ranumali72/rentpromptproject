@@ -71,12 +71,12 @@ function ProjectVisual({ item, hrefBase }: { item: Product; hrefBase: string }) 
   return (
     <Link
       href={`/business/${hrefBase}/${item.slug}`}
-      className="group relative block h-full overflow-hidden rounded-3xl bg-transparent"
+      className="group relative block h-full overflow-hidden rounded-3xl bg-white border border-zinc-200/50"
     >
       <img
         src={`/images/${item.slug}.png`}
         alt={`${item.name} ${item.nameEm} interface`}
-        className="h-full w-full object-cover object-top shadow-[0_10px_40px_-15px_rgba(0,0,0,0.2)] transition-all duration-700 group-hover:scale-[1.025] group-hover:shadow-[0_18px_55px_-12px_rgba(0,0,0,0.28)]"
+        className="h-full w-full object-contain shadow-[0_10px_40px_-15px_rgba(0,0,0,0.2)] transition-all duration-700 group-hover:scale-[1.025] group-hover:shadow-[0_18px_55px_-12px_rgba(0,0,0,0.28)]"
         onError={(e) => {
           (e.currentTarget as HTMLImageElement).style.display = "none";
         }}
