@@ -285,6 +285,7 @@ export const MultiGenChatbot = ({
   const backgroundGenIdRef = useRef<string | null>(null);
   const autoGenStartedRef = useRef(false);
   const intendedModelSlugRef = useRef<string | null>(null);
+  const pendingRedirectSettingsRef = useRef<Record<string, any> | null>(null);
 
   // Sync activeChatId to store for banner visibility logic
   useEffect(() => {
@@ -347,6 +348,20 @@ export const MultiGenChatbot = ({
       setPrompt(urlPrompt);
     }
   }, [urlPrompt]);
+
+  useEffect(() => {
+    if (!isChatActive) return;
+
+    const pendingSettings = sessionStorage.getItem("pendingGenerateSettings");
+    if (!pendingSettings) return;
+
+    try {
+      pendingRedirectSettingsRef.current = JSON.parse(pendingSettings);
+    } catch (error) {
+      console.error("Failed to parse pending generate settings:", error);
+      sessionStorage.removeItem("pendingGenerateSettings");
+    }
+  }, [isChatActive]);
 
   // When autoSend=true in URL but user is not logged in, prompt sign-in immediately.
   // Use ctxUser (not checkUser) so both the user value and isLoadingUser come from
@@ -432,10 +447,17 @@ export const MultiGenChatbot = ({
           ? models.find((m) => m.id === urlModelId)
           : models.find((m) => m.slug === urlModelSlug);
         if (model) {
-          setSelectedModel(model);
           fetchFullModelDetails(model.slug);
           return; // Wait for model state to settle in next render
         }
+      }
+
+      if (pendingRedirectSettingsRef.current) {
+        setModelSettings((prev) => ({
+          ...prev,
+          ...pendingRedirectSettingsRef.current,
+        }));
+        return;
       }
 
       // 3. Check for pending images and videos
@@ -528,6 +550,12 @@ export const MultiGenChatbot = ({
             setActiveTab(data.type);
           }
 
+          // Restore model selection hint so the correct model is re-selected
+          // after the destination tab's models finish loading.
+          if (data.modelSlug) {
+            intendedModelSlugRef.current = data.modelSlug;
+          }
+
           // Restore images
           if (data.images && data.images.length > 0) {
             setAttachedImages(data.images);
@@ -536,6 +564,10 @@ export const MultiGenChatbot = ({
           // Restore webSearch
           if (data.webSearch !== undefined) {
             setWebSearchEnabled(data.webSearch);
+          }
+
+          if (data.modelSettings) {
+            pendingRedirectSettingsRef.current = data.modelSettings;
           }
 
           // Clear the pending data
@@ -844,7 +876,16 @@ export const MultiGenChatbot = ({
           defaults[setting.name] = setting.defaultValueBoolean;
         }
       });
-      setModelSettings(defaults);
+      const redirectOverrides = pendingRedirectSettingsRef.current;
+      setModelSettings(
+        redirectOverrides
+          ? { ...defaults, ...redirectOverrides }
+          : defaults,
+      );
+      if (redirectOverrides) {
+        pendingRedirectSettingsRef.current = null;
+        sessionStorage.removeItem("pendingGenerateSettings");
+      }
       return;
     }
 
@@ -2452,6 +2493,11 @@ export const MultiGenChatbot = ({
 
   const handleGenerateWrapper = async () => {
     if (!isChatActive) {
+      const settingsToPersist =
+        modelSettings && Object.keys(modelSettings).length > 0
+          ? modelSettings
+          : null;
+
       // Save pending generate context before the auth check so it's available
       // after the user signs in (regardless of which branch opens the modal).
       if (!checkUser) {
@@ -2461,6 +2507,8 @@ export const MultiGenChatbot = ({
             prompt,
             type: activeTab,
             modelId: selectedModel?.id,
+            modelSlug: selectedModel?.slug,
+            modelSettings: settingsToPersist,
             images: attachedImages,
             webSearch: webSearchEnabled,
           }),
@@ -2511,6 +2559,15 @@ export const MultiGenChatbot = ({
       if (selectedModel?.slug) params.set("modelSlug", selectedModel.slug);
       if (webSearchEnabled) params.set("webSearch", "true");
       params.set("autoSend", "true"); // auto-trigger generation on arrival
+
+      if (settingsToPersist) {
+        sessionStorage.setItem(
+          "pendingGenerateSettings",
+          JSON.stringify(settingsToPersist),
+        );
+      } else {
+        sessionStorage.removeItem("pendingGenerateSettings");
+      }
 
       // Store attached images in sessionStorage (can't pass via URL)
       if (attachedImages.length > 0) {
