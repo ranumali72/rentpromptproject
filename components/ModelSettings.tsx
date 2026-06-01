@@ -73,7 +73,9 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
         );
 
       case "boolean": {
-        const isOn = !!localSettings[name];
+        const isOn = localSettings[name] !== undefined
+          ? !!localSettings[name]
+          : !!setting.defaultValueBoolean;
         return (
           <div className="flex items-center justify-between gap-3" key={name}>
             <div className="min-w-0">
@@ -121,7 +123,11 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
             )}
             <div className="flex flex-wrap gap-1.5">
               {options?.map((opt: any, index: number) => {
-                const isActive = selectedOptions[name] === opt;
+                // Active if user selected it; fall back to model's defaultValueString
+                const activeValue = selectedOptions[name] !== undefined
+                  ? selectedOptions[name]
+                  : setting.defaultValueString;
+                const isActive = activeValue === opt;
                 return (
                   <button
                     key={opt?.id ?? index}
