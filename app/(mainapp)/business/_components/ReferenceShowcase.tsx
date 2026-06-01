@@ -182,13 +182,13 @@ function DarkAppCard({
   return (
     <Link
       href={href}
-      className={`group relative flex h-full flex-col overflow-hidden rounded-[20px] border border-zinc-800/80 bg-black text-white transition-all duration-500 hover:border-zinc-700/90 hover:shadow-[0_24px_60px_-28px_rgba(0,0,0,0.5)] ${className}`}
+      className={`group relative flex flex-col overflow-hidden rounded-[20px] border border-zinc-800/80 bg-black text-white transition-all duration-500 hover:border-zinc-700/90 hover:shadow-[0_24px_60px_-28px_rgba(0,0,0,0.5)] lg:h-full ${className}`}
     >
       {/* Cinematic Top Hover Sweep Line */}
       <span className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#818cf8] via-[#a78bfa] to-[#c8763a] origin-left scale-x-0 transition-transform duration-500 ease-out group-hover:scale-x-100" />
 
       {/* Content area */}
-      <div className="flex flex-1 flex-col p-8 lg:p-9 justify-between">
+      <div className="flex flex-col p-7 lg:p-9 lg:flex-1 lg:justify-between">
         {/* Top block */}
         <div>
           {/* Top Row: Custom Logo on Left, Dynamic Index Pill on Right */}
@@ -207,7 +207,7 @@ function DarkAppCard({
           </div>
 
           {/* Title — Bespoke Highlight Weight */}
-          <h3 className="mt-6 font-display text-[27px] font-bold leading-[1.1] tracking-[-0.02em] text-white lg:text-[29px]">
+          <h3 className="mt-4 lg:mt-6 font-display text-[22px] lg:text-[29px] font-bold leading-[1.1] tracking-[-0.02em] text-white">
             {item.name}
             <em className="not-italic italic text-[#818cf8] group-hover:text-[#a78bfa] transition-colors duration-300 ml-1">
               {item.nameEm}
@@ -215,13 +215,13 @@ function DarkAppCard({
           </h3>
 
           {/* Description */}
-          <p className="mt-3.5 text-[15.2px] leading-[1.65] text-white font-medium">
+          <p className="mt-3 text-[14px] lg:text-[15.2px] leading-[1.6] text-white/80 lg:text-white font-medium">
             {item.short}
           </p>
 
-          {/* 3 Stats (Column Grid) — only when the item has authored metas */}
+          {/* Stats — desktop only, hidden on mobile to keep card compact */}
           {stats.length > 0 && (
-            <div className="grid grid-cols-3 gap-3 pt-4.5 pb-2.5 mt-5">
+            <div className="hidden lg:grid grid-cols-3 gap-3 pt-4 pb-2 mt-5">
               {stats.map((meta, idx) => (
                 <div key={idx} className="flex flex-col">
                   <span className="font-display text-lg font-black text-white leading-none">
@@ -239,17 +239,24 @@ function DarkAppCard({
         </div>
 
         {/* Bottom block */}
-        <div className="mt-5">
-          {/* Tags */}
+        <div className="mt-4">
+          {/* Tags — deployment tags (On-prem, White-label etc) get a purple tint */}
           <div className="flex flex-wrap gap-2">
-            {item.tags.map((tag) => (
-              <span
-                key={tag}
-                className="font-mono text-[11px] font-medium text-zinc-300 border border-zinc-800/80 bg-zinc-900/40 rounded-full px-3 py-1 transition-all duration-300 group-hover:border-zinc-700/80 group-hover:bg-zinc-900 group-hover:text-zinc-100"
-              >
-                {tag}
-              </span>
-            ))}
+            {item.tags.map((tag) => {
+              const isDeployment = ["On-prem", "Self-hosted", "White-label", "Air-gapped", "On-cloud", "Cloud", "On demand"].includes(tag);
+              return (
+                <span
+                  key={tag}
+                  className={`font-mono text-[11px] font-medium rounded-full px-3 py-1 transition-all duration-300 ${
+                    isDeployment
+                      ? "text-[#a78bfa] border border-[#a78bfa]/30 bg-[#a78bfa]/[0.07] group-hover:border-[#a78bfa]/50 group-hover:bg-[#a78bfa]/[0.12]"
+                      : "text-zinc-300 border border-zinc-800/80 bg-zinc-900/40 group-hover:border-zinc-700/80 group-hover:bg-zinc-900 group-hover:text-zinc-100"
+                  }`}
+                >
+                  {tag}
+                </span>
+              );
+            })}
           </div>
 
           {/* CTA Monospace Link */}
@@ -293,20 +300,25 @@ function LightDeviceGallery({
     <Link
       href={href}
       aria-label={`View ${itemTitle}`}
-      className={`group relative w-full overflow-hidden rounded-3xl bg-[#f4f4f8] border border-zinc-200/40 ${className}`}
-      style={{ aspectRatio: "16 / 10" }}
+      className={`group relative w-full overflow-hidden rounded-3xl bg-white border border-zinc-200/50 ${className}`}
+      // All product images are 1672×941 (exactly 16:9) — match container to avoid any dead space
+      style={{ aspectRatio: "16 / 9" }}
     >
       {imgFailed ? (
         <DeviceGalleryFallback item={item} />
       ) : (
-        <Image
-          src={`/images/${item.slug}.png`}
-          alt={`${itemTitle} product showcase`}
-          fill
-          sizes="(max-width: 1024px) 100vw, 66vw"
-          className="object-contain p-6 transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-          onError={() => setImgFailed(true)}
-        />
+        // Inner padding wrapper keeps image from touching the rounded corners
+        <div className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-3xl">
+          <Image
+            src={`/images/${item.slug}.png`}
+            alt={`${itemTitle} product showcase`}
+            fill
+            sizes="(max-width: 1024px) 100vw, 66vw"
+            // object-cover: all images are 16:9, container is 16:9 → perfect fill, no gaps, no distortion
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+            onError={() => setImgFailed(true)}
+          />
+        </div>
       )}
     </Link>
   );

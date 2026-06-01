@@ -22,12 +22,18 @@ const STATS = [
 ];
 
 const LOGOS = [
-  { name: "Punjab University", cls: "font-display text-[20px] font-medium" },
-  { name: "APTECH", cls: "font-mono text-[14px] tracking-[0.2em]" },
-  { name: "Medanta", cls: "font-display text-[20px] font-medium italic" },
-  { name: "Fairfax", cls: "font-display text-[20px] font-medium" },
-  { name: "Odyssey Group", cls: "font-display text-[20px] font-medium italic" },
-  { name: "Quantic", cls: "font-display text-[20px] font-medium" },
+  { name: "Mercedes-Benz",              cls: "font-display text-[20px] font-medium" },
+  { name: "Punjab University",          cls: "font-display text-[20px] font-medium italic" },
+  { name: "Medanta",                    cls: "font-display text-[20px] font-medium italic" },
+  { name: "APTECH",                     cls: "font-mono text-[14px] tracking-[0.2em]" },
+  { name: "Fairfax Group",              cls: "font-display text-[20px] font-medium" },
+  { name: "Odyssey Group",              cls: "font-display text-[20px] font-medium italic" },
+  { name: "Quantic Cloud Technologies", cls: "font-display text-[18px] font-medium" },
+  { name: "Alphanexis LLC",             cls: "font-display text-[20px] font-medium" },
+  { name: "Popm Consulting",            cls: "font-display text-[20px] font-medium italic" },
+  { name: "Truly Digitally",            cls: "font-display text-[20px] font-medium" },
+  { name: "Adwallz",                    cls: "font-display text-[20px] font-medium italic" },
+  { name: "Learning Curve Technologies",cls: "font-display text-[18px] font-medium" },
   { name: "+ 40K Individuals & businesses", cls: "font-mono text-[13px] tracking-[0.2em]" },
 ];
 

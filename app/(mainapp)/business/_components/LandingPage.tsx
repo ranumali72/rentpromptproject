@@ -20,7 +20,7 @@ export default function LandingPage({
   return (
     <>
       {/* ============================== HERO ============================== */}
-      <section className="relative overflow-hidden pb-24 pt-12 max-[720px]:pb-16 max-[720px]:pt-9">
+      <section className="relative overflow-hidden pb-24 pt-12 max-[720px]:pb-12 max-[720px]:pt-7">
         {/* Faint dotted grid background for developer aesthetic */}
         <div
           aria-hidden
@@ -30,43 +30,45 @@ export default function LandingPage({
             backgroundSize: "24px 24px",
           }}
         />
-        <div className="relative mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
+        <div className="relative mx-auto max-w-[1280px] px-8 max-[720px]:px-4">
           {/* breadcrumb */}
           <Link
             href={breadcrumbHref}
-            className="group mb-12 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#9892b0] transition-colors hover:text-[#a78bfa]"
+            className="group mb-7 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#9892b0] transition-colors hover:text-[#a78bfa] max-[720px]:mb-5"
           >
             <ArrowLeft className="h-3 w-3 transition-transform group-hover:-translate-x-0.5" />
             {breadcrumbLabel} <span className="text-white/20">/</span>{" "}
             <span className="text-[#cdc8e0]">{itemTitle}</span>
           </Link>
 
-          <div className="grid grid-cols-1 items-center gap-[72px] max-[960px]:gap-11 lg:grid-cols-[1.15fr_1fr]">
+          <div className="grid grid-cols-1 items-center gap-[72px] max-[960px]:gap-9 lg:grid-cols-[1.15fr_1fr]">
             <Reveal immediate>
               <Eyebrow>{item.hero.eyebrow}</Eyebrow>
-              <h1 className="mb-6 font-display text-[clamp(38px,5.2vw,68px)] font-normal leading-[0.99] tracking-[-0.03em] text-[#f5f1ea]">
+              <h1 className="mb-4 font-display text-[clamp(26px,5.2vw,68px)] font-normal leading-[1.05] tracking-[-0.03em] text-[#f5f1ea] max-[720px]:leading-[1.1]">
                 {item.hero.title}
                 <em className="bg-gradient-to-r from-[#c4b5fd] to-[#818cf8] bg-clip-text text-transparent not-italic italic">{item.hero.titleEm}</em>
                 {item.hero.titleTail}
               </h1>
-              <p className="mb-9 max-w-[560px] text-[19px] leading-[1.6] text-[#cdc8e0]">{item.hero.lede}</p>
+              <p className="mb-6 max-w-[560px] text-[19px] leading-[1.6] text-[#cdc8e0] max-[720px]:text-[15px] max-[720px]:leading-[1.55] max-[720px]:mb-5">{item.hero.lede}</p>
 
               {item.hero.metas.length > 0 && (
-                <div className="mb-9 flex flex-wrap gap-px overflow-hidden rounded-xl border border-white/10 bg-white/[0.06]">
-                  {item.hero.metas.map((m, i) => (
-                    <div key={i} className="flex-1 bg-[#0c0518] px-5 py-4 max-[520px]:min-w-[45%]">
-                      <div className="font-display text-[28px] leading-none tracking-[-0.02em] text-[#a78bfa]">
-                        {m.num}
-                        <em className="not-italic italic text-[#f59e0b]">{m.numEm}</em>
-                        {m.numTail}
+                <div className="mb-6 overflow-hidden rounded-xl border border-white/10 max-[720px]:mb-5">
+                  <div className="flex flex-col gap-px bg-white/[0.06] sm:flex-row">
+                    {item.hero.metas.map((m, i) => (
+                      <div key={i} className="flex flex-row items-center gap-4 bg-[#0c0518] px-4 py-3 sm:flex-1 sm:flex-col sm:items-start sm:gap-0 sm:px-5 sm:py-4">
+                        <div className="min-w-[68px] font-display text-[20px] leading-none tracking-[-0.02em] text-[#a78bfa] sm:min-w-0 sm:text-[28px]">
+                          {m.num}
+                          <em className="not-italic italic text-[#f59e0b]">{m.numEm}</em>
+                          {m.numTail}
+                        </div>
+                        <div className="text-[11px] leading-snug text-[#9892b0] sm:mt-2 sm:text-[11.5px]">{m.label}</div>
                       </div>
-                      <div className="mt-2 text-[11.5px] leading-snug text-[#9892b0]">{m.label}</div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               )}
 
-              <div className="flex flex-wrap gap-3.5">
+              <div className="flex flex-wrap gap-3">
                 <CtaButton variant="primary" interest={itemTitle}>
                   {item.hero.primary.label} <ArrowRight />
                 </CtaButton>

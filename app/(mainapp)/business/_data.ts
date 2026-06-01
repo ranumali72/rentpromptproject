@@ -52,7 +52,7 @@ export const PRODUCTS: Product[] = [
     nameEm: "Box",
     short:
       "A plug-in inference box that runs models on-prem, at the edge — no data leaves your building. Our partner's hardware, sold and supported by us.",
-    tags: ["On-prem", "Low-latency", "Private"],
+    tags: ["On-prem", "Low-latency", "Private", "Air-gapped", "Partner hardware"],
     cta: "Explore the box",
     iconPath:
       "M3 7h18v13H3zM7 7V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2M8 12h.01M12 12h.01",
@@ -111,7 +111,7 @@ export const PRODUCTS: Product[] = [
     nameEm: ".ai",
     short:
       "A second pair of eyes on every resume and a scheduler that never misses a slot. Reads, ranks and shortlists in batches of thousands.",
-    tags: ["Screening", "Sourcing", "Scheduling"],
+    tags: ["Screening", "Sourcing", "Scheduling", "Self-hosted", "White-label"],
     cta: "View product",
     iconPath: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6",
     hero: {
@@ -162,7 +162,7 @@ export const PRODUCTS: Product[] = [
     nameEm: ".ai",
     short:
       "A personal tutor for every learner. Built for coaching centres, corporate training and exam prep — answers from your material, not the open internet.",
-    tags: ["Adaptive", "Mock tests", "Reports"],
+    tags: ["Adaptive", "Mock tests", "Reports", "Self-hosted", "White-label"],
     cta: "View product",
     iconPath: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",
     hero: {
@@ -213,7 +213,7 @@ export const PRODUCTS: Product[] = [
     nameEm: "Studio",
     short:
       "Every model in one workspace. One bill, one team, one place to see what's running — with spend by team, project and prompt in real time.",
-    tags: ["63 models", "One key", "Audit logs"],
+    tags: ["100+ models", "One key", "Audit logs", "Self-hosted"],
     cta: "View product",
     iconPath: "M3 3h18v18H3zM3 9h18M9 21V9",
     hero: {
@@ -263,7 +263,7 @@ export const PRODUCTS: Product[] = [
     nameEm: "Agents",
     short:
       "WhatsApp, Instagram and Telegram agents for the inboxes your customers already use. Sales, support, broadcasts, payments — reply window in seconds.",
-    tags: ["WhatsApp", "Instagram", "Telegram"],
+    tags: ["WhatsApp", "Instagram", "Telegram", "White-label", "Self-hosted"],
     cta: "View product",
     iconPath: "M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z",
     hero: {
@@ -310,7 +310,7 @@ export const PRODUCTS: Product[] = [
     nameEm: "APIs",
     short:
       "Text, image, audio and video models behind one key. No subscription — buy credits once, spend them anywhere, they never expire.",
-    tags: ["$0 / month", "Pay-as-you-go", "No expiry"],
+    tags: ["$0 / month", "Pay-as-you-go", "No expiry", "No subscription"],
     cta: "View product",
     iconPath: "M16 18l6-6-6-6M8 6l-6 6 6 6",
     hero: {
@@ -360,7 +360,7 @@ export const SERVICES: Service[] = [
     nameEm: "structure",
     short:
       "On-prem and on-cloud AI infrastructure, set up end to end. GPUs, serving, scaling, observability — built inside your security perimeter.",
-    tags: ["On-prem", "On-cloud", "GPU serving"],
+    tags: ["On-prem", "On-cloud", "GPU serving", "Air-gapped"],
     cta: "View service",
     iconPath: "M2 2h20v8H2zM2 14h20v8H2zM6 6h.01M6 18h.01",
     hero: {
@@ -408,7 +408,7 @@ export const SERVICES: Service[] = [
     nameEm: "AI",
     short:
       "Chatbots, ClawBot deployments, multi-agent workflows and fine-tuning on your data. Set up on cloud or on-prem, with humans where judgment matters.",
-    tags: ["ClawBot", "Workflows", "Fine-tuning"],
+    tags: ["ClawBot", "Workflows", "Fine-tuning", "On-prem"],
     cta: "View service",
     iconPath: "M4 8h16v12H4zM12 8V4M9 2h6M9 14h.01M15 14h.01",
     hero: {
@@ -455,7 +455,7 @@ export const SERVICES: Service[] = [
     nameEm: "ML",
     short:
       "Model building from the ground up — training, testing, evaluation. Custom datasets, custom model creation, ML consulting and applied R&D.",
-    tags: ["Training", "Datasets", "R&D"],
+    tags: ["Training", "Datasets", "R&D", "Custom models"],
     cta: "View service",
     iconPath: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5L19 19M19 5l-2.5 2.5M7.5 16.5L5 19",
     hero: {
@@ -503,7 +503,7 @@ export const SERVICES: Service[] = [
     nameEm: "Creation",
     short:
       "Social media content, performance creative, product videos and training assets — produced through multimodal pipelines, reviewed by humans.",
-    tags: ["Social", "Video", "At volume"],
+    tags: ["Social", "Video", "At volume", "Human-reviewed"],
     cta: "View service",
     iconPath: "M2 3h20v14H2zM2 21h20M8 7h8M8 11h5",
     hero: {
@@ -601,7 +601,7 @@ export const SERVICES: Service[] = [
     nameEm: "Demand",
     short:
       "Hire from a community of 31,000+ vetted AI builders. Full-time, part-time, project-to-project or hourly — flexed to your business needs.",
-    tags: ["Contractual", "Hourly", "Project"],
+    tags: ["Contractual", "Hourly", "Project", "Full-time", "On demand"],
     cta: "View service",
     iconPath: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
     hero: {
