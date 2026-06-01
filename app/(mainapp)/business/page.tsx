@@ -37,7 +37,7 @@ export default function BusinessPage() {
   return (
     <>
       {/* ============================== HERO ============================== */}
-      <section className="relative pb-16 pt-16 max-[720px]:pt-8">
+      <section className="relative pb-16 pt-16 max-[720px]:pt-8 max-[720px]:pb-10">
         {/* Faint dotted grid background for developer aesthetic */}
         <div
           aria-hidden

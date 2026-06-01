@@ -22,7 +22,6 @@ export default function CtaButton({
       onClick={() => open(interest ? { interest } : undefined)}
       className={`${BTN_BASE} ${btnVariant(variant)} ${className}`}
     >
-      {/* .custom-cta-btn styles live once in the business layout's <style> block. */}
       {children}
     </button>
   );

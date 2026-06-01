@@ -206,7 +206,15 @@ const ROLE_STYLE: Record<Role, React.CSSProperties> = {
 export default function HeroShowcase() {
   const reduced = usePrefersReducedMotion();
   const [idx, setIdx] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 1024);
+    check();
+    window.addEventListener("resize", check, { passive: true });
+    return () => window.removeEventListener("resize", check);
+  }, []);
 
   const story = STORIES[idx];
   const buildMs = story.lines.length * STAGGER * 1000 + 500;
@@ -224,47 +232,36 @@ export default function HeroShowcase() {
     return () => { if (timerRef.current) clearTimeout(timerRef.current); };
   }, [idx, scheduleNext]);
 
-  return (
-    /*
-      KEY LAYOUT DECISION: no `absolute` positioning here at all.
-      The component is a normal-flow block with a fixed min-height.
-      This means `overflow-hidden` on the parent section cannot clip us
-      (overflow-hidden only clips positioned descendants that escape
-      the scrollport, not in-flow content).
+  // On mobile: no min-height, no vOffset, always left-aligned — content hugs top
+  // On desktop: full height with vOffset for positional variety
+  const containerStyle: React.CSSProperties = isMobile
+    ? {}
+    : { minHeight: "clamp(380px, 48vw, 520px)" };
 
-      We use paddingTop = vOffset% to create vertical variety.
-      The inner content block has a max-width and text-align per story.
-    */
-    <div
-      className="relative w-full select-none"
-      style={{ minHeight: "clamp(380px, 48vw, 520px)" }}
-    >
+  const innerStyle: React.CSSProperties = isMobile
+    ? { textAlign: "left", paddingTop: 0, paddingLeft: 0, paddingRight: 0 }
+    : {
+        paddingTop: `${story.vOffset}%`,
+        textAlign: story.align,
+        paddingLeft: story.align === "right" ? "clamp(16px, 8vw, 48px)" : "clamp(4px, 2vw, 16px)",
+        paddingRight: story.align === "left" ? "clamp(16px, 8vw, 48px)" : "clamp(4px, 2vw, 16px)",
+      };
+
+  const displayAlign = isMobile ? "left" : story.align;
+
+  return (
+    <div className="relative w-full select-none" style={containerStyle}>
       <AnimatePresence mode="wait">
         <motion.div
           key={idx}
-          /*
-            Also not absolute — AnimatePresence with mode="wait" means only
-            one child exists at a time so normal flow is fine.
-            The exit child is removed before the enter child mounts.
-          */
           className="w-full"
-          style={{
-            paddingTop: `${story.vOffset}%`,
-            textAlign: story.align,
-            // Constrain text width; at mobile use near-full width
-            paddingLeft: story.align === "right"
-              ? "clamp(16px, 8vw, 48px)"
-              : "clamp(4px, 2vw, 16px)",
-            paddingRight: story.align === "left"
-              ? "clamp(16px, 8vw, 48px)"
-              : "clamp(4px, 2vw, 16px)",
-          }}
+          style={innerStyle}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.35, ease: "easeInOut" }}
         >
-          <StoryLines lines={story.lines} align={story.align} reduced={reduced} />
+          <StoryLines lines={story.lines} align={displayAlign} reduced={reduced} />
         </motion.div>
       </AnimatePresence>
     </div>

@@ -20,6 +20,7 @@ const MENU_CTAS = [
     button: "Hire now",
     href: "/business/services/talent",
     accent: "#a78bfa",
+    kind: "hire" as const,
     iconPath: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
   },
   {
@@ -29,16 +30,24 @@ const MENU_CTAS = [
     href: "/business",
     action: "contact" as const,
     accent: "#f59e0b",
+    kind: "query" as const,
     iconPath: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
   },
 ];
 
-/* Real contact channels. WhatsApp is the same line business leads route to. */
+/* Business contact channels — phone first, then WhatsApp, then email. */
 const CONTACTS = [
   {
+    label: "India",
+    value: "+91 94074 73076",
+    href: "tel:+919407473076",
+    external: false,
+    iconPath: "M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z",
+  },
+  {
     label: "WhatsApp",
-    value: "+91 91312 33767",
-    href: "https://wa.me/919131233767",
+    value: "+91 94074 73076",
+    href: "https://wa.me/919407473076",
     external: true,
     iconPath: "M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z",
   },
@@ -46,7 +55,8 @@ const CONTACTS = [
     label: "Email",
     value: "community@rentprompts.com",
     href: "mailto:community@rentprompts.com",
-    iconPath: "M4 4h16v16H4zM22 6l-10 7L2 6",
+    external: false,
+    iconPath: "M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 6l-10 7L2 6",
   },
 ];
 
@@ -225,8 +235,8 @@ export default function BusinessNav() {
                 <div className="overflow-hidden rounded-[20px] border border-white/10 bg-[#0e0622] shadow-[0_50px_100px_-34px_rgba(0,0,0,0.9)]">
                   <div className="grid grid-cols-[0.85fr_1.5fr_0.85fr] max-[900px]:grid-cols-1">
                     {/* LEFT — item list */}
-                    <div className="p-5">
-                      <div className="mb-3 px-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#9892b0]">
+                    <div className="p-6">
+                      <div className="mb-4 px-2 font-mono text-[10px] uppercase tracking-[0.18em] text-white/50">
                         All {openDD}
                       </div>
                       <div className="flex flex-col">
@@ -239,11 +249,11 @@ export default function BusinessNav() {
                           >
                             <Link
                               href={`/business/${openDD}/${it.slug}`}
-                              className="group flex items-center justify-between gap-2 rounded-lg px-2 py-2 transition-colors hover:bg-white/[0.05]"
+                              className="group flex items-center justify-between gap-2 rounded-lg px-2 py-2.5 transition-colors hover:bg-white/[0.05]"
                             >
-                              <span className="flex items-center gap-2 text-[14px] font-medium text-[#cdc8e0] group-hover:text-[#f5f1ea]">
-                                <span className="text-[#a78bfa]">
-                                  <Icon path={it.iconPath} size={15} />
+                              <span className="flex items-center gap-2.5 text-[15px] font-medium text-white/70 group-hover:text-white">
+                                <span className="text-[#a78bfa]/70 group-hover:text-[#a78bfa]">
+                                  <Icon path={it.iconPath} size={16} />
                                 </span>
                                 {it.name}
                                 <em className="not-italic italic text-[#a78bfa]">{it.nameEm}</em>
@@ -260,7 +270,7 @@ export default function BusinessNav() {
                       </div>
                       <Link
                         href={`/business/${openDD}`}
-                        className="mt-3 inline-flex items-center gap-1.5 px-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#a78bfa] hover:text-[#c4b5fd]"
+                        className="mt-4 inline-flex items-center gap-1.5 px-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#a78bfa] hover:text-[#c4b5fd]"
                       >
                         View all
                         <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
@@ -287,33 +297,54 @@ export default function BusinessNav() {
                       ))}
                     </div>
 
-                    {/* RIGHT — contact */}
-                    <div className="flex flex-col p-5">
-                      <div className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-[#9892b0]">Talk to us</div>
-                      <div className="space-y-4">
+                    {/* RIGHT — contact + social */}
+                    <div className="flex flex-col p-6">
+                      <p className="mb-5 font-mono text-[10px] uppercase tracking-[0.18em] text-white/50">Talk to us</p>
+                      <div className="space-y-5">
                         {CONTACTS.map((c) => (
                           <a
                             key={c.label}
                             href={c.href}
                             {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                            className="group flex items-center gap-3"
+                            className="group flex items-center gap-3.5"
                           >
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-[#a78bfa] ring-1 ring-white/10 transition-colors group-hover:bg-[#a78bfa]/15 group-hover:text-[#c4b5fd]">
-                              <Icon path={c.iconPath} size={15} />
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-white/60 ring-1 ring-white/10 transition-colors group-hover:bg-[#a78bfa]/15 group-hover:text-[#a78bfa] group-hover:ring-[#a78bfa]/30">
+                              <Icon path={c.iconPath} size={16} />
                             </span>
                             <span className="min-w-0">
-                              <span className="block text-[10.5px] font-medium uppercase tracking-wide text-[#9892b0]">{c.label}</span>
-                              <span className="block truncate text-[13.5px] font-medium text-[#cdc8e0] transition-colors group-hover:text-[#a78bfa]">
+                              <span className="block text-[12px] font-semibold uppercase tracking-wide text-white/50">{c.label}</span>
+                              <span className="block text-[14px] font-medium text-white transition-colors group-hover:text-[#a78bfa]">
                                 {c.value}
                               </span>
                             </span>
                           </a>
                         ))}
                       </div>
-                      <div className="mt-auto border-t border-white/[0.07] pt-5">
-                        <p className="text-[12.5px] leading-relaxed text-[#9892b0]">
-                          Prefer to talk live? We reply on WhatsApp within the hour, Mon–Sat.
-                        </p>
+
+                      {/* Social icons */}
+                      <div className="mt-auto border-t border-white/[0.08] pt-5">
+                        <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-white/50">Social Media</p>
+                        <div className="flex items-center gap-2.5">
+                          {[
+                            { label: "X", href: "https://twitter.com/rentprompts", d: "M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L2.25 2.25h6.697l4.261 5.636L18.244 2.25z" },
+                            { label: "LinkedIn", href: "https://linkedin.com/company/rentprompts", d: "M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2zM4 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" },
+                            { label: "Instagram", href: "https://instagram.com/rentprompts", d: "M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z" },
+                            { label: "YouTube", href: "https://youtube.com/@rentprompts", d: "M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.95C5.12 20 12 20 12 20s6.88 0 8.59-.47a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58zM9.75 15.02V8.98L15.5 12l-5.75 3.02z" },
+                          ].map((s) => (
+                            <a
+                              key={s.label}
+                              href={s.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={s.label}
+                              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] text-white/50 ring-1 ring-white/10 transition-colors hover:bg-[#a78bfa]/15 hover:text-[#a78bfa] hover:ring-[#a78bfa]/30"
+                            >
+                              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                                <path d={s.d} />
+                              </svg>
+                            </a>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -330,71 +361,129 @@ export default function BusinessNav() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-[199] bg-[#0a0414]/[0.98] backdrop-blur-xl md:hidden"
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ duration: 0.32, ease: EASE }}
+            className="fixed inset-0 z-[199] bg-[#0d0118] md:hidden flex flex-col"
           >
-            {/* Scrollable content — scrollbar hidden via inline style */}
+            {/* Close button */}
+            <button
+              onClick={() => setMobileOpen(false)}
+              className="absolute right-5 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/5 text-white/60 hover:bg-white/10"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
+                <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" />
+              </svg>
+            </button>
+
+            {/* Scrollable body — no visible scrollbar */}
             <div
-              className="h-full overflow-y-auto px-5 pb-24 pt-24"
+              className="flex-1 overflow-y-auto px-6 pt-20 pb-6"
               style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             >
-              <style>{`.biz-drawer-scroll::-webkit-scrollbar{display:none}`}</style>
-            <MobileGroup title="Products" items={PRODUCTS} kind="products" delay={0.04} onClose={() => setMobileOpen(false)} />
-            <MobileGroup title="Services" items={SERVICES} kind="services" delay={0.08} onClose={() => setMobileOpen(false)} />
+              {/* Products */}
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04, duration: 0.35, ease: EASE }}>
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/35">Products</p>
+                <div className="space-y-px">
+                  {PRODUCTS.map((it) => (
+                    <Link
+                      key={it.slug}
+                      href={`/business/products/${it.slug}`}
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center justify-between py-3 border-b border-white/[0.07] group"
+                    >
+                      <span className="text-[18px] font-display font-normal text-white group-active:text-[#a78bfa]">
+                        {it.name}<em className="not-italic italic text-[#a78bfa]">{it.nameEm}</em>
+                      </span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth={2}>
+                        <path d="M5 12h14M13 5l7 7-7 7" strokeLinecap="round" />
+                      </svg>
+                    </Link>
+                  ))}
+                </div>
+              </motion.div>
 
-            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12, duration: 0.4, ease: EASE }} className="border-b border-white/10 py-4">
-              <div className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[#9892b0]">Talk to us</div>
-              <div className="grid grid-cols-2 gap-3">
-                {CONTACTS.map((c) => (
-                  <a key={c.label} href={c.href} className="block rounded-xl bg-white/[0.03] px-3 py-2.5 ring-1 ring-white/5">
-                    <div className="text-[12px] font-semibold text-[#f5f1ea]">{c.label}</div>
-                    <div className="truncate text-[12.5px] text-[#a78bfa]">{c.value}</div>
+              {/* Services */}
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.09, duration: 0.35, ease: EASE }} className="mt-7">
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/35">Services</p>
+                <div className="space-y-px">
+                  {SERVICES.map((it) => (
+                    <Link
+                      key={it.slug}
+                      href={`/business/services/${it.slug}`}
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center justify-between py-3 border-b border-white/[0.07] group"
+                    >
+                      <span className="text-[18px] font-display font-normal text-white group-active:text-[#a78bfa]">
+                        {it.name}<em className="not-italic italic text-[#a78bfa]">{it.nameEm}</em>
+                      </span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth={2}>
+                        <path d="M5 12h14M13 5l7 7-7 7" strokeLinecap="round" />
+                      </svg>
+                    </Link>
+                  ))}
+                </div>
+              </motion.div>
+
+              {/* Contact — WhatsApp + Email only, no India phone */}
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.14, duration: 0.35, ease: EASE }} className="mt-8">
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/35">Contact</p>
+                {CONTACTS.filter(c => c.label !== "India").map((c) => (
+                  <a
+                    key={c.label}
+                    href={c.href}
+                    {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="flex items-center justify-between py-3 border-b border-white/[0.07]"
+                  >
+                    <span className="text-[15px] font-semibold text-white">{c.label}</span>
+                    <span className="text-[14px] text-white/55">{c.value}</span>
                   </a>
                 ))}
-              </div>
-            </motion.div>
+              </motion.div>
 
-            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.16, duration: 0.4, ease: EASE }} className="mt-7">
+              {/* Social media */}
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18, duration: 0.35, ease: EASE }} className="mt-8">
+                <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/35">Social Media</p>
+                <div className="flex items-center gap-3">
+                  {[
+                    { label: "X", href: "https://twitter.com/rentprompts", d: "M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L2.25 2.25h6.697l4.261 5.636L18.244 2.25z" },
+                    { label: "LinkedIn", href: "https://linkedin.com/company/rentprompts", d: "M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2zM4 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" },
+                    { label: "Instagram", href: "https://instagram.com/rentprompts", d: "M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z" },
+                    { label: "YouTube", href: "https://youtube.com/@rentprompts", d: "M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.95C5.12 20 12 20 12 20s6.88 0 8.59-.47a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58zM9.75 15.02V8.98L15.5 12l-5.75 3.02z" },
+                  ].map((s) => (
+                    <a
+                      key={s.label}
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={s.label}
+                      className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.07] text-white ring-1 ring-white/10 transition-colors hover:bg-white/12 hover:text-white"
+                    >
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                        <path d={s.d} />
+                      </svg>
+                    </a>
+                  ))}
+                </div>
+              </motion.div>
+
+              <div className="h-8" />
+            </div>
+
+            {/* Bottom CTA — always visible above the fold */}
+            <div className="shrink-0 border-t border-white/[0.08] px-6 py-4">
               <button
                 type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  openContact();
-                }}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#f5f1ea] py-4 text-[15px] font-semibold text-[#0a0414]"
+                onClick={() => { setMobileOpen(false); openContact(); }}
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-tr from-violet-500 to-purple-600 py-4 text-[15px] font-semibold text-white shadow-[0_0_0_1px_rgba(139,92,246,0.4)]"
               >
                 Book a call
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
-                  <path d="M5 12h14M13 5l7 7-7 7" />
+                  <path d="M5 12h14M13 5l7 7-7 7" strokeLinecap="round" />
                 </svg>
               </button>
-            </motion.div>
-            </div>{/* end scrollable */}
-
-            {/* Scroll-down hint — fades in at bottom, tells user there's more */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5, duration: 0.4 }}
-              className="pointer-events-none absolute bottom-0 left-0 right-0 flex flex-col items-center pb-5 pt-10"
-              style={{
-                background: "linear-gradient(to bottom, transparent, rgba(10,4,20,0.95) 60%)",
-              }}
-            >
-              {/* Bouncing chevron */}
-              <motion.div
-                animate={{ y: [0, 5, 0] }}
-                transition={{ duration: 1.4, ease: "easeInOut", repeat: Infinity }}
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(167,139,250,0.5)" strokeWidth={2}>
-                  <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </motion.div>
-              <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#a78bfa]/40">scroll</span>
-            </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -418,6 +507,7 @@ function CtaCard({
   href,
   iconPath,
   accent = "#a78bfa",
+  kind,
   onContact,
 }: {
   title: string;
@@ -427,77 +517,109 @@ function CtaCard({
   action?: string;
   iconPath: string;
   accent?: string;
+  kind?: "hire" | "query";
   onContact?: () => void;
 }) {
-  const isPrimary = button === "Get a quote";
-  const variant = isPrimary ? "primary" : "ghost";
-
   const cardCls =
     "group flex flex-col rounded-2xl border border-white/10 bg-[#160c2a] p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_24px_50px_-26px_rgba(124,92,222,0.6)]";
 
-  // .custom-cta-btn styles live once in the business layout's <style> block.
   const inner = (
     <>
-      <CardVisual iconPath={iconPath} accent={accent} />
-      <h5 className="mt-4 font-display text-[19px] font-medium leading-tight tracking-tight text-[#f5f1ea]">{title}</h5>
-      <p className="mt-1 text-[12.5px] leading-snug text-[#9892b0]">{sub}</p>
+      <CardVisual iconPath={iconPath} accent={accent} kind={kind} />
+      <h5 className="mt-4 font-display text-[19px] font-semibold leading-tight tracking-tight text-white">{title}</h5>
+      <p className="mt-1 text-[12.5px] leading-snug text-white/40">{sub}</p>
       <span
-        data-variant={variant}
-        className={`${BTN_BASE} ${btnVariant(variant)} mt-4 !px-4 !py-2 !text-[12.5px] !gap-2 hover:-translate-y-0`}
+        className="mt-4 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-semibold transition-all"
+        style={{
+          background: kind === "query" ? "rgba(245,158,11,0.12)" : "rgba(167,139,250,0.12)",
+          color: kind === "query" ? "#f59e0b" : "#a78bfa",
+          border: `1px solid ${kind === "query" ? "rgba(245,158,11,0.25)" : "rgba(167,139,250,0.25)"}`,
+        }}
       >
         {button}
-        <svg className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>
-          <path d="M5 12h14M13 5l7 7-7 7" />
+        <svg className="h-3 w-3 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
+          <path d="M5 12h14M13 5l7 7-7 7" strokeLinecap="round" />
         </svg>
       </span>
     </>
   );
 
   if (onContact) {
-    return (
-      <button type="button" onClick={onContact} className={cardCls}>
-        {inner}
-      </button>
-    );
+    return <button type="button" onClick={onContact} className={cardCls}>{inner}</button>;
   }
-
-  return (
-    <Link href={href} className={cardCls}>
-      {inner}
-    </Link>
-  );
+  return <Link href={href} className={cardCls}>{inner}</Link>;
 }
 
-/** Designed visual tile for a CTA card — gradient + grid + glowing icon (no external image needed). */
-function CardVisual({ iconPath, accent }: { iconPath: string; accent: string }) {
+/** Illustrated placeholder tile — matches the reference design style. */
+function CardVisual({ accent, kind }: { iconPath: string; accent: string; kind?: "hire" | "query" }) {
+  const isHire = kind !== "query";
   return (
-    <div className="relative aspect-[5/4] w-full overflow-hidden rounded-xl border border-white/10 bg-[#0c0518]">
-      {/* faint grid */}
-      <div
-        className="absolute inset-0 opacity-[0.16]"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.08) 1px,transparent 1px)",
-          backgroundSize: "22px 22px",
-        }}
-      />
-      {/* accent glow */}
-      <div
-        className="pointer-events-none absolute inset-0 transition-opacity duration-500 group-hover:opacity-100"
-        style={{ background: `radial-gradient(circle at 50% 42%, ${accent}40, transparent 68%)` }}
-      />
-      {/* sheen sweep on hover */}
-      <div
-        className="pointer-events-none absolute -inset-x-4 -top-1/2 h-[200%] -translate-x-full rotate-12 bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-700 group-hover:translate-x-full"
-      />
-      {/* glowing icon */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div
-          className="flex h-[58px] w-[58px] items-center justify-center rounded-2xl border border-white/15 bg-white/[0.06] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110"
-          style={{ color: accent, boxShadow: `0 12px 34px -14px ${accent}99` }}
-        >
-          <Icon path={iconPath} size={28} />
-        </div>
+    <div
+      className="relative aspect-[5/4] w-full overflow-hidden rounded-xl border border-white/10"
+      style={{ background: isHire ? "linear-gradient(135deg,#1a0a30,#0d0520)" : "linear-gradient(135deg,#1a1008,#0d0a04)" }}
+    >
+      {/* Subtle radial glow */}
+      <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(ellipse 70% 60% at 60% 40%, ${accent}28, transparent 70%)` }} />
+
+      {/* Illustration */}
+      <div className="absolute inset-0 flex items-end justify-center pb-2">
+        {isHire ? (
+          // Person at desk with monitor
+          <svg width="120" height="110" viewBox="0 0 120 110" fill="none">
+            {/* desk */}
+            <rect x="10" y="72" width="100" height="5" rx="2.5" fill="rgba(167,139,250,0.25)"/>
+            <rect x="22" y="77" width="6" height="22" rx="2" fill="rgba(167,139,250,0.15)"/>
+            <rect x="92" y="77" width="6" height="22" rx="2" fill="rgba(167,139,250,0.15)"/>
+            {/* monitor */}
+            <rect x="34" y="30" width="52" height="38" rx="4" fill="rgba(167,139,250,0.12)" stroke="rgba(167,139,250,0.4)" strokeWidth="1.5"/>
+            <rect x="38" y="34" width="44" height="30" rx="2" fill="rgba(167,139,250,0.08)"/>
+            {/* screen content lines */}
+            <rect x="42" y="39" width="20" height="2" rx="1" fill="rgba(167,139,250,0.5)"/>
+            <rect x="42" y="44" width="32" height="2" rx="1" fill="rgba(167,139,250,0.3)"/>
+            <rect x="42" y="49" width="26" height="2" rx="1" fill="rgba(167,139,250,0.3)"/>
+            {/* screen bar chart */}
+            <rect x="58" y="55" width="4" height="7" rx="1" fill="rgba(167,139,250,0.4)"/>
+            <rect x="64" y="51" width="4" height="11" rx="1" fill="rgba(167,139,250,0.6)"/>
+            <rect x="70" y="48" width="4" height="14" rx="1" fill="rgba(167,139,250,0.8)"/>
+            {/* monitor stand */}
+            <rect x="57" y="68" width="6" height="4" rx="1" fill="rgba(167,139,250,0.2)"/>
+            <rect x="50" y="71" width="20" height="2" rx="1" fill="rgba(167,139,250,0.2)"/>
+            {/* person head */}
+            <circle cx="26" cy="46" r="8" fill="rgba(167,139,250,0.35)"/>
+            {/* person body */}
+            <path d="M16 72 Q16 60 26 58 Q36 60 36 72" fill="rgba(167,139,250,0.18)"/>
+            {/* arm on desk */}
+            <path d="M30 64 Q36 68 38 72" stroke="rgba(167,139,250,0.3)" strokeWidth="4" strokeLinecap="round"/>
+          </svg>
+        ) : (
+          // Person with phone / chat bubble
+          <svg width="120" height="110" viewBox="0 0 120 110" fill="none">
+            {/* floor line */}
+            <rect x="10" y="88" width="100" height="3" rx="1.5" fill="rgba(245,158,11,0.15)"/>
+            {/* chair */}
+            <rect x="70" y="68" width="30" height="4" rx="2" fill="rgba(245,158,11,0.2)"/>
+            <rect x="82" y="72" width="6" height="16" rx="2" fill="rgba(245,158,11,0.15)"/>
+            {/* person body */}
+            <rect x="62" y="55" width="24" height="32" rx="8" fill="rgba(245,158,11,0.2)"/>
+            {/* person head */}
+            <circle cx="74" cy="44" r="10" fill="rgba(245,158,11,0.35)"/>
+            {/* hair */}
+            <path d="M64 40 Q66 32 74 32 Q82 32 84 40" fill="rgba(245,158,11,0.4)"/>
+            {/* phone in hand */}
+            <rect x="52" y="58" width="12" height="20" rx="3" fill="rgba(245,158,11,0.2)" stroke="rgba(245,158,11,0.4)" strokeWidth="1.5"/>
+            <rect x="55" y="62" width="6" height="1.5" rx="0.75" fill="rgba(245,158,11,0.5)"/>
+            <rect x="55" y="65" width="4" height="1.5" rx="0.75" fill="rgba(245,158,11,0.35)"/>
+            {/* chat bubble */}
+            <rect x="20" y="22" width="42" height="28" rx="6" fill="rgba(245,158,11,0.15)" stroke="rgba(245,158,11,0.35)" strokeWidth="1.5"/>
+            <path d="M32 50 L28 58 L40 50" fill="rgba(245,158,11,0.15)" stroke="rgba(245,158,11,0.35)" strokeWidth="1"/>
+            <rect x="27" y="30" width="28" height="2" rx="1" fill="rgba(245,158,11,0.5)"/>
+            <rect x="27" y="35" width="20" height="2" rx="1" fill="rgba(245,158,11,0.35)"/>
+            <rect x="27" y="40" width="24" height="2" rx="1" fill="rgba(245,158,11,0.35)"/>
+            {/* notification dot */}
+            <circle cx="54" cy="24" r="5" fill="#f59e0b" opacity="0.8"/>
+            <text x="54" y="27.5" textAnchor="middle" fontSize="7" fill="white" fontWeight="bold">!</text>
+          </svg>
+        )}
       </div>
     </div>
   );

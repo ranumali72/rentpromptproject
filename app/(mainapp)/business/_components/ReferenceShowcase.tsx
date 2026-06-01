@@ -42,53 +42,35 @@ export default function ReferenceShowcase({ kind, variant = "full", limit }: Ref
    Light device galleries + dark cards in balanced, varied placements.
    ============================================================================ */
 function CuratedMixedGrid({ items, kind }: { items: Product[]; kind: Kind }) {
-  // For the teaser we deliberately curate a small, high-impact selection
-  // that mirrors the reference's mix of light mockups and dark cards.
   const showcaseItems = items.slice(0, 6);
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-7">
+    <div className="flex flex-col gap-6 lg:gap-7">
       {showcaseItems.map((item, index) => {
         const accent = item.pill ? "#f59e0b" : "#a78bfa";
-        const isEvenRow = index % 2 === 0;
+        // Even index: image left (col-span-2), card right (col-span-1)
+        // Odd index: card left (col-span-1), image right (col-span-2)
+        const imageFirst = index % 2 === 0;
 
-        if (isEvenRow) {
-          return (
-            <React.Fragment key={item.slug}>
-              {/* Showcase Card - 2 Columns (66.6%) */}
-              <LightDeviceGallery
-                item={item}
-                kind={kind}
-                className="lg:col-span-2"
-              />
-              {/* Info Card - 1 Column (33.3%) */}
-              <DarkAppCard
-                item={item}
-                kind={kind}
-                accent={accent}
-                className="lg:col-span-1"
-              />
-            </React.Fragment>
-          );
-        } else {
-          return (
-            <React.Fragment key={item.slug}>
-              {/* Info Card - 1 Column (33.3%) */}
-              <DarkAppCard
-                item={item}
-                kind={kind}
-                accent={accent}
-                className="lg:col-span-1"
-              />
-              {/* Showcase Card - 2 Columns (66.6%) */}
-              <LightDeviceGallery
-                item={item}
-                kind={kind}
-                className="lg:col-span-2"
-              />
-            </React.Fragment>
-          );
-        }
+        return (
+          // Each row is its own 3-col grid — image always renders first in DOM
+          // so on mobile (single col) it's always: image → card, image → card
+          <div key={item.slug} className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-7">
+            {/* Image — always first in DOM = always on top on mobile */}
+            <LightDeviceGallery
+              item={item}
+              kind={kind}
+              className={imageFirst ? "lg:col-span-2 lg:order-1" : "lg:col-span-2 lg:order-2"}
+            />
+            {/* Info card — always second in DOM = always below image on mobile */}
+            <DarkAppCard
+              item={item}
+              kind={kind}
+              accent={accent}
+              className={imageFirst ? "lg:col-span-1 lg:order-2" : "lg:col-span-1 lg:order-1"}
+            />
+          </div>
+        );
       })}
     </div>
   );
@@ -100,48 +82,26 @@ function CuratedMixedGrid({ items, kind }: { items: Product[]; kind: Kind }) {
    ============================================================================ */
 function FullCatalogueGrid({ items, kind }: { items: Product[]; kind: Kind }) {
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-7">
+    <div className="flex flex-col gap-6 lg:gap-7">
       {items.map((item, index) => {
         const accent = item.pill ? "#f59e0b" : "#a78bfa";
-        const isEvenRow = index % 2 === 0;
+        const imageFirst = index % 2 === 0;
 
-        if (isEvenRow) {
-          return (
-            <React.Fragment key={item.slug}>
-              {/* Showcase Card - 2 Columns (66.6%) */}
-              <LightDeviceGallery
-                item={item}
-                kind={kind}
-                className="lg:col-span-2"
-              />
-              {/* Info Card - 1 Column (33.3%) */}
-              <DarkAppCard
-                item={item}
-                kind={kind}
-                accent={accent}
-                className="lg:col-span-1"
-              />
-            </React.Fragment>
-          );
-        } else {
-          return (
-            <React.Fragment key={item.slug}>
-              {/* Info Card - 1 Column (33.3%) */}
-              <DarkAppCard
-                item={item}
-                kind={kind}
-                accent={accent}
-                className="lg:col-span-1"
-              />
-              {/* Showcase Card - 2 Columns (66.6%) */}
-              <LightDeviceGallery
-                item={item}
-                kind={kind}
-                className="lg:col-span-2"
-              />
-            </React.Fragment>
-          );
-        }
+        return (
+          <div key={item.slug} className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-7">
+            <LightDeviceGallery
+              item={item}
+              kind={kind}
+              className={imageFirst ? "lg:col-span-2 lg:order-1" : "lg:col-span-2 lg:order-2"}
+            />
+            <DarkAppCard
+              item={item}
+              kind={kind}
+              accent={accent}
+              className={imageFirst ? "lg:col-span-1 lg:order-2" : "lg:col-span-1 lg:order-1"}
+            />
+          </div>
+        );
       })}
     </div>
   );
@@ -333,23 +293,20 @@ function LightDeviceGallery({
     <Link
       href={href}
       aria-label={`View ${itemTitle}`}
-      className={`group relative flex aspect-[16/10] sm:aspect-[21/9] lg:aspect-auto lg:h-full w-full items-center justify-center overflow-hidden rounded-3xl bg-[#f8f8fc] border border-zinc-200/50 ${className}`}
+      className={`group relative w-full overflow-hidden rounded-3xl bg-[#f4f4f8] border border-zinc-200/40 ${className}`}
+      style={{ aspectRatio: "16 / 10" }}
     >
       {imgFailed ? (
         <DeviceGalleryFallback item={item} />
       ) : (
-        /* Padding wrapper so the screenshot never touches the card edges —
-           the image scales down to fit fully inside the padded area, no cropping */
-        <div className="absolute inset-0 flex items-center justify-center p-6 lg:p-8">
-          <Image
-            src={`/images/${item.slug}.png`}
-            alt={`${itemTitle} product showcase`}
-            fill
-            sizes="(max-width: 1024px) 100vw, 66vw"
-            className="!relative !h-auto !w-auto max-h-full max-w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.025] rounded-xl shadow-[0_8px_40px_-8px_rgba(0,0,0,0.18)]"
-            onError={() => setImgFailed(true)}
-          />
-        </div>
+        <Image
+          src={`/images/${item.slug}.png`}
+          alt={`${itemTitle} product showcase`}
+          fill
+          sizes="(max-width: 1024px) 100vw, 66vw"
+          className="object-contain p-6 transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+          onError={() => setImgFailed(true)}
+        />
       )}
     </Link>
   );

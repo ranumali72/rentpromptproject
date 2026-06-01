@@ -55,26 +55,26 @@ type BtnProps = {
 // The fill is an animated pseudo-element that wipes up from the bottom on hover
 // (a real fill animation, not an instant background-color swap).
 export const BTN_BASE =
-  "group relative isolate overflow-hidden inline-flex items-center gap-3.5 px-8 py-3.5 rounded-full text-[14px] font-semibold border transition-[color,transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 cursor-pointer select-none custom-cta-btn";
+  "group relative isolate overflow-hidden inline-flex items-center gap-3 px-7 py-3.5 rounded-full text-[14px] font-semibold transition-[transform,box-shadow,opacity] duration-300 hover:-translate-y-0.5 cursor-pointer select-none";
 
 export const btnVariant = (variant: "primary" | "ghost") =>
   variant === "primary"
-    ? "bg-transparent text-white border-[#ea580c] [--bg-fill:#ea580c]"
-    : "bg-transparent text-[#f5f1ea] border-[#a78bfa]/40 [--bg-fill:#6d28d9] hover:border-[#7c3aed]";
+    // Solid purple gradient — matches the site-wide Login button
+    ? "bg-gradient-to-tr from-violet-500 to-purple-600 text-white shadow-[0_0_0_1px_rgba(139,92,246,0.4)] hover:opacity-90 hover:shadow-[0_4px_20px_-4px_rgba(139,92,246,0.6)]"
+    // Transparent with subtle border — matches the For Business outline button
+    : "bg-transparent text-[#f5f1ea] border border-white/20 hover:border-white/40 hover:bg-white/[0.04] biz-ghost-btn";
 
 export function Btn({ href, children, variant = "primary", external }: BtnProps) {
   const cls = btnVariant(variant);
-  const base = BTN_BASE;
-  // .custom-cta-btn styles live once in the business layout's <style> block.
   if (external) {
     return (
-      <a href={href} target="_blank" rel="noopener" className={`${base} ${cls}`}>
+      <a href={href} target="_blank" rel="noopener" className={`${BTN_BASE} ${cls}`}>
         {children}
       </a>
     );
   }
   return (
-    <Link href={href} className={`${base} ${cls}`}>
+    <Link href={href} className={`${BTN_BASE} ${cls}`}>
       {children}
     </Link>
   );

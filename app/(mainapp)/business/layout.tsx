@@ -33,24 +33,19 @@ export default function BusinessLayout({ children }: { children: React.ReactNode
         .biz-rise { animation: biz-rise 0.7s cubic-bezier(0.22,1,0.36,1) both; }
         @media (prefers-reduced-motion: reduce) { .biz-rise { animation: none; } }
 
-        /* Shared animated fill for all CTA buttons/links (Btn, CtaButton, CtaCard).
-           Defined once here instead of being re-injected per instance. */
-        .custom-cta-btn { position: relative; isolation: isolate; overflow: hidden; }
-        .custom-cta-btn::before {
-          content: ''; position: absolute; inset: 0; z-index: -10; border-radius: 9999px;
-          background-color: var(--bg-fill);
-          transform: scale(1.35) skewX(-20deg) translateX(-150%);
+        /* Ghost button bottom accent line (mirrors the academy "For Business" button) */
+        .biz-ghost-btn { position: relative; }
+        .biz-ghost-btn::after {
+          content: '';
+          position: absolute;
+          bottom: 0; left: 50%;
+          transform: translateX(-50%);
+          width: 50%; height: 1px;
+          background: linear-gradient(90deg, transparent, #818cf8, transparent);
           opacity: 0;
-          transition: transform 600ms cubic-bezier(0.25,1,0.33,1) 0ms, opacity 600ms cubic-bezier(0.25,1,0.33,1) 0ms;
+          transition: opacity 300ms ease;
         }
-        .custom-cta-btn:hover::before,
-        .group:hover .custom-cta-btn::before {
-          transform: scale(1.35) skewX(-20deg) translateX(0);
-          opacity: 1;
-          transition: transform 850ms cubic-bezier(0.25,1,0.33,1) 0ms, opacity 850ms cubic-bezier(0.25,1,0.33,1) 0ms;
-        }
-        .group:hover .custom-cta-btn[data-variant="primary"] { border-color: #ea580c; }
-        .group:hover .custom-cta-btn[data-variant="ghost"] { border-color: #7c3aed; }
+        .biz-ghost-btn:hover::after { opacity: 1; }
       `}} />
       <BusinessContactProvider>
         <BusinessNav />
