@@ -13,7 +13,7 @@ interface FAQItemProps {
 
 const FAQItem = ({ question, answer, isOpen, onClick }: FAQItemProps) => {
   return (
-    <div 
+    <div
       className={cn(
         "group border border-white/10 rounded-2xl overflow-hidden transition-all duration-300",
         isOpen ? "bg-white/[0.05] border-white/20 shadow-2xl" : "bg-white/[0.02] hover:bg-white/[0.04]"
@@ -37,7 +37,7 @@ const FAQItem = ({ question, answer, isOpen, onClick }: FAQItemProps) => {
         </div>
       </button>
 
-      <div 
+      <div
         className={cn(
           "overflow-hidden transition-all duration-300 ease-in-out",
           isOpen ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"
@@ -73,10 +73,10 @@ export const WorkshopFAQ = ({ faqs }: WorkshopFAQProps) => {
       <div className="max-w-4xl mx-auto relative z-10">
         <div className="mb-12 space-y-4">
           <p className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">
-            Common Questions
+            FAQ
           </p>
           <h2 className="heading-2 mb-2 text-secondary-foreground">
-            Got Doubts?
+            Answers to your most common questions
           </h2>
         </div>
 

@@ -53,6 +53,10 @@ interface GlobalCardProps {
   modelType?: string;
   modelName?: string;
   totalCost?: number;
+  costPerSecond?: number;
+  commission?: number;
+  settings?: Record<string, any>;
+  appCost?: number;
 
   // Common optional fields
   isFeatured?: boolean;
@@ -163,6 +167,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   modelType,
   modelName,
   totalCost = 0,
+  costPerSecond = 0,
+  commission = 0,
+  settings = {},
+  appCost = 0,
   productUserId,
   isFeatured = false,
   likes,
@@ -242,14 +250,17 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   const normalizedTags = Array.isArray(tags)
     ? tags
         .map((tag) => toPlainText(tag))
-        .filter((tag): tag is string => typeof tag === "string" && tag.length > 0)
+        .filter(
+          (tag): tag is string => typeof tag === "string" && tag.length > 0,
+        )
     : [];
 
   // Get category label
   const rawCategoryLabel = Array.isArray(productCategory)
     ? productCategory[0]?.label
     : productCategory?.label || category || listingCategory || "";
-  const categoryLabel = rawCategoryLabel?.toLowerCase() === "code" ? "Workflow" : rawCategoryLabel;
+  const categoryLabel =
+    rawCategoryLabel?.toLowerCase() === "code" ? "Workflow" : rawCategoryLabel;
 
   const imageArray = Array.isArray(images) ? images : [images];
   // Process images
@@ -421,7 +432,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             <section>
               <h3>Description</h3>
               <p>
-                {plainDescription.charAt(0).toUpperCase() + plainDescription.slice(1)}
+                {plainDescription.charAt(0).toUpperCase() +
+                  plainDescription.slice(1)}
               </p>
             </section>
           )}
@@ -804,36 +816,70 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   className={cn(
                     "flex justify-between gap-2",
                     productCard && "pb-0 sm:pb-4",
-                    footerClass
+                    footerClass,
                   )}
                 >
                   {showCostInfo ? (
-                    <Badge
-                      className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm"
-                      variant="secondary"
-                    >
-                      {finalPrice === 0 ? (
-                        <span className="text-green-200 mr-1">Free</span>
-                      ) : isWorkshop || rupee ? (
-                        <span className="inline-flex items-center gap-1 rounded text-sm font-bold">
-                          ₹{finalPrice}
-                        </span>
+                    <>
+                      {isAIApp &&
+                      costPerSecond > 0 &&
+                      (settings?.seconds_total || settings?.duration || 0) >
+                        0 &&
+                      (modelType === "video" || modelType === "audio") ? (
+                        (() => {
+                          const duration =
+                            settings?.seconds_total || settings?.duration || 0;
+                          const estimated = costPerSecond * duration;
+                          const commissionPrice = commission * duration;
+                          const rappCost =
+                            estimated + commissionPrice + appCost;
+                          return (
+                            <Badge
+                              className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm"
+                              variant="secondary"
+                            >
+                              <span className="inline-flex justify-center items-center gap-2 rounded text-sm font-bold ">
+                                <Image
+                                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                  alt="Coin"
+                                  width={14}
+                                  height={14}
+                                />
+                                {Number.isInteger(rappCost)
+                                  ? rappCost
+                                  : rappCost.toFixed(1)}
+                              </span>
+                            </Badge>
+                          );
+                        })()
                       ) : (
-                        <span className="inline-flex justify-center items-center gap-2 rounded text-sm font-bold ">
-                          <Image
-                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                            // src="https://static.vecteezy.com/system/resources/previews/019/006/896/non_2x/gold-coin-icon-png.png"
-                            alt="Coin"
-                            width={14}
-                            height={14}
-                          />
-                          {finalPrice % 1 !== 0 &&
-                          finalPrice.toString().split(".")[1]?.length > 5
-                            ? finalPrice.toFixed(5)
-                            : finalPrice}
-                        </span>
+                        <Badge
+                          className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm"
+                          variant="secondary"
+                        >
+                          {finalPrice === 0 ? (
+                            <span className="text-green-200 mr-1">Free</span>
+                          ) : isWorkshop || rupee ? (
+                            <span className="inline-flex items-center gap-1 rounded text-sm font-bold">
+                              ₹{finalPrice}
+                            </span>
+                          ) : (
+                            <span className="inline-flex justify-center items-center gap-2 rounded text-sm font-bold ">
+                              <Image
+                                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                alt="Coin"
+                                width={14}
+                                height={14}
+                              />
+                              {finalPrice % 1 !== 0 &&
+                              finalPrice.toString().split(".")[1]?.length > 5
+                                ? finalPrice.toFixed(5)
+                                : finalPrice}
+                            </span>
+                          )}
+                        </Badge>
                       )}
-                    </Badge>
+                    </>
                   ) : (
                     (modelName || organization) && (
                       <Badge
