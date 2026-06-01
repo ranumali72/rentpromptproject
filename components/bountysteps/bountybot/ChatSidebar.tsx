@@ -677,7 +677,7 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
   const [historyPage, setHistoryPage] = useState(1)
   const [historyHasMore, setHistoryHasMore] = useState(false)
   const [showHistoryDropdown, setShowHistoryDropdown] = useState(false)
-  const [historyDropdownPos, setHistoryDropdownPos] = useState<{ top: number; right: number }>({ top: 64, right: 16 })
+  const [historyDropdownPos, setHistoryDropdownPos] = useState<{ top: number; right: number; left?: number }>({ top: 64, right: 16 })
   const [historySearch, setHistorySearch] = useState('')
   const [isReadOnlySession, setIsReadOnlySession] = useState(false)
   const [isCurrentSessionCharged, setIsCurrentSessionCharged] = useState(false)
@@ -953,10 +953,14 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
     // Capture button position so the fixed dropdown is anchored to it
     if (historyDropdownRef.current) {
       const rect = historyDropdownRef.current.getBoundingClientRect()
-      setHistoryDropdownPos({
-        top: rect.bottom + 8,
-        right: Math.max(8, window.innerWidth - rect.right),
-      })
+      const isMobile = window.innerWidth < 480
+      // On mobile: stretch edge-to-edge (left+right) so it's never clipped
+      // On desktop: anchor to the button's right edge
+      setHistoryDropdownPos(
+        isMobile
+          ? { top: rect.bottom + 8, left: 8, right: 8 }
+          : { top: rect.bottom + 8, right: Math.max(8, window.innerWidth - rect.right) },
+      )
     }
     setHistorySearch('')
     setShowHistoryDropdown(true)
@@ -2435,7 +2439,7 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
             <span className="text-[13px] sm:text-sm font-semibold text-white flex flex-col sm:flex-row items-center gap-0.5 sm:gap-2 leading-tight truncate">
               <span className="truncate">Bounty Agent</span>
               {!isGuest && currentSessionId !== null && (
-                <span className="bg-gray-800 border border-gray-700 text-gray-400 text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full font-medium tracking-wide whitespace-nowrap shrink-0" title="Session limit">
+                <span className="bg-transparent border border-gray-700 text-gray-400 text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full font-medium tracking-wide whitespace-nowrap shrink-0" title="Session limit">
                   <span className="hidden sm:inline">Agent Memory: </span>
                   <span className="sm:hidden">Mem: </span>
                   <span suppressHydrationWarning>
@@ -2450,9 +2454,9 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
             {!isGuest && (
               <button
                 onClick={handleNewChatSession}
-                className="inline-flex items-center gap-1 text-xs px-2 py-1.5 sm:px-3 sm:py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition-colors"
+                className="inline-flex items-center gap-1 text-xs px-1.5 py-1.5 sm:px-3 sm:py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition-colors"
               >
-                <Plus size={14} />
+                <Plus size={14} className='w-4 h-4' />
                 <span className="hidden sm:inline">New Chat</span>
               </button>
             )}
@@ -2460,7 +2464,7 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
               {!isGuest && (
               <button
                 onClick={handleToggleHistoryDropdown}
-                className="inline-flex items-center justify-center p-1.5 sm:p-2 rounded-lg bg-gray-800 border border-gray-700 text-gray-300 hover:text-white hover:border-gray-600 transition-colors"
+                className="inline-flex items-center justify-center p-1.5 sm:p-2 rounded-lg bg-transparent border border-gray-700 text-gray-300 hover:text-white transition-colors"
                 title="Session history"
               >
                 <History size={16} className="w-4 h-4" />
@@ -2473,9 +2477,11 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
                     position: 'fixed',
                     top: historyDropdownPos.top,
                     right: historyDropdownPos.right,
-                    maxWidth: 'min(360px, calc(100vw - 32px))',
+                    ...(historyDropdownPos.left !== undefined && { left: historyDropdownPos.left }),
+                    maxWidth: historyDropdownPos.left !== undefined ? 'none' : 'min(360px, calc(100vw - 32px))',
+                    width: historyDropdownPos.left !== undefined ? 'auto' : '360px',
                   }}
-                  className="z-[9999] w-[360px] rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl overflow-hidden"
+                  className="z-[9999] rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl overflow-hidden"
                   onMouseDown={(e) => e.stopPropagation()}
                 >
                   <div className="px-3 py-2 border-b border-border bg-popover">
@@ -2607,7 +2613,7 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
                     isReadOnlySession ||
                     !formData?.title
                   }
-                  className="hidden sm:flex items-center gap-1.5 text-xs px-4 py-2 rounded-lg border border-gray-700 bg-gray-800 text-gray-300 transition-all hover:bg-gray-700 disabled:opacity-40 font-medium"
+                  className="hidden sm:flex items-center gap-1.5 text-xs px-4 py-2 rounded-lg border border-gray-700 bg-transparent text-gray-300 transition-all  disabled:opacity-40 font-medium"
                 >
                   {isSaving ? <Loader2 size={12} className="spin-animation" /> : null}
                   {isSaving ? 'Saving...' : 'Save Draft'}
@@ -3152,6 +3158,8 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
                   ? 'Session unavailable — see message above.'
                   : isAgentThinking
                   ? 'Please wait...'
+                  : (typeof window !== 'undefined' && window.innerWidth < 768)
+                  ? 'Describe your bounty…'
                   : 'Describe your project, or attach a file.'
               }
               rows={1}

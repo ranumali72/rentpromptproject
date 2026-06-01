@@ -46,6 +46,8 @@ interface CountDetail {
     approved: number
     pending: number
     denied: number
+    completed?: number
+    expired?: number
 }
 
 interface InventoryCounts {
@@ -380,7 +382,37 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                     <InventoryCard title="Assets" counts={inventory?.products} icon={Image} color="text-emerald-500" />
                     <InventoryCard title="Blogs" counts={inventory?.blogs} icon={BarChart3} color="text-pink-500" />
                     <InventoryCard title="Battle/Remixes" counts={inventory?.remixes} icon={Trophy} color="text-yellow-500" />
-                    <InventoryCard title="Bounties" counts={inventory?.bounties} icon={Gift} color="text-orange-500" />
+                    <InventoryCard
+                      title="Bounties"
+                      counts={inventory?.bounties}
+                      icon={Gift}
+                      color="text-orange-500"
+                      customTooltip={
+                        <div className="space-y-2 min-w-[160px]">
+                          <p className="font-semibold text-xs text-muted-foreground uppercase border-b pb-1 mb-1">Bounties Status</p>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 text-green-500">● Live</span>
+                            <span className="font-mono font-medium">{inventory?.bounties?.approved || 0}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 text-amber-500">● Pending</span>
+                            <span className="font-mono font-medium">{inventory?.bounties?.pending || 0}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 text-red-500">● Denied</span>
+                            <span className="font-mono font-medium">{inventory?.bounties?.denied || 0}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 text-blue-500">● Completed</span>
+                            <span className="font-mono font-medium">{inventory?.bounties?.completed || 0}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 text-muted-foreground">● Expired</span>
+                            <span className="font-mono font-medium">{inventory?.bounties?.expired || 0}</span>
+                          </div>
+                        </div>
+                      }
+                    />
                 </div>
             </div>
 

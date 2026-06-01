@@ -469,6 +469,13 @@ export default function CreateBountyForm() {
     if (!formData.estimatedPrice)   e.estimatedPrice = 'Estimated Price is required'
     if (!formData.completionDate)   e.completionDate = 'Completion date is required'
     if (!formData.applyExpireDate)  e.applyExpireDate = 'Apply-by date is required'
+    // Cross-field: apply-by date must not be after the completion deadline
+    if (formData.completionDate && formData.applyExpireDate) {
+      if (new Date(formData.applyExpireDate) > new Date(formData.completionDate)) {
+        e.applyExpireDate = 'Apply-by date cannot be after the completion deadline.'
+        e.completionDate  = 'Completion deadline must be on or after the apply-by date.'
+      }
+    }
     if (!formData.applicantsLimit)        e.applicantsLimit = 'Applicants limit is required'
     else if (Number(formData.applicantsLimit) < 1)   e.applicantsLimit = 'Minimum 1 applicant required'
     else if (Number(formData.applicantsLimit) > 50)  e.applicantsLimit = 'Applicants limit cannot exceed 50'
@@ -736,12 +743,28 @@ export default function CreateBountyForm() {
                       const v = (e.target as HTMLInputElement).value
                       if (isDisabledField) {
                         if (!initialCompletionDate || new Date(v) >= new Date(initialCompletionDate)) {
-                          setFormData(p => ({ ...p, completionDate: v })); setErrors(p => ({ ...p, completionDate: '' }))
+                          setFormData(p => ({ ...p, completionDate: v }))
+                          setErrors(p => ({ ...p, completionDate: '' }))
+                          // If new completion is before existing apply-by, flag apply-by
+                          if (p => p.applyExpireDate && new Date(p.applyExpireDate) > new Date(v)) {
+                            setErrors(p => ({ ...p, applyExpireDate: 'Apply-by date cannot be after the completion deadline.' }))
+                          } else {
+                            setErrors(p => ({ ...p, applyExpireDate: '' }))
+                          }
                         } else {
                           setErrors(p => ({ ...p, completionDate: 'Can only extend from original date.' }))
                         }
                       } else {
-                        setFormData(p => ({ ...p, completionDate: v })); setErrors(p => ({ ...p, completionDate: '' }))
+                        setFormData(p => {
+                          // If new completion date is before the current apply-by date, clear apply-by
+                          const applyExpire = p.applyExpireDate
+                          if (applyExpire && new Date(applyExpire) > new Date(v)) {
+                            setErrors(prev => ({ ...prev, completionDate: '', applyExpireDate: 'Apply-by date cannot be after the completion deadline.' }))
+                          } else {
+                            setErrors(prev => ({ ...prev, completionDate: '', applyExpireDate: '' }))
+                          }
+                          return { ...p, completionDate: v }
+                        })
                       }
                     }}
                   />

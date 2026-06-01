@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from 'react'
 import {
   Trophy, Users, ArrowRight, Gift, Zap, CheckCircle2, Clock,
   XCircle, TrendingUp, ShieldAlert, Award, Target, Bot,
-  FileCheck, AlertCircle, CreditCard,
+  FileCheck, AlertCircle, CreditCard, Box, ArrowUpDown
 } from 'lucide-react'
 import Link from 'next/link'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -87,7 +87,11 @@ interface CreatorStats {
   }[]
   topBounties: {
     id: string; title: string; slug: string; status: string
-    estimatedPrice: number; applicantCount: number; rewardReleased: boolean; createdAt: string
+    estimatedPrice: number; applicantCount: number; rewardReleased: boolean; createdAt: string; agentCreated?: boolean
+  }[]
+  allBounties: {
+    id: string; title: string; slug: string; status: string
+    estimatedPrice: number; applicantCount: number; rewardReleased: boolean; createdAt: string; agentCreated?: boolean
   }[]
   aiSessionsUsed: number
   publishedViaAgent: number
@@ -95,9 +99,34 @@ interface CreatorStats {
   pendingEscalations: number
 }
 
-export const BountyPerformanceTable = ({ userId }: { userId?: string }) => {
+export const BountyPerformanceTable = ({
+  userId, isDetailView, dateRange = 'all', onExportReady,
+}: {
+  userId?: string; isDetailView?: boolean; dateRange?: string
+  onExportReady?: (exportFn: (() => void) | null) => void
+}) => {
   const [stats, setStats] = useState<CreatorStats | null>(null)
   const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState(1)
+  const itemsPerPage = 10
+
+  // ── Column sort ──────────────────────────────────────────────────────────────
+  type BountySortKey = 'applicantCount' | 'estimatedPrice' | 'agentCreated' | 'status'
+  const [sortConfig, setSortConfig] = useState<{ key: BountySortKey; dir: 'asc' | 'desc' } | null>(null)
+
+  const handleSort = (key: BountySortKey) => {
+    setSortConfig(prev => prev?.key === key ? { key, dir: prev.dir === 'desc' ? 'asc' : 'desc' } : { key, dir: 'desc' })
+    setPage(1)
+  }
+
+  // Filter bounties by createdAt based on selected date range
+  const filterByDate = useMemo(() => (bounties: any[]) => {
+    if (!dateRange || dateRange === 'all') return bounties
+    const days = parseInt(dateRange.replace('d', ''), 10)
+    if (isNaN(days)) return bounties
+    const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000)
+    return bounties.filter((b) => new Date(b.createdAt) >= cutoff)
+  }, [dateRange])
 
   useEffect(() => {
     if (!userId) return
@@ -108,89 +137,158 @@ export const BountyPerformanceTable = ({ userId }: { userId?: string }) => {
       .finally(() => setLoading(false))
   }, [userId])
 
+  // ── All hooks must be called before any early return (React rules of hooks) ──
+
+  // Component-level filtered list — safe to compute with null stats
+  const filteredAllBounties = useMemo(
+    () => filterByDate(stats?.allBounties || []),
+    [filterByDate, stats?.allBounties],
+  )
+
+  const STATUS_SORT_ORDER: Record<string, number> = { approved: 1, completed: 2, pending: 3, expired: 4, denied: 5 }
+
+  const sortedBounties = useMemo(() => {
+    if (!sortConfig) return filteredAllBounties
+    return [...filteredAllBounties].sort((a, b) => {
+      const mul = sortConfig.dir === 'desc' ? -1 : 1
+      switch (sortConfig.key) {
+        case 'applicantCount':  return mul * ((a.applicantCount ?? 0) - (b.applicantCount ?? 0))
+        case 'estimatedPrice':  return mul * ((a.estimatedPrice ?? 0) - (b.estimatedPrice ?? 0))
+        case 'agentCreated':    return mul * ((a.agentCreated ? 1 : 0) - (b.agentCreated ? 1 : 0))
+        case 'status':          return mul * ((STATUS_SORT_ORDER[a.status] ?? 9) - (STATUS_SORT_ORDER[b.status] ?? 9))
+        default:                return 0
+      }
+    })
+  }, [filteredAllBounties, sortConfig])
+
+  // Export function — signals parent via onExportReady callback
+  const handleExportBounties = useMemo(() => async () => {
+    const fileSaver: any = await import('file-saver')
+    const saveAsFn = fileSaver.saveAs || fileSaver.default?.saveAs || (typeof fileSaver.default === 'function' ? fileSaver.default : null)
+    
+    if (!saveAsFn) {
+        console.error('saveAs function not found in file-saver')
+        return
+    }
+
+    const rows = ['Title,Applicants,Reward (Joules),Created via,Status,Created At']
+    filteredAllBounties.forEach((b: any) => {
+      rows.push([
+        `"${(b.title || '').replace(/"/g, '""')}"`,
+        b.applicantCount,
+        b.estimatedPrice,
+        b.agentCreated ? 'AI' : 'Manual',
+        b.status,
+        new Date(b.createdAt).toLocaleDateString(),
+      ].join(','))
+    })
+    const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8' })
+    saveAsFn(blob, `my-bounties-${new Date().toISOString().split('T')[0]}.csv`)
+  }, [filteredAllBounties])
+
+  useEffect(() => {
+    if (isDetailView && onExportReady) {
+        if (filteredAllBounties.length > 0) {
+            onExportReady(handleExportBounties)
+        } else {
+            onExportReady(null)
+        }
+    }
+  }, [isDetailView, onExportReady, handleExportBounties, filteredAllBounties.length])
+
   if (loading) return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {[1, 2, 3, 4, 5, 6].map((i) => <Skeleton key={i} className="h-20 rounded-xl" />)}
+    <div className="space-y-5 animate-in fade-in duration-300">
+      {/* Financial strip skeleton */}
+      <div className="rounded-xl border border-border bg-card/60 flex flex-col sm:flex-row overflow-hidden">
+        {[1,2,3,4,5].map(i => (
+          <div key={i} className="flex-1 flex items-center gap-3 px-4 py-3 border-b sm:border-b-0 sm:border-r border-border last:border-0">
+            <Skeleton className="w-7 h-7 rounded-lg flex-shrink-0" />
+            <div className="space-y-1.5 flex-1">
+              <Skeleton className="h-2.5 w-20 rounded" />
+              <Skeleton className="h-4 w-16 rounded" />
+            </div>
+          </div>
+        ))}
       </div>
-      <Skeleton className="h-64 rounded-xl" />
+      {/* Table skeleton */}
+      <div className="rounded-xl border border-border overflow-hidden">
+        <div className="bg-muted/40 px-4 py-3 border-b border-border"><Skeleton className="h-4 w-40 rounded" /></div>
+        <div className="divide-y divide-border">
+          {[1,2,3,4,5].map(i => (
+            <div key={i} className="flex items-center gap-4 px-4 py-3">
+              <Skeleton className="h-4 w-4 rounded flex-shrink-0" />
+              <Skeleton className="h-3.5 flex-1 rounded" />
+              <Skeleton className="h-3.5 w-12 rounded" />
+              <Skeleton className="h-3.5 w-16 rounded" />
+              <Skeleton className="h-5 w-14 rounded-full" />
+              <Skeleton className="h-5 w-14 rounded-full" />
+            </div>
+          ))}
+        </div>
+      </div>
+      {/* Second table skeleton */}
+      <div className="rounded-xl border border-border overflow-hidden">
+        <div className="bg-muted/40 px-4 py-3 border-b border-border"><Skeleton className="h-4 w-32 rounded" /></div>
+        <div className="divide-y divide-border">
+          {[1,2,3].map(i => (
+            <div key={i} className="flex items-center gap-4 px-4 py-3">
+              <Skeleton className="w-6 h-6 rounded-full flex-shrink-0" />
+              <Skeleton className="h-3.5 flex-1 rounded" />
+              <Skeleton className="h-3.5 w-16 rounded" />
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   )
 
-  if (!stats) return (
-    <div className="p-10 text-center text-muted-foreground text-sm flex flex-col items-center gap-2">
-      <Gift className="w-8 h-8 opacity-20" />
-      No bounty data found.
+  const hasNoData = !stats || (
+    (stats.bountiesCreated || 0) === 0 &&
+    (stats.totalWins || 0) === 0 &&
+    (stats.totalEarned || 0) === 0 &&
+    (stats.totalBurned || 0) === 0 &&
+    (!stats.allBounties || stats.allBounties.length === 0)
+  )
+
+  if (hasNoData) return (
+    <div className="rounded-xl border overflow-hidden px-3 md:px-0">
+      <div className="p-12 text-center text-muted-foreground flex flex-col items-center justify-center gap-2">
+        <Box className="w-8 h-8 opacity-20" />
+        <p>No data available for this category yet.</p>
+      </div>
     </div>
   )
 
-  const { statusBreakdown: sb, applicants: ap, submissions: sub } = stats
+  const { statusBreakdown: sb } = stats
 
   return (
     <div className="space-y-6">
-      {/* Row 1: Key metrics */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <StatCard icon={Gift} label="Bounties Created" value={stats.bountiesCreated} color="text-primary" bg="bg-primary/10" />
-        <StatCard icon={CheckCircle2} label="Completed" value={sb.completed} color="text-status-success" bg="bg-status-success/10" />
-        <StatCard icon={Target} label="Live" value={sb.approved} color="text-primary" bg="bg-primary/10" />
-        <StatCard icon={Zap} label="Total Burned" value={stats.totalBurned} color="text-status-warning" bg="bg-status-warning/10" joule />
-        <StatCard icon={Award} label="Distributed" value={stats.distributedRewards} color="text-status-success" bg="bg-status-success/10" joule sub={`${stats.distributedRewards > 0 ? Math.round((stats.distributedRewards / (stats.totalBurned || 1)) * 100) : 0}% of burns`} />
-        <StatCard icon={Clock} label="Pending Rewards" value={stats.pendingRewards} color="text-status-warning" bg="bg-status-warning/10" joule />
-      </div>
-
-      {/* Row 2: As hunter + AI */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatCard icon={Trophy} label="Bounties Won" value={stats.totalWins} color="text-primary" bg="bg-primary/10" />
-        <StatCard icon={Zap} label="Joules Earned" value={stats.totalEarned} color="text-status-success" bg="bg-status-success/10" joule />
-        <StatCard icon={Bot} label="AI Sessions" value={stats.aiSessionsUsed} color="text-primary" bg="bg-primary/10" sub={`${stats.sessionCredits.free} free · ${stats.sessionCredits.purchased} bought`} />
-        <StatCard icon={CheckCircle2} label="Published via AI" value={stats.publishedViaAgent} color="text-status-success" bg="bg-status-success/10" />
-      </div>
-
-      {/* Row 3: Applicant + submission analytics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="rounded-xl border border-border bg-card p-4">
-          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-foreground">
-            <Users className="w-4 h-4 text-primary" /> Applicant Analytics
-          </h3>
-          <div className="space-y-2">
-            {[
-              { label: 'Total', value: ap.total, color: 'text-foreground' },
-              { label: 'Approved', value: ap.approved, color: 'text-status-success' },
-              { label: 'Rejected', value: ap.rejected, color: 'text-status-danger' },
-              { label: 'Pending', value: ap.pending, color: 'text-status-warning' },
-              { label: 'Approval Rate', value: `${ap.approvalRate}%`, color: 'text-primary' },
-            ].map(({ label, value, color }) => (
-              <div key={label} className="flex justify-between items-center text-sm">
-                <span className="text-muted-foreground">{label}</span>
-                <span className={`font-semibold ${color}`}>{value}</span>
+      {/* Compact Joules & AI strip — financial metrics that live here, not in Inventory */}
+      <div className="rounded-xl border border-border bg-card/60 divide-y sm:divide-y-0 sm:divide-x divide-border flex flex-col sm:flex-row overflow-hidden">
+        {[
+          { icon: Zap,         label: 'Total Burned',    value: stats.totalBurned,        joule: true,  color: 'text-status-warning' },
+          { icon: Award,       label: 'Distributed',     value: stats.distributedRewards, joule: true,  color: 'text-status-success' },
+          { icon: Clock,       label: 'Pending Rewards', value: stats.pendingRewards,     joule: true,  color: 'text-status-warning' },
+          { icon: Trophy,      label: 'Joules Earned',   value: stats.totalEarned,        joule: true,  color: 'text-status-success' },
+          { icon: Bot,         label: 'AI Sessions',     value: stats.aiSessionsUsed,     joule: false, color: 'text-primary' },
+        ].map(({ icon: Icon, label, value, joule, color }) => (
+          <div key={label} className="flex-1 flex items-center gap-3 px-4 py-3">
+            <div className={`p-1.5 rounded-lg bg-muted flex-shrink-0`}>
+              <Icon className={`w-3.5 h-3.5 ${color}`} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wide leading-none mb-0.5">{label}</p>
+              <div className={`flex items-center gap-1 text-sm font-bold ${color}`}>
+                {typeof value === 'number' ? value.toLocaleString() : value}
+                {joule && <JouleIcon />}
               </div>
-            ))}
+            </div>
           </div>
-        </div>
-
-        <div className="rounded-xl border border-border bg-card p-4">
-          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-foreground">
-            <FileCheck className="w-4 h-4 text-primary" /> Submission Analytics
-          </h3>
-          <div className="space-y-2">
-            {[
-              { label: 'Total', value: sub.total, color: 'text-foreground' },
-              { label: 'Accepted', value: sub.accepted, color: 'text-status-success' },
-              { label: 'Rejected', value: sub.rejected, color: 'text-status-danger' },
-              { label: 'Pending', value: sub.pending, color: 'text-status-warning' },
-              { label: 'Pending Escalations', value: stats.pendingEscalations, color: 'text-status-warning' },
-            ].map(({ label, value, color }) => (
-              <div key={label} className="flex justify-between items-center text-sm">
-                <span className="text-muted-foreground">{label}</span>
-                <span className={`font-semibold ${color}`}>{value}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+        ))}
       </div>
 
       {/* Winners table */}
-      {stats.winners.length > 0 && (
+      {stats.winners && stats.winners.length > 0 && (
         <div className="rounded-xl border border-border overflow-hidden">
           <div className="bg-muted/40 px-4 py-3 border-b border-border">
             <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
@@ -254,57 +352,105 @@ export const BountyPerformanceTable = ({ userId }: { userId?: string }) => {
       )}
 
       {/* Top performing bounties */}
-      {stats.topBounties.length > 0 && (
-        <div className="rounded-xl border border-border overflow-hidden">
-          <div className="bg-muted/40 px-4 py-3 border-b border-border flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-primary" /> Top Performing Bounties
-            </h3>
-            <Link href="/dashboard/bounty" className="text-xs text-primary hover:underline flex items-center gap-1">
-              All Bounties <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left align-middle">
-              <thead className="text-xs text-muted-foreground border-b border-border bg-muted/30">
-                <tr>
-                  <th className="p-3 font-medium">Title</th>
-                  <th className="p-3 font-medium text-center">Applicants</th>
-                  <th className="p-3 font-medium text-right">Reward</th>
-                  <th className="p-3 font-medium text-center">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {stats.topBounties.map((b) => (
-                  <tr key={b.id} className="hover:bg-muted/20 transition-colors">
-                    <td className="p-3 max-w-[160px]">
-                      <div className="flex items-center gap-2">
-                        <Gift className="w-3.5 h-3.5 text-primary/60 flex-shrink-0" />
-                        <Link href={`/bounties/${b.slug}`} className="truncate hover:text-primary transition-colors text-xs font-medium" title={b.title}>
-                          {b.title}
-                        </Link>
-                      </div>
-                    </td>
-                    <td className="p-3 text-center">
-                      <span className="flex items-center justify-center gap-1 text-xs text-muted-foreground">
-                        <Users className="w-3 h-3" /> {b.applicantCount}
-                      </span>
-                    </td>
-                    <td className="p-3 text-right">
-                      <span className="flex items-center justify-end gap-1 font-bold text-status-success text-xs">
-                        {b.estimatedPrice} <JouleIcon />
-                      </span>
-                    </td>
-                    <td className="p-3 text-center">
-                      <StatusBadge status={b.status} />
-                    </td>
+      {/* Top performing or All bounties */}
+      {(isDetailView ? (sortedBounties.length > 0) : (stats.topBounties?.length > 0)) && (() => {
+        const bountiesToShow = isDetailView
+          ? sortedBounties.slice((page - 1) * itemsPerPage, page * itemsPerPage)
+          : stats.topBounties
+        const totalPages = isDetailView ? Math.ceil(sortedBounties.length / itemsPerPage) : 1
+        return (
+          <div className="rounded-xl border border-border overflow-hidden">
+            <div className="bg-muted/40 px-4 py-3 border-b border-border flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-primary" />
+                {isDetailView ? `All Bounties (${filteredAllBounties.length})` : 'Top Performing Bounties'}
+              </h3>
+              {!isDetailView && (
+                <Link href="/dashboard/analytics/view/my-bounties" className="text-xs text-primary hover:underline flex items-center gap-1">
+                  All Bounties <ArrowRight className="w-3 h-3" />
+                </Link>
+              )}
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left align-middle">
+                <thead className="text-xs text-muted-foreground border-b border-border bg-muted/30">
+                  <tr>
+                    <th className="p-3 font-medium">Title</th>
+                    {(['applicantCount', 'estimatedPrice', 'agentCreated', 'status'] as BountySortKey[]).map((col) => {
+                      const labels: Record<BountySortKey, string> = {
+                        applicantCount: 'Applicants',
+                        estimatedPrice: 'Reward',
+                        agentCreated:   'Created via',
+                        status:         'Status',
+                      }
+                      const align = col === 'estimatedPrice' ? 'right' : 'center'
+                      const isActive = sortConfig?.key === col
+                      return (
+                        <th key={col} className={`p-3 font-medium text-${align}`}>
+                          {isDetailView ? (
+                            <button
+                              type="button"
+                              onClick={() => handleSort(col)}
+                              className={`flex items-center justify-${align === 'right' ? 'end' : 'center'} gap-1 w-full no-underline outline-none hover:text-foreground transition-colors font-medium`}
+                            >
+                              {labels[col]}
+                              <ArrowUpDown className={`w-3 h-3 flex-shrink-0 transition-colors ${isActive ? 'text-primary opacity-100' : 'opacity-30'}`} />
+                            </button>
+                          ) : labels[col]}
+                        </th>
+                      )
+                    })}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {bountiesToShow.map((b) => (
+                    <tr key={b.id} className="hover:bg-muted/20 transition-colors">
+                      <td className="p-3 max-w-[160px]">
+                        <div className="flex items-center gap-2">
+                          <Gift className="w-3.5 h-3.5 text-primary/60 flex-shrink-0" />
+                          <Link href={`/bounties/${b.slug}`} className="truncate hover:text-primary transition-colors text-xs font-medium" title={b.title}>
+                            {b.title}
+                          </Link>
+                        </div>
+                      </td>
+                      <td className="p-3 text-center">
+                        <span className="flex items-center justify-center gap-1 text-xs text-muted-foreground">
+                          <Users className="w-3 h-3" /> {b.applicantCount}
+                        </span>
+                      </td>
+                      <td className="p-3 text-right">
+                        <span className="flex items-center justify-end gap-1 font-bold text-status-success text-xs">
+                          {b.estimatedPrice} <JouleIcon />
+                        </span>
+                      </td>
+                      <td className="p-3 text-center">
+                        {b.agentCreated
+                          ? <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-primary/10 text-primary border-primary/25"><Bot className="w-3 h-3" />AI</span>
+                          : <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-muted text-muted-foreground border-border">Manual</span>
+                        }
+                      </td>
+                      <td className="p-3 text-center">
+                        <StatusBadge status={b.status} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {isDetailView && totalPages > 1 && (
+              <div className="bg-muted/20 px-4 py-3 border-t border-border flex items-center justify-between">
+                <span className="text-xs text-muted-foreground">
+                  Showing {(page - 1) * itemsPerPage + 1}–{Math.min(page * itemsPerPage, sortedBounties.length)} of {sortedBounties.length} bounties
+                </span>
+                <div className="flex gap-2">
+                  <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="px-3 py-1 rounded text-xs border border-border bg-card hover:bg-muted disabled:opacity-50 transition-colors">Previous</button>
+                  <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="px-3 py-1 rounded text-xs border border-border bg-card hover:bg-muted disabled:opacity-50 transition-colors">Next</button>
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-      )}
+        )
+      })()}
     </div>
   )
 }

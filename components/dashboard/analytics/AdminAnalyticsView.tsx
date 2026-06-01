@@ -1,15 +1,12 @@
 'use client'
 import { NotifyUserModal } from './NotifyUserModal'
-import { BountyAdminSection } from './BountyAnalytics'
-import { BountyAgentAnalytics } from './BountyAgentAnalytics'
 
-import { AnalyticsSystemNotice } from './AnalyticsSystemNotice'
 import { SearchAnalyticsTable } from './SearchAnalyticsTable'
 import { AdminOrdersTable } from './AdminOrdersTable'
 import { AdminPayoutsTable } from './AdminPayoutsTable'
 import { useAdminStats } from '@/app/hooks/use-analytics'
 import { motion } from 'framer-motion'
-import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image, ArrowRight, Swords, Podcast, Wallet, Landmark, Video, GraduationCap, Box, MessageSquare, Gamepad2, Gift, Bot } from 'lucide-react'
+import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image, ArrowRight, Swords, Podcast, Wallet, Landmark, Video, GraduationCap, Box, MessageSquare, Gamepad2, Gift, Trophy } from 'lucide-react'
 import Link from 'next/link'
 
 import { AdminContentPerformance } from './AdminContentPerformance'
@@ -24,12 +21,26 @@ import {
   } from "@/components/ui/tooltip"
 import { useState, useEffect, useRef } from 'react'
 
+const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'
+const CF = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || ''
+
 export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
   const { data: stats, isLoading, error } = useAdminStats(dateRange || 'all')
 
   // State to track which inventory card is showing details (only one at a time)
   // IMPORTANT: Hooks must be at the top, before any conditional returns
   const [activeInventoryCard, setActiveInventoryCard] = useState<string | null>(null)
+
+  // Top Bounty Hunters — fetched from bounty analytics endpoint (date-filtered)
+  const [topHunters, setTopHunters] = useState<any[]>([])
+  useEffect(() => {
+    let cancelled = false
+    fetch(`${BACKEND_URL}/api/bounties/admin-analytics?page=1&limit=1&range=${dateRange || 'all'}&listingsLimit=1&listingsPage=1`, { credentials: 'include' })
+      .then(r => r.ok ? r.json() : {})
+      .then((d: any) => { if (!cancelled) setTopHunters(Array.isArray(d?.topHunters) ? d.topHunters : []) })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [dateRange])
   
   // Reply Modal State
   const [replyModalOpen, setReplyModalOpen] = useState(false)
@@ -200,6 +211,8 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
       const approved = counts?.approved || 0
       const pending = counts?.pending || 0
       const denied = counts?.denied || 0
+      const completed = counts?.completed
+      const expired = counts?.expired
       const isActive = activeInventoryCard === title
 
       const handleCardClick = () => {
@@ -238,6 +251,18 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                                       <span className="flex items-center gap-2 text-red-600"><div className="w-2 h-2 rounded-full bg-red-500" /> Denied</span>
                                       <span className="font-mono font-medium">{denied}</span>
                                   </div>
+                                  {completed !== undefined && (
+                                      <div className="flex items-center justify-between text-sm">
+                                          <span className="flex items-center gap-2 text-blue-600"><div className="w-2 h-2 rounded-full bg-blue-500" /> Completed</span>
+                                          <span className="font-mono font-medium">{completed}</span>
+                                      </div>
+                                  )}
+                                  {expired !== undefined && (
+                                      <div className="flex items-center justify-between text-sm">
+                                          <span className="flex items-center gap-2 text-muted-foreground"><div className="w-2 h-2 rounded-full bg-gray-400" /> Expired</span>
+                                          <span className="font-mono font-medium">{expired}</span>
+                                      </div>
+                                  )}
                               </div>
                           </TooltipContent>
                       </Tooltip>
@@ -276,6 +301,18 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                                   <span className="flex items-center gap-1.5 text-red-600"><div className="w-1.5 h-1.5 rounded-full bg-red-500" /> Denied</span>
                                   <span className="font-mono font-medium">{denied}</span>
                               </div>
+                              {completed !== undefined && (
+                                  <div className="flex items-center justify-between text-xs">
+                                      <span className="flex items-center gap-1.5 text-blue-600"><div className="w-1.5 h-1.5 rounded-full bg-blue-500" /> Completed</span>
+                                      <span className="font-mono font-medium">{completed}</span>
+                                  </div>
+                              )}
+                              {expired !== undefined && (
+                                  <div className="flex items-center justify-between text-xs">
+                                      <span className="flex items-center gap-1.5 text-muted-foreground"><div className="w-1.5 h-1.5 rounded-full bg-gray-400" /> Expired</span>
+                                      <span className="font-mono font-medium">{expired}</span>
+                                  </div>
+                              )}
                           </div>
                       </div>
                   )}
@@ -289,8 +326,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
         
         {/* SECTION 0: HEADER & ACTIONS */}
         <div className="flex flex-col gap-4">
-             {/* <AnalyticsSystemNotice isAdmin={true} /> */}
-             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
                      <h2 className="text-lg font-semibold">Platform Overview</h2>
                      <p className="text-sm text-muted-foreground">Real-time stats and control.</p>
@@ -428,6 +464,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                 <InventoryCard title="Battle & Remixes" counts={stats?.inventory?.battles} icon={Swords} color="text-orange-500" />
                 <InventoryCard title="Blogs" counts={stats?.inventory?.blogs} icon={Image} color="text-pink-500" />
                 <InventoryCard title="Models" counts={stats?.inventory?.models} icon={Box} color="text-cyan-500" />
+                <InventoryCard title="Bounties" counts={stats?.inventory?.bounties} icon={Gift} color="text-orange-500" />
              </div>
         </div>
 
@@ -499,6 +536,52 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                         </div>
                     )}
                 />
+
+                {/* Top Bounty Hunters — date-filtered, sourced from bounty analytics */}
+                <div className="rounded-xl border bg-card/50 shadow-sm col-span-1 flex flex-col h-full">
+                    <div className="p-4 border-b flex items-center justify-between">
+                        <h3 className="font-semibold flex items-center gap-2 text-sm">
+                            <Trophy className="w-4 h-4 text-amber-500" />
+                            Top Bounty Hunters
+                        </h3>
+                        <span className="text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">date-filtered</span>
+                    </div>
+                    <div className="p-0 flex-1 overflow-auto scrollbar-hide">
+                        {(!topHunters || topHunters.length === 0) ? (
+                            <div className="p-4 text-center text-muted-foreground text-xs">No hunters in this period</div>
+                        ) : (
+                            <table className="w-full text-xs md:text-sm">
+                                <tbody>
+                                    {topHunters.slice(0, 5).map((h: any, i: number) => (
+                                        <tr key={h.id} className="border-b last:border-0 hover:bg-muted/50">
+                                            <td className="p-3">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-[10px] text-muted-foreground w-4 font-semibold">{i + 1}</span>
+                                                    {h.profileImage ? (
+                                                        <img src={h.profileImage} alt={h.user_name} className="w-6 h-6 rounded-full object-cover flex-shrink-0 ring-1 ring-border" />
+                                                    ) : (
+                                                        <div className="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center text-[10px] font-bold text-amber-600 flex-shrink-0">
+                                                            {(h.user_name || '?').charAt(0).toUpperCase()}
+                                                        </div>
+                                                    )}
+                                                    <Link href={`/users/${h.user_name}`} className="truncate max-w-[80px] hover:text-primary hover:underline transition-colors font-medium">
+                                                        {h.user_name || 'Unknown'}
+                                                    </Link>
+                                                </div>
+                                            </td>
+                                            <td className="p-3 text-right font-bold text-amber-500">
+                                                <div className="flex items-center justify-end gap-1">
+                                                    {(h.joulesTotalEarned || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                                                    <img src={`${CF}/coin-png.webp`} className="w-3 h-3" alt="J" />
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
+                    </div>
+                </div>
              </div>
         </div>
 
@@ -507,23 +590,6 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
              <AdminContentPerformance stats={stats?.leaderboards} dateRange={dateRange} />
         </div>
 
-        {/* SECTION 4.5: BOUNTY ANALYTICS */}
-        <div className="mt-8">
-            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                <Gift className="w-5 h-5 text-orange-500" />
-                Bounty Analytics
-            </h2>
-            <BountyAdminSection />
-        </div>
-
-        {/* SECTION 4.6: BOUNTY AGENT ANALYTICS */}
-        <div className="mt-8">
-            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                <Bot className="w-5 h-5 text-primary" />
-                Bounty Agent Analytics
-            </h2>
-            <BountyAgentAnalytics dateRange={dateRange} />
-        </div>
 
          {/* SECTION 5: FEATURE TRAFFIC BREAKDOWN */}
         {/* <div>

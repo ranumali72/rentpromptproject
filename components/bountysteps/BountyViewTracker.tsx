@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { useBountyTracking } from '@/hooks/useBountyTracking'
+import { useTrackView } from '@/app/hooks/use-track-view'
 
 interface Props {
   bountyId: string
@@ -21,6 +22,12 @@ export default function BountyViewTracker({
   isOwner,
 }: Props) {
   const { bountyViewed } = useBountyTracking()
+  
+  useTrackView({
+      targetId: bountyId,
+      type: 'bounties',
+      enabled: !!bountyId && !isOwner
+  })
 
   useEffect(() => {
     bountyViewed({
