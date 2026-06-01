@@ -21,7 +21,7 @@ type FormState = {
 const EMPTY: FormState = { name: "", email: "", phone: "", company: "", message: "" };
 
 const inputCls =
-  "w-full rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 text-[15px] text-[#f5f1ea] placeholder:text-[#7c7794] outline-none transition-colors focus:border-[#a78bfa]/70 focus:bg-white/[0.06]";
+  "w-full rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 text-[15px] text-[#f5f1ea] placeholder:text-[#a99fc0] outline-none transition-colors focus:border-[#a78bfa]/70 focus:bg-white/[0.06]";
 const labelCls = "mb-1.5 block text-[12.5px] font-medium text-[#cdc8e0]";
 
 export default function ContactModal({
@@ -57,9 +57,17 @@ export default function ContactModal({
     e.preventDefault();
     if (!validate()) return;
 
+    const serverUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL;
+    if (!serverUrl) {
+      // Misconfiguration — fail loudly in logs instead of POSTing to "undefined/...".
+      console.error("NEXT_PUBLIC_PAYLOAD_SERVER_URL is not set; cannot submit business lead.");
+      toast.error("We can't submit your request right now. Please email community@rentprompts.com.");
+      return;
+    }
+
     setLoading(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/businessLeads`, {
+      const res = await fetch(`${serverUrl}/api/businessLeads`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -88,8 +96,16 @@ export default function ContactModal({
   };
 
   const handleOpenChange = (v: boolean) => {
-    if (!v) setDone(false);
     onOpenChange(v);
+    // Reset the success screen only after the close animation finishes, so the
+    // form doesn't visibly flash back while the dialog fades out.
+    if (!v) {
+      window.setTimeout(() => {
+        setDone(false);
+        setForm(EMPTY);
+        setErrors({});
+      }, 250);
+    }
   };
 
   return (
@@ -212,7 +228,7 @@ export default function ContactModal({
                     </>
                   )}
                 </button>
-                <p className="text-center text-[11.5px] text-[#7c7794]">
+                <p className="text-center text-[11.5px] text-[#a99fc0]">
                   No spam. Your details go straight to our team.
                 </p>
               </form>

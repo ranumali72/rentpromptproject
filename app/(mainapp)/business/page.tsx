@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { PRODUCTS, SERVICES } from "./_data";
-import CatalogueCard from "./_components/CatalogueCard";
 import ReferenceShowcase from "./_components/ReferenceShowcase";
 import Testimonials from "./_components/Testimonials";
 import DeliveryModels from "./_components/DeliveryModels";
 import HeroShowcase from "./_components/HeroShowcase";
-import { Reveal, Stagger, StaggerItem, Marquee, Aurora, CountUp } from "./_components/motion";
-import { Btn, Eyebrow, ArrowRight, LongArrowRight } from "./_components/ui";
+import BuilderStat from "./_components/BuilderStat";
+import { Reveal, Marquee, CountUp } from "./_components/motion";
+import { Btn, Eyebrow, LongArrowRight } from "./_components/ui";
 import CtaButton from "./_components/CtaButton";
 
 export const metadata: Metadata = {
@@ -17,8 +16,8 @@ export const metadata: Metadata = {
 
 const STATS = [
   { to: 40, prefix: "", suffix: "K+", label: "Individuals & businesses trust RentPrompts" },
-  { to: 6, prefix: "", suffix: "", label: "Self-hostable products, ready to deploy" },
-  { to: 63, prefix: "", suffix: "", label: "AI models orchestrated under one layer" },
+  { to: 6, prefix: "", suffix: "+", label: "Self-hostable products, ready to deploy" },
+  { to: 100, prefix: "", suffix: "+", label: "AI models orchestrated under one layer" },
   { to: 233, prefix: "$", suffix: "K", label: "Paid to the builder community for shipped work" },
 ];
 
@@ -35,13 +34,10 @@ const LOGOS = [
 const SECTION_HEAD = "font-display font-normal text-[clamp(34px,4.6vw,56px)] leading-[1.05] tracking-[-0.025em] text-[#f5f1ea]";
 
 export default function BusinessPage() {
-  const [featuredP, ...restP] = PRODUCTS;
-  const [featuredS, ...restS] = SERVICES;
-
   return (
     <>
       {/* ============================== HERO ============================== */}
-      <section className="relative overflow-hidden pb-16 pt-16 max-[720px]:pt-8">
+      <section className="relative pb-16 pt-16 max-[720px]:pt-8">
         {/* Faint dotted grid background for developer aesthetic */}
         <div
           aria-hidden
@@ -69,7 +65,7 @@ export default function BusinessPage() {
               </Reveal>
               <Reveal immediate delay={0.12}>
                 <div className="flex flex-wrap gap-3.5">
-                  <CtaButton variant="primary">
+                  <CtaButton variant="primary" interest="Strategy call (hero)">
                     Book a strategy call <LongArrowRight />
                   </CtaButton>
                   <Btn href="#products" variant="ghost">
@@ -87,7 +83,7 @@ export default function BusinessPage() {
           {/* animated stat strip */}
           <Reveal delay={0.1}>
             <div className="mt-20 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 lg:grid-cols-4">
-              {STATS.map((s) => (
+              {STATS.slice(0, 3).map((s) => (
                 <div key={s.label} className="group relative overflow-hidden bg-[#0c0518] p-7 transition-colors hover:bg-[#120822]">
                   {/* Subtle sheen sweep on hover */}
                   <span className="pointer-events-none absolute -inset-x-20 top-0 h-[200%] w-[250%] -translate-x-full rotate-[35deg] bg-gradient-to-r from-transparent via-white/[0.03] to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full" />
@@ -98,6 +94,8 @@ export default function BusinessPage() {
                   <div className="text-[13px] leading-snug text-[#cdc8e0]">{s.label}</div>
                 </div>
               ))}
+              {/* 4th card — animated builder cost story */}
+              <BuilderStat />
             </div>
           </Reveal>
 
@@ -173,7 +171,6 @@ export default function BusinessPage() {
 
       {/* ========================== WHERE IT RUNS ======================== */}
       <section className="relative overflow-hidden bg-[#0a0414] py-28 max-[720px]:py-[72px]">
-        <Aurora className="opacity-40" />
         <div className="relative z-[2] mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
           <Reveal className="mb-4 max-w-[760px]">
             <span className="mb-4 block font-mono text-xs tracking-widest text-[#f59e0b]">03 / Your terms</span>
@@ -228,7 +225,6 @@ export default function BusinessPage() {
 
       {/* =========================== FINAL CTA =========================== */}
       <section className="relative overflow-hidden bg-[#0a0414] py-32 max-[720px]:py-20">
-        <Aurora />
         <div className="relative z-[2] mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
           <Reveal className="mx-auto max-w-[820px] text-center">
             <div className="flex justify-center">
@@ -242,7 +238,7 @@ export default function BusinessPage() {
               the product or service that fits.
             </p>
             <div className="flex flex-wrap justify-center gap-3.5">
-              <CtaButton variant="primary">
+              <CtaButton variant="primary" interest="30-min walkthrough (final CTA)">
                 Book a 30-min walkthrough <LongArrowRight />
               </CtaButton>
               <Btn href="#products" variant="ghost">

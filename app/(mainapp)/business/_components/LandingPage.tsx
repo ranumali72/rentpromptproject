@@ -3,7 +3,7 @@ import { Product } from "../_data";
 import { ArrowRight, ArrowLeft, Btn, Eyebrow, FmtEm } from "./ui";
 import CtaButton from "./CtaButton";
 import HeroVisual from "./HeroVisuals";
-import { Reveal, Stagger, StaggerItem, Aurora } from "./motion";
+import { Reveal, Stagger, StaggerItem } from "./motion";
 
 export default function LandingPage({
   item,
@@ -219,7 +219,6 @@ export default function LandingPage({
       <section className="py-24 max-[720px]:py-16">
         <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
           <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0a0414] px-14 py-16 text-center max-[620px]:px-7 max-[620px]:py-11">
-            <Aurora className="opacity-70" />
             <div className="relative z-[2]">
               <span className="mb-6 inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#f59e0b]">
                 <span className="h-px w-6 bg-[#f59e0b]" />

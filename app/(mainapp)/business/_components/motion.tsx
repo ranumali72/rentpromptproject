@@ -13,6 +13,25 @@ import React, { useEffect, useRef, useState } from "react";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /* ----------------------------------------------------------------------------
+ * usePrefersReducedMotion — tracks the OS "reduce motion" accessibility setting.
+ * Returns true when the user has asked to minimise non-essential animation, so
+ * callers can skip infinite/decorative loops. SSR-safe (defaults to false).
+ * -------------------------------------------------------------------------- */
+export function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  return reduced;
+}
+
+/* ----------------------------------------------------------------------------
  * Reveal — scroll-triggered fade / rise. Keeps children in the DOM for SEO.
  * -------------------------------------------------------------------------- */
 export function Reveal({
@@ -167,6 +186,7 @@ export function Marquee({
   duration?: number;
   className?: string;
 }) {
+  const reduced = usePrefersReducedMotion();
   return (
     <div className={`relative overflow-hidden ${className ?? ""}`}>
       <div
@@ -179,8 +199,8 @@ export function Marquee({
       />
       <motion.div
         className="flex w-max gap-14 pr-14"
-        animate={{ x: ["0%", "-50%"] }}
-        transition={{ duration, ease: "linear", repeat: Infinity }}
+        animate={reduced ? undefined : { x: ["0%", "-50%"] }}
+        transition={reduced ? undefined : { duration, ease: "linear", repeat: Infinity }}
       >
         <div className="flex shrink-0 items-center gap-14">{children}</div>
         <div className="flex shrink-0 items-center gap-14" aria-hidden>
@@ -189,13 +209,6 @@ export function Marquee({
       </motion.div>
     </div>
   );
-}
-
-/* ----------------------------------------------------------------------------
- * Aurora — slow drifting radial blobs for hero / CTA backdrops.
- * -------------------------------------------------------------------------- */
-export function Aurora({ className }: { className?: string }) {
-  return null;
 }
 
 /* ----------------------------------------------------------------------------
@@ -259,6 +272,10 @@ export function Float({
   distance?: number;
   duration?: number;
 }) {
+  const reduced = usePrefersReducedMotion();
+  if (reduced) {
+    return <div className={className}>{children}</div>;
+  }
   return (
     <motion.div
       className={className}

@@ -334,8 +334,14 @@ export default function BusinessNav() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-[199] overflow-y-auto bg-[#0a0414]/[0.98] px-5 pb-12 pt-24 backdrop-blur-xl md:hidden"
+            className="fixed inset-0 z-[199] bg-[#0a0414]/[0.98] backdrop-blur-xl md:hidden"
           >
+            {/* Scrollable content — scrollbar hidden via inline style */}
+            <div
+              className="h-full overflow-y-auto px-5 pb-24 pt-24"
+              style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+            >
+              <style>{`.biz-drawer-scroll::-webkit-scrollbar{display:none}`}</style>
             <MobileGroup title="Products" items={PRODUCTS} kind="products" delay={0.04} onClose={() => setMobileOpen(false)} />
             <MobileGroup title="Services" items={SERVICES} kind="services" delay={0.08} onClose={() => setMobileOpen(false)} />
 
@@ -365,6 +371,29 @@ export default function BusinessNav() {
                   <path d="M5 12h14M13 5l7 7-7 7" />
                 </svg>
               </button>
+            </motion.div>
+            </div>{/* end scrollable */}
+
+            {/* Scroll-down hint — fades in at bottom, tells user there's more */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5, duration: 0.4 }}
+              className="pointer-events-none absolute bottom-0 left-0 right-0 flex flex-col items-center pb-5 pt-10"
+              style={{
+                background: "linear-gradient(to bottom, transparent, rgba(10,4,20,0.95) 60%)",
+              }}
+            >
+              {/* Bouncing chevron */}
+              <motion.div
+                animate={{ y: [0, 5, 0] }}
+                transition={{ duration: 1.4, ease: "easeInOut", repeat: Infinity }}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(167,139,250,0.5)" strokeWidth={2}>
+                  <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </motion.div>
+              <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#a78bfa]/40">scroll</span>
             </motion.div>
           </motion.div>
         )}
@@ -405,45 +434,10 @@ function CtaCard({
 
   const cardCls =
     "group flex flex-col rounded-2xl border border-white/10 bg-[#160c2a] p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_24px_50px_-26px_rgba(124,92,222,0.6)]";
-  
-  const styleTag = (
-    <style dangerouslySetInnerHTML={{ __html: `
-      .custom-cta-btn {
-        position: relative !important;
-        isolate: isolate !important;
-        overflow: hidden !important;
-      }
-      .custom-cta-btn::before {
-        content: '' !important;
-        position: absolute !important;
-        inset: 0 !important;
-        z-index: -10 !important;
-        border-radius: 9999px !important;
-        background-color: var(--bg-fill) !important;
-        transform: scale(1.35) skewX(-20deg) translateX(-150%) translateY(0) !important;
-        opacity: 0 !important;
-        /* Exit transition: 0ms delay, fast 600ms reset */
-        transition: transform 600ms cubic-bezier(0.25, 1, 0.33, 1) 0ms, opacity 600ms cubic-bezier(0.25, 1, 0.33, 1) 0ms !important;
-      }
-      .custom-cta-btn:hover::before,
-      .group:hover .custom-cta-btn::before {
-        transform: scale(1.35) skewX(-20deg) translateX(0) translateY(0) !important;
-        opacity: 1 !important;
-        /* Hover entrance transition: smooth 850ms glide starting instantly */
-        transition: transform 850ms cubic-bezier(0.25, 1, 0.33, 1) 0ms, opacity 850ms cubic-bezier(0.25, 1, 0.33, 1) 0ms !important;
-      }
-      .group:hover .custom-cta-btn[data-variant="primary"] {
-        border-color: #ea580c !important;
-      }
-      .group:hover .custom-cta-btn[data-variant="ghost"] {
-        border-color: #7c3aed !important;
-      }
-    `}} />
-  );
 
+  // .custom-cta-btn styles live once in the business layout's <style> block.
   const inner = (
     <>
-      {styleTag}
       <CardVisual iconPath={iconPath} accent={accent} />
       <h5 className="mt-4 font-display text-[19px] font-medium leading-tight tracking-tight text-[#f5f1ea]">{title}</h5>
       <p className="mt-1 text-[12.5px] leading-snug text-[#9892b0]">{sub}</p>

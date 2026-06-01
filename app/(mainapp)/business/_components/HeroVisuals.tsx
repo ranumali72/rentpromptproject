@@ -1,7 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Aurora, Float, Tilt } from "./motion";
+import { useRef } from "react";
+import { motion, MotionConfig, useInView } from "framer-motion";
+import { Float, Tilt, usePrefersReducedMotion } from "./motion";
 import type { Product } from "../_data";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -26,15 +27,25 @@ function Stage({
   accent: string;
   children: React.ReactNode;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  // Freeze the scene's many infinite loops when off-screen or when the user
+  // prefers reduced motion. reducedMotion="always" makes framer-motion settle
+  // every looping transition on its first frame — zero animation cost, no
+  // per-scene rewrites; "user" still honours the OS setting while playing.
+  const reduced = usePrefersReducedMotion();
+  const inView = useInView(ref, { margin: "120px" });
+  const playing = !reduced && inView;
+
   return (
     <Tilt intensity={5} className="relative w-full">
+      <MotionConfig reducedMotion={playing ? "user" : "always"}>
       <div
+        ref={ref}
         className={`relative overflow-hidden rounded-2xl border border-white/10 ${
           tall ? "aspect-[4/5]" : "aspect-[4/3]"
         }`}
         style={{ background: "linear-gradient(160deg,#160c2a 0%,#0e0620 58%,#0a0414 100%)" }}
       >
-        <Aurora className="opacity-70" />
         <div
           className="absolute inset-0 opacity-[0.3]"
           style={{
@@ -51,6 +62,7 @@ function Stage({
           <span style={{ color: accent }}>{tag}</span>
         </div>
       </div>
+      </MotionConfig>
     </Tilt>
   );
 }

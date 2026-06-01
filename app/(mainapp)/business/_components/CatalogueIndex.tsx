@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { PRODUCTS, SERVICES } from "../_data";
-import CatalogueCard from "./CatalogueCard";
 import ReferenceShowcase from "./ReferenceShowcase";
-import { Reveal, Stagger, StaggerItem, Aurora } from "./motion";
+import { Reveal } from "./motion";
 import { Btn, ArrowRight, ArrowLeft } from "./ui";
 import CtaButton from "./CtaButton";
 
@@ -201,7 +200,6 @@ export default function CatalogueIndex({ kind }: { kind: Kind }) {
 
       {/* ============================== CTA ============================== */}
       <section className="relative overflow-hidden border-t border-white/[0.06] bg-[#0a0414] py-28 max-[720px]:py-16">
-        <Aurora />
         <div className="relative z-[2] mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
           <Reveal className="mx-auto max-w-[760px] text-center">
             <span className="mb-6 inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#f59e0b]">
@@ -215,7 +213,7 @@ export default function CatalogueIndex({ kind }: { kind: Kind }) {
               Thirty minutes with our team — we&apos;ll map your stack and point you at the right fit.
             </p>
             <div className="flex flex-wrap justify-center gap-3.5">
-              <CtaButton variant="primary">
+              <CtaButton variant="primary" interest={`${label} catalogue`}>
                 Book a strategy call <ArrowRight />
               </CtaButton>
               <Btn href={`/business/${otherKind}`} variant="ghost">
