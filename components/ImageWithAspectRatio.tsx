@@ -10,11 +10,13 @@ import customTheme from "./customTheme";
 interface ImageWithEditorProps {
   imageSrc: string;
   onDownload?: () => void;
+  originalFormat?: string;
 }
 
 const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
   imageSrc,
   onDownload,
+  originalFormat,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [editedImage, setEditedImage] = useState<string | null>(null);
@@ -46,13 +48,34 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
       const editorInstance = editorRef.current.getInstance();
       if (editorInstance) {
         try {
-          const dataURL = editorInstance.toDataURL();
+          // Determine extension from original format prop or original imageSrc
+          let ext = originalFormat || "png";
+          if (!originalFormat && imageSrc) {
+            if (imageSrc.startsWith("data:")) {
+              const mimeMatch = imageSrc.match(/data:image\/(jpeg|jpg|png|webp|gif);/i);
+              if (mimeMatch) {
+                ext = mimeMatch[1].toLowerCase();
+              }
+            } else {
+              const urlWithoutQuery = imageSrc.split("?")[0];
+              const urlExtMatch = urlWithoutQuery.match(/\.(jpeg|jpg|png|webp|gif)(\?|$)/i);
+              if (urlExtMatch) {
+                ext = urlExtMatch[1].toLowerCase();
+              }
+            }
+          }
+
+          // Map jpg to jpeg for toDataURL format
+          const format = ext === "jpg" ? "jpeg" : ext;
+
+          // Generate data URL in the correct format
+          const dataURL = editorInstance.toDataURL({ format });
           setEditedImage(dataURL);
 
           // Trigger download
           const link = document.createElement("a");
           link.href = dataURL;
-          link.download = "edited-image.png";
+          link.download = `edited-image.${ext}`;
           link.click();
         } catch (error) {
           console.error("Error saving edited image:", error);

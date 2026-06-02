@@ -16,7 +16,7 @@ export let SEARCH_GUIDE_SECTIONS = [
   { emoji: '📝', label: 'Blogs', keywords: '"blog", "articles"', href: '/blog', requiresLogin: false },
   { emoji: '🤖', label: 'AI Apps (Rapps)', keywords: '"rapps", "ai app"', href: '/marketplace', requiresLogin: false },
   { emoji: '🛍️', label: 'Products', keywords: '"products", "prompts", "assets"', href: '/marketplace?displayProducts=true', requiresLogin: false },
-  { emoji: '🎯', label: 'Bounties', keywords: '"bounty", "hire"', href: 'https://rentprompts.ai/bounties', requiresLogin: false },
+  { emoji: '🎯', label: 'Bounties', keywords: '"bounty", "hire"', href: '/bounties', requiresLogin: false },
   { emoji: '⚡', label: 'AI Generation', keywords: '"generate", "image gen"', href: '/generate', requiresLogin: false },
   { emoji: '🏟️', label: 'Model Arena', keywords: '"arena", "compare"', href: '/generate/text-arena', requiresLogin: false },
   { emoji: '🎮', label: 'AI Games', keywords: '"game", "challenge", "battle", "remix"', href: '/ai-games', requiresLogin: false },

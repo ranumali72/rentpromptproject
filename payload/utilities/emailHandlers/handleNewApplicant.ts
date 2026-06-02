@@ -22,14 +22,14 @@ export const handleNewApplicant = async ({
         //     ? doc.adminReview || ""
         //     : `You can now view it live.`
         // }`,
-        link: `https://rentprompts.ai/bounties/${doc.slug || ""}`,
+        link: `${process.env.NEXT_PUBLIC_SERVER_URL}/bounties/${doc.slug || ""}`,
       },
     });
   } catch (error) {
     console.log("notification is not created :", error);
   }
   const logoUrl = `https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/RentpromptsIcon.png`;
-  const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL;
+  const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'https://rentprompts.com';
 
   const html = newApplicantTemplate({
     userName,

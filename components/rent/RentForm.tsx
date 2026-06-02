@@ -292,8 +292,20 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           return null;
         }
 
-        // Backend returned success:false — prediction key expired or not found (e.g. due to server restart)
+        // Backend returned success:false — check if it's truly fatal or just a race condition
         if (!data.success && data.error) {
+          // 'Prediction not found or expired' can happen as a race between the backend
+          // cleaning up after success and the frontend making one extra poll. 
+          // Allow a few more attempts before giving up.
+          if (data.error.includes('not found') || data.error.includes('expired')) {
+            consecutiveErrors++;
+            if (consecutiveErrors >= 3) {
+              toast.error('Video generation failed: prediction expired. Please try again.');
+              return null;
+            }
+            // keep polling — might be a brief race condition
+            continue;
+          }
           toast.error(`Video generation failed: ${data.error}`);
           return null;
         }
@@ -411,36 +423,67 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       }
 
       // ── ASYNC PATH: Replicate video models return predictionId immediately ──
+      let finalPolledUrl: string | null = null;
       if (runResponse.async && runResponse.predictionId) {
         const polledUrl = await pollForVideo(runResponse.predictionId);
         if (!polledUrl) {
           setSpinLoading(false);
           return;
         }
+        finalPolledUrl = polledUrl;
+      } else {
+        //audio generation model or sync models
+        const { output } = runResponse;
 
-        toast.dismiss();
-        toast.success("App Run Successful and Credits have been deducted.");
-        setVideoOutput(polledUrl);
-        setOutput(polledUrl);
-        setSpinLoading(false);
-        return;
+        if (output?.error) {
+          toast.error(
+            "Currently Model are not available, Please try after some time.",
+          );
+          const emailResponse = await fetch("/api/model-error-email-sent", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ errorMessage: output.error }),
+          });
+          setSpinLoading(false);
+          return;
+        }
       }
 
-      //audio generation model
-      const { output } = runResponse;
+      let outputUrlForDuration = finalPolledUrl;
+      if (!outputUrlForDuration) {
+        const out = runResponse.output;
+        outputUrlForDuration =
+          out?.Url ||
+          out?.audioUrl ||
+          out?.rawResponse?.data?.audio?.url ||
+          out?.rawResponse?.data?.audio_file?.url ||
+          (typeof out === "string" && (out.startsWith("http") || out.startsWith("data:audio") || out.startsWith("data:video")) ? out : null) ||
+          (typeof out?.result === "string" && (out.result.startsWith("http") || out.result.startsWith("data:audio") || out.result.startsWith("data:video")) ? out.result : null);
+      }
 
-      if (output.error) {
-        toast.error(
-          "Currently Model are not available, Please try after some time.",
-        );
-        const emailResponse = await fetch("/api/model-error-email-sent", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ errorMessage: output.error }),
-        });
-        return;
+      let duration = 0;
+      if (Number(rapp.costPerSecond) > 0 && outputUrlForDuration && (rapp.modelType === 'video' || rapp.modelType === 'audio')) {
+        try {
+          const rawDuration = await new Promise<number>((resolve) => {
+            const el = document.createElement(rapp.modelType === 'audio' ? 'audio' : 'video');
+            el.preload = 'metadata';
+            const timeoutId = setTimeout(() => resolve(0), 10000);
+            el.onloadedmetadata = () => {
+              clearTimeout(timeoutId);
+              resolve(el.duration);
+            };
+            el.onerror = () => {
+              clearTimeout(timeoutId);
+              resolve(0);
+            };
+            el.src = outputUrlForDuration as string;
+          });
+          duration = rapp.modelType === 'video' ? Math.round(rawDuration) : rawDuration;
+        } catch (e) {
+          console.error("Failed to get duration", e);
+        }
       }
 
       const response = await fetch(
@@ -454,6 +497,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           body: JSON.stringify({
             RappsId: rapp.id,
             modelId: rapp.modelId,
+            ...(duration > 0 ? { actualDuration: duration } : {}),
           }),
         },
       );
@@ -467,61 +511,51 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         toast.error(result.message);
       }
 
-      if (rapp.modelType === "text" || rapp.modelType === "vision") {
-        if (rapp?.modelName.toLowerCase() === "deepseek-r1") {
-          let output = runResponse.output?.result || runResponse.output[0];
-          output = output.replace(/<\/?think>/g, "");
-          output = output.trim();
-          setOutput(output);
-        } else if (
-          rapp?.modelName.toLowerCase() === "meta/llama-4-maverick-instruct"
-        ) {
-          const textOutput = runResponse.output
-            ? runResponse.output.filter(Boolean).join(" ")
-            : "No response from model";
-          setOutput(textOutput);
-        } else {
-          const out = runResponse.output;
-          setOutput(out?.result || (typeof out === "string" ? out : out?.[0]));
-        }
-        setData(runResponse.output);
-      } else if (rapp.modelType === "audio") {
-        const newAudioFile =
-          output?.Url ||
-          output?.audioUrl ||
-          output?.rawResponse?.data?.audio?.url ||
-          output?.rawResponse?.data?.audio_file?.url ||
-          (typeof output === "string" &&
-          (output.startsWith("data:audio") || output.startsWith("http"))
-            ? output
-            : null) ||
-          (typeof output?.result === "string" &&
-          (output.result.startsWith("data:audio") ||
-            output.result.startsWith("http"))
-            ? output.result
-            : null);
-        setAudioFile(null);
-        setAudioFile(newAudioFile);
-        setAudioKey((prevKey) => prevKey + 1);
-        setOutput(runResponse.output);
-      } else if (rapp.modelType === "video") {
-        setVideoOutput(runResponse?.output?.Url);
-        setOutput(runResponse.output);
+      if (finalPolledUrl) {
+        setVideoOutput(finalPolledUrl);
+        setOutput(finalPolledUrl);
       } else {
-        // const imageUrl = runResponse.output?.Url ;
-        const imageUrl = runResponse.output?.Url;
-        const responseimage = await fetch(imageUrl);
-        const contentType = responseimage.headers.get("content-type");
-
-        const blob = await responseimage.blob();
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          const base64Image = reader.result as string;
-          setOutput(base64Image);
-        };
-        reader.readAsDataURL(blob);
-        setOutput(runResponse.output.imageUrl);
-        setData(runResponse.output.imageUrl);
+        if (rapp.modelType === "text" || rapp.modelType === "vision") {
+          if (rapp?.modelName.toLowerCase() === "deepseek-r1") {
+            let output = runResponse.output?.result || runResponse.output[0];
+            output = output.replace(/<\/?think>/g, "");
+            output = output.trim();
+            setOutput(output);
+          } else if (
+            rapp?.modelName.toLowerCase() === "meta/llama-4-maverick-instruct"
+          ) {
+            const textOutput = runResponse.output
+              ? runResponse.output.filter(Boolean).join(" ")
+              : "No response from model";
+            setOutput(textOutput);
+          } else {
+            const out = runResponse.output;
+            setOutput(out?.result || (typeof out === "string" ? out : out?.[0]));
+          }
+          setData(runResponse.output);
+        } else if (rapp.modelType === "audio") {
+          const newAudioFile = outputUrlForDuration;
+          setAudioFile(null);
+          setAudioFile(newAudioFile);
+          setAudioKey((prevKey) => prevKey + 1);
+          setOutput(runResponse.output);
+        } else if (rapp.modelType === "video") {
+          setVideoOutput(runResponse?.output?.Url);
+          setOutput(runResponse.output);
+        } else {
+          const imageUrl = runResponse.output?.Url;
+          const responseimage = await fetch(imageUrl);
+          
+          const blob = await responseimage.blob();
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const base64Image = reader.result as string;
+            setOutput(base64Image);
+          };
+          reader.readAsDataURL(blob);
+          setOutput(runResponse.output.imageUrl);
+          setData(runResponse.output.imageUrl);
+        }
       }
 
       try {
@@ -901,6 +935,18 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     };
   }, []);
 
+  const getDefaultOutputFormat = (model: any): string => {
+    if (model?.settings && Array.isArray(model.settings)) {
+      const formatSetting = model.settings.find(
+        (s: any) => s.name === "output_format",
+      );
+      if (formatSetting && formatSetting.defaultValueString) {
+        return formatSetting.defaultValueString;
+      }
+    }
+    return "png"; // Global fallback
+  };
+
   const handleDownloadImage = async () => {
     setSpinLoading(true);
     if (output) {
@@ -914,7 +960,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
         const link = document.createElement("a");
 
-        const format = modelSettings.output_format || "png";
+        const format =
+          rapp?.settings?.output_format || getDefaultOutputFormat(rapp.model);
         link.href = url;
         link.download = `output.${format}`;
         document.body.appendChild(link);
@@ -1479,7 +1526,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             </div>
           ) : null}
 
-          {(rapp.videoinput || rapp.videoinputopt) ? (
+          {rapp.videoinput || rapp.videoinputopt ? (
             <div className="space-y-1">
               <VideoUploader
                 model={rapp}
@@ -1670,7 +1717,13 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                         onShare={handleShareImage}
                       />
                     </div>
-                    <ImageWithAspectRatio imageSrc={output} />
+                    <ImageWithAspectRatio
+                      imageSrc={output}
+                      originalFormat={
+                        (rapp?.settings?.output_format as string) ||
+                        getDefaultOutputFormat(rapp.model)
+                      }
+                    />
                   </div>
                 ) : null}
 

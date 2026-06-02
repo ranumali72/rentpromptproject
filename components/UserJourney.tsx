@@ -51,7 +51,7 @@ const Professions = [
 ];
 
 const EnterpriseFeatures = [
-  { name: "Create Bounties", link: "https://rentprompts.ai/bounties", desc: "Challenge the community" },
+  { name: "Create Bounties", link: "/bounties", desc: "Challenge the community" },
   { name: "Build AI Apps", link: "/dashboard", desc: "Private or Public tools" },
   { name: "Affiliate Program", link: "/community", desc: "Grow with us" },
   { name: "Custom Solutions", link: "/services#write-to-us", desc: "Tailored services" },

@@ -11,7 +11,7 @@ export const handleStatusChange = async ({
 }: any) => {
   
   const logoUrl = `https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/RentpromptsIcon.png`;
-  const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL;
+  const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'https://rentprompts.com';
 
   const htmlContent = getBountyStatusEmailHTML({
     userName: userName || "User",
@@ -35,7 +35,7 @@ export const handleStatusChange = async ({
             ? `Your bounty joules ${doc?.estimatedPrice} has been refunded to you. Reason: ${doc?.adminReview}`
             : `You can now view it live.`
         }`,
-        link: `https://rentprompts.ai/bounties/${doc?.slug || ""}`,
+        link: `${process.env.NEXT_PUBLIC_SERVER_URL}/bounties/${doc?.slug || ""}`,
       },
     });
   } catch (error) {
