@@ -351,6 +351,9 @@ importers:
       '@types/nodemailer':
         specifier: ^6.4.14
         version: 6.4.17
+      '@types/showdown':
+        specifier: ^2.0.6
+        version: 2.0.6
       '@types/uuid':
         specifier: ^11.0.0
         version: 11.0.0
@@ -2057,6 +2060,9 @@ packages:
 
   '@types/serve-static@1.15.7':
     resolution: {integrity: sha512-W8Ym+h8nhuRwaKPaDw34QUkwsGi6Rc4yYqvKFo5rm2FUEhCFbzVWrxXUxuKK8TASjWsysJY0nsmNCGhCOIsrOw==}
+
+  '@types/showdown@2.0.6':
+    resolution: {integrity: sha512-pTvD/0CIeqe4x23+YJWlX2gArHa8G0J0Oh6GKaVXV7TAeickpkkZiNOgFcFcmLQ5lB/K0qBJL1FtRYltBfbGCQ==}
 
   '@types/stylis@4.2.5':
     resolution: {integrity: sha512-1Xve+NMN7FWjY14vLoY5tL3BVEQ/n42YLwaqJIPYhotZ9uBHt87VceMwWQpzmdEt2TNXIorIFG+YeCUUW7RInw==}
@@ -7901,6 +7907,8 @@ snapshots:
       '@types/http-errors': 2.0.4
       '@types/node': 20.17.12
       '@types/send': 0.17.4
+
+  '@types/showdown@2.0.6': {}
 
   '@types/stylis@4.2.5': {}
 

@@ -155,9 +155,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import StepNavigation from "../ui/dashboard/StepNavigation";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
-import { Maximize2, Minimize2 } from "lucide-react";
+import { Maximize2, Minimize2, Upload } from "lucide-react";
 import Image from "next/image";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import showdown from "showdown";
 
 const BlogMultiStepForm = ({ user }) => {
   const router = useRouter();
@@ -282,6 +283,7 @@ const BlogMultiStepForm = ({ user }) => {
   const [imageUpload, setImageUpload] = useState(false);
   const [inlineImages, setInlineImages] = useState<any[]>([]);
   const fileInputRef = useRef(null);
+  const mdFileInputRef = useRef<HTMLInputElement>(null);
 
   const [loading, setLoading] = useState(false);
 
@@ -397,6 +399,63 @@ const BlogMultiStepForm = ({ user }) => {
     // Clear specific errors when user types
     if (field === "time") setTimeError("");
     if (field === "tags") setTagError("");
+  };
+
+  const handleMdFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.name.endsWith(".md")) {
+      toast.error("Please upload a valid .md (Markdown) file.");
+      return;
+    }
+
+    try {
+      const text = await file.text();
+
+      // Extract first H1 heading as title
+      const titleMatch = text.match(/^#\s+(.+)/m);
+      const extractedTitle = titleMatch
+        ? titleMatch[1].trim()
+        : file.name.replace(/\.md$/, "");
+
+      // Remove the first H1 heading from body so it doesn't repeat in editor
+      const bodyText = titleMatch ? text.replace(/^#\s+.+\n?/, "") : text;
+
+      // Extract synopsis: first non-empty paragraph, plain text, up to 40 words
+      const firstParagraph = bodyText
+        .split(/\n\n+/)
+        .map((p) => p.trim())
+        .find((p) => p && !p.startsWith("#") && !p.startsWith("```"));
+      const plainSynopsis = (firstParagraph ?? "")
+        .replace(/[*_`#>~\[\]!]/g, "")
+        .replace(/\(https?:\/\/[^\)]+\)/g, "")
+        .trim();
+      const synopsis = plainSynopsis.split(/\s+/).slice(0, 40).join(" ");
+
+      // Convert markdown body to HTML for Quill
+      const converter = new showdown.Converter({
+        tables: true,
+        ghCodeBlocks: true,
+        strikethrough: true,
+        tasklists: true,
+        openLinksInNewWindow: true,
+      });
+      const html = converter.makeHtml(bodyText);
+
+      setFormData((prev) => ({
+        ...prev,
+        title: extractedTitle,
+        content: synopsis,
+        richText: html,
+      }));
+
+      toast.success("Markdown file imported! Review and edit before publishing.");
+    } catch {
+      toast.error("Failed to read the file. Please try again.");
+    }
+
+    // Reset input so same file can be re-imported if needed
+    if (mdFileInputRef.current) mdFileInputRef.current.value = "";
   };
 
   const payloadRichTextToHTML = (richText: any): string => {
@@ -1817,6 +1876,26 @@ const BlogMultiStepForm = ({ user }) => {
           >
             {step === 1 && (
               <div>
+                <div className="mb-5">
+                  <input
+                    ref={mdFileInputRef}
+                    type="file"
+                    accept=".md"
+                    className="hidden"
+                    onChange={handleMdFileUpload}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => mdFileInputRef.current?.click()}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg border border-dashed border-indigo-500 text-indigo-400 hover:bg-indigo-500/10 text-sm font-medium transition-colors w-full justify-center"
+                  >
+                    <Upload size={15} />
+                    Import from .md file
+                  </button>
+                  <p className="text-xs text-gray-500 mt-1 text-center">
+                    Title, description, and content will be auto-filled from the file.
+                  </p>
+                </div>
                 <div className="mb-4">
                   <label className="block text-sm font-medium mb-1 text-card-foreground">
                     Blog Title <span className="text-red-500">*</span> :
