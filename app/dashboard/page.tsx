@@ -65,8 +65,7 @@ const CardData = [
     title: "Create Bounty",
     description: "Set up bounties and reward users for contributions.",
     Icon: "Speaker",
-    href: "https://rentprompts.ai/dashboard/bounty/create",
-    target: "_blank",
+    href: "/dashboard/bounty/create",
     disabled: false,
   },
 ];

@@ -343,6 +343,17 @@
     --font-sans: Outfit, sans-serif;
     --font-serif: Outfit, sans-serif;
     --font-mono: Outfit, sans-serif;
+
+    /* ── Semantic status tokens (bounty & global) ───────────────────────────
+       Use these instead of hardcoded emerald/amber/red values.
+       Format: HSL channels only (no hsl() wrapper) so Tailwind /opacity works.
+    ── */
+    --status-success:     152 60% 42%;   /* approved / completed */
+    --status-success-fg:  0   0%  100%;
+    --status-warning:     38  92% 50%;   /* pending / in-review  */
+    --status-warning-fg:  0   0%  100%;
+    --status-danger:      0   72% 56%;   /* rejected / expired   */
+    --status-danger-fg:   0   0%  100%;
     --radius: 1.5rem;
     --shadow-2xs: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.05);
     --shadow-xs: 1px 2px 5px 3px hsl(264 49.0196% 10% / 0.05);

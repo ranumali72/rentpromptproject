@@ -15,6 +15,7 @@ export default function DynamicSquareBackground({
   buttonText1,
   buttonHref,
   buttonHref1,
+  onButtonClick1,
   image,
   image1,
 }: Readonly<{
@@ -25,6 +26,7 @@ export default function DynamicSquareBackground({
   buttonText1: string;
   buttonHref: string;
   buttonHref1: string;
+  onButtonClick1?: () => void;
   image: string;
   image1: string;
   className?: string;
@@ -45,13 +47,13 @@ export default function DynamicSquareBackground({
       </style>
       <div
         className={`relative flex w-full flex-col justify-center gap-8 overflow-hidden rounded-xl  md:px-12 mt-20 min-h-[16rem] shadow-sm h-full bg-card/20 backdrop-blur-sm ${
-          className ?? "px-6"
+          className ?? "px-3"
         }`}
       >
         <DecorativeTilesBackground />
         <div className="flex items-center z-20 py-6 h-full">
           <div className="z-20 w-full md:w-1/2 h-full items-center px-0 sm:px-10 md:px-0">
-            <div className="space-y-2 px-2 sm:px-4 md:px-0">
+            <div className="space-y-2 sm:px-4 md:px-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <Heading
                   level={1}
@@ -74,7 +76,7 @@ export default function DynamicSquareBackground({
                 {description}
               </Subheading>
             </div>
-            <div className="flex gap-3 mt-6 px-2 sm:px-4 md:px-0">
+            <div className="flex gap-3 mt-6 sm:px-4 md:px-0">
               {buttonText && (
                 <Link prefetch={true} className="z-20" href={buttonHref}>
                   <Button
@@ -87,21 +89,32 @@ export default function DynamicSquareBackground({
                 </Link>
               )}
               {buttonText1 && (
-                <Link
-                  prefetch={true}
-                  className="z-20"
-                  href={buttonHref1}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                onButtonClick1 ? (
                   <Button
                     variant="secondary"
                     size="default"
-                    className="h-10 px-4 py-2 "
+                    className="h-10 px-4 py-2 z-20"
+                    onClick={onButtonClick1}
                   >
                     {buttonText1}
                   </Button>
-                </Link>
+                ) : (
+                  <Link
+                    prefetch={true}
+                    className="z-20"
+                    href={buttonHref1}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Button
+                      variant="secondary"
+                      size="default"
+                      className="h-10 px-4 py-2"
+                    >
+                      {buttonText1}
+                    </Button>
+                  </Link>
+                )
               )}
             </div>
           </div>

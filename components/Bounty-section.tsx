@@ -46,7 +46,7 @@ export const BountySection = () => {
         <h2 className="text-3xl md:text-4xl font-medium text-secondary-foreground">
           Bounties
         </h2> 
-        <Link prefetch={false} href="https://rentprompts.ai/bounties" target="_blank" rel="noreferrer">
+        <Link prefetch href="/bounties">
           <Button className="w-full sm:w-auto bg-primary  text-white font-semibold py-2.5 px-5 rounded-full text-sm sm:text-base md:text-lg transition-transform hover:scale-105">
             Explore More →
           </Button>
@@ -112,7 +112,7 @@ export const BountySection = () => {
               const typeLabel = typeof bounty.type === "string" ? bounty.type.trim() : "";
 
               return (
-                <Link key={bounty.slug} href={`https://rentprompts.ai/bounties/${bounty.slug}`} target="_blank">
+                <Link key={bounty.slug} href={`/bounties/${bounty.slug}`}>
                   <div className="flex w-full min-w-[280px] sm:min-w-[360px] md:min-w-[420px] snap-start">
                     <div className="bg-card w-full p-4 sm:p-5 rounded-xl shadow-md border border-border ring-1 ring-border hover:ring-primary hover:border-primary transition-all">
                       <div className="flex items-start justify-between gap-4 sm:gap-3 mb-4">

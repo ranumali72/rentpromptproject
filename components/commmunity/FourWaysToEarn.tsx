@@ -17,7 +17,7 @@ const EARN_PATHS = [
       { label: "Fine-tune LLM for Legal Docs", value: "$1,200" },
     ],
     buttonText: "Start Bounty Hunting",
-    href: "https://rentprompts.ai/bounties",
+    href: "/bounties",
     color: "primary"
   },
   {
