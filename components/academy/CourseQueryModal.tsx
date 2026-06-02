@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Textarea } from "../ui/textarea";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 // Zod validator for course enrollment
 const CourseEnrollValidator = z.object({
@@ -32,6 +32,8 @@ interface CourseQueryModalProps {
     onSuccess?: () => void;
 }
 
+type QueryTarget = "course" | "workshop";
+
 const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
     isOpen,
     onClose,
@@ -39,7 +41,7 @@ const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
     onSuccess,
 }) => {
     const [loading, setLoading] = useState(false);
-    const router = useRouter();
+    const [queryTarget, setQueryTarget] = useState<QueryTarget>("course");
 
     const {
         register,
@@ -53,54 +55,57 @@ const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
     useEffect(() => {
         if (isOpen) {
             reset();
+            setQueryTarget("course");
         }
     }, [isOpen, reset]);
 
     const onSubmit = async (formData: TCourseEnrollValidator) => {
         setLoading(true);
 
-        console.log(formData, "formdata???????????");
-
-
         const cleanPhone = formData.phone.replace(/\D/g, "");
+        const isWorkshopQuery = queryTarget === "workshop";
+        const endpoint = isWorkshopQuery ? "/api/workshopQuery" : "/api/courseQuery";
+        const requestBody = {
+            title: course.title,
+            name: formData.name,
+            query: formData.query || "",
+            phone: isWorkshopQuery ? Number(cleanPhone) : cleanPhone,
+        };
 
         try {
-            // Create course order for free course
-            const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courseQuery`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}${endpoint}`, {
                 method: "POST",
-                credentials: "include", // Send authentication cookies
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify({
-                    courseId: course.id,
-                    title: course.title,
-                    name: formData.name,
-                    query: formData.query,
-                    phone: cleanPhone,
-                }),
+                body: JSON.stringify(requestBody),
             });
 
             const data = await response.json();
-            console.log(data, "dataresp???????");
 
-            if (data.message !== "Course Query successfully created.") {
-                const errorMsg = typeof data.error === 'string'
+            if (!response.ok) {
+                const errorMsg = typeof data.error === "string"
                     ? data.error
-                    : data.message || "Failed to create order";
-                toast.error(errorMsg);
+                    : data.errors?.[0]?.message || data.message || "Failed to submit query";
                 throw new Error(errorMsg);
-            } else {
-                toast.success("Course Query successfully created.");
             }
 
+            toast.success(
+                isWorkshopQuery
+                    ? "Workshop query successfully submitted."
+                    : "Course query successfully created."
+            );
+            if (onSuccess) {
+                onSuccess();
+            }
+            onClose();
+
         } catch (error) {
-            // console.error("Enrollment error:", error);
-            const errorMessage = error instanceof Error ? error.message : "Failed to process enrollment";
+            const errorMessage = error instanceof Error ? error.message : "Failed to process query";
             toast.error(errorMessage);
         } finally {
             setLoading(false);
-            onSuccess()
         }
     };
 
@@ -111,15 +116,35 @@ const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
                     <DialogTitle>
                         Register your query
                     </DialogTitle>
-                    <DialogDescription>
-                        <div className="space-y-2 mt-2">
-                            <p className="font-semibold">{course.title}</p>
-
-                        </div>
-                    </DialogDescription>
+                    
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                    <div className="space-y-2">
+                        <Label>Query For *</Label>
+                        <RadioGroup
+                            value={queryTarget}
+                            onValueChange={(value) => setQueryTarget(value as QueryTarget)}
+                            disabled={loading}
+                            className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+                        >
+                            <Label
+                                htmlFor="query-target-course"
+                                className="flex items-center gap-3 rounded-xl border border-input px-4 py-3 cursor-pointer bg-background hover:border-primary/60 transition-colors"
+                            >
+                                <RadioGroupItem value="course" id="query-target-course" />
+                                <span>Course</span>
+                            </Label>
+                            <Label
+                                htmlFor="query-target-workshop"
+                                className="flex items-center gap-3 rounded-xl border border-input px-4 py-3 cursor-pointer bg-background hover:border-primary/60 transition-colors"
+                            >
+                                <RadioGroupItem value="workshop" id="query-target-workshop" />
+                                <span>Workshop</span>
+                            </Label>
+                        </RadioGroup>
+                    </div>
+
                     <div className="space-y-2">
                         <Label htmlFor="name">Full Name *</Label>
                         <Input
@@ -133,20 +158,6 @@ const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
                             <p className="text-sm text-red-500">{errors.name.message}</p>
                         )}
                     </div>
-
-                    {/* <div className="space-y-2">
-                        <Label htmlFor="email">Email Address *</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            placeholder="Enter your email"
-                            {...register("email")}
-                            disabled={loading}
-                        />
-                        {errors.email && (
-                            <p className="text-sm text-red-500">{errors.email.message}</p>
-                        )}
-                    </div> */}
 
                     <div className="space-y-2">
                         <Label htmlFor="phone">Phone Number *</Label>
@@ -170,9 +181,6 @@ const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
                             {...register("query")}
                             disabled={loading}
                         />
-                        {/* {errors.query && (
-                            <p className="text-sm text-red-500">{errors.query.message}</p>
-                        )} */}
                     </div>
 
                     <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
