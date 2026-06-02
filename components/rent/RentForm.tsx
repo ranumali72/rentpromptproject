@@ -13,6 +13,7 @@ import {
   Share2,
   Sparkles,
   FileText,
+  X,
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -88,6 +89,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const [isVideoUploading, setIsVideoUploading] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
   const [videoError, setVideoError] = useState<string | null>(null);
+  const [showWarning, setShowWarning] = useState(true);
 
   const [selectedOptions, setSelectedOptions] = useState<
     Record<string, string | string[]>
@@ -295,12 +297,17 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         // Backend returned success:false — check if it's truly fatal or just a race condition
         if (!data.success && data.error) {
           // 'Prediction not found or expired' can happen as a race between the backend
-          // cleaning up after success and the frontend making one extra poll. 
+          // cleaning up after success and the frontend making one extra poll.
           // Allow a few more attempts before giving up.
-          if (data.error.includes('not found') || data.error.includes('expired')) {
+          if (
+            data.error.includes("not found") ||
+            data.error.includes("expired")
+          ) {
             consecutiveErrors++;
             if (consecutiveErrors >= 3) {
-              toast.error('Video generation failed: prediction expired. Please try again.');
+              toast.error(
+                "Video generation failed: prediction expired. Please try again.",
+              );
               return null;
             }
             // keep polling — might be a brief race condition
@@ -459,16 +466,32 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           out?.audioUrl ||
           out?.rawResponse?.data?.audio?.url ||
           out?.rawResponse?.data?.audio_file?.url ||
-          (typeof out === "string" && (out.startsWith("http") || out.startsWith("data:audio") || out.startsWith("data:video")) ? out : null) ||
-          (typeof out?.result === "string" && (out.result.startsWith("http") || out.result.startsWith("data:audio") || out.result.startsWith("data:video")) ? out.result : null);
+          (typeof out === "string" &&
+          (out.startsWith("http") ||
+            out.startsWith("data:audio") ||
+            out.startsWith("data:video"))
+            ? out
+            : null) ||
+          (typeof out?.result === "string" &&
+          (out.result.startsWith("http") ||
+            out.result.startsWith("data:audio") ||
+            out.result.startsWith("data:video"))
+            ? out.result
+            : null);
       }
 
       let duration = 0;
-      if (Number(rapp.costPerSecond) > 0 && outputUrlForDuration && (rapp.modelType === 'video' || rapp.modelType === 'audio')) {
+      if (
+        Number(rapp.costPerSecond) > 0 &&
+        outputUrlForDuration &&
+        (rapp.modelType === "video" || rapp.modelType === "audio")
+      ) {
         try {
           const rawDuration = await new Promise<number>((resolve) => {
-            const el = document.createElement(rapp.modelType === 'audio' ? 'audio' : 'video');
-            el.preload = 'metadata';
+            const el = document.createElement(
+              rapp.modelType === "audio" ? "audio" : "video",
+            );
+            el.preload = "metadata";
             const timeoutId = setTimeout(() => resolve(0), 10000);
             el.onloadedmetadata = () => {
               clearTimeout(timeoutId);
@@ -480,7 +503,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             };
             el.src = outputUrlForDuration as string;
           });
-          duration = rapp.modelType === 'video' ? Math.round(rawDuration) : rawDuration;
+          duration =
+            rapp.modelType === "video" ? Math.round(rawDuration) : rawDuration;
         } catch (e) {
           console.error("Failed to get duration", e);
         }
@@ -530,7 +554,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             setOutput(textOutput);
           } else {
             const out = runResponse.output;
-            setOutput(out?.result || (typeof out === "string" ? out : out?.[0]));
+            setOutput(
+              out?.result || (typeof out === "string" ? out : out?.[0]),
+            );
           }
           setData(runResponse.output);
         } else if (rapp.modelType === "audio") {
@@ -545,7 +571,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         } else {
           const imageUrl = runResponse.output?.Url;
           const responseimage = await fetch(imageUrl);
-          
+
           const blob = await responseimage.blob();
           const reader = new FileReader();
           reader.onloadend = () => {
@@ -1505,6 +1531,40 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
           {rapp.imageinput || rapp.imageinputopt ? (
             <div className="space-y-2">
+              {/* ── WARNING FOR SENSITIVE MODELS (FLOATING ABOVE) ── */}
+              {(rapp?.modelName?.toLowerCase().includes("seedance") ||
+                rapp?.slug?.toLowerCase().includes("seedance")) &&
+                !base64Image &&
+                showWarning && (
+                  <div className="w-full mb-3 animate-in fade-in slide-in-from-bottom-2">
+                    <div className="relative overflow-hidden rounded-xl bg-secondary/95 border border-white/10 shadow-lg px-3 py-2">
+                      <div className="absolute inset-0 pointer-events-none" />
+                      <div className="relative z-10 flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-3">
+                          <div className="flex flex-col">
+                            <p className="text-xs text-white/80 leading-snug mt-0.5">
+                              <span className="text-white font-bold">
+                                Info:{" "}
+                              </span>
+                              Use{" "}
+                              <span className="text-white font-medium">
+                                anime, stylized characters, or distorted faces
+                              </span>
+                              . Real human faces are rejected by the safety
+                              filter.
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => setShowWarning(false)}
+                          className="shrink-0 p-1 rounded-md text-white/50 hover:bg-white/10 hover:text-white transition-colors"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               <Label className="block text-sm font-semibold text-foreground">
                 Image{" "}
                 {rapp.imageinput && <span className="text-red-500">*</span>}
