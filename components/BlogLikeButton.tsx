@@ -45,7 +45,6 @@ const BlogLikeButton = ({
       e?.stopPropagation();
 
       if (!user) {
-        toast.error("Please sign in to like this blog.");
         openModal("signin");
         return;
       }

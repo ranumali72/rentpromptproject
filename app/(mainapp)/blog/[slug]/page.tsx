@@ -299,7 +299,8 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                   <DescriptionToggle description={blogSummary} />
                 </div>
 
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                  {/* Author info */}
                   <div className="flex items-center gap-3">
                     <Link
                       prefetch={canPrefetchAuthor}
@@ -337,18 +338,16 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                       </div>
                     </div>
                   </div>
-                  {blogId && (
-                    <BlogDetailButtons
-                      user={user}
-                      userId={userId ?? undefined}
-                      blogId={blogId}
-                      status={status}
-                    />
-                  )}
 
-                  {/* Like, Share & Tag — same row as author, right side */}
+                  {/* Actions row — Edit/Delete + Like + Share + Tag all in one line */}
                   {blogId && (
-                    <div className="flex flex-wrap items-center gap-2 ml-auto">
+                    <div className="flex flex-wrap items-center gap-2 md:ml-auto">
+                      <BlogDetailButtons
+                        user={user}
+                        userId={userId ?? undefined}
+                        blogId={blogId}
+                        status={status}
+                      />
                       <BlogLikeButton
                         blogId={blogId}
                         initialLikes={blogData?.likeCount ?? 0}
@@ -374,7 +373,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
             </div>
 
             {/* Right Side — Sticky Table of Contents */}
-            <aside className="lg:w-3/12 max-w-sm sticky top-24 self-start mt-20">
+            <aside className="hidden lg:block lg:w-3/12 max-w-sm sticky top-24 self-start mt-20">
               <BlogTableOfContents headings={tocHeadings} />
             </aside>
           </div>

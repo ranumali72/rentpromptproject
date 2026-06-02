@@ -120,6 +120,7 @@ const BlogShareButton = ({ blogTitle, blogUrl }: BlogShareButtonProps) => {
   const [copied, setCopied] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [hasNativeShare, setHasNativeShare] = useState(false);
+  const [openUpward, setOpenUpward] = useState(false);
 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -233,6 +234,11 @@ const BlogShareButton = ({ blogTitle, blogUrl }: BlogShareButtonProps) => {
       window.dispatchEvent(
         new CustomEvent("closeAllSharePopups", { detail: idRef.current })
       );
+      // Check if enough space below button for dropdown (~280px height)
+      if (buttonRef.current) {
+        const rect = buttonRef.current.getBoundingClientRect();
+        setOpenUpward(window.innerHeight - rect.bottom < 300);
+      }
     }
     // On mobile with Native Share API — trigger native share directly, no dropdown
     if (!isOpen && isMobile && hasNativeShare) {
@@ -342,7 +348,7 @@ const BlogShareButton = ({ blogTitle, blogUrl }: BlogShareButtonProps) => {
               ref={dropdownRef}
               role="dialog"
               aria-label="Share options"
-              className="absolute right-0 top-full mt-2 w-56 bg-card border border-border rounded-xl shadow-xl z-50 p-1 animate-in fade-in-0 zoom-in-95 duration-150"
+              className={`absolute right-0 w-56 bg-card border border-border rounded-xl shadow-xl z-50 p-1 animate-in fade-in-0 zoom-in-95 duration-150 ${openUpward ? "bottom-full mb-2" : "top-full mt-2"}`}
             >
               {/* Header */}
               <div className="flex items-center justify-between px-3 py-2 border-b border-border mb-1">

@@ -76,7 +76,7 @@ const BlogTableOfContents = ({ headings }: BlogTableOfContentsProps) => {
   if (headings.length === 0) return null;
 
   const panel = (
-    <div className="rounded-2xl border border-border bg-card/60 p-5 shadow-sm max-h-[80vh] overflow-y-auto">
+    <div className="rounded-2xl border border-border bg-card/60 p-5 shadow-sm max-h-[80vh] overflow-y-hidden">
       <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-4">
         Table of Contents
       </h2>
