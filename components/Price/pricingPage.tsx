@@ -682,7 +682,7 @@ function PricingTicketCard({
                     position: "relative",
                     top: 9, // Shift only the buttons down
                   }}>
-                    {[{Icon: ShoppingCart, id: "Marketplace", href: "/marketplace"}, {Icon: BookOpen, id: "Blogs", href: "/blog"}, {Icon: Gamepad2, id: "AI Games", href: "/ai-games"}, {Icon: Trophy, id: "Bounty", href: "https://rentprompts.ai/bounties"}].map((item, idx) => {
+                    {[{Icon: ShoppingCart, id: "Marketplace", href: "/marketplace"}, {Icon: BookOpen, id: "Blogs", href: "/blog"}, {Icon: Gamepad2, id: "AI Games", href: "/ai-games"}, {Icon: Trophy, id: "Bounty", href: "/bounties"}].map((item, idx) => {
                       const isActive = freeTabIdx === idx;
                       return (
                       <button

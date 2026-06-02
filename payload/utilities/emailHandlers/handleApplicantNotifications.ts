@@ -74,7 +74,7 @@ export const handleApplicantNotifications = async ({
         await sendNotificationToUser({
           userId: typeof doc.user === "object" ? doc.user.id : doc.user,
           message: `You've received a submission for your bounty "${doc.title}" from ${applicantName}. Click to review their work.`,
-          link: `https://rentprompts.ai/bounties/${doc.slug}`,
+          link: `${process.env.NEXT_PUBLIC_SERVER_URL}/bounties/${doc.slug}`,
           sender: req.user?.id,
 
         });
@@ -106,7 +106,7 @@ export const handleApplicantNotifications = async ({
             await sendNotificationToUser({
               userId: applicantId,
               message: msg,
-              link: `https://rentprompts.ai/bounties/${doc.slug}`,
+              link: `${process.env.NEXT_PUBLIC_SERVER_URL}/bounties/${doc.slug}`,
           sender: req.user?.id,
 
             });
@@ -133,7 +133,7 @@ export const handleApplicantNotifications = async ({
           message: `Great job! You've been rewarded ${currentJoules} Joules for your contribution to the bounty: "${doc.title}".`,
 
           // message: `You've received a reward of ${currentJoules} Joules for your work on the bounty: "${doc.title}"`,
-          link: `https://rentprompts.ai/bounties/${doc.slug}`,
+          link: `${process.env.NEXT_PUBLIC_SERVER_URL}/bounties/${doc.slug}`,
         });
 
         // Send email
@@ -150,6 +150,7 @@ export const handleApplicantNotifications = async ({
               bountySlug: doc.slug,
               rewardJoules: currentJoules,
               logoUrl,
+              baseUrl: process.env.NEXT_PUBLIC_SERVER_URL || 'https://rentprompts.com',
             });
 
             sendEmail({

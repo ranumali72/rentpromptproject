@@ -54,13 +54,13 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
       } flex items-center justify-center z-[150] p-4`}
     >
       <div
-        className="bg-card p-6 rounded-md shadow-lg max-w-sm mx-auto w-full border-2 border-border/80"
+        className="bg-card p-6 rounded-md shadow-lg max-w-sm mx-auto w-full border-2 border-border/80 whitespace-normal"
         ref={modalRef}
       >
         <h2 className="text-lg font-semibold mb-4 text-secondary-foreground">
           {title}
         </h2>
-        <p className="text-sm text-muted-foreground mb-6">{message}</p>
+        <p className="text-sm text-muted-foreground mb-6 break-words">{message}</p>
         <div className="flex justify-end space-x-3">
           <Button
             variant="secondary"

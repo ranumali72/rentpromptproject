@@ -19,9 +19,18 @@ interface Mentor {
 interface WorkshopInstructorProps {
   mentors: Mentor[];
   workshopTitle: string;
+  sectionBadge?: string;
+  sectionHeading?: string;
+  sectionSubheading?: string;
 }
 
-const WorkshopInstructor = ({ mentors, workshopTitle }: WorkshopInstructorProps) => {
+const WorkshopInstructor = ({
+  mentors,
+  workshopTitle,
+  sectionBadge = 'EXPERT-LED LEARNING',
+  sectionHeading = 'Learn from AI Leaders, Not Influencers',
+  sectionSubheading = "Not just teachers. Practitioners who've shipped real AI products.",
+}: WorkshopInstructorProps) => {
   const [isMobile, setIsMobile] = React.useState(false);
   const [isPaused, setIsPaused] = React.useState(false);
 
@@ -35,11 +44,13 @@ const WorkshopInstructor = ({ mentors, workshopTitle }: WorkshopInstructorProps)
   // Ensure mentors is an array
   const mentorList = Array.isArray(mentors) ? mentors : [];
 
-  // Conditionally use marquee: 
-  // 1. Always on mobile/tablet (isMobile)
-  // 2. On Desktop only if more than 2 mentors
-  const useMarquee = isMobile || mentorList.length > 2;
-  const displayMentors = useMarquee ? [...mentorList, ...mentorList] : mentorList;
+  // Marquee only when there are enough mentors to scroll through
+  // Mobile/tablet: scroll if 2+ mentors. Desktop: scroll if 3+ mentors.
+  const useMarquee = (isMobile && mentorList.length > 1) || mentorList.length > 2;
+  // Duplicate for seamless looping only when there are enough cards (≥ 3)
+  const displayMentors = useMarquee && mentorList.length >= 3
+    ? [...mentorList, ...mentorList]
+    : mentorList;
 
   return (
     <section id="mentor" className=" w-full bg-transparent py-8 sm:py-12 md:py-16 pb-8 sm:pb-10 md:pb-12 overflow-hidden">
@@ -47,13 +58,13 @@ const WorkshopInstructor = ({ mentors, workshopTitle }: WorkshopInstructorProps)
         {/* Section Heading */}
         <div className="mb-12 md:mb-16 ">
           <p className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">
-            EXPERT-LED LEARNING
+            {sectionBadge}
           </p>
           <h2 className="heading-2 mb-2 text-secondary-foreground">
-            Learn from AI Leaders, Not Influencers
+            {sectionHeading}
           </h2>
           <p className="text-white/40 text-base md:text-lg font-medium max-w-2xl">
-            Not just teachers. Practitioners who&apos;ve shipped real AI products.
+            {sectionSubheading}
           </p>
         </div>
 
