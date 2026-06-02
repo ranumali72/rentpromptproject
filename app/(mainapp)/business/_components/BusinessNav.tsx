@@ -190,6 +190,16 @@ export default function BusinessNav() {
                   </button>
                 );
               })}
+
+              {/* Who We Are — standalone page link (no dropdown) */}
+              <Link
+                href="/aboutus"
+                className={`relative inline-flex items-center rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                  pathname === "/aboutus" ? "text-[#f5f1ea]" : "text-[#cdc8e0] hover:text-[#f5f1ea]"
+                }`}
+              >
+                Who We Are
+              </Link>
             </div>
 
             <div className="flex items-center gap-2">
@@ -382,6 +392,20 @@ export default function BusinessNav() {
               className="flex-1 overflow-y-auto px-6 pt-20 pb-6"
               style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             >
+              {/* Who We Are */}
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.02, duration: 0.35, ease: EASE }} className="mb-7">
+                <Link
+                  href="/aboutus"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between py-3 border-b border-white/[0.07] group"
+                >
+                  <span className="text-[18px] font-display font-normal text-white group-active:text-[#a78bfa]">Who We Are</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth={2}>
+                    <path d="M5 12h14M13 5l7 7-7 7" strokeLinecap="round" />
+                  </svg>
+                </Link>
+              </motion.div>
+
               {/* Products */}
               <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04, duration: 0.35, ease: EASE }}>
                 <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/35">Products</p>

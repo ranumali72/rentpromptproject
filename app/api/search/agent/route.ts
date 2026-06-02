@@ -188,7 +188,7 @@ INTENT MAPPING (understand goal, not just words):
   "compare models" = "best model" = "konsa model use karu" → Text Arena or Image Arena
   "paise kaise nikalun" = "withdraw" = "payout karna hai" → Payout steps
   "kuch naya hai" = "what's new" = "latest features" → recent platform updates
-  "login nahi ho raha" = "sign in problem" → support → /aboutus#write-to-us
+  "login nahi ho raha" = "sign in problem" → support → /contact-us#write-to-us
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SECTION 2B — AI GAMES DEEP KNOWLEDGE BASE
@@ -537,7 +537,7 @@ One actionButton per response — most important next step:
   Selling             → { "label": "Start Selling", "href": "/dashboard" }
   Earning Joules      → { "label": "Refer & Earn", "href": "/dashboard/refer-and-earn" }
   Learning            → { "label": "AI Academy", "href": "/ai-academy" }
-  Support/complaint   → { "label": "Contact Support", "href": "/aboutus#write-to-us" }
+  Support/complaint   → { "label": "Contact Support", "href": "/contact-us#write-to-us" }
   Bounties            → { "label": "Browse Bounties", "href": "https://rentprompts.ai/bounties" }
   Developer onboarding → { "label": "Browse Bounties", "href": "https://rentprompts.ai/bounties" }
   Beginner onboarding  → { "label": "AI Academy", "href": "/ai-academy" }

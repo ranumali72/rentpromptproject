@@ -65,13 +65,13 @@ export default function Testimonials() {
         </AnimatePresence>
       </div>
 
-      <div className="relative z-[2] mt-10 flex items-center justify-between">
-        <div className="flex gap-2.5">
+      <div className="relative z-[2] mt-10 flex items-start justify-between gap-4">
+        <div className="flex flex-1 flex-wrap gap-2">
           {TESTIMONIALS.map((_, idx) => (
             <button
               key={idx}
               onClick={() => go(idx)}
-              className="relative h-[3px] w-8 overflow-hidden rounded-full bg-white/15"
+              className="relative h-[3px] w-6 overflow-hidden rounded-full bg-white/15"
               aria-label={`Slide ${idx + 1}`}
             >
               {idx === i && !paused && (
@@ -87,7 +87,7 @@ export default function Testimonials() {
             </button>
           ))}
         </div>
-        <div className="flex gap-2">
+        <div className="flex shrink-0 gap-2">
           {[
             { d: "M19 12H5M12 19l-7-7 7-7", fn: () => go(i - 1), label: "Previous" },
             { d: "M5 12h14M13 5l7 7-7 7", fn: () => go(i + 1), label: "Next" },

@@ -86,7 +86,7 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
               toast.error(msg, {
                 id: 'auth-account-error',
                 duration: 8000,
-                action: { label: 'Contact Us', onClick: () => window.open('/aboutus#write-to-us', '_self') },
+                action: { label: 'Contact Us', onClick: () => window.open('/contact-us#write-to-us', '_self') },
               });
             } else {
               toast.dismiss('auth-account-error');

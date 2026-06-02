@@ -178,7 +178,7 @@ export default function BusinessPage() {
       {/* ========================== WHERE IT RUNS ======================== */}
       <section className="relative overflow-hidden bg-[#0a0414] py-28 max-[720px]:py-[72px]">
         <div className="relative z-[2] mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
-          <Reveal className="mb-4 max-w-[760px]">
+          <Reveal className="mb-4 max-w-[960px]">
             <span className="mb-4 block font-mono text-xs tracking-widest text-[#f59e0b]">03 / Your terms</span>
             <h2 className={SECTION_HEAD}>
               Run it where your <em className="not-italic italic text-[#f59e0b]">data wants to live.</em>
@@ -191,7 +191,7 @@ export default function BusinessPage() {
 
           <DeliveryModels />
 
-          <div className="mt-10 flex flex-wrap gap-3">
+          <div className="mt-10 hidden sm:flex flex-wrap gap-3">
             {[
               { label: "Full security", d: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" },
               { label: "Full control", d: "M12 1v22M5 8h14M5 16h14" },

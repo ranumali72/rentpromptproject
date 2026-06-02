@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -44,13 +44,129 @@ const MODELS = [
   },
 ];
 
-export default function DeliveryModels() {
+/* ─── Shared card content ──────────────────────────────────────────────────── */
+function ModelCard({ m }: { m: typeof MODELS[0] }) {
+  return (
+    <>
+      <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f59e0b]/10 text-[#f59e0b] ring-1 ring-[#f59e0b]/30">
+        <svg viewBox="0 0 24 24" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={1.7}>
+          <path d={m.icon} />
+        </svg>
+      </span>
+      <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#f59e0b]">{m.tag}</div>
+      <h4 className="mt-2 font-display text-[26px] font-medium tracking-tight text-[#f5f1ea]">{m.title}</h4>
+      <p className="mt-3 text-[15px] leading-relaxed text-[#cdc8e0]">{m.desc}</p>
+      <div className="mt-5 flex flex-wrap gap-2">
+        {m.points.map((p) => (
+          <span
+            key={p}
+            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-[13px] text-[#f5f1ea]"
+          >
+            <svg viewBox="0 0 24 24" width={13} height={13} fill="none" stroke="currentColor" strokeWidth={2.4} className="text-[#f59e0b]">
+              <path d="M20 6L9 17l-5-5" />
+            </svg>
+            {p}
+          </span>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/* ─── Mobile carousel ──────────────────────────────────────────────────────── */
+function MobileCarousel() {
+  const [active, setActive] = useState(0);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const dragStartX = useRef(0);
+
+  const go = (next: number) => {
+    setActive(((next % MODELS.length) + MODELS.length) % MODELS.length);
+  };
+
+  // Reset and restart the auto-advance timer
+  const resetTimer = () => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
+      setActive((i) => (i + 1) % MODELS.length);
+    }, 3500);
+  };
+
+  // Auto-play on mount
+  useEffect(() => {
+    resetTimer();
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const tap = (next: number) => {
+    go(next);
+    resetTimer(); // restart timer on manual interaction
+  };
+
+  return (
+    <div className="mt-9 lg:hidden">
+      {/* Card — no overflow-hidden so content never clips during transition */}
+      <div
+        className="relative rounded-2xl border border-white/10 bg-[#0c0518]/70 p-6"
+        onPointerDown={(e) => { dragStartX.current = e.clientX; }}
+        onPointerUp={(e) => {
+          const dx = e.clientX - dragStartX.current;
+          if (Math.abs(dx) > 40) {
+            tap(dx < 0 ? active + 1 : active - 1);
+          }
+        }}
+      >
+        {/* Amber glow */}
+        <div
+          className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full blur-3xl"
+          style={{ background: "radial-gradient(circle,rgba(245,158,11,0.22),transparent 70%)" }}
+        />
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={active}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.4, ease: EASE }}
+            className="relative"
+          >
+            <ModelCard m={MODELS[active]} />
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      {/* Dots + step counter */}
+      <div className="mt-5 flex items-center justify-center gap-2.5">
+        {MODELS.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => tap(i)}
+            aria-label={`Go to ${MODELS[i].title}`}
+            className="transition-all duration-300"
+            style={{
+              height: 5,
+              width: i === active ? 24 : 5,
+              borderRadius: 999,
+              background: i === active ? "#f59e0b" : "rgba(255,255,255,0.18)",
+            }}
+          />
+        ))}
+        <span className="ml-2 font-mono text-[10px] tracking-[0.12em] text-white/25">
+          {String(active + 1).padStart(2, "0")} / {String(MODELS.length).padStart(2, "0")}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Desktop selector + detail ────────────────────────────────────────────── */
+function DesktopLayout() {
   const [active, setActive] = useState(0);
   const m = MODELS[active];
 
   return (
-    <div className="mt-11 grid grid-cols-1 gap-3 lg:grid-cols-[0.85fr_1.15fr]">
-      {/* selector */}
+    <div className="mt-11 hidden lg:grid grid-cols-[0.85fr_1.15fr] gap-3">
+      {/* Selector list */}
       <div className="flex flex-col gap-1.5">
         {MODELS.map((model, i) => {
           const on = i === active;
@@ -64,9 +180,9 @@ export default function DeliveryModels() {
             >
               {on && (
                 <motion.span
-                  layoutId="delivery-active"
+                  layoutId="delivery-active-desktop"
                   className="absolute inset-0 -z-10 rounded-xl border border-[#f59e0b]/40 bg-[#f59e0b]/10"
-                  transition={{ duration: 0.35, ease: EASE }}
+                  transition={{ duration: 0.32, ease: EASE }}
                 />
               )}
               <span className={`font-mono text-[11px] tracking-[0.14em] ${on ? "text-[#f59e0b]" : "text-[#9892b0]"}`}>
@@ -77,10 +193,7 @@ export default function DeliveryModels() {
               </span>
               <svg
                 className={`ml-auto h-4 w-4 transition-all ${on ? "translate-x-0 text-[#f59e0b] opacity-100" : "-translate-x-1 text-[#9892b0] opacity-0"}`}
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2.2}
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}
               >
                 <path d="M5 12h14M13 5l7 7-7 7" />
               </svg>
@@ -89,8 +202,8 @@ export default function DeliveryModels() {
         })}
       </div>
 
-      {/* detail */}
-      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0c0518]/70 p-8 max-[520px]:p-6">
+      {/* Detail panel */}
+      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0c0518]/70 p-8">
         <div
           className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-70 blur-3xl"
           style={{ background: "radial-gradient(circle,rgba(245,158,11,0.28),transparent 70%)" }}
@@ -104,30 +217,20 @@ export default function DeliveryModels() {
             transition={{ duration: 0.32, ease: EASE }}
             className="relative"
           >
-            <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f59e0b]/10 text-[#f59e0b] ring-1 ring-[#f59e0b]/30">
-              <svg viewBox="0 0 24 24" width={26} height={26} fill="none" stroke="currentColor" strokeWidth={1.7}>
-                <path d={m.icon} />
-              </svg>
-            </span>
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f59e0b]">{m.tag}</div>
-            <h4 className="mt-1.5 font-display text-3xl font-medium tracking-tight text-[#f5f1ea]">{m.title}</h4>
-            <p className="mt-3 max-w-[460px] text-[15px] leading-relaxed text-[#cdc8e0]">{m.desc}</p>
-            <div className="mt-6 flex flex-wrap gap-2.5">
-              {m.points.map((p) => (
-                <span
-                  key={p}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-[13px] text-[#f5f1ea]"
-                >
-                  <svg viewBox="0 0 24 24" width={14} height={14} fill="none" stroke="currentColor" strokeWidth={2.4} className="text-[#f59e0b]">
-                    <path d="M20 6L9 17l-5-5" />
-                  </svg>
-                  {p}
-                </span>
-              ))}
-            </div>
+            <ModelCard m={m} />
           </motion.div>
         </AnimatePresence>
       </div>
     </div>
+  );
+}
+
+/* ─── Export ────────────────────────────────────────────────────────────────── */
+export default function DeliveryModels() {
+  return (
+    <>
+      <MobileCarousel />
+      <DesktopLayout />
+    </>
   );
 }
