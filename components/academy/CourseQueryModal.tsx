@@ -11,12 +11,13 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Textarea } from "../ui/textarea";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 
 // Zod validator for course enrollment
 const CourseEnrollValidator = z.object({
     name: z.string().min(2, { message: 'Name must be at least 2 characters' }),
     query: z.string(),
+    queryType: z.enum(["course", "workshop"]),
     phone: z.string().regex(/^\d{10}$/, { message: 'Phone number must be exactly 10 digits' }),
 });
 
@@ -32,8 +33,6 @@ interface CourseQueryModalProps {
     onSuccess?: () => void;
 }
 
-type QueryTarget = "course" | "workshop";
-
 const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
     isOpen,
     onClose,
@@ -41,68 +40,82 @@ const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
     onSuccess,
 }) => {
     const [loading, setLoading] = useState(false);
-    const [queryTarget, setQueryTarget] = useState<QueryTarget>("course");
+    const showQueryTypeSelector = course.id === "general";
 
     const {
         register,
         handleSubmit,
         formState: { errors },
         reset,
+        watch,
+        setValue,
     } = useForm<TCourseEnrollValidator>({
         resolver: zodResolver(CourseEnrollValidator),
+        defaultValues: {
+            queryType: "course",
+        },
     });
+
+    const queryType = watch("queryType");
 
     useEffect(() => {
         if (isOpen) {
             reset();
-            setQueryTarget("course");
         }
     }, [isOpen, reset]);
 
     const onSubmit = async (formData: TCourseEnrollValidator) => {
         setLoading(true);
 
+        
+
         const cleanPhone = formData.phone.replace(/\D/g, "");
-        const isWorkshopQuery = queryTarget === "workshop";
-        const endpoint = isWorkshopQuery ? "/api/workshopQuery" : "/api/courseQuery";
-        const requestBody = {
+        const selectedQueryType = showQueryTypeSelector ? formData.queryType : "course";
+        const endpoint = selectedQueryType === "workshop" ? "workshopQuery" : "courseQuery";
+        const payload = {
             title: course.title,
             name: formData.name,
             query: formData.query || "",
-            phone: isWorkshopQuery ? Number(cleanPhone) : cleanPhone,
+            phone: selectedQueryType === "workshop" ? Number(cleanPhone) : cleanPhone,
+            collection: selectedQueryType,
+            ...(selectedQueryType === "workshop"
+                ? { workshopId: course.id }
+                : { courseId: course.id }),
         };
 
         try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}${endpoint}`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/${endpoint}`, {
                 method: "POST",
-                credentials: "include",
+                credentials: "include", // Send authentication cookies
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify(requestBody),
+                body: JSON.stringify(payload),
             });
 
             const data = await response.json();
+        
 
-            if (!response.ok) {
-                const errorMsg = typeof data.error === "string"
+            const successMessage = selectedQueryType === "workshop"
+                ? "Workshop Query successfully submitted."
+                : "Course Query successfully created.";
+
+            if (!response.ok && data.message !== "Course Query successfully created.") {
+                const errorMsg = typeof data.error === 'string'
                     ? data.error
-                    : data.errors?.[0]?.message || data.message || "Failed to submit query";
+                    : data.message || "Failed to create order";
                 throw new Error(errorMsg);
+            } else {
+                toast.success(successMessage);
+                if (onSuccess) {
+                    onSuccess();
+                }
+                onClose();
             }
-
-            toast.success(
-                isWorkshopQuery
-                    ? "Workshop query successfully submitted."
-                    : "Course query successfully created."
-            );
-            if (onSuccess) {
-                onSuccess();
-            }
-            onClose();
 
         } catch (error) {
-            const errorMessage = error instanceof Error ? error.message : "Failed to process query";
+            // console.error("Enrollment error:", error);
+            const errorMessage = error instanceof Error ? error.message : "Failed to process enrollment";
             toast.error(errorMessage);
         } finally {
             setLoading(false);
@@ -116,35 +129,15 @@ const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
                     <DialogTitle>
                         Register your query
                     </DialogTitle>
-                    
+                    <DialogDescription>
+                        <div className="space-y-2 mt-2">
+                            <p className="font-semibold">{course.title}</p>
+
+                        </div>
+                    </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                    <div className="space-y-2">
-                        <Label>Query For *</Label>
-                        <RadioGroup
-                            value={queryTarget}
-                            onValueChange={(value) => setQueryTarget(value as QueryTarget)}
-                            disabled={loading}
-                            className="grid grid-cols-1 sm:grid-cols-2 gap-3"
-                        >
-                            <Label
-                                htmlFor="query-target-course"
-                                className="flex items-center gap-3 rounded-xl border border-input px-4 py-3 cursor-pointer bg-background hover:border-primary/60 transition-colors"
-                            >
-                                <RadioGroupItem value="course" id="query-target-course" />
-                                <span>Course</span>
-                            </Label>
-                            <Label
-                                htmlFor="query-target-workshop"
-                                className="flex items-center gap-3 rounded-xl border border-input px-4 py-3 cursor-pointer bg-background hover:border-primary/60 transition-colors"
-                            >
-                                <RadioGroupItem value="workshop" id="query-target-workshop" />
-                                <span>Workshop</span>
-                            </Label>
-                        </RadioGroup>
-                    </div>
-
                     <div className="space-y-2">
                         <Label htmlFor="name">Full Name *</Label>
                         <Input
@@ -158,6 +151,20 @@ const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
                             <p className="text-sm text-red-500">{errors.name.message}</p>
                         )}
                     </div>
+
+                    {/* <div className="space-y-2">
+                        <Label htmlFor="email">Email Address *</Label>
+                        <Input
+                            id="email"
+                            type="email"
+                            placeholder="Enter your email"
+                            {...register("email")}
+                            disabled={loading}
+                        />
+                        {errors.email && (
+                            <p className="text-sm text-red-500">{errors.email.message}</p>
+                        )}
+                    </div> */}
 
                     <div className="space-y-2">
                         <Label htmlFor="phone">Phone Number *</Label>
@@ -173,6 +180,27 @@ const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
                             <p className="text-sm text-red-500">{errors.phone.message}</p>
                         )}
                     </div>
+
+                    {showQueryTypeSelector && (
+                        <div className="space-y-3">
+                            <Label>Query For *</Label>
+                            <RadioGroup
+                                value={queryType}
+                                onValueChange={(value) => setValue("queryType", value as "course" | "workshop", { shouldValidate: true })}
+                                className="flex gap-6"
+                            >
+                                <div className="flex items-center space-x-2">
+                                    <RadioGroupItem value="course" id="query-type-course" />
+                                    <Label htmlFor="query-type-course" className="cursor-pointer">Course</Label>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <RadioGroupItem value="workshop" id="query-type-workshop" />
+                                    <Label htmlFor="query-type-workshop" className="cursor-pointer">Workshop</Label>
+                                </div>
+                            </RadioGroup>
+                        </div>
+                    )}
+
                     <div className="space-y-2">
                         <Label htmlFor="query">Query </Label>
                         <Textarea
@@ -181,6 +209,9 @@ const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
                             {...register("query")}
                             disabled={loading}
                         />
+                        {/* {errors.query && (
+                            <p className="text-sm text-red-500">{errors.query.message}</p>
+                        )} */}
                     </div>
 
                     <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
