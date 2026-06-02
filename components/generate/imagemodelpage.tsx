@@ -1,13 +1,12 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
-import axios from "axios";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
 import {
-  Copy, Zap, Sparkles, Play, BookOpen, FileText, Code,
-  Download, RefreshCw, ChevronDown, ChevronRight, Share2, Maximize2,
+  Copy, Sparkles, Play, BookOpen, Code,
+  RefreshCw, ChevronDown,
 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import ModelSettings from "@/components/ModelSettings";
@@ -24,6 +23,9 @@ import dynamic from "next/dynamic";
 import { BackButton } from "@/components/ui/helper/backbutton";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/Icons";
+import ModelApiDropdown from "@/components/ui/ModelApiDropdown";
+import ModelShareButton from "@/components/ui/ModelShareButton";
+import ModelPageSkeleton from "@/components/ui/ModelPageSkeleton";
 
 const ReactMarkdown = dynamic(
   () => import("react-markdown").then((mod) => {
@@ -53,6 +55,12 @@ export interface Model {
   settings: any;
   organizationImage?: string;
   markdownreadme?: string;
+  // Usage-based pricing fields
+  inputTokenRate?: number;
+  outputTokenRate?: number;
+  baseImageRate?: number;
+  baseResolution?: string;
+  costPerSecond?: number;
 }
 
 const TABS = [
@@ -64,6 +72,7 @@ const TABS = [
 
 const ImageModelDetails = () => {
   const [model, setModel] = useState<Model | null>(null);
+  const [isAdvancedExpanded, setIsAdvancedExpanded] = useState(true);
   const [output, setOutput] = useState<string | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
@@ -235,7 +244,6 @@ const ImageModelDetails = () => {
       const formData = new FormData(e.currentTarget);
       const formObject = Object.fromEntries(formData.entries());
       const selectedFields = {
-        image: formObject.image || base64Image,
         prompt: formObject.prompt || "",
       };
       const modelSettingsWithSeed = modelSettings
@@ -266,6 +274,8 @@ const ImageModelDetails = () => {
 
       const contentType = response.headers.get("content-type");
       let generationSuccess = false;
+      // Capture token usage returned by the backend for text models
+      let responseUsage: { inputTokens?: number; outputTokens?: number } = {};
 
       if (contentType && contentType.includes("application/json")) {
         const responseData = await response.json();
@@ -277,6 +287,14 @@ const ImageModelDetails = () => {
           else if (responseData.data?.result) finalOutput = responseData.data.result;
           else if (responseData.url) finalOutput = responseData.url;
           else finalOutput = JSON.stringify(responseData.output || responseData.data || "");
+
+          // Capture usage data for text token billing
+          if (responseData.usage) {
+            responseUsage = {
+              inputTokens: responseData.usage.inputTokens || responseData.usage.prompt_tokens || 0,
+              outputTokens: responseData.usage.outputTokens || responseData.usage.completion_tokens || 0,
+            };
+          }
 
           setOutput(finalOutput);
           generationSuccess = true;
@@ -328,9 +346,8 @@ const ImageModelDetails = () => {
                     setSpinLoading(false);
                     return;
                   }
-                } catch (e) {
-                  // Ignore parse errors for incomplete chunks
-                  console.log("[SSE] Parse error (incomplete chunk):", e);
+                } catch {
+                  // Ignore parse errors for incomplete SSE chunks
                 }
               }
             }
@@ -344,39 +361,58 @@ const ImageModelDetails = () => {
         }
       }
 
-      const purchaseResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ modelId: model?.id }),
-        }
-      );
+      // Determine purchase endpoint and payload based on model type and pricing config
+      const isTextUsageBased = (model.type === "text" || model.type === "vision") &&
+        (model.inputTokenRate || model.outputTokenRate);
+      const isImageUsageBased = model.type === "image" && model.baseImageRate && model.baseImageRate > 0;
+      const isUsageBased = isTextUsageBased || isImageUsageBased;
+
+      const purchaseEndpoint = isUsageBased
+        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateUsageBased`
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`;
+
+      let usagePayload: any = { modelId: model?.id };
+      if (isTextUsageBased) {
+        // Use actual token counts from the response; fall back to estimates if not present
+        const inputTokens = responseUsage.inputTokens || Math.ceil(prompt.length / 4);
+        const outputTokens = responseUsage.outputTokens || 0;
+        usagePayload = { modelId: model?.id, usage: { inputTokens, outputTokens } };
+      } else if (isImageUsageBased) {
+        const w = Number(modelSettings?.width) || Number(modelSettings?.image_width) || 1024;
+        const h = Number(modelSettings?.height) || Number(modelSettings?.image_height) || 1024;
+        usagePayload = { modelId: model?.id, usage: { width: w, height: h } };
+      }
+
+      const purchaseResponse = await fetch(purchaseEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(usagePayload),
+      });
       const purchaseData = await purchaseResponse.json();
-      if (purchaseData.status === "success" && model.cost > 0) toast.success("Credits have been deducted for this run");
-      if (purchaseData.status === "success" && model.cost === 0) toast.success("Model run successfully");
+      if (purchaseData.status === "success" && (model.cost > 0 || isUsageBased)) {
+        toast.success("Credits have been deducted for this run");
+      } else if (purchaseData.status === "success") {
+        toast.success("Model run successfully");
+      }
 
       try {
-        const storedToken = typeof window !== "undefined" ? localStorage.getItem("token") : null;
-        const headers: Record<string, string> = { "Content-Type": "application/json" };
-        if (storedToken) headers["Authorization"] = `Bearer ${storedToken}`;
         const userRes = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          { credentials: "include", headers }
+          { credentials: "include", headers: { "Content-Type": "application/json" } }
         );
-        if (!userRes.ok) throw new Error("Failed to fetch updated user data");
-        const data = await userRes.json();
-        const userData = data.data || data.user || data;
-        if (userData && typeof userData.coinBalance !== "undefined") setCoinBalance(userData.coinBalance);
-      } catch (fetchError) {
-        console.error("❌ Error fetching coin balance:", fetchError);
+        if (userRes.ok) {
+          const data = await userRes.json();
+          const userData = data.data || data.user || data;
+          if (userData && typeof userData.coinBalance !== "undefined") setCoinBalance(userData.coinBalance);
+        }
+      } catch {
+        // Balance refresh failed silently — UI will sync on next navigation
       }
       localStorage.removeItem(STORAGE_KEY_FORM);
-    } catch (error) {
+    } catch {
       setSpinLoading(false);
-      if (error.response) toast.error("Failed to communicate with model. Please contact support.");
-      else toast.error("An error occurred. Please try again.");
+      toast.error("An error occurred. Please try again.");
     } finally {
       setSpinLoading(false);
     }
@@ -391,29 +427,26 @@ const ImageModelDetails = () => {
     }
   };
 
-  const handleDownloadImage = async () => {
-    if (output) {
-      try {
-        let fetchUrl = output;
-        if (output.startsWith("http") && !output.includes(window.location.host)) {
-          fetchUrl = `/api/download-proxy?url=${encodeURIComponent(output)}`;
-        }
-        const response = await axios.get(fetchUrl, { responseType: "blob" });
-        const blob = new Blob([response.data], { type: response.headers["content-type"] || "image/png" });
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        const format = modelSettings.output_format || "png";
-        link.href = url;
-        link.download = `output.${format}`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(url);
-      } catch (error) {
-        toast.error("Download failed");
-      }
-    } else {
+  const handleDownloadImage = () => {
+    if (!output) {
       toast.error("No output URL provided for download.");
+      return;
+    }
+    try {
+      const isExternal = output.startsWith("http") && !output.includes(window.location.host);
+      const format = modelSettings?.output_format || "png";
+      const filename = `image-output.${format}`;
+      const fetchUrl = isExternal ? `/api/download-proxy?url=${encodeURIComponent(output)}&filename=${filename}` : output;
+
+      const link = document.createElement("a");
+      link.href = fetchUrl;
+      link.download = filename;
+      link.setAttribute("data-nprogress-disable", "true");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (error) {
+      toast.error("Download failed");
     }
   };
 
@@ -452,15 +485,27 @@ const ImageModelDetails = () => {
     setModelSettings(updatedSettings);
   };
 
-  if (loading)
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+  if (loading) return <ModelPageSkeleton />;
   if (!model) return <p className="text-center text-muted-foreground py-20">No model found.</p>;
 
-  const isFree = model.cost + model.commission === 0;
+  const isFree = model.cost + (model.commission || 0) === 0 && !model.baseImageRate && !model.inputTokenRate;
+
+  const getPriceLabel = () => {
+    if (isFree) return "Free";
+    if (model.type === "text") {
+      if (model.inputTokenRate) return `${model.inputTokenRate} credits / 1K tokens`;
+      return `${model.cost} credits / generation`;
+    }
+    if (model.type === "image") {
+      if (model.baseImageRate) return `${model.baseImageRate} credits / generation`;
+      return `${model.cost} credits / generation`;
+    }
+    if (model.type === "audio" || model.type === "video") {
+      if (model.costPerSecond) return `${model.costPerSecond} credits / second`;
+      return `${model.cost} credits / generation`;
+    }
+    return `${model.cost} credits / generation`;
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans pt-[80px] md:pt-[100px] px-4 md:px-6">
@@ -498,25 +543,15 @@ const ImageModelDetails = () => {
             </div>
 
             {/* Right: Action Buttons */}
-            {/* <div className="flex flex-row md:flex-col items-center justify-start md:items-end gap-3 shrink-0 mt-2 md:mt-0">
-              <Button variant="outline" className="px-5 py-2 text-[12px] rounded-xl hover:scale-105 transition-all duration-300">
-                <Zap className="mr-2 h-4 w-4" /> Run with API
-              </Button>
-              <Button onClick={() => { navigator.clipboard.writeText(window.location.href); toast.success("Link Copied!"); }} variant="gradient" className="flex items-center justify-center gap-2 px-5 py-2 text-[12px] rounded-xl hover:scale-105 transition-all duration-200">
-                <Copy className="mr-1 h-4 w-4" /> Copy page <ChevronDown className="h-4 w-4 opacity-60" />
-              </Button>
-            </div> */}
+            <div className="flex flex-row md:flex-col items-center md:items-end gap-4 shrink-0 w-full md:w-auto">
+              <ModelApiDropdown modelName={model.name} />
+              <ModelShareButton modelName={model.name} />
+            </div>
           </div>
 
-          {/* Description and Pricing (Full width below logo) */}
+          {/* Description */}
           <div className="w-full">
             <p className="max-w-3xl text-[14px] leading-relaxed text-muted-foreground font-medium first-letter:uppercase">{model.description}</p>
-            <div className="mt-3 flex items-center gap-2">
-              <Image unoptimized src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" width={16} height={16} className="w-4 h-4 object-contain" />
-              <p className="text-[12px] text-muted-foreground font-medium">
-                Pricing: <span className="text-foreground font-semibold">{isFree ? "Free" : `${model.cost} credits`}</span> per generation
-              </p>
-            </div>
           </div>
         </div>
 
@@ -525,15 +560,15 @@ const ImageModelDetails = () => {
           <div className="flex flex-row items-center gap-4">
             <span className="text-muted-foreground font-bold uppercase tracking-[0.2em] whitespace-nowrap text-[11px]">Model Type</span>
             <div className="flex flex-row items-center gap-3 flex-wrap">
-              <Button variant="gradient" className="px-6 py-2 text-[12px] rounded-xl hover:scale-105 transition-all duration-200 cursor-default">
+              <Button variant="outline" className="px-6 py-2 text-[12px] rounded-xl cursor-default bg-secondary/50 border-border">
                 Text To {model.type.charAt(0).toUpperCase() + model.type.slice(1)}
               </Button>
             </div>
           </div>
-          <div className="flex items-center gap-3 px-2 py-2 rounded-2xl border border-border shadow-sm">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-2xl border border-border shadow-sm">
             <Image unoptimized src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" width={16} height={16} className="w-4 h-4 object-contain" />
             <p className="text-[12px] font-semibold text-muted-foreground">
-              Usage: <span className="text-foreground">{isFree ? "Free" : `${model.cost} credits`}</span> per generation
+              Pricing: <span className="text-foreground">{getPriceLabel()}</span>
             </p>
           </div>
         </div>
@@ -542,7 +577,7 @@ const ImageModelDetails = () => {
       {/* ── STICKY TABS BAR ── */}
       <div ref={tabsRef} className="h-[52px] mb-10">
         <div className={`${isSticky ? "fixed top-[56px] sm:top-[64px] lg:w-[calc(100%-226px)] w-full" : "relative"} z-[49] bg-background/90 backdrop-blur-md border-y border-border shadow-sm transition-all duration-300`}>
-          <div className="max-w-7xl mx-auto px-4 md:px-6">
+          <div className={`max-w-7xl mx-auto ${isSticky ? "px-4 md:px-6" : ""}`}>
             <div className="flex overflow-x-auto no-scrollbar gap-2 py-2.5">
               {TABS.map((t) => (
                 <button
@@ -611,9 +646,20 @@ const ImageModelDetails = () => {
 
                     {/* Advanced settings */}
                     {model?.settings?.length > 0 && (
-                      <div className="pt-3 border-t border-border mt-2">
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-3">Advanced Settings</p>
-                        <ModelSettings settings={modelSettings} model={model?.settings} onSettingsChange={handleSettingsChange} showAdvancedSettings={true} />
+                      <div className="mt-4 border border-border/60 rounded-xl bg-secondary/10 overflow-hidden transition-all duration-300">
+                        <button 
+                          type="button" 
+                          onClick={() => setIsAdvancedExpanded(!isAdvancedExpanded)} 
+                          className="flex items-center justify-between w-full p-3.5 text-left group outline-none hover:bg-secondary/30 transition-colors"
+                        >
+                          <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest group-hover:text-foreground transition-colors">Advanced Settings</p>
+                          <ChevronDown className={`w-4 h-4 text-muted-foreground group-hover:text-foreground transition-transform duration-300 ${isAdvancedExpanded ? "rotate-180" : ""}`} />
+                        </button>
+                        {isAdvancedExpanded && (
+                          <div className="p-4 pt-1 border-t border-border/40">
+                            <ModelSettings settings={modelSettings} model={model} onSettingsChange={handleSettingsChange} showAdvancedSettings={true} compact={true} />
+                          </div>
+                        )}
                       </div>
                     )}
 

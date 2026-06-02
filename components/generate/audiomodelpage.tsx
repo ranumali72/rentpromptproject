@@ -1,11 +1,10 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
-import axios from "axios";
 import { toast } from "sonner";
 import {
-  Copy, Zap, Sparkles, Play, BookOpen, FileText, Code,
-  Download, RefreshCw, ChevronDown, Share2, Maximize2, Headphones, Activity, ActivityIcon,
+  Copy, Play, BookOpen, Code,
+  RefreshCw, ChevronDown, Headphones, ActivityIcon,
 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import ModelSettings from "@/components/ModelSettings";
@@ -20,6 +19,9 @@ import Image from "next/image";
 import { BackButton } from "@/components/ui/helper/backbutton";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/Icons";
+import ModelApiDropdown from "@/components/ui/ModelApiDropdown";
+import ModelShareButton from "@/components/ui/ModelShareButton";
+import ModelPageSkeleton from "@/components/ui/ModelPageSkeleton";
 
 export interface Model {
   settings: any;
@@ -38,6 +40,7 @@ export interface Model {
   examples: { example: string; id: string; mediaUrl?: string }[];
   replicatetextsettings: string[];
   organizationImage?: string;
+  costPerSecond?: number;
   markdownreadme?: string;
 }
 
@@ -50,6 +53,7 @@ const TABS = [
 
 const AudioModelDetails = () => {
   const [model, setModel] = useState<Model | null>(null);
+  const [isAdvancedExpanded, setIsAdvancedExpanded] = useState(true);
   const [output, setOutput] = useState<string | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
@@ -350,76 +354,92 @@ const AudioModelDetails = () => {
       }
 
       setOutput(audioUrl);
-      setSpinLoading(false);
 
-      const purchaseResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ modelId: model?.id }),
+      // Measure audio duration for usage-based billing (costPerSecond models)
+      let duration = 0;
+      if (model?.costPerSecond && model.costPerSecond > 0) {
+        try {
+          duration = await new Promise<number>((resolve) => {
+            const audio = document.createElement("audio");
+            audio.src = audioUrl;
+            audio.onloadedmetadata = () => resolve(audio.duration || 0);
+            audio.onerror = () => resolve(0);
+          });
+        } catch {
+          duration = 0;
         }
-      );
+      }
+
+      // Use usage-based endpoint for costPerSecond models, fixed for others
+      const purchaseEndpoint = model?.costPerSecond && model.costPerSecond > 0
+        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateUsageBased`
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`;
+
+      const purchaseBody = model?.costPerSecond && model.costPerSecond > 0
+        ? JSON.stringify({ modelId: model?.id, usage: { duration } })
+        : JSON.stringify({ modelId: model?.id });
+
+      const purchaseResponse = await fetch(purchaseEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: purchaseBody,
+      });
       const purchaseData = await purchaseResponse.json();
 
-      if (purchaseData.status === "success" && model.cost > 0) {
-        toast.success("Credits have been deducted for this run");
-      }
-      if (purchaseData.status === "success" && model.cost === 0) {
+      if (purchaseData.status === "success" && (model.cost > 0 || (model.costPerSecond && model.costPerSecond > 0))) {
+        const msg = duration > 0
+          ? `Credits deducted for ${duration.toFixed(1)}s of audio`
+          : "Credits have been deducted for this run";
+        toast.success(msg);
+      } else if (purchaseData.status === "success") {
         toast.success("Model run successfully");
       }
 
       try {
-        const storedToken = typeof window !== "undefined" ? localStorage.getItem("token") : null;
-        const headers: Record<string, string> = { "Content-Type": "application/json" };
-        if (storedToken) headers["Authorization"] = `Bearer ${storedToken}`;
-
         const userRes = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          { credentials: "include", headers }
+          { credentials: "include", headers: { "Content-Type": "application/json" } }
         );
-
-        if (!userRes.ok) throw new Error("Failed to fetch updated user data");
-        const data = await userRes.json();
-        const userData = data.data || data.user || data;
-        if (userData && typeof userData.coinBalance !== "undefined") {
-          setCoinBalance(userData.coinBalance);
+        if (userRes.ok) {
+          const data = await userRes.json();
+          const userData = data.data || data.user || data;
+          if (userData && typeof userData.coinBalance !== "undefined") {
+            setCoinBalance(userData.coinBalance);
+          }
         }
-      } catch (fetchError) {
-        console.error("Error fetching coin balance:", fetchError);
+      } catch {
+        // Balance refresh failed silently — UI will sync on next navigation
       }
       localStorage.removeItem(STORAGE_KEY_FORM);
 
-    } catch (error) {
+    } catch {
       setSpinLoading(false);
-      if (error.response) {
-        toast.error("Failed to communicate with model. Please contact support.");
-      } else {
-        toast.error("An error occurred. Please try again.");
-      }
+      toast.error("An error occurred. Please try again.");
     } finally {
       setSpinLoading(false);
     }
   };
 
-  const handleDownloadAudio = async () => {
-    if (output) {
-      try {
-        const response = await axios.get(output, { responseType: "blob" });
-        const blob = new Blob([response.data], { type: response.headers["content-type"] || "audio/wav" });
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        const format = output.split(".").pop() || "wav";
-        link.href = url;
-        link.download = `audio-output.${format}`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(url);
-      } catch (error) {
-        toast.error("Download failed");
-      }
+  const handleDownloadAudio = () => {
+    if (!output) return;
+    try {
+      const isExternal = output.startsWith("http") && !output.includes(window.location.host);
+      // Try to get extension from URL or default to wav
+      const urlExt = output.split("?")[0].split(".").pop();
+      const format = (urlExt && urlExt.length <= 4) ? urlExt : "wav";
+      const filename = `audio-output.${format}`;
+      const fetchUrl = isExternal ? `/api/download-proxy?url=${encodeURIComponent(output)}&filename=${filename}` : output;
+
+      const link = document.createElement("a");
+      link.href = fetchUrl;
+      link.download = filename;
+      link.setAttribute("data-nprogress-disable", "true");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (error) {
+      toast.error("Download failed");
     }
   };
 
@@ -442,15 +462,16 @@ const AudioModelDetails = () => {
     setModelSettings(updatedSettings);
   };
 
-  if (loading)
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+  if (loading) return <ModelPageSkeleton />;
   if (!model) return <p className="text-center text-muted-foreground py-20">No model found.</p>;
 
-  const isFree = model.cost + model.commission === 0;
+  const isFree = model.cost + (model.commission || 0) === 0 && (!model.costPerSecond || model.costPerSecond === 0);
+
+  const getPriceLabel = () => {
+    if (isFree) return "Free";
+    if (model.costPerSecond && model.costPerSecond > 0) return `${model.costPerSecond} credits / second`;
+    return `${model.cost} credits / generation`;
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans pt-[80px] md:pt-[100px] px-4 md:px-6">
@@ -487,25 +508,15 @@ const AudioModelDetails = () => {
             </div>
 
             {/* Right: Action Buttons */}
-            {/* <div className="flex flex-row md:flex-col items-center justify-start md:items-end gap-3 shrink-0 mt-2 md:mt-0">
-              <Button variant="outline" className="px-5 py-2 text-[12px] rounded-xl hover:scale-105 transition-all duration-300">
-                <Zap className="mr-2 h-4 w-4" /> Run with API
-              </Button>
-              <Button onClick={() => { navigator.clipboard.writeText(window.location.href); toast.success("Link Copied!"); }} variant="gradient" className="flex items-center justify-center gap-2 px-5 py-2 text-[12px] rounded-xl hover:scale-105 transition-all duration-200">
-                <Copy className="mr-1 h-4 w-4" /> Copy page <ChevronDown className="h-4 w-4 opacity-60" />
-              </Button>
-            </div> */}
+            <div className="flex flex-row md:flex-col items-center md:items-end gap-4 shrink-0 w-full md:w-auto">
+              <ModelApiDropdown modelName={model.name} />
+              <ModelShareButton modelName={model.name} />
+            </div>
           </div>
 
-          {/* Description and Pricing (Full width below logo) */}
+          {/* Description */}
           <div className="w-full">
             <p className="max-w-3xl text-[14px] leading-relaxed text-muted-foreground font-medium first-letter:uppercase">{model.description}</p>
-            <div className="mt-3 flex items-center gap-2">
-              <Image unoptimized src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" width={16} height={16} className="w-4 h-4 object-contain" />
-              <p className="text-[12px] text-muted-foreground font-medium">
-                Pricing: <span className="text-foreground font-semibold">{isFree ? "Free" : `${model.cost} credits`}</span> per generation
-              </p>
-            </div>
           </div>
         </div>
 
@@ -513,15 +524,15 @@ const AudioModelDetails = () => {
           <div className="flex flex-row items-center gap-4">
             <span className="text-muted-foreground font-bold uppercase tracking-[0.2em] whitespace-nowrap text-[11px]">Model Type</span>
             <div className="flex flex-row items-center gap-3 flex-wrap">
-              <Button variant="gradient" className="px-6 py-2 text-[12px] rounded-xl hover:scale-105 transition-all duration-200">
+              <Button variant="outline" className="px-6 py-2 text-[12px] rounded-xl cursor-default bg-secondary/50 border-border">
                 Text To {model.type.charAt(0).toUpperCase() + model.type.slice(1)}
               </Button>
             </div>
           </div>
-          <div className="flex items-center gap-3 px-2 py-2  rounded-2xl border border-border shadow-sm">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-2xl border border-border shadow-sm">
             <Image unoptimized src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" width={16} height={16} className="w-4 h-4 object-contain" />
             <p className="text-[12px] font-semibold text-muted-foreground">
-              Usage: <span className="text-foreground">{isFree ? "Free" : `${model.cost} credits`}</span> per generation
+              Pricing: <span className="text-foreground">{getPriceLabel()}</span>
             </p>
           </div>
         </div>
@@ -530,7 +541,7 @@ const AudioModelDetails = () => {
       {/* ── STICKY TABS BAR ── */}
       <div ref={tabsRef} className="h-[52px] mb-10">
         <div className={`${isSticky ? "fixed top-[56px] sm:top-[64px] lg:w-[calc(100%-226px)] w-full" : "relative"} z-[49] bg-background/90 backdrop-blur-md border-y border-border shadow-sm transition-all duration-300`}>
-          <div className="max-w-7xl mx-auto px-4 md:px-6">
+          <div className={`max-w-7xl mx-auto ${isSticky ? "px-4 md:px-6" : ""}`}>
             <div className="flex overflow-x-auto no-scrollbar gap-2 py-2.5">
               {TABS.map((t) => (
                 <button
@@ -576,9 +587,20 @@ const AudioModelDetails = () => {
                       />
                     </div>
                     {model?.settings?.length > 0 && (
-                      <div className="pt-3 border-t border-border mt-2">
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-3">Advanced Settings</p>
-                        <ModelSettings settings={modelSettings} model={model} onSettingsChange={handleSettingsChange} showAdvancedSettings={true} />
+                      <div className="mt-4 border border-border/60 rounded-xl bg-secondary/10 overflow-hidden transition-all duration-300">
+                        <button 
+                          type="button" 
+                          onClick={() => setIsAdvancedExpanded(!isAdvancedExpanded)} 
+                          className="flex items-center justify-between w-full p-3.5 text-left group outline-none hover:bg-secondary/30 transition-colors"
+                        >
+                          <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest group-hover:text-foreground transition-colors">Advanced Settings</p>
+                          <ChevronDown className={`w-4 h-4 text-muted-foreground group-hover:text-foreground transition-transform duration-300 ${isAdvancedExpanded ? "rotate-180" : ""}`} />
+                        </button>
+                        {isAdvancedExpanded && (
+                          <div className="p-4 pt-1 border-t border-border/40">
+                            <ModelSettings settings={modelSettings} model={model} onSettingsChange={handleSettingsChange} showAdvancedSettings={true} compact={true} />
+                          </div>
+                        )}
                       </div>
                     )}
                   </form>
