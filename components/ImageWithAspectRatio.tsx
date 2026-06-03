@@ -5,6 +5,8 @@ import ReactDOM from "react-dom";
 import "tui-image-editor/dist/tui-image-editor.css";
 import ImageEditor from "@toast-ui/react-image-editor";
 import customTheme from "./customTheme";
+import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
 
 interface ImageWithEditorProps {
@@ -23,6 +25,7 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
   const editorRef = useRef<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [proxiedSrc, setProxiedSrc] = useState<string | null>(null);
+  const [proxyFailed, setProxyFailed] = useState(false);
 
   const [isMobile, setIsMobile] = useState(false);
 
@@ -111,6 +114,7 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
   useEffect(() => {
     if (isOpen && imageSrc) {
       setIsLoading(true);
+      setProxyFailed(false);
       const fetchImage = async () => {
         let finalSrc = imageSrc;
         if (imageSrc.startsWith("http") && !imageSrc.includes(window.location.host)) {
@@ -129,7 +133,6 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
               else mimeType = 'image/jpeg';
             }
             const imageBlob = new Blob([blob], { type: mimeType });
-
             finalSrc = await new Promise<string>((resolve, reject) => {
               const reader = new FileReader();
               reader.onloadend = () => resolve(reader.result as string);
@@ -137,16 +140,21 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
               reader.readAsDataURL(imageBlob);
             });
           } catch (fetchErr) {
-            console.warn("Failed to fetch image via proxy, falling back to direct URL:", fetchErr);
+            console.warn("Failed to fetch image via proxy:", fetchErr);
+            // Mark as failed — editor will show error state instead of broken canvas
+            setProxyFailed(true);
+            setIsLoading(false);
+            toast.error("Could not load image for editing. Please try again.");
+            return;
           }
         }
         setProxiedSrc(finalSrc);
         setIsLoading(false);
       };
-      
       fetchImage();
     } else if (!isOpen) {
       setProxiedSrc(null);
+      setProxyFailed(false);
     }
   }, [isOpen, imageSrc]);
 
@@ -250,8 +258,14 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({
               {/* Image Editor Container */}
               <div className="flex-1 w-full min-h-0 overflow-hidden">
                 {isLoading ? (
-                  <div className="flex items-center justify-center h-full">
-                    <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-indigo-500"></div>
+                  <div className="flex flex-col items-center justify-center h-full gap-3">
+                    <Loader2 className="w-10 h-10 animate-spin text-primary" />
+                    <p className="text-sm text-muted-foreground font-medium">Loading image...</p>
+                  </div>
+                ) : proxyFailed ? (
+                  <div className="flex flex-col items-center justify-center h-full gap-3 text-center px-6">
+                    <p className="text-base font-semibold text-foreground/70">Failed to load image</p>
+                    <p className="text-sm text-muted-foreground">The image could not be prepared for editing. Try downloading it first.</p>
                   </div>
                 ) : (
                   <ImageEditor

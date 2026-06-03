@@ -6,7 +6,7 @@ import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
 import {
   Copy, Sparkles, Play, BookOpen, Code,
-  RefreshCw, ChevronDown,
+  RefreshCw, ChevronDown, Download,
 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import ModelSettings from "@/components/ModelSettings";
@@ -43,7 +43,7 @@ export interface Model {
   name: string;
   description: string;
   modelType: string;
-  type: "text" | "audio" | "image" | "video";
+  type: "text" | "audio" | "image" | "video" | "vision";
   organization: string;
   cost: number;
   commission: number;
@@ -92,6 +92,7 @@ const ImageModelDetails = () => {
   const [outputView, setOutputView] = useState<"preview" | "json">("preview");
   const [isSticky, setIsSticky] = useState(false);
   const tabsRef = useRef<HTMLDivElement>(null);
+  const outputCardRef = useRef<HTMLDivElement>(null);
   const sectionRefs = {
     playground: useRef<HTMLDivElement>(null),
     examples: useRef<HTMLDivElement>(null),
@@ -452,7 +453,9 @@ const ImageModelDetails = () => {
 
   const handleShareImage = async () => {
     try {
-      const response = await fetch(output);
+      const isExternal = output.startsWith("http") && !output.includes(window.location.host);
+      const proxyUrl = isExternal ? `/api/download-proxy?url=${encodeURIComponent(output)}` : output;
+      const response = await fetch(proxyUrl);
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       if (navigator.share) {
@@ -599,7 +602,7 @@ const ImageModelDetails = () => {
 
         {/* ── PLAYGROUND ── */}
         <section id="playground" ref={sectionRefs.playground} className="scroll-mt-40">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 lg:items-stretch items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-start">
 
             {/* ── INPUT CARD ── */}
             <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col">
@@ -685,7 +688,7 @@ const ImageModelDetails = () => {
             </div>
 
             {/* ── OUTPUT CARD ── */}
-            <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col">
+            <div ref={outputCardRef} className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col">
               {/* Header */}
               <div className="flex items-center justify-between mb-4 md:mb-5">
                 <div className="flex items-center gap-2">
@@ -696,7 +699,7 @@ const ImageModelDetails = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   {output && model.type !== "text" && (
-                    <MediaActionsDropdown output={output} mediaType="image" sourceType="model" modelName={model?.name} onDownload={handleDownloadImage} onShare={handleShareImage} />
+                    <MediaActionsDropdown output={output} mediaType="image" sourceType="model" modelName={model?.name} user={checkUser} onDownload={handleDownloadImage} onShare={handleShareImage} />
                   )}
                   {output && model.type === "text" && (
                     <button onClick={handleCopy} className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold rounded-lg border border-border bg-secondary hover:bg-secondary/80 transition-all">
@@ -715,7 +718,7 @@ const ImageModelDetails = () => {
                 {outputView === "preview" ? (
                   output ? (
                     model.type === "text" ? (
-                      <div className="relative w-full flex-1 overflow-auto animate-in fade-in duration-500 rounded-xl bg-background border border-border p-4">
+                      <div className="relative w-full flex-1 overflow-y-auto no-scrollbar max-h-[500px] animate-in fade-in duration-500 rounded-xl bg-background border border-border p-4">
                         <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}
                           components={{
                             p: ({ children }) => <p className="mb-3 text-[13px] leading-relaxed text-foreground/90">{children}</p>,
@@ -771,37 +774,69 @@ const ImageModelDetails = () => {
             <div className="py-4 md:py-6 ">
               {model.examples?.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                  {model.examples.map((ex: any, idx: number) => (
-                    <div
-                      key={ex.id || idx}
-                      onClick={() => {
-                        setPrompt(ex.prompt || ex.example || "");
-                        const outUrl = ex.output?.media?.url || ex.image || ex.mediaUrl;
-                        const outText = ex.output?.text || ex.output?.answer;
-                        if (outUrl) setOutput(outUrl);
-                        else if (outText) setOutput(outText);
-                        else setOutput(undefined);
-                        scrollToSection("playground");
-                      }}
-                      className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-background cursor-pointer hover:border-primary/50 transition-all duration-300 active:scale-95 shadow-md"
-                    >
-                      {ex.output?.media?.url || ex.image || ex.mediaUrl ? (
-                        <Image unoptimized src={ex.output?.media?.url || ex.image || ex.mediaUrl || ""} fill className="object-cover group-hover:scale-110 transition-transform duration-700" alt="example" />
-                      ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-card to-background">
-                          <BookOpen className="w-6 h-6 text-muted-foreground/30 mb-2" />
-                          <p className="text-[10px] text-muted-foreground/50 text-center line-clamp-4 font-medium px-2 italic leading-relaxed">
-                            {ex.output?.text || ex.output?.answer
-                              ? (ex.output.text || ex.output.answer).slice(0, 120) + ((ex.output.text || ex.output.answer).length > 120 ? "..." : "")
-                              : `"${ex.prompt || ex.example}"`
+                  {model.examples.map((ex: any, idx: number) => {
+                    const exMediaUrl = ex.output?.media?.url || ex.image || ex.mediaUrl;
+                    const exText = ex.output?.text || ex.output?.answer;
+                    return (
+                      <div
+                        key={ex.id || idx}
+                        onClick={() => {
+                          setPrompt(ex.prompt || ex.example || "");
+                          if (exMediaUrl) setOutput(exMediaUrl);
+                          else if (exText) setOutput(exText);
+                          else setOutput(undefined);
+                          // Scroll directly to the output card so it's always visible
+                          // regardless of screen size (stacked layout on mobile needs this)
+                          setTimeout(() => {
+                            const el = outputCardRef.current;
+                            if (el) {
+                              const offset = 160;
+                              const top = el.getBoundingClientRect().top + window.scrollY - offset;
+                              window.scrollTo({ top, behavior: "smooth" });
                             }
-                          </p>
-                        </div>
-                      )}
-                      <div className="absolute bottom-2 left-2 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded text-[8px] font-black text-white uppercase tracking-wider">{model.type}</div>
-                      <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                    </div>
-                  ))}
+                          }, 30);
+                        }}
+                        className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-background cursor-pointer hover:border-primary/50 transition-all duration-300 active:scale-95 shadow-md"
+                      >
+                        {exMediaUrl ? (
+                          <Image unoptimized src={exMediaUrl} fill className="object-cover group-hover:scale-110 transition-transform duration-700" alt="example" />
+                        ) : (
+                          <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-card to-background">
+                            <BookOpen className="w-6 h-6 text-muted-foreground/30 mb-2" />
+                            <p className="text-[10px] text-muted-foreground/50 text-center line-clamp-4 font-medium px-2 italic leading-relaxed">
+                              {exText
+                                ? exText.slice(0, 120) + (exText.length > 120 ? "..." : "")
+                                : `"${ex.prompt || ex.example}"`
+                              }
+                            </p>
+                          </div>
+                        )}
+                        <div className="absolute bottom-2 left-2 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded text-[8px] font-black text-white uppercase tracking-wider">{model.type}</div>
+                        {/* Download button — stops propagation so click doesn't load into playground */}
+                        {exMediaUrl && (
+                          <button
+                            type="button"
+                            aria-label="Download example"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const isExternal = exMediaUrl.startsWith("http") && !exMediaUrl.includes(window.location.host);
+                              const ext = exMediaUrl.split("?")[0].split(".").pop()?.slice(0, 5) || "png";
+                              const filename = `example-${idx + 1}.${ext}`;
+                              const href = isExternal ? `/api/download-proxy?url=${encodeURIComponent(exMediaUrl)}&filename=${filename}` : exMediaUrl;
+                              const a = document.createElement("a");
+                              a.href = href;
+                              a.download = filename;
+                              a.click();
+                            }}
+                            className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 backdrop-blur-sm hover:bg-primary text-white shadow"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                        <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                      </div>
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="text-center py-20 border border-dashed border-border rounded-2xl">

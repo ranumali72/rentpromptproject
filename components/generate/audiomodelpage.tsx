@@ -4,7 +4,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { toast } from "sonner";
 import {
   Copy, Play, BookOpen, Code,
-  RefreshCw, ChevronDown, Headphones, ActivityIcon,
+  RefreshCw, ChevronDown, Headphones, ActivityIcon, Download,
 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import ModelSettings from "@/components/ModelSettings";
@@ -72,6 +72,7 @@ const AudioModelDetails = () => {
   const [outputView, setOutputView] = useState<"preview" | "json">("preview");
   const [isSticky, setIsSticky] = useState(false);
   const tabsRef = useRef<HTMLDivElement>(null);
+  const outputCardRef = useRef<HTMLDivElement>(null);
   const sectionRefs = {
     playground: useRef<HTMLDivElement>(null),
     examples: useRef<HTMLDivElement>(null),
@@ -563,7 +564,7 @@ const AudioModelDetails = () => {
 
         {/* ── PLAYGROUND ── */}
         <section id="playground" ref={sectionRefs.playground} className="scroll-mt-40">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 lg:items-stretch items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-start">
 
             {/* INPUT CARD */}
             <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col">
@@ -620,7 +621,7 @@ const AudioModelDetails = () => {
             </div>
 
             {/* OUTPUT CARD */}
-            <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col">
+            <div ref={outputCardRef} className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col">
               <div className="flex items-center justify-between mb-4 md:mb-5">
                 <div className="flex items-center gap-2">
                   <span className="text-lg md:text-xl font-bold text-foreground">Output</span>
@@ -628,7 +629,7 @@ const AudioModelDetails = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   {output && (
-                    <MediaActionsDropdown output={output} mediaType="audio" sourceType="model" modelName={model?.name} onDownload={handleDownloadAudio} onShare={handleShareAudio} />
+                    <MediaActionsDropdown output={output} mediaType="audio" sourceType="model" modelName={model?.name} user={ctxUser} onDownload={handleDownloadAudio} onShare={handleShareAudio} />
                   )}
                   {/* <div className="flex bg-secondary border border-border p-1 rounded-xl">
                         <button onClick={() => setOutputView("preview")} className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${outputView === "preview" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>Preview</button>
@@ -682,25 +683,55 @@ const AudioModelDetails = () => {
             <div className="p-6 md:p-8">
               {model.examples?.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                  {model.examples.map((ex: any, idx: number) => (
-                    <div
-                      key={ex.id || idx}
-                      onClick={() => {
-                        setPrompt(ex.prompt || ex.example);
-                        const outUrl = ex.output?.media?.url || ex.image || ex.mediaUrl;
-                        if (outUrl) setOutput(outUrl);
-                        scrollToSection("playground");
-                      }}
-                      className="group relative rounded-xl overflow-hidden border border-border bg-background cursor-pointer hover:border-primary/50 transition-all duration-300 active:scale-95 shadow-md p-6 flex items-center justify-center min-h-[160px]"
-                    >
-                      <Headphones className="w-20 h-20 text-primary/40 group-hover:text-primary transition-colors" />
-                      <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                          <Play className="w-3 h-3 text-primary ml-0.5" />
+                  {model.examples.map((ex: any, idx: number) => {
+                    const exMediaUrl = ex.output?.media?.url || ex.image || ex.mediaUrl;
+                    return (
+                      <div
+                        key={ex.id || idx}
+                        onClick={() => {
+                          setPrompt(ex.prompt || ex.example);
+                          if (exMediaUrl) setOutput(exMediaUrl);
+                          setTimeout(() => {
+                            const el = outputCardRef.current;
+                            if (el) {
+                              const top = el.getBoundingClientRect().top + window.scrollY - 160;
+                              window.scrollTo({ top, behavior: "smooth" });
+                            }
+                          }, 30);
+                        }}
+                        className="group relative rounded-xl overflow-hidden border border-border bg-background cursor-pointer hover:border-primary/50 transition-all duration-300 active:scale-95 shadow-md p-6 flex items-center justify-center min-h-[160px]"
+                      >
+                        <Headphones className="w-20 h-20 text-primary/40 group-hover:text-primary transition-colors" />
+                        {/* Load into playground hint */}
+                        <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                            <Play className="w-3 h-3 text-primary ml-0.5" />
+                          </div>
                         </div>
+                        {/* Download button */}
+                        {exMediaUrl && (
+                          <button
+                            type="button"
+                            aria-label="Download audio example"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const ext = exMediaUrl.split("?")[0].split(".").pop()?.slice(0, 5) || "wav";
+                              const filename = `audio-example-${idx + 1}.${ext}`;
+                              const isExternal = exMediaUrl.startsWith("http") && !exMediaUrl.includes(window.location.host);
+                              const href = isExternal ? `/api/download-proxy?url=${encodeURIComponent(exMediaUrl)}&filename=${filename}` : exMediaUrl;
+                              const a = document.createElement("a");
+                              a.href = href;
+                              a.download = filename;
+                              a.click();
+                            }}
+                            className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 backdrop-blur-sm hover:bg-primary text-white shadow"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="text-center py-20 border border-dashed border-border rounded-2xl">

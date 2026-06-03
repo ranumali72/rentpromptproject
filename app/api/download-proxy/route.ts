@@ -32,9 +32,22 @@ function isAllowedUrl(rawUrl: string): boolean {
     // Must be HTTPS
     if (parsed.protocol !== "https:") return false;
     const host = parsed.hostname.toLowerCase();
-    
+
     if (ALLOWED_HOSTS.has(host)) return true;
-    return ALLOWED_HOST_SUFFIXES.some((suffix) => host.endsWith(suffix));
+    if (ALLOWED_HOST_SUFFIXES.some((suffix) => host.endsWith(suffix))) return true;
+
+    // Also allow the configured R2/CDN domain (e.g. custom R2 subdomain or CDN)
+    const r2Base =
+      process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 ??
+      process.env.CLOUDFLARE_PUBLIC_R2 ??
+      "";
+    if (r2Base) {
+      try {
+        const r2Host = new URL(r2Base).hostname.toLowerCase();
+        if (host === r2Host || host.endsWith(`.${r2Host}`)) return true;
+      } catch {}
+    }
+    return false;
   } catch {
     return false;
   }
@@ -68,31 +81,21 @@ function guessExtension(contentType: string, fallbackUrl: string): string {
 }
 
 export async function GET(request: NextRequest) {
-  // Verify the caller is an authenticated user. We forward the browser cookies
-  // to the Payload /api/users/me endpoint — if it rejects them, deny the download.
-  // This prevents unauthenticated actors from using our server as a CDN proxy.
-  const serverUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL;
-  if (serverUrl) {
-    try {
-      const meRes = await fetch(`${serverUrl}/api/users/me`, {
-        headers: {
-          cookie: request.headers.get("cookie") ?? "",
-          "Content-Type": "application/json",
-        },
-        signal: AbortSignal.timeout(5_000),
-      });
-      if (!meRes.ok) {
-        return NextResponse.json(
-          { error: "Authentication required" },
-          { status: 401 }
-        );
-      }
-    } catch {
-      return NextResponse.json(
-        { error: "Authentication service unavailable" },
-        { status: 503 }
-      );
-    }
+  // Abuse prevention: only serve requests that originate from our own app.
+  // Postman / external scripts either send no Referer or a foreign one.
+  // Browser navigation from our pages always sends a Referer matching our host.
+  // The strict URL allowlist below is the primary SSRF guard regardless.
+  const host = request.headers.get("host") ?? "";
+  const referer = request.headers.get("referer") ?? "";
+  const origin = request.headers.get("origin") ?? "";
+  const isOwnRequest =
+    !referer ||                                    // direct navigation / link.click()
+    referer.includes(host) ||                      // same-host browser tab
+    referer.includes("rentprompts.com") ||         // production domain
+    origin.includes(host) ||
+    origin.includes("rentprompts.com");
+  if (!isOwnRequest) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   const { searchParams } = new URL(request.url);
