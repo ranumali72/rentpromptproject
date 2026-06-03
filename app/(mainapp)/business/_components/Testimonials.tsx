@@ -8,24 +8,6 @@ import { FmtEm } from "./ui";
 const EASE = [0.22, 1, 0.36, 1] as const;
 const DURATION = 7200;
 
-function LogoMark({ src, org, initials, size = "md" }: { src?: string; org: string; initials: string; size?: "md" | "lg" }) {
-  const [failed, setFailed] = useState(false);
-  const pad = size === "lg" ? "p-2" : "p-1.5";
-
-  if (!src || failed) {
-    return <span className="font-display text-[16px] font-semibold text-[#0a0414]">{initials}</span>;
-  }
-
-  return (
-    <img
-      src={src}
-      alt={`${org} logo`}
-      className={`h-full w-full object-contain ${pad}`}
-      onError={() => setFailed(true)}
-    />
-  );
-}
-
 export default function Testimonials() {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -76,14 +58,11 @@ export default function Testimonials() {
               <div className="absolute inset-0 bg-black/10 max-[900px]:hidden" />
 
               <div className="absolute bottom-8 left-8 w-[238px] rounded-[16px] bg-[#1c1c1b] p-7 shadow-[0_24px_60px_-35px_rgba(0,0,0,0.85)] max-[900px]:static max-[900px]:w-full max-[900px]:p-6">
-                <div className="mb-7 flex h-[54px] w-[54px] items-center justify-center overflow-hidden rounded-full bg-white">
-                  <LogoMark src={t.logoUrl} org={t.org} initials={t.initials} size="lg" />
-                </div>
                 <div className="text-[22px] font-extrabold leading-[1.08] tracking-[-0.02em] text-[#a78bfa]">
                   {t.author}
                 </div>
                 <div className="mt-2 text-[14px] font-semibold text-white">{t.role}</div>
-                <div className="mt-8 text-[15px] font-semibold text-white">{t.location || t.org}</div>
+                <div className="mt-6 text-[15px] font-semibold text-white">{t.org}</div>
               </div>
 
               <div className="absolute bottom-6 left-[235px] flex items-center gap-3 max-[900px]:static max-[900px]:mt-5">
