@@ -1,0 +1,501 @@
+'use client'
+
+import { useEffect, useMemo, useState, useCallback } from 'react'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import {
+  Bot, Box, CheckCircle2, Gift, Target, Trophy, UserRound, Users, Zap,
+  AlertTriangle, Clock, XCircle, ExternalLink, Calendar, Star, TrendingUp,
+} from 'lucide-react'
+import Link from 'next/link'
+
+const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'
+const CF = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || ''
+
+const JouleIcon = () => (
+  <img src={`${CF}/coin-png.webp`} className="w-3.5 h-3.5 flex-shrink-0" alt="J" />
+)
+
+// ── Status badge ─────────────────────────────────────────────────────────────
+
+const STATUS_STYLES: Record<string, string> = {
+  approved:  'bg-emerald-500/15 text-emerald-600 border-emerald-500/25',
+  completed: 'bg-blue-500/15 text-blue-600 border-blue-500/25',
+  pending:   'bg-amber-500/15 text-amber-600 border-amber-500/25',
+  denied:    'bg-red-500/15 text-red-500 border-red-500/25',
+  expired:   'bg-muted text-muted-foreground border-border',
+}
+
+function StatusBadge({ status }: { status: string }) {
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border capitalize ${STATUS_STYLES[status] ?? STATUS_STYLES.expired}`}>
+      {status}
+    </span>
+  )
+}
+
+function fmt(date: string | null): string {
+  if (!date) return '—'
+  try { return new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) }
+  catch { return '—' }
+}
+
+// ── Main component ────────────────────────────────────────────────────────────
+
+export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string }) => {
+  const [activeTab, setActiveTab] = useState<'guests' | 'logged-in'>('guests')
+  const [guestRows, setGuestRows]   = useState<any[]>([])
+  const [loggedRows, setLoggedRows] = useState<any[]>([])
+  const [summary, setSummary]       = useState<any>(null)
+  const [listings, setListings]     = useState<any>({ docs: [], totalDocs: 0, totalPages: 1, page: 1 })
+  const [topHunters, setTopHunters] = useState<any[]>([])
+  const [isLoading, setIsLoading]   = useState(true)
+
+  const load = useCallback(async () => {
+    try {
+      setIsLoading(true)
+      const res = await fetch(
+        `${BACKEND_URL}/api/bounties/admin-analytics?page=1&limit=5&range=${dateRange}&listingsPage=1&listingsLimit=5`,
+        { credentials: 'include' }
+      )
+      const data = res.ok ? await res.json() : {}
+      setGuestRows(Array.isArray(data?.guests?.docs) ? data.guests.docs : [])
+      setLoggedRows(Array.isArray(data?.loggedIn?.docs) ? data.loggedIn.docs : [])
+      setSummary(data?.summary ?? null)
+      setListings(data?.bountyListings ?? { docs: [], totalDocs: 0, totalPages: 1, page: 1 })
+      setTopHunters(Array.isArray(data?.topHunters) ? data.topHunters : [])
+    } catch {
+      setGuestRows([]); setLoggedRows([])
+    } finally {
+      setIsLoading(false)
+    }
+  }, [dateRange])
+
+  useEffect(() => { let cancelled = false; load(); return () => { cancelled = true } }, [dateRange])
+
+  const agentCardData = useMemo(() => {
+    const g = summary?.guests
+    const l = summary?.loggedIn
+    if (activeTab === 'guests') {
+      return [
+        { icon: UserRound,    label: 'Unique Guests',  value: g?.uniqueGuests ?? 0 },
+        { icon: Bot,          label: 'Bot Sessions',   value: g?.totalSessions ?? 0 },
+        { icon: Target,       label: 'Conversion %',  value: `${g?.conversionRate ?? 0}%` },
+      ]
+    }
+    return [
+      { icon: Users,        label: 'Unique Users',   value: l?.uniqueUsers ?? 0 },
+      { icon: Bot,          label: 'Bot Sessions',   value: l?.totalSessions ?? 0 },
+      { icon: CheckCircle2, label: 'Publish Rate',   value: `${l?.publishRate ?? 0}%` },
+    ]
+  }, [activeTab, summary])
+
+  const platform = summary?.platform
+  const ratios   = summary?.ratios
+
+  // ── Loading skeleton ──────────────────────────────────────────────────────
+  if (isLoading) {
+    return (
+      <div className="space-y-4 animate-in fade-in duration-500">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[1, 2, 3, 4].map(i => (
+            <div key={i} className="rounded-xl border bg-card p-4 space-y-3">
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 rounded bg-muted animate-pulse" />
+                <div className="h-3 w-16 bg-muted rounded animate-pulse" />
+              </div>
+              <div className="h-7 w-24 bg-muted rounded animate-pulse" />
+            </div>
+          ))}
+        </div>
+        <div className="rounded-xl border bg-card overflow-hidden">
+          <div className="border-b px-5 py-4 flex items-center justify-between">
+            <div className="h-4 w-32 bg-muted rounded animate-pulse" />
+            <div className="h-8 w-28 bg-muted rounded animate-pulse" />
+          </div>
+          <div className="p-4 space-y-3">
+            {[1, 2, 3, 4, 5].map(i => (
+              <div key={i} className="h-12 bg-muted/40 rounded-lg animate-pulse" />
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-5 animate-in fade-in duration-500">
+
+      {/* ── PRIMARY STATS GRID ───────────────────────────────────────────── */}
+      {platform && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {([
+            { icon: Gift,         label: 'Total Bounties',     value: platform.counts?.total ?? 0,     color: 'text-primary',        joule: false },
+            { icon: CheckCircle2, label: 'Live (Approved)',    value: platform.counts?.approved ?? 0,  color: 'text-emerald-600',    joule: false },
+            { icon: Trophy,       label: 'Completed',          value: platform.counts?.completed ?? 0, color: 'text-blue-500',       joule: false },
+            { icon: Zap,          label: 'Joules Distributed', value: platform.joulesDistributed ?? 0, color: 'text-amber-500',      joule: true  },
+          ] as const).map(({ icon: Icon, label, value, color, joule }) => (
+            <div key={label} className="rounded-xl border bg-card p-4">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Icon className={`w-4 h-4 ${color}`} /> {label}
+              </div>
+              <div className={`mt-2 text-2xl font-bold flex items-center gap-1.5 ${color}`}>
+                {typeof value === 'number' ? value.toLocaleString() : value}
+                {joule && <JouleIcon />}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── SECONDARY STRIP: breakdown + ratios ──────────────────────────── */}
+      {platform && (
+        <div className="rounded-xl border bg-card/60 divide-y sm:divide-y-0 sm:divide-x divide-border flex flex-col sm:flex-row overflow-hidden">
+          {([
+            { icon: Clock,         label: 'Pending Review',     value: platform.counts?.pending ?? 0,           color: 'text-amber-500' },
+            { icon: XCircle,       label: 'Expired',            value: platform.counts?.expired ?? 0,           color: 'text-muted-foreground' },
+            { icon: XCircle,       label: 'Denied',             value: platform.counts?.denied ?? 0,            color: 'text-red-500' },
+            { icon: TrendingUp,    label: 'Completion Rate',    value: `${ratios?.completionRate ?? 0}%`,        color: 'text-blue-500' },
+            { icon: Star,          label: 'Happy Applicants',   value: `${ratios?.happyApplicantRate ?? 0}%`,   color: 'text-emerald-600' },
+            { icon: AlertTriangle, label: 'Escalations',        value: platform.pendingEscalations ?? 0,        color: 'text-amber-500' },
+          ] as const).map(({ icon: Icon, label, value, color }) => (
+            <div key={label} className="flex-1 flex items-center gap-2.5 px-4 py-3 min-w-0">
+              <div className="p-1.5 rounded-lg bg-muted flex-shrink-0">
+                <Icon className={`w-3 h-3 ${color}`} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wide leading-none mb-0.5 truncate">{label}</p>
+                <p className={`text-sm font-bold ${color}`}>{value}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── BOUNTY LISTINGS TABLE ────────────────────────────────────────── */}
+      <div className="rounded-xl border bg-card overflow-hidden">
+        <div className="border-b px-5 py-3 flex items-center justify-between gap-3 bg-muted/20">
+          <div className="flex items-center gap-2">
+            <Gift className="w-4 h-4 text-primary" />
+            <span className="text-sm font-semibold">Bounty Listings</span>
+            {listings.totalDocs > 0 && (
+              <span className="text-xs text-muted-foreground">({listings.totalDocs} total)</span>
+            )}
+          </div>
+        </div>
+
+        {listings.docs.length === 0 ? (
+          <div className="p-12 text-center text-muted-foreground flex flex-col items-center gap-2">
+            <Box className="w-8 h-8 opacity-20" />
+            <p>No bounties in this date range.</p>
+          </div>
+        ) : (
+          <>
+            <div className="overflow-x-auto scrollbar-hide">
+              <table className="w-full text-sm text-left align-middle">
+                <thead className="bg-muted/50 text-[10px] uppercase text-muted-foreground tracking-wide">
+                  <tr>
+                    <th className="px-4 py-3 font-medium">Bounty</th>
+                    <th className="px-4 py-3 font-medium text-center">Status</th>
+                    <th className="px-4 py-3 font-medium text-center">Applicants</th>
+                    <th className="px-4 py-3 font-medium text-center">Price</th>
+                    <th className="px-4 py-3 font-medium text-center">Reward Released</th>
+                    <th className="px-4 py-3 font-medium text-center">Deadline</th>
+                    <th className="px-4 py-3 font-medium text-center">Created</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {listings.docs.map((row: any) => (
+                    <tr key={row.id} className="hover:bg-muted/30 transition-colors group">
+                      {/* Title */}
+                      <td className="px-4 py-3 max-w-[200px]">
+                        <div className="flex items-start gap-2">
+                          <div className="flex-1 min-w-0">
+                            {row.slug ? (
+                              <Link
+                                href={`/bounties/${row.slug}`}
+                                className="font-medium text-sm truncate hover:text-primary hover:underline transition-colors flex items-center gap-1 group"
+                                title={row.title}
+                                target="_blank"
+                              >
+                                <span className="truncate">{row.title}</span>
+                                <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-60 flex-shrink-0 transition-opacity" />
+                              </Link>
+                            ) : (
+                              <span className="font-medium text-sm truncate block" title={row.title}>{row.title}</span>
+                            )}
+                            {row.agentCreated && (
+                              <span className="text-[10px] text-primary flex items-center gap-0.5 mt-0.5">
+                                <Bot className="w-2.5 h-2.5" /> AI Created
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* Status */}
+                      <td className="px-4 py-3 text-center">
+                        <StatusBadge status={row.status} />
+                      </td>
+
+                      {/* Applicants */}
+                      <td className="px-4 py-3 text-center">
+                        <div className="flex flex-col items-center gap-0.5">
+                          <span className="font-semibold text-sm">{row.applicantCount}</span>
+                          <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                            <span className="text-emerald-600">{row.approvedApplicants}✓</span>
+                            {row.pendingApplicants > 0 && <span className="text-amber-500">{row.pendingApplicants}⏳</span>}
+                            {row.rejectedApplicants > 0 && <span className="text-red-400">{row.rejectedApplicants}✗</span>}
+                          </div>
+                          {row.winners > 0 && (
+                            <span className="text-[10px] text-amber-500 flex items-center gap-0.5">
+                              <Trophy className="w-2.5 h-2.5" />{row.winners} winner{row.winners > 1 ? 's' : ''}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+
+                      {/* Price */}
+                      <td className="px-4 py-3 text-center">
+                        <div className="flex items-center justify-center gap-1 font-semibold text-amber-500">
+                          {(row.price || 0).toLocaleString()}
+                          <JouleIcon />
+                        </div>
+                      </td>
+
+                      {/* Reward Released */}
+                      <td className="px-4 py-3 text-center">
+                        {row.rewardReleased ? (
+                          <div className="flex flex-col items-center gap-0.5">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-2 py-0.5">
+                              <CheckCircle2 className="w-2.5 h-2.5" /> Released
+                            </span>
+                            {row.rewardReleasedBy && (
+                              <span className="text-[10px] text-muted-foreground capitalize">by {row.rewardReleasedBy}</span>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-muted-foreground bg-muted border border-border rounded-full px-2 py-0.5">
+                            <Clock className="w-2.5 h-2.5" />
+                            {row.status === 'completed' ? 'Pending Release' : 'Not Released'}
+                          </span>
+                        )}
+                      </td>
+
+                      {/* Completion Date */}
+                      <td className="px-4 py-3 text-center">
+                        <div className="flex flex-col items-center gap-0.5">
+                          <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                            <Calendar className="w-3 h-3" />
+                            {fmt(row.completionDate)}
+                          </span>
+                          {row.completionDate && new Date(row.completionDate) < new Date() && row.status !== 'completed' && (
+                            <span className="text-[10px] text-red-400">Overdue</span>
+                          )}
+                        </div>
+                      </td>
+
+                      {/* Created */}
+                      <td className="px-4 py-3 text-center text-xs text-muted-foreground">
+                        {fmt(row.createdAt)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Footer: See Full List */}
+            {listings.totalDocs > 5 && (
+              <div className="border-t bg-muted/20 px-4 py-2.5 flex items-center justify-between">
+                <span className="text-xs text-muted-foreground">
+                  Showing 5 of {listings.totalDocs} bounties
+                </span>
+                <Link
+                  href={`/dashboard/analytics/admin/view/bounties?range=${dateRange}`}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+                >
+                  See Full List →
+                </Link>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+
+      {/* ── BOUNTY AGENT BOT SESSIONS ─────────────────────────────────────── */}
+      <div className="rounded-xl border bg-card overflow-hidden">
+        <div className="bg-muted/30 border-b px-5 py-3 flex items-center gap-2">
+          <Bot className="w-4 h-4 text-muted-foreground" />
+          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Bounty Agent Sessions</span>
+        </div>
+        <Tabs value={activeTab} onValueChange={v => setActiveTab(v as 'guests' | 'logged-in')} className="w-full">
+          <div className="border-b px-5 pt-4">
+            <TabsList className="bg-transparent p-0 h-auto gap-6 rounded-none">
+              <TabsTrigger
+                value="guests"
+                className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-3"
+              >
+                <UserRound className="w-4 h-4" /> Guest Users
+              </TabsTrigger>
+              <TabsTrigger
+                value="logged-in"
+                className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-3"
+              >
+                <Users className="w-4 h-4" /> Logged-in Users
+              </TabsTrigger>
+            </TabsList>
+          </div>
+
+          {/* Agent session summary mini-cards */}
+          <div className="grid gap-3 sm:grid-cols-3 p-4 border-b bg-muted/10">
+            {agentCardData.map(({ icon: Icon, label, value }) => (
+              <div key={label} className="rounded-lg border bg-card p-3 flex items-center gap-3">
+                <Icon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                <div>
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wide leading-none mb-0.5">{label}</p>
+                  <p className="text-sm font-bold">{typeof value === 'number' ? value.toLocaleString() : value}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <TabsContent value="guests" className="mt-0">
+            <GuestSessionsTable rows={guestRows} />
+            <div className="border-t bg-muted/20 p-2 text-center">
+              <Link href="/dashboard/analytics/admin/view/bounties" className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline">
+                See Full List →
+              </Link>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="logged-in" className="mt-0">
+            <LoggedInSessionsTable rows={loggedRows} />
+            <div className="border-t bg-muted/20 p-2 text-center">
+              <Link href="/dashboard/analytics/admin/view/bounties" className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline">
+                See Full List →
+              </Link>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  )
+}
+
+// ── Guest sessions table ──────────────────────────────────────────────────────
+
+const GuestSessionsTable = ({ rows }: { rows: any[] }) => {
+  if (!rows.length) {
+    return (
+      <div className="p-12 text-center text-muted-foreground flex flex-col items-center gap-2">
+        <Box className="w-8 h-8 opacity-20" />
+        <p>No guest bounty bot sessions yet.</p>
+      </div>
+    )
+  }
+  return (
+    <div className="overflow-x-auto scrollbar-hide">
+      <table className="w-full text-sm text-left align-middle">
+        <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
+          <tr>
+            <th className="px-4 py-3 font-medium">Guest ID</th>
+            <th className="px-4 py-3 font-medium text-center">Token Usage</th>
+            <th className="px-4 py-3 font-medium text-center">Phase</th>
+            <th className="px-4 py-3 font-medium text-center">Status</th>
+            <th className="px-4 py-3 font-medium text-center">Messages</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {rows.slice(0, 5).map(row => (
+            <tr key={row.id} className="hover:bg-muted/30 transition-colors">
+              <td className="px-4 py-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-400 to-pink-500 flex items-center justify-center flex-shrink-0">
+                    <UserRound className="w-4 h-4 text-white" />
+                  </div>
+                  <span className="font-medium text-xs truncate max-w-[120px]" title={row.guestLabel}>
+                    {row.guestLabel}
+                  </span>
+                </div>
+              </td>
+              <td className="px-4 py-3 text-center">
+                <div className="flex flex-col items-center gap-1">
+                  <div className="w-20 bg-muted rounded-full h-1.5">
+                    <div className="bg-primary h-1.5 rounded-full" style={{ width: `${row.tokenPct ?? 0}%` }} />
+                  </div>
+                  <span className="text-xs text-muted-foreground">{row.tokenPct ?? 0}%</span>
+                </div>
+              </td>
+              <td className="px-4 py-3 text-center text-xs capitalize text-muted-foreground">
+                {(row.conversationPhase ?? '—').replace(/_/g, ' ').toLowerCase()}
+              </td>
+              <td className="px-4 py-3 text-center">
+                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                  row.status === 'migrated'  ? 'bg-emerald-500/15 text-emerald-600 border-emerald-500/25' :
+                  row.status === 'exhausted' ? 'bg-amber-500/15 text-amber-600 border-amber-500/25' :
+                  'bg-muted text-muted-foreground border-border'
+                }`}>
+                  {row.status}
+                </span>
+              </td>
+              <td className="px-4 py-3 text-center font-medium">{row.messagesExchanged ?? 0}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+// ── Logged-in sessions table ──────────────────────────────────────────────────
+
+const LoggedInSessionsTable = ({ rows }: { rows: any[] }) => {
+  if (!rows.length) {
+    return (
+      <div className="p-12 text-center text-muted-foreground flex flex-col items-center gap-2">
+        <Box className="w-8 h-8 opacity-20" />
+        <p>No logged-in bounty bot sessions yet.</p>
+      </div>
+    )
+  }
+  return (
+    <div className="overflow-x-auto scrollbar-hide">
+      <table className="w-full text-sm text-left align-middle">
+        <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
+          <tr>
+            <th className="px-4 py-3 font-medium">User</th>
+            <th className="px-4 py-3 font-medium text-center">Sessions</th>
+            <th className="px-4 py-3 font-medium text-center">Published</th>
+            <th className="px-4 py-3 font-medium text-center">Saved</th>
+            <th className="px-4 py-3 font-medium text-center">Abandoned</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {rows.slice(0, 5).map(row => (
+            <tr key={row.id} className="hover:bg-muted/30 transition-colors">
+              <td className="px-4 py-3">
+                <div className="flex items-center gap-2.5">
+                  {row.profileImage ? (
+                    <img src={row.profileImage} alt={row.name} className="w-8 h-8 rounded-full object-cover flex-shrink-0 ring-1 ring-border" />
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 text-xs font-bold text-primary">
+                      {(row.name ?? '?').charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <span className="font-medium truncate max-w-[120px]" title={row.name}>
+                    {row.name ?? 'Unknown'}
+                  </span>
+                </div>
+              </td>
+              <td className="px-4 py-3 text-center font-medium">{row.totalSessions ?? 0}</td>
+              <td className="px-4 py-3 text-center font-medium text-emerald-600">{row.publishedSessions ?? 0}</td>
+              <td className="px-4 py-3 text-center text-muted-foreground">{row.savedSessions ?? 0}</td>
+              <td className="px-4 py-3 text-center text-amber-500">{row.abandonedSessions ?? 0}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
