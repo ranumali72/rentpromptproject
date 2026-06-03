@@ -131,7 +131,7 @@ const BlogTableOfContents = ({
       <div
         ref={panelRef}
         style={style}
-        className="rounded-2xl border border-border bg-card/60 p-5 shadow-sm max-h-[calc(100vh-9rem)] overflow-y-auto no-scrollbar"
+        className="rounded-2xl border border-border p-5 max-h-[calc(100vh-9rem)] overflow-y-auto no-scrollbar"
       >
         <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-4">
           Table of Contents
@@ -155,9 +155,9 @@ const BlogTableOfContents = ({
                       }
                       setActiveId(h.id);
                     }}
-                    className={`block rounded-md px-2 py-1 text-sm leading-snug transition-colors duration-200 hover:text-accent-foreground hover:bg-accent/60 ${
+                    className={`block px-2 py-1 text-sm leading-snug transition-colors duration-200 line-clamp-2 hover:text-foreground ${
                       isActive
-                        ? "bg-accent text-accent-foreground font-medium"
+                        ? "text-foreground font-medium"
                         : "text-muted-foreground"
                     }`}
                   >

@@ -266,16 +266,16 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
       />
       {blogId && <BlogViewTracker blogId={blogId} />}
       <Loader />
-      <div className="w-full relative mx-auto justify-center mt-20 px-4">
-        <div className=" mt-3 ">
+      <div className="w-full relative mx-auto mt-20 px-6 md:px-10">
+        <div className="mt-3 max-w-6xl mx-auto">
           <BackButton className="mb-0 sm:mb-2 " fallbackUrl="/blog" />
         </div>
         <div
           id="blog-content-row"
-          className="w-full max-w-7xl mx-auto flex flex-col lg:flex-row gap-6 items-start"
+          className="w-full max-w-6xl mx-auto flex flex-col lg:flex-row gap-8 items-start"
         >
           {/* Left Side — wrapped in TracingBeam */}
-          <div className="w-full lg:flex-1 min-w-0">
+          <div className="w-full lg:flex-1 min-w-0 pl-8 md:pl-12">
             <TracingBeam className="w-full">
               <div className="space-y-10">
                 <div className="mt-10 text-muted-foreground">
