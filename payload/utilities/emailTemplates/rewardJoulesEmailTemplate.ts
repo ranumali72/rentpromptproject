@@ -4,12 +4,14 @@ export const rewardJoulesEmailTemplate = ({
   bountySlug,
   rewardJoules,
   logoUrl,
+  baseUrl,
 }: {
   userName: string;
   bountyTitle: string;
   bountySlug: string;
   rewardJoules: number;
   logoUrl: string;
+  baseUrl: string;
 }) => {
   return `
     <div style="font-family: Arial, sans-serif; background-color: #f9f9f9;">
@@ -28,7 +30,7 @@ export const rewardJoulesEmailTemplate = ({
           </p>
 
           <div style="margin: 30px 0; text-align: center;">
-            <a href="https://rentprompts.ai/bounties/${bountySlug}"
+            <a href="${baseUrl}/bounties/${bountySlug}"
               style="background-color: #007bff; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">
               View Bounty
             </a>

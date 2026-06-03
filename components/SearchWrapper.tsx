@@ -466,7 +466,7 @@ const ROLE_BASED_PLATFORM_RECOMMENDATIONS: Record<OnboardingRoleKey, RoleRecomme
     {
       id: 'bounties',
       title: 'Browse Bounties',
-      href: 'https://rentprompts.ai/bounties',
+      href: '/bounties',
       badge: 'Bounty',
       reason: 'Start here to earn by solving paid AI challenges and developer tasks.',
       icon: 'Trophy',
@@ -668,7 +668,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
   {
     id: 'bounties',
     title: 'Browse Bounties',
-    href: 'https://rentprompts.ai/bounties',
+    href: '/bounties',
     badge: 'Bounty',
     reason: 'Earn real money solving AI challenges — browse active, high-paying bounties matched to your skills.',
     icon: 'Trophy',
@@ -2529,7 +2529,7 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
             .map((k: string) => k.trim().toLowerCase())
             .filter((k: string) => k.length > 0),
           href: p.path,
-          url: p.path === '/bounty' ? 'https://rentprompts.ai/bounties' : p.path,
+          url: p.path === '/bounty' ? '/bounties' : p.path,
           label: p.label || 'Link',
           emoji: p.emoji || '🔗',
           description: p.description,
@@ -2645,7 +2645,7 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
             title: section.label,
             slug: section.href,
             type: 'navigation',
-            url: section.href === '/bounty' ? 'https://rentprompts.ai/bounties' : section.href,
+            url: section.href === '/bounty' ? '/bounties' : section.href,
             description: section.description || `Quick link to ${section.label} page.`,
             uiDisplayType: 'Navigation',
             icon: section.emoji,

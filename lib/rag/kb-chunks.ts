@@ -20,7 +20,7 @@ export const KB_CHUNKS = [
   {
     id: "earning_overview",
     category: "earn",
-    content: "There are multiple ways to earn on RentPrompts: Refer and Earn (share referral link for commission) -> /dashboard/refer-and-earn. Sell Prompts or Assets (earn 70% royalty) -> /dashboard. Complete Bounties (paid tasks) -> rentprompts.ai/bounties. Build AI Apps (Rapps) (earn Joules per run) -> /dashboard. All creators earn 70% royalty on every sale.",
+    content: "There are multiple ways to earn on RentPrompts: Refer and Earn (share referral link for commission) -> /dashboard/refer-and-earn. Sell Prompts or Assets (earn 70% royalty) -> /dashboard. Complete Bounties (paid tasks) -> /bounties. Build AI Apps (Rapps) (earn Joules per run) -> /dashboard. All creators earn 70% royalty on every sale.",
     metadata: { url: "/dashboard/refer-and-earn", btn: "Start Earning" }
   },
 
@@ -59,13 +59,13 @@ export const KB_CHUNKS = [
     id: "how_to_find_bounty",
     category: "howto",
     content: "How to find and complete a bounty to earn money on RentPrompts. Step 1: Click AI Studio in the top navigation on Desktop or tap hamburger menu then AI Studio on Mobile. Step 2: Click Bounties in the top menu. Step 3: Browse open bounties and filter by category AI Blockchain Mobile ML or Web. Step 4: Click any bounty to read the full requirements. Step 5: Submit your work through the bounty page. Step 6: Get paid when the buyer accepts your submission.",
-    metadata: { url: "https://rentprompts.ai/bounties", btn: "Browse Bounties" }
+    metadata: { url: "/bounties", btn: "Browse Bounties" }
   },
   {
     id: "how_to_post_bounty",
     category: "howto",
     content: "How to post a bounty and hire someone on RentPrompts. Step 1: Click AI Studio in top navigation then click Bounties. Step 2: Click Create Bounty. Step 3: Select your category AI Blockchain Mobile ML or Web. Step 4: Describe your challenge clearly with requirements output format and deadline. Step 5: Set your reward amount. Step 6: Publish and the global AI community will see and solve your challenge.",
-    metadata: { url: "https://rentprompts.ai/bounties", btn: "Post a Bounty" }
+    metadata: { url: "/bounties", btn: "Post a Bounty" }
   },
   {
     id: "how_to_refer",
@@ -162,8 +162,8 @@ export const KB_CHUNKS = [
   {
     id: "feature_bounties",
     category: "platform",
-    content: "Bounties on RentPrompts Studio at rentprompts.ai/bounties let you post AI challenges or earn by solving them. Post a challenge set a reward and the global AI community solves it. Or browse open bounties and get paid for completing them. Categories: AI Blockchain Mobile ML Web. Part of RentPrompts AI Studio.",
-    metadata: { url: "https://rentprompts.ai/bounties", btn: "Browse Bounties" }
+    content: "Bounties on RentPrompts let you post AI challenges or earn by solving them. Post a challenge set a reward and the global AI community solves it. Or browse open bounties and get paid for completing them. Categories: AI Blockchain Mobile ML Web.",
+    metadata: { url: "/bounties", btn: "Browse Bounties" }
   },
   {
     id: "feature_text_arena",

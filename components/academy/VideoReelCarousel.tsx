@@ -469,7 +469,10 @@ const VideoReelCarousel = ({
 
   if (!reels?.length) return null;
 
-  const useScroll = isMobile || reels.length > 4;
+  // Scroll only when there are multiple reels to scroll through
+  const useScroll = (isMobile && reels.length > 1) || reels.length > 4;
+  // Duplicate for seamless looping only when there are enough cards (≥ 3)
+  const loopReels = useScroll && reels.length >= 3 ? [...reels, ...reels] : reels;
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -550,8 +553,7 @@ const VideoReelCarousel = ({
             className={`flex flex-nowrap overflow-x-auto gap-4 sm:gap-6 pb-6 pt-2 no-scrollbar ${isInteracting ? 'snap-x snap-mandatory' : ''}`}
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
           >
-            {/* Duplicate reels array once for smoother looping experience */}
-            {[...reels, ...reels].map((reel, idx) => (
+            {loopReels.map((reel, idx) => (
               <div key={idx} className={`${isInteracting ? 'snap-start' : ''} shrink-0`}>
                 {renderCard(reel, idx, isMobile)}
               </div>

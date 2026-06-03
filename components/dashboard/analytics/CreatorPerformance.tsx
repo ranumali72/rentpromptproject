@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ShoppingCart, Zap, Trophy, ArrowRight, Image, FileText, Gift, Box, BarChart3, CheckCircle2, Clock, XCircle, Info, Activity, Gamepad2 } from 'lucide-react'
 import Link from 'next/link'
+import { BountyPerformanceTable } from './BountyAnalytics'
 import {
     Tooltip,
     TooltipContent,
@@ -45,6 +46,8 @@ interface CountDetail {
     approved: number
     pending: number
     denied: number
+    completed?: number
+    expired?: number
 }
 
 interface InventoryCounts {
@@ -122,19 +125,14 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                  </div>
 
                  {/* Detailed Performance Skeleton */}
-                 <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                        <div className="h-6 w-48 bg-muted rounded animate-pulse" />
-                        <div className="h-4 w-24 bg-muted rounded animate-pulse" />
-                    </div>
-                    
-                    <div className="rounded-xl border bg-card overflow-hidden">
-                        <div className="border-b px-5 py-4">
-                             <div className="flex gap-6">
-                                {[1,2,3,4,5].map(i => (
-                                    <div key={i} className="h-4 w-20 bg-muted rounded animate-pulse" />
-                                ))}
-                             </div>
+                 <div className="space-y-2">
+                    <Skeleton className="h-6 w-40 bg-slate-200 dark:bg-slate-700" />
+                    <div className="space-y-4">
+                        {/* Tabs List Skeleton */}
+                        <div className="flex gap-2 bg-muted/50 p-1 w-full md:w-fit rounded-lg overflow-hidden">
+                             {[1,2,3,4,5,6,7].map(i => (
+                                 <Skeleton key={i} className="h-8 w-24 rounded-md bg-slate-200 dark:bg-slate-700" />
+                             ))}
                         </div>
                         
                         <div className="p-4 space-y-4">
@@ -378,11 +376,43 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
              {/* 1. Inventory Overview */}
              <div className="space-y-2">
                 <h2 className="text-lg font-semibold tracking-tight">Content Inventory</h2>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                     <InventoryCard title="AI Apps" counts={inventory?.rapps} icon={Zap} color="text-blue-500" />
                     <InventoryCard title="Prompts" counts={inventory?.prompts} icon={FileText} color="text-purple-500" />
                     <InventoryCard title="Assets" counts={inventory?.products} icon={Image} color="text-emerald-500" />
                     <InventoryCard title="Blogs" counts={inventory?.blogs} icon={BarChart3} color="text-pink-500" />
+                    <InventoryCard title="Battle/Remixes" counts={inventory?.remixes} icon={Trophy} color="text-yellow-500" />
+                    <InventoryCard
+                      title="Bounties"
+                      counts={inventory?.bounties}
+                      icon={Gift}
+                      color="text-orange-500"
+                      customTooltip={
+                        <div className="space-y-2 min-w-[160px]">
+                          <p className="font-semibold text-xs text-muted-foreground uppercase border-b pb-1 mb-1">Bounties Status</p>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 text-green-500">● Live</span>
+                            <span className="font-mono font-medium">{inventory?.bounties?.approved || 0}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 text-amber-500">● Pending</span>
+                            <span className="font-mono font-medium">{inventory?.bounties?.pending || 0}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 text-red-500">● Denied</span>
+                            <span className="font-mono font-medium">{inventory?.bounties?.denied || 0}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 text-blue-500">● Completed</span>
+                            <span className="font-mono font-medium">{inventory?.bounties?.completed || 0}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 text-muted-foreground">● Expired</span>
+                            <span className="font-mono font-medium">{inventory?.bounties?.expired || 0}</span>
+                          </div>
+                        </div>
+                      }
+                    />
                 </div>
             </div>
 
@@ -402,6 +432,8 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                     <TabsTrigger value="prompts" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2  hover:text-white transition-colors"><FileText className="w-4 h-4"/> Top Prompts</TabsTrigger>
                     <TabsTrigger value="assets" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2  hover:text-white transition-colors"><Image className="w-4 h-4"/> Top Assets</TabsTrigger>
                     <TabsTrigger value="blogs" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2  hover:text-white transition-colors"><BarChart3 className="w-4 h-4"/> Top Blogs</TabsTrigger>
+                    <TabsTrigger value="battles" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2  hover:text-white transition-colors"><Trophy className="w-4 h-4"/> Battle & Remixes</TabsTrigger>
+                    <TabsTrigger value="bounties" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2  hover:text-white transition-colors"><Gift className="w-4 h-4"/> My Bounties</TabsTrigger>
                     <TabsTrigger value="ai-games" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2  hover:text-white transition-colors"><Gamepad2 className="w-4 h-4"/> AI Games</TabsTrigger>
                 </TabsList>
 
@@ -417,8 +449,14 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                     <TabsContent value="blogs" className="animate-in fade-in-50">
                         <PerformanceTable data={stats?.blogPerformance || []} type="blog" />
                     </TabsContent>
+                    <TabsContent value="battles" className="animate-in fade-in-50">
+                        <PerformanceTable data={stats?.battlePerformance || []} type="battle" />
+                    </TabsContent>
                      <TabsContent value="ai-games" className="animate-in fade-in-50">
                         <AiGamesSummaryTable />
+                    </TabsContent>
+                    <TabsContent value="bounties" className="animate-in fade-in-50">
+                        <BountyPerformanceTable userId={user?.id} />
                     </TabsContent>
                 </Tabs>
             </div>
