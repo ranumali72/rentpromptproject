@@ -3356,12 +3356,7 @@ export const MultiGenChatbot = ({
                                       ) : (
                                         <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">
                                           {parseFloat(
-                                            (
-                                              m.cost +
-                                              (m.type === "video"
-                                                ? 0
-                                                : m.commision || 0)
-                                            ).toFixed(2),
+                                            (m.cost || 0).toFixed(2),
                                           )}
                                         </span>
                                       )}
@@ -3773,12 +3768,7 @@ export const MultiGenChatbot = ({
                                           />
                                           <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
                                             {parseFloat(
-                                              (
-                                                m.cost +
-                                                (m.type === "video"
-                                                  ? 0
-                                                  : m.commision || 0)
-                                              ).toFixed(2),
+                                              (m.cost || 0).toFixed(2),
                                             )}
                                           </span>
                                         </div>

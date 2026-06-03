@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
-import { Check } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 // import ProductLikeButton from "./ProductLikeButton";
@@ -92,12 +92,28 @@ const ProductDetailsClient = ({
   initialUserRating = 0,
 }: ProductDetailsClientProps) => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [isFullImageOpen, setIsFullImageOpen] = useState(false);
   const [likeCount, setLikeCount] = useState(likes);
   const [isLiked, setIsLiked] = useState(isInitiallyLiked);
   const ownerId =
     typeof product?.user === "object" && product?.user ? product.user.id : null;
   const isOwner = ownerId && user?.id ? ownerId === user.id : false;
   const productAny = product as unknown as Record<string, unknown>;
+
+  useEffect(() => {
+    if (!isFullImageOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") {
+        setSelectedImageIndex((prev) => (prev === 0 ? validUrls.length - 1 : prev - 1));
+      } else if (e.key === "ArrowRight") {
+        setSelectedImageIndex((prev) => (prev === validUrls.length - 1 ? 0 : prev + 1));
+      } else if (e.key === "Escape") {
+        setIsFullImageOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isFullImageOpen, validUrls.length]);
 
   // Analytics: Track Views (Safe, Deduplicated)
   useTrackView({
@@ -166,6 +182,54 @@ const ProductDetailsClient = ({
 
   return (
     <>
+      {isFullImageOpen && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4"
+          onClick={() => setIsFullImageOpen(false)}
+        >
+          <button
+            onClick={(e) => { e.stopPropagation(); setIsFullImageOpen(false); }}
+            className="absolute top-4 right-4 bg-white/10 hover:bg-white/20 text-white rounded-full p-2 transition-colors z-[110]"
+            aria-label="Close full image"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {validUrls.length > 1 && (
+            <button
+              className="absolute z-[110] left-4 lg:left-8 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 text-white rounded-full p-2 transition-colors"
+              onClick={(e) => { e.stopPropagation(); setSelectedImageIndex((prev) => (prev === 0 ? validUrls.length - 1 : prev - 1)); }}
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-8 h-8" />
+            </button>
+          )}
+
+          <div
+            className="relative w-full h-full max-w-6xl max-h-[85vh] flex items-center justify-center p-4 lg:p-10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Image
+              src={validUrls[selectedImageIndex]}
+              className="object-contain"
+              fill
+              unoptimized
+              alt="Full image"
+            />
+          </div>
+
+          {validUrls.length > 1 && (
+            <button
+              className="absolute z-[110] right-4 lg:right-8 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 text-white rounded-full p-2 transition-colors"
+              onClick={(e) => { e.stopPropagation(); setSelectedImageIndex((prev) => (prev === validUrls.length - 1 ? 0 : prev + 1)); }}
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-8 h-8" />
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Sticky Header */}
       <StickyHeader
         productName={product?.name}
@@ -202,6 +266,10 @@ const ProductDetailsClient = ({
                           urls={validUrls}
                           label={label}
                           selectedIndex={selectedImageIndex}
+                          onImageClick={(index) => {
+                            setSelectedImageIndex(index);
+                            setIsFullImageOpen(true);
+                          }}
                         />
                       </div>
                     </div>
@@ -212,7 +280,7 @@ const ProductDetailsClient = ({
                           <div
                             key={i}
                             // type="button"
-                            onClick={() => setSelectedImageIndex(i)}
+                            onClick={() => { setSelectedImageIndex(i); setIsFullImageOpen(true); }}
                             className={`w-16 h-16 bg-accent rounded overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 ${
                               selectedImageIndex === i
                                 ? "ring-2 ring-primary/20"
