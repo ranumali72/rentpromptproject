@@ -642,13 +642,31 @@ export const SERVICES: Service[] = [
   },
 ];
 
-export const TESTIMONIALS = [
+export type Testimonial = {
+  initials: string;
+  quote: string;
+  author: string;
+  org: string;
+  role: string;
+  location?: string;
+  tag?: string;
+  logoUrl?: string;
+  imageUrl: string;
+  accent: string;
+};
+
+export const TESTIMONIALS: Testimonial[] = [
   {
     initials: "PU",
     quote: 'We rolled an AI tutor out across departments without hiring a single new mentor. ::Engagement is up across the board:: and the content stays inside our walls.',
     author: "Director, Centre for Learning",
     org: "Punjab University",
     role: "Higher Education",
+    location: "Chandigarh, India",
+    tag: "PrepOwl",
+    logoUrl: "https://logo.clearbit.com/puchd.ac.in",
+    imageUrl: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1100&q=82",
+    accent: "#a78bfa",
   },
   {
     initials: "MD",
@@ -656,6 +674,11 @@ export const TESTIMONIALS = [
     author: "VP, Clinical Systems",
     org: "Medanta",
     role: "Healthcare",
+    location: "Gurugram, India",
+    tag: "Self-host",
+    logoUrl: "https://logo.clearbit.com/medanta.org",
+    imageUrl: "https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1100&q=82",
+    accent: "#c4b5fd",
   },
   {
     initials: "FF",
@@ -663,6 +686,11 @@ export const TESTIMONIALS = [
     author: "VP, Underwriting Operations",
     org: "Fairfax Group",
     role: "Insurance",
+    location: "Global",
+    tag: "Agentic Workflows",
+    logoUrl: "https://logo.clearbit.com/fairfax.ca",
+    imageUrl: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1100&q=82",
+    accent: "#818cf8",
   },
   {
     initials: "OG",
@@ -670,6 +698,10 @@ export const TESTIMONIALS = [
     author: "Group Head, L&D",
     org: "Odyssey Group of Companies",
     role: "Conglomerate",
+    location: "Global",
+    tag: "AI Studio",
+    imageUrl: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1100&q=82",
+    accent: "#a78bfa",
   },
   {
     initials: "AP",
@@ -677,6 +709,11 @@ export const TESTIMONIALS = [
     author: "Head of Academic Delivery",
     org: "Aptech",
     role: "Skilling & EdTech",
+    location: "Mumbai, India",
+    tag: "PrepOwl",
+    logoUrl: "https://logo.clearbit.com/aptech-worldwide.com",
+    imageUrl: "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?auto=format&fit=crop&w=1100&q=82",
+    accent: "#f59e0b",
   },
   {
     initials: "LC",
@@ -684,6 +721,10 @@ export const TESTIMONIALS = [
     author: "Head of Content Production",
     org: "Learning Curve Technologies",
     role: "EdTech",
+    location: "India",
+    tag: "Content Studio",
+    imageUrl: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1100&q=82",
+    accent: "#a78bfa",
   },
   {
     initials: "QT",
@@ -691,6 +732,10 @@ export const TESTIMONIALS = [
     author: "Director of Growth Marketing",
     org: "Quantic",
     role: "Technology",
+    location: "India",
+    tag: "Content Studio",
+    imageUrl: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1100&q=82",
+    accent: "#f59e0b",
   },
   {
     initials: "SX",
@@ -698,6 +743,10 @@ export const TESTIMONIALS = [
     author: "Chief Operating Officer",
     org: "Mid-market SaaS",
     role: "Series B",
+    location: "Singapore",
+    tag: "Talent on Demand",
+    imageUrl: "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1100&q=82",
+    accent: "#c4b5fd",
   },
   {
     initials: "PR",
@@ -705,6 +754,11 @@ export const TESTIMONIALS = [
     author: "Priya R.",
     org: "Recruiting firm, Bangalore",
     role: "Head of Talent · HiringAnt",
+    location: "Bangalore, India",
+    tag: "HiringAnt",
+    logoUrl: "/images/logos/hiringant-logo.png",
+    imageUrl: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1100&q=82",
+    accent: "#a78bfa",
   },
   {
     initials: "VK",
@@ -712,6 +766,11 @@ export const TESTIMONIALS = [
     author: "Vikram K.",
     org: "UPSC coaching institute",
     role: "Founder · PrepOwl",
+    location: "Delhi, India",
+    tag: "PrepOwl",
+    logoUrl: "/images/logos/prepowl.png",
+    imageUrl: "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1100&q=82",
+    accent: "#818cf8",
   },
   {
     initials: "AT",
@@ -719,6 +778,11 @@ export const TESTIMONIALS = [
     author: "Amrita T.",
     org: "Fintech (Series B)",
     role: "VP Engineering · AI Studio",
+    location: "Mumbai, India",
+    tag: "AI Studio",
+    logoUrl: "/images/logos/ai-studio.png",
+    imageUrl: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1100&q=82",
+    accent: "#c4b5fd",
   },
   {
     initials: "RJ",
@@ -726,6 +790,11 @@ export const TESTIMONIALS = [
     author: "Rohan J.",
     org: "D2C wellness brand",
     role: "Ops Lead · Channel Agents",
+    location: "Pune, India",
+    tag: "Channel Agents",
+    logoUrl: "/images/logos/channel-agents.png",
+    imageUrl: "https://images.unsplash.com/photo-1556745757-8d76bdb6984b?auto=format&fit=crop&w=1100&q=82",
+    accent: "#22c55e",
   },
   {
     initials: "DL",
@@ -733,6 +802,10 @@ export const TESTIMONIALS = [
     author: "Diego L.",
     org: "Recruitment agency, Mexico City",
     role: "Founder · White-label",
+    location: "Mexico City, Mexico",
+    tag: "White-label",
+    imageUrl: "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1100&q=82",
+    accent: "#f59e0b",
   },
   {
     initials: "SK",
@@ -740,6 +813,10 @@ export const TESTIMONIALS = [
     author: "Sneha K.",
     org: "Sales agency, Pune",
     role: "COO · Full stack",
+    location: "Pune, India",
+    tag: "Full stack",
+    imageUrl: "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1100&q=82",
+    accent: "#a78bfa",
   },
   {
     initials: "JB",
@@ -747,6 +824,10 @@ export const TESTIMONIALS = [
     author: "James B.",
     org: "Crypto education",
     role: "Community Lead · Telegram",
+    location: "London, UK",
+    tag: "Telegram",
+    imageUrl: "https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=1100&q=82",
+    accent: "#38bdf8",
   },
   {
     initials: "NP",
@@ -754,6 +835,11 @@ export const TESTIMONIALS = [
     author: "Nikhil P.",
     org: "Media tech",
     role: "Staff Engineer · Model APIs",
+    location: "Bangalore, India",
+    tag: "Model APIs",
+    logoUrl: "/images/logos/model-apis.png",
+    imageUrl: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1100&q=82",
+    accent: "#818cf8",
   },
   {
     initials: "MS",
@@ -761,5 +847,9 @@ export const TESTIMONIALS = [
     author: "Marc S.",
     org: "B2B SaaS, Berlin",
     role: "Co-founder · Outreach Agent",
+    location: "Berlin, Germany",
+    tag: "Outreach Agent",
+    imageUrl: "https://images.unsplash.com/photo-1556761175-4b46a572b786?auto=format&fit=crop&w=1100&q=82",
+    accent: "#a78bfa",
   },
 ];

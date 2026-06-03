@@ -215,10 +215,10 @@ export default function BusinessPage() {
       {/* ============================= VOICES ============================ */}
       <section id="voices" className="py-28 max-[720px]:py-[72px]">
         <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
-          <Reveal className="mb-2 max-w-[760px]">
+          <Reveal className="mb-10 max-w-[760px]">
             <span className="mb-4 block font-mono text-xs tracking-widest text-[#a78bfa]">04 / Voices</span>
             <h2 className={SECTION_HEAD}>
-              What clients actually <em className="not-italic italic text-[#a78bfa]">said about us.</em>
+              Words of praise that <em className="not-italic italic text-[#a78bfa]">keep us going.</em>
             </h2>
             <p className="mt-5 max-w-[620px] text-lg leading-[1.55] text-[#cdc8e0]">
               From universities and hospitals to insurers and global groups — measured against metrics they already

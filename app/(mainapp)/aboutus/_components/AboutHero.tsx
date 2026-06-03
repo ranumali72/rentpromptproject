@@ -8,6 +8,9 @@ import { Icons } from "@/components/Icons";
    "Experience liftoff with the next-gen..." — longer, ownable, premium. */
 const HEADLINE = "Experience liftoff with the next-gen AI platform your teams can actually own and run.";
 
+// Cadence for the word-by-word "typing" reveal.
+const WORD_STEP = 0.13; // seconds between words
+
 export default function AboutHero() {
   const reduced = useReducedMotion() ?? false;
 
@@ -35,27 +38,32 @@ export default function AboutHero() {
   }, []);
 
   const headlineWords = HEADLINE.split(' ');
+  const typingDone = reduced ? 0 : headlineWords.length * WORD_STEP;
 
-  // Stagger entrance for the buttons after headline words pop in.
+  // Stagger entrance for the buttons after the headline finishes "typing".
   const [showCta, setShowCta] = useState(reduced);
 
   useEffect(() => {
     if (reduced) return;
-    const t = setTimeout(() => setShowCta(true), 720);
+    const t = setTimeout(() => setShowCta(true), typingDone * 1000 + 250);
     return () => clearTimeout(t);
-  }, [reduced]);
+  }, [reduced, typingDone]);
 
   return (
     <section
-      className="relative overflow-hidden pt-16 pb-28 text-[#0f172a] max-[720px]:pt-14 max-[720px]:pb-20"
-      style={{ backgroundColor: '#ffffff' }}
+      className="relative overflow-hidden pt-16 pb-28 text-[#f5f1ea] max-[720px]:pt-14 max-[720px]:pb-20"
+      style={{ backgroundColor: '#0a0414' }}
     >
-      {/* Antigravity-style floating dots (colored particles on pure white) — more dense and visible like the reference */}
+      {/* Antigravity-style floating dots (colored particles) — read like stars on the deep background */}
       <div aria-hidden className="absolute inset-0 pointer-events-none overflow-hidden">
         <style>{`
           @keyframes ag-float {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-14px); }
+          }
+          @keyframes ag-caret {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
           }
         `}</style>
         {dots.map((d, idx) => (
@@ -85,37 +93,57 @@ export default function AboutHero() {
         >
           {/* Small centered brand mark (like Google Antigravity logo in the hero) */}
           <div className="mb-10 flex justify-center">
-            <Icons.betalogo className="h-5 w-auto fill-[#0f172a] max-[720px]:h-[18px]" />
+            <Icons.betalogo className="h-5 w-auto fill-[#f5f1ea] max-[720px]:h-[18px]" />
           </div>
 
-          {/* Long, aspirational headline — big, bold, excellent line length on white.
-              Word stagger gives a subtle "assembling / liftoff" reveal. */}
+          {/* Long, aspirational headline that reveals one word at a time — like it is being typed,
+              with a blinking caret trailing the last word. */}
           <h1
-            className="mx-auto max-w-[19ch] text-[clamp(48px,7.6vw,96px)] font-semibold leading-[0.93] tracking-[-0.035em] text-[#0f172a]"
+            className="mx-auto max-w-[19ch] text-[clamp(48px,7.6vw,96px)] font-semibold leading-[0.93] tracking-[-0.035em] text-[#f5f1ea]"
             style={{ fontFamily: 'var(--font-business-body), Inter, system-ui, sans-serif' }}
           >
             {headlineWords.map((word, i) => {
-              const delay = reduced ? 0 : i * 0.045;
+              const delay = reduced ? 0 : i * WORD_STEP;
               const isPunch = i >= headlineWords.length - 4; // "actually own and run." gets the brand pop
               return (
                 <motion.span
                   key={i}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
-                  className={isPunch ? 'text-[#6d28d9]' : ''}
+                  initial={reduced ? { opacity: 1 } : { opacity: 0, y: 6, filter: 'blur(6px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{ duration: 0.28, delay, ease: [0.22, 1, 0.36, 1] }}
+                  className={`inline-block ${isPunch ? 'text-[#a78bfa]' : ''}`}
                 >
-                  {word}{' '}
+                  {word}{' '}
                 </motion.span>
               );
             })}
+            {/* Blinking caret — appears as the typing reveal finishes */}
+            <motion.span
+              aria-hidden
+              initial={reduced ? { opacity: 1 } : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.2, delay: typingDone }}
+              className="ml-1 inline-block h-[0.82em] w-[3px] translate-y-[0.06em] rounded-full bg-[#a78bfa] align-middle"
+              style={{ animation: `ag-caret 1.05s steps(1) ${typingDone + 0.2}s infinite` }}
+            />
           </h1>
 
-          {/* Two buttons matching the Antigravity hero pattern exactly (solid dark primary + subtle light secondary) */}
-          <div className={`mt-11 flex flex-wrap items-center justify-center gap-3 transition-opacity duration-500 ${showCta ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+          {/* Supporting subheadline — fades in once the headline finishes typing */}
+          <motion.p
+            initial={reduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
+            animate={showCta ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto mt-8 max-w-[640px] text-[clamp(16px,1.5vw,19px)] leading-[1.55] text-[#cdc8e0] max-[720px]:mt-6"
+          >
+            Six self-hostable AI products and an expert execution team — one platform your business can deploy
+            in a day, run on your own cloud, and own end to end. No lock-in.
+          </motion.p>
+
+          {/* Two buttons matching the dark business theme (cream primary + ghost secondary) */}
+          <div className={`mt-9 flex flex-wrap items-center justify-center gap-3 transition-opacity duration-500 ${showCta ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
             <a
               href="#what-we-build"
-              className="inline-flex items-center gap-2.5 rounded-full bg-[#0f172a] px-7 py-[13px] text-[13.5px] font-semibold text-white shadow-sm transition active:scale-[0.985] hover:bg-[#1e2937]"
+              className="inline-flex items-center gap-2.5 rounded-full bg-[#f5f1ea] px-7 py-[13px] text-[13.5px] font-semibold text-[#0a0414] shadow-sm transition active:scale-[0.985] hover:bg-white"
             >
               See what we build
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
@@ -125,7 +153,7 @@ export default function AboutHero() {
 
             <a
               href="/business/products"
-              className="inline-flex items-center gap-2 rounded-full border border-[#0f172a]/10 bg-white px-6 py-[13px] text-[13.5px] font-medium text-[#334155] transition hover:bg-[#f8fafc] hover:border-[#0f172a]/20"
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-[13px] text-[13.5px] font-medium text-[#f5f1ea] transition hover:border-white/25 hover:bg-white/10"
             >
               Browse the catalogue
             </a>

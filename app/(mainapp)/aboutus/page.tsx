@@ -1,7 +1,7 @@
 import { getPageMetadata } from "@/app/utils/getPageMetadata";
 import AboutHero from "./_components/AboutHero";
-import AboutTestimonials from "./_components/AboutTestimonials";
-import { Reveal, Stagger, StaggerItem } from "../business/_components/motion";
+import Testimonials from "../business/_components/Testimonials";
+import { Reveal, Stagger, StaggerItem, CountUp } from "../business/_components/motion";
 import { Eyebrow, LongArrowRight } from "../business/_components/ui";
 import CtaButton from "../business/_components/CtaButton";
 import { PRODUCTS, SERVICES } from "../business/_data";
@@ -12,6 +12,14 @@ export async function generateMetadata() {
 
 const SECTION_HEAD =
   "font-display font-normal text-[clamp(32px,4.2vw,52px)] leading-[1.05] tracking-[-0.025em] text-[#f5f1ea]";
+
+// Proof numbers — concrete credibility right under the hero
+const STATS = [
+  { to: 40, prefix: "", suffix: "K+", label: "Businesses running on RentPrompts" },
+  { to: 31, prefix: "", suffix: "K+", label: "Community contributors worldwide" },
+  { to: 30, prefix: "", suffix: "+", label: "Countries shipping with us" },
+  { to: 100, prefix: "", suffix: "+", label: "AI models under one platform" },
+];
 
 // Customer-voice pain points — each one links to the product that solves it
 const PAINS = [
@@ -76,14 +84,6 @@ const BUILT_FOR = [
   "Community businesses",
 ];
 
-const CLIENTS = [
-  { initials: "PU", name: "Punjab University", role: "Higher Education" },
-  { initials: "MD", name: "Medanta", role: "Healthcare" },
-  { initials: "FF", name: "Fairfax Group", role: "Insurance" },
-  { initials: "OG", name: "Odyssey Group", role: "Conglomerate" },
-  { initials: "AP", name: "Aptech", role: "Skilling & EdTech" },
-];
-
 const STEPS = [
   { n: "01", t: "Discovery", d: "30 minutes — your stack, your pain points, your security policy. We map the right fit before anything is proposed." },
   { n: "02", t: "Architecture", d: "We scope the setup: cloud hosted, self-hosted, on-prem, or white-label. You see the plan and cost before a single line is provisioned." },
@@ -106,8 +106,28 @@ export default function AboutPage() {
     <>
       <AboutHero />
 
+      {/* ===================== PROOF BAND ===================== */}
+      <section className="pb-8 max-[720px]:pb-4">
+        <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
+          <Reveal>
+            <div className="grid grid-cols-4 gap-6 rounded-[18px] border border-white/10 bg-white/[0.025] px-8 py-9 max-[860px]:grid-cols-2 max-[860px]:gap-y-8 max-[720px]:px-6">
+              {STATS.map((s) => (
+                <div key={s.label} className="text-center">
+                  <div className="font-display text-[clamp(30px,3.4vw,46px)] font-normal leading-none tracking-[-0.03em] text-[#a78bfa]">
+                    <CountUp to={s.to} prefix={s.prefix} suffix={s.suffix} />
+                  </div>
+                  <div className="mx-auto mt-2.5 max-w-[170px] text-[13px] leading-snug text-[#9892b0]">
+                    {s.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       {/* ===================== 01 / WHAT WE HEARD ===================== */}
-      <section id="what-we-heard" className="border-t border-white/10 py-24 max-[720px]:py-16">
+      <section id="what-we-heard" className="py-24 max-[720px]:py-16">
         <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
           <div className="grid grid-cols-1 gap-20 lg:grid-cols-[0.82fr_1.55fr] max-[960px]:gap-12">
             <div className="lg:sticky lg:top-28 lg:self-start">
@@ -151,7 +171,7 @@ export default function AboutPage() {
       </section>
 
       {/* ===================== 02 / WHAT WE BUILD ===================== */}
-      <section id="what-we-build" className="border-t border-white/10 py-24 max-[720px]:py-16">
+      <section id="what-we-build" className="py-24 max-[720px]:py-16">
         <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
           <Reveal className="mb-14 max-w-[760px]">
             <SectionMark num="02" label="What We Build" />
@@ -205,7 +225,7 @@ export default function AboutPage() {
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-[1.55] text-[#9892b0]">
+                        <p className="mt-0.5 text-[12.5px] leading-[1.55] text-[#9892b0]">
                           {p.short}
                         </p>
                       </div>
@@ -254,7 +274,7 @@ export default function AboutPage() {
                           {s.name}
                           <em className="not-italic text-[#f59e0b]">{s.nameEm}</em>
                         </span>
-                        <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-[1.55] text-[#9892b0]">
+                        <p className="mt-0.5 text-[12.5px] leading-[1.55] text-[#9892b0]">
                           {s.short}
                         </p>
                       </div>
@@ -274,7 +294,7 @@ export default function AboutPage() {
       </section>
 
       {/* ===================== 03 / WHY US ===================== */}
-      <section id="why" className="border-t border-white/10 py-24 max-[720px]:py-16">
+      <section id="why" className="py-24 max-[720px]:py-16">
         <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
           <Reveal className="mb-14 max-w-[760px]">
             <SectionMark num="03" label="Why Us" />
@@ -307,13 +327,12 @@ export default function AboutPage() {
       </section>
 
       {/* ===================== 04 / TRUSTED BY ===================== */}
-      <section id="clients" className="border-t border-white/10 py-24 max-[720px]:py-16">
+      <section id="clients" className="py-24 max-[720px]:py-16">
         <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
-          <Reveal className="mb-14 max-w-[760px]">
-            <SectionMark num="04" label="Voices" />
+          <Reveal className="mb-10 max-w-[760px]">
+            <SectionMark num="04" label="Trusted By" />
             <h2 className={SECTION_HEAD}>
-              Words of Praise That{" "}
-              <em className="not-italic italic text-[#a78bfa]">Keep Us Going.</em>
+              Words of praise that <em className="not-italic italic text-[#a78bfa]">keep us going.</em>
             </h2>
             <p className="mt-5 max-w-[620px] text-[17px] leading-[1.55] text-[#9892b0]">
               Real teams. Real numbers. From universities and hospitals to D2C brands, SaaS startups, and coaching institutes.
@@ -321,30 +340,13 @@ export default function AboutPage() {
           </Reveal>
 
           <Reveal>
-            <div className="grid grid-cols-5 gap-px overflow-hidden rounded-[14px] border border-white/10 bg-white/10 max-[720px]:grid-cols-3 max-[460px]:grid-cols-2">
-              {CLIENTS.map((c) => (
-                <div
-                  key={c.name}
-                  className="flex flex-col items-center gap-3 bg-[#0c0518] p-7 text-center transition-colors hover:bg-[#120822]"
-                >
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#a78bfa]/30 to-[#818cf8]/20 font-display text-[16px] text-[#c4b5fd]">
-                    {c.initials}
-                  </span>
-                  <span className="font-display text-[14px] font-medium text-[#f5f1ea]">{c.name}</span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#9892b0]">{c.role}</span>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-
-          <Reveal>
-            <AboutTestimonials />
+            <Testimonials />
           </Reveal>
         </div>
       </section>
 
       {/* ===================== 05 / BUILT FOR ===================== */}
-      <section className="border-t border-white/10 py-24 max-[720px]:py-16">
+      <section className="py-24 max-[720px]:py-16">
         <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
           <Reveal className="mb-10 max-w-[760px]">
             <SectionMark num="05" label="Built For" />
@@ -369,7 +371,7 @@ export default function AboutPage() {
       </section>
 
       {/* ===================== 06 / OUR STORY ===================== */}
-      <section id="story" className="border-t border-white/10 py-24 max-[720px]:py-16">
+      <section id="story" className="py-24 max-[720px]:py-16">
         <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
           <Reveal className="mb-14 max-w-[760px]">
             <SectionMark num="06" label="Our Story" />
@@ -407,7 +409,7 @@ export default function AboutPage() {
       </section>
 
       {/* ===================== 07 / HOW WE WORK ===================== */}
-      <section id="how" className="border-t border-white/10 py-24 max-[720px]:py-16">
+      <section id="how" className="py-24 max-[720px]:py-16">
         <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
           <Reveal className="mb-14 max-w-[760px]">
             <SectionMark num="07" label="How We Work" />
@@ -446,7 +448,7 @@ export default function AboutPage() {
       </section>
 
       {/* ===================== FINAL CTA ===================== */}
-      <section className="relative overflow-hidden border-t border-white/10 py-28 max-[720px]:py-20">
+      <section className="relative overflow-hidden py-28 max-[720px]:py-20">
         <div
           aria-hidden
           className="pointer-events-none absolute left-1/2 top-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full"
