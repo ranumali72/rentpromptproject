@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Share2, X, Facebook, Link2, CheckCircle } from "lucide-react";
+import { Share2, X, Link2, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 
 interface ShareButtonProps {
@@ -17,27 +17,42 @@ interface ShareButtonProps {
 
 // ─── Brand Icons ──────────────────────────────────────────────────────────────
 
+// Twitter/X — plain icon, no background
 const XLogo = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M20.98 2H17.8L12.94 9.35 7.8 2H2l7.96 11.35L2.34 22h3.18l4.96-7.3L15.8 22h5.8l-8.09-11.63L20.98 2Z" />
   </svg>
 );
 
-const WhatsAppLogo = ({ className }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
-  </svg>
-);
-
+// LinkedIn — blue rounded square built into the SVG
 const LinkedInLogo = ({ className }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+    <rect width="24" height="24" rx="4" fill="#0A66C2" />
+    <path fill="#fff" d="M7.5 9.5h-2v7h2v-7Zm-1-3.25a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5ZM17 12.5c0-1.93-1.07-3-2.75-3a2.6 2.6 0 0 0-2.25 1.2V9.5h-2v7h2v-3.75c0-.97.48-1.75 1.5-1.75.97 0 1.5.7 1.5 1.75V16.5h2V12.5Z" />
   </svg>
 );
 
+// Facebook — blue circle built into the SVG
+const FacebookLogo = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="12" fill="#1877F2" />
+    <path fill="#fff" d="M16.5 8H14c-.28 0-.5.22-.5.5V10H16l-.5 2.5H13.5V20h-3v-7.5H9V10h1.5V8.5C10.5 6.57 11.82 5 14 5h2.5v3Z" />
+  </svg>
+);
+
+// WhatsApp — green circle built into the SVG
+const WhatsAppIcon = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="12" fill="#25D366" />
+    <path fill="#fff" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+  </svg>
+);
+
+// Reddit — orange circle built into the SVG
 const RedditLogo = ({ className }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M24 11.5c0-1.65-1.35-3-3-3-.96 0-1.86.48-2.42 1.24-1.64-1-3.75-1.64-5.99-1.72l1.27-3.99 4.15.88c.03 1.03.88 1.86 1.91 1.86 1.05 0 1.9-0.85 1.9-1.9s-0.85-1.9-1.9-1.9c-0.83 0-1.54.54-1.79 1.29l-4.57-0.97c-0.24-0.05-0.48.09-0.55.33l-1.42 4.47c-2.31.06-4.5.7-6.19 1.73-0.56-.73-1.44-1.19-2.43-1.19-1.65 0-3 1.35-3 3 0 1.11.61 2.07 1.51 2.58-.06.42-.09.84-.09 1.27 0 3.86 4.49 7 10 7s10-3.14 10-7c0-.42-.03-.84-.08-1.25.9-.5 1.5-1.47 1.5-2.58zM6 13.5c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2zm10.96 4.72c-1.04 1.04-3 1.12-3.46 1.12s-2.42-.08-3.46-1.12c-.2-.2-.2-.51 0-.71.19-.19.51-.19.7 0 .73.73 2.11.85 2.76.85s2.03-.12 2.76-.85c.19-.2.51-.2.7 0 .2.2.2.51 0 .71zm-.46-2.72c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z" />
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="12" fill="#FF4500" />
+    <path fill="#fff" d="M20 11.5c0-1.1-.9-2-2-2-.64 0-1.24.32-1.62.83-1.09-.67-2.5-1.1-4-.13l.85-2.66 2.76.59c.02.69.59 1.24 1.27 1.24.7 0 1.27-.57 1.27-1.27s-.57-1.27-1.27-1.27c-.55 0-1.02.35-1.2.84l-3.04-.65c-.16-.04-.32.06-.37.22l-.95 2.97c-1.54.03-3 .47-4.13 1.17A2 2 0 0 0 4 11.5C4 12.6 4.9 13.5 6 13.5c.35 0 .67-.1.95-.26C6.88 13.74 6.9 14.26 6.9 14.5c0 2.57 2.96 4.65 6.6 4.65s6.6-2.08 6.6-4.65c0-.24-.02-.75-.09-1.26.28.16.6.26.95.26 1.1 0 2-.9 2-2Zm-5.09 3.81c-.69.69-2.03.75-2.41.75-.38 0-1.72-.06-2.41-.75a.25.25 0 0 1 .35-.35c.45.45 1.41.61 2.06.61.65 0 1.61-.16 2.06-.61a.25.25 0 0 1 .35.35ZM10.5 13c0 .55-.45 1-1 1s-1-.45-1-1 .45-1 1-1 1 .45 1 1Zm4 1c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1Z" />
   </svg>
 );
 
@@ -48,35 +63,35 @@ const getSocialOptions = (title: string, url: string, shareText: string) => [
     id: "twitter",
     label: "Twitter / X",
     Icon: XLogo,
-    iconBg: "bg-black",
+    iconColor: "text-foreground",
     href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(`${shareText} ${title}`)}&url=${encodeURIComponent(url)}`,
   },
   {
     id: "linkedin",
     label: "LinkedIn",
     Icon: LinkedInLogo,
-    iconBg: "bg-[#0A66C2]",
+    iconColor: "",
     href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
   },
   {
     id: "facebook",
     label: "Facebook",
-    Icon: Facebook,
-    iconBg: "bg-[#1877F2]",
+    Icon: FacebookLogo,
+    iconColor: "",
     href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(`${shareText} ${title}`)}`,
   },
   {
     id: "whatsapp",
     label: "WhatsApp",
-    Icon: WhatsAppLogo,
-    iconBg: "bg-[#25D366]",
+    Icon: WhatsAppIcon,
+    iconColor: "",
     href: `https://wa.me/?text=${encodeURIComponent(`${title} - ${url}`)}`,
   },
   {
     id: "reddit",
     label: "Reddit",
     Icon: RedditLogo,
-    iconBg: "bg-[#FF4500]",
+    iconColor: "",
     href: `https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${encodeURIComponent(`${shareText} ${title}`)}`,
   },
 ];
@@ -121,9 +136,7 @@ const PanelContent = ({
           onClick={() => onSocialClick(opt.href)}
           className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-accent transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
         >
-          <span className={`inline-flex items-center justify-center h-7 w-7 rounded-md flex-shrink-0 ${opt.iconBg}`}>
-            <opt.Icon className="h-4 w-4 text-white" />
-          </span>
+          <opt.Icon className={`h-6 w-6 flex-shrink-0 ${opt.iconColor}`} />
           <span className="text-sm font-medium">{opt.label}</span>
         </button>
       ))}
@@ -304,7 +317,7 @@ const ShareButton = ({
               ref={dropdownRef}
               role="dialog"
               aria-label="Share options"
-              className={`absolute right-0 w-52 bg-card border border-border rounded-xl shadow-xl z-50 overflow-hidden animate-in fade-in-0 zoom-in-95 duration-150 ${openUpward ? "bottom-full mb-2" : "top-full mt-2"}`}
+              className={`absolute right-0 w-56 bg-card border border-border rounded-xl shadow-xl z-50 overflow-hidden animate-in fade-in-0 zoom-in-95 duration-150 ${openUpward ? "bottom-full mb-2" : "top-full mt-2"}`}
             >
               <PanelContent {...panelProps} />
             </div>
