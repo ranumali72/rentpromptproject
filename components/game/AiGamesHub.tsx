@@ -3,6 +3,7 @@
 import Link from "next/link"
 import dynamic from "next/dynamic"
 import { useEffect, useRef, useState } from "react"
+import { fetchLeaderboardStats } from "@/services/community/communityServices"
 import { AnimatePresence, motion, useInView, useMotionValue, useSpring } from "framer-motion"
 import {
   ArrowRight,
@@ -124,73 +125,11 @@ const featuredGames = [
   },
 ]
 
-const gameCards = [
-  {
-    title: "Say What You See",
-    href: "/ai-games/say-what-you-see",
-    Icon: Gamepad2,
-    summary: "Reverse-engineer an AI image prompt. The closer you get, the more joules you earn.",
-    cta: "Play Now",
-    badge: "Challenge",
-    num: "01",
-    players: "2.1K",
-    reward: "50",
-    accent: "#6366f1",
-    glowRgba: "rgba(99,102,241,0.22)",
-    iconGrad: "from-[#6366f1] to-[#4c77e3]",
-    blob: "from-[#6366f1]/30 via-[#6366f1]/10 to-transparent",
-  },
-  {
-    title: "Prompt Debugger",
-    href: "/ai-games/prompt-debugger",
-    Icon: Bug,
-    summary: "Fix broken prompts level by level and learn what actually makes a prompt work.",
-    cta: "Start Debugging",
-    badge: "Level Up",
-    num: "02",
-    players: "1.2K",
-    reward: "40",
-    accent: "#8b5cf6",
-    glowRgba: "rgba(139,92,246,0.22)",
-    iconGrad: "from-violet-500 to-indigo-600",
-    blob: "from-emerald-500/30 via-emerald-500/10 to-transparent",
-  },
-  {
-    title: "Prompt Battle",
-    href: "/generate/ai-chat/prompt-battle",
-    Icon: Swords,
-    summary: "Head-to-head prompt battles. Collect votes from the community. Climb the leaderboard.",
-    cta: "Enter Arena",
-    badge: "Arena",
-    num: "03",
-    players: "3.4K",
-    reward: "100",
-    accent: "#7a73df",
-    glowRgba: "rgba(122,115,223,0.22)",
-    iconGrad: "from-[#7a73df] to-[#7b73df]",
-    blob: "from-[#7a73df]/30 via-[#7a73df]/10 to-transparent",
-  },
-  {
-    title: "Remix",
-    href: "/generate/ai-chat?mode=remix",
-    Icon: LayoutGrid,
-    summary: "Remix top community prompts, add your twist, and earn passive rewards every time.",
-    cta: "Start Remixing",
-    badge: "Creator Mode",
-    num: "04",
-    players: "1.8K",
-    reward: "30",
-    accent: "#b36ae0",
-    glowRgba: "rgba(179,106,224,0.22)",
-    iconGrad: "from-[#b36ae0] to-[#b26ce0]",
-    blob: "from-[#b36ae0]/30 via-[#b36ae0]/10 to-transparent",
-  },
-]
 
 type StatIconType = React.ComponentType<{ className?: string }>
 
 const stats: { icon: StatIconType; value: number; suffix: string; label: string; color: string }[] = [
-  { icon: Gamepad2 as StatIconType, value: 3,      suffix: "",    label: "Games Available",     color: "text-violet-400" },
+  { icon: Gamepad2 as StatIconType, value: 75000,  suffix: "+",   label: "Matches Played",      color: "text-violet-400" },
   { icon: Zap      as StatIconType, value: 50000,  suffix: "+",   label: "Joules Earned",       color: "text-fuchsia-400" },
   { icon: Users    as StatIconType, value: 12000,  suffix: "+",   label: "Active Players",      color: "text-cyan-400" },
   { icon: Star     as StatIconType, value: 99,     suffix: "%",   label: "Player Satisfaction", color: "text-emerald-400" },
@@ -500,6 +439,30 @@ export default function AiGamesHub() {
   const [mountThree, setMountThree] = useState(true)
   const carouselRef = useRef<HTMLDivElement | null>(null)
   const isHovered = useRef(false)
+  const [topPlayers, setTopPlayers] = useState<any[]>([])
+  const [loadingTopPlayers, setLoadingTopPlayers] = useState(true)
+
+  /* fetch top 3 players for View Leaderboard button popup */
+  useEffect(() => {
+    const loadTopPlayers = async () => {
+      try {
+        const res = await fetchLeaderboardStats('earners', 'all', 3, 1, 'game')
+        if (res?.success && res?.data) {
+          setTopPlayers(res.data.map((u: any, idx: number) => ({
+            rank: idx + 1,
+            username: u.name || u.username || 'Anon',
+            totalEarned: u.earnings || 0,
+            avatar: typeof u.avatar === 'string' ? u.avatar : u.avatar?.url
+          })))
+        }
+      } catch (err) {
+        console.error("Failed to load top players for tooltip", err)
+      } finally {
+        setLoadingTopPlayers(false)
+      }
+    }
+    loadTopPlayers()
+  }, [])
 
   /* carousel helpers */
   const scrollToIndex = (index: number) => {
@@ -546,7 +509,7 @@ export default function AiGamesHub() {
       <div className="pointer-events-none fixed inset-0 z-[1] bg-gradient-to-b from-sidebar/70 via-transparent to-sidebar/80" />
 
       {/* ── Page content ── */}
-      <div className="relative z-[2] px-4 pb-24 pt-24">
+      <div className="relative z-[2] px-4 pb-24 pt-32">
 
         {/* ══ HERO SECTION ═══════════════════════════════════════════════ */}
         <motion.section
@@ -555,15 +518,41 @@ export default function AiGamesHub() {
           animate="visible"
           variants={fadeUp}
         >
-          {/* Eyebrow badge */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3 }}
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.25em] text-violet-300"
+            className="relative mb-6 inline-flex items-center gap-2 rounded-full bg-black px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.25em] text-violet-300 overflow-hidden"
+            style={{
+              boxShadow: "inset 0 0 12px rgba(139, 92, 246, 0.15)",
+            }}
           >
-            <Sparkles className="h-3.5 w-3.5" />
-            AI Games Hub
+            {/* Animated border shine overlay */}
+            <span className="absolute inset-0 rounded-full border border-transparent pointer-events-none"
+              style={{
+                background: "linear-gradient(90deg, rgba(139, 92, 246, 0.4) 0%, rgba(59, 130, 246, 0.4) 50%, rgba(139, 92, 246, 0.4) 100%) border-box",
+                WebkitMask: "linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)",
+                WebkitMaskComposite: "xor",
+                maskComposite: "exclude",
+              }}
+            />
+            {/* Moving light shine sweep */}
+            <motion.div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background: "linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent)",
+              }}
+              animate={{
+                x: ["-150%", "250%"],
+              }}
+              transition={{
+                duration: 4,
+                repeat: Infinity,
+                ease: "linear",
+              }}
+            />
+            <Gamepad2 className="relative z-10 h-3.5 w-3.5 text-violet-400" />
+            <span className="relative z-10">AI Games Hub</span>
           </motion.div>
 
           <motion.h1
@@ -577,7 +566,7 @@ export default function AiGamesHub() {
             }}
           >
             Play free,{" "}
-            <span className="bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-blue-400 via-blue-500 to-indigo-400 bg-clip-text text-transparent">
               compete
             </span>{" "}
             &amp; earn
@@ -599,20 +588,69 @@ export default function AiGamesHub() {
             transition={{ duration: 0.3, delay: 0.15 }}
             className="mt-9 flex flex-wrap items-center justify-center gap-4"
           >
-            <Link
-              href="/ai-games/say-what-you-see"
+            <button
+              onClick={() => document.getElementById("featured-games-carousel")?.scrollIntoView({ behavior: "smooth", block: "start" })}
               className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-purple-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/30 transition-all duration-300 hover:scale-105 hover:shadow-violet-500/50"
             >
               Start Playing
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
-            <Link
-              href="/community#leaderboard"
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:border-white/20 hover:bg-white/10"
-            >
-              <Trophy className="h-4 w-4 text-yellow-400" />
-              View Leaderboard
-            </Link>
+            </button>
+            <div className="relative group">
+              <Link
+                href="/community#leaderboard"
+                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:border-white/20 hover:bg-white/10"
+              >
+                <Trophy className="h-4 w-4 text-yellow-400" />
+                View Leaderboard
+              </Link>
+
+              {/* Hover Tooltip Popup with Top 3 Players */}
+              <div className="absolute bottom-full left-1/2 z-50 mb-3 w-72 -translate-x-1/2 scale-95 opacity-0 pointer-events-none transition-all duration-300 group-hover:scale-100 group-hover:opacity-100 group-hover:pointer-events-auto">
+                <div className="rounded-2xl border border-white/10 bg-zinc-950/95 p-4 shadow-2xl backdrop-blur-md">
+                  <div className="mb-2.5 flex items-center gap-1.5 border-b border-white/5 pb-2">
+                    <Trophy className="h-4 w-4 text-yellow-400" />
+                    <span className="text-xs font-bold text-white uppercase tracking-wider">Top 3 Players</span>
+                  </div>
+                  {loadingTopPlayers ? (
+                    <div className="space-y-2">
+                      {[1, 2, 3].map((i) => (
+                        <div key={i} className="h-8 animate-pulse rounded-lg bg-white/5" />
+                      ))}
+                    </div>
+                  ) : topPlayers.length > 0 ? (
+                    <div className="space-y-2">
+                      {topPlayers.map((player) => (
+                        <div key={player.rank} className="flex items-center justify-between gap-3 text-left">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="text-xs font-bold text-violet-300 w-5">#{player.rank}</span>
+                            <div className="h-6 w-6 rounded-full overflow-hidden border border-white/10 bg-zinc-800 flex-shrink-0 flex items-center justify-center">
+                              {player.avatar ? (
+                                <img src={player.avatar} alt={player.username} className="h-full w-full object-cover" />
+                              ) : (
+                                <span className="text-[10px] text-white font-bold">{player.username.charAt(0)}</span>
+                              )}
+                            </div>
+                            <span className="text-xs font-semibold text-white/90 truncate max-w-[120px]">{player.username}</span>
+                          </div>
+                          <div className="flex items-center gap-1 flex-shrink-0">
+                            <span className="text-xs font-black text-amber-400">{player.totalEarned.toLocaleString()}</span>
+                            <img
+                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                              alt="Joules"
+                              className="h-3.5 w-3.5 object-contain"
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-xs text-zinc-400 py-1">No players listed yet.</div>
+                  )}
+                  {/* Arrow pointer */}
+                  <div className="absolute top-full left-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1 rotate-45 border-r border-b border-white/10 bg-zinc-950/95" />
+                </div>
+              </div>
+            </div>
           </motion.div>
         </motion.section>
 
@@ -643,6 +681,7 @@ export default function AiGamesHub() {
 
         {/* ══ FEATURED CAROUSEL ══════════════════════════════════════════ */}
         <motion.section
+          id="featured-games-carousel"
           className="mx-auto mt-20 max-w-6xl"
           initial="hidden"
           whileInView="visible"
@@ -691,69 +730,7 @@ export default function AiGamesHub() {
           </div>
         </motion.section>
 
-        {/* ══ GAME CARDS GRID ════════════════════════════════════════════ */}
-        <motion.section
-          className="mx-auto mt-20 max-w-6xl"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.15 }}
-          variants={fadeUp}
-        >
-          <div className="mb-8">
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-violet-400">
-              All Games
-            </p>
-            <h2 className="mt-2 text-3xl font-black text-white">
-              Pick a mode and jump in.
-            </h2>
-          </div>
 
-          <div className="grid gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {gameCards.map((card, index) => (
-              <motion.div
-                key={card.title}
-                initial={{ opacity: 0, y: 44, scale: 0.95 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.65, delay: index * 0.13, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <Link
-                  href={card.href}
-                  className="group relative block overflow-hidden rounded-[2rem] border border-white/8 bg-white/3 px-6 py-8 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1"
-                >
-
-                  <div className="relative z-10 flex h-full flex-col">
-                    {/* Icon with glow */}
-                    <div className="relative flex items-center justify-center mb-7" style={{ height: 100 }}>
-                      <div className="absolute rounded-full opacity-30 group-hover:opacity-55 transition-opacity duration-500"
-                        style={{ width: 96, height: 96, background: `radial-gradient(circle, ${card.accent} 0%, transparent 70%)`, filter: "blur(22px)" }} />
-                      <div
-                        className={`relative z-10 flex items-center justify-center rounded-2xl bg-gradient-to-br ${card.iconGrad} p-4 shadow-xl transition-transform duration-300 group-hover:scale-110`}
-                        style={{ boxShadow: `0 8px 32px ${card.glowRgba}` }}
-                      >
-                        <card.Icon className="h-9 w-9 text-white" />
-                      </div>
-                    </div>
-
-                    {/* Title + description */}
-                    <h3 className="text-xl font-extrabold text-white tracking-tight mb-2">
-                      {card.title}
-                    </h3>
-                    <p className="text-sm text-gray-400 leading-relaxed flex-1">
-                      {card.summary}
-                    </p>
-
-                    {/* CTA — indigo, same as banner */}
-                    <div className="mt-7 inline-flex h-11 w-full items-center justify-between rounded-full bg-[#4f46e5] px-6 text-sm font-semibold text-white shadow-md transition-all duration-300 group-hover:bg-[#4338ca] group-hover:shadow-violet-600/30">
-                      <span>{card.cta}</span>
-                      <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                    </div>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </div>
-        </motion.section>
 
         {/* ══ LEADERBOARD ════════════════════════════════════════════════ */}
         <motion.div
