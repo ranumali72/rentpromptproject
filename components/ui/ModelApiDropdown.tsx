@@ -4,6 +4,8 @@ import React, { useState, useRef, useEffect } from "react";
 import { toast } from "sonner";
 import { ChevronDown, Code, BookOpen } from "lucide-react";
 import Link from "next/link";
+import { useAuthGuard } from "@/app/hooks/use-auth-guard";
+import { useRouter } from "next/navigation";
 
 interface ModelApiDropdownProps {
   modelName: string;
@@ -13,7 +15,7 @@ const getCodeForModel = (modelName: string, lang: string) => {
   const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'https://payload.rentprompts.com'}/api/v1/run`;
   
   if (lang === "curl") {
-    return `# Get your API key from https://rentprompts.com/account/settings
+    return `# Get your API key from https://rentprompts.com/profile
 curl -X POST "${url}" \\
   -H "Content-Type: application/json" \\
   -H "Authorization: users API-Key YOUR_API_KEY_HERE" \\
@@ -27,7 +29,7 @@ curl -X POST "${url}" \\
   }
   
   if (lang === "python") {
-    return `# Get your API key from https://rentprompts.com/account/settings
+    return `# Get your API key from https://rentprompts.com/profile
 import requests
 import json
 
@@ -52,7 +54,7 @@ print(response.json())`;
   }
   
   if (lang === "nodejs") {
-    return `// Get your API key from https://rentprompts.com/account/settings
+    return `// Get your API key from https://rentprompts.com/profile
 const url = "${url}";
 const apiKey = "YOUR_API_KEY_HERE";
 
@@ -80,7 +82,7 @@ runAI();`;
   }
   
   if (lang === "javascript") {
-    return `// Get your API key from https://rentprompts.com/account/settings
+    return `// Get your API key from https://rentprompts.com/profile
 const url = "${url}";
 const apiKey = "YOUR_API_KEY_HERE";
 
@@ -109,6 +111,8 @@ fetch(url, {
 const ModelApiDropdown = ({ modelName }: ModelApiDropdownProps) => {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const { requireAuth } = useAuthGuard();
+  const router = useRouter();
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -165,7 +169,7 @@ const ModelApiDropdown = ({ modelName }: ModelApiDropdownProps) => {
         <div className="absolute right-0 top-full mt-2 w-full min-w-[200px] rounded-xl border border-border bg-popover shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50 p-1.5 space-y-0.5">
           <div className="px-3 pb-2 pt-1 mb-1 border-b border-border/50">
             <p className="text-[10px] text-muted-foreground leading-snug">
-              Get your API key in <Link href="/account" className="text-primary hover:underline font-medium">Account Settings</Link>
+              Get your API key from <button onClick={() => { if (requireAuth("signin")) router.push("/profile"); }} className="text-primary hover:underline font-medium">Account Settings</button>
             </p>
           </div>
           <button
