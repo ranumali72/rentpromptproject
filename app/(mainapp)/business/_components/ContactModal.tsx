@@ -61,7 +61,7 @@ export default function ContactModal({
     if (!serverUrl) {
       // Misconfiguration — fail loudly in logs instead of POSTing to "undefined/...".
       console.error("NEXT_PUBLIC_PAYLOAD_SERVER_URL is not set; cannot submit business lead.");
-      toast.error("We can't submit your request right now. Please email community@rentprompts.com.");
+      toast.error("We can't submit your request right now. Please email business@rentprompts.com.");
       return;
     }
 

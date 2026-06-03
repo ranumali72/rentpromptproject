@@ -46,13 +46,18 @@ export default function BusinessFooter() {
 
           <div>
             <h5 className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#9892b0] mb-4">Company</h5>
-            <Link href="/business" className="block text-sm text-[#cdc8e0] hover:text-[#a78bfa] py-1.5">Business</Link>
-            <ContactTextLink className="block text-sm text-[#cdc8e0] hover:text-[#a78bfa] py-1.5">Book a call</ContactTextLink>
-            <Link href="/business#voices" className="block text-sm text-[#cdc8e0] hover:text-[#a78bfa] py-1.5">Customers</Link>
-            <Link href="/community" className="block text-sm text-[#cdc8e0] hover:text-[#a78bfa] py-1.5">Community</Link>
-            <ContactTextLink className="block text-sm text-[#cdc8e0] hover:text-[#a78bfa] py-1.5">Contact</ContactTextLink>
+            <Link href="/aboutus" className="block text-sm text-[#cdc8e0] hover:text-[#a78bfa] py-1.5">
+              Business
+            </Link>
+            <Link href="/aboutus" className="block text-sm text-[#cdc8e0] hover:text-[#a78bfa] py-1.5">
+              Book a call
+            </Link>
+            <Link href="/aboutus" className="block text-sm text-[#cdc8e0] hover:text-[#a78bfa] py-1.5">
+              Who we are
+            </Link>
           </div>
         </div>
+   
 
         <div className="flex justify-between flex-wrap gap-4 pt-7 border-t border-white/10 text-[13px] text-[#9892b0]">
           <span>© 2026 RentPrompts · Built by the community</span>
