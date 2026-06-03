@@ -465,8 +465,8 @@ const VideoModelDetails = () => {
   const getPriceLabel = () => {
     const commission = model.commision || model.commission || 0;
     if (isFree) return "Free";
-    if (model.costPerSecond && model.costPerSecond > 0) return `${model.costPerSecond + commission} joules / second`;
-    return `${model.cost + commission} joules / generation`;
+    if (model.costPerSecond && model.costPerSecond > 0) return `${Number((model.costPerSecond + commission).toFixed(2))} joules / second`;
+    return `${Number((model.cost + commission).toFixed(2))} joules / generation`;
   };
 
   return (

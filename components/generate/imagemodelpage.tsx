@@ -512,18 +512,18 @@ const ImageModelDetails = () => {
     const commission = model.commision || model.commission || 0;
     if (isFree) return "Free";
     if (model.type === "text") {
-      if (model.inputTokenRate) return `${model.inputTokenRate + commission} joules / 1K tokens`;
-      return `${model.cost + commission} joules / generation`;
+      if (model.inputTokenRate) return `${Number((model.inputTokenRate + commission).toFixed(2))} joules / 1K tokens`;
+      return `${Number((model.cost + commission).toFixed(2))} joules / generation`;
     }
     if (model.type === "image") {
-      if (model.baseImageRate) return `${model.baseImageRate + commission} joules / generation`;
-      return `${model.cost + commission} joules / generation`;
+      if (model.baseImageRate) return `${Number((model.baseImageRate + commission).toFixed(2))} joules / generation`;
+      return `${Number((model.cost + commission).toFixed(2))} joules / generation`;
     }
     if (model.type === "audio" || model.type === "video") {
-      if (model.costPerSecond) return `${model.costPerSecond + commission} joules / second`;
-      return `${model.cost + commission} joules / generation`;
+      if (model.costPerSecond) return `${Number((model.costPerSecond + commission).toFixed(2))} joules / second`;
+      return `${Number((model.cost + commission).toFixed(2))} joules / generation`;
     }
-    return `${model.cost + commission} joules / generation`;
+    return `${Number((model.cost + commission).toFixed(2))} joules / generation`;
   };
 
   return (
