@@ -179,8 +179,8 @@ export default function AboutPage() {
               Six products. Six services.{" "}
               <em className="not-italic italic text-[#a78bfa]">One platform.</em>
             </h2>
-            <p className="mt-5 max-w-[620px] text-[17px] leading-[1.55] text-[#9892b0]">
-              Buy a finished product and self-host it in a day. Or hire us as your execution partner. Use one, use all — same ecosystem, your cloud or ours.
+            <p className="mt-5 max-w-[560px] text-[17px] leading-[1.55] text-[#9892b0]">
+              Buy a finished product, or hire us to build it. Same platform — your cloud or ours.
             </p>
           </Reveal>
 

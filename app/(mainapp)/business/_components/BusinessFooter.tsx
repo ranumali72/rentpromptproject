@@ -56,13 +56,6 @@ export default function BusinessFooter() {
 
         <div className="flex justify-between flex-wrap gap-4 pt-7 border-t border-white/10 text-[13px] text-[#9892b0]">
           <span>© 2026 RentPrompts · Built by the community</span>
-          <span className="inline-flex items-center gap-2">
-            v.2026.05
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80] shadow-[0_0_8px_#4ade80] animate-pulse" />
-              all systems green
-            </span>
-          </span>
         </div>
       </div>
     </footer>

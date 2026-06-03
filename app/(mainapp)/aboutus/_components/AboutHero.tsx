@@ -128,16 +128,32 @@ export default function AboutHero() {
             />
           </h1>
 
-          {/* Supporting subheadline — fades in once the headline finishes typing */}
+          {/* One clean line — fades in once the headline finishes typing */}
           <motion.p
             initial={reduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
             animate={showCta ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto mt-8 max-w-[640px] text-[clamp(16px,1.5vw,19px)] leading-[1.55] text-[#cdc8e0] max-[720px]:mt-6"
+            className="mx-auto mt-8 max-w-[560px] text-[clamp(16px,1.5vw,19px)] leading-[1.5] text-[#cdc8e0] max-[720px]:mt-6"
           >
-            Six self-hostable AI products and an expert execution team — one platform your business can deploy
-            in a day, run on your own cloud, and own end to end. No lock-in.
+            Deploy production-ready AI products in a day — on your own cloud.
           </motion.p>
+
+          {/* Scannable proof chips instead of a dense paragraph */}
+          <motion.div
+            initial={reduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
+            animate={showCta ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+            transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto mt-6 flex max-w-[640px] flex-wrap items-center justify-center gap-x-6 gap-y-2.5"
+          >
+            {["Self-hostable", "Deploy in 24h", "No vendor lock-in", "Built for production"].map((f) => (
+              <span key={f} className="inline-flex items-center gap-2 text-[13.5px] font-medium text-[#cdc8e0]">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 6L9 17l-5-5" />
+                </svg>
+                {f}
+              </span>
+            ))}
+          </motion.div>
 
           {/* Two buttons matching the dark business theme (cream primary + ghost secondary) */}
           <div className={`mt-9 flex flex-wrap items-center justify-center gap-3 transition-opacity duration-500 ${showCta ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
