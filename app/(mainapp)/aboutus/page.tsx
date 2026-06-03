@@ -30,7 +30,7 @@ const TEAM = [
     accent: "violet" as const,
     src: "/images/team/rahul_tomar.jpg",
     onlyImage: true,
-    linkedin: "https://www.linkedin.com/search/results/all/?keywords=Rahul+Singh+Tomar+Rentprompts",
+    linkedin: "https://www.linkedin.com/in/singhrahultomar/",
   },
   {
     name: "Vishal Patidar",
@@ -39,7 +39,7 @@ const TEAM = [
     accent: "amber" as const,
     src: "/images/team/vishal_patidar.jpg",
     onlyImage: true,
-    linkedin: "https://www.linkedin.com/search/results/all/?keywords=Vishal+Patidar+Rentprompts",
+    linkedin: "https://www.linkedin.com/in/vishal-patidar-cofounder-rentprompts/",
   },
   {
     name: "Ankur Gujar",
@@ -48,7 +48,7 @@ const TEAM = [
     accent: "violet" as const,
     src: "/images/team/ankur_gujar.png",
     onlyImage: true,
-    linkedin: "https://www.linkedin.com/search/results/all/?keywords=Ankur+Gurjar+Rentprompts",
+    linkedin: "https://www.linkedin.com/in/aliveankur/",
   },
 ];
 
