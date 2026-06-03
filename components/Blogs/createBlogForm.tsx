@@ -135,6 +135,47 @@ const ReactQuill = dynamic(
               true,
             );
           }
+
+          // Register header with all 6 levels
+          const Header = Quill.import("formats/header");
+          Header.whitelist = [1, 2, 3, 4, 5, 6];
+          Quill.register(Header, true);
+
+          // Register style-based attributors for color, background, and size
+          const ColorStyle = Quill.import("attributors/style/color");
+          Quill.register(ColorStyle, true);
+
+          const BackgroundStyle = Quill.import("attributors/style/background");
+          Quill.register(BackgroundStyle, true);
+
+          const SizeStyle = Quill.import("attributors/style/size");
+          Quill.register(SizeStyle, true);
+
+          // Register TableEmbed to preserve tables
+          const BlockEmbed = Quill.import("blots/block/embed");
+          class TableEmbed extends BlockEmbed {
+            static create(value: any) {
+              const node = super.create() as HTMLElement;
+              if (typeof value === "string") {
+                node.innerHTML = value;
+              } else if (value instanceof HTMLElement) {
+                node.innerHTML = value.innerHTML;
+                // Copy all attributes (like class, style, border, etc.)
+                for (let i = 0; i < value.attributes.length; i++) {
+                  const attr = value.attributes[i];
+                  node.setAttribute(attr.name, attr.value);
+                }
+              }
+              return node;
+            }
+
+            static value(node: HTMLElement) {
+              return node.innerHTML;
+            }
+          }
+          TableEmbed.blotName = "tableEmbed";
+          TableEmbed.tagName = "table";
+          Quill.register(TableEmbed, true);
         } catch (error) {
           console.error("Failed to extend Quill image formats:", error);
         }
@@ -412,27 +453,76 @@ const BlogMultiStepForm = ({ user }) => {
     try {
       const text = await file.text();
 
-      // Extract first H1 heading as title
-      const titleMatch = text.match(/^#\s+(.+)/m);
-      const extractedTitle = titleMatch
-        ? titleMatch[1].trim()
-        : file.name.replace(/\.md$/, "");
+      let mdContent = text;
+      let yamlMetadata: Record<string, string> = {};
 
-      // Remove the first H1 heading from body so it doesn't repeat in editor
-      const bodyText = titleMatch ? text.replace(/^#\s+.+\n?/, "") : text;
+      // Match and strip YAML frontmatter block
+      const frontmatterMatch = text.match(/^\s*---\r?\n([\s\S]*?)\r?\n---\r?\n/);
+      if (frontmatterMatch) {
+        const yamlText = frontmatterMatch[1];
+        mdContent = text.replace(frontmatterMatch[0], "");
 
-      // Extract synopsis: first non-empty paragraph, plain text, up to 40 words
-      const firstParagraph = bodyText
-        .split(/\n\n+/)
-        .map((p) => p.trim())
-        .find((p) => p && !p.startsWith("#") && !p.startsWith("```"));
-      const plainSynopsis = (firstParagraph ?? "")
-        .replace(/[*_`#>~\[\]!]/g, "")
-        .replace(/\(https?:\/\/[^\)]+\)/g, "")
-        .trim();
-      const synopsis = plainSynopsis.split(/\s+/).slice(0, 40).join(" ");
+        // Simple key-value YAML parser
+        const lines = yamlText.split("\n");
+        lines.forEach((line) => {
+          const colonIndex = line.indexOf(":");
+          if (colonIndex !== -1) {
+            const key = line.substring(0, colonIndex).trim().toLowerCase();
+            let value = line.substring(colonIndex + 1).trim();
+            // Remove wrapping quotes if present
+            if (
+              (value.startsWith('"') && value.endsWith('"')) ||
+              (value.startsWith("'") && value.endsWith("'"))
+            ) {
+              value = value.substring(1, value.length - 1);
+            }
+            yamlMetadata[key] = value;
+          }
+        });
+      }
 
-      // Convert markdown body to HTML for Quill
+      // Extract title: prioritize frontmatter title, fallback to first H1, then filename
+      let extractedTitle = yamlMetadata["title"] || "";
+      if (!extractedTitle) {
+        const titleMatch = mdContent.match(/^#\s+(.+)/m);
+        extractedTitle = titleMatch
+          ? titleMatch[1].trim()
+          : file.name.replace(/\.md$/, "");
+      }
+
+      // Remove the first H1 heading from the body so it doesn't repeat in the editor
+      const titleMatch = mdContent.match(/^#\s+(.+)/m);
+      const bodyText = titleMatch ? mdContent.replace(/^#\s+.+\n?/, "") : mdContent;
+
+      // Extract synopsis: prioritize frontmatter description/excerpt, fallback to first paragraph
+      let synopsis = yamlMetadata["metadescription"] || yamlMetadata["description"] || yamlMetadata["excerpt"] || "";
+      if (!synopsis) {
+        const firstParagraph = bodyText
+          .split(/\n\n+/)
+          .map((p) => p.trim())
+          .find((p) => p && !p.startsWith("#") && !p.startsWith("```"));
+        const plainSynopsis = (firstParagraph ?? "")
+          .replace(/[*_`#>~\[\]!]/g, "")
+          .replace(/\(https?:\/\/[^\)]+\)/g, "")
+          .trim();
+        synopsis = plainSynopsis.split(/\s+/).slice(0, 40).join(" ");
+      }
+
+      // Extract reading time (time or readingtime)
+      let readingTime = yamlMetadata["readingtime"] || yamlMetadata["time"] || "";
+      if (readingTime) {
+        readingTime = readingTime.replace(/\D/g, "");
+      }
+
+      // Extract tags: check if matches any whitelist tag
+      let tags = yamlMetadata["tags"] || "";
+      if (tags.startsWith("[") && tags.endsWith("]")) {
+        tags = tags.substring(1, tags.length - 1);
+      }
+      const tagList = tags.split(",").map((t) => t.trim().toLowerCase());
+      const matchedTag = tagOptions.find((opt) => tagList.includes(opt.value))?.value || "";
+
+      // Convert clean markdown body (excluding frontmatter) to HTML for Quill
       const converter = new showdown.Converter({
         tables: true,
         ghCodeBlocks: true,
@@ -447,10 +537,13 @@ const BlogMultiStepForm = ({ user }) => {
         title: extractedTitle,
         content: synopsis,
         richText: html,
+        time: readingTime || prev.time,
+        tags: matchedTag || prev.tags,
       }));
 
       toast.success("Markdown file imported! Review and edit before publishing.");
-    } catch {
+    } catch (err) {
+      console.error(err);
       toast.error("Failed to read the file. Please try again.");
     }
 
@@ -1009,6 +1102,11 @@ const BlogMultiStepForm = ({ user }) => {
     "bold",
     "italic",
     "underline",
+    "strike",
+    "blockquote",
+    "code",
+    "code-block",
+    "divider",
     "color",
     "background",
     "link",
@@ -1018,6 +1116,7 @@ const BlogMultiStepForm = ({ user }) => {
     "float",
     "display",
     "margin",
+    "tableEmbed",
   ];
 
   // Helper function to check if image source is base64
@@ -1715,44 +1814,45 @@ const BlogMultiStepForm = ({ user }) => {
   const htmlWithStyles = `<style>
   /* Quill Editor Styles - matching ReactQuill output */
   .ql-editor { line-height: 1.42; }
-  .ql-editor p, p { margin: 0; padding: 0; line-height: 1.42; }
-  .ql-editor h1, h1 { font-size: 2em; font-weight: bold; line-height: 1.2; margin: 0; padding: 0; }
-  .ql-editor h2, h2 { font-size: 1.5em; font-weight: bold; line-height: 1.2; margin: 0; padding: 0; }
-  .ql-editor h3, h3 { font-size: 1.3em; font-weight: bold; line-height: 1.2; margin: 0; padding: 0; }
-  .ql-editor h4, h4 { font-size: 1.1em; font-weight: bold; line-height: 1.2; margin: 0; padding: 0; }
-  .ql-editor h5, h5 { font-size: 1em; font-weight: bold; line-height: 1.2; margin: 0; padding: 0; }
-  .ql-editor h6, h6 { font-size: 0.9em; font-weight: bold; line-height: 1.2; margin: 0; padding: 0; }
-  .ql-editor ul, ul { list-style-type: disc; padding-left: 1.5em; margin: 0; }
-  .ql-editor ol, ol { list-style-type: decimal; padding-left: 1.5em; margin: 0; counter-reset: list-0; }
-  .ql-editor li, li { padding-left: 0; line-height: 1.42; }
-  /* Custom bullet styles — unscoped for preview panel */
-  ul[data-bullet-type] { list-style: none !important; padding-left: 1.5em; }
-  ul[data-bullet-type] > li { padding-left: 1.4em; position: relative; }
-  ul[data-bullet-type] > li::before { position: absolute; left: 0; width: 1.2em; text-align: center; }
-  ul[data-bullet-type="circle"] > li::before  { content: "○"; }
-  ul[data-bullet-type="square"] > li::before  { content: "■"; }
-  ul[data-bullet-type="disclosure"] > li::before { content: "▸"; }
-  ul[data-bullet-type="arrow"] > li::before   { content: "→"; }
-  ul[data-bullet-type="star"] > li::before    { content: "★"; }
-  ul[data-bullet-type="check"] > li::before   { content: "✓"; }
-  ul[data-bullet-type="cross"] > li::before   { content: "✗"; }
-  ul[data-bullet-type="dash"] > li::before    { content: "–"; }
-  ul[data-bullet-type="diamond"] > li::before { content: "◆"; }
-  ul[data-bullet-type="smiley"] > li::before  { content: "☺"; }
-  ul[data-bullet-type="solidarrow"] > li::before { content: "➤"; }
-  .ql-editor li:not(.ql-direction-rtl), li:not(.ql-direction-rtl) { padding-left: 0; }
-  .ql-editor strong, strong { font-weight: bold; }
-  .ql-editor em, em { font-style: italic; }
-  .ql-editor u, u { text-decoration: underline; }
-  .ql-editor s, s { text-decoration: line-through; }
-  .ql-editor a, a { color: #06c; text-decoration: underline; cursor: pointer; }
-  .ql-editor a:hover, a:hover { text-decoration: underline; }
-  .ql-editor img, img { max-width: 100%; height: auto; display: block; margin: 10px 0; }
+  .blog-preview-content { white-space: normal !important; }
+  .ql-editor p, .blog-preview-content p { margin: 0 0 1.2em 0; padding: 0; line-height: 1.42; }
+  .ql-editor h1, .blog-preview-content h1 { font-size: 2em; font-weight: bold; line-height: 1.2; margin: 0 0 0.8em 0; padding: 0; }
+  .ql-editor h2, .blog-preview-content h2 { font-size: 1.5em; font-weight: bold; line-height: 1.2; margin: 0 0 0.8em 0; padding: 0; }
+  .ql-editor h3, .blog-preview-content h3 { font-size: 1.3em; font-weight: bold; line-height: 1.2; margin: 0 0 0.8em 0; padding: 0; }
+  .ql-editor h4, .blog-preview-content h4 { font-size: 1.1em; font-weight: bold; line-height: 1.2; margin: 0 0 0.8em 0; padding: 0; }
+  .ql-editor h5, .blog-preview-content h5 { font-size: 1em; font-weight: bold; line-height: 1.2; margin: 0 0 0.8em 0; padding: 0; }
+  .ql-editor h6, .blog-preview-content h6 { font-size: 0.9em; font-weight: bold; line-height: 1.2; margin: 0 0 0.8em 0; padding: 0; }
+  .ql-editor ul, .blog-preview-content ul { list-style-type: disc; padding-left: 1.5em; margin: 0 0 1.2em 0; }
+  .ql-editor ol, .blog-preview-content ol { list-style-type: decimal; padding-left: 1.5em; margin: 0 0 1.2em 0; counter-reset: list-0; }
+  .ql-editor li, .blog-preview-content li { padding-left: 0; line-height: 1.42; margin-bottom: 0.3em; }
+  /* Custom bullet styles — scoped for preview panel */
+  .ql-editor ul[data-bullet-type], .blog-preview-content ul[data-bullet-type] { list-style: none !important; padding-left: 1.5em; }
+  .ql-editor ul[data-bullet-type] > li, .blog-preview-content ul[data-bullet-type] > li { padding-left: 1.4em; position: relative; }
+  .ql-editor ul[data-bullet-type] > li::before, .blog-preview-content ul[data-bullet-type] > li::before { position: absolute; left: 0; width: 1.2em; text-align: center; }
+  .ql-editor ul[data-bullet-type="circle"] > li::before, .blog-preview-content ul[data-bullet-type="circle"] > li::before  { content: "○"; }
+  .ql-editor ul[data-bullet-type="square"] > li::before, .blog-preview-content ul[data-bullet-type="square"] > li::before  { content: "■"; }
+  .ql-editor ul[data-bullet-type="disclosure"] > li::before, .blog-preview-content ul[data-bullet-type="disclosure"] > li::before { content: "▸"; }
+  .ql-editor ul[data-bullet-type="arrow"] > li::before, .blog-preview-content ul[data-bullet-type="arrow"] > li::before   { content: "→"; }
+  .ql-editor ul[data-bullet-type="star"] > li::before, .blog-preview-content ul[data-bullet-type="star"] > li::before    { content: "★"; }
+  .ql-editor ul[data-bullet-type="check"] > li::before, .blog-preview-content ul[data-bullet-type="check"] > li::before   { content: "✓"; }
+  .ql-editor ul[data-bullet-type="cross"] > li::before, .blog-preview-content ul[data-bullet-type="cross"] > li::before   { content: "✗"; }
+  .ql-editor ul[data-bullet-type="dash"] > li::before, .blog-preview-content ul[data-bullet-type="dash"] > li::before    { content: "–"; }
+  .ql-editor ul[data-bullet-type="diamond"] > li::before, .blog-preview-content ul[data-bullet-type="diamond"] > li::before { content: "◆"; }
+  .ql-editor ul[data-bullet-type="smiley"] > li::before, .blog-preview-content ul[data-bullet-type="smiley"] > li::before  { content: "☺"; }
+  .ql-editor ul[data-bullet-type="solidarrow"] > li::before, .blog-preview-content ul[data-bullet-type="solidarrow"] > li::before { content: "➤"; }
+  .ql-editor li:not(.ql-direction-rtl), .blog-preview-content li:not(.ql-direction-rtl) { padding-left: 0; }
+  .ql-editor strong, .blog-preview-content strong { font-weight: bold; }
+  .ql-editor em, .blog-preview-content em { font-style: italic; }
+  .ql-editor u, .blog-preview-content u { text-decoration: underline; }
+  .ql-editor s, .blog-preview-content s { text-decoration: line-through; }
+  .ql-editor a, .blog-preview-content a { color: #06c; text-decoration: underline; cursor: pointer; }
+  .ql-editor a:hover, .blog-preview-content a:hover { text-decoration: underline; }
+  .ql-editor img, .blog-preview-content img { max-width: 100%; height: auto; display: block; margin: 10px 0 1.2em 0; }
   /* Floated image margins to prevent text sticking during preview */
   .ql-editor img[style*="float:left"], 
   .ql-editor img[style*="float: left"],
-  img[style*="float:left"],
-  img[style*="float: left"] { 
+  .blog-preview-content img[style*="float:left"],
+  .blog-preview-content img[style*="float: left"] { 
     float: left !important; 
     margin-right: 1rem !important; 
     margin-bottom: 0.5rem !important;
@@ -1761,23 +1861,26 @@ const BlogMultiStepForm = ({ user }) => {
   }
   .ql-editor img[style*="float:right"], 
   .ql-editor img[style*="float: right"],
-  img[style*="float:right"],
-  img[style*="float: right"] { 
+  .blog-preview-content img[style*="float:right"],
+  .blog-preview-content img[style*="float: right"] { 
     float: right !important; 
     margin-left: 1rem !important; 
     margin-bottom: 0.5rem !important;
     margin-right: 0 !important;
     margin-top: 0.5rem !important;
   }
-  .ql-editor blockquote, blockquote { border-left: 4px solid #ccc; margin: 0; padding-left: 16px; font-style: italic; }
-  .ql-editor pre, pre { background-color: #23241f; color: #f8f8f2; padding: 10px; border-radius: 3px; overflow: auto; white-space: pre-wrap; }
-  .ql-editor code, code { background-color: #f0f0f0; padding: 2px 4px; border-radius: 3px; font-family: monospace; }
-  .ql-editor .ql-align-center, .ql-align-center { text-align: center; }
-  .ql-editor .ql-align-right, .ql-align-right { text-align: right; }
-  .ql-editor .ql-align-justify, .ql-align-justify { text-align: justify; }
+  .ql-editor blockquote, .blog-preview-content blockquote { border-left: 4px solid #ccc; margin: 0 0 1.2em 0; padding-left: 16px; font-style: italic; }
+  .ql-editor pre, .blog-preview-content pre { background-color: #23241f; color: #f8f8f2; padding: 10px; border-radius: 3px; margin: 0 0 1.2em 0; overflow: auto; white-space: pre-wrap; }
+  .ql-editor code, .blog-preview-content code { background-color: #f0f0f0; padding: 2px 4px; border-radius: 3px; font-family: monospace; }
+  .ql-editor .ql-align-center, .blog-preview-content .ql-align-center { text-align: center; }
+  .ql-editor .ql-align-right, .blog-preview-content .ql-align-right { text-align: right; }
+  .ql-editor .ql-align-justify, .blog-preview-content .ql-align-justify { text-align: justify; }
   /* Ensure proper spacing between blocks */
-  .ql-editor > *, * { margin-bottom: 0; }
-  .ql-editor > * + *, * + * { margin-top: 0; }
+  .ql-editor > *, .blog-preview-content > * { margin-bottom: 1.2em; margin-top: 0; }
+  /* Table styles */
+  .ql-editor table, .blog-preview-content table { border-collapse: collapse; width: 100%; margin: 15px 0 1.2em 0; border: 1px solid #444; }
+  .ql-editor th, .ql-editor td, .blog-preview-content th, .blog-preview-content td { border: 1px solid #444; padding: 8px 12px; text-align: left; }
+  .ql-editor th, .blog-preview-content th { background-color: #1e1b2e; font-weight: bold; }
 </style>${formData.richText}`;
 
   const confirmDelete = () => {
@@ -2088,6 +2191,10 @@ const BlogMultiStepForm = ({ user }) => {
                           className="ql-underline min-h-0"
                           type="button"
                         />
+                        <button className="ql-strike min-h-0" type="button" />
+                        <button className="ql-blockquote min-h-0" type="button" />
+                        <button className="ql-code min-h-0" type="button" />
+                        <button className="ql-code-block min-h-0" type="button" />
                         <QuillColorPicker
                           type="color"
                           icon={
@@ -2289,6 +2396,10 @@ const BlogMultiStepForm = ({ user }) => {
                           className="ql-underline min-h-0"
                           type="button"
                         />
+                        <button className="ql-strike min-h-0" type="button" />
+                        <button className="ql-blockquote min-h-0" type="button" />
+                        <button className="ql-code min-h-0" type="button" />
+                        <button className="ql-code-block min-h-0" type="button" />
                         <QuillColorPicker
                           type="color"
                           icon={
@@ -2569,7 +2680,7 @@ const BlogMultiStepForm = ({ user }) => {
                   </span>
                 </div>
                 <div
-                  className="text-white break-words whitespace-pre-wrap w-full overflow-auto"
+                  className="blog-preview-content text-white break-words whitespace-pre-wrap w-full overflow-auto"
                   dangerouslySetInnerHTML={{
                     __html: htmlWithStyles || "No content available yet.",
                   }}
@@ -2588,6 +2699,24 @@ const BlogMultiStepForm = ({ user }) => {
         message={`Are you sure want to cancel?`}
       />
       <style jsx global>{`
+        /* Spacing and formats for Quill editor */
+        .ql-editor p {
+          margin: 0 0 1.2em 0 !important;
+          line-height: 1.42;
+        }
+        .ql-editor h1 { font-size: 2em !important; font-weight: bold !important; margin: 0 0 0.8em 0 !important; }
+        .ql-editor h2 { font-size: 1.5em !important; font-weight: bold !important; margin: 0 0 0.8em 0 !important; }
+        .ql-editor h3 { font-size: 1.3em !important; font-weight: bold !important; margin: 0 0 0.8em 0 !important; }
+        .ql-editor h4 { font-size: 1.1em !important; font-weight: bold !important; margin: 0 0 0.8em 0 !important; }
+        .ql-editor h5 { font-size: 1.0em !important; font-weight: bold !important; margin: 0 0 0.8em 0 !important; }
+        .ql-editor h6 { font-size: 0.9em !important; font-weight: bold !important; margin: 0 0 0.8em 0 !important; }
+        .ql-editor blockquote { border-left: 4px solid #ccc !important; margin: 0 0 1.2em 0 !important; padding-left: 16px !important; font-style: italic !important; }
+        .ql-editor pre { background-color: #23241f !important; color: #f8f8f2 !important; padding: 10px !important; border-radius: 3px !important; margin: 0 0 1.2em 0 !important; overflow: auto !important; white-space: pre-wrap !important; }
+        .ql-editor code { background-color: #f0f0f0 !important; padding: 2px 4px !important; border-radius: 3px !important; font-family: monospace !important; }
+        .ql-editor table { border-collapse: collapse !important; width: 100% !important; margin: 15px 0 1.2em 0 !important; border: 1px solid #444 !important; }
+        .ql-editor th, .ql-editor td { border: 1px solid #444 !important; padding: 8px 12px !important; text-align: left !important; }
+        .ql-editor th { background-color: #1e1b2e !important; font-weight: bold !important; }
+
         /* Hide scrollbars for editor while preserving scroll functionality */
         .no-scrollbar::-webkit-scrollbar,
         .ql-snow .ql-editor::-webkit-scrollbar,

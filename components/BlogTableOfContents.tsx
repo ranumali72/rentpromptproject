@@ -10,49 +10,99 @@ export interface TocHeading {
 
 interface BlogTableOfContentsProps {
   headings: TocHeading[];
+  /** id of the element whose bottom the TOC should never travel past
+   *  (so it stops where the blog content ends, not at the footer). */
+  boundaryId?: string;
 }
 
-const BlogTableOfContents = ({ headings }: BlogTableOfContentsProps) => {
-  const [activeId, setActiveId] = useState<string>("");
-  const placeholderRef = useRef<HTMLDivElement>(null);
-  const [fixedStyle, setFixedStyle] = useState<React.CSSProperties>({
-    position: "fixed",
-    top: 96,
-    right: 16,
-    width: 280,
-    zIndex: 30,
-  });
-  const [mounted, setMounted] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(false);
+// Distance (px) from the top of the viewport where the TOC parks while sticky.
+const TOP_OFFSET = 112; // ~7rem, clears the fixed header
 
-  // Calculate fixed position from the placeholder's bounding rect
+const BlogTableOfContents = ({
+  headings,
+  boundaryId,
+}: BlogTableOfContentsProps) => {
+  const [activeId, setActiveId] = useState<string>("");
+  // The placeholder reserves the column space; the panel is positioned over it.
+  const placeholderRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [style, setStyle] = useState<React.CSSProperties>({
+    position: "static",
+  });
+
+  // Position the panel: follow the scroll (fixed) until the blog content ends,
+  // then pin it to the bottom of the content so it never overlaps the footer.
   const updatePosition = useCallback(() => {
-    if (!placeholderRef.current) return;
-    const rect = placeholderRef.current.getBoundingClientRect();
-    const left = rect.left + window.scrollX;
-    setIsDesktop(window.innerWidth >= 1024);
-    setFixedStyle({
-      position: "fixed",
-      top: 160,
-      left: left,
-      width: rect.width,
-      zIndex: 30,
-    });
-  }, []);
+    const placeholder = placeholderRef.current;
+    const panel = panelRef.current;
+    if (!placeholder || !panel) return;
+
+    // Only run the sticky logic on desktop where the column is shown.
+    if (window.innerWidth < 1024) {
+      setStyle({ position: "static" });
+      return;
+    }
+
+    const boundary = boundaryId
+      ? document.getElementById(boundaryId)
+      : placeholder.parentElement;
+    if (!boundary) return;
+
+    const placeholderRect = placeholder.getBoundingClientRect();
+    const boundaryRect = boundary.getBoundingClientRect();
+    const panelHeight = panel.offsetHeight;
+
+    // Where the panel would naturally sit (top of its column) in document space.
+    const columnTop = placeholderRect.top + window.scrollY;
+    // Bottom of the blog content in document space.
+    const boundaryBottom = boundaryRect.bottom + window.scrollY;
+    // The furthest-down document position the panel's top may reach so its
+    // bottom aligns with the end of the blog content.
+    const maxTop = boundaryBottom - panelHeight;
+    // Where the panel's top wants to be while sticky (in document space).
+    const desiredTop = window.scrollY + TOP_OFFSET;
+
+    const left = placeholderRect.left;
+    const width = placeholderRect.width;
+
+    if (desiredTop <= columnTop) {
+      // Above the column — sit naturally in flow.
+      setStyle({ position: "static" });
+    } else if (desiredTop >= maxTop) {
+      // Reached the end of the blog — pin to the bottom of the content.
+      setStyle({
+        position: "absolute",
+        top: maxTop - columnTop,
+        left: 0,
+        width,
+      });
+    } else {
+      // In between — follow the scroll.
+      setStyle({
+        position: "fixed",
+        top: TOP_OFFSET,
+        left,
+        width,
+        zIndex: 20,
+      });
+    }
+  }, [boundaryId]);
 
   useEffect(() => {
-    setMounted(true);
-    setIsDesktop(window.innerWidth >= 1024);
-    // Small delay to let layout settle
-    const t = setTimeout(updatePosition, 100);
+    if (headings.length === 0) return;
+    updatePosition();
+    window.addEventListener("scroll", updatePosition, { passive: true });
     window.addEventListener("resize", updatePosition);
+    // Recalculate once layout/images settle.
+    const t = setTimeout(updatePosition, 200);
     return () => {
       clearTimeout(t);
+      window.removeEventListener("scroll", updatePosition);
       window.removeEventListener("resize", updatePosition);
     };
-  }, [updatePosition]);
+  }, [updatePosition, headings]);
 
-  // Track active heading
+  // Track the active heading.
   const handleScroll = useCallback(() => {
     if (headings.length === 0) return;
     const scrollY = window.scrollY + 120;
@@ -75,58 +125,51 @@ const BlogTableOfContents = ({ headings }: BlogTableOfContentsProps) => {
 
   if (headings.length === 0) return null;
 
-  const panel = (
-    <div className="rounded-2xl border border-border bg-card/60 p-5 shadow-sm max-h-[80vh] overflow-y-hidden">
-      <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-4">
-        Table of Contents
-      </h2>
-      <nav aria-label="Table of contents">
-        <ul className="space-y-1">
-          {headings.map((h) => {
-            const isActive = activeId === h.id;
-            const indent = (h.level - 1) * 12;
-            return (
-              <li key={h.id} style={{ paddingLeft: `${indent}px` }}>
-                <a
-                  href={`#${h.id}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    const el = document.getElementById(h.id);
-                    if (el) {
-                      const top =
-                        el.getBoundingClientRect().top + window.scrollY - 100;
-                      window.scrollTo({ top, behavior: "smooth" });
-                    }
-                    setActiveId(h.id);
-                  }}
-                  className={`block rounded-md px-2 py-1 text-sm leading-snug text-muted-foreground transition-colors duration-200 hover:text-foreground hover:bg-accent/60 ${
-                    isActive ? "font-normal" : ""
-                  }`}
-                >
-                  {h.text}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-    </div>
-  );
-
   return (
-    <>
-      {/* Placeholder keeps the aside column width reserved in the layout */}
-      <div ref={placeholderRef} className="w-full mt-10 invisible">
-        {panel}
+    // Relative wrapper lets us absolutely-pin the panel to the column bottom.
+    <div ref={placeholderRef} className="relative w-full">
+      <div
+        ref={panelRef}
+        style={style}
+        className="rounded-2xl border border-border bg-card/60 p-5 shadow-sm max-h-[calc(100vh-9rem)] overflow-y-auto no-scrollbar"
+      >
+        <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-4">
+          Table of Contents
+        </h2>
+        <nav aria-label="Table of contents">
+          <ul className="space-y-1">
+            {headings.map((h) => {
+              const isActive = activeId === h.id;
+              const indent = (h.level - 1) * 12;
+              return (
+                <li key={h.id} style={{ paddingLeft: `${indent}px` }}>
+                  <a
+                    href={`#${h.id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      const el = document.getElementById(h.id);
+                      if (el) {
+                        const top =
+                          el.getBoundingClientRect().top + window.scrollY - 100;
+                        window.scrollTo({ top, behavior: "smooth" });
+                      }
+                      setActiveId(h.id);
+                    }}
+                    className={`block rounded-md px-2 py-1 text-sm leading-snug transition-colors duration-200 hover:text-accent-foreground hover:bg-accent/60 ${
+                      isActive
+                        ? "bg-accent text-accent-foreground font-medium"
+                        : "text-muted-foreground"
+                    }`}
+                  >
+                    {h.text}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
       </div>
-
-      {/* Fixed panel — only on desktop, always visible on screen */}
-      {mounted && isDesktop && (
-        <div style={fixedStyle}>
-          {panel}
-        </div>
-      )}
-    </>
+    </div>
   );
 };
 
