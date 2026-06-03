@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Product } from "../_data";
+import { Product, PRODUCTS, SERVICES } from "../_data";
 import { ArrowRight, ArrowLeft, Btn, Eyebrow, FmtEm } from "./ui";
 import CtaButton from "./CtaButton";
 import HeroVisual from "./HeroVisuals";
@@ -217,6 +217,68 @@ export default function LandingPage({
         </section>
       )}
 
+      {/* ============================== COMPLEMENTARY (rich, non-card editorial) ============================== */}
+      <section className="border-t border-white/10 bg-[#0a0414] py-20 max-[720px]:py-14">
+        <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
+          <Reveal>
+            <Eyebrow accent="amber">Complementary</Eyebrow>
+            <h2 className="font-display text-[clamp(26px,3.2vw,40px)] font-normal tracking-[-0.02em] text-[#f5f1ea]">
+              Works with <em className="not-italic italic text-[#a78bfa]">other parts</em> of the stack.
+            </h2>
+            <p className="mt-3 max-w-[620px] text-[15.5px] text-[#9892b0]">
+              Most teams pair this with one or two adjacent products or services. Your cloud or on-prem — the same guarantees apply.
+            </p>
+          </Reveal>
+
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {getComplements(item, kind).map((c, i) => (
+              <Link
+                key={i}
+                href={`/business/${kind}/${c.slug}`}
+                className="group flex flex-col justify-between rounded-xl border border-white/10 bg-[#120822] p-6 transition hover:border-white/25"
+              >
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f59e0b]/70">{c.num}</div>
+                  <div className="mt-2 font-display text-[20px] tracking-[-0.015em] text-[#f5f1ea]">
+                    {c.name}<em className="not-italic italic text-[#a78bfa]">{c.nameEm}</em>
+                  </div>
+                  <p className="mt-2 line-clamp-3 text-[13.5px] leading-[1.55] text-[#b8b2cc]">{c.short}</p>
+                </div>
+                <div className="mt-5 text-[12px] font-mono text-[#a78bfa] group-hover:underline">Explore →</div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ============================== YOUR TERMS (delivery reminder) ============================== */}
+      <section className="py-16 max-[720px]:py-12">
+        <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
+          <Reveal>
+            <div className="mx-auto max-w-[760px]">
+              <Eyebrow>Run it your way</Eyebrow>
+              <div className="font-display text-[clamp(22px,2.8vw,30px)] tracking-[-0.015em] text-[#f5f1ea]">
+                Same {kind === "products" ? "product" : "service"}, four delivery models. Pick the one that fits your security policy.
+              </div>
+              <div className="mt-6 grid grid-cols-2 gap-3 text-sm text-[#cdc8e0] sm:grid-cols-4">
+                {[
+                  { icon: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z", label: "Cloud Hosted" },
+                  { icon: "M3 3h18v18H3zM3 9h18M9 21V9", label: "Self-Hosted" },
+                  { icon: "M12 2v6M12 16v6M2 12h6M16 12h6", label: "On-Premise" },
+                  { icon: "M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2", label: "White-Label" },
+                ].map((d, i) => (
+                  <div key={i} className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.015] px-4 py-3">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#a78bfa" strokeWidth="1.8"><path d={d.icon} /></svg>
+                    <span>{d.label}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-4 text-xs text-[#9892b0]">Full control. Full security. Your data never has to leave.</p>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       {/* ============================== CTA ============================== */}
       <section className="py-24 max-[720px]:py-16">
         <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
@@ -245,6 +307,20 @@ export default function LandingPage({
       </section>
     </>
   );
+}
+
+/* Small helper: pick 3 complementary items (different from current) for the editorial complements block */
+function getComplements(current: Product, kind: "products" | "services"): Product[] {
+  const pool = kind === "products" ? PRODUCTS : SERVICES;
+  const others = pool.filter((p) => p.slug !== current.slug);
+  // Prefer a balanced spread: take first 3 after current index, wrap around
+  const start = (pool.findIndex((p) => p.slug === current.slug) + 1) % pool.length;
+  const picked: Product[] = [];
+  for (let i = 0; i < others.length && picked.length < 3; i++) {
+    const candidate = pool[(start + i) % pool.length];
+    if (candidate.slug !== current.slug) picked.push(candidate);
+  }
+  return picked.slice(0, 3);
 }
 
 /* Editorial section marker — index numeral + hairline + mono label. */

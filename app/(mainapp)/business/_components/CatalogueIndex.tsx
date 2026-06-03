@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { PRODUCTS, SERVICES } from "../_data";
-import ReferenceShowcase from "./ReferenceShowcase";
+import { PRODUCTS, SERVICES, type Product } from "../_data";
 import { Reveal } from "./motion";
-import { Btn, ArrowRight, ArrowLeft } from "./ui";
+import { Btn, ArrowRight, ArrowLeft, Eyebrow, CheckIcon } from "./ui";
 import CtaButton from "./CtaButton";
 
 type Kind = "products" | "services";
@@ -191,10 +190,10 @@ export default function CatalogueIndex({ kind }: { kind: Kind }) {
         </div>
       </section>
 
-      {/* ============================== GRID ============================== */}
+      {/* ============================== EDITORIAL CATALOGUE (landing/about style, not cards) ============================== */}
       <section className="pb-24 pt-8 max-[720px]:pb-16">
         <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
-          <ReferenceShowcase kind={kind} variant="full" />
+          <EditorialList kind={kind} items={items} />
         </div>
       </section>
 
@@ -237,5 +236,126 @@ function CornerTicks() {
       <span className={`${base} bottom-2 left-2 border-b border-l`} />
       <span className={`${base} bottom-2 right-2 border-b border-r`} />
     </>
+  );
+}
+
+/* =====================================================================
+   EDITORIAL LIST — Rich, landing/about-page style vertical entries.
+   No "cards". Stacked prose + visuals + key points + direct deep link.
+   Mirrors the depth and flow of a traditional product landing or about page.
+   ===================================================================== */
+function EditorialList({ kind, items }: { kind: "products" | "services"; items: Product[] }) {
+  const baseHref = `/business/${kind}`;
+  const isProducts = kind === "products";
+
+  return (
+    <div className="space-y-14">
+      {items.map((item, idx) => {
+        const href = `${baseHref}/${item.slug}`;
+        const title = `${item.name}${item.nameEm}`.trim();
+        const lede = item.hero?.lede || item.short;
+        const stats = item.hero?.metas || [];
+        const bodyPoints = item.body.kind === "checks" ? (item.body.checks || []) : (item.body.features || []).map((f) => f.title);
+        const teaserPoints = bodyPoints.slice(0, 4);
+
+        return (
+          <div key={item.slug} className="group border-b border-white/10 pb-14 last:border-b-0 last:pb-0">
+            <div className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-12">
+              {/* Left: visual / emblematic block (editorial, not card) */}
+              <div className="lg:col-span-5">
+                <Link href={href} className="block overflow-hidden rounded-2xl border border-white/10 bg-[#120822] transition hover:border-white/20" style={{ aspectRatio: "16 / 9" }}>
+                  {/* Use the product image if present; graceful fallback to icon treatment */}
+                  <div className="relative h-full w-full">
+                    <img
+                      src={`/images/${item.slug}.png`}
+                      alt={title}
+                      className="absolute inset-0 h-full w-full object-cover opacity-90 transition duration-700 group-hover:scale-[1.015]"
+                      onError={(e) => {
+                        // graceful: hide img, show icon layer
+                        (e.currentTarget as HTMLImageElement).style.display = "none";
+                      }}
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-black/30 to-black/60 p-8">
+                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-white/5 text-[#a78bfa]">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6}>
+                          <path d={item.iconPath} />
+                        </svg>
+                      </div>
+                    </div>
+                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.12em] text-white/60">
+                      <span>{isProducts ? "Product" : "Service"} / {item.num}</span>
+                      <span className="text-[#f59e0b]">Full details →</span>
+                    </div>
+                  </div>
+                </Link>
+              </div>
+
+              {/* Right: rich editorial content block */}
+              <div className="lg:col-span-7">
+                <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.2em] text-[#f59e0b]/80">
+                  <span>{(idx + 1).toString().padStart(2, "0")}</span>
+                  <span className="h-px w-8 bg-white/20" />
+                  <span>{isProducts ? "Product" : "Service track"}</span>
+                </div>
+
+                <h3 className="mt-3 font-display text-[clamp(26px,3.2vw,36px)] font-normal tracking-[-0.025em] text-[#f5f1ea]">
+                  {item.name}
+                  <em className="not-italic italic text-[#a78bfa]">{item.nameEm}</em>
+                </h3>
+
+                <p className="mt-3 max-w-[52ch] text-[15.5px] leading-[1.65] text-[#cdc8e0]">{lede}</p>
+
+                {/* Key stats row — pulled from authored hero data, like ref metas */}
+                {stats.length > 0 && (
+                  <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    {stats.slice(0, 3).map((m, i) => (
+                      <div key={i} className="rounded-lg border border-white/10 bg-white/[0.015] px-4 py-3">
+                        <div className="font-display text-[21px] leading-none tracking-[-0.02em] text-[#f5f1ea]">
+                          {m.num}
+                          <em className="not-italic italic text-[#f59e0b]">{m.numEm}</em>
+                          {m.numTail}
+                        </div>
+                        <div className="mt-1.5 text-[11px] text-[#9892b0]">{m.label}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Teaser points — editorial checklist style, not card features */}
+                {teaserPoints.length > 0 && (
+                  <div className="mt-6">
+                    <div className="mb-2 text-[11px] font-mono uppercase tracking-[0.16em] text-[#a78bfa]/70">What it delivers</div>
+                    <ul className="grid grid-cols-1 gap-y-1.5 text-[14.5px] leading-[1.55] text-[#cdc8e0] sm:grid-cols-2">
+                      {teaserPoints.map((pt, i) => (
+                        <li key={i} className="flex items-start gap-2.5">
+                          <span className="mt-1.5 inline-block h-1 w-1 flex-none rounded-full bg-[#a78bfa]" />
+                          <span>{typeof pt === "string" ? pt : (pt as any).title}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Tags + primary deep link — clean, not pill heavy */}
+                <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <div className="flex flex-wrap gap-1.5">
+                    {item.tags.slice(0, 5).map((t) => (
+                      <span key={t} className="rounded-full border border-white/15 px-3 py-0.5 text-[11px] text-[#b8b2cc]">{t}</span>
+                    ))}
+                  </div>
+
+                  <Link
+                    href={href}
+                    className="inline-flex items-center gap-2 font-mono text-[13px] font-semibold text-[#a78bfa] transition hover:text-[#c4b5fd]"
+                  >
+                    View full {isProducts ? "product" : "service"} page <ArrowRight />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 }
