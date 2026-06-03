@@ -202,8 +202,6 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   const [likeCount, setLikeCount] = useState(likes || likes_length || 0);
   const [loading, setLoading] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  // Guard: prevent duplicate in-flight like requests without dimming the UI
-  const likeInFlightRef = useRef(false);
   const redirectToSignIn = useRedirectToSignIn();
   const { user: contextUser } = useUser();
   const activeUser = contextUser || propUser;
@@ -305,22 +303,18 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       return;
     }
 
-    // Prevent duplicate in-flight calls (no UI dim — optimistic update already ran)
-    if (likeInFlightRef.current) return;
-    likeInFlightRef.current = true;
-
     // Save previous state for potential rollback
     const previousIsLiked = isLiked;
     const previousLikeCount = likeCount;
 
-    // Optimistically update the UI states immediately — this is the "fast" part
+    // Optimistically update the UI states immediately
     const optimisticIsLiked = !previousIsLiked;
     const optimisticLikeCount = Math.max(0, previousLikeCount + (optimisticIsLiked ? 1 : -1));
 
     setIsLiked(optimisticIsLiked);
     setLikeCount(optimisticLikeCount);
 
-    // Propagate optimistic update to parent immediately
+    // Call onLikeChange immediately to update parent state optimistically
     if (onLikeChange && activeUser?.id) {
       const updatedUserIds = optimisticIsLiked
         ? [...(likes_user_id || []), activeUser.id].filter(
@@ -329,6 +323,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         : (likes_user_id || []).filter((uid) => uid !== activeUser.id);
       onLikeChange(optimisticLikeCount, updatedUserIds);
     }
+
+    setLoading(true);
 
     try {
       const endpoint = isBlog
@@ -341,19 +337,27 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       const method = (isBlog || isProduct) ? "PATCH" : "GET";
       const result = await fetch(endpoint, {
         method: method,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         credentials: "include",
       });
 
       if (!result.ok) {
+        // Rollback state if server returns error
         setIsLiked(previousIsLiked);
         setLikeCount(previousLikeCount);
-        if (onLikeChange) onLikeChange(previousLikeCount, likes_user_id);
+        if (onLikeChange) {
+          onLikeChange(previousLikeCount, likes_user_id);
+        }
+        console.log("Server error. Are you online?", result);
         toast.error("Failed to update like");
         return;
       }
 
       const body = await result.json();
+
+      // Ensure state is synced with the exact count from server response
       setLikeCount(body.likeCount);
       setIsLiked(body.isLikeUpdated);
 
@@ -363,17 +367,24 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               (id, index, self) => self.indexOf(id) === index,
             )
           : (likes_user_id || []).filter((uid) => uid !== activeUser.id);
+
         onLikeChange(body.likeCount, updatedUserIds);
       }
 
-      if (onLikeClick) onLikeClick(id);
+      if (onLikeClick) {
+        onLikeClick(id);
+      }
     } catch (error) {
+      // Rollback state on network exception
       setIsLiked(previousIsLiked);
       setLikeCount(previousLikeCount);
-      if (onLikeChange) onLikeChange(previousLikeCount, likes_user_id);
+      if (onLikeChange) {
+        onLikeChange(previousLikeCount, likes_user_id);
+      }
+      console.error("Error liking item:", error);
       toast.error("Failed to update like");
     } finally {
-      likeInFlightRef.current = false;
+      setLoading(false);
     }
   };
 
@@ -706,10 +717,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     <button
                       data-nprogress-disable
                       onClick={handleLike}
+                      disabled={loading}
                       className={cn(
                         "z-10 flex items-center bg-transparent rounded-full text-xs font-medium transition-all duration-200",
                         "backdrop-blur-sm hover:bg-black/80",
                         isLiked ? "text-red-400" : "text-white",
+                        loading && "opacity-50 cursor-not-allowed",
                         likeCount === 0 ? "p-1 gap-0 ml-1" : "gap-1 px-2 py-1"
                       )}
                     >
@@ -730,10 +743,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   <button
                     data-nprogress-disable
                     onClick={handleLike}
+                    disabled={loading}
                     className={cn(
                       "absolute bottom-1 right-2 z-10 flex items-center rounded-full text-xs font-semibold transition-all duration-200",
                       "backdrop-blur-sm hover:bg-black/80 bg-black/60 border border-white/10 shadow-sm",
                       isLiked ? "text-red-400" : "text-white",
+                      loading && "opacity-50 cursor-not-allowed",
                       (likeCount === 0) ? "p-1.5 gap-0" : "gap-1.5 px-2.5 py-1"
                     )}
                   >
