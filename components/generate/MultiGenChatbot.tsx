@@ -248,6 +248,12 @@ export const MultiGenChatbot = ({
   const [modelSettings, setModelSettings] = useState<Record<string, any>>({});
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [showWarning, setShowWarning] = useState(true);
+
+  useEffect(() => {
+    setShowWarning(true);
+  }, [selectedModel?.id]);
+
   const [isStreaming, setIsStreaming] = useState(false); // Tracks active text streaming
   const [webSearchEnabled, setWebSearchEnabled] = useState(urlWebSearch); // Toggle for web search
   const abortControllerRef = useRef<AbortController | null>(null); // For cancelling fetch requests
@@ -820,7 +826,9 @@ export const MultiGenChatbot = ({
 
   const getDefaultOutputFormat = (model: any): string => {
     if (model?.settings && Array.isArray(model.settings)) {
-      const formatSetting = model.settings.find((s: any) => s.name === 'output_format');
+      const formatSetting = model.settings.find(
+        (s: any) => s.name === "output_format",
+      );
       if (formatSetting && formatSetting.defaultValueString) {
         return formatSetting.defaultValueString;
       }
@@ -833,13 +841,23 @@ export const MultiGenChatbot = ({
       const defaults: Record<string, any> = {};
       model.settings.forEach((setting: any) => {
         if (!setting.name) return;
-        if (['integer', 'float'].includes(setting.type) && setting.defaultValue !== undefined) {
+        if (
+          ["integer", "float"].includes(setting.type) &&
+          setting.defaultValue !== undefined
+        ) {
           // numeric default
           defaults[setting.name] = setting.defaultValue;
-        } else if (['string', 'select'].includes(setting.type) && setting.defaultValueString !== undefined && setting.defaultValueString !== '') {
+        } else if (
+          ["string", "select"].includes(setting.type) &&
+          setting.defaultValueString !== undefined &&
+          setting.defaultValueString !== ""
+        ) {
           // text/select default
           defaults[setting.name] = setting.defaultValueString;
-        } else if (setting.type === 'boolean' && setting.defaultValueBoolean !== undefined) {
+        } else if (
+          setting.type === "boolean" &&
+          setting.defaultValueBoolean !== undefined
+        ) {
           // boolean default
           defaults[setting.name] = setting.defaultValueBoolean;
         }
@@ -850,7 +868,6 @@ export const MultiGenChatbot = ({
 
     setModelSettings({});
   };
-
 
   const [modelSearch, setModelSearch] = useState("");
 
@@ -1858,7 +1875,9 @@ export const MultiGenChatbot = ({
               type: activeTab,
               modelName: selectedModel.name,
               timestamp: Date.now(),
-              outputFormat: modelSettings?.output_format || getDefaultOutputFormat(selectedModel),
+              outputFormat:
+                modelSettings?.output_format ||
+                getDefaultOutputFormat(selectedModel),
             };
             setMessages((prev) => [...prev, assistantMessage!]);
             setIsGenerating(false);
@@ -1906,7 +1925,9 @@ export const MultiGenChatbot = ({
                       type: activeTab,
                       modelName: selectedModel.name,
                       timestamp: Date.now(),
-                      outputFormat: modelSettings?.output_format || getDefaultOutputFormat(selectedModel),
+                      outputFormat:
+                        modelSettings?.output_format ||
+                        getDefaultOutputFormat(selectedModel),
                     };
                     setMessages((prev) => [...prev, assistantMessage!]);
                     setIsGenerating(false);
@@ -2394,7 +2415,11 @@ export const MultiGenChatbot = ({
               })();
               const ext =
                 msg.type === "image"
-                  ? msg.outputFormat || mimeExt || modelSettings?.output_format || urlExt || "png"
+                  ? msg.outputFormat ||
+                    mimeExt ||
+                    modelSettings?.output_format ||
+                    urlExt ||
+                    "png"
                   : msg.type === "audio"
                     ? mimeExt || urlExt || "wav"
                     : mimeExt || urlExt || "mp4";
@@ -2972,6 +2997,47 @@ export const MultiGenChatbot = ({
 
                 {/* Prompt Box integrated into hero for landing view */}
                 <div className="w-full max-w-3xl animate-in fade-in slide-in-from-bottom-6 duration-700 delay-300">
+                  {/* ── WARNING FOR SENSITIVE MODELS (FLOATING ABOVE) ── */}
+                  {selectedModel &&
+                    (selectedModel.imageinput || selectedModel.imageinputopt) &&
+                    (selectedModel.slug?.toLowerCase().includes("seedance") ||
+                      selectedModel.name?.toLowerCase().includes("seedance")) &&
+                    attachedImages.length === 0 &&
+                    showWarning && (
+                      <div className="w-full max-w-3xl mb-1 animate-in fade-in slide-in-from-bottom-2">
+                        <div className="relative overflow-hidden rounded-xl bg-secondary/95 border border-white/10 shadow-lg px-3 py-2">
+                          <div className="absolute inset-0 pointer-events-none" />
+                          <div className="relative z-10 flex items-start justify-between gap-3">
+                            <div className="flex items-start gap-3">
+                              <div className="mt-0.5 shrink-0 bg-violet-500/20 p-1.5 rounded-lg border border-violet-500/30">
+                                <Sparkles className="w-4 h-4 text-violet-400" />
+                              </div>
+                              <div className="flex flex-col">
+                                <p className="text-xs text-white/80 leading-snug mt-0.5">
+                                  <span className="text-white font-bold">
+                                    Info:{" "}
+                                  </span>
+                                  Use{" "}
+                                  <span className="text-white font-medium">
+                                    anime, stylized characters, or distorted
+                                    faces
+                                  </span>
+                                  . Real human faces are rejected by the safety
+                                  filter.
+                                </p>
+                              </div>
+                            </div>
+                            <button
+                              onClick={() => setShowWarning(false)}
+                              className="shrink-0 p-1 rounded-md text-white/50 hover:bg-white/10 hover:text-white transition-colors"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                   <div className="bg-background/40 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl overflow-visible relative transition-all duration-500 hover:border-white/25 group/box">
                     <div className="px-5 py-3 relative z-10">
                       <textarea
