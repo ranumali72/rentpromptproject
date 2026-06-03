@@ -158,10 +158,18 @@ const FollowButton: React.FC<FollowButtonProps> = ({
       return;
     }
 
-    setLoading(true);
-    
-    try{
+    const previousIsFollowing = isFollowing;
+    const previousFollowersCount = followersCount;
+    const nextIsFollowing = !previousIsFollowing;
+    const nextFollowersCount = previousIsFollowing
+      ? Math.max(0, previousFollowersCount - 1)
+      : previousFollowersCount + 1;
 
+    // Optimistically update states immediately
+    setIsFollowing(nextIsFollowing);
+    setFollowersCount(nextFollowersCount);
+
+    try {
       const result = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/follow-details/${userId}`,
         {
@@ -174,19 +182,19 @@ const FollowButton: React.FC<FollowButtonProps> = ({
       );
   
       if (!result.ok) {
-        toast.error("There have some technical issue, please try again later.")
-        setLoading(false);
-        return;
+        throw new Error("Failed request");
       }
   
       const body = await result.json();
+      // Sync state with server's source of truth
       setIsFollowing(body.isFollowingUpdated);
       setFollowersCount(body.Followers);
-      setLoading(false);
     }
     catch(error){
-      setLoading(false);
-      toast.error("There have some technique issue, please try again later.")
+      // Rollback to previous state on error
+      setIsFollowing(previousIsFollowing);
+      setFollowersCount(previousFollowersCount);
+      toast.error("There was a technical issue, please try again later.");
     }
   };
 
@@ -200,11 +208,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
           onClick={handleFollow}
           className="w-max bg-muted-foreground cursor-pointer hover:bg-indigo-500 !min-h-0 py-1 md:py-[1px] px-2 rounded-lg text-muted text-lg font-medium"
         >
-          {loading ? (
-            <div>{isFollowing ? <span className="flex items-center">Unfollow <Loader2 className="ml-2 h-4 w-4 spin-animation"/></span> : <span className="flex items-center">Follow <Loader2 className="ml-2 h-4 w-4 spin-animation"/></span>}</div>
-          ) : (
-            <div>{isFollowing ? "Unfollow" : "Follow"}</div>
-          )}
+          <div>{isFollowing ? "Unfollow" : "Follow"}</div>
         </button> 
       </div>
       <div className="flex gap-2">
