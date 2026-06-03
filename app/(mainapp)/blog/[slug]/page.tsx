@@ -15,7 +15,7 @@ import BlogPostSchema from "@/components/seo/BlogPostSchema";
 import { BlogViewTracker } from "@/components/BlogViewTracker";
 import DescriptionToggle from "@/components/DescriptionToggle";
 import BlogLikeButton from "@/components/BlogLikeButton";
-import BlogShareButton from "@/components/BlogShareButton";
+import ShareButton from "@/components/ui/ShareButton";
 import BlogTableOfContents, { TocHeading } from "@/components/BlogTableOfContents";
 
 interface PageProps {
@@ -266,16 +266,17 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
       />
       {blogId && <BlogViewTracker blogId={blogId} />}
       <Loader />
-      <div className="w-full relative mx-auto mt-20 px-6 md:px-10">
-        <div className="mt-3 max-w-6xl mx-auto">
-          <BackButton className="mb-0 sm:mb-2 " fallbackUrl="/blog" />
+      <div className="w-full relative mx-auto mt-20 px-3 md:px-10">
+        {/* Back button — absolutely positioned top-left, floating above content */}
+        <div className="absolute top-3 left-4 md:left-6 z-10">
+          <BackButton className="mb-0" fallbackUrl="/blog" />
         </div>
         <div
           id="blog-content-row"
-          className="w-full max-w-6xl mx-auto flex flex-col lg:flex-row gap-8 items-start"
+          className="w-full max-w-6xl mx-auto flex flex-col lg:flex-row gap-8 items-start pt-14"
         >
           {/* Left Side — wrapped in TracingBeam */}
-          <div className="w-full lg:flex-1 min-w-0 pl-8 md:pl-12">
+          <div className="w-full lg:flex-1 min-w-0 md:pl-12">
             <TracingBeam className="w-full">
               <div className="space-y-10">
                 <div className="mt-10 text-muted-foreground">
@@ -357,9 +358,11 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                           initialLikes={blogData?.likeCount ?? 0}
                           isInitiallyLiked={Boolean(blogData?.isLiked)}
                         />
-                        <BlogShareButton
-                          blogTitle={blogData?.title ?? ""}
-                          blogUrl={`${process.env.NEXT_PUBLIC_SERVER_URL}/blog/${slug}`}
+                        <ShareButton
+                          title={blogData?.title ?? ""}
+                          url={`${process.env.NEXT_PUBLIC_SERVER_URL}/blog/${slug}`}
+                          headerText="Share this blog"
+                          shareText="Check out this blog:"
                         />
                         <Badge className="capitalize bg-accent text-accent-foreground text-xs">
                           #{blogData?.tags ?? "general"}

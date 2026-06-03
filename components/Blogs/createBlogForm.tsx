@@ -2447,7 +2447,7 @@ const BlogMultiStepForm = ({ user }) => {
                         placeholder="Enter blog content."
                         className="shadow-md bg-transparent no-scrollbar"
                         style={{
-                          height: "350px",
+                          height: "460px",
                           overflowY: "auto",
                         }}
                         modules={modules}
