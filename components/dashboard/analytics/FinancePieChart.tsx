@@ -68,6 +68,7 @@ export const FinancePieChart = ({ incomeData, expenseData, isLoading }: FinanceP
   // Determine what to show in center (ONLY ON HOVER)
   const centerLabel = activeIndex !== undefined && data[activeIndex] 
     ? (data[activeIndex].source === 'rapps' || data[activeIndex].source === 'ai_apps' ? 'AI Apps' : 
+       data[activeIndex].source === 'ai_games' ? 'AI Games' :
        data[activeIndex].source === 'app_run' || data[activeIndex].source === 'app_run_cost' ? 'App Run' :
        data[activeIndex].source === 'gen_cost' || data[activeIndex].source === 'ai_generation' ? 'AI Gen' : 
        data[activeIndex].source === 'usage_cost' ? 'App Usage' : 
@@ -121,6 +122,7 @@ export const FinancePieChart = ({ incomeData, expenseData, isLoading }: FinanceP
         {/* Text Group (Category Label) */}
         <text x={x + xOffset} y={y - 12} textAnchor={textAnchor} fill="#888" fontSize={11} className="font-medium uppercase tracking-wider">
              {payload.source === 'rapps' || payload.source === 'ai_apps' ? 'AI Apps' : 
+              payload.source === 'ai_games' ? 'AI Games' :
               payload.source === 'app_run' || payload.source === 'app_run_cost' ? 'App Run' :
               payload.source === 'gen_cost' || payload.source === 'ai_generation' ? 'AI Gen' : 
               payload.source === 'usage_cost' ? 'App Usage' :
@@ -296,7 +298,7 @@ export const FinancePieChart = ({ incomeData, expenseData, isLoading }: FinanceP
                   <img 
                       src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} 
                       className="w-4 h-4 object-contain"
-                      alt="Joules"
+                      alt="Coins"
                   />
               </div>
           </div>

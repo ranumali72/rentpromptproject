@@ -1,0 +1,414 @@
+import React from 'react'
+import Link from 'next/link'
+import {
+  Users,
+  Calendar,
+  Clock,
+  Tag,
+  AlertCircle,
+  CheckCircle2,
+  Timer,
+} from 'lucide-react'
+import { BackButton } from '@/components/ui/helper/backbutton'
+import { cookies } from 'next/headers'
+import { Metadata } from 'next'
+import ApplicationTabs from '@/components/bountysteps/bountyChat'
+import Image from 'next/image'
+import ApplicationStatusMessage from '@/components/bountysteps/ApplicantStatus'
+import { notFound, permanentRedirect } from 'next/navigation'
+import { getServerSideUser } from '@/lib/payload-utils'
+import Container from '@/components/ui/container'
+import BountyShareButton from '@/components/bountysteps/BountyShareButton'
+import ApplyBounty from '@/components/bountysteps/ApplyBounty'
+import BountyViewTracker from '@/components/bountysteps/BountyViewTracker'
+import { generatePageMetadata } from '@/app/utils/metadataforslug'
+
+interface PageProps {
+  params: { slug: string }
+}
+
+async function fetchBountyData(url: string, token?: string) {
+  let response = await fetch(url, {
+    method: 'GET',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+
+  if (!response.ok) {
+    response = await fetch(url, { method: 'GET', credentials: 'include' })
+  }
+
+  if (!response.ok) {
+    if (response.status === 404) throw new Error('Bounty not found')
+    throw new Error('API fetch failed')
+  }
+
+  return await response.json()
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  try {
+    const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/getBountyData/${params.slug}?_m=1&depth=2`
+    const result = await fetchBountyData(url)
+    const bountyData = result?.data
+    return generatePageMetadata({ data: bountyData, type: 'bounties', slug: params?.slug })
+  } catch {
+    return {
+      title: 'Bounty Not Found | RentPrompts',
+      description: 'The requested bounty could not be found.',
+      robots: { index: false, follow: false },
+    }
+  }
+}
+
+// ── Stat row component ──────────────────────────────────────────────────────
+function StatRow({
+  icon,
+  label,
+  value,
+  dimmed,
+}: {
+  icon: React.ReactNode
+  label: string
+  value: string
+  dimmed?: boolean
+}) {
+  return (
+    <div className="flex items-center justify-between px-4 py-3">
+      <div className="flex items-center gap-2 text-muted-foreground">
+        <span className="flex-shrink-0 w-4 h-4">{icon}</span>
+        <span className="text-sm">{label}</span>
+      </div>
+      <span className={`text-sm font-semibold tabular-nums ${dimmed ? 'text-destructive' : 'text-foreground'}`}>
+        {value}
+      </span>
+    </div>
+  )
+}
+
+// ── Status config ───────────────────────────────────────────────────────────
+function getStatusConfig(status: string, isExpired: boolean) {
+  if (isExpired && status !== 'completed') {
+    return { label: 'Expired', badge: 'bg-muted/60 text-muted-foreground border border-border/60', dot: 'bg-muted-foreground/50' }
+  }
+  const map: Record<string, { label: string; badge: string; dot: string }> = {
+    approved:  { label: 'Live',      badge: 'bg-primary/10 text-primary border border-primary/25',            dot: 'bg-primary' },
+    completed: { label: 'Completed', badge: 'bg-secondary text-secondary-foreground border border-border',    dot: 'bg-secondary-foreground/50' },
+    pending:   { label: 'Draft',     badge: 'bg-muted/80 text-muted-foreground border border-border',         dot: 'bg-muted-foreground/30' },
+    denied:    { label: 'Rejected',  badge: 'bg-destructive/10 text-destructive border border-destructive/25', dot: 'bg-destructive' },
+  }
+  return map[status] ?? { label: status, badge: 'bg-muted text-muted-foreground border border-border', dot: 'bg-muted-foreground/30' }
+}
+
+// ── Page ────────────────────────────────────────────────────────────────────
+const Page = async ({ params: { slug } }: PageProps) => {
+  const nextCookies = cookies()
+  const payloadToken = nextCookies.get('payload-token')
+  const response = await getServerSideUser(nextCookies)
+  const user = ('user' in response ? response.user : null) as any
+
+  let bounty: any
+  let responseData: any
+  try {
+    const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/getBountyData/${slug}?_p=1&depth=2`
+    responseData = await fetchBountyData(url, payloadToken?.value)
+    bounty = responseData?.data
+  } catch (error) {
+    if ((error as Error).message === 'Bounty not found') notFound()
+    return <div>Error loading bounty. Please try again later.</div>
+  }
+
+  if (responseData?.needsRedirect && responseData?.canonicalSlug) {
+    permanentRedirect(`/bounties/${responseData.canonicalSlug}`)
+  }
+
+  if (!bounty) notFound()
+
+  const getDateOnly = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate())
+
+  const completionDate   = new Date(bounty.completionDate as string)
+  const applyExpireDate  = new Date(bounty.applyExpireDate as string)
+  const currentDate      = new Date()
+  const today            = getDateOnly(currentDate)
+  const applyExpireDay   = getDateOnly(applyExpireDate)
+  const completionDay    = getDateOnly(completionDate)
+
+  const isApplyExpired          = today > applyExpireDay
+  const isCompleted             = bounty.status === 'completed' && today > completionDay
+  const isExpired               = today > completionDay
+
+  const timeDiff  = completionDate.getTime() - currentDate.getTime()
+  const daysLeft  = Math.ceil(timeDiff / (1000 * 60 * 60 * 24))
+
+  const bountyUser   = bounty.user as any
+  const userName     = bountyUser && typeof bountyUser !== 'string'
+    ? bountyUser.user_name || bountyUser.email?.split('@')[0]
+    : 'Anonymous'
+
+  const userImage         = bounty?.user?.profileImage?.url
+  const applicants        = bounty.applicants || []
+  const applicantsCount   = bounty.applicantStats?.total || 0
+  const isApplicantsLimitReached = applicantsCount >= (bounty.applicantsLimit as number)
+
+  const statusCfg = getStatusConfig(bounty.status, isExpired)
+
+  const postedAgo = (() => {
+    const created = new Date(bounty.createdAt as any)
+    const diffMs  = currentDate.getTime() - created.getTime()
+    const days    = Math.floor(diffMs / (1000 * 3600 * 24))
+    if (days >= 30) {
+      const months = Math.floor(days / 30)
+      return `${months}mo ago`
+    }
+    if (days >= 7) {
+      const weeks = Math.floor(days / 7)
+      return `${weeks}w ago`
+    }
+    return `${days}d ago`
+  })()
+
+  const formatDate = (d: string | undefined) =>
+    d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
+
+  const bountyOwnerId = typeof bounty.user === 'string' ? bounty.user : (bounty.user as any)?.id
+  const isOwner = user?.id && bountyOwnerId && user.id === bountyOwnerId
+
+  return (
+    <Container>
+      <BountyViewTracker
+        bountyId={bounty.id}
+        bountySlug={bounty.slug}
+        bountyTitle={bounty.title}
+        bountyStatus={bounty.status}
+        estimatedPrice={bounty.estimatedPrice}
+        isOwner={!!isOwner}
+      />
+      {/* Application status toast triggers (renders nothing visible) */}
+      {applicants.map((applicant: any, index: number) => {
+        if (applicant?.userId === user?.id) {
+          return <ApplicationStatusMessage applicant={applicant} key={index} />
+        }
+        return null
+      })}
+
+      {/* ── Back button ────────────────────────────────────────────── */}
+      <div className="pt-20 pb-4 px-1">
+        <BackButton fallbackUrl="/bounties" />
+      </div>
+
+      {/* ── Main layout ────────────────────────────────────────────── */}
+      <div className="flex flex-col lg:flex-row gap-5 lg:gap-7 pb-12 items-start">
+
+        {/* ═══════════════════════════════════════════════════════════
+            LEFT: Sticky Sidebar
+            ═══════════════════════════════════════════════════════════ */}
+        <aside className="w-full lg:w-[370px] xl:w-[400px] flex-shrink-0 space-y-4">
+
+          {/* ── Hero Card ── */}
+          <div
+            style={{ background: 'var(--gradient-primary)' }}
+            className="rounded-2xl shadow-2xl overflow-hidden ring-1 ring-primary/30"
+          >
+            <div className="p-5 space-y-4">
+
+              {/* Status + Type chips */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${statusCfg.badge}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${statusCfg.dot} flex-shrink-0`} />
+                  {statusCfg.label}
+                </span>
+                {bounty.bountyType && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-foreground/10 text-foreground border border-foreground/15">
+                    <Tag className="w-3 h-3" />
+                    {bounty.bountyType as string}
+                  </span>
+                )}
+              </div>
+
+              {/* Title */}
+              <h1 className="text-xl md:text-2xl font-bold capitalize leading-snug break-words text-foreground">
+                {bounty.title as string}
+              </h1>
+
+              {/* Reward */}
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 bg-foreground/10 backdrop-blur-sm border border-foreground/15 rounded-xl px-4 py-2.5 flex-shrink-0">
+                  <Image
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                    alt="Joules"
+                    width={24}
+                    height={24}
+                    className="w-6 h-6 flex-shrink-0"
+                    priority
+                  />
+                  {bounty.estimatedPrice === 0 ? (
+                    <span className="text-2xl font-extrabold text-foreground tracking-tight">FREE</span>
+                  ) : (
+                    <>
+                      <span className="text-2xl font-extrabold text-foreground tabular-nums tracking-tight">
+                        {(bounty.estimatedPrice as number).toLocaleString()}
+                      </span>
+                      {/* <span className="text-sm font-bold text-foreground/70 uppercase tracking-widest">J</span> */}
+                    </>
+                  )}
+                </div>
+                <div>
+                  <p className="text-xs text-foreground/50 uppercase tracking-wide font-medium leading-none mb-1">
+                    Reward
+                  </p>
+                  <p className="text-xs text-foreground/70 font-medium">Earn up to this</p>
+                </div>
+              </div>
+
+              {/* Tags */}
+              {Array.isArray(bounty?.tags) && bounty.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {bounty.tags.map((item: string) => (
+                    <span
+                      key={item}
+                      className="px-2.5 py-1 rounded-full text-xs font-medium bg-foreground/10 text-foreground border border-foreground/15"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {/* Divider */}
+              <div className="border-t border-foreground/10" />
+
+              {/* Posted by + time */}
+              <div className="flex items-center gap-2.5">
+                <div className="relative flex-shrink-0">
+                  {userImage ? (
+                    <Image
+                      src={userImage}
+                      width={36}
+                      height={36}
+                      alt={`${userName}'s profile`}
+                      className="w-9 h-9 rounded-full object-cover ring-2 ring-foreground/20"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <Image
+                      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp"
+                      width={36}
+                      height={36}
+                      alt={`${userName}'s profile`}
+                      className="w-9 h-9 rounded-full ring-2 ring-foreground/20"
+                      loading="lazy"
+                    />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs text-foreground/50 leading-none mb-0.5">Posted by</p>
+                  <p className="text-sm font-semibold text-foreground truncate">
+                    {bounty?.user?.user_name || userName}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1 text-xs text-foreground/50 flex-shrink-0">
+                  <Clock className="w-3 h-3" />
+                  <span>{postedAgo}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ── Stats Card ── */}
+          <div className="rounded-2xl border border-border bg-secondary/30 overflow-hidden">
+            <div className="px-4 py-3 border-b border-border bg-secondary/40">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Bounty Details
+              </h2>
+            </div>
+
+            <div className="divide-y divide-border/50">
+              <StatRow
+                icon={<Users className="w-4 h-4" />}
+                label="Total Applicants"
+                value={applicantsCount !== 0 ? `${applicantsCount}` : 'N/A'}
+              />
+              <StatRow
+                icon={<Users className="w-4 h-4" />}
+                label="Max Accepted"
+                value={String(bounty?.applicantsLimit ?? '—')}
+              />
+              <StatRow
+                icon={<Calendar className="w-4 h-4" />}
+                label="Apply By"
+                value={formatDate(bounty?.applyExpireDate)}
+                dimmed={isApplyExpired}
+              />
+              <StatRow
+                icon={<Calendar className="w-4 h-4" />}
+                label="Completion"
+                value={formatDate(bounty?.completionDate)}
+                dimmed={isExpired && !isCompleted}
+              />
+            </div>
+
+            {/* Time remaining / status footer */}
+            {isCompleted ? (
+              <div className="px-4 py-3 border-t border-border bg-secondary/20 flex items-center justify-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-primary flex-shrink-0" />
+                <span className="text-xs font-semibold text-primary uppercase tracking-wide">
+                  Bounty Completed
+                </span>
+              </div>
+            ) : isExpired ? (
+              <div className="px-4 py-3 border-t border-border bg-destructive/5 flex items-center justify-center gap-2">
+                <AlertCircle className="w-4 h-4 text-destructive flex-shrink-0" />
+                <span className="text-xs font-semibold text-destructive uppercase tracking-wide">
+                  Deadline Passed
+                </span>
+              </div>
+            ) : daysLeft > 0 ? (
+              <div className="px-4 py-3 border-t border-border bg-primary/5 flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-muted-foreground">
+                  <Timer className="w-3.5 h-3.5" />
+                  <span className="text-xs">Time remaining</span>
+                </div>
+                <span className={`text-sm font-bold tabular-nums ${daysLeft <= 3 ? 'text-destructive' : 'text-primary'}`}>
+                  {daysLeft} day{daysLeft !== 1 ? 's' : ''} left
+                </span>
+              </div>
+            ) : null}
+          </div>
+
+          {/* ── Actions Card ── */}
+          <div className="rounded-2xl border border-border bg-secondary/30 p-4">
+            <div className="flex items-center gap-2 flex-wrap">
+              <Link
+                href="https://discord.gg/kPkYbzMvN3"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-background/50 hover:bg-accent text-muted-foreground hover:text-foreground transition-colors text-sm"
+              >
+                <Users className="w-4 h-4" />
+                <span className="text-xs font-medium">Discord</span>
+              </Link>
+              <BountyShareButton title={bounty.title as string} />
+              <div className="ml-auto">
+                <ApplyBounty
+                  bounty={bounty}
+                  index={0}
+                  user={user}
+                  bountyStatus={bounty.status}
+                  isApplicantsLimitReached={isApplicantsLimitReached}
+                />
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        {/* ═══════════════════════════════════════════════════════════
+            RIGHT: Tabs content
+            ═══════════════════════════════════════════════════════════ */}
+        <div className="flex-1 min-w-0 w-full">
+          <ApplicationTabs bounty={bounty} user={user} />
+        </div>
+      </div>
+    </Container>
+  )
+}
+
+export default Page

@@ -51,7 +51,7 @@ const Professions = [
 ];
 
 const EnterpriseFeatures = [
-  { name: "Create Bounties", link: "https://rentprompts.ai/bounties", desc: "Challenge the community" },
+  { name: "Create Bounties", link: "/bounties", desc: "Challenge the community" },
   { name: "Build AI Apps", link: "/dashboard", desc: "Private or Public tools" },
   { name: "Affiliate Program", link: "/community", desc: "Grow with us" },
   { name: "Custom Solutions", link: "/services#write-to-us", desc: "Tailored services" },
@@ -232,9 +232,16 @@ type FormData = {
     };
 
     const handleSkip = async () => {
-      await markOnboardingComplete();
-      toast.success("You can complete your profile later!");
-      setIsModalOpen(false);
+      if (step < totalSteps) {
+        // Move to the next step
+        setDirection(1);
+        setStep(s => s + 1);
+      } else {
+        // On last step, skip closes the modal
+        await markOnboardingComplete();
+        toast.success("You can complete your profile later!");
+        setIsModalOpen(false);
+      }
     };
 
   // --- Step Components (Refined & Compact) ---

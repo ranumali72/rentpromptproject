@@ -56,7 +56,7 @@ const Bounty = ({ initialItems, user, totalDocs, userId, apiEndpoint }) => {
               const isCompleted = bounty.status === "completed";
 
               return (
-                <Link key={`bounty-${bounty.slug}-${bounty.id}`} href={`https://rentprompts.ai/bounties/${bounty.slug}`} target="_blank">
+                <Link key={`bounty-${bounty.slug}-${bounty.id}`} href={`/bounties/${bounty.slug}`}>
                   <div className="flex w-full">
                     <div className="bg-card w-full p-4 sm:p-5 rounded-xl shadow-md border border-border hover:shadow-lg hover:border-primary transition-all transform hover:-translate-y-1">
                       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-3 mb-4 relative">

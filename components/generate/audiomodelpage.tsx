@@ -626,7 +626,7 @@ const AudioModelDetails = () => {
                     Output Preview
                   </h3>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Generated results will appear here after you run the app.
+                    Generated Audio will appear here after you run the Model.
                   </p>
                 </div>
               </div>

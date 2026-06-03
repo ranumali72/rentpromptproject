@@ -2,6 +2,7 @@
 import { useNotificationContext } from "@/app/context/NotificationContext";
 import NotificationList from "@/components/notification/notificationList";
 import Container from "@/components/ui/container";
+import { BackButton } from "@/components/ui/helper/backbutton";
 import { BellRing, CheckCheck, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import React, { useEffect } from "react";
 import { useUser } from "@/app/context/UserContext";
@@ -53,6 +54,7 @@ export default function Notification() {
         <div className="max-w-5xl mx-auto pt-20 px-4">
           <div className="flex justify-between items-center mb-6">
             <div className="flex items-center gap-3">
+              <BackButton fallbackUrl="/" />
               <BellRing className="h-7 w-7 text-white" strokeWidth={1.5} />
               <h1 className="text-2xl font-bold text-gray-100">
                 Notifications

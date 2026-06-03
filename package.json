@@ -24,6 +24,7 @@
     "@amplitude/analytics-browser": "^2.42.2",
     "@emoji-mart/data": "^1.2.1",
     "@emoji-mart/react": "^1.1.1",
+    "@fingerprintjs/fingerprintjs": "^5.2.0",
     "@heroicons/react": "v1",
     "@hookform/resolvers": "^3.3.2",
     "@langchain/ollama": "^0.2.4",

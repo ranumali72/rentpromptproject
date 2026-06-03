@@ -1,9 +1,9 @@
 'use client'
 
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Search, Archive, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet, MessageSquare, Mail } from 'lucide-react'
+import { ArrowLeft, Search, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet, MessageSquare, Mail, Gamepad2, Gift, Download, Bot, Box, CheckCircle2, Trophy, AlertTriangle, Clock, XCircle, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -32,12 +32,140 @@ import { ExportAnalyticsButton } from './ExportAnalyticsButton'
 import { ExportOrdersButton } from './ExportOrdersButton'
 import { NotifyUserModal } from './NotifyUserModal'
 import { AdminReferralTable } from './AdminReferralTable'
+import { Flame, UserRound } from 'lucide-react'
+
+const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'
+const CLOUDFLARE_URL = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || ''
+
+function toNum(v: unknown): number { return typeof v === 'number' ? v : Number(v || 0) }
+
+function normalizeGamePlayer(raw: any, isGuest: boolean) {
+  return {
+    id: String(raw?.userId || raw?.id || raw?.token || ''),
+    name: raw?.username || raw?.name || (isGuest ? `Guest (${String(raw?.token || '').slice(0, 8)}…)` : 'Unknown'),
+    profileImage: typeof raw?.profileImage === 'string' && raw.profileImage.startsWith('http') ? raw.profileImage : null,
+    isGuest,
+    totalGamesPlayed: toNum(raw?.totalGamesPlayed ?? raw?.playsUsed ?? 0),
+    totalCoins: toNum(raw?.totalJoulsEarned ?? raw?.joulsEarned ?? raw?.totalCoins ?? 0),
+    weeklyCoins: toNum(raw?.weeklyCoins ?? 0),
+    currentStreak: toNum(raw?.currentStreak ?? 0),
+    rank: raw?.rank || '—',
+  }
+}
+
+function GameStatsInlineView({ range }: { range: string }) {
+  const [rows, setRows] = useState<ReturnType<typeof normalizeGamePlayer>[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    fetch(`${BACKEND_URL}/api/game/admin-analytics?page=1&limit=200&range=${range}`, { credentials: 'include' })
+      .then(r => r.ok ? r.json() : {} as any)
+      .then((data: any) => {
+        if (cancelled) return
+        const guests = Array.isArray(data?.guests?.docs) ? data.guests.docs.map((r: any) => normalizeGamePlayer(r, true)) : []
+        const loggedIn = Array.isArray(data?.loggedIn?.docs) ? data.loggedIn.docs.map((r: any) => normalizeGamePlayer(r, false)) : []
+        setRows([...guests, ...loggedIn].sort((a, b) => b.totalCoins - a.totalCoins))
+      })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setLoading(false) })
+    return () => { cancelled = true }
+  }, [range])
+
+  if (loading) {
+    return (
+      <div className="space-y-3 p-4">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="flex items-center gap-4 animate-pulse">
+            <div className="w-8 h-8 rounded-full bg-muted" />
+            <div className="h-4 flex-1 bg-muted rounded" />
+            <div className="h-4 w-16 bg-muted rounded" />
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  if (rows.length === 0) {
+    return <div className="py-16 text-center text-muted-foreground text-sm">No game data yet</div>
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="bg-muted/50 text-xs uppercase text-muted-foreground">
+            <th className="px-4 py-3 text-left w-[300px]">Player</th>
+            <th className="px-4 py-3 text-center">Games Played</th>
+            <th className="px-4 py-3 text-center">Streak</th>
+            <th className="px-4 py-3 text-center">Weekly Won</th>
+            <th className="px-4 py-3 text-center">Total Won</th>
+            <th className="px-4 py-3 text-center">Rank</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {rows.map((row, idx) => (
+            <tr key={row.id || idx} className="hover:bg-muted/30 transition-colors">
+              <td className="px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <span className="text-muted-foreground/50 w-6 text-xs font-mono">#{idx + 1}</span>
+                  {row.isGuest ? (
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center flex-shrink-0">
+                      <UserRound className="w-4 h-4 text-white" />
+                    </div>
+                  ) : row.profileImage ? (
+                    <img src={row.profileImage} alt={row.name} className="w-8 h-8 rounded-full object-cover flex-shrink-0 ring-1 ring-border" />
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 text-xs font-bold text-primary ring-1 ring-primary/30">
+                      {row.name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="font-semibold text-secondary-foreground truncate max-w-[180px]" title={row.name}>{row.name}</span>
+                    {row.isGuest && <span className="flex-shrink-0 text-[9px] px-1.5 py-0.5 rounded-full bg-purple-500/15 text-purple-400 border border-purple-500/20 font-semibold uppercase">Guest</span>}
+                  </div>
+                </div>
+              </td>
+              <td className="px-4 py-3 text-center font-medium">{row.totalGamesPlayed}</td>
+              <td className="px-4 py-3 text-center">
+                {row.currentStreak > 0 ? (
+                  <span className="inline-flex items-center gap-1 text-orange-500 font-bold bg-orange-500/5 px-2 py-0.5 rounded-full">
+                    <Flame className="w-3.5 h-3.5" />{row.currentStreak}d
+                  </span>
+                ) : '—'}
+              </td>
+              <td className="px-4 py-3 text-center">
+                <div className="flex items-center justify-center gap-1 font-medium">
+                  {row.weeklyCoins}
+                  <img src={`${CLOUDFLARE_URL}/coin-png.webp`} className="w-3.5 h-3.5" alt="coins" />
+                </div>
+              </td>
+              <td className="px-4 py-3 text-center font-bold">
+                <div className="flex items-center justify-center gap-1 text-green-600">
+                  {row.totalCoins}
+                  <img src={`${CLOUDFLARE_URL}/coin-png.webp`} className="w-3.5 h-3.5" alt="coins" />
+                </div>
+              </td>
+              <td className="px-4 py-3 text-center capitalize">
+                <span className="px-2 py-1 rounded-md bg-muted/50 text-muted-foreground text-[10px] font-bold">{row.rank}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="text-xs text-muted-foreground text-center py-3">Showing {rows.length} players</div>
+    </div>
+  )
+}
 
 // Map view IDs to internal tab keys
 const VIEW_ID_TO_TAB: Record<string, string> = {
     'top-purchasers': 'purchasers',
     'top-spenders': 'spenders',
     'top-creators': 'creators',
+    'top-gamers': 'gamers',
+    'game-stats': 'gamers',
     'top-assets': 'assets',
     'top-apps': 'apps',
     'top-battles': 'battles',
@@ -54,15 +182,17 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'search': 'search',
     'payouts': 'payouts',
     'contact-queries': 'contact_queries',
+    'bounties': 'bounties',
 }
 
-type TabKey = 'purchasers' | 'spenders' | 'creators' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries'
+type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries' | 'bounties'
 type SortKey = 'value' | 'name' | 'views' | 'price' | 'earnings' | 'battles'
 
 const TABS = [
     { key: 'purchasers', label: 'Top Purchasers', icon: DollarSign, color: 'text-green-600', bgColor: 'bg-green-600/10', description: 'Users who have purchased the most Joules (coins bought via payment)' },
     { key: 'spenders', label: 'Top Spenders', icon: TrendingUp, color: 'text-red-500', bgColor: 'bg-red-500/10', description: 'Users who have spent the most Joules on platform activities' },
     { key: 'creators', label: 'Top Creators', icon: Crown, color: 'text-purple-500', bgColor: 'bg-purple-500/10', description: 'Creators earning the most from sales (excluding coin purchases)' },
+    { key: 'gamers', label: 'Game Stats', icon: Gamepad2, color: 'text-blue-500', bgColor: 'bg-blue-500/10', description: 'All players (guests + logged-in) ranked by Joules earned from AI games' },
     { key: 'referrers', label: 'Top Referrers', icon: Users, color: 'text-emerald-500', bgColor: 'bg-emerald-500/10', description: 'Users earning the most from platform referrals' },
     { key: 'referral_details', label: 'Referral Details', icon: Users, color: 'text-teal-500', bgColor: 'bg-teal-500/10', description: 'All referrers, their codes, and referee names/emails' },
     { key: 'assets', label: 'Top Assets', icon: Image, color: 'text-pink-500', bgColor: 'bg-pink-500/10', description: 'Best performing digital assets ranked by sales count, views, and earnings' },
@@ -79,6 +209,7 @@ const TABS = [
     { key: 'orders', label: 'Platform Orders', icon: ShoppingCart, color: 'text-green-500', bgColor: 'bg-green-500/10', description: 'Joule purchase transactions (payment orders)' },
     { key: 'payouts', label: 'Payout Requests', icon: Wallet, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'View and manage user payout requests' },
     { key: 'contact_queries', label: 'Contact Inquiries', icon: MessageSquare, color: 'text-blue-500', bgColor: 'bg-blue-500/10', description: 'User inquiries from the Contact Us form' },
+    { key: 'bounties', label: 'Bounties', icon: Gift, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'Platform-wide bounty analytics — bot sessions, hunters, creators and distribution' },
 ]
 
 const AdminPerformanceList = ({ 
@@ -112,6 +243,7 @@ const AdminPerformanceList = ({
             case 'purchasers':
             case 'spenders':
             case 'creators':
+            case 'gamers':
             case 'community_earners':
             case 'referrers':
                 return item.user_name ? `/users/${item.user_name}` : null
@@ -199,7 +331,7 @@ const AdminPerformanceList = ({
     }, [data, searchTerm, sortConfig])
 
     const getValueLabel = () => {
-        if (['purchasers', 'spenders', 'creators', 'community_earners', 'referrers'].includes(type)) return 'Amount'
+        if (['purchasers', 'spenders', 'creators', 'gamers', 'community_earners', 'referrers'].includes(type)) return 'Amount'
         if (type === 'assets' || type === 'courses' || type === 'workshops' || type === 'prompts') return 'Sales' 
         if (type === 'apps') return 'Runs'
         if (type === 'models') return 'Usage'
@@ -472,7 +604,7 @@ const getBackendSortKey = (type: string, key: SortKey, direction: 'asc' | 'desc'
        else if (type === 'battles') backendKey = 'votes'
        else if (type === 'remixes') backendKey = 'likes'
        else if (['blogs', 'search'].includes(type)) backendKey = 'views'
-       else if (['purchasers', 'spenders', 'creators', 'referrers'].includes(type)) backendKey = 'amount'
+       else if (['purchasers', 'spenders', 'creators', 'gamers', 'referrers'].includes(type)) backendKey = 'amount'
        else if (type === 'community_earners') backendKey = 'amount'
     }
     
@@ -485,7 +617,688 @@ const getBackendSortKey = (type: string, key: SortKey, direction: 'asc' | 'desc'
     return backendKey
 }
 
+// ── Bounty Admin Inline View ─────────────────────────────────────────────────
 
+function useInView() {
+  const [inView, setInView] = useState(false)
+  const observerRef = useRef<IntersectionObserver | null>(null)
+
+  // Callback ref: fires whenever the element mounts/unmounts — works with conditional rendering
+  const ref = useCallback((node: HTMLDivElement | null) => {
+    if (observerRef.current) {
+      observerRef.current.disconnect()
+      observerRef.current = null
+    }
+    if (!node) { setInView(false); return }
+    observerRef.current = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: '100px' },
+    )
+    observerRef.current.observe(node)
+  }, [])
+
+  return { ref, inView }
+}
+
+function fmt(date: string | null): string {
+  if (!date) return '—'
+  try { return new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) }
+  catch { return '—' }
+}
+
+const STATUS_STYLES: Record<string, string> = {
+  approved:  'bg-emerald-500/15 text-emerald-600 border-emerald-500/25',
+  completed: 'bg-blue-500/15 text-blue-600 border-blue-500/25',
+  pending:   'bg-amber-500/15 text-amber-600 border-amber-500/25',
+  denied:    'bg-red-500/15 text-red-500 border-red-500/25',
+  expired:   'bg-muted text-muted-foreground border-border',
+}
+
+function StatusBadge({ status }: { status: string }) {
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border capitalize ${STATUS_STYLES[status] ?? STATUS_STYLES.expired}`}>
+      {status}
+    </span>
+  )
+}
+
+function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { range: string, subTab: any, setSubTab: any, onHasDataChange?: (hasData: boolean) => void }) {
+  // Use independent accumulated states for infinite scroll
+  const [accumulatedListings, setAccumulatedListings] = useState<any[]>([])
+  const [accumulatedHunters, setAccumulatedHunters] = useState<any[]>([])
+  const [accumulatedGuests, setAccumulatedGuests] = useState<any[]>([])
+  const [accumulatedLoggedIn, setAccumulatedLoggedIn] = useState<any[]>([])
+  
+  // Independent page counters for API calls
+  const [page, setPage] = useState(1)                 // For guests and logged-in
+  const [listingsPage, setListingsPage] = useState(1) // For bounty listings
+  
+  const [loading, setLoading] = useState(true)
+  const [searchTerm, setSearchTerm] = useState('')
+  const LIMIT = 20
+
+  const { ref: loadMoreRef, inView } = useInView()
+
+  // Track raw response to know if there's more and for platform stats
+  const [rawSummary, setRawSummary] = useState<any>(null)
+
+  // Reset pagination and accumulated data on tab change or range change
+  useEffect(() => {
+    setPage(1)
+    setListingsPage(1)
+    setAccumulatedListings([])
+    setAccumulatedHunters([])
+    setAccumulatedGuests([])
+    setAccumulatedLoggedIn([])
+    setRawSummary(null)
+  }, [range, subTab])
+
+  useEffect(() => {
+    if (!onHasDataChange) return
+    let hasData = false
+    if (subTab === 'listings') hasData = accumulatedListings.length > 0
+    else if (subTab === 'hunters') hasData = accumulatedHunters.length > 0
+    else if (subTab === 'guests') hasData = accumulatedGuests.length > 0
+    else if (subTab === 'logged-in') hasData = accumulatedLoggedIn.length > 0
+    
+    onHasDataChange(hasData)
+  }, [subTab, accumulatedListings.length, accumulatedHunters.length, accumulatedGuests.length, accumulatedLoggedIn.length, onHasDataChange])
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    
+    const url = new URL(`${BACKEND_URL}/api/bounties/admin-analytics`)
+    url.searchParams.set('range', range)
+    url.searchParams.set('page', page.toString())
+    url.searchParams.set('limit', LIMIT.toString())
+    url.searchParams.set('listingsPage', listingsPage.toString())
+    url.searchParams.set('listingsLimit', LIMIT.toString())
+
+    // Only fetch guest/logged-in data when on those tabs
+    if (subTab === 'guests') url.searchParams.set('userType', 'guest')
+    else if (subTab === 'logged-in') url.searchParams.set('userType', 'logged-in')
+    else url.searchParams.set('userType', 'none')
+
+    // For page > 1 on listings tab: skip expensive global stats (already loaded on page 1)
+    const isPaginatingListings = subTab === 'listings' && listingsPage > 1
+    const isPaginatingBotTab   = (subTab === 'guests' || subTab === 'logged-in') && page > 1
+    if (isPaginatingListings || isPaginatingBotTab) {
+      url.searchParams.set('skipGlobal', '1')
+    }
+
+    fetch(url.toString(), { credentials: 'include' })
+      .then(r => r.ok ? r.json() : {})
+      .then((d: any) => {
+        if (!cancelled) {
+          // skipGlobal responses only carry bountyListings — preserve existing summary
+          const isSkipGlobal = isPaginatingListings || isPaginatingBotTab
+          if (!isSkipGlobal) {
+            setRawSummary({
+              summary: d?.summary,
+              bountyListings: { totalDocs: d?.bountyListings?.totalDocs ?? 0, totalPages: d?.bountyListings?.totalPages ?? 1 },
+              guests:         { totalDocs: d?.guests?.totalDocs ?? 0,         totalPages: d?.guests?.totalPages ?? 1 },
+              loggedIn:       { totalDocs: d?.loggedIn?.totalDocs ?? 0,       totalPages: d?.loggedIn?.totalPages ?? 1 },
+            })
+          } else if (d?.bountyListings) {
+            // Update only the pagination counters so hasMore stays accurate
+            setRawSummary((prev: any) => prev ? {
+              ...prev,
+              bountyListings: { totalDocs: d.bountyListings.totalDocs ?? 0, totalPages: d.bountyListings.totalPages ?? 1 },
+            } : prev)
+          }
+
+          if (d?.bountyListings?.docs) {
+             setAccumulatedListings(prev => {
+                // If it's a new page but returns 0 items, adjust rawSummary so it stops loading
+                if (listingsPage > 1 && d.bountyListings.docs.length === 0) {
+                    setRawSummary((r: any) => r ? { ...r, bountyListings: { ...r.bountyListings, totalPages: listingsPage - 1 } } : r)
+                    return prev
+                }
+                return listingsPage === 1 ? d.bountyListings.docs : [...prev, ...d.bountyListings.docs]
+             })
+          }
+          if (d?.topHunters) {
+            setAccumulatedHunters(d.topHunters)
+          }
+          if (d?.guests?.docs) {
+            setAccumulatedGuests(prev => page === 1 ? d.guests.docs : [...prev, ...d.guests.docs])
+          }
+          if (d?.loggedIn?.docs) {
+            setAccumulatedLoggedIn(prev => page === 1 ? d.loggedIn.docs : [...prev, ...d.loggedIn.docs])
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setLoading(false) })
+      
+    return () => { cancelled = true }
+  }, [page, listingsPage, range, subTab])
+
+  // Active tab derived data
+  const currentTotalPages = subTab === 'listings' ? (rawSummary?.bountyListings?.totalPages ?? 1) :
+                            subTab === 'hunters' ? 1 : 
+                            subTab === 'guests' ? (rawSummary?.guests?.totalPages ?? 1) : 
+                            (rawSummary?.loggedIn?.totalPages ?? 1)
+                            
+  const currentPage = subTab === 'listings' ? listingsPage : (subTab === 'hunters' ? 1 : page)
+  const hasMore = currentPage < currentTotalPages
+
+  // Trigger infinite scroll
+  useEffect(() => {
+    if (inView && hasMore && !loading) {
+      if (subTab === 'listings') setListingsPage(p => p + 1)
+      else if (subTab === 'guests' || subTab === 'logged-in') setPage(p => p + 1)
+    }
+  }, [inView, hasMore, loading, subTab])
+
+  // ── Listings column sort ─────────────────────────────────────────────────────
+  type ListingSortKey = 'applicantCount' | 'price' | 'status' | 'completionDate' | 'createdAt' | 'agentCreated'
+  const [listingSort, setListingSort] = useState<{ key: ListingSortKey; dir: 'asc' | 'desc' } | null>(null)
+
+  const handleListingSort = (key: ListingSortKey) => {
+    setListingSort(prev => prev?.key === key ? { key, dir: prev.dir === 'desc' ? 'asc' : 'desc' } : { key, dir: 'desc' })
+  }
+
+  const LISTING_STATUS_ORDER: Record<string, number> = { approved: 1, completed: 2, pending: 3, expired: 4, denied: 5 }
+
+  // Filter currently loaded data based on search term
+  const filterList = (list: any[], fields: string[]) => {
+    if (!searchTerm) return list
+    const q = searchTerm.toLowerCase()
+    return list.filter(item => fields.some(f => String(item[f] || '').toLowerCase().includes(q)))
+  }
+
+  const filteredListings = filterList(accumulatedListings, ['title', 'slug', 'status'])
+  const listings = useMemo(() => {
+    if (!listingSort) return filteredListings
+    return [...filteredListings].sort((a, b) => {
+      const mul = listingSort.dir === 'desc' ? -1 : 1
+      switch (listingSort.key) {
+        case 'applicantCount':  return mul * ((a.applicantCount ?? 0) - (b.applicantCount ?? 0))
+        case 'price':           return mul * ((a.price ?? 0) - (b.price ?? 0))
+        case 'status':          return mul * ((LISTING_STATUS_ORDER[a.status] ?? 9) - (LISTING_STATUS_ORDER[b.status] ?? 9))
+        case 'completionDate':  return mul * (new Date(a.completionDate || 0).getTime() - new Date(b.completionDate || 0).getTime())
+        case 'createdAt':       return mul * (new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime())
+        case 'agentCreated':    return mul * ((a.agentCreated ? 1 : 0) - (b.agentCreated ? 1 : 0))
+        default:                return 0
+      }
+    })
+  }, [filteredListings, listingSort])
+
+  const topHunters = filterList(accumulatedHunters, ['user_name'])
+  const guestRows = filterList(accumulatedGuests, ['guestLabel', 'status', 'conversationPhase'])
+  const loggedRows = filterList(accumulatedLoggedIn, ['name'])
+
+  const platform = rawSummary?.summary?.platform
+  const ratios = rawSummary?.summary?.ratios
+
+  const isCurrentEmpty = subTab === 'listings' ? listings.length === 0 :
+                         subTab === 'hunters' ? topHunters.length === 0 :
+                         subTab === 'guests' ? guestRows.length === 0 : loggedRows.length === 0
+
+  return (
+    <div className="space-y-6 animate-in fade-in duration-500">
+      {/* Platform stats */}
+      {platform && (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {([
+            { icon: Gift,         label: 'Total Bounties',     value: platform.counts?.total ?? 0,     color: 'text-primary',        joule: false },
+            { icon: CheckCircle2, label: 'Live (Approved)',    value: platform.counts?.approved ?? 0,  color: 'text-emerald-600',    joule: false },
+            { icon: Trophy,       label: 'Completed',          value: platform.counts?.completed ?? 0, color: 'text-blue-500',       joule: false },
+            { icon: Zap,          label: 'Joules Distributed', value: platform.joulesDistributed ?? 0, color: 'text-amber-500',      joule: true  },
+          ] as const).map(({ icon: Icon, label, value, color, joule }) => (
+            <div key={label} className="rounded-xl border bg-card p-4">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Icon className={`w-4 h-4 ${color}`} /> {label}
+              </div>
+              <div className={`mt-2 text-2xl font-bold flex items-center gap-1.5 ${color}`}>
+                {typeof value === 'number' ? value.toLocaleString() : value}
+                {joule && <img src={`${CLOUDFLARE_URL}/coin-png.webp`} className="w-4 h-4 flex-shrink-0" alt="J" />}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Ratios strip */}
+      {platform && (
+        <div className="rounded-xl border bg-card/60 divide-y sm:divide-y-0 sm:divide-x divide-border flex flex-col sm:flex-row overflow-hidden">
+          {([
+            { icon: Clock,         label: 'Pending Review',     value: platform.counts?.pending ?? 0,           color: 'text-amber-500' },
+            { icon: XCircle,       label: 'Expired',            value: platform.counts?.expired ?? 0,           color: 'text-muted-foreground' },
+            { icon: XCircle,       label: 'Denied',             value: platform.counts?.denied ?? 0,            color: 'text-red-500' },
+            { icon: TrendingUp,    label: 'Completion Rate',    value: `${ratios?.completionRate ?? 0}%`,        color: 'text-blue-500' },
+
+            { icon: AlertTriangle, label: 'Escalations',        value: platform.pendingEscalations ?? 0,        color: 'text-amber-500' },
+          ] as const).map(({ icon: Icon, label, value, color }) => (
+            <div key={label} className="flex-1 flex items-center gap-2.5 px-4 py-3 min-w-0">
+              <div className="p-1.5 rounded-lg bg-muted flex-shrink-0">
+                <Icon className={`w-3 h-3 ${color}`} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wide leading-none mb-0.5 truncate">{label}</p>
+                <p className={`text-sm font-bold ${color}`}>{value}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Sub-tabs table container */}
+      <div className="rounded-xl border bg-card shadow-sm overflow-hidden flex flex-col">
+        {/* Tab header and Search */}
+        <div className="border-b px-5 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 overflow-x-auto scrollbar-hide">
+          <div className="flex items-center gap-6">
+            {(['listings', 'hunters', 'guests', 'logged-in'] as const).map(tab => (
+              <button
+                key={tab}
+                onClick={() => setSubTab(tab)}
+                className={`flex items-center gap-2 text-sm font-medium pb-3 border-b-2 transition-colors whitespace-nowrap ${
+                  subTab === tab
+                    ? 'border-primary text-foreground'
+                    : 'border-transparent text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {tab === 'listings' && <Gift className="w-4 h-4" />}
+                {tab === 'hunters' && <Trophy className="w-4 h-4" />}
+                {tab === 'guests' && <UserRound className="w-4 h-4" />}
+                {tab === 'logged-in' && <Users className="w-4 h-4" />}
+                {tab === 'listings' ? 'Listings' : 
+                 tab === 'hunters' ? 'Top Hunters' : 
+                 tab === 'guests' ? 'Bot (Guests)' : 'Bot (Logged-in)'}
+              </button>
+            ))}
+          </div>
+          
+          <div className="pb-3 flex-shrink-0 w-full sm:w-64">
+            <div className="relative">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                 placeholder="Search records..."
+                 value={searchTerm}
+                 onChange={e => setSearchTerm(e.target.value)}
+                 className="pl-9 h-9 text-sm"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Content Area */}
+        <div className="flex-1 min-h-[300px]">
+          {loading && (accumulatedListings.length === 0 && accumulatedGuests.length === 0 && accumulatedLoggedIn.length === 0 && accumulatedHunters.length === 0) ? (
+            <div className="p-6 space-y-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-4 animate-pulse">
+                  <div className="w-8 h-8 rounded-full bg-muted" />
+                  <div className="h-4 flex-1 bg-muted rounded" />
+                  <div className="h-4 w-16 bg-muted rounded" />
+                </div>
+              ))}
+            </div>
+          ) : isCurrentEmpty ? (
+            <div className="py-20 text-center text-muted-foreground text-sm flex flex-col items-center gap-2">
+              <Box className="w-8 h-8 opacity-20" />
+              <p className="font-medium">No records found for this period</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              
+              {/* LISTINGS TAB */}
+              {subTab === 'listings' && (
+                <table className="w-full text-sm text-left align-middle">
+                  <thead className="bg-muted/50 text-[10px] uppercase text-muted-foreground tracking-wide">
+                    <tr>
+                      <th className="px-4 py-3 font-medium">
+                        <div className="flex items-center gap-2">
+                          Bounty
+                          <button
+                            type="button"
+                            onClick={() => handleListingSort('agentCreated')}
+                            title="Toggle AI / Manual"
+                            className={`flex items-center gap-0.5 text-[9px] font-semibold border rounded-full px-1.5 py-0.5 no-underline outline-none transition-colors ${listingSort?.key === 'agentCreated' ? 'border-primary text-primary bg-primary/10' : 'border-border/50 text-muted-foreground/60 hover:border-border hover:text-foreground'}`}
+                          >
+                            <Bot className={`w-2.5 h-2.5 flex-shrink-0 ${listingSort?.key === 'agentCreated' ? 'text-primary' : ''}`} />
+                            {listingSort?.key === 'agentCreated' ? (listingSort.dir === 'desc' ? 'AI first' : 'Manual first') : 'AI / Manual'}
+                          </button>
+                        </div>
+                      </th>
+                      {([
+                        { key: 'status' as ListingSortKey,        label: 'Status',     align: 'center' },
+                        { key: 'applicantCount' as ListingSortKey, label: 'Applicants', align: 'center' },
+                      ] as const).map(({ key, label, align }) => (
+                        <th key={key} className={`px-4 py-3 font-medium text-${align}`}>
+                          <button
+                            type="button"
+                            onClick={() => handleListingSort(key)}
+                            className="flex items-center justify-center gap-1 w-full no-underline outline-none hover:text-foreground transition-colors font-medium"
+                          >
+                            {label}
+                            <ArrowUpDown className={`w-3 h-3 flex-shrink-0 transition-colors ${listingSort?.key === key ? 'text-primary opacity-100' : 'opacity-30'}`} />
+                          </button>
+                        </th>
+                      ))}
+                      <th className="px-4 py-3 font-medium text-center">Views</th>
+                      <th className="px-4 py-3 font-medium text-center">
+                        <button type="button" onClick={() => handleListingSort('price')} className="flex items-center justify-center gap-1 w-full no-underline outline-none hover:text-foreground transition-colors font-medium">
+                          Price
+                          <ArrowUpDown className={`w-3 h-3 flex-shrink-0 transition-colors ${listingSort?.key === 'price' ? 'text-primary opacity-100' : 'opacity-30'}`} />
+                        </button>
+                      </th>
+                      <th className="px-4 py-3 font-medium text-center">Reward Released</th>
+                      <th className="px-4 py-3 font-medium text-center">
+                        <button type="button" onClick={() => handleListingSort('completionDate')} className="flex items-center justify-center gap-1 w-full no-underline outline-none hover:text-foreground transition-colors font-medium">
+                          Deadline
+                          <ArrowUpDown className={`w-3 h-3 flex-shrink-0 transition-colors ${listingSort?.key === 'completionDate' ? 'text-primary opacity-100' : 'opacity-30'}`} />
+                        </button>
+                      </th>
+                      <th className="px-4 py-3 font-medium text-center">
+                        <button type="button" onClick={() => handleListingSort('createdAt')} className="flex items-center justify-center gap-1 w-full no-underline outline-none hover:text-foreground transition-colors font-medium">
+                          Created
+                          <ArrowUpDown className={`w-3 h-3 flex-shrink-0 transition-colors ${listingSort?.key === 'createdAt' ? 'text-primary opacity-100' : 'opacity-30'}`} />
+                        </button>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {listings.map((row: any) => (
+                      <tr key={row.id} className="hover:bg-muted/30 transition-colors group">
+                        <td className="px-4 py-3 max-w-[200px]">
+                          <div className="flex items-start gap-2">
+                            <div className="flex-1 min-w-0">
+                              {row.slug ? (
+                                <Link
+                                  href={`/bounties/${row.slug}`}
+                                  className="font-medium text-sm truncate hover:text-primary hover:underline transition-colors flex items-center gap-1 group"
+                                  title={row.title}
+                                  target="_blank"
+                                >
+                                  <span className="truncate">{row.title}</span>
+                                  <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-60 flex-shrink-0 transition-opacity" />
+                                </Link>
+                              ) : (
+                                <span className="font-medium text-sm truncate block" title={row.title}>{row.title}</span>
+                              )}
+                              {row.agentCreated && (
+                                <span className="text-[10px] text-primary flex items-center gap-0.5 mt-0.5">
+                                  <Bot className="w-2.5 h-2.5" /> AI Created
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <StatusBadge status={row.status} />
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <div className="flex flex-col items-center gap-0.5">
+                            <span className="font-semibold text-sm">{row.applicantCount}</span>
+                            <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                              <span className="text-emerald-600">{row.approvedApplicants}✓</span>
+                              {row.pendingApplicants > 0 && <span className="text-amber-500">{row.pendingApplicants}⏳</span>}
+                              {row.rejectedApplicants > 0 && <span className="text-red-400">{row.rejectedApplicants}✗</span>}
+                            </div>
+                            {row.winners > 0 && (
+                              <span className="text-[10px] text-amber-500 flex items-center gap-0.5">
+                                <Trophy className="w-2.5 h-2.5" />{row.winners} winner{row.winners > 1 ? 's' : ''}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <span className="font-semibold text-sm">{row.views?.toLocaleString() || 0}</span>
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <div className="flex items-center justify-center gap-1 font-semibold text-amber-500">
+                            {(row.price || 0).toLocaleString()}
+                            <img src={`${CLOUDFLARE_URL}/coin-png.webp`} className="w-3.5 h-3.5 flex-shrink-0" alt="J" />
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          {row.rewardReleased ? (
+                            <div className="flex flex-col items-center gap-0.5">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-2 py-0.5">
+                                <CheckCircle2 className="w-2.5 h-2.5" /> Released
+                              </span>
+                              {row.rewardReleasedBy && (
+                                <span className="text-[10px] text-muted-foreground capitalize">by {row.rewardReleasedBy}</span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-muted-foreground bg-muted border border-border rounded-full px-2 py-0.5">
+                              <Clock className="w-2.5 h-2.5" />
+                              {row.status === 'completed' ? 'Pending Release' : 'Not Released'}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <div className="flex flex-col items-center gap-0.5">
+                            <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                              <Calendar className="w-3 h-3" />
+                              {fmt(row.completionDate)}
+                            </span>
+                            {row.completionDate && new Date(row.completionDate) < new Date() && row.status !== 'completed' && (
+                              <span className="text-[10px] text-red-400">Overdue</span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-center text-xs text-muted-foreground">
+                          {fmt(row.createdAt)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+
+              {/* HUNTERS TAB */}
+              {subTab === 'hunters' && (
+                <table className="w-full text-sm text-left align-middle">
+                  <thead className="bg-muted/50 text-[10px] uppercase text-muted-foreground tracking-wide">
+                    <tr>
+                      <th className="px-4 py-3 font-medium w-16 text-center">Rank</th>
+                      <th className="px-4 py-3 font-medium">Hunter</th>
+                      <th className="px-4 py-3 font-medium text-right">Joules Earned</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {topHunters.map((h: any, i: number) => (
+                      <tr key={h.id} className="hover:bg-muted/30 transition-colors">
+                        <td className="px-4 py-3 text-center text-xs font-mono text-muted-foreground">#{i + 1}</td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            {h.profileImage ? (
+                              <img src={h.profileImage} alt={h.user_name} className="w-8 h-8 rounded-full object-cover ring-1 ring-border flex-shrink-0" />
+                            ) : (
+                              <div className="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center text-xs font-bold text-amber-600 flex-shrink-0">
+                                {(h.user_name || '?').charAt(0).toUpperCase()}
+                              </div>
+                            )}
+                            <Link
+                              href={`/users/${h.user_name}`}
+                              className="font-medium text-sm truncate hover:text-primary hover:underline transition-colors"
+                            >
+                              {h.user_name || 'Unknown'}
+                            </Link>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="flex items-center justify-end gap-1 font-bold text-amber-500">
+                            {(h.joulesTotalEarned || 0).toLocaleString()}
+                            <img src={`${CLOUDFLARE_URL}/coin-png.webp`} className="w-3.5 h-3.5 flex-shrink-0" alt="J" />
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+
+              {/* GUESTS TAB */}
+              {subTab === 'guests' && (
+                <table className="w-full text-sm text-left align-middle">
+                  <thead className="bg-muted/50 text-[10px] uppercase text-muted-foreground tracking-wide">
+                    <tr>
+                      <th className="px-4 py-3 font-medium w-[280px]">Guest ID</th>
+                      <th className="px-4 py-3 font-medium text-center">Token Usage</th>
+                      <th className="px-4 py-3 font-medium text-center">Phase</th>
+                      <th className="px-4 py-3 font-medium text-center">Status</th>
+                      <th className="px-4 py-3 font-medium text-center">Messages</th>
+                      <th className="px-4 py-3 font-medium text-center">Last Active</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {guestRows.map((row: any, idx: number) => (
+                      <tr key={row.id || idx} className="hover:bg-muted/30 transition-colors">
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            <span className="text-muted-foreground/50 w-6 text-xs font-mono">#{idx + 1}</span>
+                            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-400 to-pink-500 flex items-center justify-center flex-shrink-0">
+                              <UserRound className="w-4 h-4 text-white" />
+                            </div>
+                            <span className="font-medium text-xs truncate max-w-[160px]" title={row.guestLabel}>{row.guestLabel}</span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <div className="flex flex-col items-center gap-1">
+                            <div className="w-20 bg-muted rounded-full h-1.5">
+                              <div className="bg-primary h-1.5 rounded-full" style={{ width: `${row.tokenPct ?? 0}%` }} />
+                            </div>
+                            <span className="text-xs text-muted-foreground">{row.tokenPct ?? 0}%</span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-center text-xs capitalize text-muted-foreground">
+                          {(row.conversationPhase ?? '—').replace(/_/g, ' ').toLowerCase()}
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                            row.status === 'migrated'  ? 'bg-emerald-500/15 text-emerald-600 border-emerald-500/25' :
+                            row.status === 'exhausted' ? 'bg-amber-500/15 text-amber-600 border-amber-500/25' :
+                            'bg-muted text-muted-foreground border-border'
+                          }`}>
+                            {row.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-center font-medium">{row.messagesExchanged ?? 0}</td>
+                        <td className="px-4 py-3 text-center text-xs text-muted-foreground">{fmt(row.lastActive)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+
+              {/* LOGGED-IN TAB */}
+              {subTab === 'logged-in' && (
+                <table className="w-full text-sm text-left align-middle">
+                  <thead className="bg-muted/50 text-[10px] uppercase text-muted-foreground tracking-wide">
+                    <tr>
+                      <th className="px-4 py-3 font-medium w-[280px]">User</th>
+                      <th className="px-4 py-3 font-medium text-center">Total Sessions</th>
+                      <th className="px-4 py-3 font-medium text-center">Published</th>
+                      <th className="px-4 py-3 font-medium text-center">Saved</th>
+                      <th className="px-4 py-3 font-medium text-center">Abandoned</th>
+                      <th className="px-4 py-3 font-medium text-center">Tokens Used</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {loggedRows.map((row: any, idx: number) => (
+                      <tr key={row.id || idx} className="hover:bg-muted/30 transition-colors">
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            <span className="text-muted-foreground/50 w-6 text-xs font-mono">#{idx + 1}</span>
+                            {row.profileImage ? (
+                              <img src={row.profileImage} alt={row.name} className="w-8 h-8 rounded-full object-cover flex-shrink-0 ring-1 ring-border" />
+                            ) : (
+                              <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 text-xs font-bold text-primary ring-1 ring-primary/30">
+                                {(row.name ?? '?').charAt(0).toUpperCase()}
+                              </div>
+                            )}
+                            <Link href={`/users/${row.name}`} className="font-semibold truncate max-w-[160px] hover:text-primary hover:underline transition-colors" title={row.name}>
+                              {row.name ?? 'Unknown'}
+                            </Link>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-center font-medium">{row.totalSessions ?? 0}</td>
+                        <td className="px-4 py-3 text-center font-medium text-emerald-600">{row.publishedSessions ?? 0}</td>
+                        <td className="px-4 py-3 text-center text-muted-foreground">{row.savedSessions ?? 0}</td>
+                        <td className="px-4 py-3 text-center text-amber-500">{row.abandonedSessions ?? 0}</td>
+                        <td className="px-4 py-3 text-center text-muted-foreground">{(row.tokensUsed ?? 0).toLocaleString()}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+
+              {/* Intersection Observer target */}
+              {hasMore && (
+                <div ref={loadMoreRef} className="py-6 flex items-center justify-center">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <div className="w-4 h-4 rounded-full border-2 border-muted-foreground/30 border-t-muted-foreground animate-spin" />
+                    Loading more...
+                  </div>
+                </div>
+              )}
+
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+
+function BountyExportButton({ subTab, range, hasData = true }: { subTab: 'listings' | 'hunters' | 'guests' | 'logged-in'; range: string, hasData?: boolean }) {
+  const [loading, setLoading] = useState(false)
+
+  const handleExport = async () => {
+    setLoading(true)
+    try {
+      const backendTypeMap: Record<string, string | null> = {
+        listings:    'bounties',
+        hunters:     'hunters',
+        'logged-in': 'sessions',
+        guests:      null,
+      }
+      const backendType = backendTypeMap[subTab] ?? null
+
+      if (backendType) {
+        const url = `${BACKEND_URL}/api/bounties/export?type=${backendType}&range=${range}`
+        const res = await fetch(url, { credentials: 'include' })
+        if (!res.ok) throw new Error(`Export failed: ${res.status}`)
+        const blob = await res.blob()
+        const a = document.createElement('a')
+        a.href = URL.createObjectURL(blob)
+        a.download = `bounty_${backendType}_${range}_${new Date().toISOString().slice(0, 10)}.csv`
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
+        URL.revokeObjectURL(a.href)
+      } else {
+        // Guest sessions — no backend endpoint; user should use the in-table export
+        alert('Guest session export is available from the table Export CSV button.')
+      }
+    } catch (e) {
+      console.error('[BountyExport]', e)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <Button
+      variant="outline"
+      onClick={handleExport}
+      disabled={loading || !hasData}
+      className="flex items-center gap-2 h-12 bg-card text-base font-medium border border-border/50 hover:bg-muted/50 transition-colors"
+    >
+      {loading
+        ? <><span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" /> Exporting…</>
+        : <><Download className="w-4 h-4" /> Export CSV</>
+      }
+    </Button>
+  )
+}
 
 export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: any }) => {
     const router = useRouter()
@@ -498,6 +1311,10 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     // Date Range State - Read from URL query params, default to Last 30 Days
     const initialRange = searchParams.get('range') || '30d'
     const [dateRange, setDateRange] = useState<string>(initialRange)
+
+    // Bounties sub tab state lifted here to show export button next to date filter
+    const [bountySubTab, setBountySubTab] = useState<'listings' | 'hunters' | 'guests' | 'logged-in'>('listings')
+    const [hasBountyData, setHasBountyData] = useState(false)
 
     // Sort State
     const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: 'asc' | 'desc' }>({ key: 'value', direction: 'desc' })
@@ -517,6 +1334,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     const { data: purchasersData, fetchNextPage: fetchPurchasers, hasNextPage: hasNextPurchasers, isLoading: purchasersLoading, isFetchingNextPage: isFetchingPurchasersNext } = useAnalyticsList('purchasers', 20, { enabled: activeTab === 'purchasers', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: spendersData, fetchNextPage: fetchSpenders, hasNextPage: hasNextSpenders, isLoading: spendersLoading, isFetchingNextPage: isFetchingSpendersNext } = useAnalyticsList('spenders', 20, { enabled: activeTab === 'spenders', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: creatorsData, fetchNextPage: fetchCreators, hasNextPage: hasNextCreators, isLoading: creatorsLoading, isFetchingNextPage: isFetchingCreatorsNext } = useAnalyticsList('creators', 20, { enabled: activeTab === 'creators', mode: 'admin', range: dateRange, sort: backendSort })
+    // gamers tab uses GameStatsInlineView (self-fetching) — no useAnalyticsList needed
     const { data: referrersData, fetchNextPage: fetchReferrers, hasNextPage: hasNextReferrers, isLoading: referrersLoading, isFetchingNextPage: isFetchingReferrersNext } = useAnalyticsList('referrers', 20, { enabled: activeTab === 'referrers', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: assetsData, fetchNextPage: fetchAssets, hasNextPage: hasNextAssets, isLoading: assetsLoading, isFetchingNextPage: isFetchingAssetsNext } = useAnalyticsList('assets', 20, { enabled: activeTab === 'assets', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: appsData, fetchNextPage: fetchApps, hasNextPage: hasNextApps, isLoading: appsLoading, isFetchingNextPage: isFetchingAppsNext } = useAnalyticsList('apps', 20, { enabled: activeTab === 'apps', mode: 'admin', range: dateRange, sort: backendSort })
@@ -524,7 +1342,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     const { data: remixesData, fetchNextPage: fetchRemixes, hasNextPage: hasNextRemixes, isLoading: remixesLoading, isFetchingNextPage: isFetchingRemixesNext } = useAnalyticsList('remixes', 20, { enabled: activeTab === 'remixes', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: communityEarnersData, fetchNextPage: fetchCommunityEarners, hasNextPage: hasNextCommunityEarners, isLoading: communityEarnersLoading, isFetchingNextPage: isFetchingCommunityEarnersNext } = useAnalyticsList('community_earners', 20, { enabled: activeTab === 'community_earners', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: modelsData, fetchNextPage: fetchModels, hasNextPage: hasNextModels, isLoading: modelsLoading, isFetchingNextPage: isFetchingModelsNext } = useAnalyticsList('models', 20, { enabled: activeTab === 'models', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: searchData, fetchNextPage: fetchSearch, hasNextPage: hasNextSearch, isLoading: searchLoading, isFetchingNextPage: isFetchingSearchNext } = useAnalyticsList('search', 20, { enabled: activeTab === 'search', mode: 'admin', range: dateRange, sort: backendSort })
+    // search tab uses SearchAnalyticsTable (self-fetching) — no useAnalyticsList needed
     const { data: promptsData, fetchNextPage: fetchPrompts, hasNextPage: hasNextPrompts, isLoading: promptsLoading, isFetchingNextPage: isFetchingPromptsNext } = useAnalyticsList('prompts', 20, { enabled: activeTab === 'prompts', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: coursesData, fetchNextPage: fetchCourses, hasNextPage: hasNextCourses, isLoading: coursesLoading, isFetchingNextPage: isFetchingCoursesNext } = useAnalyticsList('courses', 20, { enabled: activeTab === 'courses', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: workshopsData, fetchNextPage: fetchWorkshops, hasNextPage: hasNextWorkshops, isLoading: workshopsLoading, isFetchingNextPage: isFetchingWorkshopsNext } = useAnalyticsList('workshops', 20, { enabled: activeTab === 'workshops', mode: 'admin', range: dateRange, sort: backendSort })
@@ -539,9 +1357,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     }, [viewId])
 
     const handleTabChange = (key: string) => {
-        // Find reverse mapping or just use key
-        const view = Object.entries(VIEW_ID_TO_TAB).find(([k, v]) => v === key)?.[0] || 'top-purchasers'
-        // Preserve the current date range when navigating to a new category
+        const view = Object.entries(VIEW_ID_TO_TAB).find(([, v]) => v === key)?.[0] || 'top-purchasers'
         router.push(`/dashboard/analytics/admin/view/${view}?range=${dateRange}`)
     }
 
@@ -565,6 +1381,8 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                 return <AdminPerformanceList data={spendersData?.pages.flatMap(p => p.docs) || []} type="spenders" onLoadMore={fetchSpenders} hasMore={hasNextSpenders} isLoading={spendersLoading} isFetchingNextPage={isFetchingSpendersNext} {...commonProps} />
             case 'creators': 
                 return <AdminPerformanceList data={creatorsData?.pages.flatMap(p => p.docs) || []} type="creators" onLoadMore={fetchCreators} hasMore={hasNextCreators} isLoading={creatorsLoading} isFetchingNextPage={isFetchingCreatorsNext} {...commonProps} />
+            case 'gamers':
+                return <GameStatsInlineView range={dateRange} />
             case 'referrers': 
                 return <AdminPerformanceList data={referrersData?.pages.flatMap(p => p.docs) || []} type="referrers" onLoadMore={fetchReferrers} hasMore={hasNextReferrers} isLoading={referrersLoading} isFetchingNextPage={isFetchingReferrersNext} {...commonProps} />
             case 'referral_details':
@@ -595,6 +1413,8 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                 return <AdminOrdersTable isWidget={false} dateRange={dateRange} />
             case 'payouts':
                 return <AdminPayoutsTable isWidget={false} dateRange={dateRange} />
+            case 'bounties':
+                return <BountyAdminInlineView range={dateRange} subTab={bountySubTab} setSubTab={setBountySubTab} onHasDataChange={setHasBountyData} />
             case 'contact_queries':
                 const queries = contactQueriesData?.pages.flatMap(p => p.docs) || []
                 return (
@@ -747,17 +1567,19 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                         <SelectValue placeholder="Date Range" />
                                     </SelectTrigger>
                                     <SelectContent>
+                                        <SelectItem value="24h">Last 24 Hours</SelectItem>
                                         <SelectItem value="7d">Last 7 Days</SelectItem>
                                         <SelectItem value="30d">Last 30 Days</SelectItem>
                                         <SelectItem value="90d">Last 90 Days</SelectItem>
-                                        <SelectItem value="365d">Last 365 Days</SelectItem>
                                         <SelectItem value="all">All Time</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
 
                             {/* Export Button */}
-                            {activeTab === 'orders' ? (
+                            {activeTab === 'bounties' ? (
+                                <BountyExportButton subTab={bountySubTab} range={dateRange} hasData={hasBountyData} />
+                            ) : activeTab === 'orders' ? (
                                 <ExportOrdersButton dateRange={dateRange} isAdmin={true} />
                             ) : activeTab !== 'search' ? (
                                 <ExportAnalyticsButton type={activeTab} dateRange={dateRange} />

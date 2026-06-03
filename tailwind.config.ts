@@ -83,6 +83,19 @@ module.exports = {
           DEFAULT: "hsl(var(--dash) / <alpha-value>)",
           foreground: "hsl(var(--dash-foreground) / <alpha-value>)",
         },
+        /* ── Semantic status tokens ── */
+        "status-success": {
+          DEFAULT: "hsl(var(--status-success) / <alpha-value>)",
+          fg: "hsl(var(--status-success-fg) / <alpha-value>)",
+        },
+        "status-warning": {
+          DEFAULT: "hsl(var(--status-warning) / <alpha-value>)",
+          fg: "hsl(var(--status-warning-fg) / <alpha-value>)",
+        },
+        "status-danger": {
+          DEFAULT: "hsl(var(--status-danger) / <alpha-value>)",
+          fg: "hsl(var(--status-danger-fg) / <alpha-value>)",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar) / <alpha-value>)",
           foreground: "hsl(var(--sidebar-foreground) / <alpha-value>)",

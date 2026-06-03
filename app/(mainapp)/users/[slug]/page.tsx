@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Rocket } from "lucide-react";
 import FollowButton from "@/components/FollowButton";
 import LikeAndThumbButton from "@/components/LikeAndThumbButton";
@@ -49,9 +49,18 @@ const page = async ({ params }: PageProps) => {
   const { slug } = params;
   const decodedSlug = decodeURIComponent(slug);
 
-  const userDetails = await fetchData(
-    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/find-by-name/${decodedSlug}`
-  );
+  let userDetails: any;
+  try {
+    userDetails = await fetchData(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/find-by-name/${decodedSlug}`
+    );
+  } catch (error) {
+    return notFound();
+  }
+
+  if (userDetails?.needsRedirect && userDetails?.canonicalUsername) {
+    permanentRedirect(`/users/${userDetails.canonicalUsername}`);
+  }
 
   const userId = userDetails.id;
   const portfolioUser = userDetails;

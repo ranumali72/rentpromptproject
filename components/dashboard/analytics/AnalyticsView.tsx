@@ -14,7 +14,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Sparkles, ShieldAlert, PieChart, Calendar } from "lucide-react"
 import { AdminAnalyticsView } from './AdminAnalyticsView'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { AnalyticsSystemNotice } from './AnalyticsSystemNotice'
 import { OrderHistoryTable } from './OrderHistoryTable'
 
 export default function AnalyticsView({ user }: { user: any }) {
@@ -49,10 +48,6 @@ export default function AnalyticsView({ user }: { user: any }) {
   return (
     <div className="h-full flex flex-col bg-background">
       <TopHeader user={user} title="Analytics & Earnings" />
-      <div className="px-4 md:px-6 pt-4">
-        <AnalyticsSystemNotice />
-      </div>
-      
       <div className="h-full px-4 py-4 md:px-6 md:py-6 space-y-6">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
             <div className="flex flex-col gap-1.5">
@@ -152,6 +147,7 @@ export default function AnalyticsView({ user }: { user: any }) {
                     <AdminAnalyticsView dateRange={dateRange} />
                 </TabsContent>
             )}
+
         </Tabs>
 
       </div>

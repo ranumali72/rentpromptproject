@@ -542,8 +542,7 @@ const VideoModelDetails = () => {
               <div className="card-subtitle bg-secondary text-card-foreground px-3 py-2 rounded-md shadow-md">
                 <span className="mb-1 flex items-center card-title">
                   Cost :
-                  {model.cost + (model.commision || 0) === 0 &&
-                  !model.costPerSecond ? (
+                  {model.cost === 0 && !model.costPerSecond ? (
                     <span className="font-bold text-card-foreground text-xl ml-1 card-title">
                       Free
                     </span>
@@ -706,7 +705,7 @@ const VideoModelDetails = () => {
                     Output Preview
                   </h3>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Generated results will appear here after you run the app.
+                    Generated Video will appear here after you run the Model.
                   </p>
                 </div>
               </div>
