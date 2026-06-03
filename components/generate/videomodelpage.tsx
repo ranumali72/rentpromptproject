@@ -77,8 +77,6 @@ const VideoModelDetails = () => {
   const [activeTab, setActiveTab] = useState("playground");
   const [inputView, setInputView] = useState<"form" | "json">("form");
   const [outputView, setOutputView] = useState<"preview" | "json">("preview");
-  const [isSticky, setIsSticky] = useState(false);
-  const tabsRef = useRef<HTMLDivElement>(null);
   const outputCardRef = useRef<HTMLDivElement>(null);
   const sectionRefs = {
     playground: useRef<HTMLDivElement>(null),
@@ -92,15 +90,9 @@ const VideoModelDetails = () => {
   const currentSlug = useRef(slug);
   const isLoadingData = useRef(false);
 
-  // Sticky tab bar
+  // Tab bar active state
   useEffect(() => {
     const handleScroll = () => {
-      if (!tabsRef.current) return;
-      const stickyOffset = 72;
-      const currentScroll = window.scrollY;
-      const tabsTop = tabsRef.current.getBoundingClientRect().top + currentScroll;
-      setIsSticky(currentScroll >= tabsTop - stickyOffset);
-
       setActiveTab((prev) => {
         if (prev === "api") return prev;
         let currentSection = prev;
@@ -387,13 +379,13 @@ const VideoModelDetails = () => {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify({ modelId: model?.id, duration }),
+          body: JSON.stringify({ modelId: model?.id, usage: { duration } }),
         }
       );
       const purchaseData = await purchaseResponse.json();
 
       if (purchaseData.status === "success" && (model.cost > 0 || (model.costPerSecond && model.costPerSecond > 0))) {
-        toast.success(`Credits deducted ${duration > 0 ? `for ${duration.toFixed(1)}s of video` : ""}`);
+        toast.success(`Joules deducted ${duration > 0 ? `for ${duration.toFixed(1)}s of video` : ""}`);
       } else if (purchaseData.status === "success") {
         toast.success("Model run successfully");
       }
@@ -468,12 +460,13 @@ const VideoModelDetails = () => {
   if (loading) return <ModelPageSkeleton />;
   if (!model) return <p className="text-center text-muted-foreground py-20">No model found.</p>;
 
-  const isFree = model.cost + (model.commission || 0) === 0 && (!model.costPerSecond || model.costPerSecond === 0);
+  const isFree = model.cost + (model.commision || model.commission || 0) === 0 && (!model.costPerSecond || model.costPerSecond === 0);
 
   const getPriceLabel = () => {
+    const commission = model.commision || model.commission || 0;
     if (isFree) return "Free";
-    if (model.costPerSecond && model.costPerSecond > 0) return `${model.costPerSecond} credits / second`;
-    return `${model.cost} credits / generation`;
+    if (model.costPerSecond && model.costPerSecond > 0) return `${model.costPerSecond + commission} joules / second`;
+    return `${model.cost + commission} joules / generation`;
   };
 
   return (
@@ -541,10 +534,10 @@ const VideoModelDetails = () => {
         </div>
       </div>
 
-      {/* ── STICKY TABS BAR ── */}
-      <div ref={tabsRef} className="h-[52px] mb-10">
-        <div className={`${isSticky ? "fixed top-[56px] sm:top-[64px] lg:w-[calc(100%-226px)] w-full" : "relative"} z-[49] bg-background/90 backdrop-blur-md border-y border-border shadow-sm transition-all duration-300`}>
-          <div className={`max-w-7xl mx-auto ${isSticky ? "px-4 md:px-6" : ""}`}>
+      {/* ── TABS BAR ── */}
+      <div className="mb-10">
+        <div className="relative z-[49] bg-background/90 backdrop-blur-md border-y border-border shadow-sm transition-all duration-300">
+          <div className="max-w-7xl mx-auto">
             <div className="flex overflow-x-auto no-scrollbar gap-2 py-2.5">
               {TABS.map((t) => (
                 <button
@@ -594,22 +587,12 @@ const VideoModelDetails = () => {
 
                     {(model.imageinput || model.imageinputopt) && (
                       <div className="space-y-1.5">
-                        {base64Image && (
-                          <div className="flex justify-end">
-                            <button type="button" onClick={() => setBase64Image(null)} className="text-[11px] font-medium text-red-500/70 hover:text-red-500 transition-colors">Remove</button>
-                          </div>
-                        )}
                         <ImageUploader model={model} setBase64Image={setBase64Image} base64Image={base64Image} />
                       </div>
                     )}
 
                     {(model.videoinput || model.videoinputopt) && (
                       <div className="space-y-1.5">
-                        {base64Video && (
-                          <div className="flex justify-end">
-                            <button type="button" onClick={() => setBase64Video(null)} className="text-[11px] font-medium text-red-500/70 hover:text-red-500 transition-colors">Remove</button>
-                          </div>
-                        )}
                         <VideoUploader model={model} setBase64Video={setBase64Video} base64Video={base64Video} />
                       </div>
                     )}
@@ -703,7 +686,13 @@ const VideoModelDetails = () => {
               <p className="text-muted-foreground text-[13px] mt-1 font-medium">Explore different use cases and parameter configurations</p>
             </div>
             <div className="p-6 md:p-8">
-              {model.examples?.length > 0 ? (
+              {loading ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                  {Array.from({ length: 10 }).map((_, i) => (
+                    <div key={i} className="aspect-square rounded-xl bg-secondary/40 animate-pulse border border-border/40" />
+                  ))}
+                </div>
+              ) : model.examples?.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                   {model.examples.map((ex: any, idx: number) => {
                     const exMediaUrl = ex.output?.media?.url || ex.image || ex.mediaUrl;

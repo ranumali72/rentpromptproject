@@ -60,14 +60,14 @@ export function SidebarComponent() {
         icon: <ShoppingCart className="h-4 w-4" />,
       },
       {
-        label: "Bounties",
-        href: "/bounties",
-        icon: <Trophy className="h-4 w-4" />,
-      },
-      {
         label: "Generate",
         href: "/generate",
         icon: <Sparkles className="h-4 w-4" />,
+      },
+      {
+        label: "Bounties",
+        href: "/bounties",
+        icon: <Trophy className="h-4 w-4" />,
       },
       {
         label: "Academy",

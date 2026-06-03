@@ -90,9 +90,10 @@ const ImageModelDetails = () => {
   const [activeTab, setActiveTab] = useState("playground");
   const [inputView, setInputView] = useState<"form" | "json">("form");
   const [outputView, setOutputView] = useState<"preview" | "json">("preview");
-  const [isSticky, setIsSticky] = useState(false);
-  const tabsRef = useRef<HTMLDivElement>(null);
   const outputCardRef = useRef<HTMLDivElement>(null);
+  const inputCardRef = useRef<HTMLDivElement>(null);
+  const [isButtonFixed, setIsButtonFixed] = useState(false);
+  const [inputCardBounds, setInputCardBounds] = useState({ left: 0, width: 0 });
   const sectionRefs = {
     playground: useRef<HTMLDivElement>(null),
     examples: useRef<HTMLDivElement>(null),
@@ -105,15 +106,29 @@ const ImageModelDetails = () => {
   const currentSlug = useRef(slug);
   const isLoadingData = useRef(false);
 
-  // Sticky tab bar
+  // Fix Run/Reset buttons to viewport bottom while form card is visible but extends below viewport
+  useEffect(() => {
+    const check = () => {
+      const card = inputCardRef.current;
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      const inView = rect.top < window.innerHeight && rect.bottom > 0;
+      const extendsBelowViewport = rect.bottom > window.innerHeight;
+      setIsButtonFixed(inView && extendsBelowViewport);
+      setInputCardBounds({ left: rect.left, width: rect.width });
+    };
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
+  }, []);
+
+  // Tab bar active state
   useEffect(() => {
     const handleScroll = () => {
-      if (!tabsRef.current) return;
-      const stickyOffset = 72;
-      const currentScroll = window.scrollY;
-      const tabsTop = tabsRef.current.getBoundingClientRect().top + currentScroll;
-      setIsSticky(currentScroll >= tabsTop - stickyOffset);
-
       setActiveTab((prev) => {
         if (prev === "api") return prev;
         let currentSection = prev;
@@ -392,7 +407,7 @@ const ImageModelDetails = () => {
       });
       const purchaseData = await purchaseResponse.json();
       if (purchaseData.status === "success" && (model.cost > 0 || isUsageBased)) {
-        toast.success("Credits have been deducted for this run");
+        toast.success("Joules have been deducted for this run");
       } else if (purchaseData.status === "success") {
         toast.success("Model run successfully");
       }
@@ -491,23 +506,24 @@ const ImageModelDetails = () => {
   if (loading) return <ModelPageSkeleton />;
   if (!model) return <p className="text-center text-muted-foreground py-20">No model found.</p>;
 
-  const isFree = model.cost + (model.commission || 0) === 0 && !model.baseImageRate && !model.inputTokenRate;
+  const isFree = model.cost + (model.commision || model.commission || 0) === 0 && !model.baseImageRate && !model.inputTokenRate;
 
   const getPriceLabel = () => {
+    const commission = model.commision || model.commission || 0;
     if (isFree) return "Free";
     if (model.type === "text") {
-      if (model.inputTokenRate) return `${model.inputTokenRate} credits / 1K tokens`;
-      return `${model.cost} credits / generation`;
+      if (model.inputTokenRate) return `${model.inputTokenRate + commission} joules / 1K tokens`;
+      return `${model.cost + commission} joules / generation`;
     }
     if (model.type === "image") {
-      if (model.baseImageRate) return `${model.baseImageRate} credits / generation`;
-      return `${model.cost} credits / generation`;
+      if (model.baseImageRate) return `${model.baseImageRate + commission} joules / generation`;
+      return `${model.cost + commission} joules / generation`;
     }
     if (model.type === "audio" || model.type === "video") {
-      if (model.costPerSecond) return `${model.costPerSecond} credits / second`;
-      return `${model.cost} credits / generation`;
+      if (model.costPerSecond) return `${model.costPerSecond + commission} joules / second`;
+      return `${model.cost + commission} joules / generation`;
     }
-    return `${model.cost} credits / generation`;
+    return `${model.cost + commission} joules / generation`;
   };
 
   return (
@@ -577,10 +593,10 @@ const ImageModelDetails = () => {
         </div>
       </div>
 
-      {/* ── STICKY TABS BAR ── */}
-      <div ref={tabsRef} className="h-[52px] mb-10">
-        <div className={`${isSticky ? "fixed top-[56px] sm:top-[64px] lg:w-[calc(100%-226px)] w-full" : "relative"} z-[49] bg-background/90 backdrop-blur-md border-y border-border shadow-sm transition-all duration-300`}>
-          <div className={`max-w-7xl mx-auto ${isSticky ? "px-4 md:px-6" : ""}`}>
+      {/* ── TABS BAR ── */}
+      <div className="mb-10">
+        <div className="relative z-[49] bg-background/90 backdrop-blur-md border-y border-border shadow-sm transition-all duration-300">
+          <div className="max-w-7xl mx-auto">
             <div className="flex overflow-x-auto no-scrollbar gap-2 py-2.5">
               {TABS.map((t) => (
                 <button
@@ -605,86 +621,88 @@ const ImageModelDetails = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-start">
 
             {/* ── INPUT CARD ── */}
-            <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col">
+            <div ref={inputCardRef} className="card-border-enhanced rounded-lg px-3 md:px-6 pt-3 md:pt-6 shadow-xl bg-card">
               {/* Header */}
               <div className="flex items-center justify-between mb-4 md:mb-5">
                 <span className="text-lg md:text-xl font-bold text-foreground">Input</span>
-                {/* <div className="flex bg-secondary border border-border p-1 rounded-xl">
-                      <button onClick={() => setInputView("form")} className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${inputView === "form" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>Form</button>
-                      <button onClick={() => setInputView("json")} className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${inputView === "json" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>JSON</button>
-                    </div> */}
               </div>
 
               {/* Body */}
-              <div className="flex-1">
-                {inputView === "form" ? (
-                  <form className="space-y-4" id="pg-form" onSubmit={handleOnSubmit}>
+              {inputView === "form" ? (
+                <form className="space-y-4" id="pg-form" onSubmit={handleOnSubmit}>
 
-                    {/* Prompt field */}
-                    {model.enablePrompt && (
-                      <div className="space-y-1.5">
-                        <label className="text-[15px] md:text-base font-bold text-secondary-foreground block">
-                          Enter Prompt: <span className="text-red-500">*</span>
-                        </label>
-                        <Textarea
-                          name="prompt" id="prompt"
-                          className="w-full bg-background border-border rounded-xl p-3 text-[13px] min-h-[100px] lg:min-h-[120px] text-foreground placeholder:text-muted-foreground focus:border-primary/50 transition-all resize-none leading-relaxed"
-                          placeholder="Type your prompt here..."
-                          required value={prompt} onChange={(e) => setPrompt(e.target.value)}
-                        />
-                      </div>
-                    )}
+                  {/* Prompt field */}
+                  {model.enablePrompt && (
+                    <div className="space-y-1.5">
+                      <label className="text-[15px] md:text-base font-bold text-secondary-foreground block">
+                        Enter Prompt: <span className="text-red-500">*</span>
+                      </label>
+                      <Textarea
+                        name="prompt" id="prompt"
+                        className="w-full bg-background border-border rounded-xl p-3 text-[13px] min-h-[100px] lg:min-h-[120px] text-foreground placeholder:text-muted-foreground focus:border-primary/50 transition-all resize-none leading-relaxed"
+                        placeholder="Type your prompt here..."
+                        required value={prompt} onChange={(e) => setPrompt(e.target.value)}
+                      />
+                    </div>
+                  )}
 
-                    {/* Image upload */}
-                    {(model.imageinput || model.imageinputopt) && (
-                      <div className="space-y-1.5">
-                        {base64Image && (
-                          <div className="flex justify-end">
-                            <button type="button" onClick={() => setBase64Image(null)} className="text-[11px] font-medium text-red-500/70 hover:text-red-500 transition-colors">Remove</button>
-                          </div>
-                        )}
-                        <ImageUploader model={model} setBase64Image={setBase64Image} base64Image={base64Image} />
-                      </div>
-                    )}
+                  {/* Image upload */}
+                  {(model.imageinput || model.imageinputopt) && (
+                    <div className="space-y-1.5">
+                      <ImageUploader model={model} setBase64Image={setBase64Image} base64Image={base64Image} />
+                    </div>
+                  )}
 
-                    {/* Advanced settings */}
-                    {model?.settings?.length > 0 && (
-                      <div className="mt-4 border border-border/60 rounded-xl bg-secondary/10 overflow-hidden transition-all duration-300">
-                        <button 
-                          type="button" 
-                          onClick={() => setIsAdvancedExpanded(!isAdvancedExpanded)} 
-                          className="flex items-center justify-between w-full p-3.5 text-left group outline-none hover:bg-secondary/30 transition-colors"
-                        >
-                          <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest group-hover:text-foreground transition-colors">Advanced Settings</p>
-                          <ChevronDown className={`w-4 h-4 text-muted-foreground group-hover:text-foreground transition-transform duration-300 ${isAdvancedExpanded ? "rotate-180" : ""}`} />
-                        </button>
-                        {isAdvancedExpanded && (
-                          <div className="p-4 pt-1 border-t border-border/40">
-                            <ModelSettings settings={modelSettings} model={model} onSettingsChange={handleSettingsChange} showAdvancedSettings={true} compact={true} />
-                          </div>
-                        )}
-                      </div>
-                    )}
+                  {/* Advanced settings */}
+                  {model?.settings?.length > 0 && (
+                    <div className="mt-4 border border-border/60 rounded-xl bg-secondary/10 overflow-hidden transition-all duration-300">
+                      <button
+                        type="button"
+                        onClick={() => setIsAdvancedExpanded(!isAdvancedExpanded)}
+                        className="flex items-center justify-between w-full p-3.5 text-left group outline-none hover:bg-secondary/30 transition-colors"
+                      >
+                        <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest group-hover:text-foreground transition-colors">Advanced Settings</p>
+                        <ChevronDown className={`w-4 h-4 text-muted-foreground group-hover:text-foreground transition-transform duration-300 ${isAdvancedExpanded ? "rotate-180" : ""}`} />
+                      </button>
+                      {isAdvancedExpanded && (
+                        <div className="p-4 pt-1 border-t border-border/40">
+                          <ModelSettings settings={modelSettings} model={model} onSettingsChange={handleSettingsChange} showAdvancedSettings={true} compact={true} />
+                        </div>
+                      )}
+                    </div>
+                  )}
 
-                    {!model.enablePrompt && !model.imageinput && !model.imageinputopt && model?.settings?.length === 0 && (
-                      <p className="text-[12px] text-muted-foreground/60 italic">This model does not require any input.</p>
-                    )}
-                  </form>
-                ) : (
-                  <div className="bg-background rounded-xl p-4 border border-border font-mono text-[11px] text-primary/80 leading-relaxed overflow-auto max-h-[360px]">
-                    <pre>{JSON.stringify({ prompt, base64Image: base64Image ? "[base64 data]" : null, settings: modelSettings }, null, 2)}</pre>
-                  </div>
-                )}
-              </div>
+                  {!model.enablePrompt && !model.imageinput && !model.imageinputopt && model?.settings?.length === 0 && (
+                    <p className="text-[12px] text-muted-foreground/60 italic">This model does not require any input.</p>
+                  )}
+                </form>
+              ) : (
+                <div className="bg-background rounded-xl p-4 border border-border font-mono text-[11px] text-primary/80 leading-relaxed overflow-auto max-h-[360px]">
+                  <pre>{JSON.stringify({ prompt, base64Image: base64Image ? "[base64 data]" : null, settings: modelSettings }, null, 2)}</pre>
+                </div>
+              )}
 
-              {/* Footer */}
-              <div className="mt-5 pt-4 border-t border-border flex gap-2 justify-end">
+              {/* Placeholder — always keeps flex layout so card height never shifts */}
+              <div className={`mt-5 pt-4 pb-3 md:pb-6 border-t border-border flex gap-2 justify-end${isButtonFixed ? " invisible pointer-events-none" : ""}`}>
                 <Button type="button" onClick={() => { setPrompt(""); setBase64Image(null); setModelSettings({}); }} variant="outline" className="px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all">RESET</Button>
                 <Button form="pg-form" type="submit" disabled={spinLoading || userLoading} variant="gradient" className="flex items-center gap-2 px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
                   {spinLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3 h-3 fill-current" />}
                   {userLoading ? "Loading..." : spinLoading ? "Generating..." : "RUN"}
                 </Button>
               </div>
+              {/* Fixed overlay — confined to left card width/position */}
+              {isButtonFixed && (
+                <div
+                  className="fixed bottom-0 z-40 bg-background border-t px-4 py-3 flex gap-2 justify-end shadow-lg"
+                  style={{ left: `${inputCardBounds.left}px`, width: `${inputCardBounds.width}px` }}
+                >
+                  <Button type="button" onClick={() => { setPrompt(""); setBase64Image(null); setModelSettings({}); }} variant="outline" className="px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all">RESET</Button>
+                  <Button form="pg-form" type="submit" disabled={spinLoading || userLoading} variant="gradient" className="flex items-center gap-2 px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
+                    {spinLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3 h-3 fill-current" />}
+                    {userLoading ? "Loading..." : spinLoading ? "Generating..." : "RUN"}
+                  </Button>
+                </div>
+              )}
             </div>
 
             {/* ── OUTPUT CARD ── */}
@@ -771,8 +789,14 @@ const ImageModelDetails = () => {
               <h3 className="text-xl font-bold text-foreground">Examples</h3>
               <p className="text-muted-foreground text-[13px] mt-1 font-medium">Explore different use cases and parameter configurations</p>
             </div>
-            <div className="py-4 md:py-6 ">
-              {model.examples?.length > 0 ? (
+            <div className="py-4 md:py-6">
+              {loading ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                  {Array.from({ length: 10 }).map((_, i) => (
+                    <div key={i} className="aspect-square rounded-xl bg-secondary/40 animate-pulse border border-border/40" />
+                  ))}
+                </div>
+              ) : model.examples?.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                   {model.examples.map((ex: any, idx: number) => {
                     const exMediaUrl = ex.output?.media?.url || ex.image || ex.mediaUrl;

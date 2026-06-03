@@ -160,7 +160,7 @@ const ModelApiDropdown = ({ modelName }: ModelApiDropdownProps) => {
         className="flex w-full items-center justify-between px-5 py-2 text-[13px] font-semibold rounded-xl border border-border bg-background hover:bg-secondary/50 hover:text-foreground transition-all duration-300 shadow-sm whitespace-nowrap"
       >
         <span className="flex items-center gap-2">
-           <Code className="h-4 w-4 text-primary" /> Run with API
+           <Code className="h-4 w-4 text-white" /> Run with API
         </span>
         <ChevronDown className="h-4 w-4 opacity-60" />
       </button>
