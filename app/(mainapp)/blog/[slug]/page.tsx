@@ -14,6 +14,9 @@ import { BackButton } from "@/components/ui/helper/backbutton";
 import BlogPostSchema from "@/components/seo/BlogPostSchema";
 import { BlogViewTracker } from "@/components/BlogViewTracker";
 import DescriptionToggle from "@/components/DescriptionToggle";
+import BlogLikeButton from "@/components/BlogLikeButton";
+import ShareButton from "@/components/ui/ShareButton";
+import BlogTableOfContents, { TocHeading } from "@/components/BlogTableOfContents";
 
 interface PageProps {
   params: {
@@ -36,19 +39,30 @@ type BlogResponse = {
   meta?: any;
   needsRedirect?: boolean;
   canonicalSlug?: string;
+  likeCount?: number;
+  isLiked?: boolean;
 };
 
 const FALLBACK_BLOG_IMAGE =
   "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
 
 async function fetchBlogData(slug: string): Promise<BlogResponse> {
+  let cookieHeader = "";
+  try {
+    const cookieStore = cookies();
+    cookieHeader = cookieStore.toString();
+  } catch {
+    // Gracefully handle environments (like build time) where cookies() is not available
+  }
+
   const response = await fetch(
     `${
       process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
     }/api/blogs/getBlogSlug/${encodeURIComponent(slug)}`,
     {
       method: "GET",
-       cache: "no-store", // Disable caching for large blog responses (>2MB)
+      cache: "no-store", // Disable caching for large blog responses (>2MB)
+      headers: cookieHeader ? { Cookie: cookieHeader } : undefined,
     }
   );
 
@@ -135,6 +149,42 @@ export async function generateMetadata({
   }
 }
 
+/** Extract headings from Lexical richText JSON to build Table of Contents */
+function extractTocHeadings(richText: any): TocHeading[] {
+  if (!richText?.root?.children) return [];
+  const headings: TocHeading[] = [];
+  const HEADING_TYPES = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
+
+  const walk = (nodes: any[], depth = 0) => {
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      if (!node) continue;
+      // Handle direct heading type (h1..h6)
+      if (HEADING_TYPES.has(node.type)) {
+        const text = (node.children ?? []).map((c: any) => c.text || "").join("");
+        if (text.trim()) {
+          const level = parseInt(node.type[1], 10);
+          const id = text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + `-${i}`;
+          headings.push({ id, text: text.trim(), level });
+        }
+      }
+      // Handle "heading" type with tag property
+      if (node.type === "heading" && node.tag && node.tag.match(/^h[1-6]$/)) {
+        const text = (node.children ?? []).map((c: any) => c.text || "").join("");
+        if (text.trim()) {
+          const level = parseInt(node.tag[1], 10);
+          const id = text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + `-${i}`;
+          headings.push({ id, text: text.trim(), level });
+        }
+      }
+      if (node.children) walk(node.children, depth + 1);
+    }
+  };
+
+  walk(richText.root.children);
+  return headings;
+}
+
 const BlogDetails = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
@@ -186,6 +236,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
   const canPrefetchAuthor = Boolean(authorSlug);
   const summarySource = blogData?.content?.trim() ?? "";
   const blogSummary = summarySource || "Stay tuned for fresh insights and strategies from the RentPrompts team.";
+  const tocHeadings = extractTocHeadings(blogData?.richText);
   const publishedDate = blogData?.createdAt
     ? new Date(blogData.createdAt).toLocaleDateString("en-US", {
         year: "numeric",
@@ -215,131 +266,130 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
       />
       {blogId && <BlogViewTracker blogId={blogId} />}
       <Loader />
-      <div className="w-full relative mx-auto justify-center mt-20 px-4">
-        <div className=" mt-3 ">
-          <BackButton className="mb-0 sm:mb-2 " fallbackUrl="/blog" />
+      <div className="w-full relative mx-auto mt-20 px-3 md:px-10">
+        {/* Back button — absolutely positioned top-left, floating above content */}
+        <div className="absolute top-3 left-4 md:left-6 z-10">
+          <BackButton className="mb-0" fallbackUrl="/blog" />
         </div>
-        <TracingBeam className="w-full">
-          <div className="w-full flex flex-col lg:flex-row gap-6">
-            {/* Left Side */}
-            <div className="lg:w-9/12 space-y-10">
-              <div className="mt-10 text-muted-foreground">
-                <Image
-                  alt={blogData?.title ?? "Blog cover image"}
-                  src={heroImage}
-                  className="w-full object-cover rounded-2xl aspect-video shadow-md"
-                  loading="lazy"
-                  width={1024}
-                  height={1024}
-                />
-              </div>
-
-              <div className="space-y-6 rounded-2xl border border-border bg-card/60 p-6 shadow-sm">
-                <div className="space-y-4">
-                  <span className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
-                    Featured insight
-                  </span>
-                  <h1 className="heading-1 text-secondary-foreground capitalize  hidden sm:block">
-                    {blogData?.title}
-                  </h1>
-                  <h5 className="text-secondary-foreground capitalize  block sm:hidden text-lg font-semibold">
-                    {blogData?.title}
-                  </h5>
-                  <DescriptionToggle description={blogSummary} />
+        <div
+          id="blog-content-row"
+          className="w-full max-w-6xl mx-auto flex flex-col lg:flex-row gap-8 items-start pt-14"
+        >
+          {/* Left Side — wrapped in TracingBeam */}
+          <div className="w-full lg:flex-1 min-w-0 md:pl-12">
+            <TracingBeam className="w-full">
+              <div className="space-y-10">
+                <div className="mt-10 text-muted-foreground">
+                  <Image
+                    alt={blogData?.title ?? "Blog cover image"}
+                    src={heroImage}
+                    className="w-full object-cover rounded-2xl aspect-video shadow-md"
+                    loading="lazy"
+                    width={1024}
+                    height={1024}
+                  />
                 </div>
 
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                  <div className="flex items-center gap-3">
-                    <Link
-                      prefetch={canPrefetchAuthor}
-                      href={authorLink}
-                      className={
-                        !canPrefetchAuthor
-                          ? "pointer-events-none opacity-70"
-                          : ""
-                      }
-                    >
-                      <Image
-                        alt={"User"}
-                        src={
-                          userImage ??
-                          `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`
-                        }
-                        height={40}
-                        width={40}
-                        className="object-cover rounded-full aspect-square shadow-md"
-                        loading="lazy"
-                      />
-                    </Link>
-                    <div className="flex flex-col md:flex-row md:items-center md:space-x-4">
+                <div className="space-y-6 rounded-2xl border border-border bg-card/60 p-6 shadow-sm">
+                  <div className="space-y-4">
+                    <span className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
+                      Featured insight
+                    </span>
+                    <h1 className="heading-1 text-secondary-foreground capitalize  hidden sm:block">
+                      {blogData?.title}
+                    </h1>
+                    <h5 className="text-secondary-foreground capitalize  block sm:hidden text-lg font-semibold">
+                      {blogData?.title}
+                    </h5>
+                    <DescriptionToggle description={blogSummary} />
+                  </div>
+
+                  <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                    {/* Author info */}
+                    <div className="flex items-center gap-3">
                       <Link
                         prefetch={canPrefetchAuthor}
-                        className="text-md font-medium capitalize text-foreground"
                         href={authorLink}
+                        className={
+                          !canPrefetchAuthor
+                            ? "pointer-events-none opacity-70"
+                            : ""
+                        }
                       >
-                        {authorDisplayName}
+                        <Image
+                          alt={"User"}
+                          src={
+                            userImage ??
+                            `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`
+                          }
+                          height={40}
+                          width={40}
+                          className="object-cover rounded-full aspect-square shadow-md"
+                          loading="lazy"
+                        />
                       </Link>
-                      <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                        {publishedDate && <span>{publishedDate}</span>}
-                        {publishedDate && readingTime ? <span>•</span> : null}
-                        {readingTime && <span>{readingTime}</span>}
+                      <div className="flex flex-col md:flex-row md:items-center md:space-x-4">
+                        <Link
+                          prefetch={canPrefetchAuthor}
+                          className="text-md font-medium capitalize text-foreground"
+                          href={authorLink}
+                        >
+                          {authorDisplayName}
+                        </Link>
+                        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                          {publishedDate && <span>{publishedDate}</span>}
+                          {publishedDate && readingTime ? <span>•</span> : null}
+                          {readingTime && <span>{readingTime}</span>}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  {blogId && (
-                    <BlogDetailButtons
-                      user={user}
-                      userId={userId ?? undefined}
-                      blogId={blogId}
-                      status={status}
-                    />
-                  )}
-                </div>
-              </div>
 
-              <div className="rich-text-container">
-                <RichText
-                  content={blogData?.richText}
-                />
-              </div>
-            </div>
-
-            {/* Right Side */}
-            <aside className="lg:w-3/12 max-w-sm space-y-4">
-              <div className="mt-10 rounded-2xl border border-border bg-card/60 p-6 shadow-sm">
-                <h2 className="heading-2 mb-4 text-foreground">Quick facts</h2>
-                <div className="space-y-3 text-sm text-muted-foreground">
-                  {publishedDate && (
-                    <div className="flex items-center justify-between">
-                      <span>Published</span>
-                      <span className="font-medium text-foreground">
-                        {publishedDate}
-                      </span>
-                    </div>
-                  )}
-                  {readingTime && (
-                    <div className="flex items-center justify-between">
-                      <span>Reading time</span>
-                      <span className="font-medium text-foreground">
-                        {readingTime}
-                      </span>
-                    </div>
-                  )}
-                  <div className="pt-2">
-                    <h3 className="text-sm font-semibold text-foreground">
-                      Tags
-                    </h3>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      <Badge className="capitalize bg-accent text-accent-foreground">
-                        #{blogData?.tags ?? "general"}
-                      </Badge>
-                    </div>
+                    {/* Actions row — Edit/Delete + Like + Share + Tag all in one line */}
+                    {blogId && (
+                      <div className="flex flex-wrap items-center gap-2 md:ml-auto">
+                        <BlogDetailButtons
+                          user={user}
+                          userId={userId ?? undefined}
+                          blogId={blogId}
+                          status={status}
+                        />
+                        <BlogLikeButton
+                          blogId={blogId}
+                          initialLikes={blogData?.likeCount ?? 0}
+                          isInitiallyLiked={Boolean(blogData?.isLiked)}
+                        />
+                        <ShareButton
+                          title={blogData?.title ?? ""}
+                          url={`${process.env.NEXT_PUBLIC_SERVER_URL}/blog/${slug}`}
+                          headerText="Share this blog"
+                          shareText="Check out this blog:"
+                        />
+                        <Badge className="capitalize bg-accent text-accent-foreground text-xs">
+                          #{blogData?.tags ?? "general"}
+                        </Badge>
+                      </div>
+                    )}
                   </div>
                 </div>
+
+                <div className="rich-text-container">
+                  <RichText
+                    content={blogData?.richText}
+                  />
+                </div>
               </div>
-            </aside>
+            </TracingBeam>
           </div>
-        </TracingBeam>
+
+          {/* Right Side — Sticky Table of Contents (portrait), follows scroll
+              and stops at the end of the blog content. */}
+          <aside className="hidden lg:block lg:w-72 lg:shrink-0 mt-10">
+            <BlogTableOfContents
+              headings={tocHeadings}
+              boundaryId="blog-content-row"
+            />
+          </aside>
+        </div>
       </div>
     </>
   );

@@ -6,17 +6,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Textarea } from "../ui/textarea";
+import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 
 // Zod validator for course enrollment
 const CourseEnrollValidator = z.object({
     name: z.string().min(2, { message: 'Name must be at least 2 characters' }),
     query: z.string(),
+    queryType: z.enum(["course", "workshop"]),
     phone: z.string().regex(/^\d{10}$/, { message: 'Phone number must be exactly 10 digits' }),
 });
 
@@ -39,16 +40,23 @@ const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
     onSuccess,
 }) => {
     const [loading, setLoading] = useState(false);
-    const router = useRouter();
+    const showQueryTypeSelector = course.id === "general";
 
     const {
         register,
         handleSubmit,
         formState: { errors },
         reset,
+        watch,
+        setValue,
     } = useForm<TCourseEnrollValidator>({
         resolver: zodResolver(CourseEnrollValidator),
+        defaultValues: {
+            queryType: "course",
+        },
     });
+
+    const queryType = watch("queryType");
 
     useEffect(() => {
         if (isOpen) {
@@ -59,39 +67,50 @@ const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
     const onSubmit = async (formData: TCourseEnrollValidator) => {
         setLoading(true);
 
-        console.log(formData, "formdata???????????");
-
+        
 
         const cleanPhone = formData.phone.replace(/\D/g, "");
+        const selectedQueryType = showQueryTypeSelector ? formData.queryType : "course";
+        const endpoint = selectedQueryType === "workshop" ? "workshopQuery" : "courseQuery";
+        const payload = {
+            title: course.title,
+            name: formData.name,
+            query: formData.query || "",
+            phone: selectedQueryType === "workshop" ? Number(cleanPhone) : cleanPhone,
+            collection: selectedQueryType,
+            ...(selectedQueryType === "workshop"
+                ? { workshopId: course.id }
+                : { courseId: course.id }),
+        };
 
         try {
-            // Create course order for free course
-            const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courseQuery`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/${endpoint}`, {
                 method: "POST",
                 credentials: "include", // Send authentication cookies
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify({
-                    courseId: course.id,
-                    title: course.title,
-                    name: formData.name,
-                    query: formData.query,
-                    phone: cleanPhone,
-                }),
+                body: JSON.stringify(payload),
             });
 
             const data = await response.json();
-            console.log(data, "dataresp???????");
+        
 
-            if (data.message !== "Course Query successfully created.") {
+            const successMessage = selectedQueryType === "workshop"
+                ? "Workshop Query successfully submitted."
+                : "Course Query successfully created.";
+
+            if (!response.ok && data.message !== "Course Query successfully created.") {
                 const errorMsg = typeof data.error === 'string'
                     ? data.error
                     : data.message || "Failed to create order";
-                toast.error(errorMsg);
                 throw new Error(errorMsg);
             } else {
-                toast.success("Course Query successfully created.");
+                toast.success(successMessage);
+                if (onSuccess) {
+                    onSuccess();
+                }
+                onClose();
             }
 
         } catch (error) {
@@ -100,7 +119,6 @@ const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
             toast.error(errorMessage);
         } finally {
             setLoading(false);
-            onSuccess()
         }
     };
 
@@ -162,6 +180,27 @@ const CourseQueryModal: React.FC<CourseQueryModalProps> = ({
                             <p className="text-sm text-red-500">{errors.phone.message}</p>
                         )}
                     </div>
+
+                    {showQueryTypeSelector && (
+                        <div className="space-y-3">
+                            <Label>Query For *</Label>
+                            <RadioGroup
+                                value={queryType}
+                                onValueChange={(value) => setValue("queryType", value as "course" | "workshop", { shouldValidate: true })}
+                                className="flex gap-6"
+                            >
+                                <div className="flex items-center space-x-2">
+                                    <RadioGroupItem value="course" id="query-type-course" />
+                                    <Label htmlFor="query-type-course" className="cursor-pointer">Course</Label>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <RadioGroupItem value="workshop" id="query-type-workshop" />
+                                    <Label htmlFor="query-type-workshop" className="cursor-pointer">Workshop</Label>
+                                </div>
+                            </RadioGroup>
+                        </div>
+                    )}
+
                     <div className="space-y-2">
                         <Label htmlFor="query">Query </Label>
                         <Textarea
