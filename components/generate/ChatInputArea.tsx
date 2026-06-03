@@ -590,12 +590,20 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 }}
                 disabled={
                   !selectedModel ||
-                  !(selectedModel.imageinput || selectedModel.imageinputopt)
+                  !(
+                    selectedModel.imageinput ||
+                    selectedModel.imageinputopt ||
+                    selectedModel.supportsMultipleImages
+                  )
                 }
                 className={cn(
                   "flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border",
                   !selectedModel ||
-                    !(selectedModel.imageinput || selectedModel.imageinputopt)
+                    !(
+                      selectedModel.imageinput ||
+                      selectedModel.imageinputopt ||
+                      selectedModel.supportsMultipleImages
+                    )
                     ? "bg-white/[0.03] opacity-40 border-transparent"
                     : "bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]",
                 )}
@@ -735,10 +743,15 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
         ref={fileInputRef}
         className="hidden"
         accept="image/*"
+        multiple={selectedModel?.supportsMultipleImages}
         onChange={onFileChange}
         disabled={
           !selectedModel ||
-          !(selectedModel.imageinput || selectedModel.imageinputopt)
+          !(
+            selectedModel.imageinput ||
+            selectedModel.imageinputopt ||
+            selectedModel.supportsMultipleImages
+          )
         }
       />
       <input
@@ -1102,35 +1115,45 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
               {/* Left zone */}
               <div className="flex items-center gap-1.5">
                 {/* + icon (Upload Image directly) */}
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      onClick={handleDirectUpload}
-                      disabled={
-                        !selectedModel ||
-                        !(
-                          selectedModel.imageinput ||
-                          selectedModel.imageinputopt
-                        )
-                      }
-                      className={cn(
-                        "flex items-center justify-center w-7 h-7 rounded-lg border transition-all shrink-0",
-                        !selectedModel ||
+                <div className="flex items-center gap-1">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        onClick={handleDirectUpload}
+                        disabled={
+                          !selectedModel ||
                           !(
                             selectedModel.imageinput ||
-                            selectedModel.imageinputopt
+                            selectedModel.imageinputopt ||
+                            selectedModel.supportsMultipleImages
                           )
-                          ? "bg-white/[0.02] border-white/[0.06] text-muted-foreground/40 cursor-not-allowed"
-                          : "bg-white/[0.04] hover:bg-white/[0.09] border-white/10 text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" sideOffset={8}>
-                    Add Image
-                  </TooltipContent>
-                </Tooltip>
+                        }
+                        className={cn(
+                          "flex items-center justify-center w-7 h-7 rounded-lg border transition-all shrink-0",
+                          !selectedModel ||
+                            !(
+                              selectedModel.imageinput ||
+                              selectedModel.imageinputopt ||
+                              selectedModel.supportsMultipleImages
+                            )
+                            ? "bg-white/[0.02] border-white/[0.06] text-muted-foreground/40 cursor-not-allowed"
+                            : "bg-white/[0.04] hover:bg-white/[0.09] border-white/10 text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" sideOffset={8}>
+                      Add Image
+                    </TooltipContent>
+                  </Tooltip>
+                  {selectedModel?.supportsMultipleImages && (
+                    <span className="text-[10px] text-muted-foreground px-1">
+                      {attachedImages.length}/
+                      {selectedModel.maxInputImages || 9}
+                    </span>
+                  )}
+                </div>
 
                 {/* Random Prompt — direct one-click button (replaces Tools dropdown) */}
                 <Tooltip>
@@ -1474,12 +1497,20 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 )}
 
                 {/* + button — opens action sheet */}
-                <button
-                  onClick={() => setShowMobilePlusMenu(true)}
-                  className="flex items-center justify-center w-12 h-12 rounded-full text-foreground hover:text-foreground hover:bg-white/[0.05] active:scale-95 transition-all shrink-0 mb-0.5 ml-0.5"
-                >
-                  <Plus className="w-8 h-8" />
-                </button>
+                <div className="flex flex-col items-center justify-center shrink-0 mb-0.5 ml-0.5 relative">
+                  <button
+                    onClick={() => setShowMobilePlusMenu(true)}
+                    className="flex items-center justify-center w-12 h-12 rounded-full text-foreground hover:text-foreground hover:bg-white/[0.05] active:scale-95 transition-all"
+                  >
+                    <Plus className="w-8 h-8" />
+                  </button>
+                  {selectedModel?.supportsMultipleImages && (
+                    <span className="text-[9px] text-muted-foreground absolute -bottom-3 text-center whitespace-nowrap">
+                      {attachedImages.length}/
+                      {selectedModel.maxInputImages || 9}
+                    </span>
+                  )}
+                </div>
 
                 {/* Textarea */}
                 <div className="relative flex-1 flex items-end min-h-[48px]">

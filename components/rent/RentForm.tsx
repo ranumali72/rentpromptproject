@@ -38,6 +38,7 @@ const ImageWithAspectRatio = dynamic(
 );
 import Image from "next/image";
 import VideoUploader from "@/components/ui/VideoUploader";
+import { MultiImageUploader } from "@/components/ui/FrameImageUploader";
 
 interface RentFormProps {
   rapp: any;
@@ -85,6 +86,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const [videoOutput, setVideoOutput] = useState("");
   const [audioFile, setAudioFile] = useState<string | null>(null);
   const [base64Image, setBase64Image] = useState<string | null>(null);
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [base64Images, setBase64Images] = useState<string[]>([]);
   const [base64Video, setBase64Video] = useState<string | null>(null);
   const [isVideoUploading, setIsVideoUploading] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
@@ -193,23 +196,47 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     });
   };
 
-  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0] || null;
-    setImageFile(file);
-    setImageError(null); // clear error when user picks a file
-
-    if (file) {
-      convertFileToBase64(file)
-        .then((imageUrl) => {
-          setBase64Image(imageUrl);
-        })
-        .catch((error) => {
-          console.error("Failed to convert image", error);
-          toast.error("Unable to read image. Please try another file.");
-          setBase64Image(null);
-        });
-    } else {
+  const handleImageFileChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) {
+      setImageFile(null);
+      setImageError(null);
+      setImageFiles([]);
+      setBase64Images([]);
       setBase64Image(null);
+      return;
+    }
+
+    setImageError(null);
+
+    if (rapp.acceptsMultipleImages) {
+      const maxLimit = 9;
+      const filesToProcess = files.slice(0, maxLimit);
+      setImageFiles(filesToProcess);
+      try {
+        const base64Array = await Promise.all(
+          filesToProcess.map(convertFileToBase64),
+        );
+        setBase64Images(base64Array);
+        setBase64Image(base64Array[0]);
+      } catch (err) {
+        console.error("Error converting images:", err);
+        setImageError("Error processing multiple images");
+      }
+    } else {
+      const file = files[0];
+      setImageFile(file);
+      try {
+        const b64 = await convertFileToBase64(file);
+        setBase64Image(b64);
+        setImageFiles([file]);
+        setBase64Images([b64]);
+      } catch (error) {
+        console.error("Error converting image:", error);
+        setImageError("Error processing image");
+      }
     }
   };
 
@@ -350,7 +377,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     // Validate required media before submitting
     let hasError = false;
     const isOptionalImage = rapp.imageinputopt;
-    if (rapp.imageinput && !isOptionalImage && !base64Image) {
+    if (
+      rapp.imageinput &&
+      !isOptionalImage &&
+      !base64Image &&
+      base64Images.length === 0
+    ) {
       setImageError("Image is required.");
       hasError = true;
     } else {
@@ -404,7 +436,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       const isImageRequired = Boolean(
         rapp.imageinput && !(rapp.imageinputopt ?? false),
       );
-      if (isImageRequired && !imagePayload) {
+      if (isImageRequired && !imagePayload && base64Images.length === 0) {
         toast.error("Image is required for this app. Please upload an image.");
         setSpinLoading(false);
         return;
@@ -414,6 +446,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         credentials: "include",
         obj: formObject,
         ...(imagePayload ? { url: imagePayload } : {}),
+        ...(base64Images.length > 0 ? { images: base64Images } : {}),
         ...(base64Video ? { video: base64Video } : {}),
       };
 
@@ -1565,21 +1598,37 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     </div>
                   </div>
                 )}
-              <Label className="block text-sm font-semibold text-foreground">
-                Image{" "}
-                {rapp.imageinput && <span className="text-red-500">*</span>}
-              </Label>
-              <Input
-                type="file"
-                name={"image"}
-                accept="image/*"
-                onChange={handleImageFileChange}
-                className={cn(
-                  "w-full rounded-lg border px-3 py-2 text-sm text-foreground bg-background/40",
-                  imageError ? "border-red-500" : "border-border/60",
-                )}
-                placeholder="Add image"
-              />
+              {!rapp.acceptsMultipleImages && (
+                <Label className="block text-sm font-semibold text-foreground">
+                  Image{" "}
+                  {rapp.imageinput && <span className="text-red-500">*</span>}
+                </Label>
+              )}
+              {rapp.acceptsMultipleImages ? (
+                <MultiImageUploader
+                  maxCount={rapp.modelDetails?.maxInputImages || 9}
+                  values={base64Images}
+                  onChange={(images) => {
+                    setBase64Images(images);
+                    setImageError(null);
+                    // Set first image to single state as fallback
+                    setBase64Image(images.length > 0 ? images[0] : null);
+                  }}
+                  file="Rentform"
+                />
+              ) : (
+                <Input
+                  type="file"
+                  name={"image"}
+                  accept="image/*"
+                  onChange={handleImageFileChange}
+                  className={cn(
+                    "w-full rounded-lg border px-3 py-2 text-sm text-foreground bg-background/40",
+                    imageError ? "border-red-500" : "border-border/60",
+                  )}
+                  placeholder="Add image"
+                />
+              )}
               {imageError && (
                 <p className="text-xs text-red-500 mt-1">{imageError}</p>
               )}

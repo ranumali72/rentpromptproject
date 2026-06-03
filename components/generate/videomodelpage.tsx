@@ -8,6 +8,7 @@ import { useParams, useRouter } from "next/navigation";
 import ModelSettings from "@/components/ModelSettings";
 import ImageUploader from "@/components/ui/ImageUploader";
 import VideoUploader from "@/components/ui/VideoUploader";
+import { SingleFrameUploader, MultiImageUploader } from "@/components/ui/FrameImageUploader";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
@@ -34,6 +35,10 @@ interface Model {
   imageinputopt: boolean;
   videoinput: boolean;
   videoinputopt?: boolean;
+  supportsMultipleImages?: boolean;
+  maxInputImages?: number;
+  supportsStartFrame?: boolean;
+  supportsEndFrame?: boolean;
   provider: string;
   examples: { example: string; id: string }[];
   replicatetextsettings: string[];
@@ -51,6 +56,9 @@ const VideoModelDetails = () => {
   const { slug } = useParams();
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [base64Video, setBase64Video] = useState<string | null>(null);
+  const [multipleImages, setMultipleImages] = useState<string[]>([]);
+  const [startFrame, setStartFrame] = useState<string | null>(null);
+  const [endFrame, setEndFrame] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [prompt, setPrompt] = React.useState("");
   const [checkUser, setCheckUser] = useState<any>(null);
@@ -241,9 +249,22 @@ const VideoModelDetails = () => {
     if (!requireAuth("signin")) return;
 
     const needsImage =
-      model?.imageinput && !model?.imageinputopt && !base64Image;
+      model?.imageinput && !model?.imageinputopt && !base64Image && !model?.supportsMultipleImages;
     const needsVideo =
       model?.videoinput && !model?.videoinputopt && !base64Video;
+
+    if (model?.supportsMultipleImages && multipleImages.length === 0) {
+      toast.error("Please upload at least one image.");
+      return;
+    }
+    if (model?.supportsStartFrame && !startFrame) {
+      toast.error("Please upload a start frame image.");
+      return;
+    }
+    if (model?.supportsEndFrame && !endFrame) {
+      toast.error("Please upload an end frame image.");
+      return;
+    }
 
     if (needsImage && needsVideo) {
       toast.error(
@@ -283,6 +304,9 @@ const VideoModelDetails = () => {
             settings: modelSettings,
             url: base64Image,
             video: base64Video,
+            ...(model?.supportsMultipleImages && multipleImages.length > 0 && { images: multipleImages }),
+            ...(model?.supportsStartFrame && startFrame && { startFrame }),
+            ...(model?.supportsEndFrame && endFrame && { endFrame }),
           }),
           credentials: "include",
         },
@@ -633,11 +657,40 @@ const VideoModelDetails = () => {
                 </div>
               )}
 
-              {(model.imageinput || model.imageinputopt) && (
+              {(model.imageinput || model.imageinputopt) && !model.supportsMultipleImages && (
                 <ImageUploader
                   model={model}
                   setBase64Image={setBase64Image}
                   base64Image={base64Image}
+                />
+              )}
+
+              {/* Multiple images input */}
+              {model.supportsMultipleImages && (
+                <MultiImageUploader
+                  maxCount={model.maxInputImages ?? 4}
+                  values={multipleImages}
+                  onChange={setMultipleImages}
+                />
+              )}
+
+              {/* Start frame */}
+              {model.supportsStartFrame && (
+                <SingleFrameUploader
+                  label="Start Frame"
+                  required
+                  value={startFrame}
+                  onChange={setStartFrame}
+                />
+              )}
+
+              {/* End frame */}
+              {model.supportsEndFrame && (
+                <SingleFrameUploader
+                  label="End Frame"
+                  required
+                  value={endFrame}
+                  onChange={setEndFrame}
                 />
               )}
 

@@ -136,6 +136,10 @@ interface Model {
   enablePrompt?: boolean;
   imageinput?: boolean;
   imageinputopt?: boolean;
+  supportsMultipleImages?: boolean;
+  maxInputImages?: number;
+  supportsStartFrame?: boolean;
+  supportsEndFrame?: boolean;
   videoinput?: boolean;
   videoinputopt?: boolean;
   inputTokenRate?: number;
@@ -903,19 +907,39 @@ export const MultiGenChatbot = ({
     setModelSettings((prev) => ({ ...prev, ...updatedSettings }));
   };
 
-  // Handle direct file upload triggers - ONLY 1 IMAGE ALLOWED
-  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Handle direct file upload triggers
+  const onFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (files && files.length > 0) {
-      // Only take the first file - single image allowed
-      const file = files[0];
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        // Replace any existing images with just this one
-        setAttachedImages([reader.result as string]);
-      };
-      reader.readAsDataURL(file);
+    if (!files || files.length === 0) return;
+
+    const maxImages = selectedModel?.supportsMultipleImages ? (selectedModel.maxInputImages || 1) : 1;
+    const remainingSlots = maxImages - attachedImages.length;
+    
+    if (remainingSlots <= 0) {
+      toast.error(`You can only upload up to ${maxImages} images for this model.`);
+      e.target.value = '';
+      return;
     }
+
+    const filesToProcess = Array.from(files).slice(0, remainingSlots);
+
+    const newImages = await Promise.all(
+      filesToProcess.map((file) => {
+        return new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result as string);
+          reader.readAsDataURL(file);
+        });
+      })
+    );
+
+    setAttachedImages((prev) => {
+      const combined = [...prev, ...newImages];
+      return combined.slice(0, maxImages);
+    });
+    
+    // Clear the input so the same file can be uploaded again if removed
+    e.target.value = '';
   };
 
   // Video upload handler - uploads to R2 and stores URL
@@ -1232,11 +1256,22 @@ export const MultiGenChatbot = ({
     const needsImage =
       selectedModel.imageinput &&
       !selectedModel.imageinputopt &&
-      allImages.length === 0;
+      allImages.length === 0 &&
+      !selectedModel.supportsMultipleImages;
     const needsVideo =
       selectedModel.videoinput &&
       !selectedModel.videoinputopt &&
       !attachedVideo;
+
+    // Validate multiple images count
+    if (selectedModel.supportsMultipleImages && selectedModel.maxInputImages && allImages.length > selectedModel.maxInputImages) {
+      toast.error(`This model accepts at most ${selectedModel.maxInputImages} images. Please remove some images.`);
+      return;
+    }
+    if (selectedModel.supportsMultipleImages && allImages.length === 0) {
+      toast.error("Please upload at least one image for this model.");
+      return;
+    }
 
     if (needsImage && needsVideo) {
       toast.error(
@@ -1259,7 +1294,7 @@ export const MultiGenChatbot = ({
 
     // Check if user has images but model doesn't support images
     const modelSupportsImages =
-      selectedModel.imageinput || selectedModel.imageinputopt;
+      selectedModel.imageinput || selectedModel.imageinputopt || selectedModel.supportsMultipleImages;
     if (allImages.length > 0 && !modelSupportsImages) {
       toast.error(
         "This model does not support image input. Please remove images or select a different model.",

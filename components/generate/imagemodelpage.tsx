@@ -9,6 +9,7 @@ import { ArrowLeft, Copy, Zap, Sparkles } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import ModelSettings from "@/components/ModelSettings";
 import ImageUploader from "@/components/ui/ImageUploader";
+import { SingleFrameUploader, MultiImageUploader } from "@/components/ui/FrameImageUploader";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
@@ -42,6 +43,10 @@ export interface Model {
   enablePrompt: boolean;
   imageinput: boolean;
   imageinputopt: boolean;
+  supportsMultipleImages?: boolean;
+  maxInputImages?: number;
+  supportsStartFrame?: boolean;
+  supportsEndFrame?: boolean;
   provider: string;
   examples: { example: string; id: string }[];
   settings: any; // Ensure the settings type is consistent
@@ -55,6 +60,9 @@ const ImageModelDetails = () => {
   const type = "image";
   const { slug } = useParams();
   const [base64Image, setBase64Image] = useState<string | null>(null);
+  const [multipleImages, setMultipleImages] = useState<string[]>([]);
+  const [startFrame, setStartFrame] = useState<string | null>(null);
+  const [endFrame, setEndFrame] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [prompt, setPrompt] = React.useState("");
   const { user: checkUser, isLoadingUser: userLoading } = useUser();
@@ -142,8 +150,20 @@ const ImageModelDetails = () => {
 
     // Validate required image input before submitting
     const isImageRequired = model?.imageinput && !model?.imageinputopt;
-    if (isImageRequired && !base64Image) {
+    if (isImageRequired && !base64Image && !model?.supportsMultipleImages) {
       toast.error("Please upload an image to use this model.");
+      return;
+    }
+    if (model?.supportsMultipleImages && multipleImages.length === 0) {
+      toast.error("Please upload at least one image.");
+      return;
+    }
+    if (model?.supportsStartFrame && !startFrame) {
+      toast.error("Please upload a start frame image.");
+      return;
+    }
+    if (model?.supportsEndFrame && !endFrame) {
+      toast.error("Please upload an end frame image.");
       return;
     }
 
@@ -157,6 +177,9 @@ const ImageModelDetails = () => {
       const selectedFields = {
         image: formObject.image || base64Image, // Use base64Image if `image` is missing
         prompt: formObject.prompt || "", // Default to empty string if `prompt` is missing
+        ...(model?.supportsMultipleImages && multipleImages.length > 0 && { images: multipleImages }),
+        ...(model?.supportsStartFrame && startFrame && { startFrame }),
+        ...(model?.supportsEndFrame && endFrame && { endFrame }),
       };
 
       const modelSettingsWithSeed = modelSettings
@@ -566,8 +589,38 @@ const ImageModelDetails = () => {
               </div>
             )}
 
-            {(model.imageinputopt || model.imageinput) && (
+            {/* Single image input */}
+            {(model.imageinputopt || model.imageinput) && !model.supportsMultipleImages && (
               <ImageUploader model={model} setBase64Image={setBase64Image} base64Image={base64Image} />
+            )}
+
+            {/* Multiple images input */}
+            {model.supportsMultipleImages && (
+              <MultiImageUploader
+                maxCount={model.maxInputImages ?? 4}
+                values={multipleImages}
+                onChange={setMultipleImages}
+              />
+            )}
+
+            {/* Start frame */}
+            {model.supportsStartFrame && (
+              <SingleFrameUploader
+                label="Start Frame"
+                required
+                value={startFrame}
+                onChange={setStartFrame}
+              />
+            )}
+
+            {/* End frame */}
+            {model.supportsEndFrame && (
+              <SingleFrameUploader
+                label="End Frame"
+                required
+                value={endFrame}
+                onChange={setEndFrame}
+              />
             )}
 
             {/* Advanced Settings */}
