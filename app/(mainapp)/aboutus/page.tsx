@@ -29,14 +29,16 @@ const TEAM = [
     initials: "RT",
     accent: "violet" as const,
     src: "/images/team/rahul_tomar.jpg",
+    onlyImage: true,
     linkedin: "https://www.linkedin.com/search/results/all/?keywords=Rahul+Singh+Tomar+Rentprompts",
   },
   {
     name: "Vishal Patidar",
-    role: "Co-Founder & CTO",
+    role: "Co-Founder & CEO",
     initials: "VP",
     accent: "amber" as const,
     src: "/images/team/vishal_patidar.jpg",
+    onlyImage: true,
     linkedin: "https://www.linkedin.com/search/results/all/?keywords=Vishal+Patidar+Rentprompts",
   },
   {
@@ -44,7 +46,8 @@ const TEAM = [
     role: "Co-Founder & CTO",
     initials: "AG",
     accent: "violet" as const,
-    src: "/images/team/ankur_gujar.jpg",
+    src: "/images/team/ankur_gujar.png",
+    onlyImage: true,
     linkedin: "https://www.linkedin.com/search/results/all/?keywords=Ankur+Gurjar+Rentprompts",
   },
 ];
@@ -218,6 +221,7 @@ export default function AboutPage() {
                       src={member.src}
                       alt={member.name}
                       accent={member.accent}
+                      onlyImage={"onlyImage" in member ? member.onlyImage : undefined}
                       className="mb-5 transition-transform duration-500 ease-out group-hover:scale-[1.02] group-hover:ring-[#a78bfa]/35"
                     />
                     {member.linkedin && (

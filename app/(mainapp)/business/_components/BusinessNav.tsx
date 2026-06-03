@@ -577,71 +577,120 @@ function CtaCard({
 /** Illustrated placeholder tile — matches the reference design style. */
 function CardVisual({ accent, kind }: { iconPath: string; accent: string; kind?: "hire" | "query" }) {
   const isHire = kind !== "query";
+
   return (
     <div
       className="relative aspect-[5/4] w-full overflow-hidden rounded-xl border border-white/10"
-      style={{ background: isHire ? "linear-gradient(135deg,#1a0a30,#0d0520)" : "linear-gradient(135deg,#1a1008,#0d0a04)" }}
+      style={{ background: "#000000" }}
     >
-      {/* Subtle radial glow */}
-      <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(ellipse 70% 60% at 60% 40%, ${accent}28, transparent 70%)` }} />
-
-      {/* Illustration */}
-      <div className="absolute inset-0 flex items-end justify-center pb-2">
+      {/* SVG Illustration */}
+      <div className="absolute inset-0 flex items-center justify-center select-none transition-transform duration-500 group-hover:scale-[1.02]">
         {isHire ? (
-          // Person at desk with monitor
-          <svg width="120" height="110" viewBox="0 0 120 110" fill="none">
-            {/* desk */}
-            <rect x="10" y="72" width="100" height="5" rx="2.5" fill="rgba(167,139,250,0.25)"/>
-            <rect x="22" y="77" width="6" height="22" rx="2" fill="rgba(167,139,250,0.15)"/>
-            <rect x="92" y="77" width="6" height="22" rx="2" fill="rgba(167,139,250,0.15)"/>
-            {/* monitor */}
-            <rect x="34" y="30" width="52" height="38" rx="4" fill="rgba(167,139,250,0.12)" stroke="rgba(167,139,250,0.4)" strokeWidth="1.5"/>
-            <rect x="38" y="34" width="44" height="30" rx="2" fill="rgba(167,139,250,0.08)"/>
-            {/* screen content lines */}
-            <rect x="42" y="39" width="20" height="2" rx="1" fill="rgba(167,139,250,0.5)"/>
-            <rect x="42" y="44" width="32" height="2" rx="1" fill="rgba(167,139,250,0.3)"/>
-            <rect x="42" y="49" width="26" height="2" rx="1" fill="rgba(167,139,250,0.3)"/>
-            {/* screen bar chart */}
-            <rect x="58" y="55" width="4" height="7" rx="1" fill="rgba(167,139,250,0.4)"/>
-            <rect x="64" y="51" width="4" height="11" rx="1" fill="rgba(167,139,250,0.6)"/>
-            <rect x="70" y="48" width="4" height="14" rx="1" fill="rgba(167,139,250,0.8)"/>
-            {/* monitor stand */}
-            <rect x="57" y="68" width="6" height="4" rx="1" fill="rgba(167,139,250,0.2)"/>
-            <rect x="50" y="71" width="20" height="2" rx="1" fill="rgba(167,139,250,0.2)"/>
-            {/* person head */}
-            <circle cx="26" cy="46" r="8" fill="rgba(167,139,250,0.35)"/>
-            {/* person body */}
-            <path d="M16 72 Q16 60 26 58 Q36 60 36 72" fill="rgba(167,139,250,0.18)"/>
-            {/* arm on desk */}
-            <path d="M30 64 Q36 68 38 72" stroke="rgba(167,139,250,0.3)" strokeWidth="4" strokeLinecap="round"/>
+          <svg width="100%" height="100%" viewBox="0 0 200 160" fill="none" className="w-full h-full">
+            {/* Ground line & ticks */}
+            <line x1="15" y1="125" x2="185" y2="125" stroke="white" strokeWidth="1" opacity="0.15" />
+            <line x1="25" y1="125" x2="25" y2="131" stroke="white" strokeWidth="1" opacity="0.15" />
+            <line x1="50" y1="125" x2="50" y2="131" stroke="white" strokeWidth="1" opacity="0.15" />
+            <line x1="75" y1="125" x2="75" y2="131" stroke="white" strokeWidth="1" opacity="0.15" />
+            <line x1="100" y1="125" x2="100" y2="131" stroke="white" strokeWidth="1" opacity="0.15" />
+            <line x1="125" y1="125" x2="125" y2="131" stroke="white" strokeWidth="1" opacity="0.15" />
+            <line x1="150" y1="125" x2="150" y2="131" stroke="white" strokeWidth="1" opacity="0.15" />
+            <line x1="175" y1="125" x2="175" y2="131" stroke="white" strokeWidth="1" opacity="0.15" />
+
+            {/* Window Screen behind her */}
+            <rect x="55" y="38" width="90" height="72" fill="white" stroke="#18181b" strokeWidth="1.5" />
+            <line x1="55" y1="50" x2="145" y2="50" stroke="#18181b" strokeWidth="1.5" />
+            <line x1="124" y1="44" x2="130" y2="44" stroke="#18181b" strokeWidth="1.5" />
+            <rect x="134" y="41" width="5" height="5" fill="none" stroke="#18181b" strokeWidth="1" />
+
+            {/* Person leaning */}
+            {/* Body */}
+            <path d="M 76,125 C 72,110 82,92 92,92 C 102,92 108,110 104,125 Z" fill="#3ca68f" stroke="#18181b" strokeWidth="1.5" />
+            {/* Neck */}
+            <rect x="88" y="86" width="6" height="10" fill="#ffebd6" stroke="#18181b" strokeWidth="1.5" />
+            {/* Head */}
+            <path d="M 82,75 Q 82,64 91,64 Q 100,64 100,75 Q 100,86 91,86 Q 82,86 82,75 Z" fill="#ffebd6" stroke="#18181b" strokeWidth="1.5" />
+            {/* Hair back (ponytail) */}
+            <path d="M 100,74 C 108,76 114,84 112,92 C 110,96 106,94 103,90" fill="#18181b" />
+            {/* Hair front */}
+            <path d="M 82,72 Q 87,62 98,67 C 100,69 100,73 98,75 Z" fill="#18181b" />
+            {/* Glasses */}
+            <circle cx="87.5" cy="74" r="3.2" stroke="#18181b" strokeWidth="1" fill="none" />
+            <circle cx="94.5" cy="74" r="3.2" stroke="#18181b" strokeWidth="1" fill="none" />
+            <line x1="90.7" y1="74" x2="91.3" y2="74" stroke="#18181b" strokeWidth="1" />
+            {/* Leaning hand (Left hand on cheek) */}
+            <path d="M 62,125 Q 72,106 78,96" stroke="#18181b" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+            <circle cx="78" cy="94" r="3.5" fill="#ffebd6" stroke="#18181b" strokeWidth="1.2" />
+            {/* Waving hand */}
+            <path d="M 101,114 Q 112,105 116,92" stroke="#18181b" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+            <circle cx="116" cy="92" r="3" fill="#ffebd6" stroke="#18181b" strokeWidth="1.2" />
+
+            {/* Blue laptop on table */}
+            <path d="M 40,112 L 58,112 L 64,125 L 34,125 Z" fill="#3182ce" stroke="#18181b" strokeWidth="1.5" />
+            <path d="M 40,112 L 42,97 L 56,97 L 58,112 Z" fill="#3182ce" stroke="#18181b" strokeWidth="1.5" />
+
+            {/* Floating Doc (left) */}
+            <rect x="25" y="32" width="20" height="26" fill="white" stroke="#18181b" strokeWidth="1.2" />
+            <circle cx="35" cy="40" r="3" fill="none" stroke="#18181b" strokeWidth="1.2" />
+            <line x1="29" y1="47" x2="41" y2="47" stroke="#18181b" strokeWidth="1" />
+            <line x1="29" y1="51" x2="41" y2="51" stroke="#18181b" strokeWidth="1" />
+
+            {/* Floating Chart (right) */}
+            <rect x="152" y="34" width="18" height="22" fill="white" stroke="#18181b" strokeWidth="1.2" />
+            <rect x="156" y="44" width="3" height="8" fill="none" stroke="#18181b" strokeWidth="1" />
+            <rect x="160" y="38" width="3" height="14" fill="none" stroke="#18181b" strokeWidth="1" />
+            <rect x="164" y="42" width="3" height="10" fill="none" stroke="#18181b" strokeWidth="1" />
           </svg>
         ) : (
-          // Person with phone / chat bubble
-          <svg width="120" height="110" viewBox="0 0 120 110" fill="none">
-            {/* floor line */}
-            <rect x="10" y="88" width="100" height="3" rx="1.5" fill="rgba(245,158,11,0.15)"/>
-            {/* chair */}
-            <rect x="70" y="68" width="30" height="4" rx="2" fill="rgba(245,158,11,0.2)"/>
-            <rect x="82" y="72" width="6" height="16" rx="2" fill="rgba(245,158,11,0.15)"/>
-            {/* person body */}
-            <rect x="62" y="55" width="24" height="32" rx="8" fill="rgba(245,158,11,0.2)"/>
-            {/* person head */}
-            <circle cx="74" cy="44" r="10" fill="rgba(245,158,11,0.35)"/>
-            {/* hair */}
-            <path d="M64 40 Q66 32 74 32 Q82 32 84 40" fill="rgba(245,158,11,0.4)"/>
-            {/* phone in hand */}
-            <rect x="52" y="58" width="12" height="20" rx="3" fill="rgba(245,158,11,0.2)" stroke="rgba(245,158,11,0.4)" strokeWidth="1.5"/>
-            <rect x="55" y="62" width="6" height="1.5" rx="0.75" fill="rgba(245,158,11,0.5)"/>
-            <rect x="55" y="65" width="4" height="1.5" rx="0.75" fill="rgba(245,158,11,0.35)"/>
-            {/* chat bubble */}
-            <rect x="20" y="22" width="42" height="28" rx="6" fill="rgba(245,158,11,0.15)" stroke="rgba(245,158,11,0.35)" strokeWidth="1.5"/>
-            <path d="M32 50 L28 58 L40 50" fill="rgba(245,158,11,0.15)" stroke="rgba(245,158,11,0.35)" strokeWidth="1"/>
-            <rect x="27" y="30" width="28" height="2" rx="1" fill="rgba(245,158,11,0.5)"/>
-            <rect x="27" y="35" width="20" height="2" rx="1" fill="rgba(245,158,11,0.35)"/>
-            <rect x="27" y="40" width="24" height="2" rx="1" fill="rgba(245,158,11,0.35)"/>
-            {/* notification dot */}
-            <circle cx="54" cy="24" r="5" fill="#f59e0b" opacity="0.8"/>
-            <text x="54" y="27.5" textAnchor="middle" fontSize="7" fill="white" fontWeight="bold">!</text>
+          <svg width="100%" height="100%" viewBox="0 0 200 160" fill="none" className="w-full h-full">
+            {/* Ground line & Ticks */}
+            <line x1="15" y1="125" x2="185" y2="125" stroke="white" strokeWidth="1" opacity="0.15" />
+            <line x1="25" y1="125" x2="25" y2="131" stroke="white" strokeWidth="1" opacity="0.15" />
+            <line x1="50" y1="125" x2="50" y2="131" stroke="white" strokeWidth="1" opacity="0.15" />
+            <line x1="75" y1="125" x2="75" y2="131" stroke="white" strokeWidth="1" opacity="0.15" />
+            <line x1="100" y1="125" x2="100" y2="131" stroke="white" strokeWidth="1" opacity="0.15" />
+            <line x1="125" y1="125" x2="125" y2="131" stroke="white" strokeWidth="1" opacity="0.15" />
+            <line x1="150" y1="125" x2="150" y2="131" stroke="white" strokeWidth="1" opacity="0.15" />
+            <line x1="175" y1="125" x2="175" y2="131" stroke="white" strokeWidth="1" opacity="0.15" />
+
+            {/* Window behind her */}
+            <rect x="55" y="38" width="90" height="72" fill="white" stroke="#18181b" strokeWidth="1.5" />
+            <line x1="55" y1="58" x2="145" y2="58" stroke="#18181b" strokeWidth="1.5" />
+            <line x1="100" y1="38" x2="100" y2="110" stroke="#18181b" strokeWidth="1.5" />
+
+            {/* Clock top left */}
+            <circle cx="50" cy="35" r="13" fill="white" stroke="#18181b" strokeWidth="1.5" />
+            <line x1="50" y1="35" x2="50" y2="28" stroke="#18181b" strokeWidth="1.5" strokeLinecap="round" />
+            <line x1="50" y1="35" x2="57" y2="35" stroke="#18181b" strokeWidth="1.5" strokeLinecap="round" />
+
+            {/* Person sitting */}
+            {/* Body */}
+            <path d="M 68,125 C 66,108 74,96 84,96 C 94,96 100,108 98,125 Z" fill="#ff7849" stroke="#18181b" strokeWidth="1.5" />
+            {/* Neck */}
+            <rect x="79" y="88" width="6" height="10" fill="#ffebd6" stroke="#18181b" strokeWidth="1.5" />
+            {/* Head */}
+            <path d="M 74,77 C 74,67 92,67 92,77 C 92,87 74,87 74,77 Z" fill="#ffebd6" stroke="#18181b" strokeWidth="1.5" />
+            {/* Hair */}
+            <path d="M 72,77 C 70,65 92,62 90,75 C 92,79 94,84 92,88 C 88,90 84,82 78,85" fill="#18181b" />
+            {/* Arm holding phone */}
+            <path d="M 93,108 Q 104,105 110,94" stroke="#18181b" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+            <circle cx="110" cy="94" r="3" fill="#ffebd6" stroke="#18181b" strokeWidth="1.2" />
+            {/* Smartphone */}
+            <rect x="108" y="85" width="5" height="10" rx="1" fill="#18181b" transform="rotate(15 108 85)" stroke="#18181b" strokeWidth="1" />
+
+            {/* Coffee cup */}
+            <rect x="144" y="112" width="10" height="13" rx="2" fill="#e53e3e" stroke="#18181b" strokeWidth="1.2" />
+            <path d="M 154,115 A 3 3 0 0 1 154,122" fill="none" stroke="#18181b" strokeWidth="1.2" />
+            <path d="M 146,107 Q 148,103 147,99" stroke="#18181b" strokeWidth="1" fill="none" />
+            <path d="M 150,107 Q 152,103 151,99" stroke="#18181b" strokeWidth="1" fill="none" />
+
+            {/* Envelope */}
+            <rect x="124" y="114" width="16" height="11" fill="white" stroke="#18181b" strokeWidth="1.2" />
+            <path d="M 124,114 L 132,120 L 140,114" stroke="#18181b" strokeWidth="1" fill="none" />
+
+            {/* Floating symbols */}
+            <text x="64" y="24" fill="white" fontSize="13" fontFamily="monospace" fontWeight="bold" opacity="0.8">@</text>
+            <text x="80" y="26" fill="white" fontSize="13" fontFamily="monospace" fontWeight="bold" opacity="0.8">#</text>
           </svg>
         )}
       </div>

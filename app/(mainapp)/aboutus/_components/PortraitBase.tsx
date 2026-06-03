@@ -10,6 +10,7 @@ type PortraitBaseProps = {
   className?: string;
   /** Accent for the portrait frame gradient */
   accent?: "violet" | "amber";
+  onlyImage?: boolean;
 };
 
 const ACCENT = {
@@ -18,8 +19,21 @@ const ACCENT = {
 } as const;
 
 /** Portrait-base holder — 3:4 frame for team photos. Renders img if src is provided, otherwise falls back to a premium initials card. */
-export default function PortraitBase({ initials, src, alt = "Team member", className, accent = "violet" }: PortraitBaseProps) {
+export default function PortraitBase({ initials, src, alt = "Team member", className, accent = "violet", onlyImage }: PortraitBaseProps) {
   const [imageError, setImageError] = useState(false);
+
+  if (onlyImage && src && !imageError) {
+    return (
+      <div className={cn("relative aspect-[3/4] w-full overflow-hidden rounded-sm", className)}>
+        <img
+          src={src}
+          alt={alt}
+          onError={() => setImageError(true)}
+          className="h-full w-full object-cover object-center transition-all duration-700 ease-out group-hover:scale-105"
+        />
+      </div>
+    );
+  }
 
   return (
     <div
