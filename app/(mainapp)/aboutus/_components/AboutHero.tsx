@@ -4,7 +4,7 @@ import { Eyebrow, LongArrowRight } from "../../business/_components/ui";
 /** Fresh hero — editorial split, minimal copy, no card grid or typing animation. */
 export default function AboutHero() {
   return (
-    <section className="relative overflow-hidden border-b border-white/[0.08]">
+    <section className="relative overflow-hidden">
       <div
         aria-hidden
         className="pointer-events-none absolute -right-[20%] top-0 h-[520px] w-[65%] opacity-50"

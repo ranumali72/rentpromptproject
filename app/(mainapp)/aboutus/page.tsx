@@ -100,10 +100,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1180px] px-8 max-[720px]:px-5">
-        <hr className="border-white/[0.08]" />
-      </div>
-
       {/* What we do — editorial columns, no cards */}
       <section id="what" className="py-20 max-[720px]:py-14">
         <div className={WRAP}>
@@ -174,10 +170,6 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-
-      <div className="mx-auto max-w-[1180px] px-8 max-[720px]:px-5">
-        <hr className="border-white/[0.08]" />
-      </div>
 
       {/* Values */}
       <section id="values" className="py-20 max-[720px]:py-14">
@@ -290,7 +282,7 @@ export default function AboutPage() {
       </section>
 
       {/* CTA */}
-      <section id="cta" className="border-t border-white/[0.08] py-24 max-[720px]:py-16">
+      <section id="cta" className="py-24 max-[720px]:py-16">
         <div className={`${WRAP} max-w-[720px] text-center`}>
           <Reveal>
             <Eyebrow accent="amber">Work with us</Eyebrow>
