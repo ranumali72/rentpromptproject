@@ -3,6 +3,7 @@ import { Product, PRODUCTS, SERVICES } from "../_data";
 import { ArrowRight, ArrowLeft, Btn, Eyebrow, FmtEm } from "./ui";
 import CtaButton from "./CtaButton";
 import HeroVisual from "./HeroVisuals";
+import TechStack from "./TechStack";
 import { Reveal, Stagger, StaggerItem } from "./motion";
 
 export default function LandingPage({
@@ -217,6 +218,9 @@ export default function LandingPage({
         </section>
       )}
 
+      {/* ============================== TECH STACK ("Built on") ============================== */}
+      {item.tech && <TechStack note={item.tech.note} stack={item.tech.stack} />}
+
       {/* ============================== COMPLEMENTARY (rich, non-card editorial) ============================== */}
       <section className="border-t border-white/10 bg-[#0a0414] py-20 max-[720px]:py-14">
         <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
@@ -251,29 +255,29 @@ export default function LandingPage({
         </div>
       </section>
 
-      {/* ============================== YOUR TERMS (delivery reminder) ============================== */}
+      {/* ============================== DELIVERY MODELS (per-item) ============================== */}
       <section className="py-16 max-[720px]:py-12">
         <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
           <Reveal>
             <div className="mx-auto max-w-[760px]">
-              <Eyebrow>Run it your way</Eyebrow>
+              <Eyebrow>{kind === "products" ? "Run it your way" : "Engage your way"}</Eyebrow>
               <div className="font-display text-[clamp(22px,2.8vw,30px)] tracking-[-0.015em] text-[#f5f1ea]">
-                Same {kind === "products" ? "product" : "service"}, four delivery models. Pick the one that fits your security policy.
+                {item.delivery.title}
+                <em className="not-italic italic text-[#a78bfa]">{item.delivery.titleEm}</em>
               </div>
-              <div className="mt-6 grid grid-cols-2 gap-3 text-sm text-[#cdc8e0] sm:grid-cols-4">
-                {[
-                  { icon: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z", label: "Cloud Hosted" },
-                  { icon: "M3 3h18v18H3zM3 9h18M9 21V9", label: "Self-Hosted" },
-                  { icon: "M12 2v6M12 16v6M2 12h6M16 12h6", label: "On-Premise" },
-                  { icon: "M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2", label: "White-Label" },
-                ].map((d, i) => (
+              <div
+                className={`mt-6 grid grid-cols-2 gap-3 text-sm text-[#cdc8e0] ${
+                  item.delivery.models.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-4"
+                }`}
+              >
+                {item.delivery.models.map((d, i) => (
                   <div key={i} className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.015] px-4 py-3">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#a78bfa" strokeWidth="1.8"><path d={d.icon} /></svg>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#a78bfa" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d.icon} /></svg>
                     <span>{d.label}</span>
                   </div>
                 ))}
               </div>
-              <p className="mt-4 text-xs text-[#9892b0]">Full control. Full security. Your data never has to leave.</p>
+              <p className="mt-4 text-xs text-[#9892b0]">{item.delivery.note}</p>
             </div>
           </Reveal>
         </div>

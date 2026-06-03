@@ -23,10 +23,30 @@ const VALUES = [
 ];
 
 const TEAM = [
-  { name: "Product & platform", role: "Roadmap · marketplace · Academy", initials: "PP", accent: "violet" as const },
-  { name: "Community & ecosystem", role: "Builders · bounties · open stack", initials: "CE", accent: "violet" as const },
-  { name: "Business & partnerships", role: "Products · services · deployments", initials: "BP", accent: "amber" as const },
-  { name: "Engineering", role: "Models · infra · integrations", initials: "EN", accent: "violet" as const },
+  {
+    name: "Rahul Singh Tomar",
+    role: "Co-Founder & CMO",
+    initials: "RT",
+    accent: "violet" as const,
+    src: "/images/team/rahul_tomar.jpg",
+    linkedin: "https://www.linkedin.com/search/results/all/?keywords=Rahul+Singh+Tomar+Rentprompts",
+  },
+  {
+    name: "Vishal Patidar",
+    role: "Co-Founder & CTO",
+    initials: "VP",
+    accent: "amber" as const,
+    src: "/images/team/vishal_patidar.jpg",
+    linkedin: "https://www.linkedin.com/search/results/all/?keywords=Vishal+Patidar+Rentprompts",
+  },
+  {
+    name: "Ankur Gujar",
+    role: "Co-Founder & CTO",
+    initials: "AG",
+    accent: "violet" as const,
+    src: "/images/team/ankur_gujar.jpg",
+    linkedin: "https://www.linkedin.com/search/results/all/?keywords=Ankur+Gurjar+Rentprompts",
+  },
 ];
 
 const PROOF_LOGOS = [
@@ -192,19 +212,44 @@ export default function AboutPage() {
             <Eyebrow accent="amber">Team</Eyebrow>
             <h2 className={`mt-4 ${SECTION_HEAD}`}>The people behind the platform.</h2>
             <p className="mt-4 text-[15px] leading-[1.6] text-[#8a85a0]">
-              Portraits coming soon — roles that ship product, community, and deployments every week.
+              The core leadership building a community-driven future for AI development and deployment.
             </p>
           </Reveal>
 
-          <ul className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6">
+          <ul className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-3 lg:gap-x-8 max-w-[900px] mx-auto">
             {TEAM.map((member, i) => (
-              <Reveal key={member.name} delay={i * 0.05} as="li">
-                <article>
-                  <PortraitBase initials={member.initials} accent={member.accent} className="mb-5 max-w-[220px]" />
-                  <h3 className="font-display text-[19px] font-normal tracking-[-0.01em] text-[#f5f1ea]">
+              <Reveal key={member.name} delay={i * 0.05} as="li" className="w-full flex justify-center">
+                <article className="group w-full max-w-[260px]">
+                  <div className="relative">
+                    <PortraitBase
+                      initials={member.initials}
+                      src={member.src}
+                      alt={member.name}
+                      accent={member.accent}
+                      className="mb-5 transition-transform duration-500 ease-out group-hover:scale-[1.02] group-hover:ring-[#a78bfa]/35"
+                    />
+                    {member.linkedin && (
+                      <a
+                        href={member.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-[#120822]/80 text-[#8a85a0] opacity-0 ring-1 ring-white/10 backdrop-blur-sm transition-all duration-300 hover:bg-[#a78bfa] hover:text-[#0a0414] group-hover:opacity-100"
+                        title="LinkedIn Profile"
+                      >
+                        <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            fillRule="evenodd"
+                            d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                      </a>
+                    )}
+                  </div>
+                  <h3 className="font-display text-[20px] font-normal tracking-[-0.01em] text-[#f5f1ea] transition-colors duration-300 group-hover:text-[#a78bfa]">
                     {member.name}
                   </h3>
-                  <p className="mt-1.5 text-[13px] leading-snug text-[#8a85a0]">{member.role}</p>
+                  <p className="mt-1.5 text-[14px] leading-snug text-[#8a85a0]">{member.role}</p>
                 </article>
               </Reveal>
             ))}

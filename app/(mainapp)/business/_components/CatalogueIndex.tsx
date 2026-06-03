@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { PRODUCTS, SERVICES, type Product } from "../_data";
 import { Reveal } from "./motion";
-import { Btn, ArrowRight, ArrowLeft, Eyebrow, CheckIcon } from "./ui";
+import { Btn, ArrowRight, ArrowLeft } from "./ui";
 import CtaButton from "./CtaButton";
+import EditorialImage from "./EditorialImage";
 
 type Kind = "products" | "services";
 
@@ -264,29 +265,13 @@ function EditorialList({ kind, items }: { kind: "products" | "services"; items: 
               {/* Left: visual / emblematic block (editorial, not card) */}
               <div className="lg:col-span-5">
                 <Link href={href} className="block overflow-hidden rounded-2xl border border-white/10 bg-[#120822] transition hover:border-white/20" style={{ aspectRatio: "16 / 9" }}>
-                  {/* Use the product image if present; graceful fallback to icon treatment */}
-                  <div className="relative h-full w-full">
-                    <img
-                      src={`/images/${item.slug}.png`}
-                      alt={title}
-                      className="absolute inset-0 h-full w-full object-cover opacity-90 transition duration-700 group-hover:scale-[1.015]"
-                      onError={(e) => {
-                        // graceful: hide img, show icon layer
-                        (e.currentTarget as HTMLImageElement).style.display = "none";
-                      }}
-                    />
-                    <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-black/30 to-black/60 p-8">
-                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-white/5 text-[#a78bfa]">
-                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6}>
-                          <path d={item.iconPath} />
-                        </svg>
-                      </div>
-                    </div>
-                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.12em] text-white/60">
-                      <span>{isProducts ? "Product" : "Service"} / {item.num}</span>
-                      <span className="text-[#f59e0b]">Full details →</span>
-                    </div>
-                  </div>
+                  <EditorialImage
+                    slug={item.slug}
+                    title={title}
+                    iconPath={item.iconPath}
+                    isProducts={isProducts}
+                    num={item.num}
+                  />
                 </Link>
               </div>
 

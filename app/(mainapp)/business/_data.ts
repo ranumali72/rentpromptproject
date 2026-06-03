@@ -39,6 +39,16 @@ export type Product = {
     };
   };
   cta2: { title: string; titleEm: string; lede: string; primary: string; secondary: string; secondaryHref: string };
+  // "Built on" — real technology stack (keys resolved in TechStack.tsx).
+  tech?: { note: string; stack: string[] };
+  // Per-item delivery models. Replaces the old hardcoded Cloud/Self/On-prem/White-label
+  // strip so a hardware box, an API and a staffing service each show what actually applies.
+  delivery: {
+    title: string;
+    titleEm: string;
+    note: string;
+    models: { icon: string; label: string }[];
+  };
 };
 
 export type Service = Product;
@@ -46,6 +56,21 @@ export type Service = Product;
 export const PRODUCTS: Product[] = [
   {
     slug: "edge-ai-box",
+    tech: {
+      note: "A hardened, GPU-accelerated inference stack — containerised, air-gap ready and fully on-prem.",
+      stack: ["nvidia", "linux", "docker", "kubernetes", "ollama", "pytorch", "meta", "huggingface"],
+    },
+    delivery: {
+      title: "One appliance, ",
+      titleEm: "run three ways.",
+      note: "Partner hardware, sold and supported by RentPrompts — racked in your data centre, pushed to the edge, or fully air-gapped.",
+      models: [
+        { icon: "M3 21h18M5 21V7l8-4v18M19 21V11l-6-4", label: "On-Premise" },
+        { icon: "M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2M5 5h14v14H5zM9 9h6v6H9z", label: "Edge-Deployed" },
+        { icon: "M3 11h18v11H3zM7 11V7a5 5 0 0 1 10 0v4", label: "Air-Gapped" },
+        { icon: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19", label: "Managed Support" },
+      ],
+    },
     num: "New · Partner",
     pill: "New · Partner",
     name: "Edge AI ",
@@ -106,6 +131,21 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "hiringant",
+    tech: {
+      note: "Self-hostable on a modern Python and TypeScript stack that drops straight into your existing ATS.",
+      stack: ["python", "fastapi", "postgresql", "redis", "openai", "langchain", "nextjs", "docker"],
+    },
+    delivery: {
+      title: "Same product, ",
+      titleEm: "four delivery models.",
+      note: "Pick the one that fits your security policy — every candidate's data can stay inside your perimeter.",
+      models: [
+        { icon: "M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z", label: "Cloud Hosted" },
+        { icon: "M3 3h18v18H3zM3 9h18M9 21V9", label: "Self-Hosted" },
+        { icon: "M3 21h18M5 21V7l8-4v18M19 21V11l-6-4", label: "On-Premise" },
+        { icon: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75", label: "White-Label" },
+      ],
+    },
     num: "P / 01",
     name: "HiringAnt",
     nameEm: ".ai",
@@ -157,6 +197,21 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "prepowl",
+    tech: {
+      note: "An adaptive learning engine on a private, self-hostable data stack — student records never leave your control.",
+      stack: ["python", "pytorch", "postgresql", "redis", "openai", "huggingface", "nextjs"],
+    },
+    delivery: {
+      title: "Same engine, ",
+      titleEm: "four delivery models.",
+      note: "Deploy on your cloud or ours — learner data stays inside your walls under your own brand.",
+      models: [
+        { icon: "M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z", label: "Cloud Hosted" },
+        { icon: "M3 3h18v18H3zM3 9h18M9 21V9", label: "Self-Hosted" },
+        { icon: "M3 21h18M5 21V7l8-4v18M19 21V11l-6-4", label: "On-Premise" },
+        { icon: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75", label: "White-Label" },
+      ],
+    },
     num: "P / 02",
     name: "PrepOwl",
     nameEm: ".ai",
@@ -208,6 +263,21 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "ai-studio",
+    tech: {
+      note: "One governed gateway in front of every major model provider and open-source runtime.",
+      stack: ["openai", "anthropic", "meta", "qwen", "huggingface", "ollama", "docker", "kubernetes"],
+    },
+    delivery: {
+      title: "One workspace, ",
+      titleEm: "your control plane.",
+      note: "Run it as managed SaaS, drop it inside your VPC, or self-host the whole console — with your own keys or ours.",
+      models: [
+        { icon: "M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z", label: "Cloud Hosted" },
+        { icon: "M3 3h18v18H3zM3 9h18M9 21V9", label: "Self-Hosted VPC" },
+        { icon: "M3 21h18M5 21V7l8-4v18M19 21V11l-6-4", label: "On-Premise" },
+        { icon: "M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5", label: "Bring Your Own Keys" },
+      ],
+    },
     num: "P / 03",
     name: "AI ",
     nameEm: "Studio",
@@ -258,6 +328,21 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "channel-agents",
+    tech: {
+      note: "Real-time messaging infrastructure on the official channel APIs your customers already use.",
+      stack: ["whatsapp", "instagram", "telegram", "node", "redis", "postgresql", "openai"],
+    },
+    delivery: {
+      title: "Same agents, ",
+      titleEm: "four delivery models.",
+      note: "Run on our cloud or inside yours — conversations and customer data stay exactly where you decide.",
+      models: [
+        { icon: "M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z", label: "Cloud Hosted" },
+        { icon: "M3 3h18v18H3zM3 9h18M9 21V9", label: "Self-Hosted" },
+        { icon: "M3 21h18M5 21V7l8-4v18M19 21V11l-6-4", label: "On-Premise" },
+        { icon: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75", label: "White-Label" },
+      ],
+    },
     num: "P / 04",
     name: "Channel ",
     nameEm: "Agents",
@@ -305,6 +390,21 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "model-apis",
+    tech: {
+      note: "A single key in front of frontier and open-source models across every modality.",
+      stack: ["openai", "anthropic", "meta", "gemini", "huggingface", "elevenlabs"],
+    },
+    delivery: {
+      title: "No subscription. ",
+      titleEm: "Just credits and a key.",
+      note: "Buy credits once and spend them across every model — no seats, no monthly fee, and they never expire.",
+      models: [
+        { icon: "M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6", label: "Pay-as-you-go" },
+        { icon: "M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5", label: "One API Key" },
+        { icon: "M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z", label: "Never Expires" },
+        { icon: "M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5", label: "Every Modality" },
+      ],
+    },
     num: "P / 05",
     name: "Model ",
     nameEm: "APIs",
@@ -355,6 +455,21 @@ export const PRODUCTS: Product[] = [
 export const SERVICES: Service[] = [
   {
     slug: "infrastructure",
+    tech: {
+      note: "Cloud-agnostic, infrastructure-as-code deployments stood up inside your security perimeter.",
+      stack: ["nvidia", "linux", "docker", "kubernetes", "terraform", "aws", "gcp", "grafana"],
+    },
+    delivery: {
+      title: "Built where your ",
+      titleEm: "policy says it lives.",
+      note: "On-prem, on-cloud or hybrid — handed over with runbooks, or kept fully managed by us.",
+      models: [
+        { icon: "M3 21h18M5 21V7l8-4v18M19 21V11l-6-4", label: "On-Premise" },
+        { icon: "M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z", label: "On-Cloud" },
+        { icon: "M16 18l6-6-6-6M8 6l-6 6 6 6", label: "Hybrid" },
+        { icon: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19", label: "Fully Managed" },
+      ],
+    },
     num: "S / 01",
     name: "Infra",
     nameEm: "structure",
@@ -403,6 +518,21 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "agentic-ai",
+    tech: {
+      note: "Composable agent orchestration grounded in your own data, on cloud or on-prem.",
+      stack: ["python", "langchain", "openai", "anthropic", "pytorch", "ollama", "redis"],
+    },
+    delivery: {
+      title: "Deployed where ",
+      titleEm: "judgment stays in the loop.",
+      note: "Cloud or on-prem, supervised — with humans kept exactly where they matter.",
+      models: [
+        { icon: "M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z", label: "Cloud Hosted" },
+        { icon: "M3 21h18M5 21V7l8-4v18M19 21V11l-6-4", label: "On-Premise" },
+        { icon: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19", label: "Fully Managed" },
+        { icon: "M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11", label: "Human-in-Loop" },
+      ],
+    },
     num: "S / 02",
     name: "Agentic ",
     nameEm: "AI",
@@ -450,6 +580,21 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "core-ml",
+    tech: {
+      note: "The full ML lifecycle on a research-grade training, tracking and evaluation stack.",
+      stack: ["python", "pytorch", "tensorflow", "huggingface", "sklearn", "numpy", "jupyter", "mlflow"],
+    },
+    delivery: {
+      title: "A model that's ",
+      titleEm: "actually yours.",
+      note: "Owned weights, owned data, owned evaluation — deployed wherever you choose.",
+      models: [
+        { icon: "M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5", label: "Owned Weights" },
+        { icon: "M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z", label: "Cloud Hosted" },
+        { icon: "M3 21h18M5 21V7l8-4v18M19 21V11l-6-4", label: "On-Premise" },
+        { icon: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6", label: "Handover + Runbooks" },
+      ],
+    },
     num: "S / 03",
     name: "Core ",
     nameEm: "ML",
@@ -498,6 +643,21 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "content",
+    tech: {
+      note: "Multimodal generation pipelines — text, image, audio and video — with human review at every step.",
+      stack: ["python", "huggingface", "elevenlabs", "openai", "gemini", "node"],
+    },
+    delivery: {
+      title: "Send a brief, ",
+      titleEm: "ship on-brand.",
+      note: "A managed production line with human review, delivered to your channels in days — not months.",
+      models: [
+        { icon: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19", label: "Managed Service" },
+        { icon: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6", label: "By the Brief" },
+        { icon: "M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5", label: "At Volume" },
+        { icon: "M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11", label: "Human-Reviewed" },
+      ],
+    },
     num: "S / 04",
     name: "Content ",
     nameEm: "Creation",
@@ -549,6 +709,21 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "automations",
+    tech: {
+      note: "Workflow orchestration wired into the tools your team already runs.",
+      stack: ["python", "n8n", "zapier", "hubspot", "salesforce", "stripe", "slack"],
+    },
+    delivery: {
+      title: "Wired into the ",
+      titleEm: "stack you own.",
+      note: "Built into your existing tools and run with humans in control of anything that matters.",
+      models: [
+        { icon: "M16 18l6-6-6-6M8 6l-6 6 6 6", label: "Your Stack" },
+        { icon: "M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z", label: "Cloud Hosted" },
+        { icon: "M3 3h18v18H3zM3 9h18M9 21V9", label: "Self-Hosted" },
+        { icon: "M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11", label: "Human-in-Loop" },
+      ],
+    },
     num: "S / 05",
     name: "Auto",
     nameEm: "mations",
@@ -596,6 +771,21 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "talent",
+    tech: {
+      note: "A community of 31,000+ builders fluent in the modern AI engineering stack.",
+      stack: ["python", "react", "pytorch", "docker", "github", "langchain", "huggingface"],
+    },
+    delivery: {
+      title: "Hire on ",
+      titleEm: "your terms.",
+      note: "Scale the bench up or down and pay for outcomes — conflict resolution sits on our side, not yours.",
+      models: [
+        { icon: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 20a8 8 0 0 1 16 0", label: "Full-Time" },
+        { icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v4", label: "Part-Time" },
+        { icon: "M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zM16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2", label: "Project-Based" },
+        { icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 3", label: "Hourly" },
+      ],
+    },
     num: "S / 06",
     name: "Talent on ",
     nameEm: "Demand",
