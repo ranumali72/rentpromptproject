@@ -16,7 +16,7 @@ interface BlogTableOfContentsProps {
 }
 
 // Distance (px) from the top of the viewport where the TOC parks while sticky.
-const TOP_OFFSET = 112; // ~7rem, clears the fixed header
+const TOP_OFFSET = 72; // clears the fixed header (~64px) with a small gap
 
 const BlogTableOfContents = ({
   headings,
@@ -131,7 +131,7 @@ const BlogTableOfContents = ({
       <div
         ref={panelRef}
         style={style}
-        className="rounded-2xl border border-border p-5 max-h-[calc(100vh-9rem)] overflow-y-auto no-scrollbar"
+        className="rounded-2xl border border-border p-5 max-h-[calc(100vh-5rem)] overflow-y-auto no-scrollbar"
       >
         <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-4">
           Table of Contents
