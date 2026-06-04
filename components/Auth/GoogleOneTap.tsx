@@ -40,6 +40,8 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
     }
 
     const shouldSuppress = pathname ? (
+      // About Us page
+      pathname === '/aboutus' || pathname.startsWith('/aboutus/') ||
       // Business section (premium marketing pages — has its own lead-capture flow)
       pathname === '/business' || pathname.startsWith('/business/') ||
       // AI Academy routes

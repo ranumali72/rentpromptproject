@@ -49,9 +49,9 @@ export default function BusinessFooter() {
             <Link href="/aboutus" className="block text-sm text-[#cdc8e0] hover:text-[#a78bfa] py-1.5">
               Business
             </Link>
-            <Link href="/aboutus" className="block text-sm text-[#cdc8e0] hover:text-[#a78bfa] py-1.5">
+            <ContactTextLink className="block text-left text-sm text-[#cdc8e0] hover:text-[#a78bfa] py-1.5">
               Book a call
-            </Link>
+            </ContactTextLink>
             <Link href="/aboutus" className="block text-sm text-[#cdc8e0] hover:text-[#a78bfa] py-1.5">
               Who we are
             </Link>

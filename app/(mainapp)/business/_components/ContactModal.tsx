@@ -138,7 +138,7 @@ export default function ContactModal({
                 )}
               </p>
 
-              <form onSubmit={submit} className="mt-6 space-y-4">
+              <form onSubmit={submit} className="mt-6 space-y-4" autoComplete="off">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="bl-name" className={labelCls}>
@@ -151,6 +151,7 @@ export default function ContactModal({
                       onChange={change}
                       placeholder="Jane Doe"
                       className={inputCls}
+                      autoComplete="off"
                     />
                     {errors.name && <p className="mt-1 text-[12px] text-[#f87171]">{errors.name}</p>}
                   </div>
@@ -166,6 +167,7 @@ export default function ContactModal({
                       onChange={change}
                       placeholder="jane@company.com"
                       className={inputCls}
+                      autoComplete="off"
                     />
                     {errors.email && <p className="mt-1 text-[12px] text-[#f87171]">{errors.email}</p>}
                   </div>
@@ -180,6 +182,7 @@ export default function ContactModal({
                       onChange={change}
                       placeholder="+91 98765 43210"
                       className={inputCls}
+                      autoComplete="off"
                     />
                   </div>
                   <div>
@@ -193,6 +196,7 @@ export default function ContactModal({
                       onChange={change}
                       placeholder="Acme Inc."
                       className={inputCls}
+                      autoComplete="off"
                     />
                   </div>
                 </div>
@@ -209,6 +213,7 @@ export default function ContactModal({
                     rows={4}
                     placeholder="A few lines on your use case, stack or timeline…"
                     className={`${inputCls} resize-none`}
+                    autoComplete="off"
                   />
                 </div>
 

@@ -253,7 +253,7 @@ const panelData = {
       "All AI tools on one Joule account — one invoice, not ten vendor bills every month",
       "Unbiased conflict resolution protect your money"
     ],
-    cta:       { label: "Talk to our team →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white", href: "/contact-us#write-to-us"},
+    cta:       { label: "Talk to our team →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white", href: "/business"},
     cta2:      { label: "Post your first bounty", href: "https://rentprompts.ai/dashboard/bounty/create" },
     cardTitle: "Enterprise capabilities",
     cards: [
