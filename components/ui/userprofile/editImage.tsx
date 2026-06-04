@@ -123,6 +123,7 @@ const EditImage = ({ user }: EditImageProps) => {
     const currentSrc = profileImagePreview ?? profileImage;
     if (currentSrc) {
       setImageToCrop(currentSrc);
+      setCroppingType("profile");
       setZoom(1);
       setXOffset(0);
       setYOffset(0);
@@ -407,14 +408,12 @@ const EditImage = ({ user }: EditImageProps) => {
     <div className="rounded-t-2xl mb-4">
       <form onSubmit={handleSubmit(handleOnSubmitImage)}>
         <div
-          className="relative mt-4 md:mt-1 flex h-[160px] md:h-[207px] w-full justify-center rounded-t-2xl bg-cover pb-6 transition-all duration-300"
+          className={`relative mt-4 md:mt-1 flex h-[210px] md:h-[257px] w-full justify-center rounded-t-2xl pb-6 transition-all duration-300 bg-slate-900 bg-no-repeat ${(coverImagePreview ?? coverImageUrl) ? "bg-cover" : "bg-cover md:bg-[length:100%_100%]"}`}
           style={{
-            backgroundImage: `url(${encodeURI(
-              coverImagePreview ?? coverImageUrl
-            )})`,
-            backgroundColor: color || "#251c3d",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
+            backgroundImage: `url(${
+              coverImagePreview ?? coverImageUrl ? encodeURI(coverImagePreview ?? coverImageUrl) : 'https://testassets.rentprompts.com/default-cover-v3.png'
+            })`,
+            backgroundPosition: "center calc(70% - 2px)",
           }}
         >
           <input

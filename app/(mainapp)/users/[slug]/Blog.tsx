@@ -17,7 +17,7 @@ const Blog = ({ initialItems, user, totalDocs, userId, apiEndpoint }) => {
     setLoading(true);
     try {
       const nextPage = page + 1;
-      const res = await fetch(`${apiEndpoint}/${userId}?page=${nextPage}&limit=10`);
+      const res = await fetch(`${apiEndpoint}/${userId}?page=${nextPage}&limit=12`);
       const data = await res.json();
       
       if (data.docs && data.docs.length > 0) {
@@ -39,11 +39,7 @@ const Blog = ({ initialItems, user, totalDocs, userId, apiEndpoint }) => {
 
   return (
     <>
-      <div className="flex gap-2 items-center">
-        {/* <Rocket className="w-5 h-5 sm:w-6 sm:h-6" /> */}
-        <Newspaper className="w-5 h-5 sm:w-6 sm:h-6" />
-        <div className="sm:text-3xl text-lg font-medium">Blogs</div>
-      </div>
+
       <div>
       {items?.length !== 0 ? (
         <div className="grid gap-4 md:gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">

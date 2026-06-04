@@ -11,6 +11,7 @@ interface FollowButtonProps {
   loginUser: User;
   followers: number;
   following: number;
+  onlyButton?: boolean;
 }
 
 const FollowButton: React.FC<FollowButtonProps> = ({
@@ -18,6 +19,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
   loginUser,
   followers,
   following,
+  onlyButton = false,
 }) => {
   const [loading, setLoading] = useState<boolean>(false);
   const [isFollowing, setIsFollowing] = useState(false);
@@ -197,6 +199,17 @@ const FollowButton: React.FC<FollowButtonProps> = ({
       toast.error("There was a technical issue, please try again later.");
     }
   };
+
+  if (onlyButton) {
+    return (
+      <button
+        onClick={handleFollow}
+        className="w-max bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-full text-sm transition-all shadow-md active:scale-95 flex items-center gap-1.5 cursor-pointer"
+      >
+        <span>{isFollowing ? "Unfollow" : "+ Follow"}</span>
+      </button>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3 sm:gap-4 justify-center sm:justify-start items-center sm:items-start ">

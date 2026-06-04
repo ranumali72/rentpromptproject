@@ -15,7 +15,7 @@ const Bounty = ({ initialItems, user, totalDocs, userId, apiEndpoint }) => {
     setLoading(true);
     try {
       const nextPage = page + 1;
-      const res = await fetch(`${apiEndpoint}/${userId}?page=${nextPage}&limit=10`);
+      const res = await fetch(`${apiEndpoint}/${userId}?page=${nextPage}&limit=12`);
       const data = await res.json();
       
       if (data.docs && data.docs.length > 0) {
@@ -42,10 +42,7 @@ const Bounty = ({ initialItems, user, totalDocs, userId, apiEndpoint }) => {
 
   return (
     <>
-      <div className="flex gap-2 items-center">
-        <Rocket className="w-6 h-6 sm:w-8 sm:h-8 " />
-        <div className="sm:text-4xl text-2xl font-medium ">Bounties</div>
-      </div>
+
 
       <div>
         {items?.length > 0 ? (

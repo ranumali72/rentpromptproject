@@ -22,11 +22,11 @@ const NameAndDetail = ({user, rappCount = 0}:NameAndDetailProps) => {
     const [isEditing, setIsEditing] = useState(false);
     const [fnLoading, setFnLoading] = useState(false);
     const [usernameExists, setUsernameExists] = useState(false);
-    const [username, setUsername] = useState(user?.name || user?.user_name || "");
+    const [username, setUsername] = useState(user?.user_name || user?.name || "");
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-      setUsername(user?.name || user?.user_name || "");
+      setUsername(user?.user_name || user?.name || "");
     }, [user]);
 
     const calculateCompleteness = () => {
@@ -195,22 +195,31 @@ const NameAndDetail = ({user, rappCount = 0}:NameAndDetailProps) => {
                     <div className="flex items-center">
                       <input
                         type="text"
-                        {...register("user_name", {
-                          required: {
-                            value: true,
-                            message: "Please enter a username",
-                          },
-                          minLength: {
-                            value: 4,
-                            message:
-                              "Username must be at least 4 characters long",
-                          },
-                          validate: () => {
-                            if (usernameExists) return "Username already exists";
-                            return true;
-                          },
-                        })}
+                        {...(() => {
+                          const { onChange, onBlur, ...rest } = register("user_name", {
+                            required: {
+                              value: true,
+                              message: "Please enter a username",
+                            },
+                            minLength: {
+                              value: 4,
+                              message:
+                                "Username must be at least 4 characters long",
+                            },
+                            maxLength: {
+                              value: 15,
+                              message: "Username cannot exceed 15 characters",
+                            },
+                            validate: () => {
+                              if (usernameExists) return "Username already exists";
+                              return true;
+                            },
+                          });
+                          return rest;
+                        })()}
+                        maxLength={15}
                         onChange={(e) => {
+                          register("user_name").onChange(e);
                           const enteredUsername = e.target.value;
                           setUsername(enteredUsername);
                           if (
@@ -226,6 +235,19 @@ const NameAndDetail = ({user, rappCount = 0}:NameAndDetailProps) => {
                           if (e.key === ' ') {
                             e.preventDefault() // Prevent space key input
                           }
+                          if (e.key === 'Escape') {
+                            setIsEditing(false);
+                            setUsername(user?.user_name || user?.name || "");
+                            clearErrors("user_name");
+                          }
+                        }}
+                        onBlur={(e) => {
+                          register("user_name").onBlur(e);
+                          if (!e.currentTarget.form?.contains(e.relatedTarget as Node)) {
+                            setIsEditing(false);
+                            setUsername(user?.user_name || user?.name || "");
+                            clearErrors("user_name");
+                          }
                         }}
                         className="border border-white/10 bg-slate-950 px-3 py-1.5 rounded-lg text-white text-sm outline-none focus:border-indigo-500 transition-all"
                         autoFocus
@@ -233,6 +255,7 @@ const NameAndDetail = ({user, rappCount = 0}:NameAndDetailProps) => {
                       <Button
                         type="submit"
                         size="sm"
+                        onMouseDown={(e) => e.preventDefault()}
                         className="ml-2 text-white bg-indigo-600 hover:bg-indigo-700 px-3.5 rounded-lg text-xs font-semibold transition-all h-[34px] !min-h-0"
                       >
                         {fnLoading ? 
@@ -255,10 +278,10 @@ const NameAndDetail = ({user, rappCount = 0}:NameAndDetailProps) => {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-3.5 gap-y-2 w-full max-w-full">
-                    <div className="flex items-center gap-2 max-w-full">
+                  <div className="flex flex-col items-center md:items-start gap-y-4 w-full max-w-full">
+                    <div className="flex items-center gap-2 max-w-full flex-wrap">
                       <h4 className="text-5xl md:text-3xl font-bold text-white tracking-tight leading-tight break-all">
-                        {username}
+                        {username && username.length > 15 ? `${username.substring(0, 15)}...` : username}
                       </h4>
                       {!isEditing && (
                         <button
@@ -269,11 +292,8 @@ const NameAndDetail = ({user, rappCount = 0}:NameAndDetailProps) => {
                           <PencilIcon className="w-4 h-4" />
                         </button>
                       )}
-                    </div>
-                    
-                    {username && username.length > 15 && <div className="w-full h-0 md:h-1" />}
 
-                    <div className="flex items-center gap-2.5 shrink-0 flex-wrap justify-center">
+                      {/* Verified / Not Verified tags next to Edit button */}
                       {user?.isVerified ? (
                         <div className="group relative">
                           <BadgeCheck className="w-5 h-5 text-emerald-500 fill-emerald-500/10" />
@@ -301,6 +321,11 @@ const NameAndDetail = ({user, rappCount = 0}:NameAndDetailProps) => {
                           </Button>
                         </div>
                       )}
+                    </div>
+                    
+                    {username && username.length > 15 && <div className="w-full h-0 md:h-1" />}
+
+                    <div className="flex items-center gap-2.5 shrink-0 flex-wrap justify-center">
 
                       <div className="creator-shine-tag flex items-center bg-indigo-600 border border-white/10 text-white text-sm px-3.5 py-1 rounded-full font-semibold shadow-md shadow-black/80">
                         <span className="capitalize">{user?.genInfo?.profession || "Creator"}</span>
@@ -340,14 +365,14 @@ const NameAndDetail = ({user, rappCount = 0}:NameAndDetailProps) => {
             </form>
 
             {/* Posts, Followers & Following Stats */}
-            <div className="flex items-center justify-center md:justify-start gap-8 text-base font-semibold text-white mt-3 w-full">
+            <div className="flex items-center justify-center md:justify-start gap-8 text-base font-semibold text-white mt-[10px] w-full">
               <span>{user?.followersLength ?? 0} followers</span>
               <span>{user?.followingLength ?? 0} following</span>
             </div>
           </div>
 
           {/* Social icons and Refer button column aligned to the right on desktop */}
-          <div className="flex flex-row md:flex-col items-center md:items-end justify-center md:justify-end gap-3.5 mt-3 w-full md:w-auto flex-wrap">
+          <div className="flex flex-row md:flex-col items-center md:items-end justify-center md:justify-end gap-5 md:gap-3.5 mt-0 w-full md:w-auto flex-wrap">
             <div className="flex items-center gap-3.5 shrink-0">
               <Link
                 className="transition-all text-slate-400 hover:text-white shrink-0"
