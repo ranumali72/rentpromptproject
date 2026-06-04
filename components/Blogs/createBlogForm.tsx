@@ -623,6 +623,11 @@ const BlogMultiStepForm = ({ user }) => {
           return `<img src="${node.src}" alt="${node.alt || ""}" />`;
 
         case "block":
+          // Handle rawHtml blocks (used to preserve <table> HTML round-trips)
+          if (node.fields?.blockType === "rawHtml") {
+            return node.fields.html || "";
+          }
+
           // Handle Lexical block nodes (e.g., image blocks)
           if (node.fields?.blockType === "image") {
             // Extract image URL - handle both object and string formats
@@ -1530,6 +1535,20 @@ const BlogMultiStepForm = ({ user }) => {
               results.push({
                 type: "linebreak",
                 version: 1,
+              });
+            } else if (tag === "table") {
+              // Preserve the full <table> HTML as a rawHtml block so it is not
+              // flattened to plain text. The table will be stored verbatim and
+              // re-injected on load / render without any data loss.
+              results.push({
+                type: "block",
+                fields: {
+                  blockType: "rawHtml",
+                  blockName: "table",
+                  html: element.outerHTML,
+                },
+                format: "",
+                version: 2,
               });
             } else {
               results.push(...elementChildren);

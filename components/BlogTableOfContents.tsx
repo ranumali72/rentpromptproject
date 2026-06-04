@@ -137,12 +137,17 @@ const BlogTableOfContents = ({
           Table of Contents
         </h2>
         <nav aria-label="Table of contents">
-          <ul className="space-y-1">
+          <ul className="space-y-0.5">
             {headings.map((h) => {
               const isActive = activeId === h.id;
-              const indent = (h.level - 1) * 12;
+              const isSubheading = h.level >= 3;
+              const indent = Math.max(0, h.level - 2) * 14;
               return (
-                <li key={h.id} style={{ paddingLeft: `${indent}px` }}>
+                <li
+                  key={h.id}
+                  style={{ paddingLeft: `${indent}px` }}
+                  className={isSubheading ? "border-l border-border ml-2" : ""}
+                >
                   <a
                     href={`#${h.id}`}
                     onClick={(e) => {
@@ -155,11 +160,17 @@ const BlogTableOfContents = ({
                       }
                       setActiveId(h.id);
                     }}
-                    className={`block px-2 py-1 text-sm leading-snug transition-colors duration-200 line-clamp-2 hover:text-foreground ${
-                      isActive
-                        ? "text-foreground font-medium"
-                        : "text-muted-foreground"
-                    }`}
+                    className={`block px-2 py-1 text-sm leading-snug transition-colors duration-200 line-clamp-2 rounded-md
+                      ${isSubheading ? "font-normal" : "font-medium"}
+                      ${
+                        isActive
+                          ? isSubheading
+                            ? "text-foreground/80 bg-accent/30"
+                            : "text-foreground bg-accent/40"
+                          : isSubheading
+                          ? "text-muted-foreground hover:text-foreground"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
                   >
                     {h.text}
                   </a>

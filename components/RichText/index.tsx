@@ -80,6 +80,17 @@ const RichText: React.FC<RichTextProps> = ({ className, content }) => {
 
     // Handle BLOCK nodes (Lexical blocks like images) - BEFORE children check!
     if (node.type === "block") {
+      // Render raw HTML blocks (e.g., tables saved verbatim from the editor)
+      if (node.fields?.blockType === "rawHtml") {
+        return (
+          <div
+            key={index}
+            className="rich-text-raw-html"
+            dangerouslySetInnerHTML={{ __html: node.fields.html || "" }}
+          />
+        );
+      }
+
       if (node.fields?.blockType === "image") {
         // Handle image field - can be either:
         // 1. A media relationship object: { id: "...", url: "..." }
