@@ -410,10 +410,10 @@ const EditImage = ({ user }: EditImageProps) => {
         <div
           className={`relative mt-4 md:mt-1 flex h-[210px] md:h-[257px] w-full justify-center rounded-t-2xl pb-6 transition-all duration-300 bg-slate-900 bg-no-repeat ${(coverImagePreview ?? coverImageUrl) ? "bg-cover" : "bg-cover md:bg-[length:100%_100%]"}`}
           style={{
-            backgroundImage: `url(${
-              coverImagePreview ?? coverImageUrl ? encodeURI(coverImagePreview ?? coverImageUrl) : 'https://testassets.rentprompts.com/default-cover-v3.png'
-            })`,
-            backgroundPosition: "center calc(70% - 2px)",
+            backgroundColor: (coverImagePreview ?? coverImageUrl) ? undefined : (color || undefined),
+            backgroundImage: (coverImagePreview ?? coverImageUrl) ? `url(${encodeURI(coverImagePreview ?? coverImageUrl)})` : undefined,
+            backgroundSize: (coverImagePreview ?? coverImageUrl) ? "cover" : undefined,
+            backgroundPosition: (coverImagePreview ?? coverImageUrl) ? "center calc(70% - 2px)" : undefined,
           }}
         >
           <input
