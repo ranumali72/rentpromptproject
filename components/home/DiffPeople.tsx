@@ -364,7 +364,7 @@ function Panel({ data }) {
           <Link 
             href={data.cta.href} 
             className="w-full sm:w-auto"
-            {...(data.cta.href.startsWith("http") || data.cta.href.includes("ai-academy") || data.cta.href.includes("apidocs") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            {...(data.cta.href.startsWith("http") || data.cta.href.includes("ai-academy") || data.cta.href.includes("apidocs") || data.cta.href.includes("business") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           >
             <button className={`w-full rounded-lg px-5 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 cursor-pointer sm:w-auto ${data.cta.className}`}>
               {data.cta.label}
@@ -373,7 +373,7 @@ function Panel({ data }) {
           <Link 
             href={data.cta2.href} 
             className="w-full sm:w-auto"
-            {...(data.cta2.href.startsWith("http") || data.cta2.href.includes("ai-academy") || data.cta2.href.includes("apidocs") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            {...(data.cta2.href.startsWith("http") || data.cta2.href.includes("ai-academy") || data.cta2.href.includes("apidocs") || data.cta2.href.includes("business") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           >
             <button className="w-full rounded-lg border border-white/20 bg-transparent px-5 py-3 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-white/45 cursor-pointer sm:w-auto">
               {data.cta2.label}

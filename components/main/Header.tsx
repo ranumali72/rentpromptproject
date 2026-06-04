@@ -429,6 +429,8 @@ const Navbar = ({ user: serverUser }) => {
                   <Link
                     href="/business"
                     onClick={() => setMenuOpen(false)}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="flex gap-2 items-center"
                   >
                     <Briefcase className="w-6 h-6" />
