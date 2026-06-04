@@ -9,12 +9,13 @@ import {
   BookOpen,
   Users,
   CircleDollarSign,
-  Tent,
+  LifeBuoy,
   PanelLeftClose,
   PanelLeftOpen,
   PanelLeft,
   PanelRight,
   Gamepad2,
+  Briefcase,
 } from "lucide-react";
 
 import { Sidebar, SidebarBody, SidebarLink } from "../ui/siderbar";
@@ -87,24 +88,22 @@ export function SidebarComponent() {
         icon: <CircleDollarSign className="h-4 w-4" />,
       },
       {
-        label: "About",
-        href: "/aboutus",
-        icon: <Tent className="h-4 w-4" />,
+        label: "Support",
+        href: "/contact-us",
+        icon: <LifeBuoy className="h-4 w-4" />,
       },
     ],
     [],
   );
 
-  const studioLink = {
+  const businessLink = {
     label: (
       <span className="text-sm font-semibold whitespace-nowrap overflow-hidden">
-        AI Studio
+        Business
       </span>
     ),
-    href: "https://rentprompts.ai",
-    icon: <Zap className="h-4 w-4" />,
-    target: "_blank",
-    rel: "noopener noreferrer",
+    href: "/business",
+    icon: <Briefcase className="h-4 w-4" />,
   };
 
   useEffect(() => {
@@ -170,10 +169,10 @@ export function SidebarComponent() {
                 </div>
               </div>
 
-              {/* Fixed AI Studio Button — always visible */}
+              {/* Fixed Business Button — always visible */}
               <div className="flex-shrink-0 border-t border-sidebar-border/20 bg-sidebar/90 backdrop-blur-sm px-3.5 py-1 mt-16">
                 <SidebarLink
-                  link={studioLink}
+                  link={businessLink}
                   className="py-2 text-sm text-sidebar-foreground hover:text-sidebar-primary transition-colors duration-200"
                 />
               </div>

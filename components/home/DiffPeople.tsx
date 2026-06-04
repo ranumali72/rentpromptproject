@@ -253,8 +253,8 @@ const panelData = {
       "All AI tools on one Joule account — one invoice, not ten vendor bills every month",
       "Unbiased conflict resolution protect your money"
     ],
-    cta:       { label: "Talk to our team →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white", href: "/aboutus#write-to-us"},
-    cta2:      { label: "Post your first bounty", href: "/dashboard/bounty/create" },
+    cta: { label: "Talk to our team →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white", href: "/business"},
+    cta2: { label: "Post your first bounty", href: "/dashboard/bounty/create" },
     cardTitle: "Enterprise capabilities",
     cards: [
       { icon: Target,       title: "Post Bounties",             sub: "Define a task, set a reward, get deliverables",  color: "text-rose-400" },

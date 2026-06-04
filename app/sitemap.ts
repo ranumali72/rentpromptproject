@@ -100,6 +100,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
+      url: `${url}/contact-us`,
+      lastModified: lastmod,
+      priority: 0.7,
+    },
+    {
       url: `${url}/sign-in`,
       lastModified: lastmod,
       priority: 0.8,
