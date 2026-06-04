@@ -115,12 +115,12 @@ function FullCatalogueGrid({ items, kind }: { items: Product[]; kind: Kind }) {
 // next/image needs intrinsic dimensions, so we pass generous source dims and let
 // the h-*/w-auto classes control the rendered size.
 const CUSTOM_LOGOS: Record<string, { src: string; alt: string; cls: string }> = {
-  "edge-ai-box": { src: "/images/logos/zone.png", alt: "Zone logo", cls: "h-12" },
-  hiringant: { src: "/images/logos/hiringant-logo.png", alt: "HiringAnt logo", cls: "h-10" },
-  prepowl: { src: "/images/logos/prepowl.png", alt: "PrepOwl logo", cls: "h-10" },
-  "ai-studio": { src: "/images/logos/ai-studio.png", alt: "AI Studio logo", cls: "h-[52px]" },
-  "channel-agents": { src: "/images/logos/channel-agents.png", alt: "Channel Agents logo", cls: "h-[52px]" },
-  "model-apis": { src: "/images/logos/model-apis.png", alt: "Model APIs logo", cls: "h-[56px]" },
+  "edge-ai-box": { src: "https://assets.rentprompts.com/zone-e53ec91e4643.webp", alt: "Zone logo", cls: "h-12" },
+  hiringant: { src: "https://assets.rentprompts.com/hiringant-logo-2acde801e9ab.webp", alt: "HiringAnt logo", cls: "h-10" },
+  prepowl: { src: "https://assets.rentprompts.com/prepowl-1b07d706f5d5.webp", alt: "PrepOwl logo", cls: "h-10" },
+  "ai-studio": { src: "https://assets.rentprompts.com/ai-studio-a52a5de2bef4.webp", alt: "AI Studio logo", cls: "h-[52px]" },
+  "channel-agents": { src: "https://assets.rentprompts.com/channel-agents-9221a2f7e8b6.webp", alt: "Channel Agents logo", cls: "h-[52px]" },
+  "model-apis": { src: "https://assets.rentprompts.com/model-apis-aedc3fac74fb.webp", alt: "Model APIs logo", cls: "h-[56px]" },
 };
 
 const getCustomLogo = (slug: string) => {

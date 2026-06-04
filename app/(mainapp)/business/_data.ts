@@ -113,7 +113,7 @@ export const PRODUCTS: Product[] = [
       ],
       primary: { label: "Request a demo unit" },
       secondary: { label: "Partner spec sheet", href: "https://ddzone.xyz/edge-ai/box", external: true },
-      heroVideo: { src: "/business/hero-videos/edge-ai-box.mp4" },
+      heroVideo: { src: "https://assets.rentprompts.com/edge-ai-box-9abd26ae1962.mp4" },
     },
     body: {
       kind: "features",
@@ -188,7 +188,7 @@ export const PRODUCTS: Product[] = [
       primary: { label: "Book a walkthrough" },
       reel: { label: "Reel / HiringAnt", duration: "01:42" },
       tall: true,
-      heroVideo: { src: "/business/hero-videos/hiringant.mp4" },
+      heroVideo: { src: "https://assets.rentprompts.com/hiringant-1a0f120c4f81.mp4" },
     },
     body: {
       kind: "checks",
@@ -252,7 +252,7 @@ export const PRODUCTS: Product[] = [
       primary: { label: "Book a walkthrough" },
       reel: { label: "Reel / PrepOwl", duration: "02:08" },
       tall: true,
-      heroVideo: { src: "/business/hero-videos/prepowl.mp4" },
+      heroVideo: { src: "https://assets.rentprompts.com/prepowl-c0792cba5de4.mp4" },
     },
     body: {
       kind: "checks",
@@ -440,7 +440,7 @@ export const PRODUCTS: Product[] = [
         { num: "", numEm: "Never", label: "Credits expire" },
       ],
       primary: { label: "Get a key" },
-      heroVideo: { src: "/business/hero-videos/model-apis.mp4" },
+      heroVideo: { src: "https://assets.rentprompts.com/model-apis-0cd65883e633.mp4" },
     },
     body: {
       kind: "features",
@@ -503,7 +503,7 @@ export const SERVICES: Service[] = [
         { num: "", numEm: "Air-gap", label: "ready deployments" },
       ],
       primary: { label: "Scope your setup" },
-      heroVideo: { src: "/business/hero-videos/infrastructure.mp4" },
+      heroVideo: { src: "https://assets.rentprompts.com/infrastructure-1ba3c59d26e9.mp4" },
     },
     body: {
       kind: "checks",
@@ -624,7 +624,7 @@ export const SERVICES: Service[] = [
         { num: "", numEm: "R&D", label: "to production" },
       ],
       primary: { label: "Talk to an ML lead" },
-      heroVideo: { src: "/business/hero-videos/core-ml.mp4" },
+      heroVideo: { src: "https://assets.rentprompts.com/core-ml-b83b5ea0122d.mp4" },
     },
     body: {
       kind: "checks",
@@ -818,7 +818,7 @@ export const SERVICES: Service[] = [
       ],
       primary: { label: "Hire a builder" },
       secondary: { label: "Post a brief" },
-      heroVideo: { src: "/business/hero-videos/talent.mp4" },
+      heroVideo: { src: "https://assets.rentprompts.com/talent-b1ef90e6c3da.mp4" },
     },
     body: {
       kind: "features",
@@ -958,7 +958,7 @@ export const TESTIMONIALS: Testimonial[] = [
     location: "Bangalore, India",
     tag: "HiringAnt",
     logoUrl: "/images/logos/apex-recruiting.png",
-    imageUrl: "/images/testimonial-apex.png",
+    imageUrl: "https://assets.rentprompts.com/testimonial-apex-d2d84594dd64.webp",
     accent: "#a78bfa",
   },
   {
@@ -970,7 +970,7 @@ export const TESTIMONIALS: Testimonial[] = [
     location: "Delhi, India",
     tag: "PrepOwl",
     logoUrl: "/images/logos/chanakya-prep.png",
-    imageUrl: "/images/testimonial-chanakya.png",
+    imageUrl: "https://assets.rentprompts.com/testimonial-chanakya-f165e1eaced2.webp",
     accent: "#818cf8",
   },
   {
@@ -982,7 +982,7 @@ export const TESTIMONIALS: Testimonial[] = [
     location: "Mumbai, India",
     tag: "AI Studio",
     logoUrl: "/images/logos/payzest.png",
-    imageUrl: "/images/testimonial-payzest.png",
+    imageUrl: "https://assets.rentprompts.com/testimonial-payzest-ee290ab43c67.webp",
     accent: "#c4b5fd",
   },
   {
@@ -994,7 +994,7 @@ export const TESTIMONIALS: Testimonial[] = [
     location: "Pune, India",
     tag: "Channel Agents",
     logoUrl: "/images/logos/aura-wellness.png",
-    imageUrl: "/images/testimonial-aura.png",
+    imageUrl: "https://assets.rentprompts.com/testimonial-aura-f01f3baca38f.webp",
     accent: "#22c55e",
   },
   {
@@ -1038,7 +1038,7 @@ export const TESTIMONIALS: Testimonial[] = [
     role: "Staff Engineer · Model APIs",
     location: "Bangalore, India",
     tag: "Model APIs",
-    logoUrl: "/images/logos/model-apis.png",
+    logoUrl: "https://assets.rentprompts.com/model-apis-aedc3fac74fb.webp",
     imageUrl: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1100&q=82",
     accent: "#818cf8",
   },
