@@ -264,6 +264,8 @@ const Footer = () => {
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
                   href="/business"
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
                   Business
                 </Link>

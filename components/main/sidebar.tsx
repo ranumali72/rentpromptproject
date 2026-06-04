@@ -104,6 +104,8 @@ export function SidebarComponent() {
     ),
     href: "/business",
     icon: <Briefcase className="h-4 w-4" />,
+    target: "_blank",
+    rel: "noopener noreferrer",
   };
 
   useEffect(() => {

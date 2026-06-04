@@ -19,6 +19,8 @@ export default function BusinessFooter() {
           <div className="pl-0 lg:pl-12 flex flex-col items-center lg:items-start lg:justify-start justify-center">
             <Link
               href="/business"
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="RentPrompts — Home"
               className="flex lg:items-start items-center lg:justify-start justify-center lg:ml-0 mb-3.5"
             >
@@ -128,7 +130,7 @@ export default function BusinessFooter() {
               </p>
               <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary">
                 {PRODUCTS.map((p) => (
-                  <Link key={p.slug} href={`/business/products/${p.slug}`} className="text-muted-foreground hover:text-secondary-foreground transition-colors">
+                  <Link key={p.slug} href={`/business/products/${p.slug}`} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-secondary-foreground transition-colors">
                     {p.name}{p.nameEm}
                   </Link>
                 ))}
@@ -141,7 +143,7 @@ export default function BusinessFooter() {
               </p>
               <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary">
                 {SERVICES.map((s) => (
-                  <Link key={s.slug} href={`/business/services/${s.slug}`} className="text-muted-foreground hover:text-secondary-foreground transition-colors">
+                  <Link key={s.slug} href={`/business/services/${s.slug}`} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-secondary-foreground transition-colors">
                     {s.name}{s.nameEm}
                   </Link>
                 ))}
@@ -153,13 +155,13 @@ export default function BusinessFooter() {
                 Company
               </p>
               <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary">
-                <Link href="/business" className="text-muted-foreground hover:text-secondary-foreground transition-colors">
+                <Link href="/business" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-secondary-foreground transition-colors">
                   Business
                 </Link>
                 <ContactTextLink className="text-left text-muted-foreground hover:text-secondary-foreground transition-colors">
                   Book a call
                 </ContactTextLink>
-                <Link href="/aboutus" className="text-muted-foreground hover:text-secondary-foreground transition-colors">
+                <Link href="/aboutus" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-secondary-foreground transition-colors">
                   Who we are
                 </Link>
               </nav>
