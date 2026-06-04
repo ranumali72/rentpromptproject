@@ -4,7 +4,7 @@ import { Eyebrow, LongArrowRight } from "../../business/_components/ui";
 /** Fresh hero — editorial split, minimal copy, no card grid or typing animation. */
 export default function AboutHero() {
   return (
-    <section className="relative overflow-hidden">
+    <section className="relative overflow-hidden -mt-[68px]">
       <div
         aria-hidden
         className="pointer-events-none absolute -right-[20%] top-0 h-[520px] w-[65%] opacity-50"
@@ -21,7 +21,7 @@ export default function AboutHero() {
         }}
       />
 
-      <div className="relative mx-auto max-w-[1180px] px-8 py-20 max-[720px]:px-5 max-[720px]:py-14">
+      <div className="relative mx-auto max-w-[1180px] px-8 pt-[148px] pb-20 max-[720px]:px-5 max-[720px]:pt-[124px] max-[720px]:pb-14">
         <div className="grid items-end gap-14 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-20">
           <div className="biz-rise" style={{ ["--biz-y" as string]: "18px" }}>
             <Eyebrow accent="amber">About us</Eyebrow>

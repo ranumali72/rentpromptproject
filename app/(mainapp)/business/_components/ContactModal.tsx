@@ -180,7 +180,7 @@ export default function ContactModal({
                       name="phone"
                       value={form.phone}
                       onChange={change}
-                      placeholder="+91 98765 43210"
+                      placeholder="+1 (555) 019-9000"
                       className={inputCls}
                       autoComplete="off"
                     />
