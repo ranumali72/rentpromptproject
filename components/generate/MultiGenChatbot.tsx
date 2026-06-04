@@ -1,6 +1,13 @@
 "use client";
 
-import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
+import React, {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useMemo,
+  useCallback,
+} from "react";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useUser } from "@/app/context/UserContext";
 import { useAuthGuard } from "@/app/hooks/use-auth-guard";
@@ -152,6 +159,7 @@ export interface Message {
   timestamp: number;
   attachments?: any[]; // Allow for both string[] and object[] for now to avoid breaking existing logic
   sources?: Array<{ title: string; url: string; snippet: string }>; // Web search sources
+  outputFormat?: string; // Original generation format (e.g. 'png', 'jpeg', 'webp')
 }
 
 const tabs = [
@@ -174,7 +182,8 @@ const sanitizeMessagesForDB = (messages: Message[]): Message[] => {
         const promptText = content.prompt || "";
         // Preserve real attachments (images + video) if already set on the message,
         // otherwise fall back to placeholder so the DB at least knows media was present
-        const hasRealAttachments = msg.attachments && msg.attachments.some((a: any) => a.url);
+        const hasRealAttachments =
+          msg.attachments && msg.attachments.some((a: any) => a.url);
         return {
           ...msg,
           // Only show prompt text. If no prompt, leave empty string (UI renders attachments instead).
@@ -188,7 +197,6 @@ const sanitizeMessagesForDB = (messages: Message[]): Message[] => {
     return msg;
   });
 };
-
 
 interface MultiGenChatbotProps {
   isChatActive?: boolean;
@@ -215,9 +223,7 @@ export const MultiGenChatbot = ({
   const urlModelId = searchParams.get("modelId");
   const urlWebSearch = searchParams.get("webSearch") === "true";
 
-  const [activeTab, setActiveTab] = useState<GenerationType>(
-    urlType || "text",
-  );
+  const [activeTab, setActiveTab] = useState<GenerationType>(urlType || "text");
   const [models, setModels] = useState<any[]>([]);
   const [selectedModel, setSelectedModel] = useState<Model | null>(null);
   const [loadingModels, setLoadingModels] = useState(false);
@@ -442,8 +448,12 @@ export const MultiGenChatbot = ({
 
       // 4. Pre-fill prompt — auto-submit when autoSend=true (set by /generate page)
       const urlAutoSend = searchParams.get("autoSend") === "true";
-      
-      if ((urlPrompt || hasPendingImages || hasPendingVideo) && !selectedModel && models.length === 0) {
+
+      if (
+        (urlPrompt || hasPendingImages || hasPendingVideo) &&
+        !selectedModel &&
+        models.length === 0
+      ) {
         // Models not loaded yet - wait for next render
         console.log("[AI-Chat] Models not yet loaded, waiting...");
         return;
@@ -452,14 +462,14 @@ export const MultiGenChatbot = ({
       if (urlPrompt || hasPendingImages || hasPendingVideo) {
         // Only mark as started once we actually process it
         if (!selectedModel) {
-            // Still waiting for model to be selected
-            console.log("[AI-Chat] Waiting for selected model to populate...");
-            if (urlPrompt) setPrompt(urlPrompt);
-            return;
+          // Still waiting for model to be selected
+          console.log("[AI-Chat] Waiting for selected model to populate...");
+          if (urlPrompt) setPrompt(urlPrompt);
+          return;
         }
 
         autoGenStartedRef.current = true;
-        
+
         if (urlPrompt) setPrompt(urlPrompt);
 
         let parsedImages: string[] = [];
@@ -481,7 +491,11 @@ export const MultiGenChatbot = ({
         router.replace("/generate/ai-chat", { scroll: false });
 
         if (urlAutoSend && urlPrompt && selectedModel) {
-          handleGenerate(urlPrompt, urlWebSearch === "true", parsedImages.length > 0 ? parsedImages : undefined);
+          handleGenerate(
+            urlPrompt,
+            urlWebSearch === "true",
+            parsedImages.length > 0 ? parsedImages : undefined,
+          );
         }
       }
     }
@@ -601,63 +615,65 @@ export const MultiGenChatbot = ({
   };
 
   // Handle Community Remix
-  const handleRemix = useCallback(async (
-    prompt: string,
-    modelName: string,
-    generationId: string,
-  ) => {
-    setPrompt(prompt);
+  const handleRemix = useCallback(
+    async (prompt: string, modelName: string, generationId: string) => {
+      setPrompt(prompt);
 
-    // Auto-switch to image tab since community gallery is for images
-    setActiveTab("image");
+      // Auto-switch to image tab since community gallery is for images
+      setActiveTab("image");
 
-    // Auto-select the model if we can find it in the models list
-    if (modelName && models.length > 0) {
-      // Try to find a matching model by name (case-insensitive partial match)
-      const matchingModel = models.find(
-        (m: any) =>
-          m.name?.toLowerCase().includes(modelName.toLowerCase()) ||
-          modelName.toLowerCase().includes(m.name?.toLowerCase()) ||
-          m.slug
-            ?.toLowerCase()
-            .includes(modelName.toLowerCase().replace(/\s+/g, "-")),
-      );
+      // Auto-select the model if we can find it in the models list
+      if (modelName && models.length > 0) {
+        // Try to find a matching model by name (case-insensitive partial match)
+        const matchingModel = models.find(
+          (m: any) =>
+            m.name?.toLowerCase().includes(modelName.toLowerCase()) ||
+            modelName.toLowerCase().includes(m.name?.toLowerCase()) ||
+            m.slug
+              ?.toLowerCase()
+              .includes(modelName.toLowerCase().replace(/\s+/g, "-")),
+        );
 
-      if (matchingModel) {
-        setSelectedModel(matchingModel);
+        if (matchingModel) {
+          setSelectedModel(matchingModel);
+        }
       }
-    }
 
-    // Track the remix to reward creator
-    try {
-      const { trackRemix } =
-        await import("@/services/community/communityServices");
-      await trackRemix(generationId);
-    } catch (error) {
-      console.error("Failed to track remix:", error);
-      // Don't block UI if tracking fails
-    }
-  }, [models]);
+      // Track the remix to reward creator
+      try {
+        const { trackRemix } =
+          await import("@/services/community/communityServices");
+        await trackRemix(generationId);
+      } catch (error) {
+        console.error("Failed to track remix:", error);
+        // Don't block UI if tracking fails
+      }
+    },
+    [models],
+  );
 
   const handleImageRemix = (imageUrl: string) => {
     // Placeholder for future image-to-image or image context feature
     toast.info("Image remix coming soon");
   };
 
-  const handlePublishClick = useCallback((msg: Message) => {
-    if (!msg.content || typeof msg.content !== "string") return; // Only support string content (url) for now
-    setPublishData({
-      prompt:
-        msg.role === "assistant"
-          ? messages[messages.indexOf(msg) - 1]?.content?.prompt ||
-            messages[messages.indexOf(msg) - 1]?.content // Try to get prompt from previous user msg
-          : "",
-      image: msg.content,
-      modelId: selectedModel?.id,
-      modelName: msg.modelName,
-    });
-    setShowPublishModal(true);
-  }, [messages, selectedModel]);
+  const handlePublishClick = useCallback(
+    (msg: Message) => {
+      if (!msg.content || typeof msg.content !== "string") return; // Only support string content (url) for now
+      setPublishData({
+        prompt:
+          msg.role === "assistant"
+            ? messages[messages.indexOf(msg) - 1]?.content?.prompt ||
+              messages[messages.indexOf(msg) - 1]?.content // Try to get prompt from previous user msg
+            : "",
+        image: msg.content,
+        modelId: selectedModel?.id,
+        modelName: msg.modelName,
+      });
+      setShowPublishModal(true);
+    },
+    [messages, selectedModel],
+  );
 
   // New Engagement States
   const [isListening, setIsListening] = useState(false);
@@ -670,7 +686,8 @@ export const MultiGenChatbot = ({
   // Surprise Me — lazy-loads the prompt dataset only on first click
   const handleSurpriseMe = async () => {
     const { surprisePromptsData } = await import("./surprisePromptsData");
-    const prompts = surprisePromptsData[activeTab as keyof typeof surprisePromptsData];
+    const prompts =
+      surprisePromptsData[activeTab as keyof typeof surprisePromptsData];
     if (prompts && prompts.length > 0) {
       const randomPrompt = prompts[Math.floor(Math.random() * prompts.length)];
       setPrompt(randomPrompt);
@@ -735,7 +752,6 @@ export const MultiGenChatbot = ({
     return () => window.removeEventListener("generate-remix", handleRemixEvent);
   }, [models]);
 
-
   // Fetch Models when Tab Changes
   useEffect(() => {
     const loadModels = async () => {
@@ -750,7 +766,9 @@ export const MultiGenChatbot = ({
       setModelSettings({});
       // Reset intended slug only when there's no URL-requested model, so a normal
       // tab switch still auto-selects the first model in the new tab.
-      const pendingSlug = new URLSearchParams(window.location.search).get("modelSlug");
+      const pendingSlug = new URLSearchParams(window.location.search).get(
+        "modelSlug",
+      );
       if (pendingSlug) {
         intendedModelSlugRef.current = pendingSlug;
       } else {
@@ -780,10 +798,10 @@ export const MultiGenChatbot = ({
       }
     };
     loadModels();
-  // urlPrompt intentionally excluded: models depend only on the active tab, not the prompt.
-  // Including urlPrompt caused loadModels to re-run (and reset to model #1) when the
-  // auto-gen effect cleans up URL params via router.replace after generation starts.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // urlPrompt intentionally excluded: models depend only on the active tab, not the prompt.
+    // Including urlPrompt caused loadModels to re-run (and reset to model #1) when the
+    // auto-gen effect cleans up URL params via router.replace after generation starts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
 
   const fetchFullModelDetails = async (slug: string) => {
@@ -800,12 +818,30 @@ export const MultiGenChatbot = ({
     }
   };
 
+  const getDefaultOutputFormat = (model: any): string => {
+    if (model?.settings && Array.isArray(model.settings)) {
+      const formatSetting = model.settings.find((s: any) => s.name === 'output_format');
+      if (formatSetting && formatSetting.defaultValueString) {
+        return formatSetting.defaultValueString;
+      }
+    }
+    return "png"; // Global fallback if model has no output_format setting
+  };
+
   const applyModelDefaults = (model: any) => {
     if (model?.settings && Array.isArray(model.settings)) {
       const defaults: Record<string, any> = {};
       model.settings.forEach((setting: any) => {
-        if (setting.name && setting.defaultValue !== undefined) {
+        if (!setting.name) return;
+        if (['integer', 'float'].includes(setting.type) && setting.defaultValue !== undefined) {
+          // numeric default
           defaults[setting.name] = setting.defaultValue;
+        } else if (['string', 'select'].includes(setting.type) && setting.defaultValueString !== undefined && setting.defaultValueString !== '') {
+          // text/select default
+          defaults[setting.name] = setting.defaultValueString;
+        } else if (setting.type === 'boolean' && setting.defaultValueBoolean !== undefined) {
+          // boolean default
+          defaults[setting.name] = setting.defaultValueBoolean;
         }
       });
       setModelSettings(defaults);
@@ -814,6 +850,7 @@ export const MultiGenChatbot = ({
 
     setModelSettings({});
   };
+
 
   const [modelSearch, setModelSearch] = useState("");
 
@@ -1659,7 +1696,11 @@ export const MultiGenChatbot = ({
             if (attachedVideoSnapshot) {
               userMessageForDB.attachments = [
                 ...(userMessageForDB.attachments || []),
-                { type: "video", url: attachedVideoSnapshot, name: "Attached video" },
+                {
+                  type: "video",
+                  url: attachedVideoSnapshot,
+                  name: "Attached video",
+                },
               ];
             }
 
@@ -1817,6 +1858,7 @@ export const MultiGenChatbot = ({
               type: activeTab,
               modelName: selectedModel.name,
               timestamp: Date.now(),
+              outputFormat: modelSettings?.output_format || getDefaultOutputFormat(selectedModel),
             };
             setMessages((prev) => [...prev, assistantMessage!]);
             setIsGenerating(false);
@@ -1864,6 +1906,7 @@ export const MultiGenChatbot = ({
                       type: activeTab,
                       modelName: selectedModel.name,
                       timestamp: Date.now(),
+                      outputFormat: modelSettings?.output_format || getDefaultOutputFormat(selectedModel),
                     };
                     setMessages((prev) => [...prev, assistantMessage!]);
                     setIsGenerating(false);
@@ -1931,7 +1974,8 @@ export const MultiGenChatbot = ({
             activeTab as "audio" | "video",
           );
           // Round to nearest whole second for usage-based billing (video models)
-          usageData.duration = activeTab === "video" ? Math.round(actualDuration) : actualDuration;
+          usageData.duration =
+            activeTab === "video" ? Math.round(actualDuration) : actualDuration;
         }
         handlePurchase(selectedModel, usageData);
 
@@ -1978,7 +2022,11 @@ export const MultiGenChatbot = ({
               if (attachedVideoSnapshot) {
                 userMessageForDB.attachments = [
                   ...(userMessageForDB.attachments || []),
-                  { type: "video", url: attachedVideoSnapshot, name: "Attached video" },
+                  {
+                    type: "video",
+                    url: attachedVideoSnapshot,
+                    name: "Attached video",
+                  },
                 ];
               }
 
@@ -2101,7 +2149,7 @@ export const MultiGenChatbot = ({
       setIsGenerating(false);
       setIsStreaming(false);
     } finally {
-      // Guarantee that the user message (with attachments!) is saved if generation was cancelled/failed 
+      // Guarantee that the user message (with attachments!) is saved if generation was cancelled/failed
       // before it reached the normal DB save block.
       const saveChatId = chatIdRef.current;
       if (
@@ -2118,12 +2166,16 @@ export const MultiGenChatbot = ({
           if (attachedVideoSnapshot) {
             userMessageForDB.attachments = [
               ...(userMessageForDB.attachments || []),
-              { type: "video", url: attachedVideoSnapshot, name: "Attached video" },
+              {
+                type: "video",
+                url: attachedVideoSnapshot,
+                name: "Attached video",
+              },
             ];
           }
 
           // Find if userMessageForDB is already in there, if not, append it
-          // OR better: we know it's a new or existing chat. The cleanest fallback is to just save 
+          // OR better: we know it's a new or existing chat. The cleanest fallback is to just save
           // the messages array cleanly. We can just use the sanitizeMessages function.
           // Because state might be delayed, we can prepend to messagesBeforeGeneration
           const fallbackMessages = sanitizeMessagesForDB([
@@ -2293,74 +2345,107 @@ export const MultiGenChatbot = ({
   }, [messages, isGenerating]);
 
   // Handle Download for a specific message
-  const handleMessageDownload = useCallback(async (msg: Message) => {
-    if (!msg.content) return;
-    toast.info("Downloading...");
-    try {
-      let url =
-        typeof msg.content === "string"
-          ? msg.content
-          : (msg.content as any)?.url || "";
-      if (!url) {
-        toast.error("No content to download");
-        return;
-      }
-
-      const ext =
-        msg.type === "image"
-          ? modelSettings?.output_format || "webp"
-          : msg.type === "audio"
-            ? "wav"
-            : "mp4";
-      const filename = `generated-${msg.type}-${Date.now()}.${ext}`;
-
-      // For R2 URLs or external URLs, use the download proxy to bypass CORS
-      if (
-        url.includes("rentprompts.com") ||
-        url.includes("pub-") ||
-        url.includes("r2.")
-      ) {
-        try {
-          const proxyUrl = `/api/download-proxy?url=${encodeURIComponent(url)}`;
-          const response = await fetch(proxyUrl);
-
-          if (response.ok) {
-            const blob = await response.blob();
-            const blobUrl = window.URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = blobUrl;
-            link.download = filename;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            window.URL.revokeObjectURL(blobUrl);
-            toast.dismiss();
-            toast.success("Downloaded!");
-            return;
-          } else {
-            throw new Error("Proxy download failed");
-          }
-        } catch (e) {
-          console.error("Proxy download error:", e);
-          // Fallback: Open in new tab
-          window.open(url, "_blank");
-          toast.info("Right-click and 'Save As' to download");
+  const handleMessageDownload = useCallback(
+    async (msg: Message) => {
+      if (!msg.content) return;
+      toast.info("Downloading...");
+      try {
+        let url =
+          typeof msg.content === "string"
+            ? msg.content
+            : (msg.content as any)?.url || "";
+        if (!url) {
+          toast.error("No content to download");
           return;
         }
-      }
 
-      // For blob/data URLs, use direct download
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch (error) {
-      console.error("Download error:", error);
-      toast.error("Download failed");
-    }
-  }, [modelSettings]);
+        // Helper: derive extension from a MIME type string
+        const extFromMime = (mime: string): string | null => {
+          if (mime.includes("jpeg") || mime.includes("jpg")) return "jpeg";
+          if (mime.includes("png")) return "png";
+          if (mime.includes("webp")) return "webp";
+          if (mime.includes("gif")) return "gif";
+          if (mime.includes("mp4")) return "mp4";
+          if (mime.includes("mp3") || mime.includes("mpeg")) return "mp3";
+          if (mime.includes("wav")) return "wav";
+          return null;
+        };
+
+        // For R2 URLs or external URLs, use the download proxy to bypass CORS
+        if (
+          url.includes("rentprompts.com") ||
+          url.includes("pub-") ||
+          url.includes("r2.")
+        ) {
+          try {
+            const proxyUrl = `/api/download-proxy?url=${encodeURIComponent(url)}`;
+            const response = await fetch(proxyUrl);
+
+            if (response.ok) {
+              const blob = await response.blob();
+
+              // Determine extension from the blob's real Content-Type (most accurate)
+              // Fall back to: modelSettings.output_format → URL path → type-default
+              const mimeExt = extFromMime(blob.type || "");
+              const urlExt = (() => {
+                const p = url.split("?")[0];
+                const m = p.match(/\.(jpeg|jpg|png|webp|gif|mp4|mp3|wav)$/i);
+                return m ? m[1].toLowerCase() : null;
+              })();
+              const ext =
+                msg.type === "image"
+                  ? msg.outputFormat || mimeExt || modelSettings?.output_format || urlExt || "png"
+                  : msg.type === "audio"
+                    ? mimeExt || urlExt || "wav"
+                    : mimeExt || urlExt || "mp4";
+
+              const filename = `generated-${msg.type}-${Date.now()}.${ext}`;
+              const blobUrl = window.URL.createObjectURL(blob);
+              const link = document.createElement("a");
+              link.href = blobUrl;
+              link.download = filename;
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+              window.URL.revokeObjectURL(blobUrl);
+              toast.dismiss();
+              toast.success("Downloaded!");
+              return;
+            } else {
+              throw new Error("Proxy download failed");
+            }
+          } catch (e) {
+            console.error("Proxy download error:", e);
+            // Fallback: Open in new tab
+            window.open(url, "_blank");
+            toast.info("Right-click and 'Save As' to download");
+            return;
+          }
+        }
+
+        // For blob/data URLs — detect ext from the data URI prefix
+        const dataUriMime = url.match(/^data:(image\/[a-z+]+);/)?.[1] || "";
+        const ext =
+          msg.type === "image"
+            ? extFromMime(dataUriMime) || modelSettings?.output_format || "png"
+            : msg.type === "audio"
+              ? "wav"
+              : "mp4";
+        const filename = `generated-${msg.type}-${Date.now()}.${ext}`;
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (error) {
+        console.error("Download error:", error);
+        toast.error("Download failed");
+      }
+    },
+    [modelSettings],
+  );
 
   // Use external prop control if provided, otherwise fallback to local message state
   const handleFullLayout = isChatActive;
@@ -2599,7 +2684,9 @@ export const MultiGenChatbot = ({
               ),
             );
           }}
-          onShowBattleArena={() => router.push("/generate/ai-chat/prompt-battle")}
+          onShowBattleArena={() =>
+            router.push("/generate/ai-chat/prompt-battle")
+          }
           onShowRemixGallery={() => router.push("/generate/ai-chat?mode=remix")}
           user={checkUser}
         />
@@ -2620,10 +2707,12 @@ export const MultiGenChatbot = ({
             }}
           />
 
-
           {/* Mobile Settings Bottom Sheet */}
           {showMobileSettings && (
-            <div className="md:hidden fixed inset-0 z-[100] flex items-end" onTouchMove={(e) => e.stopPropagation()}>
+            <div
+              className="md:hidden fixed inset-0 z-[100] flex items-end"
+              onTouchMove={(e) => e.stopPropagation()}
+            >
               <div
                 className="absolute inset-0 bg-black/60 backdrop-blur-sm"
                 onClick={() => setShowMobileSettings(false)}
@@ -2641,7 +2730,9 @@ export const MultiGenChatbot = ({
                       <Settings2 className="w-4 h-4 text-primary" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-semibold text-foreground">Model Settings</h3>
+                      <h3 className="text-sm font-semibold text-foreground">
+                        Model Settings
+                      </h3>
                       <p className="text-xs text-muted-foreground mt-0.5 truncate max-w-[200px]">
                         {selectedModel?.name}
                       </p>
@@ -2660,7 +2751,11 @@ export const MultiGenChatbot = ({
                 {/* Content */}
                 <div
                   className="flex-1 overflow-y-auto overflow-x-hidden px-5 py-4 no-scrollbar overscroll-contain"
-                  style={{ scrollbarWidth: "none", msOverflowStyle: "none", overscrollBehavior: "contain" }}
+                  style={{
+                    scrollbarWidth: "none",
+                    msOverflowStyle: "none",
+                    overscrollBehavior: "contain",
+                  }}
                 >
                   {selectedModel?.settings &&
                   Object.keys(selectedModel.settings).length > 0 ? (
@@ -2674,7 +2769,9 @@ export const MultiGenChatbot = ({
                   ) : (
                     <div className="flex flex-col items-center gap-2 py-10 text-muted-foreground">
                       <Settings2 className="w-8 h-8 opacity-20" />
-                      <p className="text-sm">No configurable settings for this model</p>
+                      <p className="text-sm">
+                        No configurable settings for this model
+                      </p>
                     </div>
                   )}
                 </div>
@@ -3053,7 +3150,8 @@ export const MultiGenChatbot = ({
                                 <ImageIcon className="w-4 h-4 text-emerald-500" />
                                 <span>Upload Image</span>
                               </DropdownMenuItem>
-                              {(selectedModel?.videoinput || selectedModel?.videoinputopt) && (
+                              {(selectedModel?.videoinput ||
+                                selectedModel?.videoinputopt) && (
                                 <DropdownMenuItem
                                   onSelect={() =>
                                     videoFileInputRef.current?.click()
@@ -3258,9 +3356,7 @@ export const MultiGenChatbot = ({
                                       ) : (
                                         <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">
                                           {parseFloat(
-                                            (
-                                              m.cost + (m.commision || 0)
-                                            ).toFixed(2),
+                                            (m.cost || 0).toFixed(2),
                                           )}
                                         </span>
                                       )}
@@ -3296,15 +3392,11 @@ export const MultiGenChatbot = ({
                           <button
                             onClick={handleGenerateWrapper}
                             disabled={
-                              isGenerating ||
-                              !prompt.trim() ||
-                              !selectedModel
+                              isGenerating || !prompt.trim() || !selectedModel
                             }
                             className={cn(
                               "flex items-center justify-center w-12 h-12 rounded-xl transition-all shrink-0",
-                              isGenerating ||
-                                !prompt.trim() ||
-                                !selectedModel
+                              isGenerating || !prompt.trim() || !selectedModel
                                 ? "bg-zinc-800 text-zinc-500"
                                 : "bg-primary text-primary-foreground shadow-lg shadow-primary/30",
                             )}
@@ -3320,7 +3412,6 @@ export const MultiGenChatbot = ({
 
                       {/* DESKTOP VIEW — clean 4-item toolbar: [+] [Type▾] [Model▾] ... [mic][gen] */}
                       <div className="hidden md:flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
-
                         {/* ── + Menu: all secondary tools consolidated ── */}
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
@@ -3337,20 +3428,30 @@ export const MultiGenChatbot = ({
                               onSelect={() => fileInputRef.current?.click()}
                               disabled={
                                 !selectedModel ||
-                                !(selectedModel.imageinput || selectedModel.imageinputopt)
+                                !(
+                                  selectedModel.imageinput ||
+                                  selectedModel.imageinputopt
+                                )
                               }
                               className="cursor-pointer gap-2"
                             >
                               <ImageIcon className="w-4 h-4 text-emerald-500" />
                               <span>Upload Image</span>
                             </DropdownMenuItem>
-                            {(selectedModel?.videoinput || selectedModel?.videoinputopt) && (
+                            {(selectedModel?.videoinput ||
+                              selectedModel?.videoinputopt) && (
                               <DropdownMenuItem
-                                onSelect={() => videoFileInputRef.current?.click()}
+                                onSelect={() =>
+                                  videoFileInputRef.current?.click()
+                                }
                                 className="cursor-pointer gap-2"
                               >
                                 <Video className="w-4 h-4 text-violet-500" />
-                                <span>{isUploadingVideo ? "Uploading…" : "Upload Video"}</span>
+                                <span>
+                                  {isUploadingVideo
+                                    ? "Uploading…"
+                                    : "Upload Video"}
+                                </span>
                               </DropdownMenuItem>
                             )}
                             <DropdownMenuSeparator />
@@ -3367,13 +3468,17 @@ export const MultiGenChatbot = ({
                             </DropdownMenuItem>
                             {activeTab === "text" && (
                               <DropdownMenuItem
-                                onClick={() => setWebSearchEnabled(!webSearchEnabled)}
+                                onClick={() =>
+                                  setWebSearchEnabled(!webSearchEnabled)
+                                }
                                 className="cursor-pointer gap-2"
                               >
                                 <Globe
                                   className={cn(
                                     "w-4 h-4",
-                                    webSearchEnabled ? "text-cyan-400" : "text-muted-foreground",
+                                    webSearchEnabled
+                                      ? "text-cyan-400"
+                                      : "text-muted-foreground",
                                   )}
                                 />
                                 <span>Web Search</span>
@@ -3386,7 +3491,8 @@ export const MultiGenChatbot = ({
                             )}
                             {/* Model Settings sub-menu (only when settings exist) */}
                             {selectedModel?.settings &&
-                              Object.keys(selectedModel.settings || {}).length > 0 && (
+                              Object.keys(selectedModel.settings || {}).length >
+                                0 && (
                                 <>
                                   <DropdownMenuSeparator />
                                   <DropdownMenuSub>
@@ -3400,11 +3506,19 @@ export const MultiGenChatbot = ({
                                           {selectedModel?.name}
                                         </p>
                                       </div>
-                                      <div className="p-3 max-h-[340px] overflow-y-auto overflow-x-hidden no-scrollbar" style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
+                                      <div
+                                        className="p-3 max-h-[340px] overflow-y-auto overflow-x-hidden no-scrollbar"
+                                        style={{
+                                          scrollbarWidth: "none",
+                                          msOverflowStyle: "none",
+                                        }}
+                                      >
                                         <ModelSettings
                                           settings={modelSettings}
                                           model={selectedModel}
-                                          onSettingsChange={handleSettingsChange}
+                                          onSettingsChange={
+                                            handleSettingsChange
+                                          }
                                           showAdvancedSettings={true}
                                           compact={true}
                                         />
@@ -3425,7 +3539,10 @@ export const MultiGenChatbot = ({
                           onChange={onFileChange}
                           disabled={
                             !selectedModel ||
-                            !(selectedModel.imageinput || selectedModel.imageinputopt)
+                            !(
+                              selectedModel.imageinput ||
+                              selectedModel.imageinputopt
+                            )
                           }
                         />
                         <input
@@ -3454,23 +3571,33 @@ export const MultiGenChatbot = ({
                           <DropdownMenuTrigger asChild>
                             <button className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-all text-muted-foreground hover:text-foreground shrink-0">
                               {React.createElement(
-                                tabs.find((t) => t.id === activeTab)?.icon || Type,
+                                tabs.find((t) => t.id === activeTab)?.icon ||
+                                  Type,
                                 { className: "w-3 h-3" },
                               )}
-                              <span>{tabs.find((t) => t.id === activeTab)?.label}</span>
+                              <span>
+                                {tabs.find((t) => t.id === activeTab)?.label}
+                              </span>
                               <ChevronDown className="w-2.5 h-2.5 opacity-40" />
                             </button>
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent className="w-44" align="start" sideOffset={8}>
+                          <DropdownMenuContent
+                            className="w-44"
+                            align="start"
+                            sideOffset={8}
+                          >
                             {tabs.map((tab) => {
                               const Icon = tab.icon;
                               return (
                                 <DropdownMenuItem
                                   key={tab.id}
-                                  onClick={() => setActiveTab(tab.id as GenerationType)}
+                                  onClick={() =>
+                                    setActiveTab(tab.id as GenerationType)
+                                  }
                                   className={cn(
                                     "cursor-pointer flex items-center gap-2",
-                                    activeTab === tab.id && "bg-primary/10 text-primary font-medium",
+                                    activeTab === tab.id &&
+                                      "bg-primary/10 text-primary font-medium",
                                   )}
                                 >
                                   <Icon className="w-4 h-4" />
@@ -3486,9 +3613,13 @@ export const MultiGenChatbot = ({
                           <DropdownMenuTrigger asChild>
                             <button className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-medium bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary transition-all max-w-[150px] shrink-0">
                               {selectedModel ? (
-                                <span className="truncate">{selectedModel.name}</span>
+                                <span className="truncate">
+                                  {selectedModel.name}
+                                </span>
                               ) : (
-                                <span className="text-muted-foreground">Select Model</span>
+                                <span className="text-muted-foreground">
+                                  Select Model
+                                </span>
                               )}
                               <ChevronDown className="w-2.5 h-2.5 opacity-60 shrink-0" />
                             </button>
@@ -3637,9 +3768,7 @@ export const MultiGenChatbot = ({
                                           />
                                           <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
                                             {parseFloat(
-                                              (
-                                                m.cost + (m.commision || 0)
-                                              ).toFixed(2),
+                                              (m.cost || 0).toFixed(2),
                                             )}
                                           </span>
                                         </div>
@@ -3651,7 +3780,6 @@ export const MultiGenChatbot = ({
                             </div>
                           </DropdownMenuContent>
                         </DropdownMenu>
-
                       </div>
 
                       {/* Send Button Group - Desktop Only */}
@@ -3678,15 +3806,11 @@ export const MultiGenChatbot = ({
                         <button
                           onClick={handleGenerateWrapper}
                           disabled={
-                            isGenerating ||
-                            !prompt.trim() ||
-                            !selectedModel
+                            isGenerating || !prompt.trim() || !selectedModel
                           }
                           className={cn(
                             "relative inline-flex items-center justify-center gap-1.5 px-4 h-7 rounded-lg transition-all duration-300 overflow-hidden font-medium text-[11px] border shrink-0 group",
-                            isGenerating ||
-                              !prompt.trim() ||
-                              !selectedModel
+                            isGenerating || !prompt.trim() || !selectedModel
                               ? "bg-white/[0.02] text-white/10 border-white/5 cursor-not-allowed"
                               : "bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:shadow-primary/40 active:scale-95 border-white/10",
                           )}
@@ -3771,7 +3895,10 @@ export const MultiGenChatbot = ({
                 </div>
               ) : messages.length === 0 && !activeChatId ? (
                 /* Empty state: gallery fills the full container height (behind the input overlay) */
-                <InfiniteDiscoverSection className="absolute inset-0 z-0" onRemix={handleRemix} />
+                <InfiniteDiscoverSection
+                  className="absolute inset-0 z-0"
+                  onRemix={handleRemix}
+                />
               ) : (
                 <MessageList
                   messages={messages}
@@ -3836,90 +3963,88 @@ export const MultiGenChatbot = ({
               )}
 
             {/* ── CHAT STATE: input anchored at bottom in normal flex flow ── */}
-            {handleFullLayout &&
-              (messages.length > 0 || !!activeChatId) && (
-                <>
-                  {checkUser && (
-                    <div className="flex justify-center px-4 max-w-3xl mx-auto">
-                      {activeTab === "text" &&
-                        (checkUser?.freeTextTokensUsed || 0) < 250000 && (
-                          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                            <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                              Free:{" "}
-                              {(
-                                (250000 -
-                                  (checkUser?.freeTextTokensUsed || 0)) /
-                                1000
-                              ).toFixed(0)}
-                              K/250K left
-                            </span>
-                          </div>
-                        )}
-                      {activeTab === "image" &&
-                        (checkUser?.freeImageGenerationsUsed || 0) < 2 && (
-                          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-xs">
-                            <span className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
-                            <span className="text-violet-600 dark:text-violet-400 font-medium">
-                              Free:{" "}
-                              {2 - (checkUser?.freeImageGenerationsUsed || 0)}/2
-                              images left
-                            </span>
-                          </div>
-                        )}
-                    </div>
-                  )}
-                  <ChatInputArea
-                    prompt={prompt}
-                    setPrompt={setPrompt}
-                    activeTab={activeTab}
-                    setActiveTab={setActiveTab}
-                    isGenerating={isGenerating}
-                    handleGenerateWrapper={handleGenerateWrapper}
-                    handleStopGeneration={handleStopGeneration}
-                    handleMagicPrompt={handleMagicPrompt}
-                    isEnhancing={isEnhancing}
-                    pinnedContexts={pinnedContexts}
-                    setPinnedContexts={setPinnedContexts}
-                    attachedImages={attachedImages}
-                    setAttachedImages={setAttachedImages}
-                    selectedModel={selectedModel}
-                    modelSettings={modelSettings}
-                    handleSettingsChange={handleSettingsChange}
-                    loadingModels={loadingModels}
-                    filteredModels={filteredModels}
-                    handleModelSelect={handleModelSelect}
-                    modelSearch={modelSearch}
-                    setModelSearch={setModelSearch}
-                    handleSurpriseMe={handleSurpriseMe}
-                    handleVoiceInput={handleVoiceInput}
-                    isListening={isListening}
-                    setShowBattleArena={setShowBattleArena}
-                    setShowRemixGallery={setShowRemixGallery}
-                    systemPrompt={systemPrompt}
-                    setSystemPrompt={setSystemPrompt}
-                    webSearchEnabled={webSearchEnabled}
-                    setWebSearchEnabled={setWebSearchEnabled}
-                    fileInputRef={fileInputRef}
-                    onFileChange={onFileChange}
-                    videoFileInputRef={videoFileInputRef}
-                    onVideoFileChange={onVideoFileChange}
-                    attachedVideo={attachedVideo}
-                    setAttachedVideo={setAttachedVideo}
-                    isUploadingVideo={isUploadingVideo}
-                    chatTextareaRef={chatTextareaRef}
-                    adjustTextareaHeight={adjustTextareaHeight}
-                    tabs={[
-                      { id: "text", label: "Text", icon: Type },
-                      { id: "image", label: "Image", icon: ImageIcon },
-                      { id: "audio", label: "Audio", icon: Music },
-                      { id: "video", label: "Video", icon: Video },
-                    ]}
-                    className="flex-none mb-4 pt-2 px-3 md:px-0"
-                    checkUser={checkUser}
-                  />
-                </>
-              )}
+            {handleFullLayout && (messages.length > 0 || !!activeChatId) && (
+              <>
+                {checkUser && (
+                  <div className="flex justify-center px-4 max-w-3xl mx-auto">
+                    {activeTab === "text" &&
+                      (checkUser?.freeTextTokensUsed || 0) < 250000 && (
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                            Free:{" "}
+                            {(
+                              (250000 - (checkUser?.freeTextTokensUsed || 0)) /
+                              1000
+                            ).toFixed(0)}
+                            K/250K left
+                          </span>
+                        </div>
+                      )}
+                    {activeTab === "image" &&
+                      (checkUser?.freeImageGenerationsUsed || 0) < 2 && (
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-xs">
+                          <span className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
+                          <span className="text-violet-600 dark:text-violet-400 font-medium">
+                            Free:{" "}
+                            {2 - (checkUser?.freeImageGenerationsUsed || 0)}/2
+                            images left
+                          </span>
+                        </div>
+                      )}
+                  </div>
+                )}
+                <ChatInputArea
+                  prompt={prompt}
+                  setPrompt={setPrompt}
+                  activeTab={activeTab}
+                  setActiveTab={setActiveTab}
+                  isGenerating={isGenerating}
+                  handleGenerateWrapper={handleGenerateWrapper}
+                  handleStopGeneration={handleStopGeneration}
+                  handleMagicPrompt={handleMagicPrompt}
+                  isEnhancing={isEnhancing}
+                  pinnedContexts={pinnedContexts}
+                  setPinnedContexts={setPinnedContexts}
+                  attachedImages={attachedImages}
+                  setAttachedImages={setAttachedImages}
+                  selectedModel={selectedModel}
+                  modelSettings={modelSettings}
+                  handleSettingsChange={handleSettingsChange}
+                  loadingModels={loadingModels}
+                  filteredModels={filteredModels}
+                  handleModelSelect={handleModelSelect}
+                  modelSearch={modelSearch}
+                  setModelSearch={setModelSearch}
+                  handleSurpriseMe={handleSurpriseMe}
+                  handleVoiceInput={handleVoiceInput}
+                  isListening={isListening}
+                  setShowBattleArena={setShowBattleArena}
+                  setShowRemixGallery={setShowRemixGallery}
+                  systemPrompt={systemPrompt}
+                  setSystemPrompt={setSystemPrompt}
+                  webSearchEnabled={webSearchEnabled}
+                  setWebSearchEnabled={setWebSearchEnabled}
+                  fileInputRef={fileInputRef}
+                  onFileChange={onFileChange}
+                  videoFileInputRef={videoFileInputRef}
+                  onVideoFileChange={onVideoFileChange}
+                  attachedVideo={attachedVideo}
+                  setAttachedVideo={setAttachedVideo}
+                  isUploadingVideo={isUploadingVideo}
+                  chatTextareaRef={chatTextareaRef}
+                  adjustTextareaHeight={adjustTextareaHeight}
+                  tabs={[
+                    { id: "text", label: "Text", icon: Type },
+                    { id: "image", label: "Image", icon: ImageIcon },
+                    { id: "audio", label: "Audio", icon: Music },
+                    { id: "video", label: "Video", icon: Video },
+                  ]}
+                  className="flex-none mb-4 pt-2 px-3 md:px-0"
+                  checkUser={checkUser}
+                />
+              </>
+            )}
             <CommunityRemixGallery
               isOpen={showRemixGallery}
               onClose={() => setShowRemixGallery(false)}

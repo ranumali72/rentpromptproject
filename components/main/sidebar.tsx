@@ -66,6 +66,11 @@ export function SidebarComponent() {
         icon: <Sparkles className="h-4 w-4" />,
       },
       {
+        label: "Bounties",
+        href: "/bounties",
+        icon: <Trophy className="h-4 w-4" />,
+      },
+      {
         label: "Academy",
         href: "/ai-academy",
         icon: <GraduationCap className="h-4 w-4" />,

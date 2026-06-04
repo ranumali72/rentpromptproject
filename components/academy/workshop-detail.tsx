@@ -19,6 +19,11 @@ import WorkshopForWhom from './WorkshopForWhom';
 import TestimonialsSection from './testimonials';
 import WorkshopCTAWrapper from './WorkshopCTAWrapper';
 import MoreWorkshops from './MoreWorkshops';
+import Link from 'next/link';
+import WorkshopHeroA from './WorkshopHeroA';
+import WorkshopHeroB from './WorkshopHeroB';
+import WorkshopHeroC from './WorkshopHeroC';
+import WorkshopHeroD from './WorkshopHeroD';
 
 
 // ─── Countdown Timer Component ──────────────────────────────────────────────
@@ -30,7 +35,7 @@ const CountdownTimer = ({ targetDate, workshop, compact = false }: { targetDate:
       const now = new Date().getTime();
       const start = workshop?.schedule?.startDate ? new Date(workshop.schedule.startDate).getTime() : 0;
       const deadline = workshop?.registrationDeadline ? new Date(workshop.registrationDeadline).getTime() : 0;
-      
+
       const target = (deadline > 0 && deadline > now) ? deadline : (start > now ? start : new Date(targetDate).getTime());
       const difference = target - now;
 
@@ -81,7 +86,7 @@ const CountdownTimer = ({ targetDate, workshop, compact = false }: { targetDate:
           <span className="text-white/80 text-[10px] font-black uppercase tracking-tight">Soon</span>
         </div>
       </div>
-      
+
       <div className="w-px h-6 bg-white/10" />
 
       <div className="flex items-center gap-2">
@@ -125,10 +130,10 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
     const handleFS = () => {
       const v = demoVideoRef.current;
       const c = demoContainerRef.current;
-      const isFS = document.fullscreenElement === c || 
-                   document.fullscreenElement === v ||
-                   (document as any).webkitFullscreenElement === c ||
-                   (document as any).webkitFullscreenElement === v;
+      const isFS = document.fullscreenElement === c ||
+        document.fullscreenElement === v ||
+        (document as any).webkitFullscreenElement === c ||
+        (document as any).webkitFullscreenElement === v;
       setIsDemoFullscreen(isFS);
     };
     document.addEventListener("fullscreenchange", handleFS);
@@ -202,17 +207,17 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
   const fetchWorkshopDetails = async () => {
     try {
       setLoading(true);
-      
+
       const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public/by-slug/${params.slug}?t=${Date.now()}`;
       const response = await fetch(apiUrl, { cache: 'no-store' });
-      
+
       if (!response.ok) {
         throw new Error(`Failed to fetch workshop: ${response.status}`);
       }
-      
+
       const data = await response.json();
       const workshopData = data.success ? data.data : data;
-      
+
       if (workshopData && workshopData.id) {
         setWorkshop(workshopData);
       } else {
@@ -336,7 +341,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
 
   const getDescriptionText = (description: string | any[] | any | undefined) => {
     if (!description) return 'Comprehensive workshop to advance your skills';
-    
+
     // Handle Lexical editor format (root.children structure)
     if (typeof description === 'object' && description.root && description.root.children) {
       const text = description.root.children
@@ -351,7 +356,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
         .join(' ');
       return text || 'Comprehensive workshop to advance your skills';
     }
-    
+
     // Handle simple rich text array format
     if (Array.isArray(description)) {
       const text = description
@@ -366,22 +371,22 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
         .join(' ');
       return text || 'Comprehensive workshop to advance your skills';
     }
-    
+
     if (typeof description === 'string') {
       return description;
     }
-    
+
     // Handle object with text property
     if (typeof description === 'object' && (description as any).text) {
       return (description as any).text;
     }
-    
+
     return 'Comprehensive workshop to advance your skills';
   };
 
   const formatDuration = (): string => {
     if (!workshop?.schedule?.duration) return 'Duration TBA';
-    
+
     const duration = workshop.schedule.duration;
     if (duration < 1) {
       return `${Math.round(duration * 60)} minutes`;
@@ -397,21 +402,21 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
 
   const formatDateTime = (): string => {
     if (!workshop?.schedule?.startDate) return 'Date TBA';
-    
+
     const startDate = new Date(workshop.schedule.startDate);
-    
+
     // Format: "14 April, 2:30 PM"
     const dateStr = startDate.toLocaleDateString('en-IN', {
       day: 'numeric',
       month: 'long',
     });
-    
+
     const timeStr = startDate.toLocaleTimeString('en-IN', {
       hour: 'numeric',
       minute: '2-digit',
       hour12: true,
     });
-    
+
     return `${dateStr}, ${timeStr}`;
   };
 
@@ -419,7 +424,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
     const price = workshop?.pricing?.price || 0;
     const currency = workshop?.pricing?.currency || 'INR';
     const symbol = currency === 'INR' ? '₹' : '$';
-    
+
     if (price === 0) return 'FREE';
     return `${symbol}${price.toLocaleString('en-IN')}`;
   };
@@ -428,7 +433,7 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
     const originalPrice = workshop?.pricing?.originalPrice || 0;
     const currency = workshop?.pricing?.currency || 'INR';
     const symbol = currency === 'INR' ? '₹' : '$';
-    
+
     if (!originalPrice) return '';
     return `${symbol}${originalPrice.toLocaleString('en-IN')}`;
   };
@@ -500,8 +505,29 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
       if (!op || op <= p) return null;
       return Math.round(((op - p) / op) * 100);
     })(),
-    whatYouLearn: (workshop?.whatToExpect && Array.isArray(workshop.whatToExpect) 
+    whatYouLearn: (workshop?.whatToExpect && Array.isArray(workshop.whatToExpect)
       ? workshop.whatToExpect.map(item => {
+        // Handle object with point property
+        if (typeof item === 'object' && item !== null && 'point' in item) {
+          return String(item.point || '');
+        }
+        // Handle string
+        if (typeof item === 'string') {
+          return item;
+        }
+        // Fallback
+        return '';
+      }).filter(Boolean)
+      : [
+        'Core concepts and fundamentals',
+        'Practical hands-on experience',
+        'Industry best practices',
+        'Real-world applications'
+      ]
+    ),
+    prerequisites: (workshop?.prerequisites
+      ? (Array.isArray(workshop.prerequisites)
+        ? workshop.prerequisites.map(item => {
           // Handle object with point property
           if (typeof item === 'object' && item !== null && 'point' in item) {
             return String(item.point || '');
@@ -510,36 +536,15 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
           if (typeof item === 'string') {
             return item;
           }
-          // Fallback
           return '';
         }).filter(Boolean)
+        : [String(workshop.prerequisites)]
+      )
       : [
-          'Core concepts and fundamentals',
-          'Practical hands-on experience', 
-          'Industry best practices',
-          'Real-world applications'
-        ]
-    ),
-    prerequisites: (workshop?.prerequisites 
-      ? (Array.isArray(workshop.prerequisites)
-          ? workshop.prerequisites.map(item => {
-              // Handle object with point property
-              if (typeof item === 'object' && item !== null && 'point' in item) {
-                return String(item.point || '');
-              }
-              // Handle string
-              if (typeof item === 'string') {
-                return item;
-              }
-              return '';
-            }).filter(Boolean)
-          : [String(workshop.prerequisites)]
-        )
-      : [
-          'Basic understanding of the subject area',
-          'Access to a computer and internet',
-          'Willingness to learn and practice'
-        ]
+        'Basic understanding of the subject area',
+        'Access to a computer and internet',
+        'Willingness to learn and practice'
+      ]
     ),
     mentors: (workshop as any)?.mentors || [],
     instructor: {
@@ -557,100 +562,171 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
 
   return (
     <>
-      {/* ── NEW HERO SECTION ─────────────────────────────────────── */}
+      {/* ── HERO SECTION (variant-switched) ─────────────────────── */}
       <div className=''>
-      <div className="relative overflow-hidden pt-28 sm:pt-32 pb-4 sm:pb-10">
-        {/* Background glow effects */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1000px] h-[600px] bg-purple-600/5 blur-[120px] rounded-full pointer-events-none" />
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-purple-500/5 blur-[100px] rounded-full pointer-events-none" />
+        {(() => {
+          const heroProps = {
+            workshop,
+            workshopData,
+            isFree,
+            onEnroll: () => setIsModalOpen(true),
+            thumbnailUrl: getImageUrl(),
+            spotsLeft,
+          };
+          const variant = (workshop as any)?.heroVariant || 'centered-stack';
+          if (variant === 'cta-first')    return <WorkshopHeroB {...heroProps} />;
+          if (variant === 'split-layout') return <WorkshopHeroC {...heroProps} />;
+          if (variant === 'video-first')  return <WorkshopHeroD {...heroProps} />;
+          return <WorkshopHeroA {...heroProps} />;
+        })()}
+        <div className="hidden">
+          {/* Background glow effects */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1000px] h-[600px] bg-purple-600/5 blur-[120px] rounded-full pointer-events-none" />
+          <div className="absolute -top-24 -left-24 w-96 h-96 bg-purple-500/5 blur-[100px] rounded-full pointer-events-none" />
 
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4 md:space-y-6  relative z-10  text-left sm:text-center ">
-          
-          {/* Top Badges */}
-          <div className="flex flex-nowrap items-center justify-start sm:justify-center gap-1.5 sm:gap-3 animate-fade-in-up overflow-x-auto no-scrollbar">
-            <div className="inline-flex items-center bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[12px] sm:text-[13px] font-black uppercase tracking-tight px-3 py-2 rounded-full backdrop-blur-sm shrink-0">
-              Seats Filling Fast
-            </div>
-            <div className="inline-flex items-center bg-white/[0.03] border border-white/10 text-white/50 text-[12px] sm:text-[13px] font-black uppercase tracking-tight px-3 py-2 rounded-full backdrop-blur-sm shrink-0">
-              {workshopData.dateTime}
-            </div>
-            <div className="inline-flex items-center bg-white/[0.03] border border-white/10 text-white/50 text-[12px] sm:text-[13px] font-black uppercase tracking-tight px-3 py-2 rounded-full backdrop-blur-sm shrink-0">
-              {workshopData.duration}
-            </div>
-          </div>
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4 md:space-y-6  relative z-10  text-left sm:text-center ">
 
-          {/* Title */}
-          <h1 
-            className="font-black text-white leading-[1.1] tracking-tight"
-          >
-            {workshopData.title}
-          </h1>
+            {/* Top Badges */}
+            <div className="flex flex-nowrap items-center justify-start sm:justify-center gap-1.5 sm:gap-3 animate-fade-in-up overflow-x-auto no-scrollbar">
+              <div className="inline-flex items-center bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[12px] sm:text-[13px] font-black uppercase tracking-tight px-3 py-2 rounded-full backdrop-blur-sm shrink-0">
+                Seats Filling Fast
+              </div>
+              <div className="inline-flex items-center bg-white/[0.03] border border-white/10 text-white/50 text-[12px] sm:text-[13px] font-black uppercase tracking-tight px-3 py-2 rounded-full backdrop-blur-sm shrink-0">
+                {workshopData.dateTime}
+              </div>
+              <div className="inline-flex items-center bg-white/[0.03] border border-white/10 text-white/50 text-[12px] sm:text-[13px] font-black uppercase tracking-tight px-3 py-2 rounded-full backdrop-blur-sm shrink-0">
+                {workshopData.duration}
+              </div>
+            </div>
 
-          {/* Subtitle / Short Description */}
-          {/* <p className="text-white/60 text-lg sm:text-xl max-w-2xl mx-auto leading-relaxed font-medium">
+            {/* Title */}
+            <h1
+              className="font-black text-white leading-[1.1] tracking-tight"
+            >
+              {workshopData.title}
+            </h1>
+
+            {/* Subtitle / Short Description */}
+            {/* <p className="text-white/60 text-lg sm:text-xl max-w-2xl mx-auto leading-relaxed font-medium">
             {workshopData.subtitle}
           </p> */}
-          {/* ── Demo Video Section ── */}
-          <div className="lg:px-4 sm:px-6">
-            {(() => {
-              const demoVideo = (workshop as any)?.demoVideo;
-              const demoVideoUrl = typeof demoVideo === 'object' && demoVideo?.url
-                ? demoVideo.url
-                : typeof demoVideo === 'string' ? demoVideo : null;
-              
-              return (
-                <div className="relative w-full max-w-2xl mx-auto rounded-2xl overflow-hidden border border-white/10 shadow-[0_24px_64px_rgba(0,0,0,0.6)] mt-2">
-                  {demoVideoUrl ? (
-                    <div 
-                      ref={demoContainerRef}
-                      className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden group border border-white/10"
-                      onMouseEnter={() => {
-                        setIsDemoLoaded(true);
-                      }}
-                      onTouchStart={() => {
-                        setIsDemoLoaded(true);
-                      }}
-                      onClick={(e) => {
-                        if (!isDemoLoaded) {
+            {/* ── Demo Video Section ── */}
+            <div className="lg:px-4 sm:px-6">
+              {(() => {
+                const demoVideo = (workshop as any)?.demoVideo;
+                const demoVideoUrl = typeof demoVideo === 'object' && demoVideo?.url
+                  ? demoVideo.url
+                  : typeof demoVideo === 'string' ? demoVideo : null;
+
+                return (
+                  <div className="relative w-full max-w-2xl mx-auto rounded-2xl overflow-hidden border border-white/10 shadow-[0_24px_64px_rgba(0,0,0,0.6)] mt-2">
+                    {demoVideoUrl ? (
+                      <div
+                        ref={demoContainerRef}
+                        className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden group border border-white/10"
+                        onMouseEnter={() => {
                           setIsDemoLoaded(true);
-                          setIsUserInteracted(true);
-                          return;
+                        }}
+                        onTouchStart={() => {
+                          setIsDemoLoaded(true);
+                        }}
+                        onClick={(e) => {
+                          if (!isDemoLoaded) {
+                            setIsDemoLoaded(true);
+                            setIsUserInteracted(true);
+                            return;
+                          }
+                          // Fullscreen mode mein native controls handle karte hain
+                          if (document.fullscreenElement) return;
+                          const v = demoVideoRef.current;
+                          if (!v) return;
+                          // Bottom controls bar (~54px) pe click ignore karo
+                          const rect = (e.currentTarget as HTMLDivElement).getBoundingClientRect();
+                          const clickY = e.clientY - rect.top;
+                          if (clickY > rect.height - 54) return;
+                          if (v.paused) {
+                            v.muted = false;
+                            setIsUserInteracted(true);
+                            v.play().catch(() => { });
+                          } else {
+                            v.pause();
+                          }
+                        }}
+                      >
+                        {isDemoLoaded && demoVideoUrl ? (
+                          <video
+                            ref={demoVideoRef}
+                            src={demoVideoUrl}
+                            controls
+                            controlsList="nodownload"
+                            preload="auto"
+                            autoPlay
+                            playsInline
+                            muted={!isUserInteracted}
+                            onPlay={() => setIsDemoPlaying(true)}
+                            onPause={() => setIsDemoPlaying(false)}
+                            className={`w-full h-full cursor-pointer ${isDemoFullscreen ? "object-contain bg-black" : "object-cover"
+                              }`}
+                            poster={getImageUrl()}
+                          />
+                        ) : (
+                          <div className="absolute inset-0 w-full h-full">
+                            <Image
+                              src={getImageUrl()}
+                              alt="Workshop preview poster"
+                              fill
+                              priority
+                              sizes="(max-width: 768px) 100vw, 800px"
+                              className="object-cover"
+                            />
+                          </div>
+                        )}
+
+                        <div className={`absolute inset-0 flex items-center justify-center transition-all duration-300 pointer-events-none z-10 ${!isDemoPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                          <div
+                            className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-black/40 backdrop-blur-xl border border-white/20 flex items-center justify-center shadow-2xl cursor-pointer pointer-events-auto active:scale-95 transition-transform"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (!isDemoLoaded) {
+                                setIsDemoLoaded(true);
+                                setIsUserInteracted(true);
+                                return;
+                              }
+                              const v = demoVideoRef.current;
+                              if (!v) return;
+                              if (v.paused) {
+                                v.muted = false; // Unmute when user manually plays
+                                setIsUserInteracted(true);
+                                v.play().catch(() => { });
+                              } else {
+                                v.pause();
+                              }
+                            }}
+                          >
+                            {isDemoPlaying ? (
+                              <svg viewBox="0 0 24 24" fill="white" className="w-5 h-5 sm:w-6 sm:h-6">
+                                <rect x="6" y="4" width="4" height="16" rx="1" />
+                                <rect x="14" y="4" width="4" height="16" rx="1" />
+                              </svg>
+                            ) : (
+                              <svg viewBox="0 0 24 24" fill="white" className="w-5 h-5 sm:w-6 sm:h-6 ml-0.5 sm:ml-1">
+                                <path d="M5 3l14 9-14 9V3z" />
+                              </svg>
+                            )}
+                          </div>
+                        </div>
+
+                        <style jsx>{`
+                        video::-webkit-media-controls-fullscreen-button {
+                          display: flex !important;
                         }
-                        // Fullscreen mode mein native controls handle karte hain
-                        if (document.fullscreenElement) return;
-                        const v = demoVideoRef.current;
-                        if (!v) return;
-                        // Bottom controls bar (~54px) pe click ignore karo
-                        const rect = (e.currentTarget as HTMLDivElement).getBoundingClientRect();
-                        const clickY = e.clientY - rect.top;
-                        if (clickY > rect.height - 54) return;
-                        if (v.paused) {
-                          v.muted = false;
-                          setIsUserInteracted(true);
-                          v.play().catch(() => {});
-                        } else {
-                          v.pause();
+                        video::-internal-media-controls-fullscreen-button {
+                          display: flex !important;
                         }
-                      }}
-                    >
-                      {isDemoLoaded && demoVideoUrl ? (
-                        <video
-                          ref={demoVideoRef}
-                          src={demoVideoUrl}
-                          controls
-                          controlsList="nodownload"
-                          preload="auto"
-                          autoPlay
-                          playsInline
-                          muted={!isUserInteracted}
-                          onPlay={() => setIsDemoPlaying(true)}
-                          onPause={() => setIsDemoPlaying(false)}
-                          className={`w-full h-full cursor-pointer ${
-                            isDemoFullscreen ? "object-contain bg-black" : "object-cover"
-                          }`}
-                          poster={getImageUrl()}
-                        />
-                      ) : (
+                      `}</style>
+                      </div>
+                    ) : (
+                      <div className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden group border border-white/10">
                         <div className="absolute inset-0 w-full h-full">
                           <Image
                             src={getImageUrl()}
@@ -661,83 +737,29 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                             className="object-cover"
                           />
                         </div>
-                      )}
-                      
-                      <div className={`absolute inset-0 flex items-center justify-center transition-all duration-300 pointer-events-none z-10 ${!isDemoPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                        <div 
-                           className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-black/40 backdrop-blur-xl border border-white/20 flex items-center justify-center shadow-2xl cursor-pointer pointer-events-auto active:scale-95 transition-transform"
-                           onClick={(e) => {
-                             e.stopPropagation();
-                             if (!isDemoLoaded) {
-                               setIsDemoLoaded(true);
-                               setIsUserInteracted(true);
-                               return;
-                             }
-                             const v = demoVideoRef.current;
-                             if (!v) return;
-                             if (v.paused) {
-                               v.muted = false; // Unmute when user manually plays
-                               setIsUserInteracted(true);
-                               v.play().catch(() => {});
-                             } else {
-                               v.pause();
-                             }
-                           }}
-                        >
-                          {isDemoPlaying ? (
-                            <svg viewBox="0 0 24 24" fill="white" className="w-5 h-5 sm:w-6 sm:h-6">
-                              <rect x="6" y="4" width="4" height="16" rx="1" />
-                              <rect x="14" y="4" width="4" height="16" rx="1" />
-                            </svg>
-                          ) : (
-                            <svg viewBox="0 0 24 24" fill="white" className="w-5 h-5 sm:w-6 sm:h-6 ml-0.5 sm:ml-1">
-                              <path d="M5 3l14 9-14 9V3z" />
-                            </svg>
-                          )}
-                        </div>
                       </div>
-
-                      <style jsx>{`
-                        video::-webkit-media-controls-fullscreen-button {
-                          display: flex !important;
-                        }
-                        video::-internal-media-controls-fullscreen-button {
-                          display: flex !important;
-                        }
-                      `}</style>
-                    </div>
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center text-center p-8 space-y-4">
-                      <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center border border-white/10">
-                        <span className="text-4xl">🎬</span>
-                      </div>
-                      <div className="space-y-1">
-                        <p className="text-white text-lg font-bold tracking-tight">Watch This First</p>
-                        <p className="text-white/40 text-sm max-w-[280px]">Learn exactly what we'll build in this {workshopData.duration} session.</p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
-          </div>
-
-          {/* Social Proof Section */}
-          <div className="space-y-3">
-            <div className="flex flex-col items-center gap-2 pt-2">
-              <p className="text-white/60 text-[13px] sm:text-sm max-w-xl lg:mx-auto leading-relaxed">
-            {workshopData.subtitle}
-              
-              </p>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
-          </div>
 
-          {/* ── NEW TRUST & ENROLLMENT SECTION (Section 1 Ref) ── */}
-          <div className="max-w-[1400px] mx-auto lg:px-4 sm:px-6">
-            
-            {/* Primary Action Button */}
-            <div className="flex justify-center py-2">
-              {/* <Button
+            {/* Social Proof Section */}
+            <div className="space-y-3">
+              <div className="flex flex-col items-center gap-2 pt-2">
+                <p className="text-white/60 text-[13px] sm:text-sm max-w-xl lg:mx-auto leading-relaxed">
+                  {workshopData.subtitle}
+
+                </p>
+              </div>
+            </div>
+
+            {/* ── NEW TRUST & ENROLLMENT SECTION (Section 1 Ref) ── */}
+            <div className="max-w-[1400px] mx-auto lg:px-4 sm:px-6">
+
+              {/* Primary Action Button */}
+              <div className="flex justify-center py-2">
+                {/* <Button
                           size="lg"
                         variant="gradient"
                           className="w-full sm:w-auto min-w-[220px] font-bold py-7 text-base rounded-full hover:scale-[1.03] active:scale-95 transition-all duration-300 shadow-lg shadow-purple-500/10"
@@ -746,165 +768,201 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
                                <span className="text-lg sm:text-2xl tracking-tight">
                   Reserve My Seat — {isFree ? 'FREE' : `₹${workshopData.price}`} →
                 </span>
-                          {isFree ? 'Get Free Access' : `Enroll Now ${price}`}
+                          {isFree ? 'Get Free Access' : `Enroll Now `}
                         </Button> */}
-              <Button 
-                onClick={() => setIsModalOpen(true)}
-                 size="lg"
-                        variant="gradient"
-                          className="w-full sm:w-auto min-w-[220px] font-bold py-7 text-base rounded-full hover:scale-[1.03] active:scale-95 transition-all duration-300 shadow-lg shadow-purple-500/10"
-              >
-                <span className="text-lg sm:text-2xl tracking-tight">
-                  Enroll Now — {isFree ? 'FREE' : `${workshopData.price}`}
-                </span>
-                {/* Subtle glow effect */}
-                {/* <div className="absolute inset-0 rounded-2xl sm:rounded-3xl bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" /> */}
-              </Button>
-            </div>
+                <Link href="#WorkshopEnroll">
+                  <Button
+                    // onClick={() => setIsModalOpen(true)}
+                    size="lg"
+                    variant="gradient"
+                    className="w-full sm:w-auto min-w-[220px] font-bold py-7 text-base rounded-full hover:scale-[1.03] active:scale-95 transition-all duration-300 shadow-lg shadow-purple-500/10"
+                  >
 
-            {/* Pricing / Offer Bar */}
-            {!isFree && (
-              <div className="flex justify-center py-3">
-                <div className="inline-flex flex-col sm:flex-row items-center gap-3 sm:gap-4 bg-white/[0.03] border border-white/10 rounded-2xl px-5 py-3 backdrop-blur-sm">
-                  <div className="flex items-center gap-3">
-                    {workshopData.originalPrice && (
-                      <span className="text-white/30 line-through text-lg sm:text-xl font-medium">{workshopData.originalPrice}</span>
-                    )}
-                    {workshopData.originalPrice && <span className="text-white text-xl sm:text-2xl font-black">→</span>}
-                    <span className="text-indigo-400 text-xl sm:text-2xl font-black">{workshopData.price}</span>
-                  </div>
-                  {workshopData.discountPercent && (
-                    <div className="whitespace-nowrap bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[13px] sm:text-[14px] font-black uppercase tracking-widest px-4 py-2 rounded-lg">
-                      {workshopData.discountPercent}% OFF · First Batch Only
+                    <span className="text-lg sm:text-2xl tracking-tight">
+                      {isFree ? 'Get Free Access' : `Enroll Now `}
+
+                    </span>
+
+                    {/* // </span> */}
+                    {/* Subtle glow effect */}
+                    {/* <div className="absolute inset-0 rounded-2xl sm:rounded-3xl bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" /> */}
+                  </Button>
+                </Link>
+              </div>
+
+              {/* Pricing / Offer Bar */}
+              {!isFree && (
+                <div className="flex justify-center">
+                  {/* <div className="inline-flex flex-col sm:flex-row items-center gap-3 sm:gap-4 bg-white/[0.03] border border-white/10 rounded-2xl px-5 py-3 backdrop-blur-sm">
+                    <div className="flex items-center gap-3">
+                      {workshopData.originalPrice && (
+                        <span className="text-white/30 line-through text-lg sm:text-xl font-medium">{workshopData.originalPrice}</span>
+                      )}
+                      {workshopData.originalPrice && <span className="text-white text-xl sm:text-2xl font-black">→</span>}
+                      <span className="text-indigo-400 text-xl sm:text-2xl font-black">{workshopData.price}</span>
                     </div>
-                  )}
+                    {workshopData.discountPercent && (
+                      <div className="whitespace-nowrap bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[13px] sm:text-[14px] font-black uppercase tracking-widest px-4 py-2 rounded-lg">
+                        {workshopData.discountPercent}% OFF · First Batch Only
+                      </div>
+                    )}
+                  </div> */}
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Benefits Row */}
-            <div className="flex flex-nowrap items-center justify-start sm:justify-center gap-x-4 sm:gap-x-8 text-white/50 text-[12.5px] sm:text-base font-black py-3 sm:py-5 overflow-x-auto no-scrollbar">
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span className="text-emerald-500">✓</span> No coding needed
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span className="text-emerald-500">✓</span> Deploy live
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span className="text-emerald-500">✓</span> Keep your product
-              </div>
-            </div>
-
-            {/* Stats Row */}
-            <div className="flex flex-row items-stretch justify-center gap-2.5 sm:gap-6 max-w-4xl mx-auto w-full px-2 sm:px-0">
-              {[
-                { val: "31K+", label: "Builders in community" },
-                { val: "₹2.33Cr+", label: "Paid out to creators" },
-                { val: "8K+", label: "Live AI apps built" }
-              ].map((stat, i) => (
-                <div key={i} className="flex-1 bg-white/[0.03] border border-white/20 rounded-2xl sm:rounded-3xl p-4 sm:p-10 text-center hover:bg-white/[0.05] transition-colors group min-w-0">
-                  <div className="text-[20px] sm:text-4xl font-black text-white mb-0.5 sm:mb-3 group-hover:scale-105 transition-transform duration-300 truncate">
-                    {stat.val}
-                  </div>
-                  <div className="text-white/30 text-[11px] sm:text-base font-bold uppercase tracking-widest leading-tight line-clamp-2 h-7 sm:h-auto">
-                    {stat.label}
-                  </div>
+              {/* Benefits Row */}
+              {/* <div className="flex flex-nowrap items-center justify-start sm:justify-center gap-x-4 sm:gap-x-8 text-white/50 text-[12.5px] sm:text-base font-black py-3 sm:py-5 overflow-x-auto no-scrollbar">
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-emerald-500">✓</span> No coding needed
                 </div>
-              ))}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-emerald-500">✓</span> Deploy live
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-emerald-500">✓</span> Keep your product
+                </div>
+              </div> */}
+
+              {/* Stats Row */}
+              {/* <div className="flex flex-row items-stretch justify-center gap-2.5 sm:gap-6 max-w-4xl mx-auto w-full px-2 sm:px-0">
+                {[
+                  { val: "31K+", label: "Builders in community" },
+                  { val: "₹2.33Cr+", label: "Paid out to creators" },
+                  { val: "8K+", label: "Live AI apps built" }
+                ].map((stat, i) => (
+                  <div key={i} className="flex-1 bg-white/[0.03] border border-white/20 rounded-2xl sm:rounded-3xl p-4 sm:p-10 text-center hover:bg-white/[0.05] transition-colors group min-w-0">
+                    <div className="text-[20px] sm:text-4xl font-black text-white mb-0.5 sm:mb-3 group-hover:scale-105 transition-transform duration-300 truncate">
+                      {stat.val}
+                    </div>
+                    <div className="text-white/30 text-[11px] sm:text-base font-bold uppercase tracking-widest leading-tight line-clamp-2 h-7 sm:h-auto">
+                      {stat.label}
+                    </div>
+                  </div>
+                ))}
+              </div> */}
+
             </div>
 
           </div>
-
-        </div>
-     </div> 
- 
-      {/* Enrollment Modal */}
-      <EnrollModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        showCancelButton={false}
-        workshop={{
-          id: workshop?.id || '',
-          title: workshop?.title || '',
-          pricing: workshop?.pricing,
-          status: workshop?.status,
-          registrationOpen: true // Will be calculated by the modal based on other factors
-        }}
-      />
-
-      {/* Query Modal */}
-      <WorkshopQueryModal
-        isOpen={isQueryModalOpen}
-        onClose={() => setIsQueryModalOpen(false)}
-        workshop={{
-          id: workshop?.id || '',
-          title: workshop?.title || '',
-        }}
-      />
-
-      {/* Workshop Details Section */}
-      <div className="min-h-screen space-y-12">
-        <VideoReelCarousel reels={ACADEMY_CAROUSEL} />
-
-        {/* What You'll Learn */}
-        <div className='max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4 md:space-y-6'>
-          <WorkshopWhatYouLearn items={(workshop as any)?.whatToExpect || []} />
         </div>
 
-        {/* ── Section 2: Who is this workshop for? ── */}
-        <WorkshopForWhom
-          items={(workshop as any)?.forWhom || []}
-          personImage={(workshop as any)?.forWhomImage?.url}
-          personName={workshopData.instructor.name}
-          personTitle={workshopData.instructor.credentials}
+        {/* Enrollment Modal */}
+        <EnrollModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          showCancelButton={false}
+          workshop={{
+            id: workshop?.id || '',
+            title: workshop?.title || '',
+            pricing: workshop?.pricing,
+            status: workshop?.status,
+            registrationOpen: true // Will be calculated by the modal based on other factors
+          }}
         />
 
-        {/* Testimonials */}
-        <TestimonialsSection />
+        {/* Query Modal */}
+        <WorkshopQueryModal
+          isOpen={isQueryModalOpen}
+          onClose={() => setIsQueryModalOpen(false)}
+          workshop={{
+            id: workshop?.id || '',
+            title: workshop?.title || '',
+          }}
+        />
 
-        {/* Instructor */}
-        <div className=''>
-          <WorkshopInstructor
-            mentors={workshopData.mentors}
-            workshopTitle={workshopData.title}
+        {/* Workshop Details Section */}
+        <div className="min-h-screen space-y-12">
+          <VideoReelCarousel
+            reels={(workshop as any)?.videoReels?.length > 0 ? (workshop as any).videoReels : ACADEMY_CAROUSEL}
+            badge={(workshop as any)?.videoReelSection?.badge}
+            title={(workshop as any)?.videoReelSection?.heading}
+            subtitle={(workshop as any)?.videoReelSection?.subtitle}
           />
-        </div>
 
-        {/* More Workshops section / Gift Section */}
-        <MoreWorkshops 
-          currentWorkshopId={workshop.id} 
-          workshopTitle={workshop.title} 
-          limit={4} 
-          giftUrl={workshop.giftUrl}
-          workshop={workshop}
-        />
+          <div className=''>
+            <WorkshopInstructor
+              mentors={workshopData.mentors}
+              workshopTitle={workshopData.title}
+              sectionBadge={(workshop as any)?.instructorSection?.badge}
+              sectionHeading={(workshop as any)?.instructorSection?.heading}
+              sectionSubheading={(workshop as any)?.instructorSection?.subheading}
+            />
+          </div>
 
-        {/* Enroll CTA */}
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-          <WorkshopEnrollCTA
+          {/* What You'll Learn */}
+          <div className='max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4 md:space-y-6'>
+            <WorkshopWhatYouLearn
+              items={(workshop as any)?.whatToExpect || []}
+              sectionBadge={(workshop as any)?.curriculumSection?.badge}
+              sectionHeading={(workshop as any)?.curriculumSection?.heading}
+              sectionSubheading={(workshop as any)?.curriculumSection?.subheading}
+            />
+          </div>
+
+          {/* Testimonials */}
+          <TestimonialsSection
+            items={(workshop as any)?.testimonials?.length > 0 ? (workshop as any).testimonials : undefined}
+            sectionBadge={(workshop as any)?.testimonialsSection?.badge}
+            sectionHeading={(workshop as any)?.testimonialsSection?.heading}
+            sectionDescription={(workshop as any)?.testimonialsSection?.description}
+            stats={(workshop as any)?.testimonialStats?.length > 0 ? (workshop as any).testimonialStats : undefined}
+          />
+
+          {/* Who Is This For */}
+          <WorkshopForWhom
+            items={(workshop as any)?.forWhom || []}
+            requirements={(workshop as any)?.requirements || []}
+            sectionBadge="Who It Is For"
+            sectionHeading={(workshop as any)?.forWhomSection?.heading}
+            sectionSubheading={(workshop as any)?.forWhomSection?.subheading}
+            requirementsLabel={(workshop as any)?.forWhomSection?.requirementsLabel}
+          />
+
+
+
+          {/* Instructor */}
+          {/* <div className=''>
+            <WorkshopInstructor
+              mentors={workshopData.mentors}
+              workshopTitle={workshopData.title}
+            />
+          </div> */}
+
+          {/* More Workshops section / Gift Section */}
+          <MoreWorkshops
+            currentWorkshopId={workshop.id}
+            workshopTitle={workshop.title}
+            limit={4}
+            giftUrl={workshop.giftUrl}
             workshop={workshop}
-            isDownloadingBrochure={isDownloadingBrochure}
-            onEnroll={() => setIsModalOpen(true)}
-            onDownloadBrochure={workshop?.brochure ? handleDownloadBrochure : undefined}
-            showCounter={true}
           />
-        </div>
-      </div>
 
-      {/* Sticky Bottom Bar */}
-      <StickyEnrollBar
-        title={workshopData.title}
-        pricing={isFree ? { isFree: true } : (workshop.pricing as any)}
-        spotsLeft={spotsLeft}
-        targetDate={(workshop as any)?.registrationDeadline || workshop?.schedule?.startDate}
-        brochureUrl={workshop?.brochure ? (workshop.brochure as Media).url : null}
-        isDownloadingBrochure={isDownloadingBrochure}
-        onEnroll={() => setIsModalOpen(true)}
-        onDownloadBrochure={workshop?.brochure ? handleDownloadBrochure : undefined}
-        urgencyNumber={(workshop as any)?.urgencyNumber}
-        urgencyText={(workshop as any)?.urgencyText}
-      />
-           </div>
+          {/* Enroll CTA */}
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+            <WorkshopEnrollCTA
+              workshop={workshop}
+              isDownloadingBrochure={isDownloadingBrochure}
+              onEnroll={() => setIsModalOpen(true)}
+              onDownloadBrochure={workshop?.brochure ? handleDownloadBrochure : undefined}
+              showCounter={true}
+            />
+          </div>
+        </div>
+
+        {/* Sticky Bottom Bar */}
+        <StickyEnrollBar
+          title={workshopData.title}
+          pricing={isFree ? { isFree: true } : (workshop.pricing as any)}
+          spotsLeft={spotsLeft}
+          targetDate={(workshop as any)?.registrationDeadline || workshop?.schedule?.startDate}
+          brochureUrl={workshop?.brochure ? (workshop.brochure as Media).url : null}
+          isDownloadingBrochure={isDownloadingBrochure}
+          onEnroll={() => setIsModalOpen(true)}
+          onDownloadBrochure={workshop?.brochure ? handleDownloadBrochure : undefined}
+          urgencyNumber={(workshop as any)?.urgencyNumber}
+          urgencyText={(workshop as any)?.urgencyText}
+        />
+      </div>
     </>
   );
 };
@@ -923,14 +981,14 @@ interface StickyEnrollBarProps {
   urgencyText?: string;
 }
 
-function StickyEnrollBar({ 
-  title, 
-  pricing, 
-  spotsLeft, 
-  targetDate, 
-  brochureUrl, 
+function StickyEnrollBar({
+  title,
+  pricing,
+  spotsLeft,
+  targetDate,
+  brochureUrl,
   isDownloadingBrochure,
-  onEnroll, 
+  onEnroll,
   onDownloadBrochure,
   urgencyNumber,
   urgencyText
@@ -948,15 +1006,14 @@ function StickyEnrollBar({
   const rawPrice = pricing?.price;
   const price = rawPrice !== undefined && rawPrice !== null && !isNaN(Number(rawPrice)) ? Number(rawPrice) : null;
   const isFree = pricing?.isFree || price === 0;
-  
+
   const rawOriginal = (pricing as any)?.originalPrice;
   const originalPrice = rawOriginal !== undefined && rawOriginal !== null && !isNaN(Number(rawOriginal)) ? Number(rawOriginal) : null;
 
   return (
     <div
-      className={`fixed bottom-0 left-0 right-0 z-[60] transition-all duration-500 ease-in-out ${
-        visible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'
-      }`}
+      className={`fixed bottom-0 left-0 right-0 z-[60] transition-all duration-500 ease-in-out ${visible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'
+        }`}
     >
       {/* Mobile Version: Only Button */}
       <div className="sm:hidden bg-[#0a0a0f]/95 backdrop-blur-3xl border-t border-white/10 px-4 py-4 flex justify-center">
@@ -966,7 +1023,9 @@ function StickyEnrollBar({
           onClick={onEnroll}
           className="w-full rounded-full py-6 font-black text-lg shadow-[0_20px_40px_rgba(139,92,246,0.3)] hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3 border border-white/10"
         >
-          {isFree ? 'Enroll Now — FREE' : `Enroll Now — ₹${price?.toLocaleString('en-IN')}`}
+          {/* {isFree ? 'Enroll Now — FREE' : `Enroll Now — ₹${price?.toLocaleString('en-IN')}`} */}
+          {isFree ? 'Enroll Now — FREE' : `Enroll Now `}
+          {/* <span>Enroll Now</span> */}
         </Button>
       </div>
 
@@ -974,7 +1033,7 @@ function StickyEnrollBar({
       <div className="hidden sm:block bg-[#0a0a0f]/95 backdrop-blur-3xl border-t border-white/10 shadow-[0_-20px_50px_rgba(0,0,0,0.9)]">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-10 py-3 sm:py-3.5">
           <div className="flex items-center justify-between gap-6">
-            
+
             {/* Left Info */}
             <div className="flex flex-col min-w-0 flex-1">
               <div className="flex items-center gap-2 overflow-hidden">
@@ -997,11 +1056,11 @@ function StickyEnrollBar({
                   </div>
                 )}
               </div>
-              
+
               <div className="flex items-center flex-wrap gap-x-3 gap-y-1 mt-1">
                 <div className="flex items-center gap-1.5">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-purple-500">
-                    <path d="M22 16.92V20a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3.09a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M22 16.92V20a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3.09a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                   <p className="text-white font-black text-[9px] sm:text-[11px] uppercase tracking-widest flex items-center gap-1.5">
                     {urgencyNumber ? (
@@ -1046,7 +1105,8 @@ function StickyEnrollBar({
                 onClick={onEnroll}
                 className="font-black px-5 sm:px-8 py-2.5 sm:py-3 rounded-lg text-xs sm:text-sm shadow-xl shadow-purple-500/10 hover:scale-105 active:scale-95 transition-all whitespace-nowrap group overflow-hidden"
               >
-          {isFree ? ' Get Free Access' : `Enroll Now ₹${price}`}
+
+                {isFree ? ' Get Free Access' : `Enroll Now `}
                 <span className="relative z-10"></span>
               </Button>
             </div>

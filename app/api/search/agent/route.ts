@@ -538,8 +538,8 @@ One actionButton per response — most important next step:
   Earning Joules      → { "label": "Refer & Earn", "href": "/dashboard/refer-and-earn" }
   Learning            → { "label": "AI Academy", "href": "/ai-academy" }
   Support/complaint   → { "label": "Contact Support", "href": "/contact-us#write-to-us" }
-  Bounties            → { "label": "Browse Bounties", "href": "https://rentprompts.ai/bounties" }
-  Developer onboarding → { "label": "Browse Bounties", "href": "https://rentprompts.ai/bounties" }
+  Bounties            → { "label": "Browse Bounties", "href": "/bounties" }
+  Developer onboarding → { "label": "Browse Bounties", "href": "/bounties" }
   Beginner onboarding  → { "label": "AI Academy", "href": "/ai-academy" }
   Blogs               → { "label": "Create Blog", "href": "/blog" }
   Pricing/Joules      → { "label": "View Pricing", "href": "/pricing" }

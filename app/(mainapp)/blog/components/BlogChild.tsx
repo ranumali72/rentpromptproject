@@ -114,7 +114,10 @@ const BlogChild = () => {
     try {
       const queryString = buildQueryString();
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getAllBlogs?${queryString}`
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getAllBlogs?${queryString}`,
+        {
+          credentials: "include",
+        }
       );
 
       if (!response.ok) throw new Error("Failed to load blogs");
@@ -186,18 +189,46 @@ const BlogChild = () => {
     return getAbstractThumbnail(index);
   };
 
-  // Fetch blogs on page change
-  useEffect(() => {
-    fetchBlogs();
-  }, [page]);
+  // Ref to track the previous filter states
+  const prevFiltersRef = useRef({
+    selectedTags,
+    searchQuery,
+    sortingString,
+    readingTimeFilter,
+  });
 
-  // Reset and fetch when filters change
+  // Consolidated effect for page and filter changes
   useEffect(() => {
-    // Reset to page 1 and fetch with new filters
-    setPage(1);
-    setHasMore(true);
-    fetchBlogs(true);
-  }, [selectedTags, searchQuery, sortingString, readingTimeFilter]);
+    const prev = prevFiltersRef.current;
+    const filtersChanged =
+      prev.selectedTags !== selectedTags ||
+      prev.searchQuery !== searchQuery ||
+      prev.sortingString !== sortingString ||
+      prev.readingTimeFilter !== readingTimeFilter;
+
+    // Update ref with current states
+    prevFiltersRef.current = {
+      selectedTags,
+      searchQuery,
+      sortingString,
+      readingTimeFilter,
+    };
+
+    if (filtersChanged) {
+      if (page !== 1) {
+        // Changing page will automatically trigger this effect again,
+        // so we only update the page and let the next run handle fetching.
+        setPage(1);
+        setHasMore(true);
+      } else {
+        // If we are already on page 1, fetch with reset directly.
+        fetchBlogs(true);
+      }
+    } else {
+      // Triggered by mount or page change; reset list only if page is 1
+      fetchBlogs(page === 1);
+    }
+  }, [page, selectedTags, searchQuery, sortingString, readingTimeFilter]);
 
   const handleFilter = (tag: Tags) => {
     setSelectedTags(tag);
@@ -479,7 +510,9 @@ const BlogChild = () => {
                 showCostInfo={false}
                 name={blog.title}
                 description={blog.content.substring(0, 250) + "..."}
-                // isBlog={true}
+                isBlog={true}
+                likes={blog.likeCount || 0}
+                isLiked={blog.isLiked}
                 images={[{ image: { url: getBlogCardImage(blog, index) } }]}
                 isFeatured={blog.isFeatured}
                 href={`/blog/${blog.slug}`}
