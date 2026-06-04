@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 
 interface EditorialImageProps {
   slug: string;
@@ -32,10 +33,12 @@ export default function EditorialImage({ slug, title, iconPath, isProducts, num 
   return (
     <div className="relative h-full w-full">
       {!failed && (
-        <img
+        <Image
           src={imageSrc}
           alt={title}
-          className="absolute inset-0 h-full w-full object-cover opacity-90 transition duration-700 group-hover:scale-[1.015]"
+          fill
+          sizes="(min-width: 1024px) 40vw, 100vw"
+          className="object-cover opacity-90 transition duration-700 group-hover:scale-[1.015]"
           onError={() => setFailed(true)}
         />
       )}
