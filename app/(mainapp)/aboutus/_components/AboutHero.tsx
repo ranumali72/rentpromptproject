@@ -1,4 +1,4 @@
-import Link from "next/link";
+  import Link from "next/link";
 import { Eyebrow, LongArrowRight } from "../../business/_components/ui";
 
 /** Fresh hero — editorial split, minimal copy, no card grid or typing animation. */

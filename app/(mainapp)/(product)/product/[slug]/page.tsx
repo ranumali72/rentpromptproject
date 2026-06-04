@@ -8,6 +8,23 @@ import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { PRODUCT_CATEGORIES } from "@/constants";
 
+const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://assets.rentprompts.com";
+
+const CARD_IMAGES: Record<string, string> = {
+  "model-apis": "https://assets.rentprompts.com/model-apis-af241b45fab0.webp",
+  "infrastructure": "https://assets.rentprompts.com/infrastructure-6448cdf538a7.webp",
+  "hiringant": "https://assets.rentprompts.com/hiringant-195aa573a5fc.webp",
+  "edge-ai-box": "https://assets.rentprompts.com/edge-ai-box-457f38cdc9e2.webp",
+  "core-ml": "https://assets.rentprompts.com/core-ml-eeec30e8a085.webp",
+  "content": "https://assets.rentprompts.com/content-ad97dcd9c133.webp",
+  "channel-agents": "https://assets.rentprompts.com/channel-agents-cf52f56d901b.webp",
+  "automations": "https://assets.rentprompts.com/automations-83e6f930da02.webp",
+  "ai-studio": "https://assets.rentprompts.com/ai-studio-3399b6e0d534.webp",
+  "agentic-ai": "https://assets.rentprompts.com/agentic-ai-4d196a33d928.webp",
+  "prepowl": "https://assets.rentprompts.com/prepowl-image-fe1e3a70aff0.webp",
+  "talent": "https://assets.rentprompts.com/talent-186fe0278166.webp",
+};
+
 const ProductDetailsClient = dynamic(
   () => import("@/components/ProductDetailsClient"),
   { ssr: false }
@@ -75,7 +92,9 @@ export async function generateMetadata({
     const fallbackImage =
       "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
 
+    const overrideImage = CARD_IMAGES[product.slug];
     const firstImage =
+      overrideImage ||
       product?.meta?.image?.url ||
       product?.images?.[0]?.image?.url ||
       fallbackImage;
@@ -109,7 +128,7 @@ export async function generateMetadata({
         url: productUrl,
         siteName: "Rentprompts.com",
         images: validUrls.map((url) => ({
-          url,
+          url: url.startsWith("/") ? `${baseUrl}${url}` : url,
           alt: `${product?.name || "Product"} image`,
           width: 1200,
           height: 630,
@@ -174,12 +193,16 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const label = PRODUCT_CATEGORIES.find(
     ({ value }) => value === product.category
   )?.label;
-  const validUrls =
+  const overrideImage = CARD_IMAGES[product.slug];
+  const dbUrls =
     product.images
       ?.map((img: any) => img?.url)
       .filter(
         (url: string | null | undefined) => url && !url.includes("null")
       ) || [];
+  const validUrls = overrideImage
+    ? [overrideImage, ...dbUrls.filter((u: string) => u !== overrideImage)]
+    : dbUrls;
 
   const userName = (product.user as any)?.user_name;
   const userImage =
