@@ -315,7 +315,7 @@ export const PRODUCTS: Product[] = [
       ],
       primary: { label: "Read the overview" },
       reel: { label: "Reel / AI Studio", duration: "02:24" },
-      heroVideo: { src: "/business/hero-videos/ai-studio.mp4" },
+      heroVideo: { src: "https://assets.rentprompts.com/ai-studio-c3664ff6e49c.mp4" },
     },
     body: {
       kind: "checks",
@@ -378,7 +378,7 @@ export const PRODUCTS: Product[] = [
       ],
       primary: { label: "Book a walkthrough" },
       reel: { label: "Reel / Channel Agents", duration: "01:30" },
-      heroVideo: { src: "/business/hero-videos/channel-agents.mp4" },
+      heroVideo: { src: "https://assets.rentprompts.com/channel-agents-e9f5323e364c.mp4" },
     },
     body: {
       kind: "features",
@@ -564,7 +564,7 @@ export const SERVICES: Service[] = [
         { num: "", numEm: "Human", label: "in the loop by design" },
       ],
       primary: { label: "Design a workflow" },
-      heroVideo: { src: "/business/hero-videos/agentic-ai.mp4" },
+      heroVideo: { src: "https://assets.rentprompts.com/agentic-ai-59cea373dbd3.mp4" },
     },
     body: {
       kind: "features",
@@ -692,7 +692,7 @@ export const SERVICES: Service[] = [
       primary: { label: "Brief us" },
       reel: { label: "Reel / Content Studio", duration: "01:24" },
       tall: true,
-      heroVideo: { src: "/business/hero-videos/content.mp4" },
+      heroVideo: { src: "https://assets.rentprompts.com/content-72d47c8c0607.mp4" },
     },
     body: {
       kind: "checks",
@@ -753,7 +753,7 @@ export const SERVICES: Service[] = [
         { num: "", numEm: "Human", label: "in the loop" },
       ],
       primary: { label: "Map your workflow" },
-      heroVideo: { src: "/business/hero-videos/automations.mp4" },
+      heroVideo: { src: "https://assets.rentprompts.com/automations-0f8cd075db10.mp4" },
     },
     body: {
       kind: "features",
