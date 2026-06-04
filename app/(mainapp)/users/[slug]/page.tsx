@@ -46,6 +46,8 @@ const page = async ({ params }: PageProps) => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
 
+  const cookieHeader = nextCookies.getAll().map(c => `${c.name}=${c.value}`).join('; ');
+
   const { slug } = params;
   const decodedSlug = decodeURIComponent(slug);
 
@@ -94,7 +96,8 @@ const page = async ({ params }: PageProps) => {
   // Fetch blogs
   try {
     blogsData = await fetchData(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/get-user-approved-blogs/${userId}?limit=10`
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/get-user-approved-blogs/${userId}?limit=10`,
+      { headers: { Cookie: cookieHeader } }
     );
   } catch (error) {
     console.error("Error fetching blogs:", error);

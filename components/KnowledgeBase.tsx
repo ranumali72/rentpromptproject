@@ -226,7 +226,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
  
   "What happens if someone misuses my prompt?": {
     text: "Report any misuse via filling the form.",
-    link: "https://rentprompts.com/aboutus#write-to-us?from=%2Faboutus",
+    link: "https://rentprompts.com/contact-us#write-to-us?from=%2Faboutus",
     linkText: "Contact Us",
     alternateQuestions: [],
   },
@@ -277,7 +277,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
  
   "Where can I view my Bounty?": {
     text: "Follow the below steps:\n• Go to **dashboard**.\n• Click on '**Bounty**' at sidebar.\n\n**🔔 Note**: Post Your Challenges and Needs, Set Bounties, and Crowdsource AI-Driven Solutions From Global Community of AI Experts!",
-    link: "https://rentprompts.ai/dashboard/bounty",
+    link: "/dashboard/bounty",
     linkText: "Bounty",
     alternateQuestions: [
       "where can I see my bounty",
@@ -299,7 +299,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
 
   "Can I make private Bounties?": {
     text: "Follow the below steps:\n• Click on **create bounty**.\n• Select 'Private' when creating a bounty.\n\n**🔔 Note**: Private Bounties are only visible to the creator and selected participants.",
-    link: "https://rentprompts.ai/bounties",
+    link: "/bounties",
     linkText: "Create Bounty",
     alternateQuestions: [
       "how make bounty private",
@@ -331,7 +331,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
 
   "How can I post/submit a query?": {
     text: "To submit a Query:\n• Go to **contact us** page.\n• Submit your query on '**write to us**' form.\n\nYou can also click on the below button.",
-    link: "https://rentprompts.com/aboutus#write-to-us",
+    link: "https://rentprompts.com/contact-us#write-to-us",
     linkText: "Write to us",
     alternateQuestions: [],
   },

@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   Slack,
+  Trophy,
   Users,
 } from "lucide-react";
 import { Icons } from "../Icons";
@@ -69,13 +70,13 @@ export function SidebarComponent() {
         <Icons.blogicon className="text-white dark:text-neutral-200 h-6 w-6 sm:h-5 sm:w-5 flex-shrink-0" />
       ),
     },
-    // {
-    //   label: "Bounty",
-    //   href: "/dashboard/bounties",
-    //   icon: (
-    //     <Icons.bountyicon className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
-    //   ),
-    // },
+    {
+      label: "BOUNTIES",
+      href: "/dashboard/bounty",
+      icon: (
+        <Trophy className="text-white dark:text-neutral-200 h-6 w-6 sm:h-5 sm:w-5 flex-shrink-0" />
+      ),
+    },
     {
       label: "MY ASSETS",
       href: "/dashboard/my-assets",

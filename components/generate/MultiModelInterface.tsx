@@ -1101,7 +1101,7 @@ const MultiModelInterface = () => {
                   } else if (failedCount > 0) {
                     // All models failed
                     toast.error(
-                      "All models failed to generate. No credits were deducted.",
+                      "All models failed to generate. No joules were deducted.",
                     );
                   }
                 }

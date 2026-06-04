@@ -38,7 +38,7 @@ export const newApplicantTemplate = ({
 
         <p style="font-size: 16px; color: #4B5563; margin-bottom: 20px;">
           <strong>${applicant.userName || "An applicant"}</strong> has applied for your bounty titled
-          <a href="https://rentprompts.ai/bounties/${bountySlug}" style="color: #3B82F6; text-decoration: none; font-weight: 500;">
+          <a href="${baseUrl}/bounties/${bountySlug}" style="color: #3B82F6; text-decoration: none; font-weight: 500;">
             "${bountyTitle}"
           </a>.
         </p>
@@ -59,7 +59,7 @@ export const newApplicantTemplate = ({
         </table>
 
         <div style="margin-top: 10px;">
-          <a href="https://rentprompts.ai/bounties/${bountySlug}" 
+          <a href="${baseUrl}/bounties/${bountySlug}" 
             style="background: #2563EB; color: white; padding: 12px 24px; text-decoration: none; font-weight: 600; border-radius: 6px; display: inline-block;">
             View Bounty Details
           </a>

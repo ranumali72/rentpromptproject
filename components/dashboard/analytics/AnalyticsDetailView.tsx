@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAnalyticsStats } from '@/app/hooks/use-analytics'
 import { TransactionsTable } from './TransactionsTable'
+import { BountyPerformanceTable } from './BountyAnalytics'
 import { OrderHistoryTable } from './OrderHistoryTable'
 import TopHeader from "@/components/ui/topheader"
 import dynamic from 'next/dynamic'
@@ -50,11 +51,11 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'my-history': 'history',
     'my-transactions': 'history', // Support legacy
     'my-purchases': 'purchases',
+    'my-bounties': 'bounties',
     'top-referrers': 'referrers'
-    // 'my-orders': 'purchases' // Support legacy
 }
 
-type TabKey = 'apps' | 'prompts' | 'assets' | 'blogs' | 'battles' | 'referrers' | 'history' | 'purchases'
+type TabKey = 'apps' | 'prompts' | 'assets' | 'blogs' | 'battles' | 'referrers' | 'history' | 'purchases' | 'bounties'
 type SortKey = 'earnings' | 'views' | 'salesCount' | 'name' | 'wins' | 'remixes' | 'battles' | 'referredCount'
 
 const TABS = [
@@ -64,8 +65,8 @@ const TABS = [
     { key: 'blogs', label: 'Blogs', icon: BarChart3, color: 'text-pink-500', bgColor: 'bg-pink-500/10' },
     { key: 'battles', label: 'Remix & Battles', icon: Trophy, color: 'text-yellow-500', bgColor: 'bg-yellow-500/10' },
     { key: 'referrers', label: 'Top Referrers', icon: CheckCircle2, color: 'text-emerald-500', bgColor: 'bg-emerald-500/10' },
+    { key: 'bounties', label: 'My Bounties', icon: DollarSign, color: 'text-orange-500', bgColor: 'bg-orange-500/10' },
     { key: 'history', label: 'Joule Transactions', icon: History, color: 'text-slate-500', bgColor: 'bg-slate-500/10' },
-    // { key: 'purchases', label: 'My Orders', icon: DollarSign, color: 'text-green-600', bgColor: 'bg-green-600/10' },
 ]
 
 // --- Sub-Component for Performance Lists to isolate hooks ---
@@ -398,6 +399,8 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all' }: { vi
     // Default Tab Logic
     const defaultTab = (VIEW_ID_TO_TAB[viewId] || 'apps') as TabKey
     const [activeTab, setActiveTab] = useState<TabKey>(defaultTab)
+    const [bountyDateRange, setBountyDateRange] = useState<'7d' | '30d' | '90d' | '365d' | 'all'>('all')
+    const [bountyExportFn, setBountyExportFn] = useState<(() => void) | null>(null)
 
     // Separate Data Fetching for Tabs (Optimized)
     const { data: appsData, fetchNextPage: fetchApps, hasNextPage: hasNextApps, isLoading: appsLoading, isFetchingNextPage: isFetchingAppsNext } = useAnalyticsList('apps', 10, { enabled: activeTab === 'apps', range: initialRange })
@@ -473,8 +476,9 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all' }: { vi
                     isLoading={referrersLoading}
                     isFetchingNextPage={isFetchingReferrersNext}
                 />
+            case 'bounties': return <BountyPerformanceTable userId={user?.id} isDetailView dateRange={bountyDateRange} onExportReady={(fn) => setBountyExportFn(() => fn)} />
             case 'history': return <TransactionsTable />
-            case 'purchases': 
+            case 'purchases':
                 return <OrderHistoryTable />
             default: return null
         }
@@ -500,10 +504,16 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all' }: { vi
         const { data, filename } = getActiveData()
         if (!data || data.length === 0) return
 
-        const { saveAs } = (await import('file-saver')).default
-
+        const fileSaver: any = await import('file-saver')
+        const saveAsFn = fileSaver.saveAs || fileSaver.default?.saveAs || (typeof fileSaver.default === 'function' ? fileSaver.default : null)
+        
+        if (!saveAsFn) {
+            console.error('saveAs function not found in file-saver')
+            return
+        }
         // Blogs only have Name and Views
         const isBlog = activeTab === 'blogs'
+        const isReferrer = activeTab === 'referrers'
         let csv = isBlog 
             ? "Name,Views\n" 
             : "Name,Views,Sales/Runs,Earnings,Conversion Rate\n"
@@ -527,7 +537,7 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all' }: { vi
         })
 
         const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" })
-        saveAs(blob, `${filename}-${new Date().toISOString().split('T')[0]}.csv`)
+        saveAsFn(blob, `${filename}-${new Date().toISOString().split('T')[0]}.csv`)
     }
 
     // Import ExportTransactionsButton dynamically or expecting it imported at top
@@ -549,7 +559,33 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all' }: { vi
                         {activeTab === 'history' ? (
                              <ExportTransactionsButton dateRange="all" userId={user?.id} />
                         ) : activeTab === 'purchases' ? (
-                             <ExportOrdersButton />
+                             <ExportOrdersButton dateRange="all" />
+                        ) : activeTab === 'bounties' ? (
+                            <div className="flex items-center gap-2">
+                                {/* Date range filter */}
+                                <Select value={bountyDateRange} onValueChange={(v) => setBountyDateRange(v as typeof bountyDateRange)}>
+                                    <SelectTrigger className="h-9 w-[130px] text-sm border border-border bg-card">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">All Time</SelectItem>
+                                        <SelectItem value="7d">Last 7 days</SelectItem>
+                                        <SelectItem value="30d">Last 30 days</SelectItem>
+                                        <SelectItem value="90d">Last 90 days</SelectItem>
+                                        <SelectItem value="365d">Last year</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                {/* Export button — function is provided by BountyPerformanceTable via callback */}
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => bountyExportFn?.()}
+                                    disabled={!bountyExportFn}
+                                    className="h-9 gap-1.5 text-sm"
+                                >
+                                    <Download className="w-4 h-4" /> Export
+                                </Button>
+                            </div>
                         ) : (
                             <Button variant="outline" onClick={handleExportStats} disabled={!hasData}>
                                 <Download className="w-4 h-4 mr-2" />

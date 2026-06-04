@@ -2,9 +2,10 @@
 
 import { useState } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ShoppingCart, Zap, Cpu, ArrowRight, Image, Info, Box, Terminal, GraduationCap, Users, FileText, Gamepad2 } from 'lucide-react'
+import { ShoppingCart, Zap, Cpu, ArrowRight, Image, Info, Box, Terminal, GraduationCap, Users, FileText, Gamepad2, Gift } from 'lucide-react'
 import Link from 'next/link'
 import { AiGamesAnalytics } from './AiGamesAnalytics'
+import { BountyAnalyticsAdmin } from './BountyAnalyticsAdmin'
 import {
     Tooltip,
     TooltipContent,
@@ -200,6 +201,7 @@ export const AdminContentPerformance = ({ stats, dateRange }: { stats?: AdminSta
                     <TabsTrigger value="blogs" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><FileText className="w-4 h-4"/> Top Blogs</TabsTrigger>
                     <TabsTrigger value="models" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><Cpu className="w-4 h-4"/> Top Models</TabsTrigger>
                     <TabsTrigger value="ai-games" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><Gamepad2 className="w-4 h-4"/> AI Games</TabsTrigger>
+                    <TabsTrigger value="bounties" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><Gift className="w-4 h-4"/> Bounties</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="assets" className="animate-in fade-in-50 mt-0">
@@ -225,6 +227,9 @@ export const AdminContentPerformance = ({ stats, dateRange }: { stats?: AdminSta
                 </TabsContent>
                 <TabsContent value="ai-games" className="animate-in fade-in-50 mt-0">
                     <AiGamesAnalytics dateRange={dateRange} />
+                </TabsContent>
+                <TabsContent value="bounties" className="animate-in fade-in-50 mt-0">
+                    <BountyAnalyticsAdmin dateRange={dateRange} />
                 </TabsContent>
             </Tabs>
         </div>

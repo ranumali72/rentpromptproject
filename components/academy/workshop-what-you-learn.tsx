@@ -11,11 +11,14 @@ interface LearnCard {
 
 interface WorkshopWhatYouLearnProps {
   items: LearnCard[];
+  sectionBadge?: string;
+  sectionHeading?: string;
+  sectionSubheading?: string;
 }
 
 function HorizontalLearnCard({ item, index }: { item: LearnCard, index: number }) {
   const displayNum = (index + 1).toString().padStart(2, '0');
-  
+
   return (
     <div className="relative overflow-hidden rounded-[18px] border border-white/10 bg-white/[0.02] p-4 sm:p-5 text-left group transition-all duration-300 hover:border-white/20 hover:bg-white/[0.04]">
       <div className="flex flex-col gap-2.5">
@@ -30,7 +33,7 @@ function HorizontalLearnCard({ item, index }: { item: LearnCard, index: number }
             {item.title}
           </h4>
         </div>
-        
+
         {/* Description: Starts from the edge of the number box */}
         <p className="text-[13px] sm:text-[14px] leading-relaxed text-white/40 font-medium group-hover:text-white/60 transition-colors duration-300">
           {item.point}
@@ -40,7 +43,12 @@ function HorizontalLearnCard({ item, index }: { item: LearnCard, index: number }
   );
 }
 
-export function WorkshopWhatYouLearn({ items }: WorkshopWhatYouLearnProps) {
+export function WorkshopWhatYouLearn({
+  items,
+  sectionBadge = 'CURRICULUM',
+  sectionHeading = "What You'll Learn & Build",
+  sectionSubheading = '100% hands-on. No slides. Every minute is building.',
+}: WorkshopWhatYouLearnProps) {
   if (!items || items.length === 0) return null;
 
   return (
@@ -48,13 +56,13 @@ export function WorkshopWhatYouLearn({ items }: WorkshopWhatYouLearnProps) {
       {/* <div className="max-w-[1400px] px-4 sm:px-6"> */}
         <div className="mb-8 sm:mb-10">
           <p className="subheading-large mb-2 tracking-wide uppercase text-muted-foreground text-xs sm:text-sm">
-            CURRICULUM
+            {sectionBadge}
           </p>
           <h2 className="heading-2 mb-2 text-secondary-foreground">
-            What You&apos;ll Learn & Build
+            {sectionHeading}
           </h2>
           <p className="text-white/40 text-base md:text-lg font-medium max-w-2xl">
-            100% hands-on. No slides. Every minute is building.
+            {sectionSubheading}
           </p>
         </div>
 

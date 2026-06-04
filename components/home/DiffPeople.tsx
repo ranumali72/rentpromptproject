@@ -204,7 +204,7 @@ const panelData = {
       "Build your portfolio, get discovered, land freelance work or full-time roles",
     ],
     cta:       { label: "Get your API key →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white", href: "/apidocs" },
-    cta2:      { label: "Browse open bounties", href: "https://rentprompts.ai/bounties" },
+    cta2:      { label: "Browse open bounties", href: "/bounties" },
     cardTitle: "Open bounties right now",
     cards: [
       { icon: BarChart3,   title: "Customer Support Agent",             sub: "E-commerce startup · 3 days left", value: "$25,000", valueClass: "text-secondary-foreground", color: "text-emerald-400" },
@@ -253,8 +253,8 @@ const panelData = {
       "All AI tools on one Joule account — one invoice, not ten vendor bills every month",
       "Unbiased conflict resolution protect your money"
     ],
-    cta:       { label: "Talk to our team →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white", href: "/aboutus#write-to-us"},
-    cta2:      { label: "Post your first bounty", href: "https://rentprompts.ai/dashboard/bounty/create" },
+    cta: { label: "Talk to our team →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white", href: "/business"},
+    cta2: { label: "Post your first bounty", href: "/dashboard/bounty/create" },
     cardTitle: "Enterprise capabilities",
     cards: [
       { icon: Target,       title: "Post Bounties",             sub: "Define a task, set a reward, get deliverables",  color: "text-rose-400" },
