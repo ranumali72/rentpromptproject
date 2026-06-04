@@ -1,22 +1,25 @@
-import { Fraunces, Inter_Tight, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import BusinessNav from "./_components/BusinessNav";
 import BusinessFooter from "./_components/BusinessFooter";
 import BusinessContactProvider from "./_components/ContactProvider";
 
-const fraunces = Fraunces({
-  subsets: ["latin"],
+const fraunces = localFont({
+  src: "../../fonts/Fraunces.woff2",
   display: "swap",
   variable: "--font-business-display",
+  fallback: ["Georgia", "serif"],
 });
-const interTight = Inter_Tight({
-  subsets: ["latin"],
+const interTight = localFont({
+  src: "../../fonts/InterTight.woff2",
   display: "swap",
   variable: "--font-business-body",
+  fallback: ["Inter", "system-ui", "sans-serif"],
 });
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
+const jetbrainsMono = localFont({
+  src: "../../fonts/JetBrainsMono.woff2",
   display: "swap",
   variable: "--font-business-mono",
+  fallback: ["monospace"],
 });
 
 export default function BusinessLayout({ children }: { children: React.ReactNode }) {
