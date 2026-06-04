@@ -10,14 +10,30 @@ interface EditorialImageProps {
   num: string;
 }
 
+// CDN-hosted card images per product/service slug. Slugs without an entry fall
+// back to the bundled `/images/<slug>.png`.
+const CARD_IMAGES: Record<string, string> = {
+  "model-apis": "https://assets.rentprompts.com/model-apis-af241b45fab0.webp",
+  infrastructure: "https://assets.rentprompts.com/infrastructure-6448cdf538a7.webp",
+  hiringant: "https://assets.rentprompts.com/hiringant-195aa573a5fc.webp",
+  "edge-ai-box": "https://assets.rentprompts.com/edge-ai-box-457f38cdc9e2.webp",
+  "core-ml": "https://assets.rentprompts.com/core-ml-eeec30e8a085.webp",
+  content: "https://assets.rentprompts.com/content-ad97dcd9c133.webp",
+  "channel-agents": "https://assets.rentprompts.com/channel-agents-cf52f56d901b.webp",
+  automations: "https://assets.rentprompts.com/automations-83e6f930da02.webp",
+  "ai-studio": "https://assets.rentprompts.com/ai-studio-3399b6e0d534.webp",
+  "agentic-ai": "https://assets.rentprompts.com/agentic-ai-4d196a33d928.webp",
+};
+
 export default function EditorialImage({ slug, title, iconPath, isProducts, num }: EditorialImageProps) {
   const [failed, setFailed] = useState(false);
+  const imageSrc = CARD_IMAGES[slug] ?? `/images/${slug}.png`;
 
   return (
     <div className="relative h-full w-full">
       {!failed && (
         <img
-          src={`/images/${slug}.png`}
+          src={imageSrc}
           alt={title}
           className="absolute inset-0 h-full w-full object-cover opacity-90 transition duration-700 group-hover:scale-[1.015]"
           onError={() => setFailed(true)}
