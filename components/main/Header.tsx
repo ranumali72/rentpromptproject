@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
-import { Globe, Menu, Search, X, Home, BarChart3, FolderOpen, CircleDollarSign, Gamepad2 } from "lucide-react";
+import { Menu, Search, X, Home, BarChart3, FolderOpen, CircleDollarSign, Gamepad2, LifeBuoy } from "lucide-react";
 import SearchWrapper from "../SearchWrapper";
 import { HiOutlineCpuChip } from "react-icons/hi2";
 import React, { useState, useEffect } from "react";
@@ -408,11 +408,11 @@ const Navbar = ({ user: serverUser }) => {
 
 
 
-                {/* About Us - Always visible */}
+                {/* Support - Always visible */}
                 <li>
-                  <Link href="/aboutus" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                    <Globe />
-                    ABOUT US
+                  <Link href="/contact-us" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                    <LifeBuoy />
+                    SUPPORT
                   </Link>
                 </li>
 

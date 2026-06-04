@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Product, PRODUCTS, SERVICES } from "../_data";
+import { Product } from "../_data";
 import { ArrowRight, ArrowLeft, Btn, Eyebrow, FmtEm } from "./ui";
 import CtaButton from "./CtaButton";
 import HeroVisual from "./HeroVisuals";
@@ -54,34 +54,53 @@ export default function LandingPage({
 
               {item.hero.metas.length > 0 && (
                 <div className="mb-6 overflow-hidden rounded-xl border border-white/10 max-[720px]:mb-5">
-                  <div className="flex flex-col gap-px bg-white/[0.06] sm:flex-row">
+                  <div className="flex items-stretch divide-x divide-white/10 bg-white/[0.06] sm:gap-px sm:divide-x-0">
                     {item.hero.metas.map((m, i) => (
-                      <div key={i} className="flex flex-row items-center gap-4 bg-[#0c0518] px-4 py-3 sm:flex-1 sm:flex-col sm:items-start sm:gap-0 sm:px-5 sm:py-4">
-                        <div className="min-w-[68px] font-display text-[20px] leading-none tracking-[-0.02em] text-[#a78bfa] sm:min-w-0 sm:text-[28px]">
+                      <div key={i} className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0 bg-[#0c0518] px-2 py-3 text-center sm:items-start sm:px-5 sm:py-4 sm:text-left">
+                        <div className="w-full whitespace-nowrap font-display text-[17px] leading-none tracking-[-0.02em] text-[#a78bfa] sm:text-[28px]">
                           {m.num}
                           <em className="not-italic italic text-[#f59e0b]">{m.numEm}</em>
                           {m.numTail}
                         </div>
-                        <div className="text-[11px] leading-snug text-[#9892b0] sm:mt-2 sm:text-[11.5px]">{m.label}</div>
+                        {/* Mobile: numbers-only, clean single row. Label shown from sm up. */}
+                        <div className="hidden leading-snug text-[#9892b0] sm:mt-2 sm:block sm:text-[11.5px]">{m.label}</div>
                       </div>
                     ))}
                   </div>
                 </div>
               )}
 
-              <div className="flex flex-wrap gap-3">
-                <CtaButton variant="primary" interest={itemTitle}>
+              {/* Mobile: full-width stacked buttons. Desktop: inline auto-width. */}
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">
+                <CtaButton
+                  variant="primary"
+                  interest={itemTitle}
+                  className="w-full justify-center gap-2 px-4 py-3.5 text-[14px] sm:w-auto sm:justify-start sm:gap-3 sm:px-7"
+                >
                   {item.hero.primary.label} <ArrowRight />
                 </CtaButton>
-                {item.hero.secondary.href ? (
-                  <Btn href={item.hero.secondary.href} variant="ghost" external={item.hero.secondary.external}>
-                    {item.hero.secondary.label}
-                  </Btn>
-                ) : (
-                  <CtaButton variant="ghost" interest={itemTitle}>
-                    {item.hero.secondary.label}
-                  </CtaButton>
-                )}
+                {/* Secondary is optional — only a genuine action (an external
+                    resource or a contact trigger), never a redirect that pulls
+                    the visitor off the page they just landed on. */}
+                {item.hero.secondary &&
+                  (item.hero.secondary.href ? (
+                    <Btn
+                      href={item.hero.secondary.href}
+                      variant="ghost"
+                      external={item.hero.secondary.external}
+                      className="w-full justify-center gap-2 px-4 py-3.5 text-[14px] sm:w-auto sm:justify-start sm:gap-3 sm:px-7"
+                    >
+                      {item.hero.secondary.label}
+                    </Btn>
+                  ) : (
+                    <CtaButton
+                      variant="ghost"
+                      interest={itemTitle}
+                      className="w-full justify-center gap-2 px-4 py-3.5 text-[14px] sm:w-auto sm:justify-start sm:gap-3 sm:px-7"
+                    >
+                      {item.hero.secondary.label}
+                    </CtaButton>
+                  ))}
               </div>
             </Reveal>
 
@@ -134,31 +153,28 @@ export default function LandingPage({
               )}
 
               {item.body.kind === "features" && item.body.features && (
-                <Stagger className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <Stagger className="border-t border-white/10">
                   {item.body.features.map((f, i) => (
                     <StaggerItem
                       key={i}
-                      className="group relative overflow-hidden rounded-xl border border-white/10 bg-[#120822] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_30px_60px_-30px_rgba(124,92,222,0.5)]"
+                      className="group grid items-start gap-5 border-b border-white/10 py-6 sm:grid-cols-[2.5rem_1fr] sm:gap-6"
                     >
-                      <span
-                        aria-hidden
-                        className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
-                        style={{ background: "radial-gradient(circle,rgba(167,139,250,0.4),transparent 70%)" }}
-                      />
-                      <div className="relative flex items-center justify-between">
-                        <div className="flex h-[44px] w-[44px] items-center justify-center rounded-[10px] border border-white/10 bg-white/5 text-[#a78bfa] transition-transform duration-300 group-hover:scale-105">
-                          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth={1.8}>
-                            <path d={f.iconPath} />
-                          </svg>
-                        </div>
-                        <span className="font-mono text-[11px] tabular-nums tracking-[0.1em] text-[#9892b0]">
-                          {(i + 1).toString().padStart(2, "0")}
-                        </span>
+                      <div className="flex h-[44px] w-[44px] items-center justify-center rounded-[10px] border border-white/10 bg-white/5 text-[#a78bfa] transition-colors group-hover:border-[#a78bfa]/40 group-hover:bg-[#a78bfa]/10">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth={1.8}>
+                          <path d={f.iconPath} />
+                        </svg>
                       </div>
-                      <h4 className="relative mb-2.5 mt-5 font-display text-xl font-medium tracking-tight text-[#f5f1ea]">
-                        {f.title}
-                      </h4>
-                      <p className="relative text-sm leading-[1.55] text-[#b8b2cc]">{f.desc}</p>
+                      <div>
+                        <div className="mb-2 flex items-center gap-3">
+                          <span className="font-mono text-[12px] tabular-nums tracking-[0.1em] text-[#a78bfa]/70 transition-colors group-hover:text-[#a78bfa]">
+                            {(i + 1).toString().padStart(2, "0")}
+                          </span>
+                          <h4 className="font-display text-xl font-medium tracking-tight text-[#f5f1ea] transition-colors group-hover:text-[#a78bfa]">
+                            {f.title}
+                          </h4>
+                        </div>
+                        <p className="text-[15px] leading-[1.6] text-[#8a85a0]">{f.desc}</p>
+                      </div>
                     </StaggerItem>
                   ))}
                 </Stagger>
@@ -166,20 +182,14 @@ export default function LandingPage({
             </div>
           </div>
 
-          {/* proof — editorial pull-quote */}
+          {/* proof — editorial pull-quote, borderless (About-page style) */}
           <Reveal>
-            <figure className="relative mt-20 overflow-hidden rounded-2xl border border-white/10 bg-[#0c0518] px-10 py-12 max-[620px]:px-7 max-[620px]:py-9">
-              <span
-                aria-hidden
-                className="pointer-events-none absolute -left-2 -top-10 select-none font-display text-[170px] leading-none text-[#f59e0b]/10"
-              >
-                &ldquo;
-              </span>
-              <span className="relative mb-5 inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-[#f59e0b]">
+            <figure className="mt-20 border-t border-white/[0.08] pt-12 max-[620px]:pt-9">
+              <span className="mb-5 inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-[#f59e0b]">
                 <span className="h-px w-6 bg-[#f59e0b]" />
                 {item.body.proofLabel}
               </span>
-              <blockquote className="relative max-w-[820px] font-display text-[clamp(20px,2.4vw,29px)] font-normal leading-[1.35] tracking-[-0.01em] text-[#f5f1ea]">
+              <blockquote className="max-w-[820px] border-l-2 border-[#a78bfa]/50 pl-6 font-display text-[clamp(20px,2.4vw,29px)] font-normal leading-[1.35] tracking-[-0.01em] text-[#f5f1ea] max-[620px]:pl-5">
                 <FmtEm text={item.body.proofText} />
               </blockquote>
             </figure>
@@ -202,60 +212,37 @@ export default function LandingPage({
                 {item.body.extra.sub}
               </p>
             </Reveal>
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 lg:grid-cols-4">
+            <ul className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
               {item.body.extra.specs.map((s, i) => (
-                <div key={i} className="group relative bg-[#0c0518] p-6 transition-colors hover:bg-[#120822]">
-                  <span className="absolute left-0 top-0 h-[2px] w-full origin-left scale-x-0 bg-gradient-to-r from-[#a78bfa] to-[#f59e0b] transition-transform duration-500 group-hover:scale-x-100" />
-                  <div className="mb-3 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#9892b0]">{s.label}</div>
-                  <div className="font-display text-[26px] tracking-[-0.02em] text-[#f5f1ea]">
+                <li key={i} className="group grid items-baseline gap-3 py-7 sm:grid-cols-[7rem_14rem_1fr] sm:gap-10 sm:py-8">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#a78bfa]/70">
+                    {(i + 1).toString().padStart(2, "0")}
+                  </span>
+                  <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#9892b0]">{s.label}</span>
+                  <span className="font-display text-[26px] tracking-[-0.02em] text-[#f5f1ea] transition-colors group-hover:text-[#a78bfa]">
                     {s.val}
                     <em className="not-italic italic text-[#a78bfa]"> {s.valEm}</em>
-                  </div>
-                </div>
+                  </span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
       )}
 
       {/* ============================== TECH STACK ("Built on") ============================== */}
-      {item.tech && <TechStack note={item.tech.note} stack={item.tech.stack} />}
+      {item.tech && (
+        <TechStack
+          note={item.tech.note}
+          stack={item.tech.stack}
+          eyebrow={item.tech.eyebrow}
+          heading={item.tech.heading}
+          headingEm={item.tech.headingEm}
+          footer={item.tech.footer}
+        />
+      )}
 
-      {/* ============================== COMPLEMENTARY (rich, non-card editorial) ============================== */}
-      <section className="border-t border-white/10 bg-[#0a0414] py-20 max-[720px]:py-14">
-        <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
-          <Reveal>
-            <Eyebrow accent="amber">Complementary</Eyebrow>
-            <h2 className="font-display text-[clamp(26px,3.2vw,40px)] font-normal tracking-[-0.02em] text-[#f5f1ea]">
-              Works with <em className="not-italic italic text-[#a78bfa]">other parts</em> of the stack.
-            </h2>
-            <p className="mt-3 max-w-[620px] text-[15.5px] text-[#9892b0]">
-              Most teams pair this with one or two adjacent products or services. Your cloud or on-prem — the same guarantees apply.
-            </p>
-          </Reveal>
-
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {getComplements(item, kind).map((c, i) => (
-              <Link
-                key={i}
-                href={`/business/${kind}/${c.slug}`}
-                className="group flex flex-col justify-between rounded-xl border border-white/10 bg-[#120822] p-6 transition hover:border-white/25"
-              >
-                <div>
-                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f59e0b]/70">{c.num}</div>
-                  <div className="mt-2 font-display text-[20px] tracking-[-0.015em] text-[#f5f1ea]">
-                    {c.name}<em className="not-italic italic text-[#a78bfa]">{c.nameEm}</em>
-                  </div>
-                  <p className="mt-2 line-clamp-3 text-[13.5px] leading-[1.55] text-[#b8b2cc]">{c.short}</p>
-                </div>
-                <div className="mt-5 text-[12px] font-mono text-[#a78bfa] group-hover:underline">Explore →</div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============================== DELIVERY MODELS (per-item) ============================== */}
+      {/* ============================== DELIVERY MODELS (borderless editorial — About-page style) ============================== */}
       <section className="py-16 max-[720px]:py-12">
         <div className="mx-auto max-w-[1280px] px-8 max-[720px]:px-5">
           <Reveal>
@@ -266,12 +253,12 @@ export default function LandingPage({
                 <em className="not-italic italic text-[#a78bfa]">{item.delivery.titleEm}</em>
               </div>
               <div
-                className={`mt-6 grid grid-cols-2 gap-3 text-sm text-[#cdc8e0] ${
+                className={`mt-8 grid grid-cols-2 gap-px overflow-hidden border-y border-white/[0.08] bg-white/[0.06] text-sm text-[#cdc8e0] ${
                   item.delivery.models.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-4"
                 }`}
               >
                 {item.delivery.models.map((d, i) => (
-                  <div key={i} className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.015] px-4 py-3">
+                  <div key={i} className="flex items-center gap-3 bg-[#0a0414] px-1 py-4 sm:px-2">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#a78bfa" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d.icon} /></svg>
                     <span>{d.label}</span>
                   </div>
@@ -297,13 +284,25 @@ export default function LandingPage({
                 <em className="not-italic italic text-[#f59e0b]">{item.cta2.titleEm}</em>
               </h3>
               <p className="mx-auto mb-9 max-w-[520px] text-[17px] leading-[1.55] text-[#f5f1ea]/75">{item.cta2.lede}</p>
-              <div className="flex flex-wrap justify-center gap-3.5">
-                <CtaButton variant="primary" interest={itemTitle}>
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-3.5">
+                <CtaButton
+                  variant="primary"
+                  interest={itemTitle}
+                  className="w-full justify-center sm:w-auto"
+                >
                   {item.cta2.primary} <ArrowRight />
                 </CtaButton>
-                <Btn href={item.cta2.secondaryHref} variant="ghost">
-                  {item.cta2.secondary}
-                </Btn>
+                {/* Only show a secondary CTA when it's a genuine, specific action —
+                    not a generic "back to all" exit ramp at the conversion moment. */}
+                {item.cta2.secondary && item.cta2.secondaryHref && (
+                  <Btn
+                    href={item.cta2.secondaryHref}
+                    variant="ghost"
+                    className="w-full justify-center sm:w-auto"
+                  >
+                    {item.cta2.secondary}
+                  </Btn>
+                )}
               </div>
             </div>
           </div>
@@ -311,20 +310,6 @@ export default function LandingPage({
       </section>
     </>
   );
-}
-
-/* Small helper: pick 3 complementary items (different from current) for the editorial complements block */
-function getComplements(current: Product, kind: "products" | "services"): Product[] {
-  const pool = kind === "products" ? PRODUCTS : SERVICES;
-  const others = pool.filter((p) => p.slug !== current.slug);
-  // Prefer a balanced spread: take first 3 after current index, wrap around
-  const start = (pool.findIndex((p) => p.slug === current.slug) + 1) % pool.length;
-  const picked: Product[] = [];
-  for (let i = 0; i < others.length && picked.length < 3; i++) {
-    const candidate = pool[(start + i) % pool.length];
-    if (candidate.slug !== current.slug) picked.push(candidate);
-  }
-  return picked.slice(0, 3);
 }
 
 /* Editorial section marker — index numeral + hairline + mono label. */

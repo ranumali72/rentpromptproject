@@ -48,7 +48,7 @@ export default function BuilderStat() {
   const sweeping  = phase === 1;
 
   return (
-    <div className="group relative overflow-hidden bg-[#0c0518] p-7 transition-colors hover:bg-[#120822]">
+    <div className="group relative overflow-hidden bg-[#0c0518] p-5 sm:p-7 transition-colors hover:bg-[#120822]">
       {/* Sheen — identical to siblings */}
       <span className="pointer-events-none absolute -inset-x-20 top-0 h-[200%] w-[250%] -translate-x-full rotate-[35deg] bg-gradient-to-r from-transparent via-white/[0.03] to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full" />
       {/* Top accent line — identical */}
@@ -63,8 +63,8 @@ export default function BuilderStat() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display font-normal leading-none tracking-[-0.03em] text-[#a78bfa] whitespace-nowrap"
-              style={{ fontSize: "clamp(34px,3.4vw,48px)" }}
+              className="font-display font-normal leading-none tracking-[-0.03em] text-[#a78bfa]"
+              style={{ fontSize: "clamp(26px, 7vw, 48px)" }}
             >
               $2M work
             </motion.div>
@@ -75,8 +75,8 @@ export default function BuilderStat() {
               animate={{ opacity: showUnder && phase === 2 ? 1 : 0, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display font-normal leading-none tracking-[-0.03em] text-[#a78bfa] whitespace-nowrap"
-              style={{ fontSize: "clamp(34px,3.4vw,48px)" }}
+              className="font-display font-normal leading-none tracking-[-0.03em] text-[#a78bfa]"
+              style={{ fontSize: "clamp(26px, 7vw, 48px)" }}
             >
               Under $1M.
             </motion.div>

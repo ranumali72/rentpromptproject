@@ -49,6 +49,7 @@ type BtnProps = {
   children: React.ReactNode;
   variant?: "primary" | "ghost";
   external?: boolean;
+  className?: string;
 };
 
 // Shared button styling — reused by <Btn> (links) and <CtaButton> (modal triggers).
@@ -64,17 +65,17 @@ export const btnVariant = (variant: "primary" | "ghost") =>
     // Transparent with subtle border — matches the For Business outline button
     : "bg-transparent text-[#f5f1ea] border border-white/20 hover:border-white/40 hover:bg-white/[0.04] biz-ghost-btn";
 
-export function Btn({ href, children, variant = "primary", external }: BtnProps) {
+export function Btn({ href, children, variant = "primary", external, className = "" }: BtnProps) {
   const cls = btnVariant(variant);
   if (external) {
     return (
-      <a href={href} target="_blank" rel="noopener" className={`${BTN_BASE} ${cls}`}>
+      <a href={href} target="_blank" rel="noopener" className={`${BTN_BASE} ${cls} ${className}`}>
         {children}
       </a>
     );
   }
   return (
-    <Link href={href} className={`${BTN_BASE} ${cls}`}>
+    <Link href={href} className={`${BTN_BASE} ${cls} ${className}`}>
       {children}
     </Link>
   );

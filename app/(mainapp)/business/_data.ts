@@ -16,8 +16,16 @@ export type Product = {
     lede: string;
     metas: { num: string; numEm?: string; numTail?: string; label: string }[];
     primary: { label: string };
-    secondary: { label: string; href?: string; external?: boolean };
+    // Optional — omit to show a single focused hero CTA. Keep only for a genuine
+    // action (external resource / contact trigger), not a cross-page redirect.
+    secondary?: { label: string; href?: string; external?: boolean };
     reel?: { label: string; duration: string };
+    /**
+     * Optional looping hero video shown on the right of the hero. When set, it
+     * replaces the coded scene. Drop the file at `public/business/hero-videos/`
+     * and reference it from the public root, e.g. `/business/hero-videos/edge-ai-box.mp4`.
+     */
+    heroVideo?: { src: string };
     tall?: boolean;
   };
   body: {
@@ -38,9 +46,20 @@ export type Product = {
       specs: { label: string; val: string; valEm: string }[];
     };
   };
-  cta2: { title: string; titleEm: string; lede: string; primary: string; secondary: string; secondaryHref: string };
+  // Final CTA. secondary/secondaryHref are optional — omit them to render a
+  // single focused CTA instead of a generic "back to all" exit ramp.
+  cta2: { title: string; titleEm: string; lede: string; primary: string; secondary?: string; secondaryHref?: string };
   // "Built on" — real technology stack (keys resolved in TechStack.tsx).
-  tech?: { note: string; stack: string[] };
+  // Optional heading overrides let a non-infra service (e.g. Talent) frame the
+  // logo wall as competencies rather than "Built on / production stack".
+  tech?: {
+    note: string;
+    stack: string[];
+    eyebrow?: string;
+    heading?: string;
+    headingEm?: string;
+    footer?: string;
+  };
   // Per-item delivery models. Replaces the old hardcoded Cloud/Self/On-prem/White-label
   // strip so a hardware box, an API and a staffing service each show what actually applies.
   delivery: {
@@ -94,6 +113,7 @@ export const PRODUCTS: Product[] = [
       ],
       primary: { label: "Request a demo unit" },
       secondary: { label: "Partner spec sheet", href: "https://ddzone.xyz/edge-ai/box", external: true },
+      heroVideo: { src: "/business/hero-videos/edge-ai-box.mp4" },
     },
     body: {
       kind: "features",
@@ -166,9 +186,9 @@ export const PRODUCTS: Product[] = [
         { num: "", numEm: "100%", label: "Candidates get a reply" },
       ],
       primary: { label: "Book a walkthrough" },
-      secondary: { label: "Runs on AI Studio", href: "/business/products/ai-studio" },
       reel: { label: "Reel / HiringAnt", duration: "01:42" },
       tall: true,
+      heroVideo: { src: "/business/hero-videos/hiringant.mp4" },
     },
     body: {
       kind: "checks",
@@ -191,15 +211,13 @@ export const PRODUCTS: Product[] = [
       titleEm: "your next req.",
       lede: "Self-host it or run it managed. Live in under an hour, owned by your team.",
       primary: "Book a walkthrough",
-      secondary: "Back to all products",
-      secondaryHref: "/business#products",
     },
   },
   {
     slug: "prepowl",
     tech: {
       note: "An adaptive learning engine on a private, self-hostable data stack — student records never leave your control.",
-      stack: ["python", "pytorch", "postgresql", "redis", "openai", "huggingface", "nextjs"],
+      stack: ["python", "pytorch", "postgresql", "redis", "openai", "huggingface", "nextjs", "docker"],
     },
     delivery: {
       title: "Same engine, ",
@@ -232,9 +250,9 @@ export const PRODUCTS: Product[] = [
         { num: ">", numEm: "70%", label: "Weekly active rate" },
       ],
       primary: { label: "Book a walkthrough" },
-      secondary: { label: "Need the content too?", href: "/business/services/content" },
       reel: { label: "Reel / PrepOwl", duration: "02:08" },
       tall: true,
+      heroVideo: { src: "/business/hero-videos/prepowl.mp4" },
     },
     body: {
       kind: "checks",
@@ -257,8 +275,6 @@ export const PRODUCTS: Product[] = [
       titleEm: "their own tutor.",
       lede: "Deploy on your cloud or ours. Your curriculum, your brand, your data.",
       primary: "Book a walkthrough",
-      secondary: "Back to all products",
-      secondaryHref: "/business#products",
     },
   },
   {
@@ -298,8 +314,8 @@ export const PRODUCTS: Product[] = [
         { num: "", numEm: "84%", label: "Lower AI spend vs per-seat tools" },
       ],
       primary: { label: "Read the overview" },
-      secondary: { label: "See the Model APIs", href: "/business/products/model-apis" },
       reel: { label: "Reel / AI Studio", duration: "02:24" },
+      heroVideo: { src: "/business/hero-videos/ai-studio.mp4" },
     },
     body: {
       kind: "checks",
@@ -322,15 +338,13 @@ export const PRODUCTS: Product[] = [
       titleEm: "One legible bill.",
       lede: "Bring your own keys or buy credits. Self-host on day one.",
       primary: "Book a walkthrough",
-      secondary: "Back to all products",
-      secondaryHref: "/business#products",
     },
   },
   {
     slug: "channel-agents",
     tech: {
       note: "Real-time messaging infrastructure on the official channel APIs your customers already use.",
-      stack: ["whatsapp", "instagram", "telegram", "node", "redis", "postgresql", "openai"],
+      stack: ["whatsapp", "instagram", "telegram", "node", "redis", "postgresql", "openai", "stripe"],
     },
     delivery: {
       title: "Same agents, ",
@@ -363,8 +377,8 @@ export const PRODUCTS: Product[] = [
         { num: "", numEm: "3", label: "Channels, one brain" },
       ],
       primary: { label: "Book a walkthrough" },
-      secondary: { label: "Wire into automations", href: "/business/services/automations" },
       reel: { label: "Reel / Channel Agents", duration: "01:30" },
+      heroVideo: { src: "/business/hero-videos/channel-agents.mp4" },
     },
     body: {
       kind: "features",
@@ -384,15 +398,17 @@ export const PRODUCTS: Product[] = [
       titleEm: "Tuesday.",
       lede: "Plug the agents into the channels you already use. Self-hosted and owned.",
       primary: "Book a walkthrough",
-      secondary: "Back to all products",
-      secondaryHref: "/business#products",
     },
   },
   {
     slug: "model-apis",
     tech: {
-      note: "A single key in front of frontier and open-source models across every modality.",
-      stack: ["openai", "anthropic", "meta", "gemini", "huggingface", "elevenlabs"],
+      eyebrow: "Models behind the key",
+      heading: "Every frontier model,",
+      headingEm: "one endpoint.",
+      footer: "Text · image · audio · video — one key, no lock-in",
+      note: "Frontier and open-source models across every modality — text, image, audio and video — all reachable through a single key.",
+      stack: ["openai", "anthropic", "gemini", "meta", "qwen", "huggingface", "elevenlabs", "ollama"],
     },
     delivery: {
       title: "No subscription. ",
@@ -424,7 +440,7 @@ export const PRODUCTS: Product[] = [
         { num: "", numEm: "Never", label: "Credits expire" },
       ],
       primary: { label: "Get a key" },
-      secondary: { label: "Manage in AI Studio", href: "/business/products/ai-studio" },
+      heroVideo: { src: "/business/hero-videos/model-apis.mp4" },
     },
     body: {
       kind: "features",
@@ -446,8 +462,6 @@ export const PRODUCTS: Product[] = [
       titleEm: "call.",
       lede: "No subscription, no seat fees, no expiry. Just credits and one key.",
       primary: "Get a key",
-      secondary: "Back to all products",
-      secondaryHref: "/business#products",
     },
   },
 ];
@@ -489,7 +503,7 @@ export const SERVICES: Service[] = [
         { num: "", numEm: "Air-gap", label: "ready deployments" },
       ],
       primary: { label: "Scope your setup" },
-      secondary: { label: "Or buy the Edge AI Box", href: "/business/products/edge-ai-box" },
+      heroVideo: { src: "/business/hero-videos/infrastructure.mp4" },
     },
     body: {
       kind: "checks",
@@ -512,15 +526,13 @@ export const SERVICES: Service[] = [
       titleEm: "your way.",
       lede: "On-prem, on-cloud, or a hybrid. We architect it before anything gets provisioned.",
       primary: "Scope your setup",
-      secondary: "Back to all services",
-      secondaryHref: "/business#services",
     },
   },
   {
     slug: "agentic-ai",
     tech: {
       note: "Composable agent orchestration grounded in your own data, on cloud or on-prem.",
-      stack: ["python", "langchain", "openai", "anthropic", "pytorch", "ollama", "redis"],
+      stack: ["python", "langchain", "openai", "anthropic", "pytorch", "ollama", "redis", "docker"],
     },
     delivery: {
       title: "Deployed where ",
@@ -552,7 +564,7 @@ export const SERVICES: Service[] = [
         { num: "", numEm: "Human", label: "in the loop by design" },
       ],
       primary: { label: "Design a workflow" },
-      secondary: { label: "See Channel Agents", href: "/business/products/channel-agents" },
+      heroVideo: { src: "/business/hero-videos/agentic-ai.mp4" },
     },
     body: {
       kind: "features",
@@ -574,8 +586,6 @@ export const SERVICES: Service[] = [
       titleEm: "work nobody enjoys.",
       lede: "We design, build and supervise it — cloud or on-prem, humans in the loop.",
       primary: "Design a workflow",
-      secondary: "Back to all services",
-      secondaryHref: "/business#services",
     },
   },
   {
@@ -614,7 +624,7 @@ export const SERVICES: Service[] = [
         { num: "", numEm: "R&D", label: "to production" },
       ],
       primary: { label: "Talk to an ML lead" },
-      secondary: { label: "Need infra too?", href: "/business/services/infrastructure" },
+      heroVideo: { src: "/business/hero-videos/core-ml.mp4" },
     },
     body: {
       kind: "checks",
@@ -637,15 +647,17 @@ export const SERVICES: Service[] = [
       titleEm: "actually yours.",
       lede: "Owned weights, owned data, owned evaluation. Deployed where you choose.",
       primary: "Talk to an ML lead",
-      secondary: "Back to all services",
-      secondaryHref: "/business#services",
     },
   },
   {
     slug: "content",
     tech: {
-      note: "Multimodal generation pipelines — text, image, audio and video — with human review at every step.",
-      stack: ["python", "huggingface", "elevenlabs", "openai", "gemini", "node"],
+      eyebrow: "Made & shipped with",
+      heading: "Built for the feed,",
+      headingEm: "not the server room.",
+      footer: "Reels, video, audio & design — produced and published",
+      note: "AI generation engines feed creative tools and ship straight to the channels your audience already scrolls — reels, video, audio and on-brand design.",
+      stack: ["youtube", "instagram", "tiktok", "adobe", "canva", "figma", "elevenlabs", "openai"],
     },
     delivery: {
       title: "Send a brief, ",
@@ -678,9 +690,9 @@ export const SERVICES: Service[] = [
         { num: "", numEm: "Days", label: "Not months" },
       ],
       primary: { label: "Brief us" },
-      secondary: { label: "Automate publishing", href: "/business/services/automations" },
       reel: { label: "Reel / Content Studio", duration: "01:24" },
       tall: true,
+      heroVideo: { src: "/business/hero-videos/content.mp4" },
     },
     body: {
       kind: "checks",
@@ -703,15 +715,13 @@ export const SERVICES: Service[] = [
       titleEm: "quarter's content",
       lede: "Send a brief. We produce, you review, it ships on-brand.",
       primary: "Brief us",
-      secondary: "Back to all services",
-      secondaryHref: "/business#services",
     },
   },
   {
     slug: "automations",
     tech: {
       note: "Workflow orchestration wired into the tools your team already runs.",
-      stack: ["python", "n8n", "zapier", "hubspot", "salesforce", "stripe", "slack"],
+      stack: ["python", "n8n", "zapier", "hubspot", "salesforce", "stripe", "slack", "postgresql"],
     },
     delivery: {
       title: "Wired into the ",
@@ -743,7 +753,7 @@ export const SERVICES: Service[] = [
         { num: "", numEm: "Human", label: "in the loop" },
       ],
       primary: { label: "Map your workflow" },
-      secondary: { label: "Make it agentic", href: "/business/services/agentic-ai" },
+      heroVideo: { src: "/business/hero-videos/automations.mp4" },
     },
     body: {
       kind: "features",
@@ -765,15 +775,17 @@ export const SERVICES: Service[] = [
       titleEm: "second time",
       lede: "Bring a repetitive workflow. We'll wire it into your stack and keep humans in control.",
       primary: "Map your workflow",
-      secondary: "Back to all services",
-      secondaryHref: "/business#services",
     },
   },
   {
     slug: "talent",
     tech: {
-      note: "A community of 31,000+ builders fluent in the modern AI engineering stack.",
-      stack: ["python", "react", "pytorch", "docker", "github", "langchain", "huggingface"],
+      eyebrow: "Fluent in",
+      heading: "The tools the bench",
+      headingEm: "already knows.",
+      footer: "Vetted on real projects, not résumés",
+      note: "Every builder is vetted on the modern AI engineering stack — these are the tools they ship with, day one.",
+      stack: ["python", "pytorch", "huggingface", "langchain", "react", "node", "docker", "github"],
     },
     delivery: {
       title: "Hire on ",
@@ -806,6 +818,7 @@ export const SERVICES: Service[] = [
       ],
       primary: { label: "Hire a builder" },
       secondary: { label: "Post a brief" },
+      heroVideo: { src: "/business/hero-videos/talent.mp4" },
     },
     body: {
       kind: "features",
@@ -826,8 +839,6 @@ export const SERVICES: Service[] = [
       titleEm: "ninety-day",
       lede: "Tell us what you need shipped. We'll match you with builders who can start now.",
       primary: "Hire a builder",
-      secondary: "Back to all services",
-      secondaryHref: "/business#services",
     },
   },
 ];

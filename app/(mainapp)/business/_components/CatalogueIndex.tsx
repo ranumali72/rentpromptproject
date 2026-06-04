@@ -290,17 +290,17 @@ function EditorialList({ kind, items }: { kind: "products" | "services"; items: 
 
                 <p className="mt-3 max-w-[52ch] text-[15.5px] leading-[1.65] text-[#cdc8e0]">{lede}</p>
 
-                {/* Key stats row — pulled from authored hero data, like ref metas */}
+                {/* Key stats row — just the three numbers in one tight, clean row
+                    on every viewport (sub-labels dropped to keep it compact). */}
                 {stats.length > 0 && (
-                  <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="mt-5 flex items-stretch divide-x divide-white/10 overflow-hidden rounded-lg border border-white/10 bg-white/[0.015]">
                     {stats.slice(0, 3).map((m, i) => (
-                      <div key={i} className="rounded-lg border border-white/10 bg-white/[0.015] px-4 py-3">
-                        <div className="font-display text-[21px] leading-none tracking-[-0.02em] text-[#f5f1ea]">
+                      <div key={i} className="flex flex-1 items-center justify-center px-3 py-3 text-center">
+                        <span className="whitespace-nowrap font-display text-[18px] leading-none tracking-[-0.02em] text-[#f5f1ea] sm:text-[22px]">
                           {m.num}
                           <em className="not-italic italic text-[#f59e0b]">{m.numEm}</em>
                           {m.numTail}
-                        </div>
-                        <div className="mt-1.5 text-[11px] text-[#9892b0]">{m.label}</div>
+                        </span>
                       </div>
                     ))}
                   </div>

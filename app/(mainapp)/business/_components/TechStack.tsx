@@ -41,6 +41,12 @@ import {
   SiN8N,
   SiGrafana,
   SiAlibabacloud,
+  SiYoutube,
+  SiTiktok,
+  SiAdobe,
+  SiCanva,
+  SiFigma,
+  SiVimeo,
 } from "react-icons/si";
 import { Eyebrow } from "./ui";
 import { Reveal } from "./motion";
@@ -99,17 +105,37 @@ const TECH: Record<string, TechMeta> = {
   zapier: { Icon: SiZapier, label: "Zapier", color: "#FF4F00" },
   n8n: { Icon: SiN8N, label: "n8n", color: "#EA4B71" },
   grafana: { Icon: SiGrafana, label: "Grafana", color: "#F46800" },
+  // Content & media brands
+  youtube: { Icon: SiYoutube, label: "YouTube", color: "#FF0000" },
+  tiktok: { Icon: SiTiktok, label: "TikTok", color: "#ffffff" },
+  adobe: { Icon: SiAdobe, label: "Adobe", color: "#FF0000" },
+  canva: { Icon: SiCanva, label: "Canva", color: "#00C4CC" },
+  figma: { Icon: SiFigma, label: "Figma", color: "#F24E1E" },
+  vimeo: { Icon: SiVimeo, label: "Vimeo", color: "#1AB7EA" },
 };
 
 export default function TechStack({
   note,
   stack,
+  eyebrow = "Built on",
+  heading = "Production-grade",
+  headingEm = "open stack.",
+  footer = "Self-hosted, swappable, no vendor lock-in",
 }: {
   note: string;
   stack: string[];
+  /** Optional overrides — e.g. a talent service shows competencies, not infra. */
+  eyebrow?: string;
+  heading?: string;
+  headingEm?: string;
+  footer?: string;
 }) {
-  const items = stack.map((k) => TECH[k]).filter(Boolean);
-  if (items.length === 0) return null;
+  const resolved = stack.map((k) => TECH[k]).filter(Boolean);
+  if (resolved.length === 0) return null;
+  // The logo wall is grid-cols-2 / lg:grid-cols-4. Render only a count that
+  // fills those rows cleanly (a multiple of 4) so the grid never shows an empty
+  // cell — regardless of how many entries a stack happens to list.
+  const items = resolved.length >= 4 ? resolved.slice(0, resolved.length - (resolved.length % 4)) : resolved;
 
   return (
     <section className="border-t border-white/10 py-24 max-[720px]:py-16">
@@ -118,10 +144,10 @@ export default function TechStack({
           {/* left — sticky heading, mirrors the body spread */}
           <div className="lg:sticky lg:top-28 lg:self-start">
             <Reveal>
-              <Eyebrow>Built on</Eyebrow>
+              <Eyebrow>{eyebrow}</Eyebrow>
               <h2 className="font-display text-[clamp(28px,3.4vw,42px)] font-normal leading-[1.05] tracking-[-0.025em] text-[#f5f1ea]">
-                Production-grade{" "}
-                <em className="not-italic italic text-[#a78bfa]">open stack.</em>
+                {heading}{" "}
+                <em className="not-italic italic text-[#a78bfa]">{headingEm}</em>
               </h2>
               <p className="mt-5 max-w-[420px] text-[16px] leading-[1.55] text-[#9892b0]">
                 {note}
@@ -131,7 +157,7 @@ export default function TechStack({
 
           {/* right — logo wall */}
           <Reveal>
-            <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-3 lg:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 lg:grid-cols-4">
               {items.map(({ Icon, label, color }) => (
                 <li
                   key={label}
@@ -150,7 +176,7 @@ export default function TechStack({
             </ul>
             <p className="mt-5 flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#9892b0]">
               <span className="h-px w-6 bg-[#f59e0b]" />
-              Self-hosted, swappable, no vendor lock-in
+              {footer}
             </p>
           </Reveal>
         </div>

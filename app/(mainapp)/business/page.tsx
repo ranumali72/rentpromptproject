@@ -88,13 +88,13 @@ export default function BusinessPage() {
 
           {/* animated stat strip */}
           <Reveal delay={0.1}>
-            <div className="mt-20 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 lg:grid-cols-4">
+            <div className="mt-10 sm:mt-20 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 max-[480px]:grid-cols-1 lg:grid-cols-4">
               {STATS.slice(0, 3).map((s) => (
-                <div key={s.label} className="group relative overflow-hidden bg-[#0c0518] p-7 transition-colors hover:bg-[#120822]">
+                <div key={s.label} className="group relative overflow-hidden bg-[#0c0518] p-5 sm:p-7 transition-colors hover:bg-[#120822]">
                   {/* Subtle sheen sweep on hover */}
                   <span className="pointer-events-none absolute -inset-x-20 top-0 h-[200%] w-[250%] -translate-x-full rotate-[35deg] bg-gradient-to-r from-transparent via-white/[0.03] to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full" />
                   <span className="absolute left-0 top-0 h-[2px] w-full origin-left scale-x-0 bg-gradient-to-r from-[#a78bfa] to-[#f59e0b] transition-transform duration-500 group-hover:scale-x-100" />
-                  <div className="mb-2 font-display text-[clamp(34px,3.4vw,48px)] font-normal leading-none tracking-[-0.03em] text-[#a78bfa]">
+                  <div className="mb-2 font-display text-[clamp(26px,7vw,48px)] font-normal leading-none tracking-[-0.03em] text-[#a78bfa]">
                     <CountUp to={s.to} prefix={s.prefix} suffix={s.suffix} />
                   </div>
                   <div className="text-[13px] leading-snug text-[#cdc8e0]">{s.label}</div>
