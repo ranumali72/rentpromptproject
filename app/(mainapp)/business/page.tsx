@@ -8,11 +8,16 @@ import { Reveal, Marquee, CountUp } from "./_components/motion";
 import { Btn, Eyebrow, LongArrowRight } from "./_components/ui";
 import CtaButton from "./_components/CtaButton";
 
-export const metadata: Metadata = {
-  title: "Business — RentPrompts",
-  description:
-    "One home for every RentPrompts product and service. Self-hostable AI products and an execution partner for infrastructure, agentic AI, core ML, content, automations, and on-demand talent. Trusted by 40,000+ individuals and businesses.",
-};
+import { getPageMetadata } from "@/app/utils/getPageMetadata";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return await getPageMetadata(
+    "business",
+    "Enterprise & Business AI Solutions | RentPrompts",
+    "Build and deploy secure, self-hostable AI solutions on-prem or in your cloud. Explore RentPrompts' finished products and custom services for infrastructure, agentic AI, and automations.",
+    "/business"
+  );
+}
 
 const STATS = [
   { to: 40, prefix: "", suffix: "K+", label: "Individuals & businesses trust RentPrompts" },

@@ -68,6 +68,8 @@ export type Product = {
     note: string;
     models: { icon: string; label: string }[];
   };
+  seoTitle?: string;
+  seoDescription?: string;
 };
 
 export type Service = Product;
@@ -75,6 +77,8 @@ export type Service = Product;
 export const PRODUCTS: Product[] = [
   {
     slug: "edge-ai-box",
+    seoTitle: "Edge AI Box - Secure On-Premise AI Inference | RentPrompts",
+    seoDescription: "Deploy private, low-latency AI inference at the edge with our hardware appliance. Keep your data within your security perimeter with air-gap ready support.",
     tech: {
       note: "A hardened, GPU-accelerated inference stack — containerised, air-gap ready and fully on-prem.",
       stack: ["nvidia", "linux", "docker", "kubernetes", "ollama", "pytorch", "meta", "huggingface"],
@@ -151,6 +155,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "hiringant",
+    seoTitle: "HiringAnt - Self-Hosted AI Resume Screening & Scheduler | RentPrompts",
+    seoDescription: "Screen resumes, rank candidates, and automate scheduling at scale. Deploy HiringAnt on-prem or in your cloud to reduce hiring time with complete data privacy.",
     tech: {
       note: "Self-hostable on a modern Python and TypeScript stack that drops straight into your existing ATS.",
       stack: ["python", "fastapi", "postgresql", "redis", "openai", "langchain", "nextjs", "docker"],
@@ -215,6 +221,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "prepowl",
+    seoTitle: "PrepOwl - Custom AI Tutoring & Adaptive Learning Platform | RentPrompts",
+    seoDescription: "Deliver personalized study plans and adaptive mock tests with PrepOwl. Train learners on your own proprietary content safely within your own hosting environment.",
     tech: {
       note: "An adaptive learning engine on a private, self-hostable data stack — student records never leave your control.",
       stack: ["python", "pytorch", "postgresql", "redis", "openai", "huggingface", "nextjs", "docker"],
@@ -279,6 +287,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "ai-studio",
+    seoTitle: "AI Studio - Unified AI Workspace & Governed Model Gateway | RentPrompts",
+    seoDescription: "Manage all frontier and open-source models in one secure workspace. Track real-time AI spending by team, project, and prompt while maintaining full API control.",
     tech: {
       note: "One governed gateway in front of every major model provider and open-source runtime.",
       stack: ["openai", "anthropic", "meta", "qwen", "huggingface", "ollama", "docker", "kubernetes"],
@@ -342,6 +352,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "channel-agents",
+    seoTitle: "Channel Agents - WhatsApp, Instagram & Telegram AI Assistants | RentPrompts",
+    seoDescription: "Deploy autonomous AI agents to WhatsApp, Instagram, and Telegram. Instantly support customers, capture leads, and take payments with persistent conversation memory.",
     tech: {
       note: "Real-time messaging infrastructure on the official channel APIs your customers already use.",
       stack: ["whatsapp", "instagram", "telegram", "node", "redis", "postgresql", "openai", "stripe"],
@@ -402,6 +414,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "model-apis",
+    seoTitle: "Model APIs - Pay-As-You-Go API for Text, Image, Audio & Video | RentPrompts",
+    seoDescription: "Access multiple frontier AI models with a single API key. No monthly subscriptions or seat fees—pay only for what you call with credits that never expire.",
     tech: {
       eyebrow: "Models behind the key",
       heading: "Every frontier model,",
@@ -469,6 +483,8 @@ export const PRODUCTS: Product[] = [
 export const SERVICES: Service[] = [
   {
     slug: "infrastructure",
+    seoTitle: "AI Infrastructure Setup & GPU Serving Solutions | RentPrompts",
+    seoDescription: "Provision GPUs, set up containerized model serving, and configure secure on-prem or cloud environments. Get enterprise-grade AI infrastructure tailored to your needs.",
     tech: {
       note: "Cloud-agnostic, infrastructure-as-code deployments stood up inside your security perimeter.",
       stack: ["nvidia", "linux", "docker", "kubernetes", "terraform", "aws", "gcp", "grafana"],
@@ -530,6 +546,8 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "agentic-ai",
+    seoTitle: "Agentic AI & Multi-Agent Workflow Engineering | RentPrompts",
+    seoDescription: "Build and deploy custom multi-agent workflows, intelligent chatbots, and fine-tuned models on your proprietary data. Keep humans in the loop for high-risk operations.",
     tech: {
       note: "Composable agent orchestration grounded in your own data, on cloud or on-prem.",
       stack: ["python", "langchain", "openai", "anthropic", "pytorch", "ollama", "redis", "docker"],
@@ -590,6 +608,8 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "core-ml",
+    seoTitle: "Core ML - Custom Model Training, Datasets & ML Consulting | RentPrompts",
+    seoDescription: "Develop bespoke machine learning models from the ground up. Get end-to-end dataset curation, model training, evaluation, and applied R&D services.",
     tech: {
       note: "The full ML lifecycle on a research-grade training, tracking and evaluation stack.",
       stack: ["python", "pytorch", "tensorflow", "huggingface", "sklearn", "numpy", "jupyter", "mlflow"],
@@ -651,6 +671,8 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "content",
+    seoTitle: "AI-Driven Content Creation at Scale | RentPrompts",
+    seoDescription: "Generate high-velocity, on-brand social media creatives, ad performance graphics, and product explainers with advanced multimodal AI pipelines and human quality review.",
     tech: {
       eyebrow: "Made & shipped with",
       heading: "Built for the feed,",
@@ -719,6 +741,8 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "automations",
+    seoTitle: "Custom AI Business Process Automations | RentPrompts",
+    seoDescription: "Automate lead generation, CRM sync, invoicing, and complex document parsing. Wire custom task agents directly into your existing software stack.",
     tech: {
       note: "Workflow orchestration wired into the tools your team already runs.",
       stack: ["python", "n8n", "zapier", "hubspot", "salesforce", "stripe", "slack", "postgresql"],
@@ -779,6 +803,8 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "talent",
+    seoTitle: "Vetted AI Engineers & Builders on Demand | RentPrompts",
+    seoDescription: "Hire from our global network of 31,000+ vetted AI developers, researchers, and automation experts. Flexible project-based, part-time, or full-time staffing.",
     tech: {
       eyebrow: "Fluent in",
       heading: "The tools the bench",
