@@ -194,3 +194,79 @@ span .rich-text-styled[style*="--bg-color"],
 p .rich-text-styled[style*="--bg-color"] {
   background-color: var(--bg-color) !important;
 }
+
+/* ── Table styles ──────────────────────────────────────────────────────────── */
+/* Quill editor tables */
+.ql-editor table {
+  border-collapse: collapse !important;
+  width: 100% !important;
+  margin: 1rem 0 1.5rem 0 !important;
+  border: 1px solid #4a5568 !important;
+}
+.ql-editor table th,
+.ql-editor table td {
+  border: 1px solid #4a5568 !important;
+  padding: 8px 12px !important;
+  text-align: left !important;
+}
+.ql-editor table thead tr,
+.ql-editor table th {
+  background-color: rgba(99, 102, 241, 0.2) !important;
+  font-weight: bold !important;
+}
+
+/* Public blog rendered tables (via rawHtml block) */
+
+/* Scrollable wrapper — handles overflow on narrow screens without breaking the table layout */
+.rich-text-raw-html {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1rem 0 1.5rem 0;
+}
+
+.rich-text-raw-html table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 500px;       /* prevents collapse on very narrow screens */
+  table-layout: auto;     /* let columns size to their content */
+  border: 1px solid #4a5568;
+}
+
+.rich-text-raw-html table th,
+.rich-text-raw-html table td {
+  border: 1px solid #4a5568;
+  padding: 10px 16px;
+  text-align: left;
+  vertical-align: top;
+  white-space: normal;    /* allow text to wrap inside cells */
+  line-height: 1.55;
+  font-size: 0.95rem;
+}
+
+/* First column (e.g. "Audience") — fixed narrower width so the second column gets more space */
+.rich-text-raw-html table td:first-child,
+.rich-text-raw-html table th:first-child {
+  width: 30%;
+  font-weight: 600;
+}
+
+.rich-text-raw-html table thead tr,
+.rich-text-raw-html table th {
+  background-color: rgba(99, 102, 241, 0.18);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.rich-text-raw-html table tbody tr {
+  border-bottom: 1px solid #4a5568;
+}
+
+.rich-text-raw-html table tbody tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.rich-text-raw-html table tbody tr:hover {
+  background-color: rgba(99, 102, 241, 0.07);
+  transition: background-color 0.15s ease;
+}
+
