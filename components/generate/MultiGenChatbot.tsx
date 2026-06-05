@@ -2943,26 +2943,26 @@ export const MultiGenChatbot = ({
                   whileHover={{ x: -4, scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={onBack}
-                  className="flex items-center justify-center gap-2 w-12 h-12 sm:w-auto sm:h-auto sm:px-4 sm:py-2 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-2xl sm:rounded-full text-sm font-medium transition-colors shadow-xl backdrop-blur-md border border-border/50"
+                  className="flex items-center justify-center gap-2 w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-xl sm:rounded-full text-sm font-medium transition-colors shadow-xl backdrop-blur-md border border-border/50"
                 >
-                  <ChevronDown className="w-6 h-6 sm:w-4 sm:h-4 rotate-90" />
+                  <ChevronDown className="w-4 h-4 sm:w-4 sm:h-4 rotate-90" />
                   <span className="hidden sm:inline">Back</span>
                 </motion.button>
 
                 <button
                   onClick={() => setIsSidebarOpen(true)}
-                  className="md:hidden flex items-center justify-center w-12 h-12 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-2xl transition-colors shadow-xl backdrop-blur-md border border-border/50"
+                  className="md:hidden flex items-center justify-center w-9 h-9 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-xl transition-colors shadow-xl backdrop-blur-md border border-border/50"
                 >
-                  <Menu className="w-6 h-6" />
+                  <Menu className="w-4 h-4" />
                 </button>
 
                 {/* Mobile New Chat Button */}
                 <button
                   onClick={handleNewChat}
-                  className="md:hidden flex items-center justify-center w-12 h-12 bg-primary/90 hover:bg-primary text-primary-foreground rounded-2xl transition-colors shadow-xl backdrop-blur-md border border-primary/50"
+                  className="md:hidden flex items-center justify-center w-9 h-9 bg-primary/90 hover:bg-primary text-primary-foreground rounded-xl transition-colors shadow-xl backdrop-blur-md border border-primary/50"
                   title="New Chat"
                 >
-                  <SquarePen className="w-5 h-5" />
+                  <SquarePen className="w-4 h-4" />
                 </button>
               </div>
             )}

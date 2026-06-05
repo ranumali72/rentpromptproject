@@ -926,7 +926,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     id="mobile-chat-textarea"
                     rows={1}
                     placeholder="Message…"
-                    className="w-full bg-transparent border-none outline-none focus:ring-0 text-[16px] resize-none pr-9 py-3.5 placeholder:text-muted-foreground/50 shadow-none overflow-y-auto leading-snug max-h-[120px] self-center"
+                    className="w-full bg-transparent border-none outline-none focus:ring-0 text-[16px] resize-none pr-9 py-3.5 placeholder:text-muted-foreground/70 shadow-none overflow-y-auto leading-snug max-h-[120px] self-center"
                     style={{ boxShadow: "none", scrollbarWidth: "none" as const, ...(isExpanded ? { height: "220px", maxHeight: "220px" } : {}) }}
                     value={prompt}
                     onInput={(e) => {

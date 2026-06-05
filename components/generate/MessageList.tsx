@@ -32,6 +32,56 @@ import { WebSearchSources } from "@/components/generate/WebSearchSources";
 import { Message } from "./MultiGenChatbot"; // Ensure this is exported from parent or types file
 import axios from "axios";
 
+async function shareMediaFile(
+  url: string,
+  filename: string,
+  title: string,
+  text: string,
+): Promise<void> {
+  try {
+    const isExternal = url.startsWith("http") && !url.includes(window.location.host);
+    const proxyUrl = isExternal
+      ? `/api/download-proxy?url=${encodeURIComponent(url)}`
+      : url;
+    const response = await fetch(proxyUrl);
+    const blob = await response.blob();
+    const file = new File([blob], filename, { type: blob.type });
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title, text });
+      } catch (e: any) {
+        if (e?.name !== "AbortError") {
+          // File share failed for non-cancel reason, try image clipboard fallback
+          if (blob.type.startsWith("image/") && navigator.clipboard?.write) {
+            await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
+            toast.success("Image copied to clipboard!");
+          }
+        }
+      }
+      return;
+    }
+    if (blob.type.startsWith("image/") && navigator.clipboard?.write) {
+      await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
+      toast.success("Image copied to clipboard!");
+      return;
+    }
+  } catch {
+    // file fetch failed, fall through to URL share
+  }
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text, url });
+    } catch {
+      // user cancelled or share failed — no toast
+    }
+    return;
+  }
+  if (navigator.clipboard) {
+    await navigator.clipboard.writeText(url);
+    toast.success("Link copied!");
+  }
+}
+
 const DownloadButton = ({ onDownload }: { onDownload: () => void }) => {
   const [isDownloading, setIsDownloading] = useState(false);
 
@@ -615,18 +665,9 @@ export const MessageList = memo(function MessageList({
                       {/* Share */}
                       <button
                         onClick={async () => {
-                          if (navigator.share) {
-                            try {
-                              await navigator.share({
-                                title: "AI Generated Image",
-                                text: "Check out this AI generated image!",
-                                url: msg.content,
-                              });
-                            } catch (err) {
-                              navigator.clipboard.writeText(msg.content);
-                              toast.success("Link copied!");
-                            }
-                          } else {
+                          try {
+                            await shareMediaFile(msg.content, "shared-image.jpg", "AI Generated Image", "Check out this AI generated image!");
+                          } catch {
                             navigator.clipboard.writeText(msg.content);
                             toast.success("Link copied!");
                           }
@@ -741,19 +782,17 @@ export const MessageList = memo(function MessageList({
                         onClick={async () => {
                           if (navigator.share) {
                             try {
-                              await navigator.share({
-                                title: "AI Generated Video",
-                                text: "Check out this AI generated video!",
-                                url: msg.content,
-                              });
-                            } catch (err) {
-                              navigator.clipboard.writeText(msg.content);
-                              toast.success("Link copied!");
+                              await navigator.share({ title: "AI Generated Video", text: "Check out this AI generated video!", url: msg.content });
+                            } catch (e: any) {
+                              if (e?.name !== "AbortError") {
+                                navigator.clipboard.writeText(msg.content);
+                                toast.success("Link copied!");
+                              }
                             }
-                          } else {
-                            navigator.clipboard.writeText(msg.content);
-                            toast.success("Link copied!");
+                            return;
                           }
+                          navigator.clipboard.writeText(msg.content);
+                          toast.success("Link copied!");
                         }}
                         className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
                         title="Share"
@@ -875,19 +914,17 @@ export const MessageList = memo(function MessageList({
                         onClick={async () => {
                           if (navigator.share) {
                             try {
-                              await navigator.share({
-                                title: "AI Generated Audio",
-                                text: "Check out this AI generated audio!",
-                                url: msg.content,
-                              });
-                            } catch (err) {
-                              navigator.clipboard.writeText(msg.content);
-                              toast.success("Link copied!");
+                              await navigator.share({ title: "AI Generated Audio", text: "Check out this AI generated audio!", url: msg.content });
+                            } catch (e: any) {
+                              if (e?.name !== "AbortError") {
+                                navigator.clipboard.writeText(msg.content);
+                                toast.success("Link copied!");
+                              }
                             }
-                          } else {
-                            navigator.clipboard.writeText(msg.content);
-                            toast.success("Link copied!");
+                            return;
                           }
+                          navigator.clipboard.writeText(msg.content);
+                          toast.success("Link copied!");
                         }}
                         className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
                         title="Share"
