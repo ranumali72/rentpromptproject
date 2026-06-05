@@ -13,7 +13,7 @@ import { getPageMetadata } from "@/app/utils/getPageMetadata";
 export async function generateMetadata(): Promise<Metadata> {
   return await getPageMetadata(
     "business",
-    "Enterprise & Business AI Solutions | RentPrompts",
+    "Enterprise AI Solutions | RentPrompts",
     "Build and deploy secure, self-hostable AI solutions on-prem or in your cloud. Explore RentPrompts' finished products and custom services for infrastructure, agentic AI, and automations.",
     "/business"
   );

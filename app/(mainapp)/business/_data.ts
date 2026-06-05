@@ -483,7 +483,7 @@ export const PRODUCTS: Product[] = [
 export const SERVICES: Service[] = [
   {
     slug: "infrastructure",
-    seoTitle: "AI Infrastructure Setup & GPU Serving Solutions | RentPrompts",
+    seoTitle: "AI Infrastructure Setup | RentPrompts",
     seoDescription: "Provision GPUs, set up containerized model serving, and configure secure on-prem or cloud environments. Get enterprise-grade AI infrastructure tailored to your needs.",
     tech: {
       note: "Cloud-agnostic, infrastructure-as-code deployments stood up inside your security perimeter.",
