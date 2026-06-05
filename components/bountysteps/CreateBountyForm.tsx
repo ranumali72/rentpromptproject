@@ -77,7 +77,7 @@ const CreateBountyForm = () => {
   }
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 py-8 mb-6 mt-10">
+    <div className="w-full max-w-7xl mx-auto px-4 py-8 mb-4 mt-10">
       <div className="bg-background rounded-[2rem] p-3 md:p-8 flex flex-col lg:flex-row items-center justify-between gap-12 border border-border shadow-2xl relative overflow-hidden">
 
         {/* Background glows */}

@@ -84,6 +84,8 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
   }, [bounty, user])
 
   const message = async () => {
+    if (isApplicantsLimitReached) return
+
     const currentDate = new Date()
     const bountyDate = new Date(bounty.completionDate)
     const completionDateTime = new Date(bountyDate).setHours(0, 0, 0, 0)
@@ -274,8 +276,8 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
             {!isCompleted && !isExpired && !isApplyExpired ? (
               <div className="flex flex-row items-start">
                 <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                  <DialogTrigger asChild>
-                    <div className="relative flex items-center w-full group">
+                  <div className="relative flex items-center w-full group">
+                    <DialogTrigger asChild>
                       <Button
                         onClick={message}
                         variant="default"
@@ -294,6 +296,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
                           'Apply'
                         )}
                       </Button>
+                    </DialogTrigger>
 
                       {isApplicantsLimitReached && !isApplied && (
                         <div className="absolute hidden group-hover:block right-0 md:left-1/3 transform md:-translate-x-1/2 z-30 top-8">
@@ -340,7 +343,6 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
                           )
                         })}
                     </div>
-                  </DialogTrigger>
 
                   <DialogContent className="sm:max-w-[425px] text-center justify-between font-bold shadow-md">
                     <DialogHeader>

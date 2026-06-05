@@ -514,7 +514,7 @@ const Checkout = () => {
     // }
 
     if (packageName === "Enterprice") {
-      router.push("/aboutus#write-to-us");
+      router.push("/contact-us#write-to-us");
     } else {
         setProcessingPayment('PHONEPE');
              if (type === 'workshop') {

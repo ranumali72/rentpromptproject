@@ -184,7 +184,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
               <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
                 <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={10} height={10} className="object-contain" />
                 <span className="text-[10px] font-medium text-amber-600">
-                  {parseFloat(((m.outputTokenRate || m.inputTokenRate || m.baseImageRate || m.costPerSecond || m.cost || 0) + (m.commision || 0)).toFixed(2))}
+                  {parseFloat(((m.outputTokenRate || m.inputTokenRate || m.baseImageRate || m.costPerSecond) ? (m.outputTokenRate || m.inputTokenRate || m.baseImageRate || m.costPerSecond) + (m.commision || 0) : m.cost || 0).toFixed(2))}
                   <span className="text-amber-500/70 ml-0.5">{getPriceUnit(m)}</span>
                 </span>
               </div>
@@ -294,7 +294,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-2 py-1 rounded-full">
                       <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={12} height={12} className="object-contain" />
                       <span className="text-xs font-medium text-amber-600">
-                        {parseFloat(((m.outputTokenRate || m.inputTokenRate || m.baseImageRate || m.costPerSecond || m.cost || 0) + (m.commision || 0)).toFixed(2))}
+                        {parseFloat(((m.outputTokenRate || m.inputTokenRate || m.baseImageRate || m.costPerSecond) ? (m.outputTokenRate || m.inputTokenRate || m.baseImageRate || m.costPerSecond) + (m.commision || 0) : m.cost || 0).toFixed(2))}
                         <span className="text-amber-500/70 ml-0.5">{getPriceUnit(m)}</span>
                       </span>
                     </div>
@@ -926,7 +926,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     id="mobile-chat-textarea"
                     rows={1}
                     placeholder="Message…"
-                    className="w-full bg-transparent border-none outline-none focus:ring-0 text-[16px] resize-none pr-9 py-3.5 placeholder:text-muted-foreground/50 shadow-none overflow-y-auto leading-snug max-h-[120px] self-center"
+                    className="w-full bg-transparent border-none outline-none focus:ring-0 text-[16px] resize-none pr-9 py-3.5 placeholder:text-muted-foreground/70 shadow-none overflow-y-auto leading-snug max-h-[120px] self-center"
                     style={{ boxShadow: "none", scrollbarWidth: "none" as const, ...(isExpanded ? { height: "220px", maxHeight: "220px" } : {}) }}
                     value={prompt}
                     onInput={(e) => {

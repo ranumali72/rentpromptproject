@@ -135,13 +135,27 @@ function VideoUploader({
 
   return (
     <div className="mb-8">
-      <label
-        htmlFor="video"
-        className="card-title text-card-foreground font-bold mb-2 block"
-      >
-        Upload Video
-        {model.videoinput && !model.videoinputopt && <span className="text-red-500">*</span>}
-      </label>
+      <div className="flex justify-between items-center mb-2">
+        <label
+          htmlFor="video"
+          className="card-title text-card-foreground font-bold block"
+        >
+          Upload Video
+          {model.videoinput && !model.videoinputopt && <span className="text-red-500">*</span>}
+        </label>
+        {(base64Video || uploadedFileName) ? (
+          <button 
+            type="button" 
+            onClick={(e) => {
+              e.preventDefault();
+              resetFile();
+            }} 
+            className="text-[11px] font-medium text-red-500/70 hover:text-red-500 transition-colors"
+          >
+            Remove
+          </button>
+        ) : null}
+      </div>
       <div
         className={`card-border-enhanced bg-card flex items-center justify-center w-full h-48 border border-dashed rounded-xl transition-shadow duration-300 ${
           isDragOver ? "bg-secondary border-card-foreground shadow-lg" : ""
