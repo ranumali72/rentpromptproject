@@ -81,7 +81,9 @@ const page = async ({ params }: PageProps) => {
   ] = await Promise.allSettled([
     fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-user-approved-rapps/${userId}?limit=12`),
     fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-user-approved-products/${userId}?limit=12`),
-    fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/get-user-approved-blogs/${userId}?limit=12`),
+    fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/get-user-approved-blogs/${userId}?limit=12`, {
+      headers: { Cookie: cookieHeader },
+    }),
     fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/get-user-approved-courses/${userId}?limit=12`),
     fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/get-user-approved-bounties/${userId}?limit=12`),
     fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/community-generations/get-user-approved-remixes/${userId}?limit=12`)

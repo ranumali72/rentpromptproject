@@ -17,7 +17,9 @@ const Blog = ({ initialItems, user, totalDocs, userId, apiEndpoint }) => {
     setLoading(true);
     try {
       const nextPage = page + 1;
-      const res = await fetch(`${apiEndpoint}/${userId}?page=${nextPage}&limit=12`);
+      const res = await fetch(`${apiEndpoint}/${userId}?page=${nextPage}&limit=12`, {
+        credentials: "include",
+      });
       const data = await res.json();
       
       if (data.docs && data.docs.length > 0) {
