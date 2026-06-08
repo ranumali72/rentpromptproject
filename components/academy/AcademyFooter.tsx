@@ -257,7 +257,7 @@ const AcademyFooter = ({ courseId }: { courseId?: string }) => {
                 {/* <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground transition-colors"
-                  href="/aboutus#write-to-us"
+                  href="/contact-us#write-to-us"
                 >
                   Contact Us
                 </Link> */}

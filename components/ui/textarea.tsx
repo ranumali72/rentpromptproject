@@ -86,7 +86,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
               focus-visible:outline-none focus-visible:ring-[2px] focus-visible:ring-muted-foreground
               disabled:cursor-not-allowed disabled:opacity-50
               dark:shadow-[0px_0px_1px_1px_var(--neutral-700)]
-              group-hover/input:shadow-none transition duration-400`,
+              group-hover/input:shadow-none transition duration-300`,
             className
           )}
           style={{
@@ -117,15 +117,16 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         {shouldShowToggle && (
           <button
             type="button"
+            aria-label={isExpanded ? "Collapse text" : "Expand text"}
             onClick={() => {
               setIsExpanded(!isExpanded);
             }}
             className="absolute bottom-2 right-2 flex items-center bg-slate-300 text-black font-bold rounded-sm"
           >
             {isExpanded ? (
-              <ChevronUpIcon className="w-4 h-4 font-bold text-white bg-indigo-400" />
+              <ChevronUpIcon className="w-4 h-4 font-bold text-white bg-indigo-500 rounded-full cursor-pointer" />
             ) : (
-              <ChevronDownIcon className="w-4 h-4 font-bold text-white bg-indigo-400" />
+              <ChevronDownIcon className="w-4 h-4 font-bold text-white bg-indigo-500 rounded-full cursor-pointer" />
             )}
           </button>
         )}

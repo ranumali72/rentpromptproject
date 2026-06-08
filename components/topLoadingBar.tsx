@@ -6,6 +6,17 @@ import "../app/globals.css";
 
 NProgress.configure({ showSpinner: false, trickleSpeed: 200 });
 
+const isBusinessRoute = (path: string | null | undefined) => {
+  if (!path) return false;
+  const cleanPath = path.split('?')[0].split('#')[0];
+  return (
+    cleanPath === "/business" ||
+    cleanPath.startsWith("/business/") ||
+    cleanPath === "business" ||
+    cleanPath.startsWith("business/")
+  );
+};
+
 const TopLoadingBar = () => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -17,6 +28,12 @@ const TopLoadingBar = () => {
     // Skip on initial page load
     if (isInitialLoad.current) {
       isInitialLoad.current = false;
+      return;
+    }
+
+    if (isBusinessRoute(pathname)) {
+      NProgress.done();
+      isNavigating.current = false;
       return;
     }
 
@@ -60,6 +77,9 @@ const TopLoadingBar = () => {
 
       // Skip mailto, tel, etc.
       if (href.includes(":") && !href.startsWith("/")) return;
+
+      // Skip if it's a business route
+      if (isBusinessRoute(href)) return;
 
       // Skip if it's the same page (including search params)
       const currentPath = window.location.pathname + window.location.search;

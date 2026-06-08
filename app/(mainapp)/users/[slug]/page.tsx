@@ -41,6 +41,8 @@ const page = async ({ params }: PageProps) => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
 
+  const cookieHeader = nextCookies.getAll().map(c => `${c.name}=${c.value}`).join('; ');
+
   const { slug } = params;
   const decodedSlug = decodeURIComponent(slug);
 

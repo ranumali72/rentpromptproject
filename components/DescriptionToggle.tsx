@@ -1,19 +1,57 @@
 // DescriptionToggle.jsx
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import "react-quill/dist/quill.snow.css";
 
+const COLLAPSED_HEIGHT_EM = 14;
+
 const DescriptionToggle = ({ description = "" }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const innerContentRef = useRef<HTMLDivElement | null>(null);
 
   const toggleDescription = (e: React.MouseEvent) => {
     e.preventDefault();
     setIsExpanded((prev) => !prev);
   };
 
-  const isLong = description.length > 400;
+  useEffect(() => {
+    const element = contentRef.current;
+    const innerElement = innerContentRef.current;
+
+    if (!element || !innerElement) return;
+
+    const checkOverflow = () => {
+      const fontSize = Number.parseFloat(window.getComputedStyle(element).fontSize) || 16;
+      const collapsedHeight = fontSize * COLLAPSED_HEIGHT_EM;
+      const contentHeight = innerElement.scrollHeight;
+      const hasOverflow = contentHeight > collapsedHeight + 1;
+
+      setIsOverflowing(hasOverflow);
+    };
+
+    checkOverflow();
+
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", checkOverflow);
+      return () => window.removeEventListener("resize", checkOverflow);
+    }
+
+    const resizeObserver = new ResizeObserver(() => {
+      checkOverflow();
+    });
+
+    resizeObserver.observe(element);
+    window.addEventListener("resize", checkOverflow);
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", checkOverflow);
+    };
+  }, [description]);
 
   return (
     <div className="text-base text-muted-foreground w-full rentprompts-quill-renderer">
@@ -61,18 +99,24 @@ const DescriptionToggle = ({ description = "" }) => {
         }
       `}</style>
       <div
-        className={`w-full relative transition-all duration-300 ql-snow ${
-          !isExpanded && isLong
-            ? "line-clamp-6 overflow-hidden max-h-[14em]"
-            : "max-h-full"
-        }`}
+        ref={contentRef}
+        className="w-full relative transition-all duration-300 ql-snow"
+        style={
+          !isExpanded
+            ? {
+                maxHeight: `${COLLAPSED_HEIGHT_EM}em`,
+                overflow: "hidden",
+              }
+            : undefined
+        }
       >
         <div
+          ref={innerContentRef}
           className="ql-editor px-0 py-0"
           dangerouslySetInnerHTML={{ __html: description }}
         />
       </div>
-      {isLong && (
+      {isOverflowing && (
         <button
           onClick={toggleDescription}
           className="p-0 min-h-0 text-primary hover:underline focus:outline-none text-sm font-semibold inline-block"

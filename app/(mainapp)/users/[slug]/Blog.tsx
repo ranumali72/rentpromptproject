@@ -50,7 +50,9 @@ const Blog = ({ initialItems, user, totalDocs, userId, apiEndpoint }) => {
             showCostInfo={false}
             name={blog.title}
             description={blog.content.substring(0, 250) + "..."}
-            // isBlog={true} 
+            isBlog={true}
+            likes={blog.likeCount || 0}
+            isLiked={blog.isLiked}
             images={
               blog.images?.[0]?.image?.sizes?.thumbnail?.url ||
               blog.images?.[0]?.image?.url || placeholderImg

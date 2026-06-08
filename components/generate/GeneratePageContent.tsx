@@ -22,7 +22,7 @@ export default function GeneratePageContent({
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  console.log("initial trending:", initialTrending)
+  
 
   // Redirect ?fullchat / ?chatId to dedicated ai-chat page
   useEffect(() => {
