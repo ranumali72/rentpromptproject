@@ -271,7 +271,7 @@ export default function CreateAiAppForm() {
       catch { toast.error('Failed to load models.') }
       finally { setModelsLoading(false) }
     })()
-  }, [user, isLoadingUser])
+  }, [user?.id, isLoadingUser])
 
   useEffect(() => {
     if (!isClient) return
@@ -342,7 +342,7 @@ export default function CreateAiAppForm() {
         } catch {}
       }
     }
-  }, [isClient, editId, user])
+  }, [isClient, editId, user?.id])
 
   useEffect(() => {
     if (!isClient || editId) return
