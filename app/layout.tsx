@@ -2,9 +2,13 @@
 import "./globals.css";
 import "../components/Render/global.css";
 import type { Metadata } from "next";
-import { Cabin } from "next/font/google";
+import localFont from "next/font/local";
 import { Providers } from "@/components/Providers";
-const cabin = Cabin({ subsets: ["latin"], display: "block" });
+const cabin = localFont({
+  src: "./fonts/Cabin.woff2",
+  display: "block",
+  fallback: ["system-ui", "sans-serif"],
+});
 import { Toaster } from "sonner";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";

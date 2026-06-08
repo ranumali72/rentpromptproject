@@ -52,15 +52,18 @@ export function MediaActionsDropdown({
           <Share2 className="mr-2 h-4 w-4" />
           <span>Share</span>
         </DropdownMenuItem>
-        <SaveMediaButton
-          output={output}
-          mediaType={mediaType}
-          sourceType={sourceType}
-          modelName={modelName}
-          user={user}
-          asDropdownItem
-          onSuccessfulSave={handleSuccessfulSave}
-        />
+        {/* Save requires an account — only show when the user is logged in */}
+        {user && (
+          <SaveMediaButton
+            output={output}
+            mediaType={mediaType}
+            sourceType={sourceType}
+            modelName={modelName}
+            user={user}
+            asDropdownItem
+            onSuccessfulSave={handleSuccessfulSave}
+          />
+        )}
         {mediaType === "image" && onUseAsInput && (
           <DropdownMenuItem onClick={onUseAsInput} className="cursor-pointer">
             <ImagePlus className="mr-2 h-4 w-4" />

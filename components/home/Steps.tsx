@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, useLayoutEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { User, Wallet, Rocket, Trophy, ShieldCheck } from "lucide-react";
+import { User, Rocket, Trophy, ShieldCheck } from "lucide-react";
 
 const AUTO_ADVANCE_MS = 3000;
 
@@ -234,7 +234,7 @@ export default function FourStepsSection() {
         <div className="flex-1 w-full">
           <div className="relative w-full">
             <div
-              className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0f0a1e] min-h-[360px] sm:min-h-[400px]"
+              className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0f0a1e] min-h-[200px]"
               style={cardHeight ? { height: `${cardHeight}px` } : undefined}
             >
               <AnimatePresence mode="wait">

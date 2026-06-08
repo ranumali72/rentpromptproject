@@ -30,8 +30,7 @@ function stripMarkdown(text: string) {
   return text
     .replace(/#{1,6}\s+/g, '').replace(/\*\*(.*?)\*\*/g, '$1')
     .replace(/\*(.*?)\*/g, '$1').replace(/`{1,3}(.*?)`{1,3}/g, '$1')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[-*+]\s/g, '')
-    .replace(/\n{2,}/g, ' ').replace(/\n/g, ' ').trim()
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[-*+]\s/g, '').trim()
 }
 
 function calcDaysLeft(dateStr: string) {
@@ -43,7 +42,7 @@ function calcDaysLeft(dateStr: string) {
 function BountyPreview({ formData }: { formData: any }) {
   const usd = joulesAsUSD(Number(formData.estimatedPrice) || 0)
   const preview = stripMarkdown(formData.content || '')
-  const descPreview = preview.length > 150 ? preview.slice(0, 150) + '…' : preview
+  const descPreview = preview
   const dl = calcDaysLeft(formData.completionDate)
   const isEmpty = !formData.title && !formData.content && !formData.estimatedPrice
   const hasPrice = formData.estimatedPrice && Number(formData.estimatedPrice) > 0
@@ -81,6 +80,26 @@ function BountyPreview({ formData }: { formData: any }) {
         <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Live Preview</span>
         <div className="flex-1 h-px bg-border/60" />
         <span className="text-[10px] text-muted-foreground/60 font-medium">Draft</span>
+      </div>
+
+      {/* Progress bar */}
+      <div className="rounded-xl border border-border bg-secondary/10 px-4 py-3 space-y-2">
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Completeness</p>
+          <span className={`text-xs font-bold tabular-nums ${pct === 100 ? 'text-primary' : 'text-muted-foreground'}`}>{pct}%</span>
+        </div>
+        <div className="h-1.5 rounded-full bg-border overflow-hidden">
+          <div
+            className="h-full rounded-full transition-all duration-500"
+            style={{ width: `${pct}%`, background: pct === 100 ? 'var(--gradient-primary, hsl(var(--primary)))' : 'hsl(var(--primary) / 0.7)' }}
+          />
+        </div>
+        {pct === 100 && (
+          <p className="text-[11px] text-primary flex items-center gap-1">
+            <CheckCircle2 className="w-3 h-3 flex-shrink-0" />
+            All fields complete — ready to publish!
+          </p>
+        )}
       </div>
 
       {/* Card */}
@@ -123,7 +142,7 @@ function BountyPreview({ formData }: { formData: any }) {
                     src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                     alt="Joules" width={18} height={18} className="w-4 h-4 flex-shrink-0"
                   />
-                  <span className="text-xl font-extrabold text-primary tabular-nums leading-none">
+                  <span className="text-xl font-extrabold text-white tabular-nums leading-none">
                     {Number(formData.estimatedPrice).toLocaleString()}
                   </span>
                 </div>
@@ -137,7 +156,10 @@ function BountyPreview({ formData }: { formData: any }) {
           </div>
 
           {formData.title ? (
-            <h3 className="text-base font-bold text-foreground leading-snug line-clamp-2 mb-2 capitalize">
+            <h3 
+              className="text-base font-bold text-foreground leading-snug mb-2 capitalize"
+              style={{ wordBreak: 'break-all', whiteSpace: 'normal', overflowWrap: 'anywhere' }}
+            >
               {formData.title}
             </h3>
           ) : (
@@ -145,7 +167,12 @@ function BountyPreview({ formData }: { formData: any }) {
           )}
 
           {descPreview ? (
-            <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2 pb-4">{descPreview}</p>
+            <p 
+              className="text-sm text-muted-foreground leading-relaxed pb-4"
+              style={{ wordBreak: 'break-word', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
+            >
+              {descPreview}
+            </p>
           ) : (
             <div className="space-y-1.5 pb-4">
               <div className="h-3.5 w-full bg-muted/30 rounded animate-pulse" />
@@ -180,7 +207,7 @@ function BountyPreview({ formData }: { formData: any }) {
                 {hasPrice ? (
                   <div className="flex items-center gap-1.5">
                     <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={14} height={14} className="w-3.5 h-3.5 flex-shrink-0" />
-                    <span className="text-sm font-bold text-primary tabular-nums">{Number(formData.estimatedPrice).toLocaleString()} J</span>
+                    <span className="text-sm font-bold text-white tabular-nums">{Number(formData.estimatedPrice).toLocaleString()} Joules</span>
                   </div>
                 ) : <span className="text-xs text-muted-foreground/60 italic">Not set</span>}
               </div>
@@ -218,25 +245,7 @@ function BountyPreview({ formData }: { formData: any }) {
         </div>
       )}
 
-      {/* Progress bar */}
-      <div className="rounded-xl border border-border bg-secondary/10 px-4 py-3 space-y-2">
-        <div className="flex items-center justify-between">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Completeness</p>
-          <span className={`text-xs font-bold tabular-nums ${pct === 100 ? 'text-primary' : 'text-muted-foreground'}`}>{pct}%</span>
-        </div>
-        <div className="h-1.5 rounded-full bg-border overflow-hidden">
-          <div
-            className="h-full rounded-full transition-all duration-500"
-            style={{ width: `${pct}%`, background: pct === 100 ? 'var(--gradient-primary, hsl(var(--primary)))' : 'hsl(var(--primary) / 0.7)' }}
-          />
-        </div>
-        {pct === 100 && (
-          <p className="text-[11px] text-primary flex items-center gap-1">
-            <CheckCircle2 className="w-3 h-3 flex-shrink-0" />
-            All fields complete — ready to publish!
-          </p>
-        )}
-      </div>
+
     </div>
   )
 }
@@ -641,7 +650,7 @@ export default function CreateBountyForm() {
                     type="button"
                     onClick={() => !isUseCasesLoading && setCatOpen(o => !o)}
                     className={`w-full h-10 flex items-center justify-between gap-2 rounded-md border px-3 text-sm transition-all ${
-                      catOpen ? 'bg-background border-primary/50 ring-2 ring-primary/30' : 'bg-background border-border hover:border-primary/40'
+                      catOpen ? 'bg-background border-primary/50 ring-2 ring-muted-foreground' : 'bg-background border-border hover:border-primary/40'
                     } ${isUseCasesLoading ? 'opacity-60 cursor-wait' : 'cursor-pointer'}`}
                   >
                     <span className="flex items-center gap-2 min-w-0">
@@ -804,7 +813,7 @@ export default function CreateBountyForm() {
                         handleUploadFile({ event: { target: { files: e.dataTransfer.files } } as any, updateFileState: () => {}, setLoading: setFileLoading, updateFormData: setFormData, updateErrors: setErrors, allowedFileTypes: ['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','text/plain','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'], maxFileSize: 50*1024*1024 })
                       }}
                       onClick={() => { if (!isDisabledField) fileInputRef.current?.click() }}
-                      className={`relative flex flex-col items-center justify-center w-full h-36 border-2 border-dashed rounded-xl cursor-pointer transition-all duration-200 ${isDragging ? 'border-primary bg-primary/5' : 'border-border bg-background hover:border-primary/50 hover:bg-muted/40'} ${isDisabledField ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}`}
+                      className={`relative flex flex-col items-center justify-center w-full h-36 border-2 border-dashed rounded-xl cursor-pointer transition-all duration-200 ${isDragging ? 'border-primary bg-primary/5' : 'border-border bg-background hover:border-muted-foreground  hover:bg-muted/40'} ${isDisabledField ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}`}
                     >
                       {fileLoading ? (
                         <div className="flex flex-col items-center gap-2">
@@ -858,7 +867,7 @@ export default function CreateBountyForm() {
                 <label htmlFor="terms" className="text-sm text-foreground cursor-pointer leading-relaxed">
                   I agree to the{' '}
                   <Link href="/bountytandc" target="_blank" className="text-primary hover:underline font-medium">
-                    Bounty Terms and Conditions
+                    bounty terms and conditions
                   </Link>
                 </label>
               </div>

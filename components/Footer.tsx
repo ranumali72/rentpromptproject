@@ -263,6 +263,15 @@ const Footer = () => {
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
+                  href="/business"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Business
+                </Link>
+                <Link
+                  prefetch={true}
+                  className="text-muted-foreground hover:text-secondary-foreground "
                   href="/apidocs"
                 >
                   API Docs
@@ -300,7 +309,7 @@ const Footer = () => {
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "
-                  href="/aboutus#write-to-us"
+                  href="/contact-us#write-to-us"
                 >
                   Contact Us
                 </Link>

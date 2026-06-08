@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react'
 import BountyCard from '@/components/bountysteps/BountyCard'
-import { Search, X, SlidersHorizontal, ArrowUpDown, LayoutGrid } from 'lucide-react'
+import { Search, X, SlidersHorizontal, ArrowUpDown, LayoutGrid, ChevronDown } from 'lucide-react'
 import { useBountyTracking } from '@/hooks/useBountyTracking'
 
 interface BountyFiltersCardsProps {
@@ -124,22 +124,55 @@ const BountyFiltersCards = ({ user }: BountyFiltersCardsProps) => {
   const [limit]                                 = useState(10)
   const [hasMore, setHasMore]                   = useState(true)
   const [isLoadingMore, setIsLoadingMore]       = useState(false)
+  const [categories, setCategories]             = useState<{ value: string; label: string }[]>([])
+  const [catsLoading, setCatsLoading]           = useState(true)
 
   const lastBountyRef   = useRef<HTMLDivElement | null>(null)
   const searchInputRef  = useRef<HTMLInputElement>(null)
   const sortDropdownRef = useRef<HTMLDivElement>(null)
+  const catDropdownRef  = useRef<HTMLDivElement>(null)
   const searchTimerRef  = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [sortOpen, setSortOpen] = useState(false)
+  const [catOpen, setCatOpen]   = useState(false)
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (sortDropdownRef.current && !sortDropdownRef.current.contains(e.target as Node)) setSortOpen(false)
+      if (catDropdownRef.current  && !catDropdownRef.current.contains(e.target  as Node)) setCatOpen(false)
     }
     document.addEventListener('mousedown', handler)
     return () => {
       document.removeEventListener('mousedown', handler)
       if (searchTimerRef.current) clearTimeout(searchTimerRef.current)
     }
+  }, [])
+
+  // ── Fetch categories from useCases collection ─────────────────────────────
+  useEffect(() => {
+    const fetchCategories = async () => {
+      setCatsLoading(true)
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/useCases?depth=0&limit=100`)
+        const json = await res.json()
+        if (json?.docs) {
+          const dynamic = json.docs.map((uc: any) => ({ value: uc.value, label: uc.label }))
+          setCategories([{ value: 'all', label: 'All' }, ...dynamic])
+        }
+      } catch {
+        // fallback to basic set if API fails
+        setCategories([
+          { value: 'all',        label: 'All' },
+          { value: 'AI',         label: 'AI' },
+          { value: 'Blockchain', label: 'Blockchain' },
+          { value: 'Mobile',     label: 'Mobile' },
+          { value: 'ML',         label: 'ML' },
+          { value: 'Web',        label: 'Web' },
+        ])
+      } finally {
+        setCatsLoading(false)
+      }
+    }
+    fetchCategories()
   }, [])
 
   const isMounted = useRef(false)
@@ -228,18 +261,10 @@ const BountyFiltersCards = ({ user }: BountyFiltersCardsProps) => {
     if (searchInputRef.current) searchInputRef.current.value = ''
   }
 
-  const CATEGORIES = [
-    { value: 'all', label: 'All' },
-    { value: 'AI', label: 'AI' },
-    { value: 'Blockchain', label: 'Blockchain' },
-    { value: 'Mobile', label: 'Mobile' },
-    { value: 'ML', label: 'ML' },
-    { value: 'Web', label: 'Web' },
-  ]
   const SORTS = [
     { value: 'posting_date', label: 'Newest' },
     { value: 'recommended',  label: 'Recommended' },
-    { value: 'reward',       label: 'Reward ↓' },
+    { value: 'reward',       label: 'Reward' },
   ]
   const STATUS_TABS = [
     { value: 'all',              label: 'All Bounties' },
@@ -248,12 +273,12 @@ const BountyFiltersCards = ({ user }: BountyFiltersCardsProps) => {
   ]
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 md:px-0 pb-16">
+    <div className="relative z-50 w-full max-w-4xl mx-auto px-4 md:px-0 pb-16">
 
       {/* ════════════════════════════════════════════════════════
           FILTER PANEL
           ════════════════════════════════════════════════════════ */}
-      <div className="rounded-2xl backdrop-blur-sm py-3 space-y-3 mb-8 px-3">
+      <div className="relative z-50 rounded-2xl backdrop-blur-sm py-3 space-y-3 mb-8 px-3">
 
         {/* ── Row 1: Sort (right) + Search (left) ── */}
         <div className="flex items-center justify-between gap-3">
@@ -261,11 +286,11 @@ const BountyFiltersCards = ({ user }: BountyFiltersCardsProps) => {
           {/* Search — left, capped width */}
           <div className="relative group w-full max-w-xs sm:max-w-sm">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-              <Search className="w-3.5 h-3.5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+              <Search className="w-3.5 h-3.5 text-muted-foreground group-focus-within:text-white transition-colors" />
             </div>
             <input
               ref={searchInputRef}
-              type="search"
+              type="text"
               placeholder="Search bounties…"
               defaultValue={searchQuery}
               onChange={(e) => {
@@ -273,7 +298,7 @@ const BountyFiltersCards = ({ user }: BountyFiltersCardsProps) => {
                 if (searchTimerRef.current) clearTimeout(searchTimerRef.current)
                 searchTimerRef.current = setTimeout(() => setSearchQuery(val), 300)
               }}
-              className="w-full h-9 bg-background/60 border border-border text-foreground placeholder:text-muted-foreground/50 rounded-lg pl-9 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all"
+              className="w-full h-9 bg-background/60 border border-border text-foreground placeholder:text-muted-foreground/50 rounded-lg pl-9 pr-8 text-sm focus:outline-none focus:ring-0  focus:border-muted-foreground transition-all"
             />
             {searchQuery && (
               <button
@@ -292,8 +317,8 @@ const BountyFiltersCards = ({ user }: BountyFiltersCardsProps) => {
               onClick={() => setSortOpen((o) => !o)}
               className={`inline-flex items-center gap-2 h-9 pl-3 pr-2.5 rounded-lg border text-xs font-medium transition-all ${
                 sortOpen
-                  ? 'bg-secondary border-primary/40 text-foreground'
-                  : 'bg-background/60 border-border text-foreground hover:border-primary/40 hover:bg-secondary/60'
+                  ? 'bg-secondary  text-foreground'
+                  : 'bg-background/60 border-border text-foreground hover:bg-secondary/60'
               }`}
             >
               <ArrowUpDown className="w-3 h-3 text-muted-foreground" />
@@ -303,7 +328,7 @@ const BountyFiltersCards = ({ user }: BountyFiltersCardsProps) => {
               </svg>
             </button>
             {sortOpen && (
-              <div className="absolute right-0 top-full mt-1.5 z-50 min-w-[140px] rounded-xl border border-border bg-card shadow-lg shadow-black/20 overflow-hidden py-1">
+              <div className="absolute right-0 top-full mt-1.5 z-[200] min-w-[140px] rounded-lg border border-border bg-background shadow-lg shadow-black/20 overflow-hidden">
                 {SORTS.map((s) => (
                   <button
                     key={s.value}
@@ -325,37 +350,114 @@ const BountyFiltersCards = ({ user }: BountyFiltersCardsProps) => {
           
         </div>
 
-        {/* ── Row 2: Category (left) + View tabs (right) ── */}
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          {/* Category — left */}
-          <div className="flex items-center gap-2 flex-wrap">
+
+        {/* ── Row 2: GUEST → full-width scrollable pills ── */}
+        {!user && (
+          <div className="flex items-center gap-2 min-w-0">
             <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground uppercase tracking-wider shrink-0">
               <LayoutGrid className="w-3 h-3" />
               Category
             </span>
-            <div className="flex flex-wrap gap-1.5">
-              {CATEGORIES.map((c) => (
-                <CategoryPill
-                  key={c.value}
-                  label={c.label}
-                  active={selectedCategory === c.value}
-                  onClick={() => setSelectedCategory(c.value)}
-                />
-              ))}
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap pb-0.5 min-w-0">
+              {catsLoading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                  <div key={i} className="h-8 w-16 rounded-lg bg-muted-foreground/10 animate-pulse shrink-0" />
+                ))
+              ) : (
+                categories.map((c) => (
+                  <CategoryPill
+                    key={c.value}
+                    label={c.label}
+                    active={selectedCategory === c.value}
+                    onClick={() => setSelectedCategory(c.value)}
+                  />
+                ))
+              )}
+            </div>
+            {hasActiveFilters && (
+              <button
+                onClick={clearAll}
+                className="shrink-0 flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive transition-colors font-medium"
+              >
+                <X className="w-3 h-3" /> Clear
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* ── Row 2: AUTH → category dropdown + View tabs on same row ── */}
+        {user && (
+          <div className="flex items-center justify-between gap-3">
+
+            {/* Left: Category label + dropdown */}
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="hidden sm:flex items-center gap-1 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <LayoutGrid className="w-3 h-3" />
+                Category
+              </span>
+              <div ref={catDropdownRef} className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setCatOpen((o) => !o)}
+                  className={`inline-flex items-center gap-2 h-9 px-3 rounded-lg border text-xs font-medium transition-all ${
+                    catOpen || selectedCategory !== 'all'
+                      ? 'bg-secondary border-primary/40 text-foreground'
+                      : 'bg-background/60 border-border text-foreground hover:border-primary/40 hover:bg-secondary/60'
+                  }`}
+                >
+                  <span className="max-w-[120px] truncate">
+                    {categories.find((c) => c.value === selectedCategory)?.label ?? 'Category'}
+                  </span>
+                {selectedCategory !== 'all' && (
+                  <span
+                    role="button"
+                    onClick={(e) => { e.stopPropagation(); setSelectedCategory('all') }}
+                    className="text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
+                  >
+                    <X className="w-3 h-3" />
+                  </span>
+                )}
+                {selectedCategory === 'all' && (
+                  <ChevronDown className={`w-3 h-3 text-muted-foreground transition-transform ${catOpen ? 'rotate-180' : ''}`} />
+                )}
+              </button>
+              {catOpen && (
+                <div className="absolute left-0 top-full mt-1.5 z-[200] min-w-[160px] max-h-64 overflow-y-auto no-scrollbar rounded-lg border border-border bg-background shadow-lg shadow-black/20">
+                  {catsLoading ? (
+                    Array.from({ length: 4 }).map((_, i) => (
+                      <div key={i} className="mx-3 my-1.5 h-6 rounded bg-muted-foreground/10 animate-pulse" />
+                    ))
+                  ) : (
+                    categories.map((c) => (
+                      <button
+                        key={c.value}
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); setSelectedCategory(c.value); setCatOpen(false) }}
+                        className={`w-full text-left px-3.5 py-2 text-xs font-medium transition-colors ${
+                          selectedCategory === c.value
+                            ? 'bg-primary/10 text-primary'
+                            : 'text-foreground hover:bg-secondary/60'
+                        }`}
+                      >
+                        {c.label}
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
-          {/* View tabs — right (logged in only) */}
-          {user && (
+          {/* Right: View tabs */}
             <div className="flex items-center gap-2 shrink-0">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">View</span>
+              <span className="hidden sm:block text-xs font-medium text-muted-foreground uppercase tracking-wider">View</span>
               <div className="inline-flex rounded-xl border border-border bg-background/40 p-1 gap-1">
                 {STATUS_TABS.map((s) => (
                   <button
                     key={s.value}
                     type="button"
                     onClick={() => setBountyStatus(s.value)}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 whitespace-nowrap ${
+                    className={`px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 whitespace-nowrap ${
                       bountyStatus === s.value
                         ? 'bg-primary text-primary-foreground shadow-sm'
                         : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'
@@ -366,31 +468,11 @@ const BountyFiltersCards = ({ user }: BountyFiltersCardsProps) => {
                 ))}
               </div>
             </div>
-          )}
-
-          {/* Clear all — when no View tabs (guests) */}
-          {!user && hasActiveFilters && (
-            <button
-              onClick={clearAll}
-              className="shrink-0 flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive transition-colors font-medium"
-            >
-              <X className="w-3 h-3" /> Clear
-            </button>
-          )}
-        </div>
-
-        {/* Clear all — logged in with active filters */}
-        {/* {user && hasActiveFilters && (
-          <div className="flex justify-end">
-            <button
-              onClick={clearAll}
-              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive transition-colors font-medium"
-            >
-              <X className="w-3 h-3" /> Clear all
-            </button>
           </div>
-        )} */}
+        )}
+
       </div>
+
 
       {/* ── Results count ── */}
       {!loading && filteredBounties.length > 0 && (

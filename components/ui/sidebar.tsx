@@ -73,10 +73,10 @@ export function SidebarComponent() {
     },
   ], []);
 
-  // About Us - Single link (separate section)
+  // Support - links to the Contact Us page (form + location)
   const aboutUsLink = {
-    label: "About Us",
-    href: "/aboutus#write-to-us",
+    label: "Support",
+    href: "/contact-us#write-to-us",
     icon: <Info className="h-4 w-4" />,
   };
 

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
-import { Globe, Menu, Search, X, Home, BarChart3, FolderOpen, CircleDollarSign, Gamepad2, Trophy } from "lucide-react";
+import { Globe, Menu, Search, X, Home, BarChart3, FolderOpen, CircleDollarSign, Gamepad2, Trophy, LifeBuoy, Briefcase } from "lucide-react";
 import SearchWrapper from "../SearchWrapper";
 import { HiOutlineCpuChip } from "react-icons/hi2";
 import React, { useState, useEffect } from "react";
@@ -309,7 +309,7 @@ const Navbar = ({ user: serverUser }) => {
                 {/* Home - Always visible */}
                 <li>
                   <Link href="/" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                    <Home />
+                    <Home className="w-6 h-6" />
                     HOME
                   </Link>
                 </li>
@@ -318,7 +318,7 @@ const Navbar = ({ user: serverUser }) => {
                 {user?.id && (
                   <li>
                     <Link href="/dashboard" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                      <BarChart3 />
+                      <BarChart3 className="w-6 h-6" />
                       DASHBOARD
                     </Link>
                   </li>
@@ -328,7 +328,7 @@ const Navbar = ({ user: serverUser }) => {
                 {user?.id && (
                   <li>
                     <Link href="/dashboard/my-assets" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                      <FolderOpen />
+                      <FolderOpen className="w-6 h-6" />
                       MY ASSETS
                     </Link>
                   </li>
@@ -336,21 +336,21 @@ const Navbar = ({ user: serverUser }) => {
                   {/* Community - Always visible */}
                 <li>
                   <Link href="/community" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                    <Icons.communtiy />
+                    <Icons.communtiy className="w-6 h-6" />
                     COMMUNITY
                   </Link>
                 </li>
                       {/* AI Games - Always visible */}
                 <li>
                   <Link href="/ai-games" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                    <Gamepad2 className="h-4 w-4" />
+                    <Gamepad2 className="w-6 h-6" />
                     AI GAMES
                   </Link>
                 </li>
                 {/* Marketplace - Always visible */}
                 <li>
                   <Link href="/marketplace" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                    <Icons.exploreicon />
+                    <Icons.exploreicon className="w-6 h-6" />
                     MARKETPLACE
                   </Link>
                 </li>
@@ -366,7 +366,7 @@ const Navbar = ({ user: serverUser }) => {
                 {/* Generate - Always visible */}
                 <li>
                   <Link href="/generate" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                    <Icons.generateicon />
+                    <Icons.generateicon className="w-6 h-6" />
                     GENERATE
                   </Link>
                 </li>
@@ -374,7 +374,7 @@ const Navbar = ({ user: serverUser }) => {
                 {/* Community - Always visible */}
                 {/* <li>
                   <Link href="/community" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                    <Icons.communtiy />
+                    <Icons.communtiy className="w-6 h-6" />
                     COMMUNITY
                   </Link>
                 </li> */}
@@ -382,7 +382,7 @@ const Navbar = ({ user: serverUser }) => {
                {/* AI Games - Always visible */}
                 {/* <li>
                   <Link href="/ai-games" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                    <Gamepad2 className="h-4 w-4" />
+                    <Gamepad2 className="w-6 h-6" />
                     AI GAMES
                   </Link>
                 </li> */}
@@ -395,46 +395,46 @@ const Navbar = ({ user: serverUser }) => {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <Icons.academyicon />
+                    <Icons.academyicon className="w-6 h-6" />
                     ACADEMY
                   </Link>
                 </li>
                     {/* Blogs - Always visible */}
                 <li>
                   <Link href="/blog" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                    <Icons.blogicon />
+                    <Icons.blogicon className="w-6 h-6" />
                     BLOGS
                   </Link>
                 </li>
                 {/* Pricing - Always visible */}
                 <li>
                   <Link href="/pricing" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                    <CircleDollarSign />
+                    <CircleDollarSign className="w-6 h-6" />
                     PRICING
                   </Link>
                 </li>
 
 
 
-                {/* About Us - Always visible */}
+                {/* Support - Always visible */}
                 <li>
-                  <Link href="/aboutus" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                    <Globe />
-                    ABOUT US
+                  <Link href="/contact-us" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                    <LifeBuoy className="w-6 h-6" />
+                    SUPPORT
                   </Link>
                 </li>
 
-                {/* AI Studio - Always visible */}
+                {/* Business Page - Always visible */}
                 <li>
                   <Link
-                    href="https://rentprompts.ai"
+                    href="/business"
                     onClick={() => setMenuOpen(false)}
-                    className="flex gap-2 items-center"
                     target="_blank"
                     rel="noopener noreferrer"
+                    className="flex gap-2 items-center"
                   >
-                    <HiOutlineCpuChip className="w-6 h-6" />
-                    AI STUDIO
+                    <Briefcase className="w-6 h-6" />
+                    BUSINESS
                   </Link>
                 </li>
 

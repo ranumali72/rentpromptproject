@@ -275,15 +275,24 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     validImages[currentImageIndex] ||
     `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
 
-  // Check if user has liked this item
+  // Check if user has liked this item (for products and AI apps)
   useEffect(() => {
+    if (isBlog) return;
+    
     if (likes_user_id && activeUser?.id) {
       const userHasLiked = likes_user_id.includes(activeUser.id);
       setIsLiked(userHasLiked);
     } else {
       setIsLiked(false);
     }
-  }, [likes_user_id, activeUser, id, isAIApp]);
+  }, [likes_user_id, activeUser, id, isAIApp, isBlog]);
+
+  // Sync server-side liked status for blogs on mount or prop change
+  useEffect(() => {
+    if (isBlog) {
+      setIsLiked(initialIsLiked);
+    }
+  }, [initialIsLiked, isBlog]);
 
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -294,15 +303,38 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       return;
     }
 
+    // Save previous state for potential rollback
+    const previousIsLiked = isLiked;
+    const previousLikeCount = likeCount;
+
+    // Optimistically update the UI states immediately
+    const optimisticIsLiked = !previousIsLiked;
+    const optimisticLikeCount = Math.max(0, previousLikeCount + (optimisticIsLiked ? 1 : -1));
+
+    setIsLiked(optimisticIsLiked);
+    setLikeCount(optimisticLikeCount);
+
+    // Call onLikeChange immediately to update parent state optimistically
+    if (onLikeChange && activeUser?.id) {
+      const updatedUserIds = optimisticIsLiked
+        ? [...(likes_user_id || []), activeUser.id].filter(
+            (id, index, self) => self.indexOf(id) === index
+          )
+        : (likes_user_id || []).filter((uid) => uid !== activeUser.id);
+      onLikeChange(optimisticLikeCount, updatedUserIds);
+    }
+
     setLoading(true);
 
     try {
-      const endpoint = isProduct
+      const endpoint = isBlog
+        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/likes/${id}`
+        : isProduct
         ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/likes/${id}`
         : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${
             rentproductId || id
           }`;
-      const method = isProduct ? "PATCH" : "GET";
+      const method = (isBlog || isProduct) ? "PATCH" : "GET";
       const result = await fetch(endpoint, {
         method: method,
         headers: {
@@ -312,23 +344,29 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       });
 
       if (!result.ok) {
+        // Rollback state if server returns error
+        setIsLiked(previousIsLiked);
+        setLikeCount(previousLikeCount);
+        if (onLikeChange) {
+          onLikeChange(previousLikeCount, likes_user_id);
+        }
         console.log("Server error. Are you online?", result);
+        toast.error("Failed to update like");
         return;
       }
 
       const body = await result.json();
 
+      // Ensure state is synced with the exact count from server response
       setLikeCount(body.likeCount);
       setIsLiked(body.isLikeUpdated);
 
-      // Update parent component with new like state
       if (onLikeChange && activeUser?.id) {
-        // Update the likes_user_id array based on the new like state
         const updatedUserIds = body.isLikeUpdated
           ? [...(likes_user_id || []), activeUser.id].filter(
               (id, index, self) => self.indexOf(id) === index,
-            ) // Add user ID if liked (remove duplicates)
-          : (likes_user_id || []).filter((uid) => uid !== activeUser.id); // Remove user ID if unliked
+            )
+          : (likes_user_id || []).filter((uid) => uid !== activeUser.id);
 
         onLikeChange(body.likeCount, updatedUserIds);
       }
@@ -337,6 +375,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         onLikeClick(id);
       }
     } catch (error) {
+      // Rollback state on network exception
+      setIsLiked(previousIsLiked);
+      setLikeCount(previousLikeCount);
+      if (onLikeChange) {
+        onLikeChange(previousLikeCount, likes_user_id);
+      }
       console.error("Error liking item:", error);
       toast.error("Failed to update like");
     } finally {
@@ -498,7 +542,6 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 ? "h-full block"
                 : "grid-rows-[auto_auto_1fr_auto]",
               isWorkshop && "min-h-[396px]",
-              isBlog && "min-h-[396px]",
               profilecard && "min-h-[396px]",
             )}
           >
@@ -669,67 +712,56 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   <span className="font-medium text-white text-xs">
                     {rating.toFixed(1)}
                   </span>
-                  {/* Show likes inside rating badge when both exist and likes > 0 */}
-                  {isProd && likeCount > 0 && (
+                  {/* Show likes inside rating badge when both exist */}
+                  {isProd && (
                     <button
                       data-nprogress-disable
                       onClick={handleLike}
                       disabled={loading}
                       className={cn(
-                        "z-10 flex items-center bg-transparent gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
+                        "z-10 flex items-center bg-transparent rounded-full text-xs font-medium transition-all duration-200",
                         "backdrop-blur-sm hover:bg-black/80",
                         isLiked ? "text-red-400" : "text-white",
                         loading && "opacity-50 cursor-not-allowed",
+                        likeCount === 0 ? "p-1 gap-0 ml-1" : "gap-1 px-2 py-1"
                       )}
                     >
                       <Heart
                         className={cn("w-3 h-3", isLiked && "fill-red-400")}
                       />
-                      <span className="font-medium text-white text-xs">
-                        {likeCount}
-                      </span>
+                      {likeCount > 0 && (
+                        <span className="font-medium text-white text-xs">
+                          {likeCount}
+                        </span>
+                      )}
                     </button>
                   )}
                 </Badge>
               ) : (
-                /* Show likes button alone when no rating but likes > 0 */
-                isProd &&
-                likeCount > 0 && (
+                /* Show likes button alone when no rating but likes > 0, or always for blogs/products */
+                (isProd || isBlog) && (
                   <button
                     data-nprogress-disable
                     onClick={handleLike}
                     disabled={loading}
                     className={cn(
-                      "absolute bottom-1 right-2 z-10 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
-                      "backdrop-blur-sm hover:bg-black/80 bg-black/60",
+                      "absolute bottom-1 right-2 z-10 flex items-center rounded-full text-xs font-semibold transition-all duration-200",
+                      "backdrop-blur-sm hover:bg-black/80 bg-black/60 border border-white/10 shadow-sm",
                       isLiked ? "text-red-400" : "text-white",
                       loading && "opacity-50 cursor-not-allowed",
+                      (likeCount === 0) ? "p-1.5 gap-0" : "gap-1.5 px-2.5 py-1"
                     )}
                   >
                     <Heart
-                      className={cn("w-3 h-3", isLiked && "fill-red-400")}
+                      className={cn("w-3.5 h-3.5 transition-all duration-200", isLiked && "fill-red-500 text-red-500")}
                     />
-                    <span className="font-medium text-white text-xs">
-                      {likeCount}
-                    </span>
+                    {likeCount > 0 && (
+                      <span className="font-medium text-white text-xs tabular-nums">
+                        {likeCount}
+                      </span>
+                    )}
                   </button>
                 )
-              )}
-
-              {isBlog && createdAt && (
-                <Badge
-                  className="absolute bottom-1 left-2 z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm"
-                  variant="secondary"
-                >
-                  <span className="font-medium">
-                    {new Date(createdAt).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "2-digit",
-                      year: "numeric",
-                    })}{" "}
-                    {time && ` - ${time} mins`}
-                  </span>
-                </Badge>
               )}
 
               {/* Hover Overlay for Date and Stats */}

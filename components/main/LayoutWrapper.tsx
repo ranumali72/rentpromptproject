@@ -29,7 +29,11 @@ export default function LayoutWrapper({
     pathname.startsWith("/forgot-password") ||
     pathname.startsWith("/reset-password") ||
     pathname.startsWith("/verify-email");
-  const useBareLayout = isAcademy || isDashboard || isAuth;
+  const isBusiness = pathname.startsWith("/business");
+  // "Who We Are" (/aboutus) uses the business chrome (BusinessNav/Footer), so
+  // the main-app header, sidebar and footer are suppressed here.
+  const isAbout = pathname.startsWith("/aboutus");
+  const useBareLayout = isAcademy || isDashboard || isAuth || isBusiness || isAbout;
 
   return (
     <div className="flex flex-col min-h-screen bg-background">

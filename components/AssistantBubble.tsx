@@ -149,7 +149,7 @@ function Chatbot() {
     setTimeout(() => {
       let botResponse = {
         text: t("Sorry, I couldn't find an answer to that. Please try rephrasing or contact support through our About Us page."),
-        link: 'https://rentprompts.com/aboutus#write-to-us',
+        link: 'https://rentprompts.com/contact-us#write-to-us',
         linkText: t('Contact Us')
       };
 
