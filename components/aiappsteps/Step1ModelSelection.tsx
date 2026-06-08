@@ -72,8 +72,8 @@ function getPriceLabel(m: Model): string {
 // Abbreviated unit map — keeps the cost badge short on mobile
 const UNIT_SHORT: Record<string, string> = {
   'generation': '/gen',
-  '1K tokens':  '/1K',
-  'second':     '/s',
+  '1K tokens':  '/1K tokens',
+  'second':     '/sec',
 }
 
 function CostDisplay({ m }: { m: Model }) {
@@ -96,8 +96,8 @@ function CostDisplay({ m }: { m: Model }) {
 
   return (
     <span className="flex items-center gap-0.5 text-status-warning flex-shrink-0">
-      <span className="text-xs font-bold tabular-nums">{num}</span>
       <NextImage src={COIN} alt="J" width={11} height={11} className="-rotate-45 flex-shrink-0" />
+      <span className="text-xs font-bold tabular-nums">{num}</span>
       <span className="text-[10px] font-normal text-muted-foreground whitespace-nowrap">{short}</span>
     </span>
   )

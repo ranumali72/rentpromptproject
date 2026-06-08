@@ -832,9 +832,9 @@ const TestRunPanel: React.FC<Props> = ({ formData, setFormData, selectedModel })
               <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
                 <Zap className="w-5 h-5 text-primary" />
               </div>
-              <div>
+              <div className="flex flex-col items-center text-center">
                 <p className="text-sm font-semibold text-foreground mb-1">Test before publishing</p>
-                <p className="text-xs text-muted-foreground max-w-[200px] leading-relaxed">Configure prompts, fill variables if any, then hit Generate.</p>
+                <p className="text-xs text-muted-foreground max-w-[260px] leading-relaxed">Configure prompts, fill variables if any, then hit Generate.</p>
               </div>
             </div>
           )}

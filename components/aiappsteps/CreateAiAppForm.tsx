@@ -536,7 +536,7 @@ export default function CreateAiAppForm() {
                 transition={{ duration: 0.2, ease: 'easeOut' }}
                 className="h-full overflow-y-auto no-scrollbar lg:overflow-hidden lg:min-h-0 grid grid-cols-1 lg:grid-cols-2 lg:divide-x lg:divide-border/40"
               >
-                <div className="px-3 md:px-6  pb-6 lg:pb-8 space-y-7 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:no-scrollbar min-w-0">
+                <div className="px-3 md:px-6 pb-6 sm:pb-8 space-y-7 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:no-scrollbar min-w-0">
                   <Step1ModelSelection
                     formData={formData} setFormData={setFormData} models={models}
                     onValidationChange={(v) => setStepValid((p) => ({ ...p, 1: v && promptValid }))}
@@ -571,7 +571,7 @@ export default function CreateAiAppForm() {
                     Mobile:  shown below prompts only when a model is selected
                              (HowItWorks placeholder is desktop-only — no value on mobile). */}
                 {formData.model ? (
-                  <div className="flex flex-col px-3 md:px-6 pt-0 pb-10 md:pb-0 lg:pt-0 lg:pb-0 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:no-scrollbar bg-[hsl(var(--secondary)_/_0.04)] min-w-0">
+                  <div className="flex flex-col px-3 md:px-6 pt-0 pb-10 sm:pb-14 lg:pt-0 lg:pb-0 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:no-scrollbar bg-[hsl(var(--secondary)_/_0.04)] min-w-0">
                     {/* Mobile section divider */}
                     <div className="flex flex-shrink-0 items-center gap-3 mb-4 lg:hidden">
                       <div className="flex-1 h-px bg-border/60" />
