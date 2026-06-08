@@ -271,6 +271,7 @@ function EditorialList({ kind, items }: { kind: "products" | "services"; items: 
                     iconPath={item.iconPath}
                     isProducts={isProducts}
                     num={item.num}
+                    priority={idx < 2}
                   />
                 </Link>
               </div>
