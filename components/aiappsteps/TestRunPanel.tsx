@@ -155,7 +155,7 @@ const TestRunPanel: React.FC<Props> = ({ formData, setFormData, selectedModel })
 
     // ── Known technical patterns ─────────────────────────────────────────────
     if (lower.includes('invalid_type') || lower.includes('invalid_union') || lower.includes('received array'))
-      return 'There's a configuration issue with this model's settings. Please try adjusting your settings and run again.'
+      return `There's a configuration issue with this model's settings. Please try adjusting your settings and run again.`
 
     const looksTechnical = /https?:\/\/|\{.*"detail"|api\.[\w.-]+|status\s*\d{3}|not found|replicate|openrouter|openai|groq|\bxai\b/i.test(msg)
     if (looksTechnical) return 'This model is temporarily unavailable. Please try again later or use a different model.'
