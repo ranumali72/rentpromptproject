@@ -185,7 +185,17 @@ function AppCardPreview({ formData }: { formData: AiAppFormData }) {
                   <span className="text-sm font-semibold text-foreground">{formData.totalCost > 0 ? formData.totalCost : '0'}</span>
                 </div>
               </div>
-              
+
+              <div className="w-px h-7 bg-border/60 hidden sm:block" />
+
+              <div className="flex flex-col gap-1">
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Model Commission</span>
+                <div className="flex items-center gap-1.5">
+                  <NextImage src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={12} height={12} className="-rotate-45 opacity-80" />
+                  <span className="text-sm font-semibold text-foreground">{formData.commision > 0 ? formData.commision : '0'}</span>
+                </div>
+              </div>
+
               {formData.getprompt && (
                 <>
                   <div className="w-px h-7 bg-border/60 hidden sm:block" />
@@ -204,7 +214,7 @@ function AppCardPreview({ formData }: { formData: AiAppFormData }) {
               <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Total Per Run</span>
               <div className="flex items-center gap-1.5">
                 <NextImage src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={16} height={16} className="-rotate-45 drop-shadow-[0_0_8px_rgba(250,204,21,0.4)]" />
-                <span className="text-base font-black text-foreground">{(Number(formData.price || 0) + Number(formData.totalCost || 0)).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</span>
+                <span className="text-base font-black text-foreground">{(Number(formData.price || 0) + Number(formData.totalCost || 0) + Number(formData.commision || 0)).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</span>
               </div>
             </div>
           </div>
@@ -336,7 +346,7 @@ export default function CreateAiAppForm() {
 
   useEffect(() => {
     if (!isClient || editId) return
-    try { localStorage.setItem(FORM_KEY, JSON.stringify({ ...formData, image: null, video: null })); localStorage.setItem(STEP_KEY, step.toString()) }
+    try { localStorage.setItem(FORM_KEY, JSON.stringify({ ...formData, image: null, video: null, imageString: [] })); localStorage.setItem(STEP_KEY, step.toString()) }
     catch { toast.error('Storage limit reached.') }
   }, [formData, step, isClient, editId])
 
@@ -360,7 +370,7 @@ export default function CreateAiAppForm() {
     setHasAttemptedNext(false); setStep(2)
   }
   const goPrev     = () => { setHasAttemptedNext(false); setStep(1) }
-  const handleCancel = () => { localStorage.removeItem(FORM_KEY); localStorage.removeItem(STEP_KEY); router.push('/dashboard') }
+  const handleCancel = () => { setCancelModal(false); localStorage.removeItem(FORM_KEY); localStorage.removeItem(STEP_KEY); router.push('/dashboard') }
 
   // ── Submit ────────────────────────────────────────────────────────────────
   const handleSubmit = async (isPublishing: boolean) => {

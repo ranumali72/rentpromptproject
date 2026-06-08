@@ -28,7 +28,7 @@ interface Model {
   imageinput?: boolean; imageinputopt?: boolean
   videoinput?: boolean; videoinputopt?: boolean
   settings?: any[]; systemprompt?: boolean
-  enablePrompt?: boolean; negativeprompt?: boolean; modelImage?: string
+  enablePrompt?: boolean; negativeprompt?: boolean; modelImage?: string; slug?: string;
 }
 
 interface Props {
@@ -255,7 +255,7 @@ const Step1ModelSelection: React.FC<Props> = ({
                     <div className="flex items-center gap-1.5 flex-shrink-0 ml-auto pl-1">
                       <CostDisplay m={m} />
                       <Link
-                        href={`/models/${m.name}`}
+                        href={`/generate/${m.type}/${m.slug || m.name}`}
                         target="_blank"
                         onClick={(e) => e.stopPropagation()}
                         className="text-muted-foreground hover:text-muted-foreground transition-colors"

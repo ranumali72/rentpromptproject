@@ -266,10 +266,11 @@ const Step2PromptConfig: React.FC<Props> = ({
     setFormData((prev: any) => ({ ...prev, [varKey]: vars }))
   }, [setFormData])
 
-  const handleSettingChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value, type } = e.target
-    const parsed = type === 'checkbox' ? (e.target as HTMLInputElement).checked : type === 'number' ? Number(value) : value
-    setFormData((prev: any) => ({ ...prev, settings: { ...prev.settings, [name]: parsed } }))
+  // RangeSliderInput calls onChange(name, value) directly (not a DOM event) — keep this
+  // signature in sync with handleFieldChange in ModelSettings.tsx / handleChange in
+  // DynamicFormField.tsx, which the slider was originally written against.
+  const handleSettingChange = (name: string, value: any) => {
+    setFormData((prev: any) => ({ ...prev, settings: { ...prev.settings, [name]: value } }))
   }
 
   const renderSetting = (s: any) => {
@@ -299,23 +300,32 @@ const Step2PromptConfig: React.FC<Props> = ({
         )}
         {type === 'select' && (
           <div className="flex flex-wrap gap-1.5">
-            {options?.map((opt: string, i: number) => {
-              const active = Array.isArray(formData.settings[name]) && formData.settings[name]?.includes(opt)
-              return (
-                <button key={i} type="button"
-                  onClick={() => {
-                    const cur = formData.settings[name] || []
-                    const updated = active ? cur.filter((x: string) => x !== opt) : allowMultiple ? [...cur, opt] : [opt]
-                    setFormData((p: any) => ({ ...p, settings: { ...p.settings, [name]: updated } }))
-                  }}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all ${active ? 'bg-primary border-primary text-primary-foreground' : 'bg-secondary border-border text-muted-foreground hover:border-primary/40'}`}
-                >{opt}</button>
-              )
-            })}
+            {/* Saved single-select values may be a plain string (e.g. "16:9") rather than
+                an array — normalize so both the active highlight and the toggle below agree
+                on a consistent array shape. */}
+            {(() => {
+              const rawVal = formData.settings[name]
+              const curArr: string[] = Array.isArray(rawVal) ? rawVal : rawVal ? [rawVal] : []
+              return options?.map((opt: string, i: number) => {
+                const active = curArr.includes(opt)
+                return (
+                  <button key={i} type="button"
+                    onClick={() => {
+                      const updated = active
+                        ? curArr.filter((x) => x !== opt)
+                        : allowMultiple ? [...curArr, opt] : [opt]
+                      setFormData((p: any) => ({ ...p, settings: { ...p.settings, [name]: updated } }))
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all ${active ? 'bg-primary border-primary text-primary-foreground' : 'bg-secondary border-border text-muted-foreground hover:border-primary/40'}`}
+                  >{opt}</button>
+                )
+              })
+            })()}
           </div>
         )}
         {(type === 'string' || !type) && (
-          <Input name={name} value={formData.settings[name] || ''} onChange={handleSettingChange}
+          <Input name={name} value={formData.settings[name] || ''}
+            onChange={(e) => handleSettingChange(name, e.target.value)}
             className="h-9 bg-background border-border focus:ring-2 focus:ring-primary/30 focus:border-primary/50 text-sm" />
         )}
       </div>

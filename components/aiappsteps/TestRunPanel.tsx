@@ -90,16 +90,83 @@ const TestRunPanel: React.FC<Props> = ({ formData, setFormData, selectedModel })
 
   // Hides raw provider/API errors (Replicate URLs, status codes, JSON payloads, etc.) from
   // end users — they don't know what "Replicate" or a model slug is, just show what they need to know.
-  const toFriendlyError = (raw?: string | null): string => {
-    const msg = (raw ?? '').toString().trim()
+  const toFriendlyError = (raw?: string | null | unknown): string => {
+    // Normalise to string
+    let msg: string
+    if (raw === null || raw === undefined) {
+      msg = ''
+    } else if (typeof raw === 'string') {
+      msg = raw.trim()
+    } else {
+      try { msg = JSON.stringify(raw) } catch { msg = String(raw) }
+    }
+
     if (!msg) return 'Something went wrong. Please try again.'
     if (FRIENDLY_ERRORS.has(msg)) return msg
+
     const lower = msg.toLowerCase()
-    if (lower.includes('insufficient') || lower.includes('balance')) return 'Insufficient balance. Please top up to continue.'
+
+    // ── Balance / auth ──────────────────────────────────────────────────────
+    if (lower.includes('insufficient') || lower.includes('balance'))
+      return 'Insufficient balance. Please top up to continue.'
+
+    // ── Try to parse JSON (Zod validation arrays, backend error objects) ────
+    let parsed: any = null
+    if (msg.startsWith('[') || msg.startsWith('{')) {
+      try { parsed = JSON.parse(msg) } catch {}
+    }
+
+    if (parsed !== null) {
+      // Zod error array: [{ code, path, message }, ...]
+      if (Array.isArray(parsed)) {
+        const zodErr = parsed[0]
+        if (zodErr && zodErr.code) {
+          // Settings misconfiguration (e.g. duration sent as array instead of number)
+          if (zodErr.code === 'invalid_type' || zodErr.code === 'invalid_union') {
+            const field = zodErr.path?.join('.') || 'a setting'
+            return `There's a configuration issue with the "${field}" setting for this model. Please adjust it and try again.`
+          }
+          if (zodErr.code === 'too_small' || zodErr.code === 'too_big') {
+            const field = zodErr.path?.join('.') || 'a setting'
+            return `The value for "${field}" is out of the allowed range. Please adjust it and try again.`
+          }
+          // Fallback: use first message in array if it looks readable
+          if (zodErr.message && typeof zodErr.message === 'string' && zodErr.message.length < 120) {
+            const field = zodErr.path?.join('.') || null
+            return field
+              ? `Invalid value for "${field}": ${zodErr.message.replace(/^Invalid input:\s*/i, '')}.`
+              : zodErr.message
+          }
+        }
+        // Generic JSON array — treat as technical
+        return 'This model encountered a configuration error. Please try adjusting your settings and run again.'
+      }
+
+      // Plain error object from backend
+      if (parsed && typeof parsed === 'object') {
+        const detail = parsed.detail || parsed.message || parsed.error
+        if (detail && typeof detail === 'string' && detail.length < 200) {
+          // Recurse once to clean up the inner message
+          return toFriendlyError(detail)
+        }
+        return 'This model is temporarily unavailable. Please try again later or use a different model.'
+      }
+    }
+
+    // ── Known technical patterns ─────────────────────────────────────────────
+    if (lower.includes('invalid_type') || lower.includes('invalid_union') || lower.includes('received array'))
+      return 'There's a configuration issue with this model's settings. Please try adjusting your settings and run again.'
+
     const looksTechnical = /https?:\/\/|\{.*"detail"|api\.[\w.-]+|status\s*\d{3}|not found|replicate|openrouter|openai|groq|\bxai\b/i.test(msg)
     if (looksTechnical) return 'This model is temporarily unavailable. Please try again later or use a different model.'
+
+    // If the message is suspiciously long or looks like raw JSON, hide it
+    if (msg.length > 200 || /["[\]{]/.test(msg.slice(0, 10)))
+      return 'Something went wrong. Please try again.'
+
     return msg
   }
+
 
   const { makeRequest, streamOutput, reset: resetStream } = useStreamHandler({
     onStart: () => {

@@ -175,8 +175,8 @@ const Step3AppDetails: React.FC<Props> = ({ formData, setFormData, onValidationC
                       className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 leading-snug sm:leading-relaxed line-clamp-2"
                       style={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}
                     >
-                      <span className="sm:hidden">{subShort}</span>
-                      <span className="hidden sm:inline">{sub}</span>
+                      <span className="md:hidden">{subShort}</span>
+                      <span className="hidden md:inline">{sub}</span>
                     </p>
                   </div>
                 </button>
