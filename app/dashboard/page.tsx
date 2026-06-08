@@ -57,8 +57,7 @@ const CardData = [
     description:
       "Create an AI App to generate anything from text, to image, to video.",
     Icon: "Speaker",
-    href: "https://rentprompts.ai/dashboard/ai-app/create/public",
-    target: "_blank",
+    href: "/dashboard/create/ai-app",
     disabled: false,
   },
   {

@@ -1,0 +1,925 @@
+'use client'
+// Uses the same inline SSE streaming pattern as MultiGenChatbot — no separate hook needed.
+import React, { useRef, useState, useMemo } from 'react'
+import { toast } from 'sonner'
+import {
+  AlertCircle, Bookmark, Check, ChevronDown, ChevronUp, Copy, Download, Globe,
+  Hash, Loader2, Pencil, Share2, Sparkles, Trash2, Upload, Volume2, X, Zap,
+} from 'lucide-react'
+import { useUser } from '@/app/context/UserContext'
+import { smartUpload } from '@/lib/utils/presignedUpload'
+import { SaveMediaButton } from '@/components/SaveMediaButton'
+import { PublishModal } from '@/components/ui/PublishModal'
+import { MediaActionsDropdown } from '@/components/ui/MediaActionsDropdown'
+import NextImage from 'next/image'
+import dynamic from 'next/dynamic'
+import useStreamHandler from '@/lib/hooks/useStreamHandler'
+import { MessageList } from '@/components/generate/MessageList'
+import { Message } from '@/components/generate/MultiGenChatbot'
+
+const ImageWithAspectRatio = dynamic(() => import('@/components/ImageWithAspectRatio'), { ssr: false })
+
+// Matches RentForm's resolution — falls back to the model's configured output_format setting, else png.
+const getDefaultOutputFormat = (model: any): string => {
+  if (model?.settings && Array.isArray(model.settings)) {
+    const formatSetting = model.settings.find((s: any) => s.name === 'output_format')
+    if (formatSetting?.defaultValueString) return formatSetting.defaultValueString
+  }
+  return 'png'
+}
+
+interface Variable {
+  identifier: string; name: string; displayName: string
+  description?: string; placeholder?: string
+  type: 'string' | 'number' | 'boolean' | 'select'
+  options?: string[]; allowMultiple?: boolean; value: any
+}
+
+interface Props {
+  formData: {
+    type: string; model: string; modelName: string
+    prompt: string; systemprompt: string; negativeprompt: string
+    settings: Record<string, any>
+    promptVariables: Variable[]; systemVariables: Variable[]; negativeVariables: Variable[]
+    imageinput?: boolean; imageinputopt?: boolean
+    videoinput?: boolean; videoinputopt?: boolean
+    image?: string; video?: string; key?: string; totalCost?: number
+    costPerSecond?: number; baseImageRate?: number
+    inputTokenRate?: number; outputTokenRate?: number
+  }
+  setFormData: React.Dispatch<React.SetStateAction<any>>
+  selectedModel: any
+}
+
+const BACKEND = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
+
+const getDuration = (url: string): Promise<number> =>
+  new Promise((r) => {
+    const el = document.createElement('video')
+    el.preload = 'metadata'
+    el.onloadedmetadata = () => r(el.duration || 0)
+    el.onerror = () => r(0)
+    el.src = url
+  })
+
+const TestRunPanel: React.FC<Props> = ({ formData, setFormData, selectedModel }) => {
+  const { user, setUser } = useUser() ?? {}
+  const [output,      setOutput]      = useState('')
+  const [imageUrl,    setImageUrl]    = useState('')
+  const [videoOutput, setVideoOutput] = useState('')
+  const [audioFile,   setAudioFile]   = useState<string | null>(null)
+  const [audioKey,    setAudioKey]    = useState(0)
+  const [loading,     setLoading]     = useState(false)
+  const [isStreaming, setIsStreaming] = useState(false)
+  const [error,       setError]       = useState('')
+  const [copied,      setCopied]      = useState(false)
+  const [imgUp,            setImgUp]            = useState(false)
+  const [vidUp,            setVidUp]            = useState(false)
+  const [showPublishModal, setShowPublishModal] = useState(false)
+  const [publishData,      setPublishData]      = useState<any>(null)
+  const [editingVar, setEditingVar] = useState<string | null>(null) // identifier of the open edit row
+  const imgRef   = useRef<HTMLInputElement>(null)
+  const vidRef   = useRef<HTMLInputElement>(null)
+  const abortRef = useRef<AbortController | null>(null)
+
+  // Messages we author ourselves are already user-friendly — pass them through as-is.
+  const FRIENDLY_ERRORS = useMemo(() => new Set([
+    'User prompt is required.', 'Image is required.', 'Video is required.',
+    'Insufficient balance.', 'Generation timed out.', 'Generation failed.', 'Something went wrong.',
+  ]), [])
+
+  // Hides raw provider/API errors (Replicate URLs, status codes, JSON payloads, etc.) from
+  // end users — they don't know what "Replicate" or a model slug is, just show what they need to know.
+  const toFriendlyError = (raw?: string | null): string => {
+    const msg = (raw ?? '').toString().trim()
+    if (!msg) return 'Something went wrong. Please try again.'
+    if (FRIENDLY_ERRORS.has(msg)) return msg
+    const lower = msg.toLowerCase()
+    if (lower.includes('insufficient') || lower.includes('balance')) return 'Insufficient balance. Please top up to continue.'
+    const looksTechnical = /https?:\/\/|\{.*"detail"|api\.[\w.-]+|status\s*\d{3}|not found|replicate|openrouter|openai|groq|\bxai\b/i.test(msg)
+    if (looksTechnical) return 'This model is temporarily unavailable. Please try again later or use a different model.'
+    return msg
+  }
+
+  const { makeRequest, streamOutput, reset: resetStream } = useStreamHandler({
+    onStart: () => {
+      setIsStreaming(true)
+      setOutput('')
+    },
+    onProgress: (content) => {
+      setOutput(content)
+    },
+    onError: (err) => {
+      const friendly = toFriendlyError(err)
+      setError(friendly)
+      toast.error(friendly)
+      setIsStreaming(false)
+      setLoading(false)
+    }
+  })
+
+  const getJwt = async () => {
+    try { const r = await fetch('/api/auth/token', { credentials: 'include' }); if (r.ok) return (await r.json()).token } catch {}
+  }
+
+  const pollVideo = async (predId: string, jwt?: string): Promise<string | null> => {
+    for (let i = 0; i < 120; i++) {
+      await new Promise((r) => setTimeout(r, 5000))
+      try {
+        const r = await fetch(`${BACKEND}/api/checkPrediction/${predId}`, {
+          credentials: 'include', headers: jwt ? { Authorization: `JWT ${jwt}` } : {},
+        })
+        const d = await r.json()
+        if (d.status === 'succeeded' && d.url) return d.url
+        if (d.status === 'failed' || d.status === 'canceled') { toast.error(toFriendlyError(d.error) || 'Generation failed.'); return null }
+      } catch {}
+    }
+    toast.error('Generation timed out.'); return null
+  }
+
+  const uploadMedia = async (file: File, setUploading: (v: boolean) => void, field: string) => {
+    if (file.size < 1024 * 1024) {
+      const reader = new FileReader()
+      reader.onloadend = () => setFormData((p: any) => ({ ...p, [field]: reader.result as string }))
+      reader.readAsDataURL(file)
+    } else {
+      try {
+        setUploading(true)
+        const res = await smartUpload(file, 'media')
+        setFormData((p: any) => ({ ...p, [field]: res.url }))
+      } catch (err: any) { toast.error(`Upload failed: ${err.message}`) }
+      finally { setUploading(false) }
+    }
+  }
+
+  // Collect variable values — arrays (multi-select) are joined with comma
+  const buildVarValues = (vars: Variable[]) =>
+    vars.reduce((acc, v) => ({
+      ...acc,
+      [v.name]: Array.isArray(v.value) ? v.value.join(', ') : (v.value ?? ''),
+    }), {} as Record<string, string>)
+
+  const run = async () => {
+    setError('')
+    const noPrompt = selectedModel?.systemprompt === false && selectedModel?.enablePrompt === false && selectedModel?.negativeprompt === false
+    if (!noPrompt && !formData.prompt.trim()) { setError('User prompt is required.'); return }
+    if (selectedModel?.imageinput && !selectedModel?.imageinputopt && !formData.image) { setError('Image is required.'); return }
+    if (selectedModel?.videoinput && !selectedModel?.videoinputopt && !formData.video) { setError('Video is required.'); return }
+
+    // Cancel any in-progress request
+    abortRef.current?.abort()
+    abortRef.current = new AbortController()
+
+    setLoading(true); setIsStreaming(false)
+    setOutput(''); setImageUrl(''); setVideoOutput(''); setAudioFile(null)
+    resetStream() // clear any stale text from a previous run so the animation shows, not old output
+
+    // Send raw prompts + variable values separately — backend (replaceVariables) substitutes them.
+    // This is the secure approach: prompt templates stay on the server for deployed apps.
+    const payload = {
+      promptRaw:        formData.prompt,
+      systemPromptRaw:  formData.systemprompt,
+      negativePromptRaw: formData.negativeprompt,
+      promptValues:  buildVarValues(formData.promptVariables  || []),
+      systemValues:  buildVarValues(formData.systemVariables  || []),
+      negativeValues: buildVarValues(formData.negativeVariables || []),
+      settingsRaw: formData.settings,
+      modelId: formData.model,
+      keyRaw: formData.key || 'test',
+      image: formData.image,
+      video: formData.video,
+    }
+
+    try {
+      const jwt = await getJwt()
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        ...(jwt ? { Authorization: `JWT ${jwt}` } : {}),
+      }
+
+      // ── TEXT / VISION: SSE streaming via useStreamHandler ──
+      if (formData.type === 'text' || formData.type === 'vision') {
+        const res = await makeRequest(`${BACKEND}/api/privateRapps/run/live`, {
+          method: 'POST', body: JSON.stringify(payload), headers,
+          credentials: 'include', signal: abortRef.current.signal,
+        })
+        if (res?.success) {
+           setOutput(res.data)
+           await handlePurchase(jwt, undefined, undefined, res.usage)
+           await refreshUser()
+           toast.success('Generated!')
+        }
+        setIsStreaming(false)
+        setLoading(false)
+        return
+      }
+
+      // ── IMAGE / AUDIO / VIDEO: direct JSON response ──────────────────────────
+      const res  = await fetch(`${BACKEND}/api/privateRapps/run/live`, {
+        method: 'POST', body: JSON.stringify(payload), headers,
+        credentials: 'include', signal: abortRef.current.signal,
+      })
+      const data = await res.json()
+
+      // Async video (Replicate prediction)
+      if (data?.async && data?.predictionId) {
+        const vUrl = await pollVideo(data.predictionId, jwt)
+        if (!vUrl) { setLoading(false); return }
+        setVideoOutput(vUrl); toast.success('Generated!'); setLoading(false)
+        await handlePurchase(jwt, vUrl, undefined, {})
+        await refreshUser(); return
+      }
+
+      if (!res.ok || data?.error || data?.success === false) {
+        const friendly = toFriendlyError(data?.error)
+        toast.error(friendly)
+        setError(friendly)
+        setLoading(false); return
+      }
+
+      // Resolve the output data
+      const raw = data?.data
+      const isAudio = typeof raw === 'string' && (raw.startsWith('data:audio/') || (raw.startsWith('http') && /\.(mp3|wav|ogg|flac|aac|webm)(\?|$)/i.test(raw)))
+      const resolved = typeof raw === 'string' ? raw : raw?.result ?? raw?.Url ?? raw?.text ?? (raw != null ? JSON.stringify(raw) : '')
+
+      if (formData.type === 'image') {
+        const imgUrl = raw?.Url || raw
+        if (imgUrl) { try { const b = await (await fetch(imgUrl)).blob(); const r = new FileReader(); r.onloadend = () => setImageUrl(r.result as string); r.readAsDataURL(b) } catch { setImageUrl(imgUrl) } }
+      } else if (isAudio) {
+        setAudioFile(resolved); setAudioKey((k) => k + 1); setOutput('')
+      } else {
+        setOutput(resolved)
+      }
+
+      const vUrl = typeof raw === 'string' ? raw : raw?.Url || raw?.['0'] || (Array.isArray(raw) ? raw[0] : undefined)
+      if (vUrl && formData.type === 'video') setVideoOutput(vUrl)
+      const aUrl = raw?.audioUrl || raw?.Url || (isAudio ? resolved : undefined)
+      if (aUrl && !isAudio) { setAudioFile(aUrl); setAudioKey((k) => k + 1) }
+
+      toast.success('Generated!'); setLoading(false)
+      await handlePurchase(jwt, vUrl, aUrl || (isAudio ? resolved : undefined), {})
+      await refreshUser()
+    } catch (err: any) {
+      if (err?.name === 'AbortError') return
+      const friendly = toFriendlyError(err?.message)
+      toast.error(friendly)
+      setError(friendly)
+    } finally { setLoading(false); setIsStreaming(false) }
+  }
+
+  // ── Purchase — exact MultiGenChatbot pattern ─────────────────────────────────
+  const handlePurchase = async (
+    jwt: string | undefined,
+    vUrl?: string,
+    aUrl?: string,
+    streamUsage?: Record<string, number>,
+  ) => {
+    try {
+      const type = formData.type
+      const authH = { 'Content-Type': 'application/json', ...(jwt ? { Authorization: `JWT ${jwt}` } : {}) }
+
+      const hasUsageBasedPricing =
+        ((type === 'text' || type === 'vision') && (Number(formData.inputTokenRate) > 0 || Number(formData.outputTokenRate) > 0)) ||
+        (type === 'image'  && Number(formData.baseImageRate)  > 0) ||
+        ((type === 'audio' || type === 'video') && Number(formData.costPerSecond) > 0)
+
+      if (!hasUsageBasedPricing) {
+        await fetch(`${BACKEND}/api/purchaseGenerateText`, { method: 'POST', body: JSON.stringify({ modelId: formData.model }), headers: authH, credentials: 'include' })
+        return
+      }
+
+      let usageObj: Record<string, any> = {}
+
+      if ((type === 'text' || type === 'vision') && (Number(formData.inputTokenRate) > 0 || Number(formData.outputTokenRate) > 0)) {
+        // Token-based: use counts from SSE stream's usage event; fall back to prompt length estimate
+        usageObj = {
+          inputTokens:  (streamUsage?.inputTokens  || streamUsage?.input_tokens)  || Math.ceil((formData.prompt?.length || 0) / 4),
+          outputTokens: (streamUsage?.outputTokens || streamUsage?.output_tokens) || 0,
+        }
+      } else if (type === 'image' && Number(formData.baseImageRate) > 0) {
+        const w = Number(formData.settings?.width)  || Number(formData.settings?.image_width)  || 1024
+        const h = Number(formData.settings?.height) || Number(formData.settings?.image_height) || 1024
+        usageObj = { width: w, height: h }
+      } else if ((type === 'audio' || type === 'video') && Number(formData.costPerSecond) > 0) {
+        const mediaUrl = vUrl || aUrl
+        const rawDur   = mediaUrl ? await getDuration(mediaUrl) : 0
+        usageObj = { duration: type === 'video' ? Math.round(rawDur) : rawDur }
+      }
+
+      await fetch(`${BACKEND}/api/purchaseGenerateUsageBased`, { method: 'POST', body: JSON.stringify({ modelId: formData.model, usage: usageObj }), headers: authH, credentials: 'include' })
+    } catch {}
+  }
+
+  const refreshUser = async () => {
+    try { const r = await fetch(`${BACKEND}/api/users/meapi`, { credentials: 'include' }); if (r.ok && setUser) { const d = await r.json(); setUser(d.data ?? d) } } catch {}
+  }
+
+  const copyOutput = () => {
+    if (!output) return
+    navigator.clipboard.writeText(output.replace(/[#*_`>-]/g, '').replace(/\n{2,}/g, '\n'))
+      .then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) })
+  }
+
+  // ── Image output actions — same handlers/UX as the AI app's live page (RentForm) ──
+  const handleDownloadImage = async () => {
+    if (!imageUrl) return
+    try {
+      const response = await fetch(imageUrl)
+      const blob = await response.blob()
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      const format = formData.settings?.output_format || getDefaultOutputFormat(selectedModel)
+      link.href = url
+      link.download = `output.${format}`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+    } catch {
+      toast.error('Download failed.')
+    }
+  }
+
+  const handleShareImage = async () => {
+    if (!imageUrl) return
+    try {
+      const response = await fetch(imageUrl)
+      const blob = await response.blob()
+      const file = new File([blob], 'shared-image.jpg', { type: blob.type })
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Check this out!', text: "Here's the image I generated." })
+      } else {
+        toast.error('Sharing not supported on this browser.')
+      }
+    } catch {}
+  }
+
+  // ── Video output actions — same handlers/UX as the AI app's live page (RentForm) ──
+  const handleDownloadVideo = async () => {
+    if (!videoOutput) return
+    try {
+      const response = await fetch(videoOutput)
+      const blob = await response.blob()
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'downloaded-video.mp4'
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      window.URL.revokeObjectURL(url)
+    } catch {
+      toast.error('Failed to download video')
+    }
+  }
+
+  const handleShareVideo = async () => {
+    if (!videoOutput) return
+    try {
+      const response = await fetch(videoOutput)
+      const blob = await response.blob()
+      const file = new File([blob], 'shared-video.mp4', { type: 'video/mp4' })
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Check out this video!', text: "Here's a video I generated." })
+      } else {
+        toast.error('Video sharing is not supported on this browser.')
+      }
+    } catch {}
+  }
+
+  // ── Audio output actions — same handlers/UX as the AI app's live page (RentForm) ──
+  const handleDownloadAudio = async () => {
+    if (!audioFile) { toast.error('No audio file available to download'); return }
+    try {
+      let downloadUrl = audioFile
+      let blob: Blob | undefined
+      if (audioFile.startsWith('blob:') || audioFile.startsWith('http')) {
+        const response = await fetch(audioFile)
+        blob = await response.blob()
+        downloadUrl = window.URL.createObjectURL(blob)
+      }
+      const link = document.createElement('a')
+      link.href = downloadUrl
+      link.download = `audio-output-${Date.now()}.${blob?.type.includes('mp3') ? 'mp3' : 'wav'}`
+      link.style.display = 'none'
+      document.body.appendChild(link)
+      link.click()
+      setTimeout(() => {
+        document.body.removeChild(link)
+        if (downloadUrl.startsWith('blob:')) window.URL.revokeObjectURL(downloadUrl)
+      }, 100)
+    } catch {
+      toast.error('Failed to download audio')
+    }
+  }
+
+  const handleShareAudio = async () => {
+    if (!audioFile) { toast.error('No audio file available to share'); return }
+    try {
+      if (navigator.share) {
+        const response = await fetch(audioFile)
+        const blob = await response.blob()
+        const file = new File([blob], 'audio-output.wav', { type: 'audio/wav' })
+        await navigator.share({ title: 'Audio Output', text: `Check out this audio generated by ${formData.modelName}`, files: [file] })
+      } else {
+        await navigator.clipboard.writeText(audioFile)
+        toast.success('Audio link copied to clipboard')
+      }
+    } catch (error: any) {
+      if (error?.name !== 'AbortError') toast.error('Failed to share audio')
+    }
+  }
+
+  const isRunning = loading || isStreaming
+  const hasOutput = output || imageUrl || videoOutput || audioFile
+
+  const isPromptActive = selectedModel?.enablePrompt !== false
+  const isSystemActive = !!selectedModel?.systemprompt
+  const isNegativeActive = !!selectedModel?.negativeprompt
+
+  const activePromptText = [
+    isPromptActive ? (formData.prompt || '') : '',
+    isSystemActive ? (formData.systemprompt || '') : '',
+    isNegativeActive ? (formData.negativeprompt || '') : ''
+  ].join(' ')
+
+  // All $$variables across all active prompt fields (deduped by identifier and strictly validated against actual prompt text)
+  const allVars = [
+    ...(isPromptActive ? (formData.promptVariables || []) : []),
+    ...(isSystemActive ? (formData.systemVariables || []) : []),
+    ...(isNegativeActive ? (formData.negativeVariables || []) : []),
+  ].filter(v => v && v.identifier && v.name && v.name.trim() !== '' && activePromptText.includes(v.name))
+   .filter((v, i, a) => a.findIndex((x) => x.identifier === v.identifier) === i)
+
+  // Update variable value (for test run inputs)
+  const updateVar = (id: string, val: any) => {
+    const upd = (vars: Variable[]) => vars.map((v) => v.identifier === id ? { ...v, value: val } : v)
+    setFormData((p: any) => ({
+      ...p,
+      promptVariables:   upd(p.promptVariables   || []),
+      systemVariables:   upd(p.systemVariables   || []),
+      negativeVariables: upd(p.negativeVariables || []),
+    }))
+  }
+
+  // Update variable metadata (display name, type, options, allowMultiple)
+  const updateVarMeta = (id: string, patch: Partial<Variable>) => {
+    const upd = (vars: Variable[]) => vars.map((v) => v.identifier === id ? { ...v, ...patch } : v)
+    setFormData((p: any) => ({
+      ...p,
+      promptVariables:   upd(p.promptVariables   || []),
+      systemVariables:   upd(p.systemVariables   || []),
+      negativeVariables: upd(p.negativeVariables || []),
+    }))
+  }
+
+  const toggleEdit = (id: string) => setEditingVar(prev => prev === id ? null : id)
+
+  // Image / video / audio outputs render through their own cards (matching the AI app's live
+  // page) — only text/vision streams go through MessageList, which is what mockMessages feeds.
+  const mockMessages: Message[] = useMemo(() => {
+    const msgs: Message[] = []
+    const isTextLike = formData.type === 'text' || formData.type === 'vision'
+    const content = isTextLike ? (output || streamOutput) : ''
+
+    if (isTextLike && (content || isStreaming)) {
+      msgs.push({
+        role: 'assistant',
+        content,
+        type: (formData.type === 'vision' ? 'text' : formData.type) as any,
+        modelName: formData.modelName,
+        timestamp: Date.now()
+      })
+    }
+
+    return msgs
+  }, [formData.type, formData.modelName, output, streamOutput, isStreaming])
+
+  return (
+    <>
+      {/* Card — flex-col, full height, internal scrolling */}
+      <div className="flex-1 min-h-0 min-w-0 flex flex-col w-full rounded-2xl border border-border bg-card overflow-hidden">
+
+        {/* ── Header ── */}
+        <div className="flex-shrink-0 flex items-center justify-between md:px-4 py-3 border-b border-border/60 bg-background/40">
+          <div className="flex items-center gap-2">
+            <span className="relative flex h-2 w-2">
+              <span className={`absolute inline-flex h-full w-full rounded-full opacity-75 ${isRunning ? 'bg-primary animate-ping' : hasOutput ? 'bg-status-success' : 'bg-muted-foreground/30'}`} />
+              <span className={`relative inline-flex rounded-full h-2 w-2 ${isRunning ? 'bg-primary' : hasOutput ? 'bg-status-success' : 'bg-muted-foreground/30'}`} />
+            </span>
+            <span className="text-[11px] font-black tracking-widest uppercase text-muted-foreground">
+              {isRunning ? 'Generating…' : hasOutput ? 'Output' : 'Live Test'}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {formData.modelName && (
+              <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary border border-border flex-shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/50" />
+                <span className="text-[11px] font-medium text-muted-foreground truncate max-w-[130px]">{formData.modelName}</span>
+              </div>
+            )}
+            {hasOutput && output && (
+              <div className="flex items-center gap-1">
+                <button onClick={copyOutput} className="h-7 w-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-all">
+                  {copied ? <Check className="w-3.5 h-3.5 text-status-success" /> : <Copy className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* ── Scrollable Content Area ── */}
+        <div className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar min-h-0 w-full min-w-0 flex flex-col">
+
+        {/* ── Variable inputs ── */}
+        {allVars.length > 0 && (
+          <div className="border-b border-border/60">
+            {/* Section header */}
+            <div className="flex items-center justify-between px-4 pt-3 pb-2">
+              <div className="flex items-center gap-1.5">
+                <Hash className="w-3 h-3 text-muted-foreground" />
+                <span className="text-[10px] font-black tracking-widest uppercase text-muted-foreground">Variables</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">{allVars.length}</span>
+            </div>
+
+            {/* Variable rows — value input + inline edit on pencil click */}
+            <div className="px-3 pb-3 space-y-1">
+              {allVars.map((v) => {
+                const isEditing = editingVar === v.identifier
+                const isMulti = v.allowMultiple === true
+                const selected: string[] = v.type === 'select'
+                  ? isMulti
+                    ? (Array.isArray(v.value) ? v.value : v.value ? [v.value] : [])
+                    : (v.value ? [v.value] : [])
+                  : []
+
+                const toggleChip = (opt: string) => {
+                  if (isMulti) {
+                    const next = selected.includes(opt) ? selected.filter(x => x !== opt) : [...selected, opt]
+                    updateVar(v.identifier, next)
+                  } else {
+                    updateVar(v.identifier, selected[0] === opt ? '' : opt)
+                  }
+                }
+
+                return (
+                  <div key={v.identifier} className="overflow-hidden transition-all group">
+
+                    {/* ── Main row ── */}
+                    <div className="flex flex-col gap-1.5 px-3 py-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-foreground flex items-center gap-1.5" title={v.displayName || v.name}>
+                          <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                          {v.displayName || v.name}
+                        </span>
+
+                        {/* Edit toggle */}
+                        <button type="button" onClick={() => toggleEdit(v.identifier)}
+                          className={`flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-md transition-all ${
+                            isEditing
+                              ? 'bg-primary text-primary-foreground'
+                              : 'text-muted-foreground hover:text-foreground hover:bg-secondary/80'
+                          }`}
+                          title="Edit label, type & options">
+                          {isEditing ? <ChevronUp className="w-3.5 h-3.5" /> : <Pencil className="w-3 h-3" />}
+                        </button>
+                      </div>
+
+                      {/* Value control */}
+                      <div>
+                        {v.type === 'select' && v.options?.length ? (
+                          <div className="flex flex-wrap gap-1.5 min-w-0">
+                            {v.options.map((opt, i) => {
+                              const active = selected.includes(opt)
+                              return (
+                                <button key={i} type="button" onClick={() => toggleChip(opt)}
+                                  className={`px-3 py-1 rounded-lg text-xs font-medium border transition-all ${
+                                    active
+                                      ? 'bg-primary text-primary-foreground border-primary shadow-[0_0_12px_hsl(var(--primary)_/_0.2)]'
+                                      : 'bg-background border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground'
+                                  }`}>
+                                  {opt}
+                                </button>
+                              )
+                            })}
+                          </div>
+                        ) : v.type === 'boolean' ? (
+                          <button type="button" onClick={() => updateVar(v.identifier, !v.value)}
+                            className={`relative inline-flex h-6 w-11 rounded-full border-2 transition-all flex-shrink-0 ${
+                              v.value ? 'bg-primary border-primary' : 'bg-background border-border'
+                            }`}>
+                            <span className={`absolute top-[1px] left-[1px] w-4 h-4 rounded-full bg-white shadow transition-transform duration-200 ${v.value ? 'translate-x-5' : 'translate-x-0'}`} />
+                          </button>
+                        ) : (
+                          <input
+                            type={v.type === 'number' ? 'number' : 'text'}
+                            value={v.value || ''}
+                            placeholder={v.placeholder || `Enter value for ${v.displayName}…`}
+                            onChange={(e) => updateVar(v.identifier, e.target.value)}
+                            className="w-full h-10 px-4 rounded-full bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-muted-foreground transition-colors shadow-sm"
+                          />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            {/* ── Variable Edit Modal ── */}
+            {editingVar && allVars.find(v => v.identifier === editingVar) && (() => {
+              const v = allVars.find(v => v.identifier === editingVar)!;
+              return (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm" onClick={() => setEditingVar(null)}>
+                  <div className="w-full max-w-md bg-card border border-border rounded-xl shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+                    <div className="px-5 py-4 border-b border-border flex items-center justify-between bg-secondary/30">
+                      <h3 className="text-sm font-bold text-foreground">Edit Variable</h3>
+                      <button onClick={() => setEditingVar(null)} className="w-6 h-6 flex items-center justify-center text-muted-foreground hover:text-foreground rounded-full hover:bg-secondary transition-colors"><X className="w-4 h-4" /></button>
+                    </div>
+                    
+                    <div className="p-5 max-h-[80vh] overflow-y-auto overflow-x-hidden">
+                      <div className="flex flex-col gap-5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                          {/* Label */}
+                          <div className="flex flex-col gap-1.5">
+                            <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest ml-1">Label</label>
+                            <input type="text" value={v.displayName}
+                              onChange={(e) => updateVarMeta(v.identifier, { displayName: e.target.value })}
+                              className="w-full h-10 px-4 rounded-full border border-border bg-background text-sm text-foreground focus:outline-none focus:border-muted-foreground transition-colors shadow-sm"
+                            />
+                          </div>
+                          {/* Data Type */}
+                          <div className="flex flex-col gap-1.5">
+                            <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest ml-1">Data Type</label>
+                            <select value={v.type}
+                              onChange={(e) => updateVarMeta(v.identifier, { type: e.target.value as Variable['type'] })}
+                              className="w-full h-10 px-4 rounded-full border border-border bg-background text-sm text-foreground focus:outline-none focus:border-muted-foreground transition-colors shadow-sm cursor-pointer appearance-none">
+                              <option value="string">Text</option>
+                              <option value="number">Number</option>
+                              <option value="boolean">Toggle</option>
+                              <option value="select">Select</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        {/* Placeholder */}
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest ml-1">Placeholder</label>
+                          <input type="text" value={v.placeholder || ''}
+                            onChange={(e) => updateVarMeta(v.identifier, { placeholder: e.target.value })}
+                            placeholder={`e.g. Enter ${v.displayName}`}
+                            className="w-full h-10 px-4 rounded-full border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-muted-foreground transition-colors shadow-sm"
+                          />
+                        </div>
+
+                        {/* Description */}
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest ml-1">Description</label>
+                          <input type="text" value={v.description || ''}
+                            onChange={(e) => updateVarMeta(v.identifier, { description: e.target.value })}
+                            placeholder="Explain what this variable is used for"
+                            className="w-full h-10 px-4 rounded-full border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-muted-foreground transition-colors shadow-sm"
+                          />
+                        </div>
+
+                        {/* Select-specific: options + multi toggle */}
+                        {v.type === 'select' && (
+                          <div className="space-y-2">
+                            <div className="flex flex-wrap gap-1.5 items-center">
+                              {(v.options || []).map((opt, i) => (
+                                <div key={i} className="flex items-center gap-0.5 bg-secondary border border-border rounded-lg pl-2 pr-0.5 h-7">
+                                  <input type="text" value={opt}
+                                    onChange={(e) => {
+                                      const opts = [...(v.options || [])]
+                                      opts[i] = e.target.value
+                                      updateVarMeta(v.identifier, { options: opts })
+                                    }}
+                                    className="bg-transparent text-xs text-foreground focus:outline-none"
+                                    style={{ width: `${Math.max(36, opt.length * 7)}px` }}
+                                  />
+                                  <button type="button" onClick={() => updateVarMeta(v.identifier, { options: (v.options || []).filter((_, j) => j !== i) })}
+                                    className="w-5 h-5 flex items-center justify-center text-muted-foreground hover:text-destructive transition-colors rounded text-xs flex-shrink-0">
+                                    <X className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              ))}
+                              <button type="button" onClick={() => updateVarMeta(v.identifier, { options: [...(v.options || []), ''] })}
+                                className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground border border-dashed border-border rounded-lg transition-all">
+                                + option
+                              </button>
+                            </div>
+                            {/* Multi-select toggle */}
+                            <div className="flex items-center gap-2 cursor-pointer pt-2"
+                              onClick={() => updateVarMeta(v.identifier, { allowMultiple: !v.allowMultiple })}>
+                              <div className={`relative inline-flex h-4 w-7 rounded-full border transition-all ${
+                                v.allowMultiple ? 'bg-primary border-primary' : 'bg-secondary border-border'
+                              }`}>
+                                <span className={`absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-white shadow transition-transform ${v.allowMultiple ? 'translate-x-3' : 'translate-x-0'}`} />
+                              </div>
+                              <span className="text-[10px] text-muted-foreground">
+                                {v.allowMultiple ? 'Multi-select' : 'Single select'}
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        )}
+
+        {/* ── Image upload ── */}
+        {(selectedModel?.imageinput || formData.imageinputopt) && (
+          <div className="md:px-4 py-2.5 border-b border-border/60">
+            <input ref={imgRef} type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && uploadMedia(e.target.files[0], setImgUp, 'image')} className="hidden" />
+            {formData.image ? (
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0">
+                  <NextImage src={formData.image} alt="input" width={32} height={32} className="w-full h-full object-cover" />
+                </div>
+                <span className="text-xs text-foreground flex-1">Image ready</span>
+                <button onClick={() => setFormData((p: any) => ({ ...p, image: '' }))} className="text-muted-foreground hover:text-destructive transition-colors">
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <button onClick={() => imgRef.current?.click()} disabled={imgUp}
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all">
+                {imgUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                {imgUp ? 'Uploading…' : 'Upload image input'}
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* ── Output ── renders at full natural height, no internal scroll ── */}
+        <div className="flex-1 flex flex-col md:px-4 py-5 space-y-4 w-full min-w-0">
+
+          {/* Empty state — centered in the available space, without growing or scrolling the panel */}
+          {(!output && !imageUrl && !videoOutput && !audioFile && !loading && !error) && (
+            <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                <Zap className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-foreground mb-1">Test before publishing</p>
+                <p className="text-xs text-muted-foreground max-w-[200px] leading-relaxed">Configure prompts, fill variables if any, then hit Generate.</p>
+              </div>
+            </div>
+          )}
+
+          {/* Generating placeholder — shown while loading produces no content yet (text streaming warm-up, or image/video/audio before the asset is ready) */}
+          {loading && mockMessages.length === 0 && !error && (
+            <div className="py-10 flex flex-col items-center justify-center gap-4 text-center">
+              <div className="relative w-14 h-14 flex items-center justify-center">
+                {/* Orbiting particles */}
+                <span className="absolute inset-0 animate-[spin_1.6s_linear_infinite]">
+                  <span className="absolute top-0 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-primary shadow-[0_0_10px_hsl(var(--primary)_/_0.8)]" />
+                </span>
+                <span className="absolute inset-0 animate-[spin_2.4s_linear_infinite_reverse]">
+                  <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-primary/50" />
+                </span>
+                {/* Pulsing glow core */}
+                <span className="absolute inset-3 rounded-full bg-primary/20 animate-ping" />
+                <span className="absolute inset-3 rounded-full bg-primary/10" />
+                <Sparkles className="relative w-5 h-5 text-primary animate-pulse" />
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: '0ms' }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: '300ms' }} />
+              </div>
+              <p className="text-xs font-medium text-muted-foreground">
+                {formData.type === 'text' || formData.type === 'vision' ? 'Warming up the model…' : 'Generating your output…'}
+              </p>
+            </div>
+          )}
+
+          {/* Error */}
+          {error && !loading && (
+            <div className="flex items-start gap-2 p-3.5 rounded-xl border border-destructive/20 bg-destructive/8 text-xs text-destructive">
+              <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+              <p className="min-w-0 flex-1 break-all whitespace-pre-wrap leading-relaxed">{error}</p>
+            </div>
+          )}
+
+          {/* Message List Output */}
+          {mockMessages.length > 0 && (
+            <div className="-mx-4 md:-mx-4 w-full min-w-0">
+              <MessageList 
+                messages={mockMessages}
+                isGenerating={loading}
+                isStreaming={isStreaming}
+                setPrompt={() => {}}
+                setAttachedImages={() => {}}
+                setPinnedContexts={() => {}}
+                handlePublishClick={(msg) => {
+                  setPublishData({ prompt: formData.prompt, image: msg.content, modelId: formData.model, modelName: formData.modelName })
+                  setShowPublishModal(true)
+                }}
+                handleMessageDownload={(msg) => {
+                  try {
+                    const ext = msg.type === 'video' ? 'mp4' : msg.type === 'audio' ? 'mp3' : 'png'
+                    const url = msg.content
+                    const isExternal = url.startsWith('http') && !url.includes(window.location.host)
+                    const fetchUrl = isExternal ? `/api/download-proxy?url=${encodeURIComponent(url)}&filename=output.${ext}` : url
+                    const a = document.createElement('a'); a.href = fetchUrl; a.download = `output.${ext}`
+                    document.body.appendChild(a); a.click(); document.body.removeChild(a)
+                  } catch { toast.error('Download failed') }
+                }}
+                scrollToBottomRef={{ current: null } as any}
+                activeTab={formData.type === 'vision' ? 'text' : formData.type as any}
+                selectedModel={selectedModel}
+                fullWidth={true}
+              />
+            </div>
+          )}
+
+          {/* Image Output — same card style as the AI app's live page (RentForm) */}
+          {formData.type === 'image' && imageUrl && (
+            <div className="rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
+              <div className="mb-4 flex items-center justify-between">
+                <h4 className="text-base font-semibold text-foreground">Image Output</h4>
+                <MediaActionsDropdown
+                  output={imageUrl}
+                  mediaType="image"
+                  sourceType="ai-apps"
+                  modelName={formData.modelName}
+                  user={user}
+                  onDownload={handleDownloadImage}
+                  onShare={handleShareImage}
+                />
+              </div>
+              <ImageWithAspectRatio
+                imageSrc={imageUrl}
+                originalFormat={formData.settings?.output_format || getDefaultOutputFormat(selectedModel)}
+              />
+            </div>
+          )}
+
+          {/* Video Output — same card style as the AI app's live page (RentForm) */}
+          {formData.type === 'video' && videoOutput && (
+            <div className="rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
+              <div className="mb-4 flex items-center justify-between">
+                <h4 className="text-base font-semibold text-foreground">Video Output</h4>
+                <MediaActionsDropdown
+                  output={videoOutput}
+                  mediaType="video"
+                  sourceType="ai-apps"
+                  modelName={formData.modelName}
+                  user={user}
+                  onDownload={handleDownloadVideo}
+                  onShare={handleShareVideo}
+                />
+              </div>
+              <video className="w-full rounded-lg" controls>
+                <source src={videoOutput} type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
+            </div>
+          )}
+
+          {/* Audio Output — same card style as the AI app's live page (RentForm) */}
+          {formData.type === 'audio' && audioFile && (
+            <div className="rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
+              <div className="mb-4 flex items-center justify-between">
+                <h4 className="text-base font-semibold text-foreground">Audio Output</h4>
+                <MediaActionsDropdown
+                  output={audioFile}
+                  mediaType="audio"
+                  sourceType="ai-apps"
+                  modelName={formData.modelName}
+                  user={user}
+                  onDownload={handleDownloadAudio}
+                  onShare={handleShareAudio}
+                />
+              </div>
+              <audio key={audioKey} controls className="w-full" onPlay={(e) => e.stopPropagation()}>
+                <source src={audioFile} type="audio/mpeg" />
+                Your browser does not support the audio tag.
+              </audio>
+            </div>
+          )}
+        </div>
+
+        </div>
+
+        {/* ── Generate button ── */}
+        <div className="flex-shrink-0 md:px-4 py-3.5 border-t border-border/60 bg-background/30 flex justify-center">
+          <button onClick={run} disabled={isRunning}
+            className="h-9 px-8 flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-bold transition-all disabled:opacity-50 shadow-[0_0_20px_hsl(var(--primary)_/_0.3)] hover:shadow-[0_0_28px_hsl(var(--primary)_/_0.5)] active:scale-[0.99] min-w-[140px]">
+            {isRunning ? <><Loader2 className="w-4 h-4 animate-spin" /> Generating…</> : <><Zap className="w-4 h-4" /> Generate</>}
+          </button>
+        </div>
+
+      </div>
+
+      <PublishModal isOpen={showPublishModal} onClose={() => setShowPublishModal(false)} data={publishData} />
+    </>
+  )
+}
+export default TestRunPanel

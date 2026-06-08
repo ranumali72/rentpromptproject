@@ -122,8 +122,8 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
   },
 
   "How can I create an AI-Apps?": {
-    text: "To create an Al-App on RentPrompts:\n• Click on the '**AI Studio**' button in the navigation bar.\n• **Login** at **rentprompts.ai** using your RentPrompts credentials.\n\n Once logged in, you can create **public** or **private Al apps** as per your preference.",
-    link: "https://rentprompts.com/dashboard",
+    text: "To create an Al-App on RentPrompts:\n• Click the **'Create AI App'** button in the dashboard.\n• Fill in your app details and pick a model type.\n\n You can create **public** or **private Al apps** as per your preference.",
+    link: "/dashboard/create/ai-app",
     linkText: "Create AI-Apps",
     alternateQuestions: [
     "how to apply for rapps",
@@ -133,7 +133,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
 
   "Where can I find my AI-Apps?": {
     text: "To view your created AI-Apps:\n• Click the **Sell** button at navbar.\n• Then Select **Al-Apps** on the left sidebar of the **dashboard**.\n\n**🔔 Note**: If No Apps available. Create your first AI App!",
-    link: "https://rentprompts.com/dashboard/AI-Apps",
+    link: "/dashboard/ai-app",
     linkText: "My Rapps",
     alternateQuestions: [
     'how check my ai apps',
@@ -346,7 +346,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
 
   "How can I create AI Apps on RentPrompts?": {
     text: "To create Al Apps on RentPrompts:\n• Click on the '**Create AI App**' button.\n• Fill in the details.\n• Once done, submit it for review.\n\n Your Al App will be created based on your inputs and will be available for use or sharing.",
-    link: "https://rentprompts.ai/dashboard",
+    link: "/dashboard/create/ai-app",
     linkText: "Create AI Apps",
     alternateQuestions: [],
   },

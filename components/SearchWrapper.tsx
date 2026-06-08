@@ -476,7 +476,7 @@ const ROLE_BASED_PLATFORM_RECOMMENDATIONS: Record<OnboardingRoleKey, RoleRecomme
     {
       id: 'projects',
       title: 'AI Projects',
-      href: 'https://rentprompts.ai/dashboard/projects',
+      href: `${process.env.NEXT_PUBLIC_AI_STUDIO_URL ?? 'https://rentprompts.ai'}/dashboard/projects`,
       badge: 'Project',
       reason: 'Find AI work, collaborations, and client-style opportunities.',
       icon: 'Users',
@@ -615,7 +615,7 @@ const ROLE_BASED_PLATFORM_RECOMMENDATIONS: Record<OnboardingRoleKey, RoleRecomme
     {
       id: 'projects',
       title: 'AI Projects',
-      href: 'https://rentprompts.ai/dashboard/projects',
+      href: `${process.env.NEXT_PUBLIC_AI_STUDIO_URL ?? 'https://rentprompts.ai'}/dashboard/projects`,
       badge: 'Project',
       reason: 'Need custom help? Explore AI project flows and expert collaboration.',
       emoji: '💼',
@@ -679,7 +679,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
   {
     id: 'bounties-projects',
     title: 'AI Projects',
-    href: 'https://rentprompts.ai/dashboard/projects',
+    href: `${process.env.NEXT_PUBLIC_AI_STUDIO_URL ?? 'https://rentprompts.ai'}/dashboard/projects`,
     badge: 'Project',
     reason: 'Find client-style AI project work alongside bounties — collaborate and get paid for custom tasks.',
     icon: 'Users',
@@ -888,7 +888,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
   {
     id: 'community-projects',
     title: 'AI Projects',
-    href: 'https://rentprompts.ai/dashboard/projects',
+    href: `${process.env.NEXT_PUBLIC_AI_STUDIO_URL ?? 'https://rentprompts.ai'}/dashboard/projects`,
     badge: 'Project',
     reason: 'Find AI project collaborations and team opportunities directly through the community.',
     icon: 'Users',
@@ -988,7 +988,7 @@ const SEARCH_AGENT_PLATFORM_RECOMMENDATIONS: SearchRecommendation[] = [
   {
     id: 'ai-projects',
     title: 'AI Projects',
-    href: 'https://rentprompts.ai/dashboard/projects',
+    href: `${process.env.NEXT_PUBLIC_AI_STUDIO_URL ?? 'https://rentprompts.ai'}/dashboard/projects`,
     badge: 'Project',
     reason: 'Post or find custom AI work — hire talent or get hired for real AI projects.',
     emoji: '💼',

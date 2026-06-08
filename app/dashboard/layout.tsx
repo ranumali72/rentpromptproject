@@ -29,8 +29,6 @@ export default async function DashboardLayout({
                 <div>
                 {children}
                 </div>
-              <DashFooter/>
-
             </div>
           </Providers>
 
