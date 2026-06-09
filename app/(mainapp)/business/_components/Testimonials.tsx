@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import Image from "next/image";
 import { TESTIMONIALS } from "../_data";
 import { FmtEm } from "./ui";
 
@@ -50,10 +51,13 @@ export default function Testimonials() {
             className="relative min-h-[520px] max-[900px]:flex max-[900px]:min-h-0 max-[900px]:flex-col max-[900px]:gap-5"
           >
             <div className="relative h-[520px] w-[78%] overflow-hidden max-[900px]:order-2 max-[900px]:h-auto max-[900px]:w-full max-[900px]:overflow-visible">
-              <div
-                aria-hidden
-                className="absolute inset-0 bg-cover bg-center max-[900px]:hidden"
-                style={{ backgroundImage: `url(${t.imageUrl})` }}
+              <Image
+                src={t.imageUrl}
+                alt={`${t.author} profile`}
+                fill
+                priority={i === 0}
+                className="object-cover max-[900px]:hidden"
+                sizes="(min-width: 900px) 78vw, 100vw"
               />
               <div className="absolute inset-0 bg-black/10 max-[900px]:hidden" />
 

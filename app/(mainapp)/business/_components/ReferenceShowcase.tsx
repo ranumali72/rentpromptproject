@@ -61,6 +61,7 @@ function CuratedMixedGrid({ items, kind }: { items: Product[]; kind: Kind }) {
               item={item}
               kind={kind}
               className={imageFirst ? "lg:col-span-2 lg:order-1" : "lg:col-span-2 lg:order-2"}
+              priority={index < 2}
             />
             {/* Info card — always second in DOM = always below image on mobile */}
             <DarkAppCard
@@ -93,6 +94,7 @@ function FullCatalogueGrid({ items, kind }: { items: Product[]; kind: Kind }) {
               item={item}
               kind={kind}
               className={imageFirst ? "lg:col-span-2 lg:order-1" : "lg:col-span-2 lg:order-2"}
+              priority={index < 2}
             />
             <DarkAppCard
               item={item}
@@ -304,10 +306,12 @@ function LightDeviceGallery({
   item,
   kind,
   className = "",
+  priority = false,
 }: {
   item: Product;
   kind: Kind;
   className?: string;
+  priority?: boolean;
 }) {
   const href = `/business/${kind}/${item.slug}`;
   const itemTitle = `${item.name}${item.nameEm}`.trim();
@@ -332,6 +336,7 @@ function LightDeviceGallery({
             alt={`${itemTitle} product showcase`}
             fill
             sizes="(max-width: 1024px) 100vw, 66vw"
+            priority={priority}
             // object-cover: all images are 16:9, container is 16:9 → perfect fill, no gaps, no distortion
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
             onError={() => setImgFailed(true)}

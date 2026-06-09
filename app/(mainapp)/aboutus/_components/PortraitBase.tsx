@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 type PortraitBaseProps = {
@@ -25,11 +26,13 @@ export default function PortraitBase({ initials, src, alt = "Team member", class
   if (onlyImage && src && !imageError) {
     return (
       <div className={cn("relative aspect-[3/4] w-full overflow-hidden rounded-sm", className)}>
-        <img
+        <Image
           src={src}
           alt={alt}
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 250px"
           onError={() => setImageError(true)}
-          className="h-full w-full object-cover object-center transition-all duration-700 ease-out group-hover:scale-105"
+          className="object-cover object-center transition-all duration-700 ease-out group-hover:scale-105"
         />
       </div>
     );
@@ -71,11 +74,13 @@ export default function PortraitBase({ initials, src, alt = "Team member", class
 
       {/* Render actual image if provided and didn't fail loading */}
       {src && !imageError ? (
-        <img
+        <Image
           src={src}
           alt={alt}
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 250px"
           onError={() => setImageError(true)}
-          className="h-full w-full object-cover object-center transition-all duration-700 ease-out group-hover:scale-105"
+          className="object-cover object-center transition-all duration-700 ease-out group-hover:scale-105"
         />
       ) : (
         /* Fallback placeholder */
