@@ -1,19 +1,13 @@
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Rocket } from "lucide-react";
-import FollowButton from "@/components/FollowButton";
-import LikeAndThumbButton from "@/components/LikeAndThumbButton";
+import { Wrench, Sparkles } from "lucide-react";
 import Loader from "@/components/Loader";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
-import { Heart, User, Wrench } from "lucide-react";
 import React from "react";
-import Blog from "./Blog";
-import Course from "./Course";
-import Bounty from "./Bounty";
-import RemixList from "./RemixList";
-import ExpandableList from "@/components/ui/ExpandableList";
-import ProductExpandableList from "@/components/ui/productExpandableList";
+import WorkGallery from "./WorkGallery";
+import ProfileInteractiveSection from "./ProfileStats";
+import Link from "next/link";
 
 interface PageProps {
   params: {
@@ -25,6 +19,7 @@ interface PageProps {
 async function fetchData(url: string, options?: RequestInit) {
   try {
     const response = await fetch(url, {
+      cache: "no-store",
       headers: {
         "Content-Type": "application/json",
         ...options?.headers,
@@ -75,64 +70,52 @@ const page = async ({ params }: PageProps) => {
     bountiesData: any = { docs: [], totalDocs: 0 },
     remixesData: any = { docs: [], totalDocs: 0 };
 
-  // Fetch rapps
-  try {
-    rappsData = await fetchData(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-user-approved-rapps/${userId}?limit=10`
-    );
-  } catch (error) {
-    console.error("Error fetching rapps:", error);
-  }
+  // Fetch all user creations in parallel
+  const [
+    rappsResult,
+    productsResult,
+    blogsResult,
+    coursesResult,
+    bountiesResult,
+    remixesResult
+  ] = await Promise.allSettled([
+    fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-user-approved-rapps/${userId}?limit=12`),
+    fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-user-approved-products/${userId}?limit=12`),
+    fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/get-user-approved-blogs/${userId}?limit=12`, {
+      headers: { Cookie: cookieHeader },
+    }),
+    fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/get-user-approved-courses/${userId}?limit=12`),
+    fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/get-user-approved-bounties/${userId}?limit=12`),
+    fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/community-generations/get-user-approved-remixes/${userId}?limit=12`)
+  ]);
 
-  // Fetch products
-  try {
-    productsData = await fetchData(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-user-approved-products/${userId}?limit=10`
-    );
-  } catch (error) {
-    console.error("Error fetching products:", error);
-  }
+  if (rappsResult.status === 'fulfilled') rappsData = rappsResult.value;
+  else console.error("Error fetching rapps:", rappsResult.reason);
 
-  // Fetch blogs
-  try {
-    blogsData = await fetchData(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/get-user-approved-blogs/${userId}?limit=10`,
-      { headers: { Cookie: cookieHeader } }
-    );
-  } catch (error) {
-    console.error("Error fetching blogs:", error);
-  }
+  if (productsResult.status === 'fulfilled') productsData = productsResult.value;
+  else console.error("Error fetching products:", productsResult.reason);
 
-  // Fetch courses
-  try {
-    coursesData = await fetchData(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/get-user-approved-courses/${userId}?limit=10`
-    );
-  } catch (error) {
-    console.error("Error fetching courses:", error);
-  }
+  if (blogsResult.status === 'fulfilled') blogsData = blogsResult.value;
+  else console.error("Error fetching blogs:", blogsResult.reason);
 
-  // Fetch bounties
-  try {
-    bountiesData = await fetchData(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/get-user-approved-bounties/${userId}?limit=10`
-    );
-  } catch (error) {
-    console.error("Error fetching bounties:", error);
-  }
+  if (coursesResult.status === 'fulfilled') coursesData = coursesResult.value;
+  else console.error("Error fetching courses:", coursesResult.reason);
 
-  // Fetch remixes (NEW)
-  try {
-     remixesData = await fetchData(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/community-generations/get-user-approved-remixes/${userId}?limit=10`
-    );
-  } catch (error) {
-    console.error("Error fetching remixes:", error);
-  }
+  if (bountiesResult.status === 'fulfilled') bountiesData = bountiesResult.value;
+  else console.error("Error fetching bounties:", bountiesResult.reason);
+
+  if (remixesResult.status === 'fulfilled') remixesData = remixesResult.value;
+  else console.error("Error fetching remixes:", remixesResult.reason);
 
 
-  const profileImage = portfolioUser?.profileImage?.url ?? `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`;
-    
+  const profileImage = portfolioUser?.profileImage?.url ?? "";
+  
+  // Cover image — string URL directly from user data
+  const coverImage: string | null =
+    typeof portfolioUser?.coverImage === "string"
+      ? portfolioUser.coverImage
+      : (portfolioUser?.coverImage as any)?.url ?? null;
+  const hasCoverImage = !!coverImage;
   const followers = (portfolioUser?.followers as string[])?.length ?? 0;
   const following = (portfolioUser?.following as string[])?.length ?? 0;
   const likes = (portfolioUser?.likes as string[])?.length ?? 0;
@@ -145,188 +128,179 @@ const page = async ({ params }: PageProps) => {
   const skills = portfolioUser?.genInfo?.skills
     ? portfolioUser?.genInfo.skills.split(",")
     : [];
+  const twitterLink = portfolioUser?.socialMediaLinks?.twitter
+    ? portfolioUser.socialMediaLinks.twitter.startsWith("http")
+      ? portfolioUser.socialMediaLinks.twitter
+      : `https://${portfolioUser.socialMediaLinks.twitter}`
+    : "";
+
+  const githubLink = portfolioUser?.socialMediaLinks?.github
+    ? portfolioUser.socialMediaLinks.github.startsWith("http")
+      ? portfolioUser.socialMediaLinks.github
+      : `https://${portfolioUser.socialMediaLinks.github}`
+    : "";
+
+  const discordLink = portfolioUser?.socialMediaLinks?.discord
+    ? portfolioUser.socialMediaLinks.discord.startsWith("http")
+      ? portfolioUser.socialMediaLinks.discord
+      : `https://${portfolioUser.socialMediaLinks.discord}`
+    : "";
+
+  const displayName = portfolioUser?.name || portfolioUser?.user_name || portfolioUser?.email?.split("@")[0] || "User";
   const profession = portfolioUser?.genInfo?.profession ?? "";
   const experience = portfolioUser?.genInfo?.workExperience ?? "";
+  
+  const getInitials = (name: string) => {
+    if (!name) return "U";
+    return name.split(" ").map(n => n[0]).join("").toUpperCase().substring(0, 2);
+  };
+
+  const hasProfileImage = !!portfolioUser?.profileImage?.url;
+
+  const socialLinks = [
+    { name: "Twitter", link: twitterLink, icon: (
+      <svg className="w-5 h-5" viewBox="0 0 396 396" fill="currentColor">
+        <path d="M301.026 37.125H355.608L236.362 173.415L376.645 358.875H266.805L180.774 246.394L82.335 358.875H27.72L155.265 213.097L20.691 37.125H133.32L211.084 139.936L301.026 37.125ZM281.869 326.205H312.114L116.886 68.079H84.4305L281.869 326.205Z" />
+      </svg>
+    )},
+    { name: "GitHub", link: githubLink, icon: (
+      <svg className="w-5.5 h-5.5" fill="currentColor" viewBox="0 0 24 24">
+        <path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clipRule="evenodd" />
+      </svg>
+    )},
+    { name: "Discord", link: discordLink, icon: (
+      <svg className="w-5.5 h-5.5" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M20.317 4.369a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037 13.9 13.9 0 00-.608 1.248 19.22 19.22 0 00-5.785 0 13.365 13.365 0 00-.617-1.248.077.077 0 00-.079-.037c-1.692.295-3.343.82-4.885 1.515a.064.064 0 00-.029.025C.533 9.473-.32 14.444.099 19.378a.08.08 0 00.031.056 19.982 19.982 0 005.996 3.044.078.078 0 00.084-.028 13.452 13.452 0 001.144-1.87.077.077 0 00-.041-.108 13.123 13.123 0 01-1.872-.903.078.078 0 01-.008-.13c.125-.094.25-.192.371-.291a.075.075 0 01.077-.01c3.927 1.832 8.18 1.832 12.061 0a.075.075 0 01.079.009c.122.1.247.198.372.291a.078.078 0 01-.006.13 12.62 12.62 0 01-1.873.903.077.077 0 00-.04.109c.362.654.765 1.288 1.144 1.87a.078.078 0 00.084.028 19.953 19.953 0 006.001-3.044.08.08 0 00.031-.056c.512-5.308-.883-10.258-4.452-14.984a.067.067 0 00-.03-.025zM8.02 15.331c-1.185 0-2.167-1.086-2.167-2.419 0-1.333.955-2.419 2.167-2.419 1.217 0 2.202 1.092 2.173 2.419 0 1.333-.955 2.419-2.173 2.419zm7.959 0c-1.185 0-2.167-1.086-2.167-2.419 0-1.333.955-2.419 2.167-2.419 1.217 0 2.202 1.092 2.173 2.419 0 1.333-.955 2.419-2.173 2.419z" />
+      </svg>
+    )},
+  ];
 
   return (
     <>
       <Loader />
-      <div className="relative h-[21rem] sm:h-56 bg-indigo-900/55 mt-10 md:mt-20 flex flex-col sm:flex-row gap-4 sm:gap-10 justify-center sm:justify-start items-center lg:px-12 sm:px-6 px-4 py-4 sm:py-0">
-        <div className="relative">
-          <Image
-            className="w-40 sm:w-40 h-40 sm:h-40 rounded-full object-cover"
-            src={profileImage}
-            alt={"Profile image"}
-            width={100}
-            height={100}
-          />
-          <LikeAndThumbButton
+      <div className="max-w-[1350px] mx-auto w-full px-4 sm:px-6 lg:px-8 mt-10 md:mt-20 pt-8">
+        {/* Cover Banner Section */}
+        <div
+          className={`relative w-full h-[230px] md:h-[270px] rounded-3xl overflow-hidden shadow-lg bg-slate-900 bg-no-repeat ${hasCoverImage ? "bg-cover" : "bg-cover md:bg-[length:100%_100%]"}`}
+          style={{
+            backgroundImage: `url(${hasCoverImage ? encodeURI(coverImage!) : 'https://testassets.rentprompts.com/default-cover-v3.png'})`,
+            backgroundPosition: "center calc(70% - 2px)",
+          }}
+        >
+          {/* Subtle dark overlay for text readability */}
+          <div className="absolute inset-0 bg-black/20" />
+        </div>
+
+        {/* Profile Info Header (Overlapping Banner) */}
+        <div className="relative -mt-14 md:-mt-16 px-2 md:px-6 z-20 w-full">
+          {/* Name + buttons + stats — all in one reactive client component, which now wraps the avatar */}
+          <ProfileInteractiveSection
+            avatarNode={
+              <div className="shrink-0 p-1 bg-[#0c051a] rounded-full w-24 h-24 md:w-36 md:h-36 flex items-center justify-center shadow-xl border-4 border-[#0c051a]">
+                {hasProfileImage ? (
+                  <Image
+                    className="w-full h-full rounded-full object-cover"
+                    src={profileImage}
+                    alt="Profile image"
+                    width={144}
+                    height={144}
+                  />
+                ) : (
+                  <div className="w-full h-full rounded-full bg-slate-900 flex items-center justify-center text-white text-3xl font-extrabold">
+                    {getInitials(displayName)}
+                  </div>
+                )}
+              </div>
+            }
             userPortfolio={portfolioUser}
             loginUser={user}
-            likes={likes}
+            displayName={displayName}
+            profession={profession}
+            isVerified={!!portfolioUser?.isVerified}
+            initialFollowers={followers}
+            initialFollowing={following}
+            initialLikes={likes}
+            aiAppsCount={rappsData?.totalDocs ?? 0}
+            productsCount={productsData?.totalDocs ?? 0}
           />
         </div>
-        <FollowButton
-          userPortfolio={portfolioUser}
-          loginUser={user}
-          followers={followers}
-          following={following}
+
+        {/* About & Interests Blocks Grid side-by-side */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8 w-full">
+          {/* Skills Section */}
+          <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-6 flex flex-col gap-4">
+            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+              <Wrench className="w-4 h-4 text-indigo-400" />
+              <span>Skills</span>
+            </h3>
+            
+            {skills.length === 0 ? (
+              <span className="text-slate-500 text-sm italic">No skills listed yet.</span>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {skills.map((skill: string, i: number) => {
+                  const cleaned = skill.trim();
+                  if (!cleaned) return null;
+                  return (
+                    <div
+                      key={i}
+                      className="bg-white/[0.03] border border-white/[0.06] text-white px-2.5 py-1.5 rounded-lg text-xs font-medium hover:border-white/[0.12] transition-colors capitalize"
+                    >
+                      {cleaned}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Interests Section */}
+          <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-6 flex flex-col gap-4">
+            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-fuchsia-500 fill-fuchsia-500/10" />
+              <span>Interests</span>
+            </h3>
+            {interests.length === 0 ? (
+              <span className="text-slate-500 text-sm italic">No interests listed yet.</span>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {interests.map((interest: string, i: number) => {
+                  const cleaned = interest.trim();
+                  if (!cleaned) return null;
+                  return (
+                    <div
+                      key={i}
+                      className="bg-white/[0.03] border border-white/[0.06] text-white px-2.5 py-1.5 rounded-lg text-xs font-medium hover:border-white/[0.12] transition-colors capitalize"
+                    >
+                      {cleaned}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="bg-gradient-to-r from-transparent via-neutral-800 to-transparent w-full my-12 h-[1px]" />
+
+        {/* Work Section Heading */}
+        <div className="mb-6 flex items-center justify-between">
+          <h2 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight flex items-center gap-2">
+            Work
+          </h2>
+        </div>
+
+        {/* Tabbed Work Gallery Component */}
+        <WorkGallery
+          rappsData={rappsData}
+          productsData={productsData}
+          bountiesData={bountiesData}
+          blogsData={blogsData}
+          coursesData={coursesData}
+          remixesData={remixesData}
+          user={user}
+          userId={userId}
         />
-      </div>
-
-      <div className="sm:gap-5 mt-12 md:mt-16 px-4 sm:px-6 lg:px-12 ">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
-          <div className="border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
-            <div className="flex items-center gap-2 mb-4">
-              <Heart className="text-red w-6 h-6" />
-              <div className="text-white text-xl sm:text-2xl font-semibold">
-                Interests
-              </div>
-            </div>
-            <div className="text-white text-base font-light">
-              {interests.length === 0 ? (
-                <span className="italic">None yet.</span>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {interests.map((interest: any, i: any) => (
-                    <div
-                      key={i}
-                      className="bg-white/20 text-white px-2 py-1 rounded-full text-sm first-letter:uppercase"
-                    >
-                      {interest.trim()}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
-            <div className="flex items-center gap-2 mb-4">
-              <Wrench className="text-white w-6 h-6" />
-              <div className="text-white text-xl sm:text-2xl font-semibold">
-                Skills
-              </div>
-            </div>
-            <div className="text-white text-base font-light">
-              {skills.length === 0 ? (
-                <span className="italic">None yet.</span>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {skills.map((skill: any, i: any) => (
-                    <div
-                      key={i}
-                      className="bg-white/20 text-white px-2 py-1 rounded-full text-sm first-letter:uppercase"
-                    >
-                      {skill}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
-            <div className="flex items-center gap-2 mb-4">
-              <User className="text-white w-6 h-6" />
-              <div className="text-white text-xl sm:text-2xl font-semibold">
-                About
-              </div>
-            </div>
-            <div className="text-white text-base font-light">
-              {profession === "" && experience === "" ? (
-                <span className="italic">None yet.</span>
-              ) : (
-                <div>
-                  {profession && (
-                    <div>
-                      Working as <strong>{profession}</strong>
-                    </div>
-                  )}
-                  {experience && <div>{experience} Years experienced</div>}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent w-full my-8 h-[1px]" />
-
-        <div className="flex flex-col gap-6 mt-10 sm:mt-0 md:w-full">
-          {rappsData.docs && rappsData.docs.length > 0 && (
-            <>
-              <div className="flex gap-2 items-center">
-                <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
-                <div className="sm:text-3xl text-2xl font-medium">Rapps</div>
-              </div>
-              <ExpandableList 
-                initialItems={rappsData.docs} 
-                user={user} 
-                totalDocs={rappsData.totalDocs}
-                userId={userId}
-                apiEndpoint={`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-user-approved-rapps`}
-              />
-            </>
-          )}
-
-          {productsData.docs && productsData.docs.length > 0 && (
-            <>
-              <div className="flex gap-2 items-center">
-                <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
-                <div className="sm:text-3xl text-2xl font-medium">Products</div>
-              </div>
-              <ProductExpandableList 
-                initialItems={productsData.docs} 
-                user={user} 
-                totalDocs={productsData.totalDocs}
-                userId={userId}
-                apiEndpoint={`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-user-approved-products`}
-              />
-            </>
-          )}
-
-          {bountiesData.docs && bountiesData.docs.length > 0 && (
-            <Bounty 
-              initialItems={bountiesData.docs} 
-              user={user} 
-              totalDocs={bountiesData.totalDocs}
-              userId={userId}
-              apiEndpoint={`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/get-user-approved-bounties`}
-            />
-          )}
-
-          {blogsData.docs && blogsData.docs.length > 0 && (
-             <Blog 
-              initialItems={blogsData.docs} 
-              user={user} 
-              totalDocs={blogsData.totalDocs}
-              userId={userId}
-              apiEndpoint={`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/get-user-approved-blogs`}
-            />
-          )}
-
-          {coursesData.docs && coursesData.docs.length > 0 && (
-            <Course 
-              initialItems={coursesData.docs} 
-              user={user} 
-              totalDocs={coursesData.totalDocs}
-              userId={userId}
-              apiEndpoint={`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/get-user-approved-courses`}
-            />
-          )}
-
-          {remixesData.docs && remixesData.docs.length > 0 && (
-            <RemixList 
-              initialItems={remixesData.docs} 
-              user={user} 
-              totalDocs={remixesData.totalDocs}
-              userId={userId}
-              apiEndpoint={`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/community-generations/get-user-approved-remixes`}
-            />
-          )}
-
-          {/* Fallback if nothing at all? Maybe not needed if sections hide themselves */}
-        </div>
       </div>
     </>
   );
