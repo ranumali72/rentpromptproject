@@ -108,13 +108,22 @@ function AppCardPreview({ formData }: { formData: AiAppFormData }) {
   const checks = [Boolean(formData.model), Boolean(formData.prompt.trim() || formData.systemprompt.trim()), Boolean(formData.name.trim()), Boolean(formData.description.trim()), Boolean(imgs.length)]
   const pct = Math.round((checks.filter(Boolean).length / checks.length) * 100)
 
-  // Commission is per-second for usage-based video models, flat for everything else.
-  // Fold it directly into the displayed model cost so the preview matches what users pay.
-  const isPerSecond = Number(formData.costPerSecond || 0) > 0
-  const duration = Number(formData.settings?.duration || formData.settings?.seconds_total || 1)
+  // Compute the displayed model cost to match actual billing:
+  // • per-second (video/audio): (costPerSecond + commision) × duration
+  // • image with baseImageRate: baseImageRate + commision
+  // • flat: rawCost + commision
+  // getAllModels always returns raw cost, so commision is never double-counted.
+  // commision is only added when commissionapplicable = true on the model.
+  const isPerSecond            = Number(formData.costPerSecond || 0) > 0
+  const hasBir                 = Number(formData.baseImageRate || 0) > 0
+  const commisionApplicable    = formData.commissionapplicable ?? true
+  const commision              = commisionApplicable ? Number(formData.commision || 0) : 0
+  const duration               = Number(formData.settings?.duration || formData.settings?.seconds_total || 5)
   const displayModelCost = isPerSecond
-    ? (Number(formData.costPerSecond) + Number(formData.commision || 0)) * duration
-    : Number(formData.totalCost || 0) + Number(formData.commision || 0)
+    ? (Number(formData.costPerSecond) + commision) * duration
+    : hasBir
+      ? Number(formData.baseImageRate) + commision
+      : Number(formData.totalCost || 0) + commision
 
   if (!formData.name && !imgs.length) {
     return (

@@ -19,6 +19,7 @@ interface Model {
   id: string; name: string; type: string; description?: string
   cost: number
   commision?: number; commission?: number
+  commissionapplicable?: boolean
   // Text / vision
   inputTokenRate?: number; outputTokenRate?: number
   // Image
@@ -43,7 +44,7 @@ interface Props {
 // All fields are coerced with Number() because the API returns cost as a string ("50.00").
 function getPriceLabel(m: Model): string {
   const cost       = Number(m.cost       ?? 0)
-  const commission = Number(m.commision  ?? m.commission   ?? 0)
+  const commission = (m.commissionapplicable ?? true) ? Number(m.commision ?? m.commission ?? 0) : 0
   const cps        = Number(m.costPerSecond  ?? 0)
   const bir        = Number(m.baseImageRate  ?? 0)
   const itr        = Number(m.inputTokenRate ?? 0)
@@ -124,7 +125,18 @@ const Step1ModelSelection: React.FC<Props> = ({
     setSearch('')
   }
 
-  const pickModel = (m: Model) =>
+  const pickModel = (m: Model) => {
+    // Seed formData.settings with the model's schema defaults so duration-based
+    // cost previews are accurate even before the user touches any slider.
+    const defaultSettings: Record<string, any> = {}
+    if (Array.isArray(m.settings)) {
+      m.settings.forEach((s: any) => {
+        if (s.name && s.defaultValue !== undefined && s.defaultValue !== null) {
+          defaultSettings[s.name] = s.defaultValue
+        }
+      })
+    }
+
     setFormData((p: any) => ({
       ...p,
       model: m.id, modelName: m.name,
@@ -134,12 +146,15 @@ const Step1ModelSelection: React.FC<Props> = ({
       baseImageRate:   Number(m.baseImageRate   ?? 0),
       inputTokenRate:  Number(m.inputTokenRate  ?? 0),
       outputTokenRate: Number(m.outputTokenRate ?? 0),
-      commision:       Number(m.commision ?? m.commission ?? 0),
+      commision:             Number(m.commision ?? m.commission ?? 0),
+      commissionapplicable:  m.commissionapplicable ?? true,
       imageinput:    m.imageinput    ?? false,
       imageinputopt: m.imageinputopt ?? false,
       videoinput:    m.videoinput    ?? false,
       videoinputopt: m.videoinputopt ?? false,
+      settings: defaultSettings,
     }))
+  }
 
   const showError = hasAttemptedSubmit && (!formData.type || !formData.model)
 
