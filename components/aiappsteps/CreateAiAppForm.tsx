@@ -19,7 +19,7 @@ import NextImage from 'next/image'
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface AiAppFormData {
   type: string; modelType: string; model: string; modelName: string
-  totalCost: number; costPerSecond: number; commision: number
+  totalCost: number; costPerSecond: number
   baseImageRate: number; inputTokenRate: number; outputTokenRate: number
   systemprompt: string; prompt: string; negativeprompt: string
   settings: Record<string, any>
@@ -35,7 +35,7 @@ interface AiAppFormData {
 
 const EMPTY = (userId = '', type = 'private'): AiAppFormData => ({
   type: '', modelType: '', model: '', modelName: '',
-  totalCost: 0, costPerSecond: 0, commision: 0,
+  totalCost: 0, costPerSecond: 0,
   baseImageRate: 0, inputTokenRate: 0, outputTokenRate: 0,
   systemprompt: '', prompt: '', negativeprompt: '',
   settings: {}, imageinput: false, imageinputopt: false, videoinput: false, videoinputopt: false,
@@ -108,22 +108,16 @@ function AppCardPreview({ formData }: { formData: AiAppFormData }) {
   const checks = [Boolean(formData.model), Boolean(formData.prompt.trim() || formData.systemprompt.trim()), Boolean(formData.name.trim()), Boolean(formData.description.trim()), Boolean(imgs.length)]
   const pct = Math.round((checks.filter(Boolean).length / checks.length) * 100)
 
-  // Compute the displayed model cost to match actual billing:
-  // • per-second (video/audio): (costPerSecond + commision) × duration
-  // • image with baseImageRate: baseImageRate + commision
-  // • flat: rawCost + commision
-  // getAllModels always returns raw cost, so commision is never double-counted.
-  // commision is only added when commissionapplicable = true on the model.
-  const isPerSecond            = Number(formData.costPerSecond || 0) > 0
-  const hasBir                 = Number(formData.baseImageRate || 0) > 0
-  const commisionApplicable    = formData.commissionapplicable ?? true
-  const commision              = commisionApplicable ? Number(formData.commision || 0) : 0
-  const duration               = Number(formData.settings?.duration || formData.settings?.seconds_total || 5)
+  // Commission is already baked into model rate fields by the backend.
+  // Frontend just multiplies/reads the fields directly.
+  const isPerSecond  = Number(formData.costPerSecond || 0) > 0
+  const hasBir       = Number(formData.baseImageRate || 0) > 0
+  const duration     = Number(formData.settings?.duration || formData.settings?.seconds_total || 5)
   const displayModelCost = isPerSecond
-    ? (Number(formData.costPerSecond) + commision) * duration
+    ? Number(formData.costPerSecond) * duration
     : hasBir
-      ? Number(formData.baseImageRate) + commision
-      : Number(formData.totalCost || 0) + commision
+      ? Number(formData.baseImageRate)
+      : Number(formData.totalCost || 0)
 
   if (!formData.name && !imgs.length) {
     return (
@@ -302,7 +296,6 @@ export default function CreateAiAppForm() {
             baseImageRate:   Number(r.baseImageRate   ?? 0),
             inputTokenRate:  Number(r.inputTokenRate  ?? 0),
             outputTokenRate: Number(r.outputTokenRate ?? 0),
-            commision:       Number(r.commision       ?? 0),
             systemprompt:    r.systemprompt   || '',
             prompt:          r.prompt         || '',
             negativeprompt:  r.negativeprompt || '',

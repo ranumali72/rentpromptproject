@@ -9,10 +9,17 @@ interface Model {
   id: string;
   name: string;
   cost: number;
+  baseImageRate?: number;
+  costPerSecond?: number;
   imageinput?: boolean;
   imageinputopt?: boolean;
   organizationImage?: Array<{ url: string }>;
 }
+
+// Commission is baked into rate fields by the backend.
+// For usage-rate models (baseImageRate / costPerSecond), model.cost is the raw base and
+// the commission-inclusive price lives in the rate field. Use this everywhere.
+const effectiveCost = (m: Model) => m.baseImageRate ?? m.costPerSecond ?? m.cost
 
 interface ModelDropdownProps {
   models: Model[];
@@ -87,7 +94,7 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({
               const supportsImage = model.imageinput || model.imageinputopt;
               const isImageDisabled = base64Image && !supportsImage;
               const isFreeTrialLocked =
-                freeGenerationsRemaining > 0 && model.cost > 5;
+                freeGenerationsRemaining > 0 && effectiveCost(model) > 5;
               // Only visually disable for image-incompatibility.
               // Free-trial-locked models look normal but show a toast on click.
               const isDisabled = !!isImageDisabled;
@@ -130,11 +137,12 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({
                     <div className="flex flex-col">
                       <span>{model.name}</span>
                       <span className="text-xs text-muted-foreground flex items-center gap-1">
-                        {model.cost === 0 ? (
+                        {effectiveCost(model) === 0 ? (
                           "Free"
                         ) : (
                           <>
-                            {model.cost}
+                            {parseFloat(effectiveCost(model).toFixed(2))}
+                            {model.baseImageRate ? '/img' : model.costPerSecond ? '/sec' : ''}
                             <Image
                               src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                               alt="Coin"

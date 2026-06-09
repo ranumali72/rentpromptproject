@@ -1,11 +1,11 @@
 'use client'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import NextImage from 'next/image'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import {
-  AlertCircle, ArrowUpRight, Box, CheckCircle2, Clock, Eye,
+  AlertCircle, Box, CheckCircle2, Clock, Eye,
   Filter, Globe, ImageIcon, Lock, Music, Pencil, Plus,
   Search, Trash2, Video, X, XCircle, Zap,
 } from 'lucide-react'
@@ -15,7 +15,8 @@ import { useUser } from '@/app/context/UserContext'
 import { useAuthModal } from '@/components/Auth/AuthModal'
 import ConfirmationModal from '@/components/ui/dashboard/confirmdelete'
 
-const BACKEND = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
+const BACKEND   = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
+const PAGE_SIZE = 10
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface AiApp {
@@ -26,6 +27,8 @@ interface AiApp {
   createdAt: string; updatedAt: string
   source: 'private' | 'public'
 }
+interface Pagination { page: number; limit: number; totalDocs: number; totalPages: number; hasNextPage: boolean }
+interface Stats      { total: number; public: number; private: number; approved: number }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const TYPE_ICON: Record<string, React.ReactNode> = {
@@ -49,10 +52,10 @@ function timeAgo(dateStr: string): string {
 
 // ── Status config ─────────────────────────────────────────────────────────────
 const STATUS: Record<string, { label: string; badge: string; bar: string; icon: React.ReactNode }> = {
-  approved: { label: 'Approved', badge: 'bg-status-success/10 text-status-success border-status-success/25',   bar: 'bg-status-success',         icon: <CheckCircle2 className="w-2.5 h-2.5" /> },
-  pending:  { label: 'Pending',  badge: 'bg-status-warning/10 text-status-warning border-status-warning/25',   bar: 'bg-status-warning',         icon: <Clock className="w-2.5 h-2.5" /> },
-  denied:   { label: 'Denied',   badge: 'bg-status-danger/10  text-status-danger  border-status-danger/25',    bar: 'bg-status-danger',          icon: <XCircle className="w-2.5 h-2.5" /> },
-  draft:    { label: 'Draft',    badge: 'bg-secondary text-muted-foreground border-border',                    bar: 'bg-muted-foreground/30',    icon: <AlertCircle className="w-2.5 h-2.5" /> },
+  approved: { label: 'Approved', badge: 'bg-status-success/10 text-status-success border-status-success/25',   bar: 'bg-status-success',      icon: <CheckCircle2 className="w-2.5 h-2.5" /> },
+  pending:  { label: 'Pending',  badge: 'bg-status-warning/10 text-status-warning border-status-warning/25',   bar: 'bg-status-warning',      icon: <Clock className="w-2.5 h-2.5" /> },
+  denied:   { label: 'Denied',   badge: 'bg-status-danger/10  text-status-danger  border-status-danger/25',    bar: 'bg-status-danger',       icon: <XCircle className="w-2.5 h-2.5" /> },
+  draft:    { label: 'Draft',    badge: 'bg-secondary text-muted-foreground border-border',                    bar: 'bg-muted-foreground/30', icon: <AlertCircle className="w-2.5 h-2.5" /> },
 }
 function getStatusConfig(s: string, needsApproval: boolean) {
   if (!needsApproval && (!s || s === 'pending')) return STATUS.draft
@@ -64,51 +67,75 @@ function getStatusConfig(s: string, needsApproval: boolean) {
   }
 }
 
+// ── Card skeleton ─────────────────────────────────────────────────────────────
+function CardSkeleton() {
+  return (
+    <div className="relative rounded-2xl border border-border bg-card overflow-hidden animate-pulse">
+      <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-muted-foreground/20" />
+      <div className="px-5 pt-5 pb-0">
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <div className="flex items-center gap-2">
+            <div className="h-5 w-14 bg-muted rounded-full" />
+            <div className="h-5 w-12 bg-muted rounded-full" />
+            <div className="h-5 w-16 bg-muted rounded-full" />
+          </div>
+          <div className="h-3 w-10 bg-muted rounded flex-shrink-0" />
+        </div>
+        <div className="flex items-start gap-4 mb-4">
+          <div className="w-16 h-16 rounded-xl bg-muted flex-shrink-0" />
+          <div className="flex-1 space-y-2.5 min-w-0">
+            <div className="h-4 w-2/3 bg-muted rounded" />
+            <div className="h-3 w-full bg-muted rounded" />
+            <div className="h-3 w-4/5 bg-muted rounded" />
+          </div>
+        </div>
+      </div>
+      <div className="mx-5 h-px bg-border/60" />
+      <div className="px-5 py-5 flex items-center justify-between gap-3">
+        <div className="h-4 w-16 bg-muted rounded" />
+        <div className="flex items-center gap-1.5">
+          <div className="h-8 w-20 bg-muted rounded-lg" />
+          <div className="h-8 w-16 bg-muted rounded-lg" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ── Single app card ───────────────────────────────────────────────────────────
 function AppCard({ app, onDelete }: { app: AiApp; onDelete: (app: AiApp) => void }) {
   const router   = useRouter()
   const sc       = getStatusConfig(app.status, app.needsApproval)
   const isPublic = app.rappCreateType === 'public' || app.source === 'public'
-  const canView  = isPublic && app.status === 'approved' && app.slug
-  // Only allow delete for non-approved apps
   const canDelete = app.status !== 'approved'
 
   return (
     <div
       className="group relative rounded-2xl border border-border bg-card overflow-hidden hover:border-border/80 hover:shadow-lg hover:shadow-black/10 transition-all duration-200 cursor-pointer"
       onClick={() => {
-        if (app.slug) {
-          window.open(`/ai-apps/${app.slug}`, '_blank')
-        } else {
-          toast.info('This app is still drafting and has no preview link yet.')
-        }
+        if (app.slug) window.open(`/ai-apps/${app.slug}`, '_blank')
+        else toast.info('This app is still drafting and has no preview link yet.')
       }}
     >
-      {/* Left status bar */}
       <div className={`absolute left-0 top-0 bottom-0 w-[3px] ${sc.bar}`} />
 
       <div className="px-0 md:px-5 pt-0 md:pt-5 pb-0">
-        {/* Row 1: badges + date */}
         <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
-            {/* Status badge */}
             <span className={`flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-medium ${sc.badge}`}>
               {sc.icon} {sc.label}
             </span>
-            {/* Type badge */}
             {app.modelType && (
               <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary border border-border text-[10px] font-medium text-muted-foreground capitalize">
                 {TYPE_ICON[app.modelType] || <Box className="w-2.5 h-2.5" />}
                 {app.modelType}
               </span>
             )}
-            {/* Model badge */}
             {app.modelName && (
               <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary border border-border text-[10px] font-medium text-muted-foreground truncate max-w-[120px]">
                 {app.modelName}
               </span>
             )}
-            {/* Visibility badge */}
             <span className="flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-medium bg-secondary border-border text-muted-foreground">
               {isPublic ? <Globe className="w-2.5 h-2.5" /> : <Lock className="w-2.5 h-2.5" />}
               {isPublic ? 'Public' : 'Private'}
@@ -117,9 +144,7 @@ function AppCard({ app, onDelete }: { app: AiApp; onDelete: (app: AiApp) => void
           <span className="text-xs text-muted-foreground flex-shrink-0">{timeAgo(app.createdAt)}</span>
         </div>
 
-        {/* Row 2: thumbnail + name + description */}
         <div className="flex items-start gap-4 mb-4">
-          {/* Thumbnail */}
           <div className="w-16 h-16 rounded-xl overflow-hidden border border-border bg-secondary/40 flex-shrink-0">
             {app.thumbnail ? (
               <NextImage src={app.thumbnail} alt={app.name} width={64} height={64} className="w-full h-full object-cover" unoptimized />
@@ -129,8 +154,6 @@ function AppCard({ app, onDelete }: { app: AiApp; onDelete: (app: AiApp) => void
               </div>
             )}
           </div>
-
-          {/* Text */}
           <div className="flex-1 min-w-0">
             <h3 className="text-base font-bold text-foreground leading-snug line-clamp-1 mb-1">{app.name}</h3>
             {app.description && (
@@ -140,12 +163,9 @@ function AppCard({ app, onDelete }: { app: AiApp; onDelete: (app: AiApp) => void
         </div>
       </div>
 
-      {/* Divider */}
       <div className="mx-5 h-px bg-border/60" />
 
-      {/* Row 3: pricing + actions */}
       <div className="px-0 md:px-5 py-0 md:py-5 flex items-center justify-between gap-3">
-        {/* Pricing */}
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           {(() => {
             const modelCost = app.displayModelCost ?? Number(app.totalCost || 0)
@@ -162,9 +182,7 @@ function AppCard({ app, onDelete }: { app: AiApp; onDelete: (app: AiApp) => void
           })()}
         </div>
 
-        {/* Action buttons — stop propagation so clicking them doesn't navigate */}
         <div className="flex items-center gap-1.5 flex-shrink-0" onClick={e => e.stopPropagation()}>
-          {/* Preview */}
           <button
             onClick={(e) => {
               e.stopPropagation()
@@ -175,8 +193,7 @@ function AppCard({ app, onDelete }: { app: AiApp; onDelete: (app: AiApp) => void
           >
             <Eye className="w-3 h-3" /> Preview
           </button>
-          
-          {/* Edit */}
+
           <button
             onClick={(e) => {
               e.stopPropagation()
@@ -187,13 +204,9 @@ function AppCard({ app, onDelete }: { app: AiApp; onDelete: (app: AiApp) => void
             <Pencil className="w-3 h-3" /> Edit
           </button>
 
-          {/* Delete (pending/denied/draft only — NOT for approved) */}
           {canDelete && (
             <button
-              onClick={(e) => {
-                e.stopPropagation()
-                onDelete(app)
-              }}
+              onClick={(e) => { e.stopPropagation(); onDelete(app) }}
               className="h-8 w-8 flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:text-status-danger hover:border-status-danger/40 hover:bg-status-danger/8 transition-all"
               title="Delete app"
             >
@@ -210,34 +223,88 @@ function AppCard({ app, onDelete }: { app: AiApp; onDelete: (app: AiApp) => void
 export default function AiAppDashboardPage() {
   const { user, isLoadingUser } = useUser() ?? {}
   const { openModal }           = useAuthModal()
+
   const [apps,         setApps]         = useState<AiApp[]>([])
   const [loading,      setLoading]      = useState(true)
+  const [loadingMore,  setLoadingMore]  = useState(false)
+  const [pagination,   setPagination]   = useState<Pagination | null>(null)
+  const [stats,        setStats]        = useState<Stats | null>(null)
   const [search,       setSearch]       = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
   const [typeFilter,   setTypeFilter]   = useState<'all' | 'private' | 'public'>('all')
   const [statusFilter, setStatusFilter] = useState('all')
   const [deleteTarget, setDeleteTarget] = useState<AiApp | null>(null)
   const [deleting,     setDeleting]     = useState(false)
 
-  const fetchApps = useCallback(async () => {
+  const sentinelRef  = useRef<HTMLDivElement>(null)
+  const isFetching   = useRef(false)
+
+  // Debounce search — wait 400ms after user stops typing before hitting API
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search), 400)
+    return () => clearTimeout(t)
+  }, [search])
+
+  const fetchApps = useCallback(async (page: number, reset: boolean) => {
     if (!user?.id) return
-    setLoading(true)
+    // Prevent duplicate "load more" calls; resets always proceed
+    if (!reset && isFetching.current) return
+
+    isFetching.current = true
+    if (reset) { setLoading(true); setApps([]) }
+    else setLoadingMore(true)
+
     try {
-      const r = await fetch(`${BACKEND}/api/privateRapps/getMyApps`, { credentials: 'include' })
+      const params = new URLSearchParams({
+        page:       String(page),
+        limit:      String(PAGE_SIZE),
+        visibility: typeFilter,
+        status:     statusFilter,
+      })
+      if (debouncedSearch) params.set('search', debouncedSearch)
+
+      const r = await fetch(`${BACKEND}/api/privateRapps/getMyApps?${params}`, { credentials: 'include' })
       if (!r.ok) throw new Error(`HTTP ${r.status}`)
       const d = await r.json()
-      setApps(Array.isArray(d?.data) ? d.data : [])
+      const newApps: AiApp[] = Array.isArray(d?.data) ? d.data : []
+
+      setApps(prev => reset ? newApps : [...prev, ...newApps])
+      setPagination(d.pagination ?? null)
+      // Stats come from full unfiltered list — only update on fresh load
+      if (reset && d.stats) setStats(d.stats)
     } catch (err: any) {
       toast.error('Failed to load apps.')
       console.error('fetchApps error:', err)
     } finally {
-      setLoading(false)
+      if (reset) setLoading(false)
+      else setLoadingMore(false)
+      isFetching.current = false
     }
-  }, [user?.id])
+  }, [user?.id, typeFilter, statusFilter, debouncedSearch])
 
+  // Initial load + re-fetch on any filter/search change
   useEffect(() => {
     if (!isLoadingUser && !user?.id) { openModal(); return }
-    fetchApps()
-  }, [user, isLoadingUser, fetchApps])
+    if (!user?.id) return
+    fetchApps(1, true)
+  }, [user?.id, typeFilter, statusFilter, debouncedSearch])
+
+  // Infinite scroll — observe sentinel, load next page on intersection
+  useEffect(() => {
+    const el = sentinelRef.current
+    if (!el || !pagination?.hasNextPage || loadingMore) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !isFetching.current) {
+          fetchApps((pagination.page ?? 1) + 1, false)
+        }
+      },
+      { rootMargin: '300px' }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [pagination, loadingMore, fetchApps])
 
   const handleDelete = async () => {
     if (!deleteTarget) return
@@ -250,38 +317,14 @@ export default function AiAppDashboardPage() {
       if (!r.ok) throw new Error('Delete failed')
       toast.success('App deleted.')
       setApps(p => p.filter(a => a.id !== deleteTarget.id))
+      setPagination(prev => prev ? { ...prev, totalDocs: prev.totalDocs - 1 } : prev)
+      setStats(prev => prev ? { ...prev, total: prev.total - 1 } : prev)
     } catch { toast.error('Failed to delete app.') }
     finally { setDeleting(false); setDeleteTarget(null) }
   }
 
-  const filtered = useMemo(() => {
-    return apps.filter(a => {
-      const matchSearch = !search ||
-        a.name.toLowerCase().includes(search.toLowerCase()) ||
-        a.description.toLowerCase().includes(search.toLowerCase()) ||
-        a.modelName.toLowerCase().includes(search.toLowerCase())
-
-      const matchType = typeFilter === 'all' ||
-        (typeFilter === 'public'  && (a.rappCreateType === 'public'  || a.source === 'public')) ||
-        (typeFilter === 'private' && (a.rappCreateType === 'private' && a.source === 'private'))
-
-      const sc = getStatusConfig(a.status, a.needsApproval)
-      const matchStatus = statusFilter === 'all' || sc.label.toLowerCase() === statusFilter.toLowerCase()
-
-      return matchSearch && matchType && matchStatus
-    })
-  }, [apps, search, typeFilter, statusFilter])
-
-  // Stats
-  const stats = useMemo(() => ({
-    total:    apps.length,
-    public:   apps.filter(a => a.source === 'public').length,
-    private:  apps.filter(a => a.source === 'private').length,
-    approved: apps.filter(a => a.status === 'approved').length,
-    pending:  apps.filter(a => a.status === 'pending').length,
-  }), [apps])
-
   const hasFilters = search !== '' || typeFilter !== 'all' || statusFilter !== 'all'
+  const hasMore    = pagination?.hasNextPage ?? false
 
   return (
     <>
@@ -291,13 +334,13 @@ export default function AiAppDashboardPage() {
         <div className="px-4 md:px-6 py-6">
 
           {/* ── Stats bar ── */}
-          {!loading && apps.length > 0 && (
+          {!loading && stats && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
               {[
-                { label: 'Total Apps',    value: stats.total,    sub: 'All time' },
-                { label: 'Public',        value: stats.public,   sub: 'On marketplace' },
-                { label: 'Private',       value: stats.private,  sub: 'Personal use' },
-                { label: 'Live',          value: stats.approved, sub: 'Approved & active' },
+                { label: 'Total Apps', value: stats.total,    sub: 'All time' },
+                { label: 'Public',     value: stats.public,   sub: 'On marketplace' },
+                { label: 'Private',    value: stats.private,  sub: 'Personal use' },
+                { label: 'Live',       value: stats.approved, sub: 'Approved & active' },
               ].map((c) => (
                 <div key={c.label} className="rounded-2xl border border-border bg-secondary/40 p-4 hover:bg-secondary/60 transition-colors">
                   <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">{c.label}</p>
@@ -310,7 +353,6 @@ export default function AiAppDashboardPage() {
 
           {/* ── Toolbar ── */}
           <div className="flex flex-col lg:flex-row gap-4 mb-6 lg:items-center justify-between">
-            {/* Search */}
             <div className="relative w-full lg:max-w-sm flex-shrink-0">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
               <input type="text" placeholder="Search apps by name, description or model…"
@@ -324,7 +366,6 @@ export default function AiAppDashboardPage() {
               )}
             </div>
 
-            {/* Filters */}
             <div className="flex gap-2 flex-shrink-0 flex-wrap">
               {(['all', 'public', 'private'] as const).map(f => (
                 <button key={f} onClick={() => setTypeFilter(f)}
@@ -336,7 +377,6 @@ export default function AiAppDashboardPage() {
                 </button>
               ))}
 
-              {/* Status filter */}
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger className="h-10 px-4 rounded-xl text-sm font-semibold bg-secondary/40 border-border text-foreground hover:border-primary/40 focus:ring-1 focus:ring-primary/40 w-[140px] shadow-sm">
                   <SelectValue placeholder="All Status" />
@@ -350,7 +390,6 @@ export default function AiAppDashboardPage() {
                 </SelectContent>
               </Select>
 
-              {/* Create CTA */}
               <Link href="/dashboard/create/ai-app"
                 className="h-10 px-4 rounded-xl text-sm font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-all flex items-center gap-1.5 shadow-[0_0_16px_hsl(var(--primary)_/_0.3)] whitespace-nowrap">
                 <Plus className="w-4 h-4" />
@@ -360,9 +399,14 @@ export default function AiAppDashboardPage() {
           </div>
 
           {/* Active filter indicator */}
-          {hasFilters && (
+          {hasFilters && !loading && (
             <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
-              <span>Showing <span className="font-semibold text-foreground">{filtered.length}</span> of <span className="font-semibold text-foreground">{apps.length}</span> apps</span>
+              <span>
+                Showing <span className="font-semibold text-foreground">{apps.length}</span>
+                {pagination?.totalDocs !== undefined && apps.length < pagination.totalDocs && (
+                  <> of <span className="font-semibold text-foreground">{pagination.totalDocs}</span></>
+                )} apps
+              </span>
               <button onClick={() => { setSearch(''); setTypeFilter('all'); setStatusFilter('all') }}
                 className="flex items-center gap-1 text-primary hover:text-primary/80 font-medium transition-colors">
                 <X className="w-3 h-3" /> Clear filters
@@ -370,10 +414,9 @@ export default function AiAppDashboardPage() {
             </div>
           )}
 
-          {/* ── Skeleton ── */}
+          {/* ── Initial skeleton ── */}
           {loading && (
             <>
-              {/* Stats bar skeleton */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
                 {[1, 2, 3, 4].map(i => (
                   <div key={i} className="rounded-2xl border border-border bg-secondary/40 p-4 animate-pulse">
@@ -383,55 +426,14 @@ export default function AiAppDashboardPage() {
                   </div>
                 ))}
               </div>
-
-              {/* App card grid skeleton */}
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {[1, 2, 3, 4, 5, 6].map(i => (
-                  <div key={i} className="relative rounded-2xl border border-border bg-card overflow-hidden animate-pulse">
-                    <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-muted-foreground/20" />
-                    <div className="px-5 pt-5 pb-0">
-                      {/* Row 1: badges + date */}
-                      <div className="flex items-center justify-between gap-2 mb-4">
-                        <div className="flex items-center gap-2">
-                          <div className="h-5 w-14 bg-muted rounded-full" />
-                          <div className="h-5 w-12 bg-muted rounded-full" />
-                          <div className="h-5 w-16 bg-muted rounded-full" />
-                          <div className="h-5 w-12 bg-muted rounded-full" />
-                        </div>
-                        <div className="h-3 w-10 bg-muted rounded flex-shrink-0" />
-                      </div>
-
-                      {/* Row 2: thumbnail + name + description */}
-                      <div className="flex items-start gap-4 mb-4">
-                        <div className="w-16 h-16 rounded-xl bg-muted flex-shrink-0" />
-                        <div className="flex-1 space-y-2.5 min-w-0">
-                          <div className="h-4 w-2/3 bg-muted rounded" />
-                          <div className="h-3 w-full bg-muted rounded" />
-                          <div className="h-3 w-4/5 bg-muted rounded" />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Divider */}
-                    <div className="mx-5 h-px bg-border/60" />
-
-                    {/* Row 3: pricing + actions */}
-                    <div className="px-5 py-5 flex items-center justify-between gap-3">
-                      <div className="h-4 w-16 bg-muted rounded" />
-                      <div className="flex items-center gap-1.5">
-                        <div className="h-8 w-20 bg-muted rounded-lg" />
-                        <div className="h-8 w-16 bg-muted rounded-lg" />
-                        <div className="h-8 w-8 bg-muted rounded-lg" />
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                {[1, 2, 3, 4, 5, 6].map(i => <CardSkeleton key={i} />)}
               </div>
             </>
           )}
 
           {/* ── Empty state ── */}
-          {!loading && filtered.length === 0 && (
+          {!loading && apps.length === 0 && (
             <div className="flex flex-col items-center justify-center gap-5 rounded-2xl border border-dashed border-border bg-secondary/20 py-20 px-6 text-center">
               <div className="rounded-2xl border border-border bg-secondary/60 p-5">
                 <Zap className="w-10 h-10 text-muted-foreground" />
@@ -456,12 +458,31 @@ export default function AiAppDashboardPage() {
           )}
 
           {/* ── App grid ── */}
-          {!loading && filtered.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {filtered.map(app => (
-                <AppCard key={app.id} app={app} onDelete={setDeleteTarget} />
-              ))}
-            </div>
+          {!loading && apps.length > 0 && (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {apps.map(app => (
+                  <AppCard key={app.id} app={app} onDelete={setDeleteTarget} />
+                ))}
+              </div>
+
+              {/* Sentinel — sits right after real cards so observer fires before user hits skeletons */}
+              <div ref={sentinelRef} className="h-1" />
+
+              {/* Loading-more skeletons appear below sentinel */}
+              {loadingMore && (
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">
+                  {[1, 2, 3].map(i => <CardSkeleton key={`more-${i}`} />)}
+                </div>
+              )}
+
+              {/* End of list */}
+              {!hasMore && (pagination?.totalDocs ?? 0) > PAGE_SIZE && (
+                <p className="text-center text-xs text-muted-foreground mt-6">
+                  All {pagination?.totalDocs} apps loaded
+                </p>
+              )}
+            </>
           )}
 
         </div>

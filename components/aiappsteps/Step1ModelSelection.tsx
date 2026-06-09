@@ -18,8 +18,6 @@ const APP_TYPES = [
 interface Model {
   id: string; name: string; type: string; description?: string
   cost: number
-  commision?: number; commission?: number
-  commissionapplicable?: boolean
   // Text / vision
   inputTokenRate?: number; outputTokenRate?: number
   // Image
@@ -43,31 +41,17 @@ interface Props {
 // Mirror of getPriceLabel() used in imagemodelpage / videomodelpage / audiomodelpage.
 // All fields are coerced with Number() because the API returns cost as a string ("50.00").
 function getPriceLabel(m: Model): string {
-  const cost       = Number(m.cost       ?? 0)
-  const commission = (m.commissionapplicable ?? true) ? Number(m.commision ?? m.commission ?? 0) : 0
-  const cps        = Number(m.costPerSecond  ?? 0)
-  const bir        = Number(m.baseImageRate  ?? 0)
-  const itr        = Number(m.inputTokenRate ?? 0)
+  const cost = Number(m.cost       ?? 0)
+  const cps  = Number(m.costPerSecond  ?? 0)
+  const bir  = Number(m.baseImageRate  ?? 0)
+  const itr  = Number(m.inputTokenRate ?? 0)
 
-  const isFree = cost + commission === 0 && !bir && !itr && !cps
-  if (isFree) return 'Free'
+  if (cost + cps + bir + itr === 0) return 'Free'
 
-  if (m.type === 'text' || m.type === 'vision') {
-    if (itr) return `${Number((itr + commission).toFixed(4))} J / 1K tokens`
-    return `${Number((cost + commission).toFixed(2))} J / generation`
-  }
-
-  if (m.type === 'image') {
-    if (bir) return `${Number((bir + commission).toFixed(2))} J / generation`
-    return `${Number((cost + commission).toFixed(2))} J / generation`
-  }
-
-  if (m.type === 'audio' || m.type === 'video') {
-    if (cps > 0) return `${Number((cps + commission).toFixed(2))} J / second`
-    return `${Number((cost + commission).toFixed(2))} J / generation`
-  }
-
-  return `${Number((cost + commission).toFixed(2))} J / generation`
+  if (cps > 0) return `${Number(cps.toFixed(2))} J / second`
+  if (bir > 0) return `${Number(bir.toFixed(2))} J / generation`
+  if (itr > 0) return `${Number(itr.toFixed(4))} J / 1K tokens`
+  return `${Number(cost.toFixed(2))} J / generation`
 }
 
 // Abbreviated unit map — keeps the cost badge short on mobile
@@ -146,8 +130,6 @@ const Step1ModelSelection: React.FC<Props> = ({
       baseImageRate:   Number(m.baseImageRate   ?? 0),
       inputTokenRate:  Number(m.inputTokenRate  ?? 0),
       outputTokenRate: Number(m.outputTokenRate ?? 0),
-      commision:             Number(m.commision ?? m.commission ?? 0),
-      commissionapplicable:  m.commissionapplicable ?? true,
       imageinput:    m.imageinput    ?? false,
       imageinputopt: m.imageinputopt ?? false,
       videoinput:    m.videoinput    ?? false,
