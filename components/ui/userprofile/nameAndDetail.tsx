@@ -264,17 +264,21 @@ const NameAndDetail = ({user, rappCount = 0}:NameAndDetailProps) => {
                         </> : 'Save'}
                       </Button>
                     </div>
-                    <div className="min-h-[20px] mt-1">
+                    <div className="min-h-[20px] mt-1 text-left">
                       {loading && (
                         <p className="text-yellow-500/80 text-xs">
                           checking username...
                         </p>
                       )}
-                      {!loading && usernameExists && (
+                      {!loading && usernameExists ? (
                         <p className="text-yellow-500/80 text-xs">
                           Username already exists. Please choose another.
                         </p>
-                      )}
+                      ) : errors.user_name?.message ? (
+                        <p className="text-red-500/80 text-xs">
+                          {errors.user_name.message}
+                        </p>
+                      ) : null}
                     </div>
                   </div>
                 ) : (

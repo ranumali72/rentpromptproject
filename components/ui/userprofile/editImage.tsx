@@ -45,6 +45,25 @@ const EditImage = ({ user }: EditImageProps) => {
   const [croppedCoverFile, setCroppedCoverFile] = useState<File | null>(null);
   const [croppingType, setCroppingType] = useState<"profile" | "cover" | null>(null);
   const [showPhotoMenu, setShowPhotoMenu] = useState<boolean>(false);
+  const menuRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setShowPhotoMenu(false);
+      }
+    };
+
+    if (showPhotoMenu) {
+      document.addEventListener("mousedown", handleClickOutside);
+    } else {
+      document.removeEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showPhotoMenu]);
 
   const images = [
     `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/1.png`,
@@ -444,39 +463,41 @@ const EditImage = ({ user }: EditImageProps) => {
                   onChange: (e) => handleProfileImageFileChange(e),
                 })}
               />
-              <button
-                type="button"
-                onClick={() => setShowPhotoMenu(!showPhotoMenu)}
-                className="absolute top-[85.3%] left-[85.3%] -translate-x-1/2 -translate-y-1/2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full p-2 cursor-pointer shadow-lg transition-all border border-indigo-500 z-30"
-              >
-                <PencilIcon className="w-3.5 h-3.5 text-white" />
-              </button>
+              <div ref={menuRef}>
+                <button
+                  type="button"
+                  onClick={() => setShowPhotoMenu(!showPhotoMenu)}
+                  className="absolute top-[85.3%] left-[85.3%] -translate-x-1/2 -translate-y-1/2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full p-2 cursor-pointer shadow-lg transition-all border border-indigo-500 z-30"
+                >
+                  <PencilIcon className="w-3.5 h-3.5 text-white" />
+                </button>
 
-              {showPhotoMenu && (
-                <div className="absolute right-0 bottom-10 mb-2 bg-[#0e0720] border border-white/10 rounded-xl shadow-2xl p-1.5 flex flex-col gap-1 z-40 w-32">
-                  <button
-                    type="button"
-                    onClick={handleEditCurrent}
-                    className="w-full text-left text-xs px-3 py-2 rounded-lg hover:bg-white/5 text-white/90 hover:text-white transition-colors"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleUploadNewClick}
-                    className="w-full text-left text-xs px-3 py-2 rounded-lg hover:bg-white/5 text-white/90 hover:text-white transition-colors block"
-                  >
-                    Upload new
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleRemoveProfile}
-                    className="w-full text-left text-xs px-3 py-2 rounded-lg hover:bg-red-500/10 text-red-400 hover:text-red-300 transition-colors"
-                  >
-                    Remove photo
-                  </button>
-                </div>
-              )}
+                {showPhotoMenu && (
+                  <div className="absolute right-0 bottom-10 mb-2 bg-[#0e0720] border border-white/10 rounded-xl shadow-2xl p-1.5 flex flex-col gap-1 z-40 w-32">
+                    <button
+                      type="button"
+                      onClick={handleEditCurrent}
+                      className="w-full text-left text-xs px-3 py-2 rounded-lg hover:bg-white/5 text-white/90 hover:text-white transition-colors"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleUploadNewClick}
+                      className="w-full text-left text-xs px-3 py-2 rounded-lg hover:bg-white/5 text-white/90 hover:text-white transition-colors block"
+                    >
+                      Upload new
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleRemoveProfile}
+                      className="w-full text-left text-xs px-3 py-2 rounded-lg hover:bg-red-500/10 text-red-400 hover:text-red-300 transition-colors"
+                    >
+                      Remove photo
+                    </button>
+                  </div>
+                )}
+              </div>
 
               <Image
                 width={160}
