@@ -22,7 +22,7 @@ interface AiApp {
   id: string; slug: string; name: string; description: string
   modelType: string; modelName: string
   status: string; needsApproval: boolean; rappCreateType: string
-  price: number; totalCost: number; thumbnail: string | null
+  price: number; totalCost: number; displayModelCost?: number; thumbnail: string | null
   createdAt: string; updatedAt: string
   source: 'private' | 'public'
 }
@@ -147,15 +147,19 @@ function AppCard({ app, onDelete }: { app: AiApp; onDelete: (app: AiApp) => void
       <div className="px-0 md:px-5 py-0 md:py-5 flex items-center justify-between gap-3">
         {/* Pricing */}
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          {Number(app.price || 0) + Number(app.totalCost || 0) > 0 ? (
-            <>
-              <NextImage src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={12} height={12} className="-rotate-45" />
-              <span className="font-semibold text-foreground">{(Number(app.price || 0) + Number(app.totalCost || 0)).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</span>
-              <span>/ run</span>
-            </>
-          ) : (
-            <span className="text-status-success font-semibold">Free</span>
-          )}
+          {(() => {
+            const modelCost = app.displayModelCost ?? Number(app.totalCost || 0)
+            const total = Number(app.price || 0) + modelCost
+            return total > 0 ? (
+              <>
+                <NextImage src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={12} height={12} className="-rotate-45" />
+                <span className="font-semibold text-foreground">{total.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</span>
+                <span>/ run</span>
+              </>
+            ) : (
+              <span className="text-status-success font-semibold">Free</span>
+            )
+          })()}
         </div>
 
         {/* Action buttons — stop propagation so clicking them doesn't navigate */}

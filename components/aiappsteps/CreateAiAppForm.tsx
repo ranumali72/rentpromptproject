@@ -108,6 +108,14 @@ function AppCardPreview({ formData }: { formData: AiAppFormData }) {
   const checks = [Boolean(formData.model), Boolean(formData.prompt.trim() || formData.systemprompt.trim()), Boolean(formData.name.trim()), Boolean(formData.description.trim()), Boolean(imgs.length)]
   const pct = Math.round((checks.filter(Boolean).length / checks.length) * 100)
 
+  // Commission is per-second for usage-based video models, flat for everything else.
+  // Fold it directly into the displayed model cost so the preview matches what users pay.
+  const isPerSecond = Number(formData.costPerSecond || 0) > 0
+  const duration = Number(formData.settings?.duration || formData.settings?.seconds_total || 1)
+  const displayModelCost = isPerSecond
+    ? (Number(formData.costPerSecond) + Number(formData.commision || 0)) * duration
+    : Number(formData.totalCost || 0) + Number(formData.commision || 0)
+
   if (!formData.name && !imgs.length) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[260px] gap-5 rounded-2xl border border-dashed border-border bg-secondary/5 p-8 text-center">
@@ -182,17 +190,7 @@ function AppCardPreview({ formData }: { formData: AiAppFormData }) {
                 <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Model Cost</span>
                 <div className="flex items-center gap-1.5">
                   <NextImage src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={12} height={12} className="-rotate-45 opacity-80" />
-                  <span className="text-sm font-semibold text-foreground">{formData.totalCost > 0 ? formData.totalCost : '0'}</span>
-                </div>
-              </div>
-
-              <div className="w-px h-7 bg-border/60 hidden sm:block" />
-
-              <div className="flex flex-col gap-1">
-                <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Model Commission</span>
-                <div className="flex items-center gap-1.5">
-                  <NextImage src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={12} height={12} className="-rotate-45 opacity-80" />
-                  <span className="text-sm font-semibold text-foreground">{formData.commision > 0 ? formData.commision : '0'}</span>
+                  <span className="text-sm font-semibold text-foreground">{displayModelCost > 0 ? displayModelCost.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : '0'}</span>
                 </div>
               </div>
 
@@ -214,7 +212,7 @@ function AppCardPreview({ formData }: { formData: AiAppFormData }) {
               <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Total Per Run</span>
               <div className="flex items-center gap-1.5">
                 <NextImage src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={16} height={16} className="-rotate-45 drop-shadow-[0_0_8px_rgba(250,204,21,0.4)]" />
-                <span className="text-base font-black text-foreground">{(Number(formData.price || 0) + Number(formData.totalCost || 0) + Number(formData.commision || 0)).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</span>
+                <span className="text-base font-black text-foreground">{(Number(formData.price || 0) + displayModelCost).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</span>
               </div>
             </div>
           </div>
@@ -252,8 +250,8 @@ export default function CreateAiAppForm() {
   const [hasAttemptedNext, setHasAttemptedNext] = useState(false)
   const [cancelModal,      setCancelModal]      = useState(false)
   const [stepValid,        setStepValid]        = useState({ 1: false, 2: false })
-  // rappCreateType is chosen by the user in Step 2 — default is blank until chosen
-  const [formData, setFormData] = useState<AiAppFormData>(() => EMPTY(user?.id || '', ''))
+  // rappCreateType is chosen by the user in Step 2 — default is public
+  const [formData, setFormData] = useState<AiAppFormData>(() => EMPTY(user?.id || '', 'public'))
 
   const FORM_KEY = editId ? `aiAppEditFormData_${editId}` : 'aiAppFormData'
   const STEP_KEY = editId ? `aiAppEditFormStep_${editId}` : 'aiAppFormStep'
