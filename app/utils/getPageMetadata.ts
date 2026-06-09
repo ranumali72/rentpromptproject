@@ -4,53 +4,64 @@ import type { Metadata } from "next";
 /**
  * Fetches dynamic SEO metadata for a given slug from Payload CMS.
  */
-export async function getPageMetadata(slug: string): Promise<Metadata> {
+export async function getPageMetadata(
+  slug: string,
+  defaultTitle?: string,
+  defaultDesc?: string,
+  pathname?: string
+): Promise<Metadata> {
   try {
     const meta = await fetchSeoData(slug);
-    if (!meta) {
-      return null;
-    }
+    
+    const finalTitle = meta?.metaTitle || defaultTitle || "Default Title | Rentprompts";
+    const finalDesc =
+      meta?.metaDescription ||
+      defaultDesc ||
+      "Create, Explore and Monetize AI Apps with Rentprompts.";
+
     const metaImage =
-      typeof meta.metaImage === "object"
+      typeof meta?.metaImage === "object"
         ? meta.metaImage?.url
-        : meta.metaImage ||
+        : meta?.metaImage ||
           "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
 
-    const keywords = Array.isArray(meta.metaKeywords)
+    const keywords = Array.isArray(meta?.metaKeywords)
       ? meta.metaKeywords.join(", ")
-      : typeof meta.metaKeywords === "string"
+      : typeof meta?.metaKeywords === "string"
       ? meta.metaKeywords
           .split(",")
           .map((k) => k.trim())
           .join(", ")
       : "AI prompts, AI apps, Rentprompts, Generative AI";
 
+    const baseServerUrl = process.env.NEXT_PUBLIC_SERVER_URL || "https://rentprompts.com";
+    let canonical = "";
+    if (meta?.canonicalURL) {
+      canonical = `${baseServerUrl}/${meta.canonicalURL}`.trim();
+    } else if (pathname) {
+      canonical = `${baseServerUrl}${pathname}`.trim();
+    } else {
+      canonical = `${baseServerUrl}/${slug}`.trim();
+    }
+
     return {
-      title: meta.metaTitle || "Default Title | Rentprompts",
-      description:
-        meta.metaDescription ||
-        "Create, Explore and Monetize AI Apps with Rentprompts.",
+      title: finalTitle,
+      description: finalDesc,
       keywords,
       alternates: {
-        canonical:
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/${meta?.canonicalURL} ` ||
-          "https://rentprompts.com",
+        canonical,
       },
       openGraph: {
-        title: meta.metaTitle || "Rentprompts",
-        description:
-          meta.metaDescription ||
-          "Create, Explore and Monetize AI Apps with Rentprompts.",
-        url:
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/${meta?.canonicalURL}` ||
-          "https://rentprompts.com",
+        title: finalTitle,
+        description: finalDesc,
+        url: canonical,
         siteName: "Rentprompts",
         images: [
           {
             url: metaImage,
             width: 1200,
             height: 630,
-            alt: meta.metaTitle || "Rentprompts - Generative AI Marketplace",
+            alt: finalTitle,
           },
         ],
         locale: "en_US",
@@ -58,8 +69,8 @@ export async function getPageMetadata(slug: string): Promise<Metadata> {
       },
       twitter: {
         card: "summary_large_image",
-        title: meta.metaTitle,
-        description: meta.metaDescription,
+        title: finalTitle,
+        description: finalDesc,
         images: [metaImage],
         site: "@rentprompt",
       },
@@ -70,10 +81,16 @@ export async function getPageMetadata(slug: string): Promise<Metadata> {
     };
   } catch (err) {
     console.error("Error fetching SEO metadata:", err);
+    const baseServerUrl = process.env.NEXT_PUBLIC_SERVER_URL || "https://rentprompts.com";
+    const canonical = `${baseServerUrl}${pathname || "/" + slug}`;
     return {
-      title: "Rentprompts | Generative AI Marketplace",
+      title: defaultTitle || "Rentprompts | Generative AI Marketplace",
       description:
+        defaultDesc ||
         "Explore AI apps, prompts, and automation tools at Rentprompts.",
+      alternates: {
+        canonical,
+      },
     };
   }
 }

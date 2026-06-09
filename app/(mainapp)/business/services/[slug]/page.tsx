@@ -7,13 +7,18 @@ export function generateStaticParams() {
   return SERVICES.map((s) => ({ slug: s.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+import { getPageMetadata } from "@/app/utils/getPageMetadata";
+
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const item = SERVICES.find((s) => s.slug === params.slug);
   if (!item) return { title: "Service not found — RentPrompts" };
-  return {
-    title: `${item.name}${item.nameEm} — RentPrompts`,
-    description: item.short,
-  };
+  
+  return await getPageMetadata(
+    params.slug,
+    item.seoTitle || `${item.name}${item.nameEm} — RentPrompts`,
+    item.seoDescription || item.short,
+    `/business/services/${params.slug}`
+  );
 }
 
 export default function ServicePage({ params }: { params: { slug: string } }) {
