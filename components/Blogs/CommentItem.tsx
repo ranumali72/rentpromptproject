@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { User as UserIcon, Send, X, Heart, MoreVertical, Edit2, Trash2 } from "lucide-react";
+import { User as UserIcon, Send, X, Heart, MoreVertical, Edit2, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useUser } from "@/app/context/UserContext";
 import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
@@ -356,8 +356,9 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountCh
               <button
                 onClick={handleUpdate}
                 disabled={isUpdating || !editContent.trim()}
-                className="rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
+                {isUpdating && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save
               </button>
             </div>
@@ -424,8 +425,9 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountCh
                 <button
                   onClick={handleSubmitReply}
                   disabled={isSubmitting || !replyText.trim()}
-                  className="rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center gap-2 rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
+                  {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                   Reply
                 </button>
               </div>
