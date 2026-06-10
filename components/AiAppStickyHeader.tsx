@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 import LikeButton from "@/components/RappLikeButton";
-import AiAppShareButton from "@/components/AiAppShareButton";
+import ShareButton from "@/components/ui/ShareButton";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 
 interface AiAppStickyHeaderProps {
@@ -65,7 +65,7 @@ const AiAppStickyHeader = ({
 
   if (!isSticky) return null;
 
-  const shareUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? process.env.PAYLOAD_PUBLIC_SITE_URL ?? "https://rentprompts.ai"}/ai-apps/${appSlug}`;
+  const shareUrl = `${process.env.NEXT_PUBLIC_SERVER_URL}/ai-apps/${appSlug}`;
 
   const handleTryNowClick = () => {
     if (onTryNow) {
@@ -140,10 +140,11 @@ const AiAppStickyHeader = ({
                 onLikeChange?.(nextLikes, nextLiked);
               }}
             />
-            <AiAppShareButton
-              appName={appName}
-              appUrl={shareUrl}
-              appImage={previewImage}
+            <ShareButton
+              title={appName}
+              url={shareUrl}
+              headerText="Share this app"
+              shareText="Check out this AI app:"
             />
             <button
               type="button"
