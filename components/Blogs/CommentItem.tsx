@@ -10,10 +10,11 @@ interface CommentItemProps {
   comment: any;
   blogId: string;
   onReplyAdded: () => void;
-  onDelete?: (id: string) => void;
+  onDelete?: (id: string, countDeleted?: number) => void;
+  onCountChange?: (delta: number) => void;
 }
 
-export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete }: CommentItemProps) => {
+export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountChange }: CommentItemProps) => {
   const { user } = useUser();
   const redirectToSignIn = useRedirectToSignIn();
   
@@ -126,6 +127,7 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete }: Comment
       setReplyText("");
       setShowReplyForm(false);
       comment.replyCount = (comment.replyCount || 0) + 1;
+      if (onCountChange) onCountChange(1);
       
       fetchReplies();
     } catch (error) {
@@ -158,7 +160,7 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete }: Comment
       }
 
       if (onDelete) {
-        onDelete(comment.id);
+        onDelete(comment.id, 1 + (comment.replyCount || 0));
       } else {
         onReplyAdded();
       }
@@ -422,9 +424,11 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete }: Comment
                      comment={reply} 
                      blogId={blogId} 
                      onReplyAdded={onReplyAdded} 
-                     onDelete={(id) => {
+                     onCountChange={onCountChange}
+                     onDelete={(id, countDeleted = 1) => {
                        setReplies((prev) => prev.filter((r) => r.id !== id));
                        comment.replyCount = Math.max(0, (comment.replyCount || 1) - 1);
+                       if (onCountChange) onCountChange(-countDeleted);
                      }}
                    />
                  ))}

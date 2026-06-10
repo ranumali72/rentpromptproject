@@ -71,7 +71,20 @@ export const BlogCommentsSection = ({ blogId }: BlogCommentsSectionProps) => {
       if (res.ok) {
         const data = await res.json();
         const newDocs: any[] = data.docs || [];
-        setTotalCount(data.totalDocs ?? 0);
+        
+        if (pageNum === 1) {
+          try {
+            // Fetch absolute total count (including replies) for YouTube style total
+            const totalRes = await fetch(
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blog-comments?where[blog][equals]=${blogId}&where[status][equals]=approved&limit=1&depth=0`
+            );
+            const totalData = await totalRes.json();
+            setTotalCount(totalData.totalDocs || 0);
+          } catch (e) {
+            console.error(e);
+          }
+        }
+
         setHasMore(data.hasNextPage ?? false);
         setCurrentPage(pageNum);
 
@@ -255,9 +268,10 @@ export const BlogCommentsSection = ({ blogId }: BlogCommentsSectionProps) => {
                 comment={comment}
                 blogId={blogId}
                 onReplyAdded={handleCommentMutated}
-                onDelete={(id) => {
+                onCountChange={(delta) => setTotalCount((prev) => Math.max(0, prev + delta))}
+                onDelete={(id, countDeleted = 1) => {
                   setComments((prev) => prev.filter((c) => c.id !== id));
-                  setTotalCount((prev) => Math.max(0, prev - 1));
+                  setTotalCount((prev) => Math.max(0, prev - countDeleted));
                 }}
               />
             ))}
