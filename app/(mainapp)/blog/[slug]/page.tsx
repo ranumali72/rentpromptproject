@@ -17,6 +17,7 @@ import DescriptionToggle from "@/components/DescriptionToggle";
 import BlogLikeButton from "@/components/BlogLikeButton";
 import ShareButton from "@/components/ui/ShareButton";
 import BlogTableOfContents, { TocHeading } from "@/components/BlogTableOfContents";
+import { BlogCommentsSection } from "@/components/Blogs/BlogCommentsSection";
 
 interface PageProps {
   params: {
@@ -377,6 +378,8 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                     content={blogData?.richText}
                   />
                 </div>
+
+                {blogId && <BlogCommentsSection blogId={blogId} />}
               </div>
             </TracingBeam>
           </div>
