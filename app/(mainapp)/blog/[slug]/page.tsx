@@ -378,10 +378,14 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                     content={blogData?.richText}
                   />
                 </div>
-
-                {blogId && <BlogCommentsSection blogId={blogId} />}
               </div>
             </TracingBeam>
+
+            {blogId && (
+              <div className="w-full mt-10">
+                <BlogCommentsSection blogId={blogId} />
+              </div>
+            )}
           </div>
 
           {/* Right Side — Sticky Table of Contents (portrait), follows scroll

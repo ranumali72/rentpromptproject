@@ -401,7 +401,7 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountCh
                 <UserIcon className="h-4 w-4 text-muted-foreground" />
               )}
             </div>
-            <div className="flex-1 flex flex-col">
+            <div className="flex-1 flex flex-col min-w-0">
               <textarea
                 value={replyText}
                 onChange={(e) => {
@@ -457,7 +457,7 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountCh
                      
                      {/* Overlay to hide the parent's overshooting vertical line */}
                      {isLast && (
-                       <div className={`absolute ${depth === 0 ? "left-[-30px] md:left-[-34px]" : "left-[-26px] md:left-[-30px]"} top-[20px] md:top-[24px] bottom-[-2000px] w-[4px] bg-background`} />
+                       <div className={`absolute ${depth === 0 ? "left-[-30px] md:left-[-34px]" : "left-[-26px] md:left-[-30px]"} top-[20px] md:top-[24px] bottom-[0px] w-[4px] bg-background`} />
                      )}
                      
                      <CommentItem 
