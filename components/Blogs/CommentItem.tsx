@@ -10,9 +10,10 @@ interface CommentItemProps {
   comment: any;
   blogId: string;
   onReplyAdded: () => void;
+  onDelete?: (id: string) => void;
 }
 
-export const CommentItem = ({ comment, blogId, onReplyAdded }: CommentItemProps) => {
+export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete }: CommentItemProps) => {
   const { user } = useUser();
   const redirectToSignIn = useRedirectToSignIn();
   
@@ -28,6 +29,7 @@ export const CommentItem = ({ comment, blogId, onReplyAdded }: CommentItemProps)
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState(comment.content);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   const initialLikes = comment.likeCount || 0;
   const isInitiallyLiked = comment.isLikedByCurrentUser || false;
@@ -121,10 +123,9 @@ export const CommentItem = ({ comment, blogId, onReplyAdded }: CommentItemProps)
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to post reply");
       
-      
       setReplyText("");
       setShowReplyForm(false);
-      onReplyAdded();
+      comment.replyCount = (comment.replyCount || 0) + 1;
       
       fetchReplies();
     } catch (error) {
@@ -156,8 +157,11 @@ export const CommentItem = ({ comment, blogId, onReplyAdded }: CommentItemProps)
         throw new Error(data.error || "Failed to delete comment");
       }
 
-     
-      onReplyAdded();
+      if (onDelete) {
+        onDelete(comment.id);
+      } else {
+        onReplyAdded();
+      }
     } catch (error) {
       console.error(error);
       toast.error("Failed to delete comment");
@@ -191,9 +195,9 @@ export const CommentItem = ({ comment, blogId, onReplyAdded }: CommentItemProps)
         throw new Error(data.error || "Failed to update comment");
       }
 
-      
       setIsEditing(false);
-      onReplyAdded();
+      comment.content = editContent;
+      comment.isEdited = true;
     } catch (error) {
       console.error(error);
       toast.error("Failed to update comment");
@@ -336,7 +340,19 @@ export const CommentItem = ({ comment, blogId, onReplyAdded }: CommentItemProps)
             </div>
           </div>
         ) : (
-          <p className="mt-1 text-sm text-foreground whitespace-pre-wrap">{comment.content}</p>
+          <p className="mt-1 text-sm text-foreground whitespace-pre-wrap">
+            {comment.content && comment.content.length > 200 && !isExpanded
+              ? `${comment.content.substring(0, 200)}...`
+              : comment.content}
+            {comment.content && comment.content.length > 200 && (
+              <button
+                onClick={() => setIsExpanded(!isExpanded)}
+                className="ml-2 text-xs font-semibold text-primary hover:underline transition-colors"
+              >
+                {isExpanded ? "Read Less" : "Read More"}
+              </button>
+            )}
+          </p>
         )}
         
         <div className="mt-2 flex items-center gap-4 text-sm text-muted-foreground">
@@ -406,6 +422,10 @@ export const CommentItem = ({ comment, blogId, onReplyAdded }: CommentItemProps)
                      comment={reply} 
                      blogId={blogId} 
                      onReplyAdded={onReplyAdded} 
+                     onDelete={(id) => {
+                       setReplies((prev) => prev.filter((r) => r.id !== id));
+                       comment.replyCount = Math.max(0, (comment.replyCount || 1) - 1);
+                     }}
                    />
                  ))}
                </div>

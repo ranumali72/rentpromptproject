@@ -255,6 +255,10 @@ export const BlogCommentsSection = ({ blogId }: BlogCommentsSectionProps) => {
                 comment={comment}
                 blogId={blogId}
                 onReplyAdded={handleCommentMutated}
+                onDelete={(id) => {
+                  setComments((prev) => prev.filter((c) => c.id !== id));
+                  setTotalCount((prev) => Math.max(0, prev - 1));
+                }}
               />
             ))}
 
