@@ -12,9 +12,12 @@ interface CommentItemProps {
   onReplyAdded: () => void;
   onDelete?: (id: string, countDeleted?: number) => void;
   onCountChange?: (delta: number) => void;
+  depth?: number;
+  rootCommentId?: string;
+  onRootReplyAdded?: () => void;
 }
 
-export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountChange }: CommentItemProps) => {
+export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountChange, depth = 0, rootCommentId, onRootReplyAdded }: CommentItemProps) => {
   const { user } = useUser();
   const redirectToSignIn = useRedirectToSignIn();
   
@@ -90,11 +93,20 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountCh
     }
   };
 
+  const currentRootId = rootCommentId || comment.id;
+
+  const handleRootReplyAddedLocal = () => {
+    comment.replyCount = (comment.replyCount || 0) + 1;
+    fetchReplies();
+  };
+
   const handleToggleReplyForm = () => {
     if (!user) {
-      
       redirectToSignIn();
       return;
+    }
+    if (!showReplyForm) {
+      setReplyText("");
     }
     setShowReplyForm(!showReplyForm);
   };
@@ -115,7 +127,7 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountCh
           body: JSON.stringify({
             blog: blogId,
             content: replyText,
-            parentComment: comment.id,
+            parentComment: currentRootId,
             // status set by backend defaultValue
           }),
         }
@@ -126,10 +138,15 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountCh
       
       setReplyText("");
       setShowReplyForm(false);
-      comment.replyCount = (comment.replyCount || 0) + 1;
-      if (onCountChange) onCountChange(1);
       
-      fetchReplies();
+      if (currentRootId === comment.id) {
+        comment.replyCount = (comment.replyCount || 0) + 1;
+        fetchReplies();
+      } else if (onRootReplyAdded) {
+        onRootReplyAdded();
+      }
+      
+      if (onCountChange) onCountChange(1);
     } catch (error) {
       console.error(error);
       toast.error("Something went wrong");
@@ -250,8 +267,12 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountCh
   };
 
   return (
-    <div className="flex gap-3 my-4">
-      <div className="flex h-8 w-8 md:h-10 md:w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/90">
+    <div className={`flex gap-3 relative group w-full ${depth > 0 ? "py-2" : "py-4"}`}>
+      {/* Thread vertical line from avatar */}
+      {showReplies && resolvedReplies.length > 0 && (
+        <div className={`absolute ${depth > 0 ? "left-[11px] md:left-[15px] top-[32px] md:top-[40px]" : "left-[15px] md:left-[19px] top-[48px] md:top-[56px]"} bottom-0 w-px bg-border z-0`} />
+      )}
+      <div className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/90 ${depth > 0 ? "h-6 w-6 md:h-8 md:w-8" : "h-8 w-8 md:h-10 md:w-10"}`}>
         {avatar ? (
           <img
             alt={displayName}
@@ -263,7 +284,7 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountCh
         )}
       </div>
       
-      <div className="flex-1">
+      <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm">
             <span className="font-semibold text-foreground first-letter:uppercase">{displayName}</span>
@@ -310,7 +331,7 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountCh
         </div>
         
         {isEditing ? (
-          <div className="mt-2 relative w-full">
+          <div className="mt-2 flex flex-col w-full">
             <textarea
               value={editContent}
               onChange={(e) => {
@@ -318,26 +339,26 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountCh
                 e.target.style.height = `${e.target.scrollHeight}px`;
                 setEditContent(e.target.value);
               }}
-              className="w-full resize-none rounded-lg border border-border/60 bg-background/80 p-3 pr-20 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 overflow-hidden min-h-[48px]"
+              className="w-full resize-none border-b border-border bg-transparent py-2 text-sm text-foreground focus:outline-none focus:border-primary transition-colors overflow-hidden min-h-[36px]"
               rows={1}
               maxLength={2000}
             />
-            <div className="absolute right-2 bottom-2 flex gap-2">
+            <div className="flex justify-end gap-2 mt-2">
               <button
                 onClick={() => {
                   setIsEditing(false);
                   setEditContent(comment.content);
                 }}
-                className="rounded-lg border border-border bg-background p-1.5 hover:bg-border/20 transition text-foreground"
+                className="rounded-full px-4 py-1.5 text-sm font-semibold hover:bg-secondary transition-colors text-foreground"
               >
-                <X className="h-4 w-4" />
+                Cancel
               </button>
               <button
                 onClick={handleUpdate}
                 disabled={isUpdating || !editContent.trim()}
-                className="rounded-lg bg-primary p-1.5 text-primary-foreground disabled:opacity-50 disabled:cursor-not-allowed transition hover:bg-primary/90"
+                className="rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Send className="h-4 w-4" />
+                Save
               </button>
             </div>
           </div>
@@ -349,7 +370,7 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountCh
             {comment.content && comment.content.length > 200 && (
               <button
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="ml-2 text-xs font-semibold text-primary hover:underline transition-colors"
+                className="ml-2 text-xs font-semibold text-violet-400 hover:text-violet-300 hover:underline transition-colors"
               >
                 {isExpanded ? "Read Less" : "Read More"}
               </button>
@@ -361,19 +382,27 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountCh
           <button 
             onClick={handleToggleLike} 
             disabled={isLiking}
-            className={`flex items-center gap-1 transition ${isLiked ? 'text-red-500' : 'hover:text-primary'}`}
+            className={`flex items-center gap-1 transition ${isLiked ? 'text-red-500' : 'hover:text-red-500'}`}
           >
             <Heart className={`h-4 w-4 ${isLiked ? 'fill-current' : ''}`} /> 
             <span className="text-xs font-medium text-muted-foreground">
               {likesCount > 0 ? likesCount : ''}
             </span>
           </button>
-          <button onClick={handleToggleReplyForm} className="font-semibold hover:text-primary transition">Reply</button>
+          <button onClick={handleToggleReplyForm} className="font-semibold hover:text-foreground transition-colors">Reply</button>
         </div>
 
         {showReplyForm && (
-          <div className="mt-3 relative w-full">
-             <textarea
+          <div className="mt-2 flex gap-3 w-full">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary">
+              {loggedInAvatar ? (
+                <img src={loggedInAvatar} alt="Your Profile" className="h-full w-full object-cover" />
+              ) : (
+                <UserIcon className="h-4 w-4 text-muted-foreground" />
+              )}
+            </div>
+            <div className="flex-1 flex flex-col">
+              <textarea
                 value={replyText}
                 onChange={(e) => {
                   e.target.style.height = 'auto';
@@ -382,56 +411,72 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountCh
                 }}
                 placeholder={`Reply to ${displayName}...`}
                 rows={1}
-                className="w-full resize-none rounded-lg border border-border/60 bg-background/80 p-3 pr-20 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 overflow-hidden min-h-[48px]"
+                className="w-full resize-none border-b border-border bg-transparent py-2 text-sm text-foreground focus:outline-none focus:border-primary transition-colors overflow-hidden min-h-[36px]"
                 maxLength={2000}
               />
-              <div className="absolute right-2 bottom-2 flex gap-2">
+              <div className="flex justify-end gap-2 mt-2">
                 <button
                   onClick={() => setShowReplyForm(false)}
-                  className="rounded-lg border border-border bg-background p-1.5 hover:bg-border/20 transition text-foreground"
+                  className="rounded-full px-4 py-1.5 text-sm font-semibold hover:bg-secondary transition-colors text-foreground"
                 >
-                  <X className="h-4 w-4" />
+                  Cancel
                 </button>
                 <button
                   onClick={handleSubmitReply}
                   disabled={isSubmitting || !replyText.trim()}
-                  className="rounded-lg bg-primary p-1.5 text-primary-foreground disabled:opacity-50 disabled:cursor-not-allowed transition hover:bg-primary/90"
+                  className="rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <Send className="h-4 w-4" />
+                  Reply
                 </button>
               </div>
+            </div>
           </div>
         )}
 
         {comment.replyCount > 0 && !showReplies && (
-          <button onClick={handleToggleReplies} className="mt-2 flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+          <button onClick={handleToggleReplies} className="mt-2 flex items-center gap-2 text-sm font-semibold text-violet-400 hover:text-violet-300 transition-colors">
             View {comment.replyCount} {comment.replyCount === 1 ? 'reply' : 'replies'}
           </button>
         )}
 
         {showReplies && (
-          <div className="mt-3">
-             <button onClick={() => setShowReplies(false)} className="mb-2 text-sm font-semibold text-primary hover:underline">
+          <div className="mt-3 relative">
+             <button onClick={() => setShowReplies(false)} className="mb-4 text-sm font-semibold text-violet-400 hover:text-violet-300 transition-colors">
                Hide replies
              </button>
              {loadingReplies ? (
                <div className="text-sm text-muted-foreground">Loading replies...</div>
              ) : (
-               <div className="space-y-2 border-l-2 border-border/40 pl-4 md:pl-6">
-                 {resolvedReplies.map((reply) => (
-                   <CommentItem 
-                     key={reply.id} 
-                     comment={reply} 
-                     blogId={blogId} 
-                     onReplyAdded={onReplyAdded} 
-                     onCountChange={onCountChange}
-                     onDelete={(id, countDeleted = 1) => {
-                       setReplies((prev) => prev.filter((r) => r.id !== id));
-                       comment.replyCount = Math.max(0, (comment.replyCount || 1) - 1);
-                       if (onCountChange) onCountChange(-countDeleted);
-                     }}
-                   />
-                 ))}
+               <div className="flex flex-col relative">
+                 {resolvedReplies.map((reply, index) => {
+                   const isLast = index === resolvedReplies.length - 1;
+                   return (
+                   <div key={reply.id} className="relative z-10">
+                     {/* Horizontal branch for each reply */}
+                     <div className={`absolute ${depth === 0 ? "left-[-28px] md:left-[-32px] w-[28px] md:w-[32px]" : "left-[-24px] md:left-[-28px] w-[24px] md:w-[28px]"} top-[-10px] h-[30px] md:h-[34px] border-l border-b border-border rounded-bl-[16px] -z-10`} />
+                     
+                     {/* Overlay to hide the parent's overshooting vertical line */}
+                     {isLast && (
+                       <div className={`absolute ${depth === 0 ? "left-[-30px] md:left-[-34px]" : "left-[-26px] md:left-[-30px]"} top-[20px] md:top-[24px] bottom-[-2000px] w-[4px] bg-background`} />
+                     )}
+                     
+                     <CommentItem 
+                       comment={reply} 
+                       blogId={blogId} 
+                       onReplyAdded={onReplyAdded} 
+                       onCountChange={onCountChange}
+                       depth={depth + 1}
+                       rootCommentId={depth === 0 ? undefined : (depth === 1 ? reply.id : currentRootId)}
+                       onRootReplyAdded={depth < 2 ? undefined : (depth === 2 ? handleRootReplyAddedLocal : onRootReplyAdded)}
+                       onDelete={(id, countDeleted = 1) => {
+                         setReplies((prev) => prev.filter((r) => r.id !== id));
+                         comment.replyCount = Math.max(0, (comment.replyCount || 1) - 1);
+                         if (onCountChange) onCountChange(-countDeleted);
+                       }}
+                     />
+                   </div>
+                 );
+                 })}
                </div>
              )}
           </div>
