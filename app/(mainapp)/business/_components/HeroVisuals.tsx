@@ -5,6 +5,21 @@ import { motion, MotionConfig, useInView } from "framer-motion";
 import { CountUp, Float, Tilt, usePrefersReducedMotion } from "./motion";
 import type { Product } from "../_data";
 
+const CARD_IMAGES: Record<string, string> = {
+  "model-apis": "https://assets.rentprompts.com/model-apis-af241b45fab0.webp",
+  infrastructure: "https://assets.rentprompts.com/infrastructure-6448cdf538a7.webp",
+  hiringant: "https://assets.rentprompts.com/hiringant-195aa573a5fc.webp",
+  "edge-ai-box": "https://assets.rentprompts.com/edge-ai-box-457f38cdc9e2.webp",
+  "core-ml": "https://assets.rentprompts.com/core-ml-eeec30e8a085.webp",
+  content: "https://assets.rentprompts.com/content-ad97dcd9c133.webp",
+  "channel-agents": "https://assets.rentprompts.com/channel-agents-cf52f56d901b.webp",
+  automations: "https://assets.rentprompts.com/automations-83e6f930da02.webp",
+  "ai-studio": "https://assets.rentprompts.com/ai-studio-3399b6e0d534.webp",
+  "agentic-ai": "https://assets.rentprompts.com/agentic-ai-4d196a33d928.webp",
+  "prepowl": "https://assets.rentprompts.com/prepowl-image-fe1e3a70aff0.webp",
+  "talent": "https://assets.rentprompts.com/talent-186fe0278166.webp",
+};
+
 const EASE = [0.22, 1, 0.36, 1] as const;
 const loop = (duration: number, delay = 0) => ({
   duration,
@@ -78,29 +93,39 @@ function VideoStage({
   tag,
   tall,
   accent,
+  poster,
 }: {
   src: string;
   label: string;
   tag: string;
   tall?: boolean;
   accent: string;
+  poster?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const reduced = usePrefersReducedMotion();
   const inView = useInView(ref, { margin: "160px" });
   const [ready, setReady] = useState(false);
+  const [videoSrc, setVideoSrc] = useState<string | null>(null);
+
+  // Set the video source only when it enters the viewport
+  useEffect(() => {
+    if (inView && !videoSrc) {
+      setVideoSrc(src);
+    }
+  }, [inView, videoSrc, src]);
 
   // Pause off-screen / when reduced-motion is on; resume when back in view.
   useEffect(() => {
     const v = videoRef.current;
-    if (!v) return;
+    if (!v || !videoSrc) return;
     if (inView && !reduced) {
       v.play().catch(() => {});
     } else {
       v.pause();
     }
-  }, [inView, reduced]);
+  }, [inView, reduced, videoSrc]);
 
   return (
     <Tilt intensity={5} className="relative w-full">
@@ -126,12 +151,13 @@ function VideoStage({
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
             ready ? "opacity-100" : "opacity-0"
           }`}
-          src={src}
+          src={videoSrc || undefined}
           muted
           loop
           playsInline
           preload="metadata"
           autoPlay={!reduced}
+          poster={poster}
           onLoadedData={() => setReady(true)}
         />
 
@@ -652,6 +678,7 @@ export default function HeroVisual({
   // When a hero video is provided, show the premium looping-video frame instead
   // of the coded scene. Everything else (label, tag, tilt, frame) is identical.
   if (item.hero.heroVideo) {
+    const poster = CARD_IMAGES[item.slug];
     return (
       <VideoStage
         src={item.hero.heroVideo.src}
@@ -659,6 +686,7 @@ export default function HeroVisual({
         tag={tag}
         tall={item.hero.tall}
         accent={accent}
+        poster={poster}
       />
     );
   }

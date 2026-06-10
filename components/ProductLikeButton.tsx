@@ -42,7 +42,18 @@ const LikeButton = ({
       return;
     }
 
-    setLoading(true);
+    const previousLikes = likes;
+    const previousIsLike = isLike;
+    const optimisticIsLike = !previousIsLike;
+    const optimisticLikes = Math.max(
+      0,
+      previousLikes + (optimisticIsLike ? 1 : -1)
+    );
+
+    // Optimistically update states immediately
+    setIsLike(optimisticIsLike);
+    setLikes(optimisticLikes);
+    onLikeChange?.(optimisticLikes, optimisticIsLike);
 
     try {
       const result = await fetch(
@@ -57,9 +68,7 @@ const LikeButton = ({
       );
 
       if (!result.ok) {
-        console.error("Error:", result.status, result.statusText);
-        setLoading(false);
-        return;
+        throw new Error("Failed request");
       }
 
       const body = await result.json();
@@ -68,8 +77,11 @@ const LikeButton = ({
       onLikeChange?.(body.likeCount, body.isLikeUpdated);
     } catch (error) {
       console.error("Error during the like request:", error);
-    } finally {
-      setLoading(false);
+      // Rollback to previous state on error
+      setIsLike(previousIsLike);
+      setLikes(previousLikes);
+      onLikeChange?.(previousLikes, previousIsLike);
+      toast.error("Something went wrong. Please retry.");
     }
   };
 
