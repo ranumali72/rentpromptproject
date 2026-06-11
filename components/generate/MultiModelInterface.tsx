@@ -62,8 +62,7 @@ export interface Model {
   baseImageRate?: number;
   costPerSecond?: number;
   enablePrompt: boolean;
-  imageinput: boolean;
-  imageinputopt: boolean;
+  mediaCapabilities?: any;
   provider: string;
   examples: { example: string; id: string }[];
   settings: any;
@@ -224,7 +223,7 @@ const MultiModelInterface = () => {
 
         // Check if any selected models don't support image input
         const incompatibleModels = selectedModels.filter(
-          (model) => !model.imageinput && !model.imageinputopt,
+          (model) => !model?.mediaCapabilities?.image?.acceptsInput && !model?.mediaCapabilities?.image?.optional,
         );
 
         if (incompatibleModels.length > 0) {
@@ -239,7 +238,7 @@ const MultiModelInterface = () => {
 
           // Remove incompatible models from selected list
           setSelectedModels((prev) =>
-            prev.filter((model) => model.imageinput || model.imageinputopt),
+            prev.filter((model) => model?.mediaCapabilities?.image?.acceptsInput || model?.mediaCapabilities?.image?.optional),
           );
         }
       };

@@ -52,7 +52,7 @@ export default function ChatBottombar({
 
   const modelImageSelect =
     models?.filter(
-      (model) => model.id === selectedModel && model.imageinputopt === true
+      (model) => model.id === selectedModel && model?.mediaCapabilities?.image?.optional === true
     ) || [];
 
   
@@ -143,13 +143,13 @@ export default function ChatBottombar({
         <Button
           className={cn(
             "shrink-0 rounded-full p-2 transition-colors",
-            modelImageSelect[0]?.imageinputopt
+            modelImageSelect[0]?.mediaCapabilities?.image?.optional
               ? "hover:bg-[hsl(var(--primary)/0.1)]"
               : "cursor-not-allowed"
           )}
           variant="ghost"
           size="icon"
-          disabled={!modelImageSelect[0]?.imageinputopt}
+          disabled={!modelImageSelect[0]?.mediaCapabilities?.image?.optional}
         >
           <label htmlFor="image-upload" className="cursor-pointer">
             <ImageIcon className="w-5 h-5 text-[hsl(var(--foreground))]" />
@@ -160,7 +160,7 @@ export default function ChatBottombar({
             accept="image/*"
             className="hidden"
             onChange={handleImageUpload}
-            disabled={!modelImageSelect[0]?.imageinputopt}
+            disabled={!modelImageSelect[0]?.mediaCapabilities?.image?.optional}
           />
         </Button>
       </div>

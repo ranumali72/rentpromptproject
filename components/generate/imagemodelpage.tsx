@@ -13,6 +13,7 @@ import {
   RefreshCw,
   ChevronDown,
   Download,
+  Info,
 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import ModelSettings from "@/components/ModelSettings";
@@ -64,8 +65,11 @@ export interface Model {
   cost: number;
   commission: number;
   enablePrompt: boolean;
-  imageinput: boolean;
-  imageinputopt: boolean;
+  mediaCapabilities?: {
+    image?: { acceptsInput?: boolean; optional?: boolean };
+    video?: { acceptsInput?: boolean; optional?: boolean };
+    audio?: { acceptsInput?: boolean; optional?: boolean };
+  };
   supportsMultipleImages?: boolean;
   maxInputImages?: number;
   supportsStartFrame?: boolean;
@@ -101,6 +105,57 @@ const TABS = [
   { id: "api", label: "API", icon: <Code className="w-4 h-4" /> },
 ];
 
+const UploaderAccordion = ({
+  title,
+  description,
+  isOpen,
+  onToggle,
+  children,
+  hasValue,
+  onRemove,
+}: any) => (
+  <div className="border border-border/60 rounded-xl bg-card transition-all duration-300 shadow-sm hover:shadow-md">
+    <button
+      type="button"
+      onClick={onToggle}
+      className={`flex items-center justify-between w-full p-4 text-left outline-none hover:bg-secondary/30 transition-colors rounded-t-xl ${isOpen ? "" : "rounded-b-xl"}`}
+    >
+      <div className="flex items-center gap-2 pr-4">
+        <span className="text-[14px] font-bold text-foreground">{title}</span>
+        {description && (
+          <div className="relative group shrink-0 flex items-center justify-center">
+            <Info className="w-4 h-4 text-primary/70 hover:text-primary transition-colors cursor-help" />
+            <div className="absolute z-50 left-1/2 -translate-x-1/2 bottom-full mb-2 w-64 p-3 bg-popover border border-border rounded-xl shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none text-xs text-muted-foreground leading-relaxed font-normal text-center">
+              {description}
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="flex items-center gap-3">
+        {hasValue && onRemove && (
+          <span
+            onClick={(e) => {
+              e.stopPropagation();
+              onRemove();
+            }}
+            className="text-[11px] text-red-500/70 hover:text-red-500 px-3 py-1 rounded-full transition-colors font-medium"
+          >
+            Remove
+          </span>
+        )}
+        <ChevronDown
+          className={`w-4 h-4 text-muted-foreground transition-transform duration-300 shrink-0 ${isOpen ? "rotate-180 text-primary" : ""}`}
+        />
+      </div>
+    </button>
+    {isOpen && (
+      <div className="p-4 pt-0 border-t border-border/40 [&>div>label]:hidden [&>div]:mb-0 mt-2 animate-in fade-in slide-in-from-top-2">
+        {children}
+      </div>
+    )}
+  </div>
+);
+
 const ImageModelDetails = () => {
   const [model, setModel] = useState<Model | null>(null);
   const [isAdvancedExpanded, setIsAdvancedExpanded] = useState(true);
@@ -110,6 +165,7 @@ const ImageModelDetails = () => {
   const type = "image";
   const { slug } = useParams();
   const [base64Image, setBase64Image] = useState<string | null>(null);
+  const [isSingleImageOpen, setIsSingleImageOpen] = useState(false);
   const [multipleImages, setMultipleImages] = useState<string[]>([]);
   const [startFrame, setStartFrame] = useState<string | null>(null);
   const [endFrame, setEndFrame] = useState<string | null>(null);
@@ -256,6 +312,32 @@ const ImageModelDetails = () => {
         const fetchedModel = data.data;
         setModel(fetchedModel);
 
+        const initialSettings: Record<string, any> = {};
+        if (Array.isArray(fetchedModel.settings)) {
+          fetchedModel.settings.forEach((setting: any) => {
+            if (!setting.name) return;
+            let defVal;
+            if (setting.type === "boolean") {
+              defVal = setting.defaultValueBoolean;
+            } else if (["string", "select", "text"].includes(setting.type)) {
+              defVal = setting.defaultValueString;
+            } else if (["number", "integer", "float"].includes(setting.type)) {
+              defVal = setting.defaultValue;
+            } else {
+              defVal =
+                setting.defaultValue ??
+                setting.defaultValueString ??
+                setting.defaultValueBoolean;
+            }
+            if (defVal !== undefined) {
+              initialSettings[setting.name] = defVal;
+            }
+          });
+        }
+        setModelSettings((prev) => {
+          return { ...initialSettings, ...prev };
+        });
+
         const savedData = localStorage.getItem(STORAGE_KEY_FORM);
         const parsed = savedData ? JSON.parse(savedData) : null;
         const savedPrompt = parsed?.prompt || "";
@@ -297,20 +379,43 @@ const ImageModelDetails = () => {
     e.preventDefault();
     setOutput("");
     if (!requireAuth("signin")) return;
-    const isImageRequired = model?.imageinput && !model?.imageinputopt;
-    if (isImageRequired && !base64Image && !model?.supportsMultipleImages) {
+
+    // Only show errors for fields that are explicitly required
+    // (acceptsInput = true AND optional = false/undefined).
+    const imageRequired =
+      model?.mediaCapabilities?.image?.acceptsInput &&
+      !model?.mediaCapabilities?.image?.optional;
+
+    if (
+      imageRequired &&
+      !model?.mediaCapabilities?.image?.multipleImages &&
+      !model?.mediaCapabilities?.image?.startFrame &&
+      !base64Image
+    ) {
       toast.error("Please upload an image to use this model.");
       return;
     }
-    if (model?.supportsMultipleImages && multipleImages.length === 0) {
+    if (
+      imageRequired &&
+      model?.mediaCapabilities?.image?.multipleImages &&
+      multipleImages.length === 0
+    ) {
       toast.error("Please upload at least one image.");
       return;
     }
-    if (model?.supportsStartFrame && !startFrame) {
+    if (
+      imageRequired &&
+      model?.mediaCapabilities?.image?.startFrame &&
+      !startFrame
+    ) {
       toast.error("Please upload a start frame image.");
       return;
     }
-    if (model?.supportsEndFrame && !endFrame) {
+    if (
+      imageRequired &&
+      model?.mediaCapabilities?.image?.endFrame &&
+      !endFrame
+    ) {
       toast.error("Please upload an end frame image.");
       return;
     }
@@ -320,12 +425,14 @@ const ImageModelDetails = () => {
       const formData = new FormData(e.currentTarget);
       const formObject = Object.fromEntries(formData.entries());
       const selectedFields = {
-        image: formObject.image || base64Image, // Use base64Image if `image` is missing
-        prompt: formObject.prompt || "", // Default to empty string if `prompt` is missing
-        ...(model?.supportsMultipleImages &&
+        image: base64Image || undefined,
+        prompt: prompt || formObject.prompt || "",
+        ...(model?.mediaCapabilities?.image?.multipleImages &&
           multipleImages.length > 0 && { images: multipleImages }),
-        ...(model?.supportsStartFrame && startFrame && { startFrame }),
-        ...(model?.supportsEndFrame && endFrame && { endFrame }),
+        ...(model?.mediaCapabilities?.image?.startFrame &&
+          startFrame && { startFrame }),
+        ...(model?.mediaCapabilities?.image?.endFrame &&
+          endFrame && { endFrame }),
       };
       const modelSettingsWithSeed = modelSettings
         ? {
@@ -828,13 +935,30 @@ const ImageModelDetails = () => {
                   )}
 
                   {/* Image upload */}
-                  {(model.imageinput || model.imageinputopt) && (
-                    <div className="space-y-1.5">
-                      <ImageUploader
-                        model={model}
-                        setBase64Image={setBase64Image}
-                        base64Image={base64Image}
-                      />
+                  {(model?.mediaCapabilities?.image?.acceptsInput ||
+                    model?.mediaCapabilities?.image?.optional) && (
+                    <div className="space-y-4">
+                      <UploaderAccordion
+                        title="Upload Image"
+                        description={
+                          model?.mediaCapabilities?.image?.acceptsInput &&
+                          !model?.mediaCapabilities?.image?.optional
+                            ? "Required reference image for the generation."
+                            : "Optional reference image for the generation."
+                        }
+                        isOpen={isSingleImageOpen}
+                        onToggle={() =>
+                          setIsSingleImageOpen(!isSingleImageOpen)
+                        }
+                        hasValue={!!base64Image}
+                        onRemove={() => setBase64Image(null)}
+                      >
+                        <ImageUploader
+                          model={model}
+                          setBase64Image={setBase64Image}
+                          base64Image={base64Image}
+                        />
+                      </UploaderAccordion>
                     </div>
                   )}
 
@@ -870,8 +994,8 @@ const ImageModelDetails = () => {
                   )}
 
                   {!model.enablePrompt &&
-                    !model.imageinput &&
-                    !model.imageinputopt &&
+                    !model?.mediaCapabilities?.image?.acceptsInput &&
+                    !model?.mediaCapabilities?.image?.optional &&
                     model?.settings?.length === 0 && (
                       <p className="text-[12px] text-muted-foreground/60 italic">
                         This model does not require any input.

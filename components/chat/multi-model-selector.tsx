@@ -26,8 +26,7 @@ interface Model {
   baseResolution?: string;
   costPerSecond?: number;
   type?: string;
-  imageinput?: boolean;
-  imageinputopt?: boolean;
+  mediaCapabilities?: any;
   modelImage?: { url: string }[] | any;
 }
 
@@ -166,7 +165,7 @@ export default function MultiModelSelector({
               // We should disable other selected models to prevent duplicates.
               const isOtherSelected = isSelected && model.id !== openPopoverId;
 
-              const modelSupportsImages = model.imageinput || model.imageinputopt;
+              const modelSupportsImages = model?.mediaCapabilities?.image?.acceptsInput || model?.mediaCapabilities?.image?.optional;
               const isDisabledByImage = hasImageAttached && !modelSupportsImages;
               const isDisabled = (isSwap && isOtherSelected) || isDisabledByImage;
 

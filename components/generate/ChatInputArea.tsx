@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import {
   ImageIcon,
@@ -77,6 +77,15 @@ interface ChatInputAreaProps {
   onVideoFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   attachedVideo: string | null;
   setAttachedVideo: React.Dispatch<React.SetStateAction<string | null>>;
+  startFrame: string | null;
+  setStartFrame: React.Dispatch<React.SetStateAction<string | null>>;
+  endFrame: string | null;
+  setEndFrame: React.Dispatch<React.SetStateAction<string | null>>;
+  attachedAudio: string | null;
+  setAttachedAudio: React.Dispatch<React.SetStateAction<string | null>>;
+  isUploadingAudio: boolean;
+  audioFileInputRef: React.RefObject<HTMLInputElement>;
+  onAudioFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   isUploadingVideo: boolean;
   chatTextareaRef: React.RefObject<HTMLTextAreaElement>;
   adjustTextareaHeight: (el: HTMLTextAreaElement) => void;
@@ -129,7 +138,16 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   onVideoFileChange,
   attachedVideo,
   setAttachedVideo,
+  attachedAudio,
+  setAttachedAudio,
+  startFrame,
+  setStartFrame,
+  endFrame,
+  setEndFrame,
   isUploadingVideo,
+  isUploadingAudio,
+  audioFileInputRef,
+  onAudioFileChange,
   chatTextareaRef,
   adjustTextareaHeight,
   tabs,
@@ -173,6 +191,30 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   }, [prompt, adjustTextareaHeight, isExpanded]);
 
   const handleDirectUpload = () => fileInputRef.current?.click();
+
+  const startFrameRef = useRef<HTMLInputElement>(null);
+  const endFrameRef = useRef<HTMLInputElement>(null);
+
+  const handleStartFrameUpload = () => startFrameRef.current?.click();
+  const handleEndFrameUpload = () => endFrameRef.current?.click();
+
+  const onStartFrameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => setStartFrame(reader.result as string);
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  const onEndFrameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => setEndFrame(reader.result as string);
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
 
   // ─── Extract Aspect Ratio Setting ───────────────────────────────────────
   const aspectRatioSetting = Array.isArray(selectedModel?.settings)
@@ -253,7 +295,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 selectedModel?.id === m.id && "bg-primary/5",
               )}
             >
-              <div className="flex items-center gap-2 min-w-0">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
                 {m.organizationImage && (
                   <img
                     src={m.organizationImage}
@@ -450,7 +492,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                         : "hover:bg-secondary/50",
                     )}
                   >
-                    <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
                       {m.organizationImage && (
                         <img
                           src={m.organizationImage}
@@ -583,62 +625,93 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 gap: "12px",
               }}
             >
-              <button
-                onClick={() => {
-                  handleDirectUpload();
-                  setShowMobilePlusMenu(false);
-                }}
-                disabled={
-                  !selectedModel ||
-                  !(
-                    selectedModel.imageinput ||
-                    selectedModel.imageinputopt ||
-                    selectedModel.supportsMultipleImages
-                  )
-                }
-                className={cn(
-                  "flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border",
-                  !selectedModel ||
-                    !(
-                      selectedModel.imageinput ||
-                      selectedModel.imageinputopt ||
-                      selectedModel.supportsMultipleImages
-                    )
-                    ? "bg-white/[0.03] opacity-40 border-transparent"
-                    : "bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]",
-                )}
-              >
-                <div className="w-12 h-12 rounded-full bg-emerald-500/15 flex items-center justify-center">
-                  <ImageIcon className="w-5 h-5 text-emerald-400" />
-                </div>
-                <span className="text-xs font-medium text-foreground/90">
-                  Photo
-                </span>
-              </button>
-              <button
-                onClick={() => {
-                  videoFileInputRef.current?.click();
-                  setShowMobilePlusMenu(false);
-                }}
-                disabled={
-                  !selectedModel ||
-                  !(selectedModel.videoinput || selectedModel.videoinputopt)
-                }
-                className={cn(
-                  "flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border",
-                  !selectedModel ||
-                    !(selectedModel.videoinput || selectedModel.videoinputopt)
-                    ? "bg-white/[0.03] opacity-40 border-transparent cursor-not-allowed"
-                    : "bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]",
-                )}
-              >
-                <div className="w-12 h-12 rounded-full bg-violet-500/15 flex items-center justify-center">
-                  <Video className="w-5 h-5 text-violet-400" />
-                </div>
-                <span className="text-xs font-medium text-foreground/90">
-                  Video
-                </span>
-              </button>
+              {selectedModel?.mediaCapabilities?.image?.startFrame && (
+                <button
+                  onClick={() => {
+                    handleStartFrameUpload();
+                    setShowMobilePlusMenu(false);
+                  }}
+                  className="flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]"
+                >
+                  <div className="w-12 h-12 rounded-full bg-emerald-500/15 flex items-center justify-center">
+                    <ImageIcon className="w-5 h-5 text-emerald-400" />
+                  </div>
+                  <span className="text-[11px] text-center leading-tight font-medium text-foreground/90 px-1">
+                    First Frame
+                  </span>
+                </button>
+              )}
+              {selectedModel?.mediaCapabilities?.image?.endFrame && (
+                <button
+                  onClick={() => {
+                    handleEndFrameUpload();
+                    setShowMobilePlusMenu(false);
+                  }}
+                  className="flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]"
+                >
+                  <div className="w-12 h-12 rounded-full bg-emerald-500/15 flex items-center justify-center">
+                    <ImageIcon className="w-5 h-5 text-emerald-400" />
+                  </div>
+                  <span className="text-[11px] text-center leading-tight font-medium text-foreground/90 px-1">
+                    Last Frame
+                  </span>
+                </button>
+              )}
+              {(selectedModel?.mediaCapabilities?.image?.acceptsInput ||
+                selectedModel?.mediaCapabilities?.image?.optional ||
+                selectedModel?.mediaCapabilities?.image?.multipleImages) && (
+                <button
+                  onClick={() => {
+                    handleDirectUpload();
+                    setShowMobilePlusMenu(false);
+                  }}
+                  className="flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]"
+                >
+                  <div className="w-12 h-12 rounded-full bg-emerald-500/15 flex items-center justify-center">
+                    <ImageIcon className="w-5 h-5 text-emerald-400" />
+                  </div>
+                  <span className="text-[11px] text-center leading-tight font-medium text-foreground/90 px-1">
+                    {selectedModel?.mediaCapabilities?.image?.startFrame ||
+                    selectedModel?.mediaCapabilities?.image?.endFrame
+                      ? "Ref Image"
+                      : "Photo"}
+                  </span>
+                </button>
+              )}
+              {(selectedModel?.mediaCapabilities?.video?.acceptsInput ||
+                selectedModel?.mediaCapabilities?.video?.optional) && (
+                <button
+                  onClick={() => {
+                    videoFileInputRef.current?.click();
+                    setShowMobilePlusMenu(false);
+                  }}
+                  className="flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]"
+                >
+                  <div className="w-12 h-12 rounded-full bg-violet-500/15 flex items-center justify-center">
+                    <Video className="w-5 h-5 text-violet-400" />
+                  </div>
+                  <span className="text-[11px] text-center leading-tight font-medium text-foreground/90 px-1">
+                    Video
+                  </span>
+                </button>
+              )}
+              {(selectedModel?.mediaCapabilities?.audio?.acceptsInput ||
+                selectedModel?.mediaCapabilities?.audio?.optional) && (
+                <button
+                  onClick={() => {
+                    audioFileInputRef.current?.click();
+                    setShowMobilePlusMenu(false);
+                  }}
+                  className="flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]"
+                >
+                  <div className="w-12 h-12 rounded-full bg-orange-500/15 flex items-center justify-center">
+                    <Music className="w-5 h-5 text-orange-400" />
+                  </div>
+                  <span className="text-[11px] text-center leading-tight font-medium text-foreground/90 px-1">
+                    Audio
+                  </span>
+                </button>
+              )}
               <button
                 onClick={() => {
                   setWebSearchEnabled(!webSearchEnabled);
@@ -743,14 +816,14 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
         ref={fileInputRef}
         className="hidden"
         accept="image/*"
-        multiple={selectedModel?.supportsMultipleImages}
+        multiple={selectedModel?.mediaCapabilities?.image?.multipleImages}
         onChange={onFileChange}
         disabled={
           !selectedModel ||
           !(
-            selectedModel.imageinput ||
-            selectedModel.imageinputopt ||
-            selectedModel.supportsMultipleImages
+            selectedModel?.mediaCapabilities?.image?.acceptsInput ||
+            selectedModel?.mediaCapabilities?.image?.optional ||
+            selectedModel?.mediaCapabilities?.image?.multipleImages
           )
         }
       />
@@ -761,10 +834,32 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
         accept="video/mp4,video/quicktime,.mp4,.mov"
         onChange={onVideoFileChange}
       />
+      <input
+        type="file"
+        className="hidden"
+        ref={audioFileInputRef}
+        onChange={onAudioFileChange}
+        accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/x-m4a"
+      />
+      <input
+        type="file"
+        ref={startFrameRef}
+        className="hidden"
+        accept="image/*"
+        onChange={onStartFrameChange}
+      />
+      <input
+        type="file"
+        ref={endFrameRef}
+        className="hidden"
+        accept="image/*"
+        onChange={onEndFrameChange}
+      />
 
       {/* ── WARNING FOR SENSITIVE MODELS (FLOATING ABOVE) ── */}
       {selectedModel &&
-        (selectedModel.imageinput || selectedModel.imageinputopt) &&
+        (selectedModel?.mediaCapabilities?.image?.acceptsInput ||
+          selectedModel?.mediaCapabilities?.image?.optional) &&
         (selectedModel.slug?.toLowerCase().includes("seedance") ||
           selectedModel.name?.toLowerCase().includes("seedance")) &&
         attachedImages.length === 0 &&
@@ -1057,11 +1152,55 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
               </div>
             )}
 
-            {/* Attached images + video */}
+            {/* Attached images + video + audio + frames */}
             {(attachedImages.length > 0 ||
               attachedVideo ||
-              isUploadingVideo) && (
+              attachedAudio ||
+              isUploadingVideo ||
+              isUploadingAudio ||
+              startFrame ||
+              endFrame) && (
               <div className="flex gap-2 overflow-x-auto px-4 pt-2 pb-1 mt-1">
+                {startFrame && (
+                  <div className="relative flex-shrink-0 group/img">
+                    <img
+                      src={startFrame}
+                      className="h-12 w-12 object-cover rounded-lg border border-emerald-500/40"
+                      alt="Start Frame"
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      <div className="bg-black/50 px-1 rounded text-[8px] text-white">
+                        First
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setStartFrame(null)}
+                      className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/img:opacity-100 transition-opacity"
+                    >
+                      <X className="w-2.5 h-2.5" />
+                    </button>
+                  </div>
+                )}
+                {endFrame && (
+                  <div className="relative flex-shrink-0 group/img">
+                    <img
+                      src={endFrame}
+                      className="h-12 w-12 object-cover rounded-lg border border-emerald-500/40"
+                      alt="End Frame"
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      <div className="bg-black/50 px-1 rounded text-[8px] text-white">
+                        Last
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setEndFrame(null)}
+                      className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/img:opacity-100 transition-opacity"
+                    >
+                      <X className="w-2.5 h-2.5" />
+                    </button>
+                  </div>
+                )}
                 {attachedImages.map((img, idx) => (
                   <div key={idx} className="relative flex-shrink-0 group/img">
                     <img
@@ -1107,6 +1246,27 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     </span>
                   </div>
                 )}
+                {attachedAudio && (
+                  <div className="relative flex-shrink-0 group/aud">
+                    <div className="h-12 w-16 rounded-lg border border-orange-500/40 bg-black flex items-center justify-center">
+                      <Music className="w-5 h-5 text-orange-400" />
+                    </div>
+                    <button
+                      onClick={() => setAttachedAudio(null)}
+                      className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/aud:opacity-100 transition-opacity"
+                    >
+                      <X className="w-2.5 h-2.5" />
+                    </button>
+                  </div>
+                )}
+                {isUploadingAudio && (
+                  <div className="h-12 w-16 rounded-lg border border-orange-500/30 bg-orange-500/10 flex flex-col items-center justify-center gap-1 flex-shrink-0">
+                    <Loader2 className="w-3.5 h-3.5 text-orange-500 animate-spin" />
+                    <span className="text-[9px] text-orange-500">
+                      Uploading…
+                    </span>
+                  </div>
+                )}
               </div>
             )}
 
@@ -1116,41 +1276,139 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
               <div className="flex items-center gap-1.5">
                 {/* + icon (Upload Image directly) */}
                 <div className="flex items-center gap-1">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        onClick={handleDirectUpload}
-                        disabled={
-                          !selectedModel ||
-                          !(
-                            selectedModel.imageinput ||
-                            selectedModel.imageinputopt ||
-                            selectedModel.supportsMultipleImages
-                          )
-                        }
-                        className={cn(
-                          "flex items-center justify-center w-7 h-7 rounded-lg border transition-all shrink-0",
-                          !selectedModel ||
-                            !(
-                              selectedModel.imageinput ||
-                              selectedModel.imageinputopt ||
-                              selectedModel.supportsMultipleImages
-                            )
-                            ? "bg-white/[0.02] border-white/[0.06] text-muted-foreground/40 cursor-not-allowed"
-                            : "bg-white/[0.04] hover:bg-white/[0.09] border-white/10 text-muted-foreground hover:text-foreground",
-                        )}
+                  <DropdownMenu>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            disabled={
+                              !selectedModel ||
+                              (!selectedModel?.mediaCapabilities?.image
+                                ?.acceptsInput &&
+                                !selectedModel?.mediaCapabilities?.image
+                                  ?.optional &&
+                                !selectedModel?.mediaCapabilities?.image
+                                  ?.multipleImages &&
+                                !selectedModel?.mediaCapabilities?.video
+                                  ?.acceptsInput &&
+                                !selectedModel?.mediaCapabilities?.video
+                                  ?.optional &&
+                                !selectedModel?.mediaCapabilities?.audio
+                                  ?.acceptsInput &&
+                                !selectedModel?.mediaCapabilities?.audio
+                                  ?.optional &&
+                                !selectedModel?.mediaCapabilities?.image
+                                  ?.startFrame &&
+                                !selectedModel?.mediaCapabilities?.image
+                                  ?.endFrame)
+                            }
+                            className={cn(
+                              "flex items-center justify-center w-7 h-7 rounded-lg border transition-all shrink-0",
+                              !selectedModel ||
+                                (!selectedModel?.mediaCapabilities?.image
+                                  ?.acceptsInput &&
+                                  !selectedModel?.mediaCapabilities?.image
+                                    ?.optional &&
+                                  !selectedModel?.mediaCapabilities?.image
+                                    ?.multipleImages &&
+                                  !selectedModel?.mediaCapabilities?.video
+                                    ?.acceptsInput &&
+                                  !selectedModel?.mediaCapabilities?.video
+                                    ?.optional &&
+                                  !selectedModel?.mediaCapabilities?.audio
+                                    ?.acceptsInput &&
+                                  !selectedModel?.mediaCapabilities?.audio
+                                    ?.optional &&
+                                  !selectedModel?.mediaCapabilities?.image
+                                    ?.startFrame &&
+                                  !selectedModel?.mediaCapabilities?.image
+                                    ?.endFrame)
+                                ? "bg-white/[0.02] border-white/[0.06] text-muted-foreground/40 cursor-not-allowed"
+                                : "bg-white/[0.04] hover:bg-white/[0.09] border-white/10 text-muted-foreground hover:text-foreground",
+                            )}
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </DropdownMenuTrigger>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" sideOffset={8}>
+                        Add Media
+                      </TooltipContent>
+                    </Tooltip>
+
+                    {selectedModel && (
+                      <DropdownMenuContent
+                        align="start"
+                        className="w-48 bg-[#1a1a24] border-white/[0.08] text-foreground"
                       >
-                        <Plus className="w-3.5 h-3.5" />
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" sideOffset={8}>
-                      Add Image
-                    </TooltipContent>
-                  </Tooltip>
-                  {selectedModel?.supportsMultipleImages && (
+                        {selectedModel?.mediaCapabilities?.image
+                          ?.startFrame && (
+                          <DropdownMenuItem
+                            onClick={handleStartFrameUpload}
+                            className="cursor-pointer hover:bg-white/[0.05]"
+                          >
+                            <ImageIcon className="w-4 h-4 mr-2 opacity-70" />{" "}
+                            Add First Frame
+                          </DropdownMenuItem>
+                        )}
+                        {selectedModel?.mediaCapabilities?.image?.endFrame && (
+                          <DropdownMenuItem
+                            onClick={handleEndFrameUpload}
+                            className="cursor-pointer hover:bg-white/[0.05]"
+                          >
+                            <ImageIcon className="w-4 h-4 mr-2 opacity-70" />{" "}
+                            Add Last Frame
+                          </DropdownMenuItem>
+                        )}
+                        {(selectedModel?.mediaCapabilities?.image
+                          ?.acceptsInput ||
+                          selectedModel?.mediaCapabilities?.image?.optional ||
+                          selectedModel?.mediaCapabilities?.image
+                            ?.multipleImages) && (
+                          <DropdownMenuItem
+                            onClick={handleDirectUpload}
+                            className="cursor-pointer hover:bg-white/[0.05]"
+                          >
+                            <ImageIcon className="w-4 h-4 mr-2 opacity-70" />
+                            {selectedModel?.mediaCapabilities?.image
+                              ?.startFrame ||
+                            selectedModel?.mediaCapabilities?.image?.endFrame
+                              ? "Add Reference Image"
+                              : "Add Image"}
+                          </DropdownMenuItem>
+                        )}
+                        {(selectedModel?.mediaCapabilities?.video
+                          ?.acceptsInput ||
+                          selectedModel?.mediaCapabilities?.video
+                            ?.optional) && (
+                          <DropdownMenuItem
+                            onClick={() => videoFileInputRef.current?.click()}
+                            className="cursor-pointer hover:bg-white/[0.05]"
+                          >
+                            <Video className="w-4 h-4 mr-2 opacity-70" /> Add
+                            Video
+                          </DropdownMenuItem>
+                        )}
+                        {(selectedModel?.mediaCapabilities?.audio
+                          ?.acceptsInput ||
+                          selectedModel?.mediaCapabilities?.audio
+                            ?.optional) && (
+                          <DropdownMenuItem
+                            onClick={() => audioFileInputRef.current?.click()}
+                            className="cursor-pointer hover:bg-white/[0.05]"
+                          >
+                            <Music className="w-4 h-4 mr-2 opacity-70" /> Add
+                            Audio
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    )}
+                  </DropdownMenu>
+                  {selectedModel?.mediaCapabilities?.image?.multipleImages && (
                     <span className="text-[10px] text-muted-foreground px-1">
                       {attachedImages.length}/
-                      {selectedModel.maxInputImages || 9}
+                      {selectedModel?.mediaCapabilities?.image
+                        ?.maxInputImages || 9}
                     </span>
                   )}
                 </div>
@@ -1392,11 +1650,55 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
             {/* Attached media previews */}
             {(attachedImages.length > 0 ||
               attachedVideo ||
-              isUploadingVideo) && (
+              attachedAudio ||
+              isUploadingVideo ||
+              isUploadingAudio ||
+              startFrame ||
+              endFrame) && (
               <div
                 className="flex gap-2 overflow-x-auto px-3 pb-2"
                 style={{ scrollbarWidth: "none" }}
               >
+                {startFrame && (
+                  <div className="relative flex-shrink-0">
+                    <img
+                      src={startFrame}
+                      className="h-14 w-14 object-cover rounded-xl border border-emerald-500/40"
+                      alt="Start Frame"
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      <div className="bg-black/50 px-1.5 py-0.5 rounded text-[9px] text-white font-medium">
+                        First
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setStartFrame(null)}
+                      className="absolute -top-2 -right-2 bg-destructive text-white rounded-full p-0.5 shadow-md"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+                {endFrame && (
+                  <div className="relative flex-shrink-0">
+                    <img
+                      src={endFrame}
+                      className="h-14 w-14 object-cover rounded-xl border border-emerald-500/40"
+                      alt="End Frame"
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      <div className="bg-black/50 px-1.5 py-0.5 rounded text-[9px] text-white font-medium">
+                        Last
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setEndFrame(null)}
+                      className="absolute -top-2 -right-2 bg-destructive text-white rounded-full p-0.5 shadow-md"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
                 {attachedImages.map((img, idx) => (
                   <div key={idx} className="relative flex-shrink-0">
                     <img
@@ -1408,9 +1710,9 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                       onClick={() =>
                         setAttachedImages((p) => p.filter((_, i) => i !== idx))
                       }
-                      className="absolute -top-4 -right-2.5  text-white rounded-full p-0.5 shadow-md text-bold"
+                      className="absolute -top-2 -right-2 bg-destructive text-white rounded-full p-0.5 shadow-md text-bold"
                     >
-                      <X className="w-4 h-4" />
+                      <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 ))}
@@ -1438,6 +1740,27 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                   <div className="h-14 w-20 rounded-xl border border-violet-500/30 bg-violet-500/10 flex flex-col items-center justify-center gap-1 flex-shrink-0">
                     <Loader2 className="w-3.5 h-3.5 text-violet-500 animate-spin" />
                     <span className="text-[9px] text-violet-500">
+                      Uploading…
+                    </span>
+                  </div>
+                )}
+                {attachedAudio && (
+                  <div className="relative flex-shrink-0">
+                    <div className="h-14 w-20 rounded-xl border border-orange-500/40 bg-black flex items-center justify-center">
+                      <Music className="w-6 h-6 text-orange-400" />
+                    </div>
+                    <button
+                      onClick={() => setAttachedAudio(null)}
+                      className="absolute -top-1.5 -right-1.5 bg-destructive text-white rounded-full p-0.5 shadow-md"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                )}
+                {isUploadingAudio && (
+                  <div className="h-14 w-20 rounded-xl border border-orange-500/30 bg-orange-500/10 flex flex-col items-center justify-center gap-1 flex-shrink-0">
+                    <Loader2 className="w-3.5 h-3.5 text-orange-500 animate-spin" />
+                    <span className="text-[9px] text-orange-500">
                       Uploading…
                     </span>
                   </div>
@@ -1504,10 +1827,11 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                   >
                     <Plus className="w-8 h-8" />
                   </button>
-                  {selectedModel?.supportsMultipleImages && (
+                  {selectedModel?.mediaCapabilities?.image?.multipleImages && (
                     <span className="text-[9px] text-muted-foreground absolute -bottom-3 text-center whitespace-nowrap">
                       {attachedImages.length}/
-                      {selectedModel.maxInputImages || 9}
+                      {selectedModel?.mediaCapabilities?.image
+                        ?.maxInputImages || 9}
                     </span>
                   )}
                 </div>

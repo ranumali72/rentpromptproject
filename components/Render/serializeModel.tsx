@@ -16,7 +16,8 @@ interface Model {
   type: string;
   cost: number;
   video?: { url: string };
-  imageinput: string;
+  mediaCapabilities?: any;
+  commision: number;
   enablePrompt: boolean;
   provider: {
     text: string;
@@ -82,11 +83,11 @@ const SerializeModel = (model: Model, user: any, id: string) => {
   const [localSettings, setLocalSettings] = useState(
     filterRelevantSettings(
       model.settings.ModelImageReplicateSettings,
-      model.settings.replicateimagesettings
-    )
+      model.settings.replicateimagesettings,
+    ),
   );
   const onSettingsChange = (
-    updatedSettings: Record<string, number | string>
+    updatedSettings: Record<string, number | string>,
   ) => {
     setModelSettings(updatedSettings);
     // console.log("modelset", modelSettings);
@@ -94,11 +95,11 @@ const SerializeModel = (model: Model, user: any, id: string) => {
 
   function filterRelevantSettings(
     allSettings: Record<string, any>,
-    allowedKeys?: string[]
+    allowedKeys?: string[],
   ) {
     if (!allowedKeys) return {};
     return Object.fromEntries(
-      Object.entries(allSettings).filter(([key]) => allowedKeys.includes(key))
+      Object.entries(allSettings).filter(([key]) => allowedKeys.includes(key)),
     );
   }
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -111,7 +112,7 @@ const SerializeModel = (model: Model, user: any, id: string) => {
   useEffect(() => {
     const relevantSettings = filterRelevantSettings(
       model.settings.ModelImageReplicateSettings,
-      model.settings.replicateimagesettings
+      model.settings.replicateimagesettings,
     );
     setLocalSettings(relevantSettings);
   }, [model.settings]);
@@ -359,7 +360,7 @@ const SerializeModel = (model: Model, user: any, id: string) => {
 
               {/* Render sliders for specific settings */}
               {["seconds_start", "seconds_total", "steps"].includes(
-                setting
+                setting,
               ) && (
                 <div className="flex items-center gap-4">
                   <input
@@ -394,7 +395,7 @@ const SerializeModel = (model: Model, user: any, id: string) => {
 
               {/* Render sliders for specific settings */}
               {["seconds_start", "seconds_total", "steps"].includes(
-                setting
+                setting,
               ) && (
                 <div className="flex items-center gap-4">
                   <input
@@ -447,7 +448,7 @@ const SerializeModel = (model: Model, user: any, id: string) => {
           obj: formObject,
           settings: modelSettings,
           url: base64Image,
-        }
+        },
       );
       // console.log("obj", formObject);
 
@@ -495,7 +496,7 @@ const SerializeModel = (model: Model, user: any, id: string) => {
         (err) => {
           toast.error("Failed to copy output");
           console.error("Could not copy text: ", err);
-        }
+        },
       );
     }
   };
@@ -522,9 +523,9 @@ const SerializeModel = (model: Model, user: any, id: string) => {
   };
 
   const downloadAudio = () => {
-    const link = document.createElement('a');
-    link.href = audioSrc; 
-    link.setAttribute('download', 'audio-file.wav'); 
+    const link = document.createElement("a");
+    link.href = audioSrc;
+    link.setAttribute("download", "audio-file.wav");
     document.body.appendChild(link);
     link.click(); // Trigger the download
     document.body.removeChild(link); // Clean up
@@ -549,7 +550,9 @@ const SerializeModel = (model: Model, user: any, id: string) => {
       <div className="bg-indigo-600 h-fit min-h-96 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg">
         <div className="flex justify-between items-center mb-2 px-4">
           <h2 className="text-xl font-bold">{model.name}</h2>
-          <span className="text-sm">Cost: {parseFloat(Number(model.cost).toFixed(2))} coins</span>
+          <span className="text-sm">
+            Cost: {parseFloat(Number(model.cost).toFixed(2))} coins
+          </span>
         </div>
 
         <div className="px-4 mb-4">
@@ -643,7 +646,7 @@ const SerializeModel = (model: Model, user: any, id: string) => {
           </div>
         )} */}
 
-        {model.imageinput ? (
+        {model?.mediaCapabilities?.image?.acceptsInput ? (
           <div className="mb-4 px-4">
             <Label className="block text-lg font-medium ml-1 mb-1">
               {"Image"}:
@@ -711,7 +714,12 @@ const SerializeModel = (model: Model, user: any, id: string) => {
                       <Download className="" />
                     )}
                   </div>
-                  <img src={output} alt="preview" className="rounded-lg" loading="lazy"/>
+                  <img
+                    src={output}
+                    alt="preview"
+                    className="rounded-lg"
+                    loading="lazy"
+                  />
                 </div>
               ) : null}
               {model.type === "video" ? (

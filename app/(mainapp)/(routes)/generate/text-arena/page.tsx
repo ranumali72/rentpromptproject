@@ -161,7 +161,7 @@ const Chatgpt = () => {
     const hasImages = attachedFiles.some(f => f.type.startsWith('image/'));
     return hasImages && selectedModels.some(id => {
       const model = allModels.find(m => m.id === id);
-      return model && !(model.imageinput || model.imageinputopt);
+      return model && !(model?.mediaCapabilities?.image?.acceptsInput || model?.mediaCapabilities?.image?.optional);
     });
   }, [attachedFiles, selectedModels, allModels]);
 
@@ -693,7 +693,7 @@ const Chatgpt = () => {
       if (currentZoomedId && currentZoomedId !== modelId) return;
 
       const model = allModels.find((m) => m.id === modelId);
-      const isVisionCapable = model?.imageinput || model?.imageinputopt;
+      const isVisionCapable = model?.mediaCapabilities?.image?.acceptsInput || model?.mediaCapabilities?.image?.optional;
       const hasImages = files.some(f => f.type.startsWith('image/'));
 
       if (hasImages && !isVisionCapable) {
@@ -1578,7 +1578,7 @@ const Chatgpt = () => {
     );
 
     const model = allModels.find((m) => m.id === modelId);
-    const isVisionCapable = model?.imageinput || model?.imageinputopt;
+    const isVisionCapable = model?.mediaCapabilities?.image?.acceptsInput || model?.mediaCapabilities?.image?.optional;
     const hasImages = attachedFiles.some(f => f.type.startsWith('image/'));
 
     if (hasImages && !isVisionCapable) {

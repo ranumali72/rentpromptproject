@@ -66,14 +66,14 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
           <RangeSliderInput
             key={name}
             setting={setting}
-            value={localSettings[name] ?? setting.default ?? setting.min ?? 0}
+            value={localSettings[name] ?? setting.defaultValue ?? setting.minValue ?? 0}
             onChange={handleFieldChange}
             compact={compact}
           />
         );
 
       case "boolean": {
-        const isOn = !!(localSettings[name] ?? setting.default);
+        const isOn = !!(localSettings[name] ?? setting.defaultValueBoolean ?? setting.defaultValue);
         return (
           <div className="flex items-center justify-between gap-3" key={name}>
             <div className="min-w-0">
@@ -119,7 +119,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
             )}
             <div className="flex flex-wrap gap-1.5">
               {options?.map((opt: any, index: number) => {
-                const isActive = (selectedOptions[name] ?? setting.default) === opt;
+                const isActive = (selectedOptions[name] ?? setting.defaultValueString ?? setting.defaultValue) === opt;
                 return (
                   <button
                     key={opt?.id ?? index}
@@ -148,7 +148,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
             <Input
               type="text"
               name={name}
-              value={localSettings[name] ?? setting.default ?? ""}
+              value={localSettings[name] ?? setting.defaultValueString ?? setting.defaultValue ?? ""}
               onChange={(e) => handleFieldChange(name, e.target.value)}
               className="h-9 text-sm bg-secondary/60 border-border/60 focus:border-primary/60 focus:ring-primary/20 rounded-xl"
             />

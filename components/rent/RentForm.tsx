@@ -391,9 +391,9 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
     sessionStorage.removeItem(`rent-form-${rapp.id}`);
     // Validate required media before submitting
     let hasError = false;
-    const isOptionalImage = rapp.imageinputopt;
+    const isOptionalImage = rapp?.mediaCapabilities?.image?.optional;
     if (
-      rapp.imageinput &&
+      rapp?.mediaCapabilities?.image?.acceptsInput &&
       !isOptionalImage &&
       !base64Image &&
       base64Images.length === 0
@@ -403,7 +403,7 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
     } else {
       setImageError(null);
     }
-    if (rapp.videoinput && !rapp.videoinputopt && !base64Video) {
+    if (rapp?.mediaCapabilities?.video?.acceptsInput && !rapp?.mediaCapabilities?.video?.optional && !base64Video) {
       setVideoError("Video is required.");
       hasError = true;
     } else {
@@ -449,7 +449,7 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
       }
 
       const isImageRequired = Boolean(
-        rapp.imageinput && !(rapp.imageinputopt ?? false),
+        rapp?.mediaCapabilities?.image?.acceptsInput && !(rapp?.mediaCapabilities?.image?.optional ?? false),
       );
       if (isImageRequired && !imagePayload && base64Images.length === 0) {
         toast.error("Image is required for this app. Please upload an image.");
@@ -1584,7 +1584,7 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
             )}
           </div>
 
-          {rapp.imageinput || rapp.imageinputopt ? (
+          {rapp?.mediaCapabilities?.image?.acceptsInput || rapp?.mediaCapabilities?.image?.optional ? (
             <div className="space-y-2">
               {/* ── WARNING FOR SENSITIVE MODELS (FLOATING ABOVE) ── */}
               {(rapp?.modelName?.toLowerCase().includes("seedance") ||
@@ -1623,12 +1623,12 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
               {!rapp.acceptsMultipleImages && (
                 <Label className="block text-sm font-semibold text-foreground">
                   Image{" "}
-                  {rapp.imageinput && <span className="text-red-500">*</span>}
+                  {rapp?.mediaCapabilities?.image?.acceptsInput && <span className="text-red-500">*</span>}
                 </Label>
               )}
               {rapp.acceptsMultipleImages ? (
                 <MultiImageUploader
-                  maxCount={rapp.modelDetails?.maxInputImages || 9}
+                  maxCount={rapp.modelDetails?.mediaCapabilities?.image?.maxInputImages || 9}
                   values={base64Images}
                   onChange={(images) => {
                     setBase64Images(images);
@@ -1657,7 +1657,7 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
             </div>
           ) : null}
 
-          {rapp.videoinput || rapp.videoinputopt ? (
+          {rapp?.mediaCapabilities?.video?.acceptsInput || rapp?.mediaCapabilities?.video?.optional ? (
             <div className="space-y-1">
               <VideoUploader
                 model={rapp}

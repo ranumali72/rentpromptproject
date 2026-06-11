@@ -134,14 +134,24 @@ interface Model {
   settings: any;
   slug: string;
   enablePrompt?: boolean;
-  imageinput?: boolean;
-  imageinputopt?: boolean;
-  supportsMultipleImages?: boolean;
-  maxInputImages?: number;
-  supportsStartFrame?: boolean;
-  supportsEndFrame?: boolean;
-  videoinput?: boolean;
-  videoinputopt?: boolean;
+  mediaCapabilities?: {
+    image?: {
+      acceptsInput?: boolean;
+      optional?: boolean;
+      multipleImages?: boolean;
+      maxInputImages?: number;
+      startFrame?: boolean;
+      endFrame?: boolean;
+    };
+    video?: {
+      acceptsInput?: boolean;
+      optional?: boolean;
+    };
+    audio?: {
+      acceptsInput?: boolean;
+      optional?: boolean;
+    };
+  };
   inputTokenRate?: number;
   outputTokenRate?: number;
   baseImageRate?: number;
@@ -248,7 +258,11 @@ export const MultiGenChatbot = ({
   const [systemPrompt, setSystemPrompt] = useState("");
   const [attachedImages, setAttachedImages] = useState<string[]>([]);
   const [attachedVideo, setAttachedVideo] = useState<string | null>(null);
+  const [startFrame, setStartFrame] = useState<string | null>(null);
+  const [endFrame, setEndFrame] = useState<string | null>(null);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
+  const [attachedAudio, setAttachedAudio] = useState<string | null>(null);
+  const [isUploadingAudio, setIsUploadingAudio] = useState(false);
   const [modelSettings, setModelSettings] = useState<Record<string, any>>({});
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -741,8 +755,10 @@ export const MultiGenChatbot = ({
   const setCoinBalance = useSetCoinBalance();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoFileInputRef = useRef<HTMLInputElement>(null);
-  const landingTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const audioFileInputRef = useRef<HTMLInputElement>(null);
   const chatTextareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const landingTextareaRef = useRef<HTMLTextAreaElement>(null);
 
   const adjustTextareaHeight = (element: HTMLTextAreaElement | null) => {
     if (!element) return;
@@ -953,7 +969,7 @@ export const MultiGenChatbot = ({
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    const maxImages = selectedModel?.supportsMultipleImages ? (selectedModel.maxInputImages || 1) : 1;
+    const maxImages = selectedModel?.mediaCapabilities?.image?.multipleImages ? (selectedModel?.mediaCapabilities?.image?.maxInputImages || 1) : 1;
     const remainingSlots = maxImages - attachedImages.length;
     
     if (remainingSlots <= 0) {
@@ -1037,7 +1053,59 @@ export const MultiGenChatbot = ({
       if (videoFileInputRef.current) videoFileInputRef.current.value = "";
     }
   };
+  // Audio upload handler - uploads to R2 and stores URL
+  const onAudioFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
+    const maxSize = 20 * 1024 * 1024; // 20MB for audio
+    if (file.size > maxSize) {
+      toast.error("Audio file size must be less than 20MB.");
+      e.target.value = "";
+      return;
+    }
+
+    const allowedTypes = ["audio/mpeg", "audio/mp3", "audio/wav", "audio/ogg", "audio/x-m4a"];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error(
+        "Only MP3, WAV, OGG, and M4A audio files are supported. Please convert your audio and try again.",
+      );
+      e.target.value = "";
+      return;
+    }
+
+    setIsUploadingAudio(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("type", "audio");
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media/upload`,
+        { method: "POST", body: formData, credentials: "include" },
+      );
+
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.message || "Upload failed");
+      }
+
+      const data = await response.json();
+      if (data.success && data.url) {
+        setAttachedAudio(data.url);
+        toast.success("Audio uploaded!");
+      } else {
+        throw new Error("Upload failed");
+      }
+    } catch (error: any) {
+      console.error("Audio upload error:", error);
+      toast.error(`Upload failed: ${error.message}`);
+      setAttachedAudio(null);
+    } finally {
+      setIsUploadingAudio(false);
+      if (audioFileInputRef.current) audioFileInputRef.current.value = "";
+    }
+  };
   // Voice Input Handler
   const handleVoiceInput = () => {
     if (!("webkitSpeechRecognition" in window)) {
@@ -1288,31 +1356,47 @@ export const MultiGenChatbot = ({
       return;
     }
 
-    if (!effectivePrompt.trim() && allImages.length === 0 && !attachedVideo) {
-      toast.error("Please enter a prompt or upload an image/video.");
+    if (!effectivePrompt.trim() && allImages.length === 0 && !attachedVideo && !attachedAudio) {
+      toast.error("Please enter a prompt or upload an image/video/audio.");
       return;
     }
 
     // Check if model requires image and/or video but they are not provided
+    // A model that supports startFrame/endFrame is satisfied if EITHER a reference image
+    // OR at least one frame (startFrame / endFrame) is uploaded.
+    const hasAnyFrameOrImage =
+      allImages.length > 0 || !!startFrame || !!endFrame;
+    const modelSupportsFrames =
+      selectedModel?.mediaCapabilities?.image?.startFrame ||
+      selectedModel?.mediaCapabilities?.image?.endFrame;
+
     const needsImage =
-      selectedModel.imageinput &&
-      !selectedModel.imageinputopt &&
-      allImages.length === 0 &&
-      !selectedModel.supportsMultipleImages;
+      selectedModel?.mediaCapabilities?.image?.acceptsInput &&
+      !selectedModel?.mediaCapabilities?.image?.optional &&
+      !selectedModel?.mediaCapabilities?.image?.multipleImages &&
+      // If the model supports frames, a frame upload satisfies the image requirement
+      !(modelSupportsFrames && hasAnyFrameOrImage) &&
+      allImages.length === 0;
     const needsVideo =
-      selectedModel.videoinput &&
-      !selectedModel.videoinputopt &&
+      selectedModel?.mediaCapabilities?.video?.acceptsInput &&
+      !selectedModel?.mediaCapabilities?.video?.optional &&
       !attachedVideo;
+    const needsAudio =
+      selectedModel?.mediaCapabilities?.audio?.acceptsInput &&
+      !selectedModel?.mediaCapabilities?.audio?.optional &&
+      !attachedAudio;
 
     // Validate multiple images count
-    if (selectedModel.supportsMultipleImages && selectedModel.maxInputImages && allImages.length > selectedModel.maxInputImages) {
-      toast.error(`This model accepts at most ${selectedModel.maxInputImages} images. Please remove some images.`);
+    if (selectedModel?.mediaCapabilities?.image?.multipleImages && selectedModel?.mediaCapabilities?.image?.maxInputImages && allImages.length > selectedModel?.mediaCapabilities?.image?.maxInputImages) {
+      toast.error(`This model accepts at most ${selectedModel?.mediaCapabilities?.image?.maxInputImages} images. Please remove some images.`);
       return;
     }
-    if (selectedModel.supportsMultipleImages && allImages.length === 0) {
-      toast.error("Please upload at least one image for this model.");
+    // For multipleImages models, frames (startFrame/endFrame) also satisfy the image requirement
+    if (selectedModel?.mediaCapabilities?.image?.multipleImages && allImages.length === 0 && !hasAnyFrameOrImage) {
+      toast.error("Please upload at least one image, first frame, or last frame for this model.");
       return;
     }
+
 
     if (needsImage && needsVideo) {
       toast.error(
@@ -1321,8 +1405,12 @@ export const MultiGenChatbot = ({
       return;
     }
     if (needsImage) {
+      // Distinguish between frame-capable models and standard image-required models
+      const frameLabel = modelSupportsFrames
+        ? "a reference image, first frame, or last frame"
+        : "an image";
       toast.error(
-        "This model requires an image. Please upload an image to continue.",
+        `This model requires ${frameLabel}. Please upload one to continue.`,
       );
       return;
     }
@@ -1332,10 +1420,16 @@ export const MultiGenChatbot = ({
       );
       return;
     }
+    if (needsAudio) {
+      toast.error(
+        "This model requires audio. Please upload an audio file to continue.",
+      );
+      return;
+    }
 
     // Check if user has images but model doesn't support images
     const modelSupportsImages =
-      selectedModel.imageinput || selectedModel.imageinputopt || selectedModel.supportsMultipleImages;
+      selectedModel?.mediaCapabilities?.image?.acceptsInput || selectedModel?.mediaCapabilities?.image?.optional || selectedModel?.mediaCapabilities?.image?.multipleImages;
     if (allImages.length > 0 && !modelSupportsImages) {
       toast.error(
         "This model does not support image input. Please remove images or select a different model.",
@@ -1345,10 +1439,20 @@ export const MultiGenChatbot = ({
 
     // Check if user has a video attached but model doesn't support video input
     const modelSupportsVideo =
-      selectedModel.videoinput || selectedModel.videoinputopt;
+      selectedModel?.mediaCapabilities?.video?.acceptsInput || selectedModel?.mediaCapabilities?.video?.optional;
     if (attachedVideo && !modelSupportsVideo) {
       toast.error(
         "This model does not support video input. Please remove the video or select a different model.",
+      );
+      return;
+    }
+
+    // Check if user has audio attached but model doesn't support audio input
+    const modelSupportsAudio =
+      selectedModel?.mediaCapabilities?.audio?.acceptsInput || selectedModel?.mediaCapabilities?.audio?.optional;
+    if (attachedAudio && !modelSupportsAudio) {
+      toast.error(
+        "This model does not support audio input. Please remove the audio or select a different model.",
       );
       return;
     }
@@ -1471,12 +1575,13 @@ export const MultiGenChatbot = ({
     const userMessage: Message = {
       role: "user",
       content:
-        allImages.length > 0 || attachedVideo
+        allImages.length > 0 || attachedVideo || attachedAudio
           ? {
               prompt: effectivePrompt,
               image: allImages[0] || null,
               images: allImages,
               ...(attachedVideo ? { video: attachedVideo } : {}),
+              ...(attachedAudio ? { audio: attachedAudio } : {}),
             }
           : effectivePrompt,
       type: activeTab,
@@ -1505,10 +1610,14 @@ export const MultiGenChatbot = ({
     setPrompt("");
     setAttachedImages([]);
     setAttachedVideo(null);
+    setAttachedAudio(null);
+    setStartFrame(null);
+    setEndFrame(null);
     setPinnedContexts([]);
 
     if (fileInputRef.current) fileInputRef.current.value = "";
     if (videoFileInputRef.current) videoFileInputRef.current.value = "";
+    if (audioFileInputRef.current) audioFileInputRef.current.value = "";
 
     // Create chat EARLY if not exists - RUNS IN BACKGROUND (non-blocking)
     // Using a ref to capture the chat ID for the DB save that happens later
@@ -1584,6 +1693,9 @@ export const MultiGenChatbot = ({
       // Pass video at top level — backend reads `data.video`, not `obj.video`
       // (matches how videomodelpage.tsx structures the request)
       ...(attachedVideo ? { video: attachedVideo } : {}),
+      ...(attachedAudio ? { audio: attachedAudio } : {}),
+      ...(startFrame ? { startFrame: startFrame } : {}),
+      ...(endFrame ? { endFrame: endFrame } : {}),
     };
 
     // Use streaming for text models (OpenAI/OpenRouter providers)
@@ -1622,14 +1734,16 @@ export const MultiGenChatbot = ({
 
         if (!response.ok) {
           const errorData = await response.json();
-          toast.error(errorData.message || "Generation failed");
+          // Check both `message` (user-friendly, set by our error sanitizer) and `error` (raw fallback)
+          const errorText = errorData.message || errorData.error || "Generation failed";
+          toast.error(errorText, { duration: 8000 });
           setIsGenerating(false);
           setIsStreaming(false);
           // Fail the background generation notification
           if (backgroundGenIdRef.current) {
             failBackgroundGeneration(
               backgroundGenIdRef.current,
-              errorData.message || "Generation failed",
+              errorText,
             );
           }
           // Remove the empty assistant message
@@ -1861,8 +1975,9 @@ export const MultiGenChatbot = ({
 
         if (!response.ok) {
           const errorData = await response.json();
-          const errorMessage = errorData.message || "Generation failed";
-          toast.error(errorMessage);
+          // Check both `message` (user-friendly, set by our error sanitizer) and `error` (raw fallback)
+          const errorMessage = errorData.message || errorData.error || "Generation failed";
+          toast.error(errorMessage, { duration: 8000 });
           setIsGenerating(false);
 
           // Fail background generation notification
@@ -1958,12 +2073,14 @@ export const MultiGenChatbot = ({
             setMessages((prev) => [...prev, assistantMessage!]);
             setIsGenerating(false);
           } else if (!json.success) {
-            toast.error(json.message || "Generation failed");
+            // Check both `message` and `error` fields for user-friendly error
+            const errText = json.message || json.error || "Generation failed";
+            toast.error(errText, { duration: 8000 });
             setIsGenerating(false);
             if (backgroundGenIdRef.current) {
               failBackgroundGeneration(
                 backgroundGenIdRef.current,
-                json.message || "Generation failed",
+                errText,
               );
             }
             return;
@@ -2583,12 +2700,12 @@ export const MultiGenChatbot = ({
       if (selectedModel) {
         const allImages = attachedImages;
         const needsImage =
-          selectedModel.imageinput &&
-          !selectedModel.imageinputopt &&
+          selectedModel?.mediaCapabilities?.image?.acceptsInput &&
+          !selectedModel?.mediaCapabilities?.image?.optional &&
           allImages.length === 0;
         const needsVideo =
-          selectedModel.videoinput &&
-          !selectedModel.videoinputopt &&
+          selectedModel?.mediaCapabilities?.video?.acceptsInput &&
+          !selectedModel?.mediaCapabilities?.video?.optional &&
           !attachedVideo;
 
         if (needsImage && needsVideo) {
@@ -2687,9 +2804,18 @@ export const MultiGenChatbot = ({
     onVideoFileChange,
     attachedVideo,
     setAttachedVideo,
+    attachedAudio,
+    setAttachedAudio,
+    startFrame,
+    setStartFrame,
+    endFrame,
+    setEndFrame,
     isUploadingVideo,
+    isUploadingAudio,
     chatTextareaRef,
     adjustTextareaHeight,
+    audioFileInputRef,
+    onAudioFileChange,
     tabs: [
       { id: "text", label: "Text", icon: Type },
       { id: "image", label: "Image", icon: ImageIcon },
@@ -2718,53 +2844,8 @@ export const MultiGenChatbot = ({
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
         <ChatInputArea
-          prompt={prompt}
-          setPrompt={setPrompt}
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          isGenerating={isGenerating}
-          handleGenerateWrapper={handleGenerateWrapper}
-          handleStopGeneration={handleStopGeneration}
-          handleMagicPrompt={handleMagicPrompt}
-          isEnhancing={isEnhancing}
-          pinnedContexts={pinnedContexts}
-          setPinnedContexts={setPinnedContexts}
-          attachedImages={attachedImages}
-          setAttachedImages={setAttachedImages}
-          selectedModel={selectedModel}
-          modelSettings={modelSettings}
-          handleSettingsChange={handleSettingsChange}
-          loadingModels={loadingModels}
-          filteredModels={filteredModels}
-          handleModelSelect={handleModelSelect}
-          modelSearch={modelSearch}
-          setModelSearch={setModelSearch}
-          handleSurpriseMe={handleSurpriseMe}
-          handleVoiceInput={handleVoiceInput}
-          isListening={isListening}
-          setShowBattleArena={setShowBattleArena}
-          setShowRemixGallery={setShowRemixGallery}
-          systemPrompt={systemPrompt}
-          setSystemPrompt={setSystemPrompt}
-          webSearchEnabled={webSearchEnabled}
-          setWebSearchEnabled={setWebSearchEnabled}
-          fileInputRef={fileInputRef}
-          onFileChange={onFileChange}
-          videoFileInputRef={videoFileInputRef}
-          onVideoFileChange={onVideoFileChange}
-          attachedVideo={attachedVideo}
-          setAttachedVideo={setAttachedVideo}
-          isUploadingVideo={isUploadingVideo}
-          chatTextareaRef={chatTextareaRef}
-          adjustTextareaHeight={adjustTextareaHeight}
-          tabs={[
-            { id: "text", label: "Text", icon: Type },
-            { id: "image", label: "Image", icon: ImageIcon },
-            { id: "audio", label: "Audio", icon: Music },
-            { id: "video", label: "Video", icon: Video },
-          ]}
+          {...chatInputAreaProps}
           className="mb-4"
-          checkUser={checkUser}
         />
       </div>
     );
@@ -3091,7 +3172,7 @@ export const MultiGenChatbot = ({
                 <div className="w-full max-w-3xl animate-in fade-in slide-in-from-bottom-6 duration-700 delay-300">
                   {/* ── WARNING FOR SENSITIVE MODELS (FLOATING ABOVE) ── */}
                   {selectedModel &&
-                    (selectedModel.imageinput || selectedModel.imageinputopt) &&
+                    (selectedModel?.mediaCapabilities?.image?.acceptsInput || selectedModel?.mediaCapabilities?.image?.optional) &&
                     (selectedModel.slug?.toLowerCase().includes("seedance") ||
                       selectedModel.name?.toLowerCase().includes("seedance")) &&
                     attachedImages.length === 0 &&
@@ -3308,8 +3389,8 @@ export const MultiGenChatbot = ({
                                 <ImageIcon className="w-4 h-4 text-emerald-500" />
                                 <span>Upload Image</span>
                               </DropdownMenuItem>
-                              {(selectedModel?.videoinput ||
-                                selectedModel?.videoinputopt) && (
+                              {(selectedModel?.mediaCapabilities?.video?.acceptsInput ||
+                                selectedModel?.mediaCapabilities?.video?.optional) && (
                                 <DropdownMenuItem
                                   onSelect={() =>
                                     videoFileInputRef.current?.click()
@@ -3563,8 +3644,8 @@ export const MultiGenChatbot = ({
                               disabled={
                                 !selectedModel ||
                                 !(
-                                  selectedModel.imageinput ||
-                                  selectedModel.imageinputopt
+                                  selectedModel?.mediaCapabilities?.image?.acceptsInput ||
+                                  selectedModel?.mediaCapabilities?.image?.optional
                                 )
                               }
                               className="cursor-pointer gap-2"
@@ -3572,8 +3653,8 @@ export const MultiGenChatbot = ({
                               <ImageIcon className="w-4 h-4 text-emerald-500" />
                               <span>Upload Image</span>
                             </DropdownMenuItem>
-                            {(selectedModel?.videoinput ||
-                              selectedModel?.videoinputopt) && (
+                            {(selectedModel?.mediaCapabilities?.video?.acceptsInput ||
+                              selectedModel?.mediaCapabilities?.video?.optional) && (
                               <DropdownMenuItem
                                 onSelect={() =>
                                   videoFileInputRef.current?.click()
@@ -3674,8 +3755,8 @@ export const MultiGenChatbot = ({
                           disabled={
                             !selectedModel ||
                             !(
-                              selectedModel.imageinput ||
-                              selectedModel.imageinputopt
+                              selectedModel?.mediaCapabilities?.image?.acceptsInput ||
+                              selectedModel?.mediaCapabilities?.image?.optional
                             )
                           }
                         />
@@ -4079,53 +4160,8 @@ export const MultiGenChatbot = ({
                   </div>
                 )}
                 <ChatInputArea
-                  prompt={prompt}
-                  setPrompt={setPrompt}
-                  activeTab={activeTab}
-                  setActiveTab={setActiveTab}
-                  isGenerating={isGenerating}
-                  handleGenerateWrapper={handleGenerateWrapper}
-                  handleStopGeneration={handleStopGeneration}
-                  handleMagicPrompt={handleMagicPrompt}
-                  isEnhancing={isEnhancing}
-                  pinnedContexts={pinnedContexts}
-                  setPinnedContexts={setPinnedContexts}
-                  attachedImages={attachedImages}
-                  setAttachedImages={setAttachedImages}
-                  selectedModel={selectedModel}
-                  modelSettings={modelSettings}
-                  handleSettingsChange={handleSettingsChange}
-                  loadingModels={loadingModels}
-                  filteredModels={filteredModels}
-                  handleModelSelect={handleModelSelect}
-                  modelSearch={modelSearch}
-                  setModelSearch={setModelSearch}
-                  handleSurpriseMe={handleSurpriseMe}
-                  handleVoiceInput={handleVoiceInput}
-                  isListening={isListening}
-                  setShowBattleArena={setShowBattleArena}
-                  setShowRemixGallery={setShowRemixGallery}
-                  systemPrompt={systemPrompt}
-                  setSystemPrompt={setSystemPrompt}
-                  webSearchEnabled={webSearchEnabled}
-                  setWebSearchEnabled={setWebSearchEnabled}
-                  fileInputRef={fileInputRef}
-                  onFileChange={onFileChange}
-                  videoFileInputRef={videoFileInputRef}
-                  onVideoFileChange={onVideoFileChange}
-                  attachedVideo={attachedVideo}
-                  setAttachedVideo={setAttachedVideo}
-                  isUploadingVideo={isUploadingVideo}
-                  chatTextareaRef={chatTextareaRef}
-                  adjustTextareaHeight={adjustTextareaHeight}
-                  tabs={[
-                    { id: "text", label: "Text", icon: Type },
-                    { id: "image", label: "Image", icon: ImageIcon },
-                    { id: "audio", label: "Audio", icon: Music },
-                    { id: "video", label: "Video", icon: Video },
-                  ]}
+                  {...chatInputAreaProps}
                   className="flex-none mb-4 pt-2 px-3 md:px-0"
-                  checkUser={checkUser}
                 />
               </>
             )}

@@ -337,7 +337,7 @@ export const MessageList = memo(function MessageList({
   const handlePinImage = (imageContent: string) => {
     // Check if model supports image input
     const modelSupportsImages =
-      selectedModel?.imageinput || selectedModel?.imageinputopt;
+      selectedModel?.mediaCapabilities?.image?.acceptsInput || selectedModel?.mediaCapabilities?.image?.optional;
 
     if (!modelSupportsImages) {
       toast.error(

@@ -48,8 +48,7 @@ interface AvailableModel {
   outputTokenRate?: number;
   baseImageRate?: number;
   costPerSecond?: number;
-  imageinput?: boolean;
-  imageinputopt?: boolean;
+  mediaCapabilities?: any;
   settings?: any;
   modelImage?: { url: string }[] | any;
 }
@@ -120,7 +119,7 @@ const ModelSelectorList = ({ models, currentModelId, onSelect, resolveModelImage
           <div className="space-y-1">
             {filteredModels.map((model) => {
               const isSelected = model.id === currentModelId;
-              const modelSupportsImages = model.imageinput || model.imageinputopt;
+              const modelSupportsImages = model?.mediaCapabilities?.image?.acceptsInput || model?.mediaCapabilities?.image?.optional;
               const isDisabled = hasImageAttached && !modelSupportsImages;
 
               // Resolve logo URL
@@ -413,7 +412,7 @@ export default function ComparisonOutput({
             };
 
             const currentModelInfo = models.find(m => m.id === output.modelId);
-            const modelSupportsVision = !!(currentModelInfo?.imageinput || currentModelInfo?.imageinputopt);
+            const modelSupportsVision = !!(currentModelInfo?.mediaCapabilities?.image?.acceptsInput || currentModelInfo?.mediaCapabilities?.image?.optional);
 
             const handleResetOverrides = () => {
               onModelSettingsChange?.(output.modelId, null);
@@ -648,7 +647,7 @@ export default function ComparisonOutput({
                 >
                   {(() => {
                     const currentModel = models.find(m => m.id === output.modelId);
-                    const isVisionIncompatible = hasImageAttached && currentModel && !(currentModel.imageinput || currentModel.imageinputopt);
+                    const isVisionIncompatible = hasImageAttached && currentModel && !(currentModel?.mediaCapabilities?.image?.acceptsInput || currentModel?.mediaCapabilities?.image?.optional);
                     if (isVisionIncompatible) {
                       return (
                         <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 flex items-start gap-2 text-red-500 mb-2">

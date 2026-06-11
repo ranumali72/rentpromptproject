@@ -3,8 +3,16 @@
 import React, { useEffect, useState, useRef } from "react";
 import { toast } from "sonner";
 import {
-  Copy, Play, BookOpen, Code,
-  RefreshCw, ChevronDown, Headphones, ActivityIcon, Download,
+  Copy,
+  Play,
+  BookOpen,
+  Code,
+  RefreshCw,
+  ChevronDown,
+  Headphones,
+  ActivityIcon,
+  Download,
+  Info,
 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import ModelSettings from "@/components/ModelSettings";
@@ -22,6 +30,7 @@ import { Icons } from "@/components/Icons";
 import ModelApiDropdown from "@/components/ui/ModelApiDropdown";
 import ModelShareButton from "@/components/ui/ModelShareButton";
 import ModelPageSkeleton from "@/components/ui/ModelPageSkeleton";
+import ImageUploader from "@/components/ui/ImageUploader";
 
 export interface Model {
   settings: any;
@@ -34,8 +43,15 @@ export interface Model {
   cost: number;
   commission: number;
   enablePrompt: boolean;
-  imageinput: boolean;
-  imageinputopt: boolean;
+  mediaCapabilities?: {
+    image?: { acceptsInput?: boolean; optional?: boolean };
+    video?: { acceptsInput?: boolean; optional?: boolean };
+    audio?: { acceptsInput?: boolean; optional?: boolean };
+  };
+  supportsMultipleImages?: boolean;
+  maxInputImages?: number;
+  supportsStartFrame?: boolean;
+  supportsEndFrame?: boolean;
   provider: string;
   examples: { example: string; id: string; mediaUrl?: string }[];
   replicatetextsettings: string[];
@@ -45,11 +61,66 @@ export interface Model {
 }
 
 const TABS = [
-  { id: "playground", label: "Playground", icon: <Play className="w-3.5 h-3.5" /> },
+  {
+    id: "playground",
+    label: "Playground",
+    icon: <Play className="w-3.5 h-3.5" />,
+  },
   { id: "examples", label: "Examples", icon: <BookOpen className="w-4 h-4" /> },
   // { id: "readme", label: "README", icon: <FileText className="w-4 h-4" /> },
   { id: "api", label: "API", icon: <Code className="w-4 h-4" /> },
 ];
+
+const UploaderAccordion = ({
+  title,
+  description,
+  isOpen,
+  onToggle,
+  children,
+  hasValue,
+  onRemove,
+}: any) => (
+  <div className="border border-border/60 rounded-xl bg-card transition-all duration-300 shadow-sm hover:shadow-md">
+    <button
+      type="button"
+      onClick={onToggle}
+      className={`flex items-center justify-between w-full p-4 text-left outline-none hover:bg-secondary/30 transition-colors rounded-t-xl ${isOpen ? "" : "rounded-b-xl"}`}
+    >
+      <div className="flex items-center gap-2 pr-4">
+        <span className="text-[14px] font-bold text-foreground">{title}</span>
+        {description && (
+          <div className="relative group shrink-0 flex items-center justify-center">
+            <Info className="w-4 h-4 text-primary/70 hover:text-primary transition-colors cursor-help" />
+            <div className="absolute z-50 left-1/2 -translate-x-1/2 bottom-full mb-2 w-64 p-3 bg-popover border border-border rounded-xl shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none text-xs text-muted-foreground leading-relaxed font-normal text-center">
+              {description}
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="flex items-center gap-3">
+        {hasValue && onRemove && (
+          <span
+            onClick={(e) => {
+              e.stopPropagation();
+              onRemove();
+            }}
+            className="text-[11px] text-red-500/70 hover:text-red-500 px-3 py-1 rounded-full transition-colors font-medium"
+          >
+            Remove
+          </span>
+        )}
+        <ChevronDown
+          className={`w-4 h-4 text-muted-foreground transition-transform duration-300 shrink-0 ${isOpen ? "rotate-180 text-primary" : ""}`}
+        />
+      </div>
+    </button>
+    {isOpen && (
+      <div className="p-4 pt-0 border-t border-border/40 [&>div>label]:hidden [&>div]:mb-0 mt-2 animate-in fade-in slide-in-from-top-2">
+        {children}
+      </div>
+    )}
+  </div>
+);
 
 const AudioModelDetails = () => {
   const [model, setModel] = useState<Model | null>(null);
@@ -60,8 +131,13 @@ const AudioModelDetails = () => {
   const type = "audio";
   const { slug } = useParams();
   const [prompt, setPrompt] = React.useState("");
+  const [base64Image, setBase64Image] = useState<string | null>(null);
+  const [isSingleImageOpen, setIsSingleImageOpen] = useState(false);
+
   const { user: ctxUser, isLoadingUser: userLoading } = useUser();
-  const [modelSettings, setModelSettings] = useState<Record<string, number | string>>({});
+  const [modelSettings, setModelSettings] = useState<
+    Record<string, number | string>
+  >({});
   const router = useRouter();
   const { openModal } = useAuthModal();
   const { requireAuth } = useAuthGuard();
@@ -126,7 +202,10 @@ const AudioModelDetails = () => {
         const offset = 160;
         const bodyRect = document.body.getBoundingClientRect().top;
         const elementRect = element.getBoundingClientRect().top;
-        window.scrollTo({ top: elementRect - bodyRect - offset, behavior: "smooth" });
+        window.scrollTo({
+          top: elementRect - bodyRect - offset,
+          behavior: "smooth",
+        });
       }
       setActiveTab(id);
     }, 10);
@@ -164,15 +243,6 @@ const AudioModelDetails = () => {
     localStorage.setItem(STORAGE_KEY_FORM, JSON.stringify(dataToSave));
   }, [prompt, modelSettings, STORAGE_KEY_FORM, slug]);
 
-  const getInitialSettings = (settings) => {
-    const initialSettings = {};
-    for (const [key, group] of Object.entries(settings)) {
-      const firstKey = Object.keys(group)[0];
-      initialSettings[key] = group[firstKey];
-    }
-    return initialSettings;
-  };
-
   // Fetch model
   useEffect(() => {
     if (!slug) return;
@@ -182,25 +252,53 @@ const AudioModelDetails = () => {
         const data = await fetchModelBySlug(slug);
         const fetchedModel = data.data;
         setModel(fetchedModel);
-        if (fetchedModel.settings?.ModelAudioFalSettings) {
-          const initialSettings = getInitialSettings(fetchedModel.settings.ModelAudioFalSettings);
-          setModelSettings(initialSettings);
+
+        const initialSettings: Record<string, any> = {};
+        if (Array.isArray(fetchedModel.settings)) {
+          fetchedModel.settings.forEach((setting: any) => {
+            if (!setting.name) return;
+            let defVal;
+            if (setting.type === "boolean") {
+              defVal = setting.defaultValueBoolean;
+            } else if (["string", "select", "text"].includes(setting.type)) {
+              defVal = setting.defaultValueString;
+            } else if (["number", "integer", "float"].includes(setting.type)) {
+              defVal = setting.defaultValue;
+            } else {
+              defVal =
+                setting.defaultValue ??
+                setting.defaultValueString ??
+                setting.defaultValueBoolean;
+            }
+            if (defVal !== undefined) {
+              initialSettings[setting.name] = defVal;
+            }
+          });
         }
+        setModelSettings((prev) => {
+          return { ...initialSettings, ...prev };
+        });
 
         const savedData = localStorage.getItem(STORAGE_KEY_FORM);
         const parsed = savedData ? JSON.parse(savedData) : null;
         const savedPrompt = parsed?.prompt || "";
 
         if (fetchedModel?.examples?.length > 0) {
-          const matchingEx = fetchedModel.examples.find((ex: any) => (ex.prompt || ex.example) === savedPrompt);
+          const matchingEx = fetchedModel.examples.find(
+            (ex: any) => (ex.prompt || ex.example) === savedPrompt,
+          );
           if (matchingEx) {
             setPrompt(matchingEx.prompt || matchingEx.example || "");
-            const outUrl = matchingEx.output?.media?.url || matchingEx.image || matchingEx.mediaUrl;
+            const outUrl =
+              matchingEx.output?.media?.url ||
+              matchingEx.image ||
+              matchingEx.mediaUrl;
             if (outUrl) setOutput(outUrl);
           } else if (!savedPrompt) {
             const firstEx = fetchedModel.examples[0];
             setPrompt(firstEx.prompt || firstEx.example || "");
-            const outUrl = firstEx.output?.media?.url || firstEx.image || firstEx.mediaUrl;
+            const outUrl =
+              firstEx.output?.media?.url || firstEx.image || firstEx.mediaUrl;
             if (outUrl) setOutput(outUrl);
           }
         }
@@ -214,33 +312,49 @@ const AudioModelDetails = () => {
   }, [slug, type]);
 
   const pollForAudio = async (predictionId: string): Promise<string | null> => {
-    const pollInterval = 2000;
-    const maxAttempts = 150; // 5 minutes max
+    const pollInterval = 3000;
+    const maxAttempts = 150; // 7.5 mins
 
     for (let i = 0; i < maxAttempts; i++) {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/checkModelStatus/${predictionId}`,
-          { headers: { 'Content-Type': 'application/json' } }
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/checkPrediction/${predictionId}`,
+          {
+            headers: { "Content-Type": "application/json" },
+            credentials: "include", // required — endpoint checks req.user
+          },
         );
 
-        if (!response.ok) return null;
+        if (!response.ok) {
+          if (response.status === 404) return null;
+          await new Promise((resolve) => setTimeout(resolve, pollInterval));
+          continue;
+        }
 
         const data = await response.json();
 
-        if (data.status === 'succeeded' && data.output) {
-          if (typeof data.output === 'string') return data.output;
-          if (Array.isArray(data.output) && data.output.length > 0) return data.output[0];
-          if (data.output.audio) return data.output.audio;
-          if (data.output.file) return data.output.file;
-        } else if (data.status === 'failed' || data.status === 'canceled') {
+        // SUCCESS
+        if (data.status === "succeeded" && data.url) {
+          return data.url;
+        }
+
+        // FAILED
+        if (
+          data.status === "failed" ||
+          data.status === "error" ||
+          data.status === "canceled" ||
+          data.status === "cancelled"
+        ) {
+          if (data.error) toast.error(data.error, { duration: 8000 });
           return null;
         }
+
+        // STILL IN PROGRESS: keep polling.
       } catch (error) {
         console.error("Polling error:", error);
       }
 
-      await new Promise(resolve => setTimeout(resolve, pollInterval));
+      await new Promise((resolve) => setTimeout(resolve, pollInterval));
     }
     return null;
   };
@@ -256,26 +370,37 @@ const AudioModelDetails = () => {
 
       const formData = new FormData(e.currentTarget);
       const formObject = Object.fromEntries(formData.entries());
-      const selectedFields = { prompt: formObject.prompt || "" };
+      const selectedFields = {
+        prompt: prompt || (formObject.prompt as string) || "",
+        ...(base64Image ? { image: base64Image } : {}),
+      };
 
       const modelSettingsWithSeed = modelSettings
         ? {
-          ...modelSettings,
-          seed: modelSettings.seed ? parseInt(modelSettings.seed as string, 10) : undefined,
-        }
-        : model.settings.reduce((acc, setting) => {
-          acc[setting.name] = setting.type === "integer" ? 0 : "";
-          return acc;
-        }, {} as Record<string, any>);
+            ...modelSettings,
+            seed: modelSettings.seed
+              ? parseInt(modelSettings.seed as string, 10)
+              : undefined,
+          }
+        : model.settings.reduce(
+            (acc, setting) => {
+              acc[setting.name] = setting.type === "integer" ? 0 : "";
+              return acc;
+            },
+            {} as Record<string, any>,
+          );
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${model?.id}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ obj: selectedFields, settings: modelSettingsWithSeed }),
+          body: JSON.stringify({
+            obj: selectedFields,
+            settings: modelSettingsWithSeed,
+          }),
           credentials: "include",
-        }
+        },
       );
 
       if (!response.ok) {
@@ -317,17 +442,17 @@ const AudioModelDetails = () => {
 
             const chunk = decoder.decode(value, { stream: true });
             buffer += chunk;
-            const lines = buffer.split('\n');
+            const lines = buffer.split("\n");
             buffer = lines.pop() || "";
 
             for (const line of lines) {
-              if (line.startsWith('data: ')) {
+              if (line.startsWith("data: ")) {
                 try {
                   const data = JSON.parse(line.slice(6));
-                  if (data.type === 'preview') {
+                  if (data.type === "preview") {
                     audioUrl = data.url;
                   }
-                  if (data.type === 'error') {
+                  if (data.type === "error") {
                     toast.error(data.error || "Generation failed");
                     setSpinLoading(false);
                     return;
@@ -364,13 +489,15 @@ const AudioModelDetails = () => {
       }
 
       // Use usage-based endpoint for costPerSecond models, fixed for others
-      const purchaseEndpoint = model?.costPerSecond && model.costPerSecond > 0
-        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateUsageBased`
-        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`;
+      const purchaseEndpoint =
+        model?.costPerSecond && model.costPerSecond > 0
+          ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateUsageBased`
+          : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`;
 
-      const purchaseBody = model?.costPerSecond && model.costPerSecond > 0
-        ? JSON.stringify({ modelId: model?.id, usage: { duration } })
-        : JSON.stringify({ modelId: model?.id });
+      const purchaseBody =
+        model?.costPerSecond && model.costPerSecond > 0
+          ? JSON.stringify({ modelId: model?.id, usage: { duration } })
+          : JSON.stringify({ modelId: model?.id });
 
       const purchaseResponse = await fetch(purchaseEndpoint, {
         method: "POST",
@@ -380,10 +507,14 @@ const AudioModelDetails = () => {
       });
       const purchaseData = await purchaseResponse.json();
 
-      if (purchaseData.status === "success" && (model.cost > 0 || (model.costPerSecond && model.costPerSecond > 0))) {
-        const msg = duration > 0
-          ? `Joules deducted for ${duration.toFixed(1)}s of audio`
-          : "Joules have been deducted for this run";
+      if (
+        purchaseData.status === "success" &&
+        (model.cost > 0 || (model.costPerSecond && model.costPerSecond > 0))
+      ) {
+        const msg =
+          duration > 0
+            ? `Joules deducted for ${duration.toFixed(1)}s of audio`
+            : "Joules have been deducted for this run";
         toast.success(msg);
       } else if (purchaseData.status === "success") {
         toast.success("Model run successfully");
@@ -392,7 +523,10 @@ const AudioModelDetails = () => {
       try {
         const userRes = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          { credentials: "include", headers: { "Content-Type": "application/json" } }
+          {
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+          },
         );
         if (userRes.ok) {
           const data = await userRes.json();
@@ -405,7 +539,6 @@ const AudioModelDetails = () => {
         // Balance refresh failed silently — UI will sync on next navigation
       }
       localStorage.removeItem(STORAGE_KEY_FORM);
-
     } catch {
       setSpinLoading(false);
       toast.error("An error occurred. Please try again.");
@@ -417,12 +550,15 @@ const AudioModelDetails = () => {
   const handleDownloadAudio = () => {
     if (!output) return;
     try {
-      const isExternal = output.startsWith("http") && !output.includes(window.location.host);
+      const isExternal =
+        output.startsWith("http") && !output.includes(window.location.host);
       // Try to get extension from URL or default to wav
       const urlExt = output.split("?")[0].split(".").pop();
-      const format = (urlExt && urlExt.length <= 4) ? urlExt : "wav";
+      const format = urlExt && urlExt.length <= 4 ? urlExt : "wav";
       const filename = `audio-output.${format}`;
-      const fetchUrl = isExternal ? `/api/download-proxy?url=${encodeURIComponent(output)}&filename=${filename}` : output;
+      const fetchUrl = isExternal
+        ? `/api/download-proxy?url=${encodeURIComponent(output)}&filename=${filename}`
+        : output;
 
       const link = document.createElement("a");
       link.href = fetchUrl;
@@ -439,7 +575,11 @@ const AudioModelDetails = () => {
   const handleShareAudio = async () => {
     try {
       if (navigator.share) {
-        await navigator.share({ title: "Check this out!", text: "Here's the audio I generated.", url: output });
+        await navigator.share({
+          title: "Check this out!",
+          text: "Here's the audio I generated.",
+          url: output,
+        });
         return;
       }
       if (navigator.clipboard) {
@@ -451,24 +591,29 @@ const AudioModelDetails = () => {
     }
   };
 
-  const handleSettingsChange = (updatedSettings: Record<string, number | string>) => {
+  const handleSettingsChange = (
+    updatedSettings: Record<string, number | string>,
+  ) => {
     setModelSettings(updatedSettings);
   };
 
   if (loading) return <ModelPageSkeleton />;
-  if (!model) return <p className="text-center text-muted-foreground py-20">No model found.</p>;
+  if (!model)
+    return (
+      <p className="text-center text-muted-foreground py-20">No model found.</p>
+    );
 
   const isFree = !model.cost && !model.costPerSecond;
 
   const getPriceLabel = () => {
     if (isFree) return "Free";
-    if (model.costPerSecond && model.costPerSecond > 0) return `${Number(model.costPerSecond.toFixed(2))} joules / second`;
+    if (model.costPerSecond && model.costPerSecond > 0)
+      return `${Number(model.costPerSecond.toFixed(2))} joules / second`;
     return `${Number((model.cost || 0).toFixed(2))} joules / generation`;
   };
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans pt-[80px] md:pt-[100px] px-4 md:px-6">
-
       {/* ── MODEL HEADER ── */}
       <div className="mx-auto flex max-w-7xl flex-col items-start gap-0">
         <div className="mb-4 flex w-full justify-start">
@@ -480,22 +625,43 @@ const AudioModelDetails = () => {
             <div className="min-w-0 flex-1 flex items-start gap-4">
               <div className="mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl shadow-lg overflow-hidden border border-border bg-secondary">
                 {model.organizationImage ? (
-                  <Image unoptimized src={model.organizationImage} alt={model.organization || "logo"} width={48} height={48} className="h-full w-full object-cover" />
+                  <Image
+                    unoptimized
+                    src={model.organizationImage}
+                    alt={model.organization || "logo"}
+                    width={48}
+                    height={48}
+                    className="h-full w-full object-cover"
+                  />
                 ) : (
                   <Icons.logo className="h-6 w-6 text-primary fill-current" />
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[12px] text-muted-foreground font-medium capitalize mb-1">{model.organization || "replicate"}</p>
+                <p className="text-[12px] text-muted-foreground font-medium capitalize mb-1">
+                  {model.organization || "replicate"}
+                </p>
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <h1 className="text-2xl md:text-3xl font-black text-foreground tracking-tight leading-tight capitalize">{model.name}</h1>
-                  <button onClick={() => { navigator.clipboard.writeText(model.name); toast.success("Copied!"); }} className="flex items-center justify-center rounded-lg p-1.5 text-muted-foreground hover:text-foreground transition-all">
+                  <h1 className="text-2xl md:text-3xl font-black text-foreground tracking-tight leading-tight capitalize">
+                    {model.name}
+                  </h1>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(model.name);
+                      toast.success("Copied!");
+                    }}
+                    className="flex items-center justify-center rounded-lg p-1.5 text-muted-foreground hover:text-foreground transition-all"
+                  >
                     <Copy className="h-4 w-4" />
                   </button>
                 </div>
                 <div className="flex items-center gap-2 mb-3 flex-wrap">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/5 px-3 py-0.5 text-[11px] font-semibold text-muted-foreground">Commercial use</span>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-3 py-0.5 text-[11px] font-semibold text-muted-foreground uppercase">{model.type}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/5 px-3 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                    Commercial use
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-3 py-0.5 text-[11px] font-semibold text-muted-foreground uppercase">
+                    {model.type}
+                  </span>
                 </div>
               </div>
             </div>
@@ -509,23 +675,39 @@ const AudioModelDetails = () => {
 
           {/* Description */}
           <div className="w-full">
-            <p className="max-w-3xl text-[14px] leading-relaxed text-muted-foreground font-medium first-letter:uppercase">{model.description}</p>
+            <p className="max-w-3xl text-[14px] leading-relaxed text-muted-foreground font-medium first-letter:uppercase">
+              {model.description}
+            </p>
           </div>
         </div>
 
         <div className="flex flex-col xl:flex-row items-start xl:items-center gap-6 w-full mt-6 mb-6">
           <div className="flex flex-row items-center gap-4">
-            <span className="text-muted-foreground font-bold uppercase tracking-[0.2em] whitespace-nowrap text-[11px]">Model Type</span>
+            <span className="text-muted-foreground font-bold uppercase tracking-[0.2em] whitespace-nowrap text-[11px]">
+              Model Type
+            </span>
             <div className="flex flex-row items-center gap-3 flex-wrap">
-              <Button variant="outline" className="px-6 py-2 text-[12px] rounded-xl cursor-default bg-secondary/50 border-border">
-                Text To {model.type.charAt(0).toUpperCase() + model.type.slice(1)}
+              <Button
+                variant="outline"
+                className="px-6 py-2 text-[12px] rounded-xl cursor-default bg-secondary/50 border-border"
+              >
+                Text To{" "}
+                {model.type.charAt(0).toUpperCase() + model.type.slice(1)}
               </Button>
             </div>
           </div>
           <div className="flex items-center gap-2 px-3 py-2 rounded-2xl border border-border shadow-sm">
-            <Image unoptimized src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" width={16} height={16} className="w-4 h-4 object-contain" />
+            <Image
+              unoptimized
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+              alt="coin"
+              width={16}
+              height={16}
+              className="w-4 h-4 object-contain"
+            />
             <p className="text-[12px] font-semibold text-muted-foreground">
-              Pricing: <span className="text-foreground">{getPriceLabel()}</span>
+              Pricing:{" "}
+              <span className="text-foreground">{getPriceLabel()}</span>
             </p>
           </div>
         </div>
@@ -539,7 +721,11 @@ const AudioModelDetails = () => {
               {TABS.map((t) => (
                 <button
                   key={t.id}
-                  onClick={() => t.id === "api" ? window.open("/apidocs", "_blank") : scrollToSection(t.id)}
+                  onClick={() =>
+                    t.id === "api"
+                      ? window.open("/apidocs", "_blank")
+                      : scrollToSection(t.id)
+                  }
                   className={`relative px-5 py-2 rounded-full text-[13px] font-semibold transition-all duration-200 whitespace-nowrap flex items-center gap-2 ${activeTab === t.id ? "bg-secondary text-secondary-foreground border border-border shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"}`}
                 >
                   <span>{t.icon}</span>
@@ -553,15 +739,19 @@ const AudioModelDetails = () => {
 
       {/* ── MAIN CONTENT ── */}
       <main className="max-w-7xl mx-auto  space-y-24">
-
         {/* ── PLAYGROUND ── */}
-        <section id="playground" ref={sectionRefs.playground} className="scroll-mt-40">
+        <section
+          id="playground"
+          ref={sectionRefs.playground}
+          className="scroll-mt-40"
+        >
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-start">
-
             {/* INPUT CARD */}
             <div className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col">
               <div className="flex items-center justify-between mb-4 md:mb-5">
-                <span className="text-lg md:text-xl font-bold text-foreground">Input</span>
+                <span className="text-lg md:text-xl font-bold text-foreground">
+                  Input
+                </span>
                 {/* <div className="flex bg-secondary border border-border p-1 rounded-xl">
                       <button onClick={() => setInputView("form")} className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${inputView === "form" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>Form</button>
                       <button onClick={() => setInputView("json")} className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${inputView === "json" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>JSON</button>
@@ -569,29 +759,77 @@ const AudioModelDetails = () => {
               </div>
               <div className="flex-1">
                 {inputView === "form" ? (
-                  <form className="space-y-4" id="pg-form" onSubmit={handleOnSubmit}>
+                  <form
+                    className="space-y-4"
+                    id="pg-form"
+                    onSubmit={handleOnSubmit}
+                  >
                     <div className="space-y-1.5">
-                      <label className="text-[15px] md:text-base font-bold text-secondary-foreground block">Enter Prompt: <span className="text-red-500">*</span></label>
+                      <label className="text-[15px] md:text-base font-bold text-secondary-foreground block">
+                        Enter Prompt: <span className="text-red-500">*</span>
+                      </label>
                       <Textarea
-                        name="prompt" id="prompt"
+                        name="prompt"
+                        id="prompt"
                         className="w-full bg-background border-border rounded-xl p-3 text-[13px] min-h-[100px] lg:min-h-[120px] text-foreground placeholder:text-muted-foreground focus:border-primary/50 transition-all resize-none leading-relaxed"
                         placeholder="Describe the audio you want to generate..."
-                        required value={prompt} onChange={(e) => setPrompt(e.target.value)}
+                        required
+                        value={prompt}
+                        onChange={(e) => setPrompt(e.target.value)}
                       />
                     </div>
+
+                    {/* Image upload - only when model accepts image input */}
+                    {(model?.mediaCapabilities?.image?.acceptsInput ||
+                      model?.mediaCapabilities?.image?.optional) && (
+                      <UploaderAccordion
+                        title="Upload Image"
+                        description={
+                          model?.mediaCapabilities?.image?.acceptsInput &&
+                          !model?.mediaCapabilities?.image?.optional
+                            ? "Required reference image for the generation."
+                            : "Optional reference image for the generation."
+                        }
+                        isOpen={isSingleImageOpen}
+                        onToggle={() =>
+                          setIsSingleImageOpen(!isSingleImageOpen)
+                        }
+                        hasValue={!!base64Image}
+                        onRemove={() => setBase64Image(null)}
+                      >
+                        <ImageUploader
+                          model={model}
+                          setBase64Image={setBase64Image}
+                          base64Image={base64Image}
+                        />
+                      </UploaderAccordion>
+                    )}
+
                     {model?.settings?.length > 0 && (
                       <div className="mt-4 border border-border/60 rounded-xl bg-secondary/10 overflow-hidden transition-all duration-300">
-                        <button 
-                          type="button" 
-                          onClick={() => setIsAdvancedExpanded(!isAdvancedExpanded)} 
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setIsAdvancedExpanded(!isAdvancedExpanded)
+                          }
                           className="flex items-center justify-between w-full p-3.5 text-left group outline-none hover:bg-secondary/30 transition-colors"
                         >
-                          <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest group-hover:text-foreground transition-colors">Advanced Settings</p>
-                          <ChevronDown className={`w-4 h-4 text-muted-foreground group-hover:text-foreground transition-transform duration-300 ${isAdvancedExpanded ? "rotate-180" : ""}`} />
+                          <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest group-hover:text-foreground transition-colors">
+                            Advanced Settings
+                          </p>
+                          <ChevronDown
+                            className={`w-4 h-4 text-muted-foreground group-hover:text-foreground transition-transform duration-300 ${isAdvancedExpanded ? "rotate-180" : ""}`}
+                          />
                         </button>
                         {isAdvancedExpanded && (
                           <div className="p-4 pt-1 border-t border-border/40">
-                            <ModelSettings settings={modelSettings} model={model} onSettingsChange={handleSettingsChange} showAdvancedSettings={true} compact={true} />
+                            <ModelSettings
+                              settings={modelSettings}
+                              model={model}
+                              onSettingsChange={handleSettingsChange}
+                              showAdvancedSettings={true}
+                              compact={true}
+                            />
                           </div>
                         )}
                       </div>
@@ -599,29 +837,74 @@ const AudioModelDetails = () => {
                   </form>
                 ) : (
                   <div className="bg-background rounded-xl p-4 border border-border font-mono text-[11px] text-primary/80 leading-relaxed overflow-auto max-h-[360px]">
-                    <pre>{JSON.stringify({ prompt, settings: modelSettings }, null, 2)}</pre>
+                    <pre>
+                      {JSON.stringify(
+                        { prompt, settings: modelSettings },
+                        null,
+                        2,
+                      )}
+                    </pre>
                   </div>
                 )}
               </div>
               <div className="mt-5 pt-4 border-t border-border flex gap-2 justify-end">
-                <Button type="button" onClick={() => { setPrompt(""); setModelSettings({}); }} variant="outline" className="px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all">RESET</Button>
-                <Button form="pg-form" type="submit" disabled={spinLoading || userLoading} variant="gradient" className="flex items-center gap-2 px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
-                  {spinLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3 h-3 fill-current" />}
-                  {userLoading ? "Loading..." : spinLoading ? "Generating..." : "RUN"}
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setPrompt("");
+                    setModelSettings({});
+                  }}
+                  variant="outline"
+                  className="px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all"
+                >
+                  RESET
+                </Button>
+                <Button
+                  form="pg-form"
+                  type="submit"
+                  disabled={spinLoading || userLoading}
+                  variant="gradient"
+                  className="flex items-center gap-2 px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {spinLoading ? (
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Play className="w-3 h-3 fill-current" />
+                  )}
+                  {userLoading
+                    ? "Loading..."
+                    : spinLoading
+                      ? "Generating..."
+                      : "RUN"}
                 </Button>
               </div>
             </div>
 
             {/* OUTPUT CARD */}
-            <div ref={outputCardRef} className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col">
+            <div
+              ref={outputCardRef}
+              className="card-border-enhanced rounded-lg p-3 md:p-6 shadow-xl bg-card flex flex-col"
+            >
               <div className="flex items-center justify-between mb-4 md:mb-5">
                 <div className="flex items-center gap-2">
-                  <span className="text-lg md:text-xl font-bold text-foreground">Output</span>
-                  <span className="px-2 py-0.5 rounded-md text-primary text-[10px] font-bold bg-primary/10 border border-primary/20 uppercase">AUDIO</span>
+                  <span className="text-lg md:text-xl font-bold text-foreground">
+                    Output
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md text-primary text-[10px] font-bold bg-primary/10 border border-primary/20 uppercase">
+                    AUDIO
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
                   {output && (
-                    <MediaActionsDropdown output={output} mediaType="audio" sourceType="model" modelName={model?.name} user={ctxUser} onDownload={handleDownloadAudio} onShare={handleShareAudio} />
+                    <MediaActionsDropdown
+                      output={output}
+                      mediaType="audio"
+                      sourceType="model"
+                      modelName={model?.name}
+                      user={ctxUser}
+                      onDownload={handleDownloadAudio}
+                      onShare={handleShareAudio}
+                    />
                   )}
                   {/* <div className="flex bg-secondary border border-border p-1 rounded-xl">
                         <button onClick={() => setOutputView("preview")} className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${outputView === "preview" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>Preview</button>
@@ -642,14 +925,19 @@ const AudioModelDetails = () => {
                     </div>
                   ) : (
                     <div className="flex flex-col items-center justify-center gap-3 py-10 lg:py-16 text-center h-full">
-                      <ActivityIcon className={`w-10 h-10 transition-all duration-1000 ${spinLoading ? "animate-pulse text-primary" : "text-foreground/20"}`} />
+                      <ActivityIcon
+                        className={`w-10 h-10 transition-all duration-1000 ${spinLoading ? "animate-pulse text-primary" : "text-foreground/20"}`}
+                      />
                       <div>
                         <p className="text-[14px] font-semibold text-foreground/60">
-                          {spinLoading ? "Generating audio (this may take a while)..." : "Output will be displayed here"}
+                          {spinLoading
+                            ? "Generating audio (this may take a while)..."
+                            : "Output will be displayed here"}
                         </p>
                         {!spinLoading && (
                           <p className="text-[12px] text-muted-foreground/50 mt-1 max-w-[260px] mx-auto">
-                            Fill in the inputs on the left and hit RUN to preview the results.
+                            Fill in the inputs on the left and hit RUN to
+                            preview the results.
                           </p>
                         )}
                       </div>
@@ -657,7 +945,16 @@ const AudioModelDetails = () => {
                   )
                 ) : (
                   <div className="bg-background rounded-xl p-4 border border-border font-mono text-[11px] text-primary/80 leading-relaxed overflow-auto max-h-[360px]">
-                    <pre>{JSON.stringify({ url: output || null, timestamp: new Date().toISOString() }, null, 2)}</pre>
+                    <pre>
+                      {JSON.stringify(
+                        {
+                          url: output || null,
+                          timestamp: new Date().toISOString(),
+                        },
+                        null,
+                        2,
+                      )}
+                    </pre>
                   </div>
                 )}
               </div>
@@ -666,23 +963,33 @@ const AudioModelDetails = () => {
         </section>
 
         {/* ── EXAMPLES ── */}
-        <section id="examples" ref={sectionRefs.examples} className="scroll-mt-48">
+        <section
+          id="examples"
+          ref={sectionRefs.examples}
+          className="scroll-mt-48"
+        >
           <div className="bg-card rounded-2xl border border-border shadow-xl overflow-hidden">
             <div className="p-6 md:p-8 border-b border-border">
               <h3 className="text-xl font-bold text-foreground">Examples</h3>
-              <p className="text-muted-foreground text-[13px] mt-1 font-medium">Explore different use cases and parameter configurations</p>
+              <p className="text-muted-foreground text-[13px] mt-1 font-medium">
+                Explore different use cases and parameter configurations
+              </p>
             </div>
             <div className="p-6 md:p-8">
               {loading ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                   {Array.from({ length: 10 }).map((_, i) => (
-                    <div key={i} className="aspect-square rounded-xl bg-secondary/40 animate-pulse border border-border/40" />
+                    <div
+                      key={i}
+                      className="aspect-square rounded-xl bg-secondary/40 animate-pulse border border-border/40"
+                    />
                   ))}
                 </div>
               ) : model.examples?.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                   {model.examples.map((ex: any, idx: number) => {
-                    const exMediaUrl = ex.output?.media?.url || ex.image || ex.mediaUrl;
+                    const exMediaUrl =
+                      ex.output?.media?.url || ex.image || ex.mediaUrl;
                     return (
                       <div
                         key={ex.id || idx}
@@ -692,7 +999,10 @@ const AudioModelDetails = () => {
                           setTimeout(() => {
                             const el = outputCardRef.current;
                             if (el) {
-                              const top = el.getBoundingClientRect().top + window.scrollY - 160;
+                              const top =
+                                el.getBoundingClientRect().top +
+                                window.scrollY -
+                                160;
                               window.scrollTo({ top, behavior: "smooth" });
                             }
                           }, 30);
@@ -713,10 +1023,19 @@ const AudioModelDetails = () => {
                             aria-label="Download audio example"
                             onClick={(e) => {
                               e.stopPropagation();
-                              const ext = exMediaUrl.split("?")[0].split(".").pop()?.slice(0, 5) || "wav";
+                              const ext =
+                                exMediaUrl
+                                  .split("?")[0]
+                                  .split(".")
+                                  .pop()
+                                  ?.slice(0, 5) || "wav";
                               const filename = `audio-example-${idx + 1}.${ext}`;
-                              const isExternal = exMediaUrl.startsWith("http") && !exMediaUrl.includes(window.location.host);
-                              const href = isExternal ? `/api/download-proxy?url=${encodeURIComponent(exMediaUrl)}&filename=${filename}` : exMediaUrl;
+                              const isExternal =
+                                exMediaUrl.startsWith("http") &&
+                                !exMediaUrl.includes(window.location.host);
+                              const href = isExternal
+                                ? `/api/download-proxy?url=${encodeURIComponent(exMediaUrl)}&filename=${filename}`
+                                : exMediaUrl;
                               const a = document.createElement("a");
                               a.href = href;
                               a.download = filename;
@@ -733,13 +1052,14 @@ const AudioModelDetails = () => {
                 </div>
               ) : (
                 <div className="text-center py-20 border border-dashed border-border rounded-2xl">
-                  <p className="text-muted-foreground/40 text-[11px] uppercase font-black tracking-[0.5em]">No examples yet...</p>
+                  <p className="text-muted-foreground/40 text-[11px] uppercase font-black tracking-[0.5em]">
+                    No examples yet...
+                  </p>
                 </div>
               )}
             </div>
           </div>
         </section>
-
       </main>
     </div>
   );

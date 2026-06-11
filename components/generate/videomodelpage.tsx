@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Video,
   Download,
+  Info,
 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import ModelSettings from "@/components/ModelSettings";
@@ -46,14 +47,13 @@ export interface Model {
   cost: number;
   commission: number;
   enablePrompt: boolean;
-  imageinput: boolean;
-  imageinputopt: boolean;
-  videoinput: boolean;
-  videoinputopt?: boolean;
-  supportsMultipleImages?: boolean;
+  mediaCapabilities?: {
+    image?: { acceptsInput?: boolean; optional?: boolean };
+    video?: { acceptsInput?: boolean; optional?: boolean };
+    audio?: { acceptsInput?: boolean; optional?: boolean };
+  };
+
   maxInputImages?: number;
-  supportsStartFrame?: boolean;
-  supportsEndFrame?: boolean;
   provider: string;
   examples: {
     example: string;
@@ -77,6 +77,57 @@ const TABS = [
   // { id: "readme", label: "README", icon: <FileText className="w-4 h-4" /> },
   { id: "api", label: "API", icon: <Code className="w-4 h-4" /> },
 ];
+
+const UploaderAccordion = ({
+  title,
+  description,
+  isOpen,
+  onToggle,
+  children,
+  hasValue,
+  onRemove,
+}: any) => (
+  <div className="border border-border/60 rounded-xl bg-card transition-all duration-300 shadow-sm hover:shadow-md">
+    <button
+      type="button"
+      onClick={onToggle}
+      className={`flex items-center justify-between w-full p-4 text-left outline-none hover:bg-secondary/30 transition-colors rounded-t-xl ${isOpen ? "" : "rounded-b-xl"}`}
+    >
+      <div className="flex items-center gap-2 pr-4">
+        <span className="text-[14px] font-bold text-foreground">{title}</span>
+        {description && (
+          <div className="relative group shrink-0 flex items-center justify-center">
+            <Info className="w-4 h-4 text-primary/70 hover:text-primary transition-colors cursor-help" />
+            <div className="absolute z-50 left-1/2 -translate-x-1/2 bottom-full mb-2 w-64 p-3 bg-popover border border-border rounded-xl shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none text-xs text-muted-foreground leading-relaxed font-normal text-center">
+              {description}
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="flex items-center gap-3">
+        {hasValue && onRemove && (
+          <span
+            onClick={(e) => {
+              e.stopPropagation();
+              onRemove();
+            }}
+            className="text-[11px] text-red-500/70 hover:text-red-500 px-3 py-1 rounded-full transition-colors font-medium"
+          >
+            Remove
+          </span>
+        )}
+        <ChevronDown
+          className={`w-4 h-4 text-muted-foreground transition-transform duration-300 shrink-0 ${isOpen ? "rotate-180 text-primary" : ""}`}
+        />
+      </div>
+    </button>
+    {isOpen && (
+      <div className="p-4 pt-0 border-t border-border/40 [&>div>label]:hidden [&>div]:mb-0 mt-2 animate-in fade-in slide-in-from-top-2">
+        {children}
+      </div>
+    )}
+  </div>
+);
 
 const VideoModelDetails = () => {
   const [model, setModel] = useState<Model | null>(null);
@@ -106,6 +157,14 @@ const VideoModelDetails = () => {
   const [activeTab, setActiveTab] = useState("playground");
   const [inputView, setInputView] = useState<"form" | "json">("form");
   const [outputView, setOutputView] = useState<"preview" | "json">("preview");
+
+  // Accordion UI state
+  const [isStartFrameOpen, setIsStartFrameOpen] = useState(false);
+  const [isEndFrameOpen, setIsEndFrameOpen] = useState(false);
+  const [isRefImagesOpen, setIsRefImagesOpen] = useState(false);
+  const [isSingleImageOpen, setIsSingleImageOpen] = useState(false);
+  const [isVideoOpen, setIsVideoOpen] = useState(false);
+
   const outputCardRef = useRef<HTMLDivElement>(null);
   const sectionRefs = {
     playground: useRef<HTMLDivElement>(null),
@@ -203,15 +262,6 @@ const VideoModelDetails = () => {
     localStorage.setItem(STORAGE_KEY_FORM, JSON.stringify(dataToSave));
   }, [prompt, modelSettings, STORAGE_KEY_FORM, slug]);
 
-  const getInitialSettings = (settings) => {
-    const initialSettings = {};
-    for (const [key, group] of Object.entries(settings)) {
-      const firstKey = Object.keys(group)[0];
-      initialSettings[key] = group[firstKey];
-    }
-    return initialSettings;
-  };
-
   // Fetch model
   useEffect(() => {
     if (!slug) return;
@@ -221,12 +271,32 @@ const VideoModelDetails = () => {
         const data = await fetchModelBySlug(slug);
         const fetchedModel = data.data;
         setModel(fetchedModel);
-        if (fetchedModel.settings?.replicatevideosettings) {
-          const initialSettings = getInitialSettings(
-            fetchedModel.settings.replicatevideosettings,
-          );
-          setModelSettings(initialSettings);
+
+        const initialSettings: Record<string, any> = {};
+        if (Array.isArray(fetchedModel.settings)) {
+          fetchedModel.settings.forEach((setting: any) => {
+            if (!setting.name) return;
+            let defVal;
+            if (setting.type === "boolean") {
+              defVal = setting.defaultValueBoolean;
+            } else if (["string", "select", "text"].includes(setting.type)) {
+              defVal = setting.defaultValueString;
+            } else if (["number", "integer", "float"].includes(setting.type)) {
+              defVal = setting.defaultValue;
+            } else {
+              defVal =
+                setting.defaultValue ??
+                setting.defaultValueString ??
+                setting.defaultValueBoolean;
+            }
+            if (defVal !== undefined) {
+              initialSettings[setting.name] = defVal;
+            }
+          });
         }
+        setModelSettings((prev) => {
+          return { ...initialSettings, ...prev };
+        });
 
         const savedData = localStorage.getItem(STORAGE_KEY_FORM);
         const parsed = savedData ? JSON.parse(savedData) : null;
@@ -271,28 +341,47 @@ const VideoModelDetails = () => {
   };
 
   const pollForVideo = async (predictionId: string): Promise<string | null> => {
-    const pollInterval = 3000;
-    const maxAttempts = 200; // 10 mins
+    const pollInterval = 4000;
+    const maxAttempts = 150; // 10 mins at 4s intervals
 
     for (let i = 0; i < maxAttempts; i++) {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/checkModelStatus/${predictionId}`,
-          { headers: { "Content-Type": "application/json" } },
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/checkPrediction/${predictionId}`,
+          {
+            headers: { "Content-Type": "application/json" },
+            credentials: "include", // required — endpoint checks req.user
+          },
         );
 
-        if (!response.ok) return null;
+        if (!response.ok) {
+          // 404 = prediction expired/not found, stop polling
+          if (response.status === 404) return null;
+          // Other transient errors — keep retrying
+          await new Promise((resolve) => setTimeout(resolve, pollInterval));
+          continue;
+        }
 
         const data = await response.json();
 
-        if (data.status === "succeeded" && data.output) {
-          if (typeof data.output === "string") return data.output;
-          if (Array.isArray(data.output) && data.output.length > 0)
-            return data.output[0];
-          if (data.output.video) return data.output.video;
-        } else if (data.status === "failed" || data.status === "canceled") {
+        // SUCCESS: backend returns { success: true, status: 'succeeded', url: "..." }
+        if (data.status === "succeeded" && data.url) {
+          return data.url;
+        }
+
+        // FAILED: backend returns { success: false, status: 'failed', error: "..." }
+        if (
+          data.status === "failed" ||
+          data.status === "error" ||
+          data.status === "canceled" ||
+          data.status === "cancelled"
+        ) {
+          if (data.error) toast.error(data.error, { duration: 8000 });
           return null;
         }
+
+        // STILL IN PROGRESS: status is 'starting', 'processing', 'queued', 'pending' etc.
+        // Keep polling.
       } catch (error) {
         console.error("Polling error:", error);
       }
@@ -308,34 +397,54 @@ const VideoModelDetails = () => {
 
     if (!requireAuth("signin")) return;
 
-    const needsImage =
-      model?.imageinput &&
-      !model?.imageinputopt &&
-      !base64Image &&
-      !model?.supportsMultipleImages;
-    const needsVideo =
-      model?.videoinput && !model?.videoinputopt && !base64Video;
+    // ── REQUIRED media validations ─────────────────────────────────────
+    // Only show an error for fields that are explicitly required
+    // (acceptsInput = true AND optional = false/undefined).
+    // Optional fields: silently skipped, never block submission.
 
-    if (model?.supportsMultipleImages && multipleImages.length === 0) {
+    const imageRequired =
+      model?.mediaCapabilities?.image?.acceptsInput &&
+      !model?.mediaCapabilities?.image?.optional;
+    const videoRequired =
+      model?.mediaCapabilities?.video?.acceptsInput &&
+      !model?.mediaCapabilities?.video?.optional;
+    const startFrameRequired =
+      model?.mediaCapabilities?.image?.startFrame && imageRequired;
+    const endFrameRequired =
+      model?.mediaCapabilities?.image?.endFrame && imageRequired;
+
+    // For OpenRouter video models, multipleImages (reference images) are OPTIONAL
+    // when Start/End Frames are provided — the frame_images mode takes precedence.
+    const isOpenRouter = model?.provider === "openrouter";
+    const hasFrames = !!(startFrame || endFrame);
+    const requiresMultipleImages =
+      model?.mediaCapabilities?.image?.multipleImages &&
+      imageRequired &&
+      !isOpenRouter &&
+      !hasFrames;
+
+    if (requiresMultipleImages && multipleImages.length === 0) {
       toast.error("Please upload at least one image.");
       return;
     }
-    if (model?.supportsStartFrame && !startFrame) {
+    if (startFrameRequired && !startFrame) {
       toast.error("Please upload a start frame image.");
       return;
     }
-    if (model?.supportsEndFrame && !endFrame) {
+    if (endFrameRequired && !endFrame) {
       toast.error("Please upload an end frame image.");
       return;
     }
-
-    if (needsImage && needsVideo) {
-      toast.error(
-        "Image and video both are required. Please upload both to continue.",
-      );
+    if (
+      imageRequired &&
+      !model?.mediaCapabilities?.image?.multipleImages &&
+      !model?.mediaCapabilities?.image?.startFrame &&
+      !base64Image
+    ) {
+      toast.error("Please upload an image to use this model.");
       return;
     }
-    if (model?.videoinput && !model?.videoinputopt && !base64Video) {
+    if (videoRequired && !base64Video) {
       toast.error("Please upload a video to use this model.");
       return;
     }
@@ -346,20 +455,27 @@ const VideoModelDetails = () => {
       const formData = new FormData(e.currentTarget);
       const formObject = Object.fromEntries(formData.entries());
 
+      // Run the model
+      // NOTE: For OpenRouter video models (e.g. Seedance), the backend routes
+      // image input into the correct API mode based on which fields are present:
+      //   • startFrame / endFrame → frame_images (first/last frame — best for identity)
+      //   • images[]             → input_references (multimodal reference)
+      //   • url (base64Image)    → single reference image
+      // Always send all available image fields so the backend can decide.
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${model?.id}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            obj: { prompt: formObject.prompt || "" },
+            obj: formObject,
             settings: modelSettings,
             url: base64Image,
             video: base64Video,
-            ...(model?.supportsMultipleImages &&
-              multipleImages.length > 0 && { images: multipleImages }),
-            ...(model?.supportsStartFrame && startFrame && { startFrame }),
-            ...(model?.supportsEndFrame && endFrame && { endFrame }),
+            // Always include images/frames when present — backend decides which API mode to use
+            ...(multipleImages.length > 0 && { images: multipleImages }),
+            ...(startFrame && { startFrame }),
+            ...(endFrame && { endFrame }),
           }),
           credentials: "include",
         },
@@ -367,7 +483,11 @@ const VideoModelDetails = () => {
 
       if (!response.ok) {
         const errorData = await response.json();
-        toast.error(errorData.message || "Generation failed");
+        // Backend uses `message` for user-friendly errors (422) and `error` for raw failures (500).
+        // Always prefer the more descriptive one.
+        const errorText =
+          errorData.message || errorData.error || "Generation failed";
+        toast.error(errorText, { duration: 8000 });
         setSpinLoading(false);
         return;
       }
@@ -725,23 +845,251 @@ const VideoModelDetails = () => {
                       </div>
                     )}
 
-                    {(model.imageinput || model.imageinputopt) && (
-                      <div className="space-y-1.5">
-                        <ImageUploader
-                          model={model}
-                          setBase64Image={setBase64Image}
-                          base64Image={base64Image}
-                        />
+                    {/* ── IMAGE INPUT FIELDS ── */}
+                    {/* OpenRouter video models (e.g. Seedance 2.0): show dedicated
+                        Start Frame, End Frame, and Reference Images uploaders with
+                        descriptions matching the official API docs.
+                        Non-OpenRouter models: show the standard single ImageUploader. */}
+
+                    {model.provider === "openrouter" ? (
+                      <div className="space-y-4">
+                        {/* Info Tooltip — only shown when model has multiple image modes */}
+                        {(model?.mediaCapabilities?.image?.startFrame ||
+                          model?.mediaCapabilities?.image?.endFrame) &&
+                          model?.mediaCapabilities?.image?.multipleImages && (
+                            <div className="group relative flex items-center gap-2 cursor-help w-max mb-2">
+                              <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 transition-colors group-hover:bg-primary/20">
+                                <Info className="h-3.5 w-3.5 text-primary" />
+                              </div>
+                              <span className="text-[13px] font-semibold text-primary transition-colors">
+                                Image Input Modes Guide
+                              </span>
+
+                              {/* Tooltip Content */}
+                              <div className="absolute left-0 bottom-full mb-3 hidden w-[320px] rounded-xl border border-border bg-card p-4 shadow-xl group-hover:block z-50 animate-in fade-in slide-in-from-bottom-2">
+                                <p className="font-bold mb-3 text-foreground text-[14px]">
+                                  Image Input Modes
+                                </p>
+                                <div className="space-y-3 text-[12px]">
+                                  <p className="text-muted-foreground leading-relaxed">
+                                    <span className="font-semibold text-foreground block mb-1">
+                                      🎯 Start + End Frame
+                                    </span>
+                                    Anchors the video to your exact images. Best
+                                    for preserving identity.
+                                  </p>
+                                  <p className="text-muted-foreground leading-relaxed">
+                                    <span className="font-semibold text-foreground block mb-1">
+                                      🖼 Reference Images
+                                    </span>
+                                    Loose visual guidance for style or
+                                    character. Cannot be combined with frames.
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                        {/* ── START FRAME ── only shown when model supports it */}
+                        {model?.mediaCapabilities?.image?.startFrame && (
+                          <UploaderAccordion
+                            title="Start Frame"
+                            description="Input image for image-to-video generation (first frame). Cannot be combined with reference images."
+                            isOpen={isStartFrameOpen}
+                            onToggle={() =>
+                              setIsStartFrameOpen(!isStartFrameOpen)
+                            }
+                          >
+                            <SingleFrameUploader
+                              label="Start Frame"
+                              required={false}
+                              value={startFrame}
+                              onChange={setStartFrame}
+                            />
+                          </UploaderAccordion>
+                        )}
+
+                        {/* ── END FRAME ── only shown when model supports it */}
+                        {model?.mediaCapabilities?.image?.endFrame && (
+                          <UploaderAccordion
+                            title="End Frame"
+                            description="Input image for last frame generation. Only works if a first frame image is also provided."
+                            isOpen={isEndFrameOpen}
+                            onToggle={() => setIsEndFrameOpen(!isEndFrameOpen)}
+                          >
+                            <SingleFrameUploader
+                              label="End Frame"
+                              required={false}
+                              value={endFrame}
+                              onChange={setEndFrame}
+                            />
+                          </UploaderAccordion>
+                        )}
+
+                        {/* ── REFERENCE / MULTIPLE IMAGES ── only shown when model supports it */}
+                        {model?.mediaCapabilities?.image?.multipleImages && (
+                          <UploaderAccordion
+                            title="Reference Images"
+                            description="Reference images for character consistency, style guidance, and scene composition."
+                            isOpen={isRefImagesOpen}
+                            onToggle={() =>
+                              setIsRefImagesOpen(!isRefImagesOpen)
+                            }
+                          >
+                            <MultiImageUploader
+                              maxCount={
+                                model?.mediaCapabilities?.image
+                                  ?.maxInputImages ?? 9
+                              }
+                              values={multipleImages}
+                              onChange={setMultipleImages}
+                              file="videomodel"
+                            />
+                          </UploaderAccordion>
+                        )}
+
+                        {/* ── SINGLE (OPTIONAL) IMAGE ── for OpenRouter models that only accept one optional image */}
+                        {!model?.mediaCapabilities?.image?.multipleImages &&
+                          !model?.mediaCapabilities?.image?.startFrame &&
+                          !model?.mediaCapabilities?.image?.endFrame &&
+                          (model?.mediaCapabilities?.image?.acceptsInput ||
+                            model?.mediaCapabilities?.image?.optional) && (
+                            <UploaderAccordion
+                              title="Reference Image"
+                              description="Optional reference image for the generation."
+                              isOpen={isSingleImageOpen}
+                              onToggle={() =>
+                                setIsSingleImageOpen(!isSingleImageOpen)
+                              }
+                              hasValue={!!base64Image}
+                              onRemove={() => setBase64Image(null)}
+                            >
+                              <ImageUploader
+                                model={model}
+                                setBase64Image={setBase64Image}
+                                base64Image={base64Image}
+                              />
+                            </UploaderAccordion>
+                          )}
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {/* Standard single-image input for non-OpenRouter models */}
+                        {(model?.mediaCapabilities?.image?.acceptsInput ||
+                          model?.mediaCapabilities?.image?.optional) &&
+                          !model?.mediaCapabilities?.image?.multipleImages && (
+                            <UploaderAccordion
+                              title="Upload Image"
+                              description={
+                                model?.mediaCapabilities?.image?.acceptsInput &&
+                                !model?.mediaCapabilities?.image?.optional
+                                  ? "Required reference image for the generation."
+                                  : "Optional reference image for the generation."
+                              }
+                              isOpen={isSingleImageOpen}
+                              onToggle={() =>
+                                setIsSingleImageOpen(!isSingleImageOpen)
+                              }
+                              hasValue={!!base64Image}
+                              onRemove={() => setBase64Image(null)}
+                            >
+                              <ImageUploader
+                                model={model}
+                                setBase64Image={setBase64Image}
+                                base64Image={base64Image}
+                              />
+                            </UploaderAccordion>
+                          )}
+
+                        {/* Multi-image input for non-OpenRouter models that support it */}
+                        {model?.mediaCapabilities?.image?.multipleImages && (
+                          <UploaderAccordion
+                            title="Reference Images"
+                            description="Upload multiple reference images"
+                            isOpen={isRefImagesOpen}
+                            onToggle={() =>
+                              setIsRefImagesOpen(!isRefImagesOpen)
+                            }
+                            hasValue={multipleImages.length > 0}
+                            onRemove={() => setMultipleImages([])}
+                          >
+                            <MultiImageUploader
+                              maxCount={
+                                model?.mediaCapabilities?.image
+                                  ?.maxInputImages ?? 4
+                              }
+                              values={multipleImages}
+                              onChange={setMultipleImages}
+                              file="videomodel"
+                            />
+                          </UploaderAccordion>
+                        )}
+
+                        {/* Start frame for non-OpenRouter models */}
+                        {model?.mediaCapabilities?.image?.startFrame && (
+                          <UploaderAccordion
+                            title="Start Frame"
+                            description="Optional start frame for the video."
+                            isOpen={isStartFrameOpen}
+                            onToggle={() =>
+                              setIsStartFrameOpen(!isStartFrameOpen)
+                            }
+                            hasValue={!!startFrame}
+                            onRemove={() => setStartFrame(null)}
+                          >
+                            <SingleFrameUploader
+                              label="Start Frame"
+                              required
+                              value={startFrame}
+                              onChange={setStartFrame}
+                            />
+                          </UploaderAccordion>
+                        )}
+
+                        {/* End frame for non-OpenRouter models */}
+                        {model?.mediaCapabilities?.image?.endFrame && (
+                          <UploaderAccordion
+                            title="End Frame"
+                            description="Last frame of the video"
+                            isOpen={isEndFrameOpen}
+                            onToggle={() => setIsEndFrameOpen(!isEndFrameOpen)}
+                            hasValue={!!endFrame}
+                            onRemove={() => setEndFrame(null)}
+                          >
+                            <SingleFrameUploader
+                              label="End Frame"
+                              required
+                              value={endFrame}
+                              onChange={setEndFrame}
+                            />
+                          </UploaderAccordion>
+                        )}
                       </div>
                     )}
 
-                    {(model.videoinput || model.videoinputopt) && (
-                      <div className="space-y-1.5">
-                        <VideoUploader
-                          model={model}
-                          setBase64Video={setBase64Video}
-                          base64Video={base64Video}
-                        />
+                    {/* ── VIDEO INPUT ── */}
+                    {(model?.mediaCapabilities?.video?.acceptsInput ||
+                      model?.mediaCapabilities?.video?.optional) && (
+                      <div className="mt-4">
+                        <UploaderAccordion
+                          title="Upload Video"
+                          description={
+                            model?.mediaCapabilities?.video?.acceptsInput &&
+                            !model?.mediaCapabilities?.video?.optional
+                              ? "Required video input for generation."
+                              : "Optional video input for generation."
+                          }
+                          isOpen={isVideoOpen}
+                          onToggle={() => setIsVideoOpen(!isVideoOpen)}
+                          hasValue={!!base64Video}
+                          onRemove={() => setBase64Video(null)}
+                        >
+                          <VideoUploader
+                            model={model}
+                            setBase64Video={setBase64Video}
+                            base64Video={base64Video}
+                          />
+                        </UploaderAccordion>
                       </div>
                     )}
 
