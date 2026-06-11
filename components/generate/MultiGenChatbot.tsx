@@ -2658,10 +2658,10 @@ export const MultiGenChatbot = ({
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
         {/* Mobile Free tier pill — above the input */}
-        {checkUser &&
-          ((activeTab === "text" && (checkUser?.freeTextTokensUsed || 0) < 100000) ||
-           (activeTab === "image" && (checkUser?.freeImageGenerationsUsed || 0) < 2)) && (
-          <div className="flex md:hidden justify-center w-full mb-3 pointer-events-auto">
+        <div className="flex md:hidden justify-center w-full mb-3 pointer-events-auto min-h-[28px]">
+          {checkUser &&
+            ((activeTab === "text" && (checkUser?.freeTextTokensUsed || 0) < 100000) ||
+             (activeTab === "image" && (checkUser?.freeImageGenerationsUsed || 0) < 2)) && (
             <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#0a0a0f]/80 backdrop-blur-xl border border-emerald-500/10 shadow-sm">
               {activeTab === "text" && (
                 <div className="inline-flex items-center gap-1.5 text-xs">
@@ -2680,8 +2680,8 @@ export const MultiGenChatbot = ({
                 </div>
               )}
             </div>
-          </div>
-        )}
+          )}
+        </div>
         <ChatInputArea
           prompt={prompt}
           setPrompt={setPrompt}
@@ -2734,8 +2734,8 @@ export const MultiGenChatbot = ({
         {/* Desktop Free tier strip — black bar below the input */}
         {checkUser &&
           ((activeTab === "text" && (checkUser?.freeTextTokensUsed || 0) < 100000) ||
-           (activeTab === "image" && (checkUser?.freeImageGenerationsUsed || 0) < 2)) && (
-          <div className="hidden md:flex max-w-3xl mx-auto w-full bg-background/95 backdrop-blur-2xl border-x border-b border-white/[0.05] items-center justify-center gap-4 py-1 mb-0 rounded-b-xl">
+           (activeTab === "image" && (checkUser?.freeImageGenerationsUsed || 0) < 2)) ? (
+          <div className="hidden md:flex max-w-3xl mx-auto w-full bg-background/95 backdrop-blur-2xl border-x border-b border-white/[0.05] items-center justify-center gap-4 py-1 mb-0 rounded-b-xl min-h-[24px]">
             {activeTab === "text" && (
               <div className="inline-flex items-center gap-1.5 text-xs">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -2753,6 +2753,8 @@ export const MultiGenChatbot = ({
               </div>
             )}
           </div>
+        ) : (
+          <div className="hidden md:block w-full min-h-[24px] mb-0 pointer-events-none" />
         )}
       </div>
     );
@@ -3959,8 +3961,10 @@ export const MultiGenChatbot = ({
                       className="max-w-3xl mx-auto w-full mb-0"
                     />
                     {/* Free tier strip — black bar below the input */}
-                    {checkUser && (
-                      <div className="max-w-3xl mx-auto w-full bg-background/95 backdrop-blur-2xl border-x border-b border-white/[0.05] flex items-center justify-center gap-4 py-1 rounded-b-xl">
+                    {checkUser &&
+                      ((activeTab === "text" && (checkUser?.freeTextTokensUsed || 0) < 100000) ||
+                       (activeTab === "image" && (checkUser?.freeImageGenerationsUsed || 0) < 2)) ? (
+                      <div className="max-w-3xl mx-auto w-full bg-background/95 backdrop-blur-2xl border-x border-b border-white/[0.05] flex items-center justify-center gap-4 py-1 rounded-b-xl min-h-[24px]">
                         {activeTab === "text" &&
                           (checkUser?.freeTextTokensUsed || 0) < 100000 && (
                             <div className="inline-flex items-center gap-1.5 text-xs">
@@ -3988,6 +3992,8 @@ export const MultiGenChatbot = ({
                             </div>
                           )}
                       </div>
+                    ) : (
+                      <div className="w-full min-h-[24px] mb-0 pointer-events-none" />
                     )}
                   </div>
                 </div>
@@ -3997,10 +4003,10 @@ export const MultiGenChatbot = ({
             {handleFullLayout && (messages.length > 0 || !!activeChatId) && (
               <>
                 {/* Mobile Free tier pill — above the input */}
-                {checkUser &&
-                  ((activeTab === "text" && (checkUser?.freeTextTokensUsed || 0) < 100000) ||
-                   (activeTab === "image" && (checkUser?.freeImageGenerationsUsed || 0) < 2)) && (
-                  <div className="flex-none flex md:hidden justify-center w-full px-3 mb-2 pointer-events-auto">
+                <div className="flex-none flex md:hidden justify-center w-full px-3 mb-2 pointer-events-auto min-h-[28px]">
+                  {checkUser &&
+                    ((activeTab === "text" && (checkUser?.freeTextTokensUsed || 0) < 100000) ||
+                     (activeTab === "image" && (checkUser?.freeImageGenerationsUsed || 0) < 2)) && (
                     <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#0a0a0f]/80 backdrop-blur-xl border border-emerald-500/10 shadow-sm">
                       {activeTab === "text" && (
                         <div className="inline-flex items-center gap-1.5 text-xs">
@@ -4019,8 +4025,8 @@ export const MultiGenChatbot = ({
                         </div>
                       )}
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
                 <ChatInputArea
                   prompt={prompt}
                   setPrompt={setPrompt}
@@ -4071,11 +4077,11 @@ export const MultiGenChatbot = ({
                   checkUser={checkUser}
                 />
                 {/* Desktop Free tier strip — black bar below the input */}
-                {checkUser &&
-                  ((activeTab === "text" && (checkUser?.freeTextTokensUsed || 0) < 100000) ||
-                   (activeTab === "image" && (checkUser?.freeImageGenerationsUsed || 0) < 2)) && (
-                  <div className="hidden md:block flex-none px-0 mb-0">
-                    <div className="max-w-3xl mx-auto w-full bg-background/95 backdrop-blur-2xl border-x border-b border-white/[0.05] flex items-center justify-center gap-4 py-1 rounded-b-xl">
+                <div className="hidden md:block flex-none px-0 mb-0">
+                  {checkUser &&
+                    ((activeTab === "text" && (checkUser?.freeTextTokensUsed || 0) < 100000) ||
+                     (activeTab === "image" && (checkUser?.freeImageGenerationsUsed || 0) < 2)) ? (
+                    <div className="max-w-3xl mx-auto w-full bg-background/95 backdrop-blur-2xl border-x border-b border-white/[0.05] flex items-center justify-center gap-4 py-1 rounded-b-xl min-h-[24px]">
                       {activeTab === "text" && (
                         <div className="inline-flex items-center gap-1.5 text-xs">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -4093,8 +4099,10 @@ export const MultiGenChatbot = ({
                         </div>
                       )}
                     </div>
-                  </div>
-                )}
+                  ) : (
+                    <div className="w-full min-h-[24px] mb-0 pointer-events-none" />
+                  )}
+                </div>
               </>
             )}
             <CommunityRemixGallery
