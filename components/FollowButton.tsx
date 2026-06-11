@@ -11,6 +11,7 @@ interface FollowButtonProps {
   loginUser: User;
   followers: number;
   following: number;
+  onlyButton?: boolean;
 }
 
 const FollowButton: React.FC<FollowButtonProps> = ({
@@ -18,6 +19,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
   loginUser,
   followers,
   following,
+  onlyButton = false,
 }) => {
   const [loading, setLoading] = useState<boolean>(false);
   const [isFollowing, setIsFollowing] = useState(false);
@@ -158,10 +160,18 @@ const FollowButton: React.FC<FollowButtonProps> = ({
       return;
     }
 
-    setLoading(true);
-    
-    try{
+    const previousIsFollowing = isFollowing;
+    const previousFollowersCount = followersCount;
+    const nextIsFollowing = !previousIsFollowing;
+    const nextFollowersCount = previousIsFollowing
+      ? Math.max(0, previousFollowersCount - 1)
+      : previousFollowersCount + 1;
 
+    // Optimistically update states immediately
+    setIsFollowing(nextIsFollowing);
+    setFollowersCount(nextFollowersCount);
+
+    try {
       const result = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/follow-details/${userId}`,
         {
@@ -174,21 +184,32 @@ const FollowButton: React.FC<FollowButtonProps> = ({
       );
   
       if (!result.ok) {
-        toast.error("There have some technical issue, please try again later.")
-        setLoading(false);
-        return;
+        throw new Error("Failed request");
       }
   
       const body = await result.json();
+      // Sync state with server's source of truth
       setIsFollowing(body.isFollowingUpdated);
       setFollowersCount(body.Followers);
-      setLoading(false);
     }
     catch(error){
-      setLoading(false);
-      toast.error("There have some technique issue, please try again later.")
+      // Rollback to previous state on error
+      setIsFollowing(previousIsFollowing);
+      setFollowersCount(previousFollowersCount);
+      toast.error("There was a technical issue, please try again later.");
     }
   };
+
+  if (onlyButton) {
+    return (
+      <button
+        onClick={handleFollow}
+        className="w-max bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-full text-sm transition-all shadow-md active:scale-95 flex items-center gap-1.5 cursor-pointer"
+      >
+        <span>{isFollowing ? "Unfollow" : "+ Follow"}</span>
+      </button>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3 sm:gap-4 justify-center sm:justify-start items-center sm:items-start ">
@@ -200,11 +221,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
           onClick={handleFollow}
           className="w-max bg-muted-foreground cursor-pointer hover:bg-indigo-500 !min-h-0 py-1 md:py-[1px] px-2 rounded-lg text-muted text-lg font-medium"
         >
-          {loading ? (
-            <div>{isFollowing ? <span className="flex items-center">Unfollow <Loader2 className="ml-2 h-4 w-4 spin-animation"/></span> : <span className="flex items-center">Follow <Loader2 className="ml-2 h-4 w-4 spin-animation"/></span>}</div>
-          ) : (
-            <div>{isFollowing ? "Unfollow" : "Follow"}</div>
-          )}
+          <div>{isFollowing ? "Unfollow" : "Follow"}</div>
         </button> 
       </div>
       <div className="flex gap-2">

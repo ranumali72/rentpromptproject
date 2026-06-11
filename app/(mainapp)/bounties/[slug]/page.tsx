@@ -18,7 +18,7 @@ import ApplicationStatusMessage from '@/components/bountysteps/ApplicantStatus'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { getServerSideUser } from '@/lib/payload-utils'
 import Container from '@/components/ui/container'
-import BountyShareButton from '@/components/bountysteps/BountyShareButton'
+import ShareButton from '@/components/ui/ShareButton'
 import ApplyBounty from '@/components/bountysteps/ApplyBounty'
 import BountyViewTracker from '@/components/bountysteps/BountyViewTracker'
 import { generatePageMetadata } from '@/app/utils/metadataforslug'
@@ -386,7 +386,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 <Users className="w-4 h-4" />
                 <span className="text-xs font-medium">Discord</span>
               </Link>
-              <BountyShareButton title={bounty.title as string} />
+              <ShareButton 
+                title={bounty.title as string} 
+                url={`${process.env.NEXT_PUBLIC_SERVER_URL || ""}/bounties/${bounty.slug}`} 
+                headerText="Share this bounty" 
+                shareText="Check out this bounty:" 
+              />
               <div className="ml-auto">
                 <ApplyBounty
                   bounty={bounty}

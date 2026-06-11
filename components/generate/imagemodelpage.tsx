@@ -638,29 +638,20 @@ const ImageModelDetails = () => {
     );
 
   const isFree =
-    model.cost + (model.commision || model.commission || 0) === 0 &&
+    !model.cost &&
     !model.baseImageRate &&
-    !model.inputTokenRate;
+    !model.inputTokenRate &&
+    !model.costPerSecond;
 
   const getPriceLabel = () => {
-    const commission = model.commision || model.commission || 0;
     if (isFree) return "Free";
-    if (model.type === "text") {
-      if (model.inputTokenRate)
-        return `${Number((model.inputTokenRate + commission).toFixed(2))} joules / 1K tokens`;
-      return `${Number((model.cost + commission).toFixed(2))} joules / generation`;
-    }
-    if (model.type === "image") {
-      if (model.baseImageRate)
-        return `${Number((model.baseImageRate + commission).toFixed(2))} joules / generation`;
-      return `${Number((model.cost + commission).toFixed(2))} joules / generation`;
-    }
-    if (model.type === "audio" || model.type === "video") {
-      if (model.costPerSecond)
-        return `${Number((model.costPerSecond + commission).toFixed(2))} joules / second`;
-      return `${Number((model.cost + commission).toFixed(2))} joules / generation`;
-    }
-    return `${Number((model.cost + commission).toFixed(2))} joules / generation`;
+    if (model.baseImageRate)
+      return `${Number(model.baseImageRate.toFixed(2))} joules / generation`;
+    if (model.costPerSecond)
+      return `${Number(model.costPerSecond.toFixed(2))} joules / second`;
+    if (model.inputTokenRate)
+      return `${Number(model.inputTokenRate.toFixed(2))} joules / 1K tokens`;
+    return `${Number((model.cost || 0).toFixed(2))} joules / generation`;
   };
 
   return (

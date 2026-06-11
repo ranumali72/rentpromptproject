@@ -279,12 +279,12 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                   <span className="text-[10px] font-medium text-amber-600">
                     {parseFloat(
                       (
-                        (m.outputTokenRate ||
-                          m.inputTokenRate ||
-                          m.baseImageRate ||
-                          m.costPerSecond ||
-                          m.cost ||
-                          0) + (m.commision || 0)
+                        m.outputTokenRate ||
+                        m.inputTokenRate ||
+                        m.baseImageRate ||
+                        m.costPerSecond ||
+                        m.cost ||
+                        0
                       ).toFixed(2),
                     )}
                     <span className="text-amber-500/70 ml-0.5">
@@ -476,12 +476,12 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                         <span className="text-xs font-medium text-amber-600">
                           {parseFloat(
                             (
-                              (m.outputTokenRate ||
-                                m.inputTokenRate ||
-                                m.baseImageRate ||
-                                m.costPerSecond ||
-                                m.cost ||
-                                0) + (m.commision || 0)
+                              m.outputTokenRate ||
+                              m.inputTokenRate ||
+                              m.baseImageRate ||
+                              m.costPerSecond ||
+                              m.cost ||
+                              0
                             ).toFixed(2),
                           )}
                           <span className="text-amber-500/70 ml-0.5">

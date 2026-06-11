@@ -26,8 +26,6 @@ interface ApiModel {
   imageinputopt?: boolean
   videoinput?: boolean
   videoinputopt?: boolean
-  commision?: number
-  commissionapplicable?: boolean
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -205,7 +203,6 @@ export default function ApiDocsPage() {
         // Only fetch the 5-6 fields we actually need — drop heavy fields
         const fields = [
           'name', 'type', 'description', 'cost',
-          'commision', 'commissionapplicable',
           'imageinput', 'imageinputopt',
           'videoinput', 'videoinputopt',
           'inputTokenRate', 'costPerSecond',
@@ -241,8 +238,6 @@ export default function ApiDocsPage() {
               imageinputopt: model.imageinputopt,
               videoinput: model.videoinput,
               videoinputopt: model.videoinputopt,
-              commision: model.commision,
-              commissionapplicable: model.commissionapplicable,
             }
             sliced.push(prunedModel)
             counts[model.type] = taken + 1
@@ -422,7 +417,7 @@ export default function ApiDocsPage() {
                               <span className="font-semibold text-gray-200">
                                 {(() => {
                                   const rawCost = (model.type === "video" || model.type === "audio") && model.costPerSecond
-                                    ? (model.costPerSecond + (model.commision ?? 0))
+                                    ? model.costPerSecond
                                     : parseFloat(model.cost as any)
                                   if (isNaN(rawCost)) return model.cost
                                   return rawCost % 1 === 0 ? rawCost.toString() : rawCost.toFixed(2)

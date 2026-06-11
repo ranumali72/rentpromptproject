@@ -17,6 +17,7 @@ import DescriptionToggle from "@/components/DescriptionToggle";
 import BlogLikeButton from "@/components/BlogLikeButton";
 import ShareButton from "@/components/ui/ShareButton";
 import BlogTableOfContents, { TocHeading } from "@/components/BlogTableOfContents";
+import { BlogCommentsSection } from "@/components/Blogs/BlogCommentsSection";
 
 interface PageProps {
   params: {
@@ -379,6 +380,12 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                 </div>
               </div>
             </TracingBeam>
+
+            {blogId && (
+              <div className="w-full mt-10">
+                <BlogCommentsSection blogId={blogId} />
+              </div>
+            )}
           </div>
 
           {/* Right Side — Sticky Table of Contents (portrait), follows scroll

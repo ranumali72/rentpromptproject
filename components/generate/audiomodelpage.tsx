@@ -458,13 +458,12 @@ const AudioModelDetails = () => {
   if (loading) return <ModelPageSkeleton />;
   if (!model) return <p className="text-center text-muted-foreground py-20">No model found.</p>;
 
-  const isFree = model.cost + (model.commision || model.commission || 0) === 0 && (!model.costPerSecond || model.costPerSecond === 0);
+  const isFree = !model.cost && !model.costPerSecond;
 
   const getPriceLabel = () => {
-    const commission = model.commision || model.commission || 0;
     if (isFree) return "Free";
-    if (model.costPerSecond && model.costPerSecond > 0) return `${Number((model.costPerSecond + commission).toFixed(2))} joules / second`;
-    return `${Number((model.cost + commission).toFixed(2))} joules / generation`;
+    if (model.costPerSecond && model.costPerSecond > 0) return `${Number(model.costPerSecond.toFixed(2))} joules / second`;
+    return `${Number((model.cost || 0).toFixed(2))} joules / generation`;
   };
 
   return (

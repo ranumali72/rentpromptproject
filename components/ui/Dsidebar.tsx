@@ -11,6 +11,7 @@ import {
   Slack,
   Trophy,
   Users,
+  Sparkles,
 } from "lucide-react";
 import { Icons } from "../Icons";
 import { toast } from "sonner";
@@ -61,6 +62,13 @@ export function SidebarComponent() {
       href: "/dashboard/products",
       icon: (
         <Kanban className="text-white dark:text-neutral-200 h-6 w-6 sm:h-5 sm:w-5 flex-shrink-0" />
+      ),
+    },
+    {
+      label: "AI APPS",
+      href: "/dashboard/ai-app",
+      icon: (
+        <Sparkles className="text-white dark:text-neutral-200 h-6 w-6 sm:h-5 sm:w-5 flex-shrink-0" />
       ),
     },
     {

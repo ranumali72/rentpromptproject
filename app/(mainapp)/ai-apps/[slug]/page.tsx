@@ -24,13 +24,17 @@ export async function generateMetadata({
   let rapp = null;
 
   try {
+    const nextCookies = cookies();
     const res = await fetch(
       `${
         process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
       }/api/rapps/getRappSlug/${slug.toLowerCase()}?_m=1`,
       {
         method: "GET",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "Cookie": nextCookies.toString(),
+        },
         cache: "no-store",
       }
     );
@@ -78,7 +82,10 @@ const Page = async ({ params: { slug } }: PageProps) => {
       }/api/rapps/getRappSlug/${slug.toLowerCase()}?_p=1`,
       {
         method: "GET",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "Cookie": nextCookies.toString(),
+        },
         cache: "no-store",
       }
     );

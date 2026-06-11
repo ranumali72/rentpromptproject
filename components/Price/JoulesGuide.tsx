@@ -75,7 +75,6 @@ interface ModelItem {
   description: string;
   type: "text" | "image" | "audio" | "video" | "vision";
   cost: number;
-  commision: number;
   costPerSecond?: number;
   isFeatured?: boolean;
 }
@@ -90,73 +89,73 @@ interface StaticRow {
   enterpriseVal: (coins: number) => string;
 }
 
-// Full set of fallback models exactly matching standard prices
+// Full set of fallback models exactly matching standard prices (commission baked into costPerSecond)
 const DEFAULT_MODELS: ModelItem[] = [
   // TEXT MODELS
-  { id: "llama3-3", name: "LLAMA3.3-70B", slug: "llama3-3-70b", description: "Meta's open-source flagship", type: "text", cost: 0.35, commision: 0 },
-  { id: "llama4-mav", name: "meta/llama-4-maverick-instruct", slug: "llama-4-maverick", description: "Llama 4 Maverick", type: "text", cost: 0.49, commision: 0 },
-  { id: "gpt-4o-mini", name: "openai-gp4omini", slug: "gpt-4o-mini", description: "GPT-4o Mini – fast & affordable", type: "text", cost: 0.5, commision: 0 },
-  { id: "gpt-4.1-nano", name: "gpt-4.1-nano", slug: "gpt-4.1-nano", description: "OpenAI's lightest model", type: "text", cost: 0.63, commision: 0 },
-  { id: "gemma2", name: "gemma2-9b-it", slug: "gemma2-9b", description: "Google Gemma 2 – 9B", type: "text", cost: 0.8, commision: 0 },
-  { id: "qwen2.5", name: "qwen-2.5-32b", slug: "qwen-2.5-32b", description: "Alibaba Qwen 2.5 – 32B", type: "text", cost: 0.8, commision: 0 },
-  { id: "deepseek-r1", name: "DeepSeek-R1", slug: "deepseek-r1", description: "DeepSeek reasoning model", type: "text", cost: 0.8, commision: 0 },
-  { id: "kimi-k2", name: "kimi-k2-thinking", slug: "kimi-k2", description: "Moonshot AI – K2 Thinking", type: "text", cost: 1.09, commision: 0 },
-  { id: "gpt-4o", name: "GPT-4o", slug: "gpt-4o", description: "OpenAI GPT-4o flagship", type: "text", cost: 1.09, commision: 0 },
-  { id: "gpt-4.1-mini", name: "gpt-4.1-mini", slug: "gpt-4.1-mini", description: "GPT-4.1 Mini", type: "text", cost: 1.69, commision: 0 },
-  { id: "o3-mini", name: "o3-mini", slug: "o3-mini", description: "OpenAI o3 reasoning – mini", type: "text", cost: 3.29, commision: 0 },
-  { id: "o4-mini", name: "o4-mini", slug: "o4-mini", description: "OpenAI o4 reasoning – mini", type: "text", cost: 6.0, commision: 0 },
-  { id: "gpt-5.1", name: "gpt-5.1", slug: "gpt-5.1", description: "OpenAI GPT-5.1 flagship", type: "text", cost: 8.0, commision: 0 },
-  { id: "grok-4", name: "Grok-4", slug: "grok-4", description: "xAI Grok-4 – most powerful", type: "text", cost: 20.4, commision: 0 },
+  { id: "llama3-3", name: "LLAMA3.3-70B", slug: "llama3-3-70b", description: "Meta's open-source flagship", type: "text", cost: 0.35 },
+  { id: "llama4-mav", name: "meta/llama-4-maverick-instruct", slug: "llama-4-maverick", description: "Llama 4 Maverick", type: "text", cost: 0.49 },
+  { id: "gpt-4o-mini", name: "openai-gp4omini", slug: "gpt-4o-mini", description: "GPT-4o Mini – fast & affordable", type: "text", cost: 0.5 },
+  { id: "gpt-4.1-nano", name: "gpt-4.1-nano", slug: "gpt-4.1-nano", description: "OpenAI's lightest model", type: "text", cost: 0.63 },
+  { id: "gemma2", name: "gemma2-9b-it", slug: "gemma2-9b", description: "Google Gemma 2 – 9B", type: "text", cost: 0.8 },
+  { id: "qwen2.5", name: "qwen-2.5-32b", slug: "qwen-2.5-32b", description: "Alibaba Qwen 2.5 – 32B", type: "text", cost: 0.8 },
+  { id: "deepseek-r1", name: "DeepSeek-R1", slug: "deepseek-r1", description: "DeepSeek reasoning model", type: "text", cost: 0.8 },
+  { id: "kimi-k2", name: "kimi-k2-thinking", slug: "kimi-k2", description: "Moonshot AI – K2 Thinking", type: "text", cost: 1.09 },
+  { id: "gpt-4o", name: "GPT-4o", slug: "gpt-4o", description: "OpenAI GPT-4o flagship", type: "text", cost: 1.09 },
+  { id: "gpt-4.1-mini", name: "gpt-4.1-mini", slug: "gpt-4.1-mini", description: "GPT-4.1 Mini", type: "text", cost: 1.69 },
+  { id: "o3-mini", name: "o3-mini", slug: "o3-mini", description: "OpenAI o3 reasoning – mini", type: "text", cost: 3.29 },
+  { id: "o4-mini", name: "o4-mini", slug: "o4-mini", description: "OpenAI o4 reasoning – mini", type: "text", cost: 6.0 },
+  { id: "gpt-5.1", name: "gpt-5.1", slug: "gpt-5.1", description: "OpenAI GPT-5.1 flagship", type: "text", cost: 8.0 },
+  { id: "grok-4", name: "Grok-4", slug: "grok-4", description: "xAI Grok-4 – most powerful", type: "text", cost: 20.4 },
 
   // IMAGE MODELS
-  { id: "ddcolor", name: "ddcolor", slug: "ddcolor", description: "AI Image Colorization", type: "image", cost: 0.37, commision: 0 },
-  { id: "birefnet", name: "birefnet", slug: "birefnet", description: "Background Removal", type: "image", cost: 0.41, commision: 0 },
-  { id: "flux-schnell", name: "FLUX-SCHNELL", slug: "flux-schnell", description: "Black Forest Labs – fast generation", type: "image", cost: 0.5, commision: 0 },
-  { id: "sana-sprint", name: "sana-sprint", slug: "sana-sprint", description: "Ultra-fast image synthesis", type: "image", cost: 0.58, commision: 0 },
-  { id: "hidream", name: "hidream-I1-fast", slug: "hidream-fast", description: "HiDream Fast – high quality", type: "image", cost: 0.69, commision: 0 },
-  { id: "codeformer", name: "Codeformer", slug: "codeformer", description: "Face Restoration / Enhancement", type: "image", cost: 1.0, commision: 0 },
-  { id: "sdxl", name: "SDXL", slug: "sdxl", description: "Stable Diffusion XL", type: "image", cost: 1.0, commision: 0 },
-  { id: "seedream-v3", name: "seedream-v3", slug: "seedream-v3", description: "Seedream V3 – artistic", type: "image", cost: 1.0, commision: 0 },
-  { id: "image-01", name: "image-01", slug: "image-01", description: "Standard quality model", type: "image", cost: 1.16, commision: 0 },
-  { id: "step1x-edit", name: "step1x-edit", slug: "step1x-edit", description: "AI Image Editing", type: "image", cost: 1.8, commision: 0 },
-  { id: "dall-e-2", name: "dall-e-2", slug: "dall-e-2", description: "OpenAI DALL-E 2", type: "image", cost: 1.99, commision: 0 },
-  { id: "photon-flash", name: "photon-flash", slug: "photon-flash", description: "Luma Photon Flash", type: "image", cost: 2.0, commision: 0 },
-  { id: "flux-2-pro", name: "flux-2-pro", slug: "flux-2-pro", description: "FLUX 2 Pro – high detail", type: "image", cost: 2.5, commision: 0 },
-  { id: "kling-img-v3", name: "kling-image-v3-pro-max", slug: "kling-image-v3", description: "Kling Image V3 Pro Max", type: "image", cost: 3.0, commision: 0 },
-  { id: "ideogram-v2a", name: "ideogram-v2a", slug: "ideogram-v2a", description: "Ideogram V2a – text in images", type: "image", cost: 3.65, commision: 0 },
-  { id: "imagen-4", name: "imagen-4", slug: "imagen-4", description: "Google Imagen 4", type: "image", cost: 3.69, commision: 0 },
-  { id: "nano-banana", name: "nano-banana", slug: "nano-banana", description: "Nano Banana – creative gen", type: "image", cost: 4.3, commision: 0 },
-  { id: "gemini-2.5", name: "gemini-2.5-flash", slug: "gemini-2.5-flash", description: "Google Gemini 2.5 Flash Image", type: "image", cost: 4.4, commision: 0 },
-  { id: "flux-kontext-pro", name: "flux-kontext-pro-1", slug: "flux-kontext-pro", description: "FLUX Kontext Pro – context-aware", type: "image", cost: 4.5, commision: 0 },
-  { id: "ghiblify", name: "ghiblify", slug: "ghiblify", description: "Studio Ghibli style AI art", type: "image", cost: 4.54, commision: 0 },
-  { id: "flux-kontext-max", name: "flux-kontext-max", slug: "flux-kontext-max", description: "FLUX Kontext Max – premium", type: "image", cost: 7.09, commision: 0 },
-  { id: "dall-e-3", name: "dall-e-3", slug: "dall-e-3", description: "OpenAI DALL-E 3", type: "image", cost: 10.29, commision: 0 },
-  { id: "gpt-image-1", name: "GPT-image-1", slug: "gpt-image-1", description: "OpenAI GPT Image 1", type: "image", cost: 10.79, commision: 0 },
-  { id: "nano-banana-pro", name: "nano-banana-pro", slug: "nano-banana-pro", description: "Nano Banana Pro – ultra detail", type: "image", cost: 13.0, commision: 0 },
-  { id: "nano-banana-pro-edit", name: "nano-banana-pro/edit", slug: "nano-banana-pro-edit", description: "Nano Banana Pro – Image Edit", type: "image", cost: 14.0, commision: 0 },
+  { id: "ddcolor", name: "ddcolor", slug: "ddcolor", description: "AI Image Colorization", type: "image", cost: 0.37 },
+  { id: "birefnet", name: "birefnet", slug: "birefnet", description: "Background Removal", type: "image", cost: 0.41 },
+  { id: "flux-schnell", name: "FLUX-SCHNELL", slug: "flux-schnell", description: "Black Forest Labs – fast generation", type: "image", cost: 0.5 },
+  { id: "sana-sprint", name: "sana-sprint", slug: "sana-sprint", description: "Ultra-fast image synthesis", type: "image", cost: 0.58 },
+  { id: "hidream", name: "hidream-I1-fast", slug: "hidream-fast", description: "HiDream Fast – high quality", type: "image", cost: 0.69 },
+  { id: "codeformer", name: "Codeformer", slug: "codeformer", description: "Face Restoration / Enhancement", type: "image", cost: 1.0 },
+  { id: "sdxl", name: "SDXL", slug: "sdxl", description: "Stable Diffusion XL", type: "image", cost: 1.0 },
+  { id: "seedream-v3", name: "seedream-v3", slug: "seedream-v3", description: "Seedream V3 – artistic", type: "image", cost: 1.0 },
+  { id: "image-01", name: "image-01", slug: "image-01", description: "Standard quality model", type: "image", cost: 1.16 },
+  { id: "step1x-edit", name: "step1x-edit", slug: "step1x-edit", description: "AI Image Editing", type: "image", cost: 1.8 },
+  { id: "dall-e-2", name: "dall-e-2", slug: "dall-e-2", description: "OpenAI DALL-E 2", type: "image", cost: 1.99 },
+  { id: "photon-flash", name: "photon-flash", slug: "photon-flash", description: "Luma Photon Flash", type: "image", cost: 2.0 },
+  { id: "flux-2-pro", name: "flux-2-pro", slug: "flux-2-pro", description: "FLUX 2 Pro – high detail", type: "image", cost: 2.5 },
+  { id: "kling-img-v3", name: "kling-image-v3-pro-max", slug: "kling-image-v3", description: "Kling Image V3 Pro Max", type: "image", cost: 3.0 },
+  { id: "ideogram-v2a", name: "ideogram-v2a", slug: "ideogram-v2a", description: "Ideogram V2a – text in images", type: "image", cost: 3.65 },
+  { id: "imagen-4", name: "imagen-4", slug: "imagen-4", description: "Google Imagen 4", type: "image", cost: 3.69 },
+  { id: "nano-banana", name: "nano-banana", slug: "nano-banana", description: "Nano Banana – creative gen", type: "image", cost: 4.3 },
+  { id: "gemini-2.5", name: "gemini-2.5-flash", slug: "gemini-2.5-flash", description: "Google Gemini 2.5 Flash Image", type: "image", cost: 4.4 },
+  { id: "flux-kontext-pro", name: "flux-kontext-pro-1", slug: "flux-kontext-pro", description: "FLUX Kontext Pro – context-aware", type: "image", cost: 4.5 },
+  { id: "ghiblify", name: "ghiblify", slug: "ghiblify", description: "Studio Ghibli style AI art", type: "image", cost: 4.54 },
+  { id: "flux-kontext-max", name: "flux-kontext-max", slug: "flux-kontext-max", description: "FLUX Kontext Max – premium", type: "image", cost: 7.09 },
+  { id: "dall-e-3", name: "dall-e-3", slug: "dall-e-3", description: "OpenAI DALL-E 3", type: "image", cost: 10.29 },
+  { id: "gpt-image-1", name: "GPT-image-1", slug: "gpt-image-1", description: "OpenAI GPT Image 1", type: "image", cost: 10.79 },
+  { id: "nano-banana-pro", name: "nano-banana-pro", slug: "nano-banana-pro", description: "Nano Banana Pro – ultra detail", type: "image", cost: 13.0 },
+  { id: "nano-banana-pro-edit", name: "nano-banana-pro/edit", slug: "nano-banana-pro-edit", description: "Nano Banana Pro – Image Edit", type: "image", cost: 14.0 },
 
   // VISION MODELS
-  { id: "gpt-4.1-vision", name: "gpt-4.1 (Vision)", slug: "gpt-4.1-vision", description: "OpenAI GPT-4.1 – image understanding", type: "vision", cost: 7.09, commision: 0 },
+  { id: "gpt-4.1-vision", name: "gpt-4.1 (Vision)", slug: "gpt-4.1-vision", description: "OpenAI GPT-4.1 – image understanding", type: "vision", cost: 7.09 },
 
-  // AUDIO MODELS
-  { id: "kokoro", name: "kokoro-82m", slug: "kokoro-82m", description: "TTS – High-quality Text-to-Speech", type: "audio", cost: 9.0, costPerSecond: 0.01, commision: 0.29 },
-  { id: "stable-audio", name: "Stable Audio Open", slug: "stable-audio", description: "Music / ambient generation", type: "audio", cost: 9.0, costPerSecond: 0.3, commision: 0 },
-  { id: "orpheus", name: "orpheus-tts", slug: "orpheus-tts", description: "Expressive Text-to-Speech", type: "audio", cost: 10.8, costPerSecond: 0.07, commision: 0.29 },
-  { id: "tts-1.5", name: "tts-1.5-max", slug: "tts-1.5-max", description: "Premium TTS – fixed per generation", type: "audio", cost: 10.0, commision: 0 },
-  { id: "lyria", name: "lyria-3-pro", slug: "lyria-3-pro", description: "Google Lyria 3 Pro – AI music composition", type: "audio", cost: 30.0, commision: 0 },
+  // AUDIO MODELS (costPerSecond already includes commission)
+  { id: "kokoro", name: "kokoro-82m", slug: "kokoro-82m", description: "TTS – High-quality Text-to-Speech", type: "audio", cost: 9.0, costPerSecond: 0.3 },
+  { id: "stable-audio", name: "Stable Audio Open", slug: "stable-audio", description: "Music / ambient generation", type: "audio", cost: 9.0, costPerSecond: 0.3 },
+  { id: "orpheus", name: "orpheus-tts", slug: "orpheus-tts", description: "Expressive Text-to-Speech", type: "audio", cost: 10.8, costPerSecond: 0.36 },
+  { id: "tts-1.5", name: "tts-1.5-max", slug: "tts-1.5-max", description: "Premium TTS – fixed per generation", type: "audio", cost: 10.0 },
+  { id: "lyria", name: "lyria-3-pro", slug: "lyria-3-pro", description: "Google Lyria 3 Pro – AI music composition", type: "audio", cost: 30.0 },
 
-  // VIDEO MODELS
-  { id: "ltx-video", name: "ltx-video-v095", slug: "ltx-video", description: "LTX Video 0.95 – budget video gen", type: "video", cost: 5.35, costPerSecond: 0.78, commision: 0.29 },
-  { id: "wan-video", name: "wan-2.2-t2v-480p-fast", slug: "wan-2.2", description: "Wan 2.2 – 480p fast text-to-video", type: "video", cost: 16.1, costPerSecond: 2.22, commision: 1.0 },
-  { id: "video-std", name: "video-v1.6-standard", slug: "video-std", description: "Standard quality video generation", type: "video", cost: 15.35, costPerSecond: 2.78, commision: 0.29 },
-  { id: "gen-4", name: "gen-4-turbo", slug: "gen-4-turbo", description: "Runway Gen-4 Turbo", type: "video", cost: 23.2, costPerSecond: 4.35, commision: 0.29 },
-  { id: "kling-v2.6", name: "kling-v2.6-motion-control", slug: "kling-v2.6", description: "Kling V2.6 – motion control", type: "video", cost: 46.85, costPerSecond: 6.37, commision: 3.0 },
-  { id: "video-pro", name: "video-v1.6-pro", slug: "video-pro", description: "Pro quality video generation", type: "video", cost: 49.3, costPerSecond: 9.57, commision: 0.29 },
-  { id: "gen-4.5", name: "gen-4.5", slug: "gen-4.5", description: "Runway Gen-4.5", type: "video", cost: 57.5, costPerSecond: 11.0, commision: 0.5 },
-  { id: "ray-2", name: "ray-2-720p", slug: "ray-2-720p", description: "Ray 2 – 720p cinematic", type: "video", cost: 83.3, costPerSecond: 15.66, commision: 1.0 },
-  { id: "kling-v3", name: "kling-v3-omni-video", slug: "kling-v3-omni", description: "Kling V3 Omni – premium video", type: "video", cost: 136.5, costPerSecond: 26.3, commision: 1.0 },
-  { id: "veo-3-fast", name: "veo-3-fast", slug: "veo-3-fast", description: "Google Veo 3 Fast – AI video", type: "video", cost: 70.25, costPerSecond: 13.05, commision: 1.0 },
-  { id: "veo3", name: "veo3", slug: "veo3", description: "Google Veo 3 – most advanced AI video", type: "video", cost: 175.45, costPerSecond: 34.8, commision: 0.29 },
+  // VIDEO MODELS (costPerSecond already includes commission)
+  { id: "ltx-video", name: "ltx-video-v095", slug: "ltx-video", description: "LTX Video 0.95 – budget video gen", type: "video", cost: 5.35, costPerSecond: 1.07 },
+  { id: "wan-video", name: "wan-2.2-t2v-480p-fast", slug: "wan-2.2", description: "Wan 2.2 – 480p fast text-to-video", type: "video", cost: 16.1, costPerSecond: 3.22 },
+  { id: "video-std", name: "video-v1.6-standard", slug: "video-std", description: "Standard quality video generation", type: "video", cost: 15.35, costPerSecond: 3.07 },
+  { id: "gen-4", name: "gen-4-turbo", slug: "gen-4-turbo", description: "Runway Gen-4 Turbo", type: "video", cost: 23.2, costPerSecond: 4.64 },
+  { id: "kling-v2.6", name: "kling-v2.6-motion-control", slug: "kling-v2.6", description: "Kling V2.6 – motion control", type: "video", cost: 46.85, costPerSecond: 9.37 },
+  { id: "video-pro", name: "video-v1.6-pro", slug: "video-pro", description: "Pro quality video generation", type: "video", cost: 49.3, costPerSecond: 9.86 },
+  { id: "gen-4.5", name: "gen-4.5", slug: "gen-4.5", description: "Runway Gen-4.5", type: "video", cost: 57.5, costPerSecond: 11.5 },
+  { id: "ray-2", name: "ray-2-720p", slug: "ray-2-720p", description: "Ray 2 – 720p cinematic", type: "video", cost: 83.3, costPerSecond: 16.66 },
+  { id: "kling-v3", name: "kling-v3-omni-video", slug: "kling-v3-omni", description: "Kling V3 Omni – premium video", type: "video", cost: 136.5, costPerSecond: 27.3 },
+  { id: "veo-3-fast", name: "veo-3-fast", slug: "veo-3-fast", description: "Google Veo 3 Fast – AI video", type: "video", cost: 70.25, costPerSecond: 14.05 },
+  { id: "veo3", name: "veo3", slug: "veo3", description: "Google Veo 3 – most advanced AI video", type: "video", cost: 175.45, costPerSecond: 35.09 },
 ];
 
 // Helper to compute storage packs dynamic text
@@ -175,16 +174,14 @@ const getBountyText = (coins: number, packCost: number, sessionsPerPack: number)
   return `${packs.toLocaleString()} pack${packs !== 1 ? "s" : ""} → ${(packs * sessionsPerPack).toLocaleString()} sessions`;
 };
 
-// Helper to compute dynamic model cost
+// Helper to compute dynamic model cost (commission already baked into rate fields)
 const getModelTotalCost = (m: ModelItem) => {
-  const comm = m.commision || 0;
-  let rawCost = m.cost + comm;
+  let rawCost = m.cost;
   if (m.type === "audio" && m.costPerSecond !== undefined) {
-    rawCost = (m.costPerSecond + comm) * 30; // 30 second clip
+    rawCost = m.costPerSecond * 30; // 30 second clip
   } else if (m.type === "video" && m.costPerSecond !== undefined) {
-    rawCost = (m.costPerSecond + comm) * 5; // 5 second clip
+    rawCost = m.costPerSecond * 5; // 5 second clip
   }
-  // Round to 2 decimal places to fix floating point representation issues (e.g. 0.6399999999999999 -> 0.64)
   return Math.round(rawCost * 100) / 100;
 };
 

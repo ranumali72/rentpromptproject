@@ -2,7 +2,7 @@
 
 import { Download, Share2, MoreVertical, ImagePlus } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./dropdown-menu"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { SaveMediaButton } from "../SaveMediaButton";
 
 export function MediaActionsDropdown({
@@ -28,10 +28,26 @@ export function MediaActionsDropdown({
 })
 {
   const [open, setOpen] = useState(false);
+  const isSharingRef = useRef(false);
 
   const handleSuccessfulSave = () => {
     setOpen(false); // Close dropdown after save
   };
+
+  const handleShare = () => {
+    // Guard against double-firing from event bubbling / Radix re-render
+    if (isSharingRef.current) return;
+    isSharingRef.current = true;
+    setOpen(false);
+    // Defer until the dropdown has fully closed so the system share sheet
+    // is not confused by the still-open Radix portal overlay.
+    setTimeout(() => {
+      onShare();
+      // Reset guard after the share sheet has had time to open
+      setTimeout(() => { isSharingRef.current = false; }, 1000);
+    }, 80);
+  };
+
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
@@ -48,7 +64,13 @@ export function MediaActionsDropdown({
           <Download className="mr-2 h-4 w-4" />
           <span>Download</span>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={onShare} className="cursor-pointer">
+        <DropdownMenuItem
+          className="cursor-pointer"
+          onSelect={(e) => {
+            e.preventDefault(); // prevent Radix auto-close racing with our manual close
+            handleShare();
+          }}
+        >
           <Share2 className="mr-2 h-4 w-4" />
           <span>Share</span>
         </DropdownMenuItem>
@@ -73,4 +95,4 @@ export function MediaActionsDropdown({
       </DropdownMenuContent>
     </DropdownMenu>
   )
-}
+}
