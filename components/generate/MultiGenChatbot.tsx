@@ -1391,8 +1391,9 @@ export const MultiGenChatbot = ({
       toast.error(`This model accepts at most ${selectedModel?.mediaCapabilities?.image?.maxInputImages} images. Please remove some images.`);
       return;
     }
-    // For multipleImages models, frames (startFrame/endFrame) also satisfy the image requirement
-    if (selectedModel?.mediaCapabilities?.image?.multipleImages && allImages.length === 0 && !hasAnyFrameOrImage) {
+    // For multipleImages models, frames (startFrame/endFrame) also satisfy the image requirement.
+    // Respect the optional flag so we don't force image upload if the model considers it optional.
+    if (selectedModel?.mediaCapabilities?.image?.multipleImages && !selectedModel?.mediaCapabilities?.image?.optional && allImages.length === 0 && !hasAnyFrameOrImage) {
       toast.error("Please upload at least one image, first frame, or last frame for this model.");
       return;
     }

@@ -828,6 +828,23 @@ const VideoModelDetails = () => {
                     id="pg-form"
                     onSubmit={handleOnSubmit}
                   >
+                    {model.name?.toLowerCase().includes("seedance") && (
+                      <div className="w-full mb-4 animate-in fade-in slide-in-from-bottom-2">
+                        <div className="relative overflow-hidden rounded-xl bg-secondary/60 border border-border px-4 py-3">
+                          <div className="relative z-10 flex items-start gap-3">
+                            <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                            <p className="text-[13px] text-muted-foreground leading-snug">
+                              <span className="text-foreground font-bold">Info: </span>
+                              Use{" "}
+                              <span className="text-foreground font-medium">
+                                anime, stylized characters, or distorted faces
+                              </span>
+                              . Real human faces are rejected by the safety filter.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                     {model.enablePrompt && (
                       <div className="space-y-1.5">
                         <label className="text-[15px] md:text-base font-bold text-secondary-foreground block">
