@@ -16,8 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { Dialog, DialogContent, DialogOverlay, DialogPortal } from "@/components/ui/dialog";
-import { ChevronLeft, ChevronRight, Cross } from "lucide-react";
-import { Cross1Icon } from "@radix-ui/react-icons";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { StoragePurchaseModal } from "@/components/StoragePurchaseModal";
 import ConfirmationModal from "@/components/ui/dashboard/confirmdelete";
 import { Badge } from "@/components/ui/badge";
@@ -550,15 +549,6 @@ export default function SavedImagesPage() {
                     </div>
                   </>
                 )}
-
-                {/* Close Button */}
-                <Button
-                  variant="outline"
-                  className="absolute top-2 right-2"
-                  onClick={() => setOpenDialog(false)}
-                >
-                  <Cross1Icon />
-                </Button>
               </DialogContent>
             </div>
           </DialogPortal>

@@ -155,25 +155,27 @@ const ModelSelectorList = ({ models, currentModelId, onSelect, resolveModelImage
                     <div className="flex flex-col truncate">
                       <span className="font-medium truncate text-sm">{model.name}</span>
                       <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                        {model.cost === 0 ? (
-                          "Free"
-                        ) : model.inputTokenRate || model.outputTokenRate ? (
+                        {model.inputTokenRate || model.outputTokenRate ? (
                           <>
-                            {model.outputTokenRate ?? model.inputTokenRate}/1K
-                            <img
-                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                              alt="Coin"
-                              className="w-2.5 h-2.5 inline align-middle opacity-80"
-                            />
+                            {parseFloat((model.outputTokenRate ?? model.inputTokenRate ?? 0).toFixed(2))}/1K
+                            <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" className="w-2.5 h-2.5 inline align-middle opacity-80" />
                           </>
+                        ) : model.baseImageRate ? (
+                          <>
+                            {parseFloat(model.baseImageRate.toFixed(2))}/img
+                            <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" className="w-2.5 h-2.5 inline align-middle opacity-80" />
+                          </>
+                        ) : model.costPerSecond ? (
+                          <>
+                            {parseFloat(model.costPerSecond.toFixed(2))}/sec
+                            <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" className="w-2.5 h-2.5 inline align-middle opacity-80" />
+                          </>
+                        ) : model.cost === 0 ? (
+                          "Free"
                         ) : (
                           <>
-                            {model.cost}
-                            <img
-                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                              alt="Coin"
-                              className="w-2.5 h-2.5 inline align-middle opacity-80"
-                            />
+                            {parseFloat((model.cost || 0).toFixed(2))}
+                            <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" className="w-2.5 h-2.5 inline align-middle opacity-80" />
                           </>
                         )}
                         {isDisabled && (

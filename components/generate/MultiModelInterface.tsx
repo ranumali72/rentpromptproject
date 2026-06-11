@@ -59,7 +59,8 @@ export interface Model {
   type: "text" | "audio" | "image" | "video";
   organization: string;
   cost: number;
-  commission: number;
+  baseImageRate?: number;
+  costPerSecond?: number;
   enablePrompt: boolean;
   imageinput: boolean;
   imageinputopt: boolean;
@@ -69,6 +70,10 @@ export interface Model {
   modelImage?: { url: string }[];
   organizationImage?: { url: string }[];
 }
+
+// Commission is baked into rate fields by the backend.
+// For image models, the commission-inclusive price is in baseImageRate, not cost.
+const getModelEffectiveCost = (m: Model) => m.baseImageRate ?? m.costPerSecond ?? m.cost
 
 export interface ChatTurn {
   id: string;
@@ -502,7 +507,7 @@ const MultiModelInterface = () => {
       // Pre-select first 2 models if none selected.
       // Prefer free-eligible models (cost <= 5) so free-trial users can generate immediately.
       if (selectedModels.length === 0 && allModels.length > 0) {
-        const freeModels = allModels.filter((m) => m.cost <= 5);
+        const freeModels = allModels.filter((m) => getModelEffectiveCost(m) <= 5);
         const pool = freeModels.length >= 2 ? freeModels : allModels;
         const defaults = pool.slice(0, Math.min(2, pool.length));
         setSelectedModels(defaults);
@@ -560,10 +565,8 @@ const MultiModelInterface = () => {
     }
   };
 
-  // Calculate total cost
-  const getTotalCost = () => {
-    return selectedModels.reduce((sum, model) => sum + model.cost, 0);
-  };
+  const getTotalCost = () =>
+    selectedModels.reduce((sum, m) => sum + getModelEffectiveCost(m), 0);
 
   // Edit prompt handler - populates bottom input area
   const handleStartEdit = (turn: ChatTurn) => {
@@ -755,7 +758,7 @@ const MultiModelInterface = () => {
 
     // Free trial restriction: only models with cost <= 5 are allowed
     if (freeGenerationsRemaining > 0) {
-      const blockedModels = selectedModels.filter((m) => m.cost > 5);
+      const blockedModels = selectedModels.filter((m) => getModelEffectiveCost(m) > 5);
       if (blockedModels.length > 0) {
         const names = blockedModels.map((m) => m.name).join(", ");
         toast.error(

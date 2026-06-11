@@ -25,7 +25,7 @@ interface Rapp {
   id: string;
   promptcost: number;
   prompt: string;
-  promptpurchase: any;
+  hasUserPurchasedPrompt?: boolean;
 }
 
 interface User {
@@ -145,15 +145,10 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
       .catch((error) => console.error("Failed to copy text:", error));
   };
 
-  //const purchase_userIds = rapps?.promptpurchase?.map(purchase => purchase.user?.id).filter(id => id !== undefined);
-  const purchaseuserIds = rapp?.promptpurchase
-    ?.map((purchase) => purchase?.user?.id)
-    .filter((id) => id !== undefined);
-
   return (
     <>
       {(rapp as any).getprompt !== false ? (
-        purchaseuserIds?.includes(activeUser?.id) ? (
+        rapp.hasUserPurchasedPrompt ? (
           <Button
             variant="outline"
             onClick={handleViewPrompt}

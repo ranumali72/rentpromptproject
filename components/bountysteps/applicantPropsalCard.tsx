@@ -134,15 +134,15 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({ isOwner, bounty, s
       </div>
 
       {/* Related file card */}
-      {selectedApplicant?.relatedFile[0]?.url && (
+      {selectedApplicant?.relatedFile?.[0]?.url && (
         <div className="bg-muted/30 border border-border/50 rounded-xl p-4 mb-4">
           <h3 className="font-semibold text-base mb-3 text-foreground">Related file</h3>
           <div
             className="flex gap-3 items-center cursor-pointer border-l-2 border-primary/60 pl-3 group"
             onClick={() =>
               downloadFile(
-                selectedApplicant?.relatedFile[0].filename,
-                selectedApplicant?.relatedFile[0].filename,
+                selectedApplicant?.relatedFile?.[0]?.filename,
+                selectedApplicant?.relatedFile?.[0]?.filename,
               )
             }
           >
@@ -153,7 +153,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({ isOwner, bounty, s
               height={40}
             />
             <div className="flex flex-col gap-0.5">
-              <span className="text-sm text-foreground group-hover:text-primary transition-colors">{selectedApplicant?.relatedFile[0].filename}</span>
+              <span className="text-sm text-foreground group-hover:text-primary transition-colors">{selectedApplicant?.relatedFile?.[0]?.filename}</span>
               <span className="text-xs text-muted-foreground">Click here to download the proposal PDF.</span>
             </div>
           </div>

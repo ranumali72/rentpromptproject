@@ -63,17 +63,24 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
         <p className="text-sm text-muted-foreground mb-6 break-words">{message}</p>
         <div className="flex justify-end space-x-3">
           <Button
+            type="button"
             variant="secondary"
             onClick={(e) => {
               e.stopPropagation();
+              e.preventDefault();
               onCancel();
             }}
           >
             Cancel
           </Button>
           <Button
+            type="button"
             variant="default"
-            onClick={onConfirm}
+            onClick={(e) => {
+              e.stopPropagation();
+              e.preventDefault();
+              onConfirm(e);
+            }}
             className=" bg-red-500 hover:bg-red-600"
           >
             {loading ? "Deleting..." : "Confirm"}

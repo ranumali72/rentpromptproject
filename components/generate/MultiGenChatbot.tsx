@@ -3420,49 +3420,25 @@ export const MultiGenChatbot = ({
                                           {/* <span className="text-[10px] text-muted-foreground">{m.provider}</span> */}
                                         </div>
                                       </div>
-                                      {m.cost === 0 ? (
+                                      {m.type === "image" && m.baseImageRate ? (
+                                        <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">
+                                          {parseFloat(m.baseImageRate.toFixed(2))}/img
+                                        </span>
+                                      ) : (m.type === "audio" || m.type === "video") && m.costPerSecond ? (
+                                        <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">
+                                          {parseFloat(m.costPerSecond.toFixed(2))}/sec
+                                        </span>
+                                      ) : m.type === "text" && m.outputTokenRate ? (
+                                        <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">
+                                          {parseFloat(m.outputTokenRate.toFixed(2))}/1K
+                                        </span>
+                                      ) : m.cost === 0 ? (
                                         <span className="text-[10px] bg-emerald-500/10 text-emerald-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">
                                           Free
                                         </span>
-                                      ) : m.type === "image" &&
-                                        m.baseImageRate ? (
-                                        <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">
-                                          {parseFloat(
-                                            (
-                                              m.baseImageRate +
-                                              (m.commision || 0)
-                                            ).toFixed(2),
-                                          )}
-                                          /img
-                                        </span>
-                                      ) : (m.type === "audio" ||
-                                          m.type === "video") &&
-                                        m.costPerSecond ? (
-                                        <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">
-                                          {parseFloat(
-                                            (
-                                              m.costPerSecond +
-                                              (m.commision || 0)
-                                            ).toFixed(2),
-                                          )}
-                                          /sec
-                                        </span>
-                                      ) : m.type === "text" &&
-                                        m.outputTokenRate ? (
-                                        <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">
-                                          {parseFloat(
-                                            (
-                                              m.outputTokenRate +
-                                              (m.commision || 0)
-                                            ).toFixed(2),
-                                          )}
-                                          /1K
-                                        </span>
                                       ) : (
                                         <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">
-                                          {parseFloat(
-                                            (m.cost || 0).toFixed(2),
-                                          )}
+                                          {parseFloat(m.cost.toFixed(2))}
                                         </span>
                                       )}
                                     </DropdownMenuItem>
@@ -3795,67 +3771,25 @@ export const MultiGenChatbot = ({
                                       </div>
 
                                       {/* Dynamic Pricing Display - Prioritize Usage Based */}
-                                      {m.type === "text" &&
-                                      (m.inputTokenRate ||
-                                        m.outputTokenRate) ? (
+                                      {m.type === "text" && (m.inputTokenRate || m.outputTokenRate) ? (
                                         <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
-                                          <Image
-                                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                            alt="Joules"
-                                            width={10}
-                                            height={10}
-                                            className="object-contain"
-                                          />
+                                          <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={10} height={10} className="object-contain" />
                                           <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                                            {parseFloat(
-                                              (
-                                                (m.outputTokenRate ||
-                                                  m.inputTokenRate) +
-                                                (m.commision || 0)
-                                              ).toFixed(2),
-                                            )}
-                                            /1K
+                                            {parseFloat((m.outputTokenRate || m.inputTokenRate || 0).toFixed(2))}/1K
                                           </span>
                                         </div>
-                                      ) : m.type === "image" &&
-                                        m.baseImageRate ? (
+                                      ) : m.type === "image" && m.baseImageRate ? (
                                         <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
-                                          <Image
-                                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                            alt="Joules"
-                                            width={10}
-                                            height={10}
-                                            className="object-contain"
-                                          />
+                                          <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={10} height={10} className="object-contain" />
                                           <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                                            {parseFloat(
-                                              (
-                                                m.baseImageRate +
-                                                (m.commision || 0)
-                                              ).toFixed(2),
-                                            )}
-                                            /img
+                                            {parseFloat(m.baseImageRate.toFixed(2))}/img
                                           </span>
                                         </div>
-                                      ) : (m.type === "audio" ||
-                                          m.type === "video") &&
-                                        m.costPerSecond ? (
+                                      ) : (m.type === "audio" || m.type === "video") && m.costPerSecond ? (
                                         <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
-                                          <Image
-                                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                            alt="Joules"
-                                            width={10}
-                                            height={10}
-                                            className="object-contain"
-                                          />
+                                          <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={10} height={10} className="object-contain" />
                                           <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                                            {parseFloat(
-                                              (
-                                                m.costPerSecond +
-                                                (m.commision || 0)
-                                              ).toFixed(2),
-                                            )}
-                                            /sec
+                                            {parseFloat(m.costPerSecond.toFixed(2))}/sec
                                           </span>
                                         </div>
                                       ) : m.cost === 0 ? (
@@ -3864,17 +3798,9 @@ export const MultiGenChatbot = ({
                                         </span>
                                       ) : (
                                         <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
-                                          <Image
-                                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                            alt="Joules"
-                                            width={10}
-                                            height={10}
-                                            className="object-contain"
-                                          />
+                                          <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={10} height={10} className="object-contain" />
                                           <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                                            {parseFloat(
-                                              (m.cost || 0).toFixed(2),
-                                            )}
+                                            {parseFloat(m.cost.toFixed(2))}
                                           </span>
                                         </div>
                                       )}

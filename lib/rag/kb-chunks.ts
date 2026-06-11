@@ -186,8 +186,8 @@ export const KB_CHUNKS = [
   {
     id: "feature_ai_studio",
     category: "platform",
-    content: "RentPrompts AI Studio at rentprompts.ai is the builder platform for advanced creators. No code AI agent and app builder. Team collaboration and role management. Bounties for posting challenges or earning. Models marketplace. API access for developers. Same login as rentprompts.com.",
-    metadata: { url: "https://rentprompts.ai", btn: "Open AI Studio" }
+    content: "RentPrompts AI App builder lets you create no-code AI-powered apps directly on RentPrompts. Build text, image, audio, or video apps. Set them as public or private. Manage all your AI Apps from the dashboard. Use your RentPrompts account to create, edit, and publish AI Apps.",
+    metadata: { url: "/dashboard/create/ai-app", btn: "Create AI App" }
   },
   {
     id: "feature_ai_academy",

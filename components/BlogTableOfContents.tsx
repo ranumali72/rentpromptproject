@@ -146,7 +146,7 @@ const BlogTableOfContents = ({
                 <li
                   key={h.id}
                   style={{ paddingLeft: `${indent}px` }}
-                  className={isSubheading ? "border-l border-border ml-2" : ""}
+                  className={isSubheading ? "ml-2" : ""}
                 >
                   <a
                     href={`#${h.id}`}

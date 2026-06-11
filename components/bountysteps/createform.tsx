@@ -331,10 +331,14 @@ export default function CreateBountyForm() {
   const today = new Date().toISOString().split('T')[0]
   const getStorageKey = () => (id ? 'editFormData' : 'createFormData')
 
-  // Hide dashboard footer while this form is mounted
+  // Hide dashboard footer while this form is mounted (only if a separate
+  // footer element actually exists as a sibling — otherwise lastElementChild
+  // is the page content itself and hiding it blanks the whole form)
   useEffect(() => {
     const container = document.getElementById('dashboard-scroll-container')
-    const footer = container?.lastElementChild as HTMLElement | null
+    const footer = container && container.children.length > 1
+      ? (container.lastElementChild as HTMLElement | null)
+      : null
     if (footer) footer.style.display = 'none'
     return () => { if (footer) footer.style.display = '' }
   }, [])

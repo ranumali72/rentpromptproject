@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import remarkGfm from "remark-gfm";
@@ -22,6 +22,7 @@ import { UpdatedTextArea } from "../ui/updatedTextArea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useAuthGuard } from "@/app/hooks/use-auth-guard";
@@ -41,6 +42,9 @@ import VideoUploader from "@/components/ui/VideoUploader";
 interface RentFormProps {
   rapp: any;
   user: User;
+  onRunStarted?: (runType?: 'creator_run' | 'user_purchase') => void;
+  onRunCompleted?: (sessionDuration?: number) => void;
+  onFormInteraction?: () => void;
 }
 
 const formatVarName = (name: string): string => {
@@ -73,7 +77,7 @@ const getVarDescription = (
   return desc;
 };
 
-const RentForm = ({ rapp, user }: RentFormProps) => {
+const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction }: RentFormProps) => {
   const [output, setOutput] = useState<string | undefined>();
   const [data, setData] = useState<string | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
@@ -101,6 +105,17 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const { user: contextUser } = useUser();
   const activeUser = contextUser || user;
   const formRef = useRef<HTMLFormElement>(null);
+  const runStartTimeRef = useRef<number | null>(null);
+  const interactionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleFormInteraction = useCallback(() => {
+    if (!onFormInteraction) return;
+    if (interactionTimerRef.current) clearTimeout(interactionTimerRef.current);
+    interactionTimerRef.current = setTimeout(() => {
+      onFormInteraction();
+      interactionTimerRef.current = null;
+    }, 1500);
+  }, [onFormInteraction]);
 
   // Recovery logic for OAuth reloads
   useEffect(() => {
@@ -410,6 +425,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         ...(base64Video ? { video: base64Video } : {}),
       };
 
+      // Track: user passed all validation — API call is imminent
+      runStartTimeRef.current = Date.now();
+      onRunStarted?.();
+
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/run/${rapp.id}`,
         payload,
@@ -507,6 +526,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       if (response.ok) {
         toast.success("App Run Successful and Credits have been deducted.");
+        const sessionDuration = runStartTimeRef.current
+          ? Math.round((Date.now() - runStartTimeRef.current) / 1000)
+          : undefined;
+        onRunCompleted?.(sessionDuration);
       } else {
         toast.error(result.message);
       }
@@ -1165,6 +1188,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           will-change:transform
         "
           onSubmit={handleOnSubmit}
+          onInput={handleFormInteraction}
         >
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -1176,14 +1200,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
               </p>
             </div>
             {user && rapp.creatorId === user?.id && (
-              <a
-                href={`https://rentprompts.ai/dashboard/projects`}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href={`/dashboard/create/ai-app?Id=${rapp.id}`}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/60 text-muted-foreground transition hover:text-foreground"
               >
                 <Pencil size={18} />
-              </a>
+              </Link>
             )}
           </div>
 
