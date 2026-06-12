@@ -1199,7 +1199,8 @@ const TestRunPanel: React.FC<Props> = ({
           )}
 
           {/* ── Image upload ── */}
-          {selectedModel?.mediaCapabilities?.image?.acceptsInput && (
+          {(selectedModel?.mediaCapabilities?.image?.acceptsInput ||
+            formData?.mediaCapabilities?.image?.optional) && (
             <div className="md:px-4 py-2.5 border-b border-border/60">
               <input
                 ref={imgRef}
