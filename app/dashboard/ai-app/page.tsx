@@ -113,7 +113,7 @@ function AppCard({ app, onDelete }: { app: AiApp; onDelete: (app: AiApp) => void
     <div
       className="group relative rounded-2xl border border-border bg-card overflow-hidden hover:border-border/80 hover:shadow-lg hover:shadow-black/10 transition-all duration-200 cursor-pointer"
       onClick={() => {
-        if (app.slug) window.open(`/ai-apps/${app.slug}`, '_blank')
+        if (app.slug) window.open(`/ai-apps/${app.slug}?from=${encodeURIComponent('/dashboard/ai-app')}`, '_blank')
         else toast.info('This app is still drafting and has no preview link yet.')
       }}
     >
@@ -186,7 +186,7 @@ function AppCard({ app, onDelete }: { app: AiApp; onDelete: (app: AiApp) => void
           <button
             onClick={(e) => {
               e.stopPropagation()
-              if (app.slug) window.open(`/ai-apps/${app.slug}`, '_blank')
+              if (app.slug) window.open(`/ai-apps/${app.slug}?from=${encodeURIComponent('/dashboard/ai-app')}`, '_blank')
               else toast.info('This app is still drafting and has no preview link yet.')
             }}
             className="h-8 px-3 flex items-center gap-1.5 rounded-lg bg-secondary border border-border text-xs font-semibold text-foreground hover:bg-secondary/80 transition-all"
