@@ -71,62 +71,64 @@ export const TextOutputFormatter: React.FC<TextOutputFormatterProps> = ({ conten
   const processedContent = content;
 
   return (
-    <div className="prose-container">
+    <div className="prose-container w-full min-w-0 break-words [overflow-wrap:anywhere]">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeSanitize]}
         components={{
-          // Headings
           h1: ({ children }) => (
-            <h1 className="text-2xl font-bold text-foreground mt-6 mb-4 pb-2 border-b border-border/30">
+            <h1 className="text-2xl font-bold text-foreground mt-6 mb-4 pb-2 border-b border-border/30 w-full min-w-0 break-words whitespace-pre-wrap first:mt-0 last:mb-0">
               {children}
             </h1>
           ),
           h2: ({ children }) => (
-            <h2 className="text-xl font-bold text-foreground mt-6 mb-3 pb-2 border-b border-border/20">
+            <h2 className="text-xl font-bold text-foreground mt-6 mb-3 pb-2 border-b border-border/20 w-full min-w-0 break-words whitespace-pre-wrap first:mt-0 last:mb-0">
               {children}
             </h2>
           ),
           h3: ({ children }) => (
-            <h3 className="text-lg font-semibold text-foreground mt-5 mb-2 flex items-center gap-2">
-              <span className="w-1 h-5 bg-white/20 rounded-full" />
-              {children}
+            <h3 className="text-lg font-semibold text-foreground mt-5 mb-2 flex items-center gap-2 w-full min-w-0 first:mt-0 last:mb-0">
+              <span className="w-1 h-5 bg-white/20 rounded-full shrink-0" />
+              <span className="flex-1 min-w-0 break-words whitespace-pre-wrap">{children}</span>
             </h3>
           ),
           h4: ({ children }) => (
-            <h4 className="text-base font-semibold text-foreground mt-4 mb-2">
+            <h4 className="text-base font-semibold text-foreground mt-4 mb-2 w-full min-w-0 break-words whitespace-pre-wrap first:mt-0 last:mb-0">
               {children}
             </h4>
           ),
 
           // Paragraphs
           p: ({ children }) => (
-            <p className="text-foreground/90 leading-7 my-3">
+            <p
+              className="text-foreground/90 leading-7 my-3 break-words whitespace-pre-wrap [overflow-wrap:anywhere] w-full min-w-0 first:mt-0 last:mb-0"
+              style={{ overflowWrap: "anywhere", wordBreak: "break-word" }}
+            >
               {children}
             </p>
           ),
 
           // Lists
           ul: ({ children }) => (
-            <ul className="my-3 space-y-2 pl-1">
+            <ul className="my-3 space-y-2 pl-1 first:mt-0 last:mb-0">
               {children}
             </ul>
           ),
           ol: ({ children }) => (
-            <ol className="my-3 space-y-2 pl-1 list-none counter-reset-item">
+            <ol className="my-3 space-y-2 pl-1 list-none counter-reset-item first:mt-0 last:mb-0">
               {children}
             </ol>
           ),
           li: ({ children, ordered, index }: any) => (
-            <li className="flex items-start gap-3 text-foreground/90 leading-7">
+            <li className="flex items-start gap-3 text-foreground/90 leading-7 w-full min-w-0">
               {ordered !== undefined ? (
-                <span className="text-white/40 font-bold text-sm min-w-[1.5rem] mt-0.5">
+                <span className="text-white/40 font-bold text-sm min-w-[1.5rem] mt-0.5 shrink-0">
                   {(index || 0) + 1}.
                 </span>
               ) : (
                 <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-white/30 shrink-0" />
               )}
-              <span className="flex-1">{children}</span>
+              <span className="flex-1 min-w-0 break-words whitespace-pre-wrap">{children}</span>
             </li>
           ),
 

@@ -49,7 +49,7 @@ function BlogResultClient() {
     return (
       <>
         <TopHeader user={user} title="Review" />
-        <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] py-10 px-4">
+        <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] py-6 px-4">
           <div className="w-full max-w-lg space-y-4 border p-4 rounded-xl">
             <div className="h-6 w-40 bg-gray-400 rounded-md animate-pulse" />
             <div className="h-4 w-3/4 bg-gray-400 rounded-md animate-pulse" />

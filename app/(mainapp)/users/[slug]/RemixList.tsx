@@ -30,7 +30,7 @@ const RemixList: React.FC<RemixListProps> = ({
     try {
       const nextPage = page + 1;
       const res = await fetch(
-        `${apiEndpoint}/${userId}?page=${nextPage}&limit=10`
+        `${apiEndpoint}/${userId}?page=${nextPage}&limit=12`
       );
       const data = await res.json();
 
@@ -50,10 +50,7 @@ const RemixList: React.FC<RemixListProps> = ({
 
   return (
     <>
-      <div className="flex gap-2 items-center">
-        <Sparkles className="w-5 h-5 sm:w-6 sm:h-6" />
-        <div className="sm:text-3xl text-2xl font-medium">Remixes</div>
-      </div>
+
       <div>
         {items.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">

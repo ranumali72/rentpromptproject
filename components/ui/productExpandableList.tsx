@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import GlobalCard from "@/app/card";
-import { Loader2 } from "lucide-react";
+import { Loader2, Package } from "lucide-react";
 
 const ProductExpandableList = ({ initialItems, user, totalDocs, userId, apiEndpoint }) => {
   const [items, setItems] = useState(initialItems || []);
@@ -14,7 +14,7 @@ const ProductExpandableList = ({ initialItems, user, totalDocs, userId, apiEndpo
     setLoading(true);
     try {
       const nextPage = page + 1;
-      const res = await fetch(`${apiEndpoint}/${userId}?page=${nextPage}&limit=10`);
+      const res = await fetch(`${apiEndpoint}/${userId}?page=${nextPage}&limit=12`);
       const data = await res.json();
       
       if (data.docs && data.docs.length > 0) {
@@ -33,6 +33,7 @@ const ProductExpandableList = ({ initialItems, user, totalDocs, userId, apiEndpo
 
   return (
     <div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {items.map((item, i) => {
           if (!item) return null

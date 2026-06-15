@@ -9,6 +9,7 @@ interface EditorialImageProps {
   iconPath: string;
   isProducts: boolean;
   num: string;
+  priority?: boolean;
 } 
 
 const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://assets.rentprompts.com";
@@ -30,7 +31,7 @@ const CARD_IMAGES: Record<string, string> = {
   "talent": "https://assets.rentprompts.com/talent-186fe0278166.webp",
 };
 
-export default function EditorialImage({ slug, title, iconPath, isProducts, num }: EditorialImageProps) {
+export default function EditorialImage({ slug, title, iconPath, isProducts, num, priority = false }: EditorialImageProps) {
   const [failed, setFailed] = useState(false);
   const imageSrc = CARD_IMAGES[slug] ?? `${R2_BASE}/images/${slug}.png`;
 
@@ -42,6 +43,7 @@ export default function EditorialImage({ slug, title, iconPath, isProducts, num 
           alt={title}
           fill
           sizes="(min-width: 1024px) 40vw, 100vw"
+          priority={priority}
           className="object-cover opacity-90 transition duration-700 group-hover:scale-[1.015]"
           onError={() => setFailed(true)}
         />

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, X, ChevronLeft, ChevronRight } from "lucide-react";
 import DescriptionToggle from "@/components/DescriptionToggle";
 import StarRating from "@/components/RatingStar";
-import AiAppShareButton from "@/components/AiAppShareButton";
+import ShareButton from "@/components/ui/ShareButton";
 import ScrollAnimations from "@/components/ScrollAnimations";
 import { cn } from "@/lib/utils";
 import AiAppCommentsSection from "@/components/AiAppCommentsSection";
@@ -21,6 +21,7 @@ import { BackButton } from "./ui/helper/backbutton";
 import { useTrackView } from "@/app/hooks/use-track-view";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useAuthGuard } from "@/app/hooks/use-auth-guard";
+import { useAiAppAnalytics } from "@/app/hooks/use-ai-app-analytics";
 
 // Skeleton loader component for RentForm
 const RentFormSkeleton = () => (
@@ -125,6 +126,7 @@ const AiAppDetailsClient = ({
   const router = useRouter();
   const { openModal } = useAuthModal();
   const { requireAuth } = useAuthGuard();
+  const analytics = useAiAppAnalytics(rapp.id, rapp.name, rapp.modelType);
 
   // Keyboard navigation for full-image lightbox
   useEffect(() => {
@@ -148,12 +150,21 @@ const AiAppDetailsClient = ({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isFullImageOpen, validUrls.length]);
 
-  // Analytics: Track Views
+  // Analytics: Track Views (backend dedup via views collection)
   useTrackView({
     targetId: rapp.id,
     type: "rapps",
-    enabled: true, // Always track, backend handles dedupe
+    enabled: true,
   });
+
+  // Analytics: AI_APP_VIEWED on mount, AI_APP_ABANDONED on unmount
+  useEffect(() => {
+    analytics.trackViewed();
+    return () => {
+      analytics.trackAbandoned();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleLikeChange = useCallback((nextLikes: number, isLike: boolean) => {
     setLikeCount(nextLikes);
@@ -487,7 +498,7 @@ const AiAppDetailsClient = ({
                   <div className="mb-1.5 -mt-10 flex justify-start">
                     <BackButton
                       className="mb-0 sm:mb-2"
-                      forceUrl="/marketplace"
+                      fallbackUrl="/marketplace"
                     />
                   </div>
                   <div className="overflow-hidden rounded-2xl bg-accent shadow-lg">
@@ -624,10 +635,11 @@ const AiAppDetailsClient = ({
                           isInitiallyLiked={liked}
                           onLikeChange={handleLikeChange}
                         />
-                        <AiAppShareButton
-                          appName={rapp.name}
-                          appUrl={`${process.env.NEXT_PUBLIC_SITE_URL ?? process.env.PAYLOAD_PUBLIC_SITE_URL ?? "https://rentprompts.ai"}/ai-apps/${rapp.slug}`}
-                          appImage={validUrls?.[0]}
+                        <ShareButton
+                          title={rapp.name}
+                          url={`${process.env.NEXT_PUBLIC_SERVER_URL}/ai-apps/${rapp.slug}`}
+                          headerText="Share this app"
+                          shareText="Check out this AI app:"
                         />
                       </div>
                     </div>
@@ -686,7 +698,13 @@ const AiAppDetailsClient = ({
                 ref={generateSectionRef}
                 className="rounded-none border-none bg-transparent shadow-none md:rounded-3xl md:border md:border-border/60 md:bg-card md:shadow-xl md:card-border-enhanced"
               >
-                <RentForm rapp={rapp} user={user} />
+                <RentForm
+                  rapp={rapp}
+                  user={user}
+                  onRunStarted={analytics.trackStarted}
+                  onRunCompleted={analytics.trackCompleted}
+                  onFormInteraction={analytics.trackInteraction}
+                />
               </div>
               <p className="text-center text-sm text-muted-foreground">
                 Need help?

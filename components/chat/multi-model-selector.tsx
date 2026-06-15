@@ -201,29 +201,27 @@ export default function MultiModelSelector({
                     <div className="flex flex-col truncate">
                       <span className="font-medium truncate text-sm">{model.name}</span>
                       <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                        {model.cost === 0 ? (
-                          "Free"
-                        ) : model.inputTokenRate || model.outputTokenRate ? (
+                        {model.inputTokenRate || model.outputTokenRate ? (
                           <>
-                            {model.outputTokenRate ?? model.inputTokenRate}/1K
-                            <Image
-                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                              alt="Coin"
-                              width={9}
-                              height={9}
-                              className="object-contain opacity-80"
-                            />
+                            {parseFloat((model.outputTokenRate ?? model.inputTokenRate ?? 0).toFixed(2))}/1K
+                            <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" width={9} height={9} className="object-contain opacity-80" />
                           </>
+                        ) : model.baseImageRate ? (
+                          <>
+                            {parseFloat(model.baseImageRate.toFixed(2))}/img
+                            <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" width={9} height={9} className="object-contain opacity-80" />
+                          </>
+                        ) : model.costPerSecond ? (
+                          <>
+                            {parseFloat(model.costPerSecond.toFixed(2))}/sec
+                            <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" width={9} height={9} className="object-contain opacity-80" />
+                          </>
+                        ) : model.cost === 0 ? (
+                          "Free"
                         ) : (
                           <>
-                            {model.cost}
-                            <Image
-                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                              alt="Coin"
-                              width={9}
-                              height={9}
-                              className="object-contain opacity-80"
-                            />
+                            {parseFloat((model.cost || 0).toFixed(2))}
+                            <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" width={9} height={9} className="object-contain opacity-80" />
                           </>
                         )}
                         {isDisabledByImage && (

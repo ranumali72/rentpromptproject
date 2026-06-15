@@ -853,43 +853,11 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 >
                   {showCostInfo ? (
                     <>
-                      {isAIApp &&
-                      costPerSecond > 0 &&
-                      (settings?.seconds_total || settings?.duration || 0) >
-                        0 &&
-                      (modelType === "video" || modelType === "audio") ? (
-                        (() => {
-                          const duration =
-                            settings?.seconds_total || settings?.duration || 0;
-                          const estimated = costPerSecond * duration;
-                          const commissionPrice = commission * duration;
-                          const rappCost =
-                            estimated + commissionPrice + appCost;
-                          return (
-                            <Badge
-                              className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm"
-                              variant="secondary"
-                            >
-                              <span className="inline-flex justify-center items-center gap-2 rounded text-sm font-bold ">
-                                <Image
-                                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                  alt="Coin"
-                                  width={14}
-                                  height={14}
-                                />
-                                {Number.isInteger(rappCost)
-                                  ? rappCost
-                                  : rappCost.toFixed(1)}
-                              </span>
-                            </Badge>
-                          );
-                        })()
-                      ) : (
-                        <Badge
-                          className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm"
-                          variant="secondary"
-                        >
-                          {finalPrice === 0 ? (
+                      <Badge
+                        className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm"
+                        variant="secondary"
+                      >
+                        {finalPrice === 0 ? (
                             <span className="text-green-200 mr-1">Free</span>
                           ) : isWorkshop || rupee ? (
                             <span className="inline-flex items-center gap-1 rounded text-sm font-bold">
@@ -909,8 +877,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                                 : finalPrice}
                             </span>
                           )}
-                        </Badge>
-                      )}
+                      </Badge>
                     </>
                   ) : (
                     (modelName || organization) && (

@@ -17,7 +17,6 @@ interface Model {
   cost: number;
   video?: { url: string };
   imageinput: string;
-  commision: number;
   enablePrompt: boolean;
   provider: {
     text: string;
@@ -429,7 +428,8 @@ const SerializeModel = (model: Model, user: any, id: string) => {
       return;
     }
 
-    if (user.coinBalance <= model.cost) {
+    const modelTotalCost = Number(model.cost);
+    if (user.coinBalance <= modelTotalCost) {
       toast.error("Insufficient coin balance to run this model");
       return;
     }
@@ -549,10 +549,7 @@ const SerializeModel = (model: Model, user: any, id: string) => {
       <div className="bg-indigo-600 h-fit min-h-96 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg">
         <div className="flex justify-between items-center mb-2 px-4">
           <h2 className="text-xl font-bold">{model.name}</h2>
-          <span className="text-sm">Cost: {model.cost} coins</span>
-          <span className="text-sm">
-            Commission: {model.commision} commission
-          </span>
+          <span className="text-sm">Cost: {parseFloat(Number(model.cost).toFixed(2))} coins</span>
         </div>
 
         <div className="px-4 mb-4">

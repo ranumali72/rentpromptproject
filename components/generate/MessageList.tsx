@@ -128,6 +128,7 @@ interface MessageListProps {
   scrollToBottomRef: React.RefObject<HTMLDivElement>;
   activeTab?: string;
   selectedModel?: any; // For image pinning validation
+  fullWidth?: boolean; // Allow full width output
 }
 
 const MediaLoadingPlaceholder = ({
@@ -323,6 +324,7 @@ export const MessageList = memo(function MessageList({
   scrollToBottomRef,
   activeTab,
   selectedModel,
+  fullWidth = false,
 }: MessageListProps) {
   const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -349,21 +351,27 @@ export const MessageList = memo(function MessageList({
   };
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-3 md:px-4 pt-20 md:pt-4 pb-4 space-y-6 w-full md:max-w-5xl mx-auto z-10">
+    <div 
+      className={cn(
+        "flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar px-3 md:px-4 space-y-6 w-full mx-auto z-10",
+        fullWidth ? "py-0 max-w-full" : "pt-20 md:pt-4 pb-4 md:max-w-5xl"
+      )}
+    >
       {(messages || []).map((msg, idx) => (
         <div
           key={idx}
           className={cn(
-            "flex flex-col gap-1 animate-in fade-in slide-in-from-bottom-2",
+            "flex flex-col gap-1 min-w-0 w-full animate-in fade-in slide-in-from-bottom-2",
             msg.role === "user" ? "items-end" : "items-start",
           )}
         >
           {/* Content Bubble */}
           <div
             className={cn(
-              "rounded-2xl shadow-sm max-w-[95%] md:max-w-[85%]",
+              "rounded-2xl shadow-sm w-full min-w-0",
+              !fullWidth ? "max-w-[95%] md:max-w-[85%]" : "max-w-full",
               msg.role === "user"
-                ? "bg-transparent border-0 shadow-none p-0 text-white flex flex-col items-end w-full"
+                ? "bg-transparent border-0 shadow-none p-0 text-white flex flex-col items-end"
                 : msg.type === "image" ||
                     msg.type === "audio" ||
                     msg.type === "video"
@@ -486,9 +494,12 @@ export const MessageList = memo(function MessageList({
 
             {/* Assistant Content based on Type */}
             {msg.role === "assistant" && (
-              <div className="w-full">
+              <div className="w-full min-w-0 max-w-full">
                 {msg.type === "text" && (
-                  <div className="relative min-h-[2rem]">
+                  <div
+                    className="relative min-h-[2rem] min-w-0 max-w-full break-words [overflow-wrap:anywhere]"
+                    style={{ overflowWrap: "anywhere", wordBreak: "break-word" }}
+                  >
                     {/* Web Sources - show above content */}
                     {msg.sources && msg.sources.length > 0 && (
                       <WebSearchSources
@@ -552,7 +563,8 @@ export const MessageList = memo(function MessageList({
                           const isValidUrl =
                             msg.content &&
                             typeof msg.content === "string" &&
-                            msg.content.startsWith("http");
+                            (msg.content.startsWith("http") ||
+                              msg.content.startsWith("data:image"));
                           return !isValidUrl;
                         })() ? (
                           <motion.div

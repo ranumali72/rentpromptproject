@@ -7,7 +7,12 @@ import { Eyebrow, LongArrowRight } from "../business/_components/ui";
 import CtaButton from "../business/_components/CtaButton";
 
 export async function generateMetadata() {
-  return await getPageMetadata("aboutus");
+  return await getPageMetadata(
+    "aboutus",
+    "About Us — RentPrompts",
+    "Learn about RentPrompts, our mission, core values, leadership team, and our global community of AI creators and builders on demand.",
+    "/aboutus"
+  );
 }
 
 const WRAP = "mx-auto max-w-[1180px] px-8 max-[720px]:px-5";
