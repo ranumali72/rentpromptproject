@@ -123,6 +123,7 @@ export const DesktopSidebar = ({
         top: isDashboard ? "0px" : "80px",
         height: isDashboard ? "100vh" : "calc(100vh - 80px)",
       }}
+      initial={false}
       animate={{
         width:
           isDashboard && animate
@@ -244,6 +245,7 @@ export const SidebarLink = ({
         {link.icon}
       </motion.div>
       <MotionSpan
+        initial={false}
         animate={{
           opacity: animate ? (open ? 1 : 0) : 1,
           width: animate ? (open ? "auto" : "0px") : "auto",

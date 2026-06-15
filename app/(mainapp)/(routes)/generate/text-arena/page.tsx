@@ -48,7 +48,7 @@ import { PromptSuggestions } from "@/components/generate/PromptSuggestions";
 
 type ModelBehaviorOverrides = Record<string, any>;
 
-const FREE_TEXT_TOKEN_LIMIT = 250000;
+const FREE_TEXT_TOKEN_LIMIT = 100000;
 
 interface ComparisonOutputState {
   modelId: string;
@@ -2773,8 +2773,8 @@ const Chatgpt = () => {
                       </div>
 
                       {/* FREE TIER USAGE INDICATOR */}
-                      {user && (user as any)?.isVerified && (user as any)?.freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT && (
-                        <div className="flex justify-center mt-4">
+                      <div className="flex justify-center mt-4 min-h-[28px]">
+                        {user && (user as any)?.isVerified && (user as any)?.freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT && (
                           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] md:text-xs">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                             <span className="text-emerald-600 dark:text-emerald-400 font-medium">
@@ -2786,8 +2786,8 @@ const Chatgpt = () => {
                               K/{FREE_TEXT_TOKEN_LIMIT / 1000}K tokens left
                             </span>
                           </div>
-                        </div>
-                      )}
+                        )}
+                      </div>
 
                       {/* VERIFICATION PROMPT FOR UNVERIFIED USERS */}
                       {user && !(user as any)?.isVerified && (
@@ -2926,8 +2926,8 @@ const Chatgpt = () => {
                     <div className="py-1 bg-transparent">
                       <div className="max-w-4xl mx-auto px-2 z-[60] relative">
                         {/* FREE TIER USAGE INDICATOR */}
-                        {user && (user as any)?.isVerified && (user as any)?.freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT && (
-                          <div className="flex justify-center mb-2">
+                        <div className="flex justify-center mb-2 min-h-[26px]">
+                          {user && (user as any)?.isVerified && (user as any)?.freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT && (
                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px]">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                               <span className="text-emerald-600 dark:text-emerald-400 font-medium">
@@ -2939,8 +2939,8 @@ const Chatgpt = () => {
                                 K/{FREE_TEXT_TOKEN_LIMIT / 1000}K tokens left
                               </span>
                             </div>
-                          </div>
-                        )}
+                          )}
+                        </div>
 
                         {/* VERIFICATION PROMPT FOR UNVERIFIED USERS */}
                         {user && !(user as any)?.isVerified && (

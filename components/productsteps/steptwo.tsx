@@ -675,6 +675,7 @@ export const Step2 = ({ prevStep, formData, setFormData, errors, setErrors }) =>
                   }}
                   modules={quillModules}
                   formats={quillFormats}
+                  scrollingContainer="#dashboard-scroll-container"
                   placeholder="What makes this product unique? Who is it for? Include key features..."
                   theme="snow"
                   className="text-white text-base [&>.ql-container]:min-h-[120px] [&>.ql-container]:!border-none [&>.ql-container]:rounded-b-2xl [&_button]:!text-white [&_button:hover]:!text-[hsl(var(--primary))]"

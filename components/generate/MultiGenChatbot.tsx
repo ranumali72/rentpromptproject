@@ -916,9 +916,7 @@ export const MultiGenChatbot = ({
       });
       const redirectOverrides = pendingRedirectSettingsRef.current;
       setModelSettings(
-        redirectOverrides
-          ? { ...defaults, ...redirectOverrides }
-          : defaults,
+        redirectOverrides ? { ...defaults, ...redirectOverrides } : defaults,
       );
       if (redirectOverrides) {
         pendingRedirectSettingsRef.current = null;
@@ -969,12 +967,16 @@ export const MultiGenChatbot = ({
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    const maxImages = selectedModel?.mediaCapabilities?.image?.multipleImages ? (selectedModel?.mediaCapabilities?.image?.maxInputImages || 1) : 1;
+    const maxImages = selectedModel?.mediaCapabilities?.image?.multipleImages
+      ? selectedModel?.mediaCapabilities?.image?.maxInputImages || 1
+      : 1;
     const remainingSlots = maxImages - attachedImages.length;
-    
+
     if (remainingSlots <= 0) {
-      toast.error(`You can only upload up to ${maxImages} images for this model.`);
-      e.target.value = '';
+      toast.error(
+        `You can only upload up to ${maxImages} images for this model.`,
+      );
+      e.target.value = "";
       return;
     }
 
@@ -987,16 +989,16 @@ export const MultiGenChatbot = ({
           reader.onloadend = () => resolve(reader.result as string);
           reader.readAsDataURL(file);
         });
-      })
+      }),
     );
 
     setAttachedImages((prev) => {
       const combined = [...prev, ...newImages];
       return combined.slice(0, maxImages);
     });
-    
+
     // Clear the input so the same file can be uploaded again if removed
-    e.target.value = '';
+    e.target.value = "";
   };
 
   // Video upload handler - uploads to R2 and stores URL
@@ -1065,7 +1067,13 @@ export const MultiGenChatbot = ({
       return;
     }
 
-    const allowedTypes = ["audio/mpeg", "audio/mp3", "audio/wav", "audio/ogg", "audio/x-m4a"];
+    const allowedTypes = [
+      "audio/mpeg",
+      "audio/mp3",
+      "audio/wav",
+      "audio/ogg",
+      "audio/x-m4a",
+    ];
     if (!allowedTypes.includes(file.type)) {
       toast.error(
         "Only MP3, WAV, OGG, and M4A audio files are supported. Please convert your audio and try again.",
@@ -1356,7 +1364,12 @@ export const MultiGenChatbot = ({
       return;
     }
 
-    if (!effectivePrompt.trim() && allImages.length === 0 && !attachedVideo && !attachedAudio) {
+    if (
+      !effectivePrompt.trim() &&
+      allImages.length === 0 &&
+      !attachedVideo &&
+      !attachedAudio
+    ) {
       toast.error("Please enter a prompt or upload an image/video/audio.");
       return;
     }
@@ -1387,17 +1400,29 @@ export const MultiGenChatbot = ({
       !attachedAudio;
 
     // Validate multiple images count
-    if (selectedModel?.mediaCapabilities?.image?.multipleImages && selectedModel?.mediaCapabilities?.image?.maxInputImages && allImages.length > selectedModel?.mediaCapabilities?.image?.maxInputImages) {
-      toast.error(`This model accepts at most ${selectedModel?.mediaCapabilities?.image?.maxInputImages} images. Please remove some images.`);
+    if (
+      selectedModel?.mediaCapabilities?.image?.multipleImages &&
+      selectedModel?.mediaCapabilities?.image?.maxInputImages &&
+      allImages.length > selectedModel?.mediaCapabilities?.image?.maxInputImages
+    ) {
+      toast.error(
+        `This model accepts at most ${selectedModel?.mediaCapabilities?.image?.maxInputImages} images. Please remove some images.`,
+      );
       return;
     }
     // For multipleImages models, frames (startFrame/endFrame) also satisfy the image requirement.
     // Respect the optional flag so we don't force image upload if the model considers it optional.
-    if (selectedModel?.mediaCapabilities?.image?.multipleImages && !selectedModel?.mediaCapabilities?.image?.optional && allImages.length === 0 && !hasAnyFrameOrImage) {
-      toast.error("Please upload at least one image, first frame, or last frame for this model.");
+    if (
+      selectedModel?.mediaCapabilities?.image?.multipleImages &&
+      !selectedModel?.mediaCapabilities?.image?.optional &&
+      allImages.length === 0 &&
+      !hasAnyFrameOrImage
+    ) {
+      toast.error(
+        "Please upload at least one image, first frame, or last frame for this model.",
+      );
       return;
     }
-
 
     if (needsImage && needsVideo) {
       toast.error(
@@ -1430,7 +1455,9 @@ export const MultiGenChatbot = ({
 
     // Check if user has images but model doesn't support images
     const modelSupportsImages =
-      selectedModel?.mediaCapabilities?.image?.acceptsInput || selectedModel?.mediaCapabilities?.image?.optional || selectedModel?.mediaCapabilities?.image?.multipleImages;
+      selectedModel?.mediaCapabilities?.image?.acceptsInput ||
+      selectedModel?.mediaCapabilities?.image?.optional ||
+      selectedModel?.mediaCapabilities?.image?.multipleImages;
     if (allImages.length > 0 && !modelSupportsImages) {
       toast.error(
         "This model does not support image input. Please remove images or select a different model.",
@@ -1440,7 +1467,8 @@ export const MultiGenChatbot = ({
 
     // Check if user has a video attached but model doesn't support video input
     const modelSupportsVideo =
-      selectedModel?.mediaCapabilities?.video?.acceptsInput || selectedModel?.mediaCapabilities?.video?.optional;
+      selectedModel?.mediaCapabilities?.video?.acceptsInput ||
+      selectedModel?.mediaCapabilities?.video?.optional;
     if (attachedVideo && !modelSupportsVideo) {
       toast.error(
         "This model does not support video input. Please remove the video or select a different model.",
@@ -1450,7 +1478,8 @@ export const MultiGenChatbot = ({
 
     // Check if user has audio attached but model doesn't support audio input
     const modelSupportsAudio =
-      selectedModel?.mediaCapabilities?.audio?.acceptsInput || selectedModel?.mediaCapabilities?.audio?.optional;
+      selectedModel?.mediaCapabilities?.audio?.acceptsInput ||
+      selectedModel?.mediaCapabilities?.audio?.optional;
     if (attachedAudio && !modelSupportsAudio) {
       toast.error(
         "This model does not support audio input. Please remove the audio or select a different model.",
@@ -1463,7 +1492,7 @@ export const MultiGenChatbot = ({
     const freeTextTokensUsed = checkUser?.freeTextTokensUsed || 0;
     const freeImageGenerationsUsed = checkUser?.freeImageGenerationsUsed || 0;
 
-    const FREE_TEXT_TOKEN_LIMIT = 250000; // 250K tokens free
+    const FREE_TEXT_TOKEN_LIMIT = 100000; // 100K tokens free
     const FREE_IMAGE_LIMIT = 2; // 2 free image generations
 
     let estimatedCost = 0;
@@ -1473,7 +1502,7 @@ export const MultiGenChatbot = ({
     const selModel = selectedModel as any;
 
     if (activeTab === "text") {
-      // TEXT: Check if within free tier (250K tokens) and verified
+      // TEXT: Check if within free tier (100K tokens) and verified
       if (isVerified && freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT) {
         // User still has free tokens - no charge
         useFreeTier = true;
@@ -1736,16 +1765,14 @@ export const MultiGenChatbot = ({
         if (!response.ok) {
           const errorData = await response.json();
           // Check both `message` (user-friendly, set by our error sanitizer) and `error` (raw fallback)
-          const errorText = errorData.message || errorData.error || "Generation failed";
+          const errorText =
+            errorData.message || errorData.error || "Generation failed";
           toast.error(errorText, { duration: 8000 });
           setIsGenerating(false);
           setIsStreaming(false);
           // Fail the background generation notification
           if (backgroundGenIdRef.current) {
-            failBackgroundGeneration(
-              backgroundGenIdRef.current,
-              errorText,
-            );
+            failBackgroundGeneration(backgroundGenIdRef.current, errorText);
           }
           // Remove the empty assistant message
           setMessages((prev) => prev.slice(0, -1));
@@ -1977,7 +2004,8 @@ export const MultiGenChatbot = ({
         if (!response.ok) {
           const errorData = await response.json();
           // Check both `message` (user-friendly, set by our error sanitizer) and `error` (raw fallback)
-          const errorMessage = errorData.message || errorData.error || "Generation failed";
+          const errorMessage =
+            errorData.message || errorData.error || "Generation failed";
           toast.error(errorMessage, { duration: 8000 });
           setIsGenerating(false);
 
@@ -2079,10 +2107,7 @@ export const MultiGenChatbot = ({
             toast.error(errText, { duration: 8000 });
             setIsGenerating(false);
             if (backgroundGenIdRef.current) {
-              failBackgroundGeneration(
-                backgroundGenIdRef.current,
-                errText,
-              );
+              failBackgroundGeneration(backgroundGenIdRef.current, errText);
             }
             return;
           }
@@ -2423,7 +2448,7 @@ export const MultiGenChatbot = ({
       // FREE TIER TRACKING
       const freeTextTokensUsed = checkUser?.freeTextTokensUsed || 0;
       const freeImageGenerationsUsed = checkUser?.freeImageGenerationsUsed || 0;
-      const FREE_TEXT_TOKEN_LIMIT = 10000000;
+      const FREE_TEXT_TOKEN_LIMIT = 100000;
       const FREE_IMAGE_LIMIT = 2;
       const isVerified = checkUser?.isVerified || false;
 
@@ -2844,10 +2869,75 @@ export const MultiGenChatbot = ({
         className="fixed -bottom-3 md:-bottom-1 left-0 right-0 lg:left-[180px] z-50 px-3"
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
-        <ChatInputArea
-          {...chatInputAreaProps}
-          className="mb-4"
-        />
+        {/* Mobile Free tier pill — above the input */}
+        <div className="flex md:hidden justify-center w-full mb-3 pointer-events-auto min-h-[28px]">
+          {checkUser &&
+            checkUser?.isVerified &&
+            ((activeTab === "text" &&
+              (checkUser?.freeTextTokensUsed || 0) < 100000) ||
+              (activeTab === "image" &&
+                (checkUser?.freeImageGenerationsUsed || 0) < 2)) && (
+              <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#0a0a0f]/80 backdrop-blur-xl border border-emerald-500/10 shadow-sm">
+                {activeTab === "text" && (
+                  <div className="inline-flex items-center gap-1.5 text-xs">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="text-emerald-400 font-medium">
+                      Free:{" "}
+                      {(
+                        (100000 - (checkUser?.freeTextTokensUsed || 0)) /
+                        1000
+                      ).toFixed(0)}
+                      K/100K tokens left
+                    </span>
+                  </div>
+                )}
+                {activeTab === "image" && (
+                  <div className="inline-flex items-center gap-1.5 text-xs">
+                    <span className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
+                    <span className="text-violet-400 font-medium">
+                      Free: {2 - (checkUser?.freeImageGenerationsUsed || 0)}/2
+                      images left
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+        </div>
+        <ChatInputArea {...chatInputAreaProps} className="mb-4" />
+        {/* Desktop Free tier strip — black bar below the input */}
+        {checkUser &&
+        checkUser?.isVerified &&
+        ((activeTab === "text" &&
+          (checkUser?.freeTextTokensUsed || 0) < 100000) ||
+          (activeTab === "image" &&
+            (checkUser?.freeImageGenerationsUsed || 0) < 2)) ? (
+          <div className="hidden md:flex max-w-3xl mx-auto w-full bg-background/95 backdrop-blur-2xl border-x border-b border-white/[0.05] items-center justify-center gap-4 py-1 mb-0 rounded-b-xl min-h-[24px]">
+            {activeTab === "text" && (
+              <div className="inline-flex items-center gap-1.5 text-xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-emerald-400 font-medium">
+                  Free:{" "}
+                  {(
+                    (100000 - (checkUser?.freeTextTokensUsed || 0)) /
+                    1000
+                  ).toFixed(0)}
+                  K/100K tokens left
+                </span>
+              </div>
+            )}
+            {activeTab === "image" && (
+              <div className="inline-flex items-center gap-1.5 text-xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
+                <span className="text-violet-400 font-medium">
+                  Free: {2 - (checkUser?.freeImageGenerationsUsed || 0)}/2
+                  images left
+                </span>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="hidden md:block w-full min-h-[24px] mb-0 pointer-events-none" />
+        )}
       </div>
     );
   }
@@ -3173,7 +3263,8 @@ export const MultiGenChatbot = ({
                 <div className="w-full max-w-3xl animate-in fade-in slide-in-from-bottom-6 duration-700 delay-300">
                   {/* ── WARNING FOR SENSITIVE MODELS (FLOATING ABOVE) ── */}
                   {selectedModel &&
-                    (selectedModel?.mediaCapabilities?.image?.acceptsInput || selectedModel?.mediaCapabilities?.image?.optional) &&
+                    (selectedModel?.mediaCapabilities?.image?.acceptsInput ||
+                      selectedModel?.mediaCapabilities?.image?.optional) &&
                     (selectedModel.slug?.toLowerCase().includes("seedance") ||
                       selectedModel.name?.toLowerCase().includes("seedance")) &&
                     attachedImages.length === 0 &&
@@ -3390,8 +3481,10 @@ export const MultiGenChatbot = ({
                                 <ImageIcon className="w-4 h-4 text-emerald-500" />
                                 <span>Upload Image</span>
                               </DropdownMenuItem>
-                              {(selectedModel?.mediaCapabilities?.video?.acceptsInput ||
-                                selectedModel?.mediaCapabilities?.video?.optional) && (
+                              {(selectedModel?.mediaCapabilities?.video
+                                ?.acceptsInput ||
+                                selectedModel?.mediaCapabilities?.video
+                                  ?.optional) && (
                                 <DropdownMenuItem
                                   onSelect={() =>
                                     videoFileInputRef.current?.click()
@@ -3557,15 +3650,27 @@ export const MultiGenChatbot = ({
                                       </div>
                                       {m.type === "image" && m.baseImageRate ? (
                                         <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">
-                                          {parseFloat(m.baseImageRate.toFixed(2))}/img
+                                          {parseFloat(
+                                            m.baseImageRate.toFixed(2),
+                                          )}
+                                          /img
                                         </span>
-                                      ) : (m.type === "audio" || m.type === "video") && m.costPerSecond ? (
+                                      ) : (m.type === "audio" ||
+                                          m.type === "video") &&
+                                        m.costPerSecond ? (
                                         <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">
-                                          {parseFloat(m.costPerSecond.toFixed(2))}/sec
+                                          {parseFloat(
+                                            m.costPerSecond.toFixed(2),
+                                          )}
+                                          /sec
                                         </span>
-                                      ) : m.type === "text" && m.outputTokenRate ? (
+                                      ) : m.type === "text" &&
+                                        m.outputTokenRate ? (
                                         <span className="text-[10px] bg-amber-500/10 text-amber-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">
-                                          {parseFloat(m.outputTokenRate.toFixed(2))}/1K
+                                          {parseFloat(
+                                            m.outputTokenRate.toFixed(2),
+                                          )}
+                                          /1K
                                         </span>
                                       ) : m.cost === 0 ? (
                                         <span className="text-[10px] bg-emerald-500/10 text-emerald-500 px-1.5 py-0.5 rounded-full whitespace-nowrap">
@@ -3645,8 +3750,10 @@ export const MultiGenChatbot = ({
                               disabled={
                                 !selectedModel ||
                                 !(
-                                  selectedModel?.mediaCapabilities?.image?.acceptsInput ||
-                                  selectedModel?.mediaCapabilities?.image?.optional
+                                  selectedModel?.mediaCapabilities?.image
+                                    ?.acceptsInput ||
+                                  selectedModel?.mediaCapabilities?.image
+                                    ?.optional
                                 )
                               }
                               className="cursor-pointer gap-2"
@@ -3654,8 +3761,10 @@ export const MultiGenChatbot = ({
                               <ImageIcon className="w-4 h-4 text-emerald-500" />
                               <span>Upload Image</span>
                             </DropdownMenuItem>
-                            {(selectedModel?.mediaCapabilities?.video?.acceptsInput ||
-                              selectedModel?.mediaCapabilities?.video?.optional) && (
+                            {(selectedModel?.mediaCapabilities?.video
+                              ?.acceptsInput ||
+                              selectedModel?.mediaCapabilities?.video
+                                ?.optional) && (
                               <DropdownMenuItem
                                 onSelect={() =>
                                   videoFileInputRef.current?.click()
@@ -3756,7 +3865,8 @@ export const MultiGenChatbot = ({
                           disabled={
                             !selectedModel ||
                             !(
-                              selectedModel?.mediaCapabilities?.image?.acceptsInput ||
+                              selectedModel?.mediaCapabilities?.image
+                                ?.acceptsInput ||
                               selectedModel?.mediaCapabilities?.image?.optional
                             )
                           }
@@ -3906,25 +4016,61 @@ export const MultiGenChatbot = ({
                                       </div>
 
                                       {/* Dynamic Pricing Display - Prioritize Usage Based */}
-                                      {m.type === "text" && (m.inputTokenRate || m.outputTokenRate) ? (
+                                      {m.type === "text" &&
+                                      (m.inputTokenRate ||
+                                        m.outputTokenRate) ? (
                                         <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
-                                          <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={10} height={10} className="object-contain" />
+                                          <Image
+                                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                            alt="Joules"
+                                            width={10}
+                                            height={10}
+                                            className="object-contain"
+                                          />
                                           <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                                            {parseFloat((m.outputTokenRate || m.inputTokenRate || 0).toFixed(2))}/1K
+                                            {parseFloat(
+                                              (
+                                                m.outputTokenRate ||
+                                                m.inputTokenRate ||
+                                                0
+                                              ).toFixed(2),
+                                            )}
+                                            /1K
                                           </span>
                                         </div>
-                                      ) : m.type === "image" && m.baseImageRate ? (
+                                      ) : m.type === "image" &&
+                                        m.baseImageRate ? (
                                         <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
-                                          <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={10} height={10} className="object-contain" />
+                                          <Image
+                                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                            alt="Joules"
+                                            width={10}
+                                            height={10}
+                                            className="object-contain"
+                                          />
                                           <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                                            {parseFloat(m.baseImageRate.toFixed(2))}/img
+                                            {parseFloat(
+                                              m.baseImageRate.toFixed(2),
+                                            )}
+                                            /img
                                           </span>
                                         </div>
-                                      ) : (m.type === "audio" || m.type === "video") && m.costPerSecond ? (
+                                      ) : (m.type === "audio" ||
+                                          m.type === "video") &&
+                                        m.costPerSecond ? (
                                         <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
-                                          <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={10} height={10} className="object-contain" />
+                                          <Image
+                                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                            alt="Joules"
+                                            width={10}
+                                            height={10}
+                                            className="object-contain"
+                                          />
                                           <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                                            {parseFloat(m.costPerSecond.toFixed(2))}/sec
+                                            {parseFloat(
+                                              m.costPerSecond.toFixed(2),
+                                            )}
+                                            /sec
                                           </span>
                                         </div>
                                       ) : m.cost === 0 ? (
@@ -3933,7 +4079,13 @@ export const MultiGenChatbot = ({
                                         </span>
                                       ) : (
                                         <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
-                                          <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Joules" width={10} height={10} className="object-contain" />
+                                          <Image
+                                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                            alt="Joules"
+                                            width={10}
+                                            height={10}
+                                            className="object-contain"
+                                          />
                                           <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
                                             {parseFloat(m.cost.toFixed(2))}
                                           </span>
@@ -3998,19 +4150,19 @@ export const MultiGenChatbot = ({
                 </div>
 
                 {/* FREE TIER USAGE INDICATOR */}
-                {checkUser && (
+                {checkUser && checkUser?.isVerified && (
                   <div className="flex justify-center mt-2">
                     {activeTab === "text" &&
-                      (checkUser?.freeTextTokensUsed || 0) < 250000 && (
+                      (checkUser?.freeTextTokensUsed || 0) < 100000 && (
                         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                           <span className="text-emerald-600 dark:text-emerald-400 font-medium">
                             Free:{" "}
                             {(
-                              (250000 - (checkUser?.freeTextTokensUsed || 0)) /
+                              (100000 - (checkUser?.freeTextTokensUsed || 0)) /
                               1000
                             ).toFixed(0)}
-                            K/250K left
+                            K/100K left
                           </span>
                         </div>
                       )}
@@ -4089,29 +4241,38 @@ export const MultiGenChatbot = ({
               !isLoadingMessages && (
                 <div className="absolute bottom-0 inset-x-0 z-10 pointer-events-none">
                   <div className="pointer-events-auto px-3 pb-2">
-                    {/* free tier pill */}
-                    {checkUser && (
-                      <div className="flex justify-center mb-1.5">
+                    <ChatInputArea
+                      {...chatInputAreaProps}
+                      className="max-w-3xl mx-auto w-full mb-0"
+                    />
+                    {/* Free tier strip — black bar below the input */}
+                    {checkUser &&
+                    checkUser?.isVerified &&
+                    ((activeTab === "text" &&
+                      (checkUser?.freeTextTokensUsed || 0) < 100000) ||
+                      (activeTab === "image" &&
+                        (checkUser?.freeImageGenerationsUsed || 0) < 2)) ? (
+                      <div className="max-w-3xl mx-auto w-full bg-background/95 backdrop-blur-2xl border-x border-b border-white/[0.05] flex items-center justify-center gap-4 py-1 rounded-b-xl min-h-[24px]">
                         {activeTab === "text" &&
-                          (checkUser?.freeTextTokensUsed || 0) < 250000 && (
-                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
+                          (checkUser?.freeTextTokensUsed || 0) < 100000 && (
+                            <div className="inline-flex items-center gap-1.5 text-xs">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                              <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                              <span className="text-emerald-400 font-medium">
                                 Free:{" "}
                                 {(
-                                  (250000 -
+                                  (100000 -
                                     (checkUser?.freeTextTokensUsed || 0)) /
                                   1000
                                 ).toFixed(0)}
-                                K/250K left
+                                K/100K tokens for new users
                               </span>
                             </div>
                           )}
                         {activeTab === "image" &&
                           (checkUser?.freeImageGenerationsUsed || 0) < 2 && (
-                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-xs">
+                            <div className="inline-flex items-center gap-1.5 text-xs">
                               <span className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
-                              <span className="text-violet-600 dark:text-violet-400 font-medium">
+                              <span className="text-violet-400 font-medium">
                                 Free:{" "}
                                 {2 - (checkUser?.freeImageGenerationsUsed || 0)}
                                 /2 images left
@@ -4119,11 +4280,9 @@ export const MultiGenChatbot = ({
                             </div>
                           )}
                       </div>
+                    ) : (
+                      <div className="w-full min-h-[24px] mb-0 pointer-events-none" />
                     )}
-                    <ChatInputArea
-                      {...chatInputAreaProps}
-                      className="max-w-3xl mx-auto w-full"
-                    />
                   </div>
                 </div>
               )}
@@ -4131,39 +4290,83 @@ export const MultiGenChatbot = ({
             {/* ── CHAT STATE: input anchored at bottom in normal flex flow ── */}
             {handleFullLayout && (messages.length > 0 || !!activeChatId) && (
               <>
-                {checkUser && (
-                  <div className="flex justify-center px-4 max-w-3xl mx-auto">
-                    {activeTab === "text" &&
-                      (checkUser?.freeTextTokensUsed || 0) < 250000 && (
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
+                {/* Mobile Free tier pill — above the input */}
+                <div className="flex-none flex md:hidden justify-center w-full px-3 mb-2 pointer-events-auto min-h-[28px]">
+                  {checkUser &&
+                    checkUser?.isVerified &&
+                    ((activeTab === "text" &&
+                      (checkUser?.freeTextTokensUsed || 0) < 100000) ||
+                      (activeTab === "image" &&
+                        (checkUser?.freeImageGenerationsUsed || 0) < 2)) && (
+                      <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#0a0a0f]/80 backdrop-blur-xl border border-emerald-500/10 shadow-sm">
+                        {activeTab === "text" && (
+                          <div className="inline-flex items-center gap-1.5 text-xs">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            <span className="text-emerald-400 font-medium">
+                              Free:{" "}
+                              {(
+                                (100000 -
+                                  (checkUser?.freeTextTokensUsed || 0)) /
+                                1000
+                              ).toFixed(0)}
+                              K/100K tokens left
+                            </span>
+                          </div>
+                        )}
+                        {activeTab === "image" && (
+                          <div className="inline-flex items-center gap-1.5 text-xs">
+                            <span className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
+                            <span className="text-violet-400 font-medium">
+                              Free:{" "}
+                              {2 - (checkUser?.freeImageGenerationsUsed || 0)}/2
+                              images left
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                </div>
+                <ChatInputArea
+                  {...chatInputAreaProps}
+                  className="flex-none mb-4 pt-2 px-3 md:px-0"
+                />
+                {/* Desktop Free tier strip — black bar below the input */}
+                <div className="hidden md:block flex-none px-0 mb-0">
+                  {checkUser &&
+                  checkUser?.isVerified &&
+                  ((activeTab === "text" &&
+                    (checkUser?.freeTextTokensUsed || 0) < 100000) ||
+                    (activeTab === "image" &&
+                      (checkUser?.freeImageGenerationsUsed || 0) < 2)) ? (
+                    <div className="max-w-3xl mx-auto w-full bg-background/95 backdrop-blur-2xl border-x border-b border-white/[0.05] flex items-center justify-center gap-4 py-1 rounded-b-xl min-h-[24px]">
+                      {activeTab === "text" && (
+                        <div className="inline-flex items-center gap-1.5 text-xs">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                          <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                          <span className="text-emerald-400 font-medium">
                             Free:{" "}
                             {(
-                              (250000 - (checkUser?.freeTextTokensUsed || 0)) /
+                              (100000 - (checkUser?.freeTextTokensUsed || 0)) /
                               1000
                             ).toFixed(0)}
-                            K/250K left
+                            K/100K tokens left
                           </span>
                         </div>
                       )}
-                    {activeTab === "image" &&
-                      (checkUser?.freeImageGenerationsUsed || 0) < 2 && (
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-xs">
+                      {activeTab === "image" && (
+                        <div className="inline-flex items-center gap-1.5 text-xs">
                           <span className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
-                          <span className="text-violet-600 dark:text-violet-400 font-medium">
+                          <span className="text-violet-400 font-medium">
                             Free:{" "}
                             {2 - (checkUser?.freeImageGenerationsUsed || 0)}/2
                             images left
                           </span>
                         </div>
                       )}
-                  </div>
-                )}
-                <ChatInputArea
-                  {...chatInputAreaProps}
-                  className="flex-none mb-4 pt-2 px-3 md:px-0"
-                />
+                    </div>
+                  ) : (
+                    <div className="w-full min-h-[24px] mb-0 pointer-events-none" />
+                  )}
+                </div>
               </>
             )}
             <CommunityRemixGallery
