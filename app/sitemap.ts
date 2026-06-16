@@ -143,7 +143,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...blogs
       .filter((b) => b.slug)
       .map((b) => ({
-        url: `${BASE_URL}/blog/${b.slug}`,
+        url: `${BASE_URL}/blog/${encodeURIComponent(b.slug)}`,
         lastModified: b.updatedAt ? new Date(b.updatedAt) : lastmod,
         priority: 0.7 as const,
       })),
@@ -152,7 +152,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...aiApps
       .filter((a) => a.slug)
       .map((a) => ({
-        url: `${BASE_URL}/ai-apps/${a.slug}`,
+        url: `${BASE_URL}/ai-apps/${encodeURIComponent(a.slug)}`,
         lastModified: a.updatedAt ? new Date(a.updatedAt) : lastmod,
         priority: 0.75 as const,
       })),
@@ -161,7 +161,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...bounties
       .filter((b) => b.slug || b.id)
       .map((b) => ({
-        url: `${BASE_URL}/bounties/${b.slug || b.id}`,
+        url: `${BASE_URL}/bounties/${encodeURIComponent(b.slug || b.id!)}`,
         lastModified: b.updatedAt ? new Date(b.updatedAt) : lastmod,
         priority: 0.75 as const,
       })),
@@ -170,7 +170,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...courses
       .filter((c) => c.slug || c.id)
       .map((c) => ({
-        url: `${BASE_URL}/ai-academy/course/${c.slug || c.id}`,
+        url: `${BASE_URL}/ai-academy/course/${encodeURIComponent(c.slug || c.id!)}`,
         lastModified: c.updatedAt ? new Date(c.updatedAt) : lastmod,
         priority: 0.75 as const,
       })),
@@ -179,7 +179,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...workshops
       .filter((w) => w.canonicalSlug || w.slug || w.id)
       .map((w) => ({
-        url: `${BASE_URL}/ai-academy/workshop/${w.canonicalSlug || w.slug || w.id}`,
+        url: `${BASE_URL}/ai-academy/workshop/${encodeURIComponent(w.canonicalSlug || w.slug || w.id!)}`,
         lastModified: w.updatedAt ? new Date(w.updatedAt) : lastmod,
         priority: 0.75 as const,
       })),
@@ -188,7 +188,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...imageModels
       .filter((m) => m.slug)
       .map((m) => ({
-        url: `${BASE_URL}/generate/image/${m.slug}`,
+        url: `${BASE_URL}/generate/image/${encodeURIComponent(m.slug)}`,
         lastModified: m.updatedAt ? new Date(m.updatedAt) : lastmod,
         priority: 0.75 as const,
       })),
@@ -197,7 +197,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...videoModels
       .filter((m) => m.slug)
       .map((m) => ({
-        url: `${BASE_URL}/generate/video/${m.slug}`,
+        url: `${BASE_URL}/generate/video/${encodeURIComponent(m.slug)}`,
         lastModified: m.updatedAt ? new Date(m.updatedAt) : lastmod,
         priority: 0.75 as const,
       })),
@@ -206,7 +206,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...textModels
       .filter((m) => m.slug)
       .map((m) => ({
-        url: `${BASE_URL}/generate/text/${m.slug}`,
+        url: `${BASE_URL}/generate/text/${encodeURIComponent(m.slug)}`,
         lastModified: m.updatedAt ? new Date(m.updatedAt) : lastmod,
         priority: 0.75 as const,
       })),
@@ -215,7 +215,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...audioModels
       .filter((m) => m.slug)
       .map((m) => ({
-        url: `${BASE_URL}/generate/audio/${m.slug}`,
+        url: `${BASE_URL}/generate/audio/${encodeURIComponent(m.slug)}`,
         lastModified: m.updatedAt ? new Date(m.updatedAt) : lastmod,
         priority: 0.75 as const,
       })),
@@ -224,7 +224,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...categories
       .filter((c) => c.value)
       .map((c) => ({
-        url: `${BASE_URL}/marketplace/category/${c.value}`,
+        url: `${BASE_URL}/marketplace/category/${encodeURIComponent(c.value)}`,
         lastModified: lastmod,
         priority: 0.7 as const,
       })),
