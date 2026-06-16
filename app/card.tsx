@@ -22,6 +22,7 @@ import {
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import { useRedirectToSignIn } from "./utils/redirectToSignIn";
 import { useUser } from "@/app/context/UserContext";
+import { setCachedLike } from "@/hooks/useMyLikes";
 
 interface GlobalCardProps {
   // Common fields
@@ -79,7 +80,7 @@ interface GlobalCardProps {
   productCard?: boolean;
   // Callbacks
   onLikeClick?: (id: string) => void;
-  onLikeChange?: (newCount: number, newUserIds: string[]) => void;
+  onLikeChange?: (newCount: number, isLiked: boolean) => void;
   onClick?: () => void;
   customButtonText?: string;
   profilecard?: boolean;
@@ -275,24 +276,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     validImages[currentImageIndex] ||
     `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
 
-  // Check if user has liked this item (for products and AI apps)
+  // Liked state is now provided by the parent via the `isLiked` prop for ALL
+  // item types (apps, products, blogs). The per-user liked subset comes from a
+  // separate, uncached endpoint (see useMyLikes) — we no longer derive it from
+  // a `likes_user_id` array, which is no longer shipped on the public payload.
   useEffect(() => {
-    if (isBlog) return;
-    
-    if (likes_user_id && activeUser?.id) {
-      const userHasLiked = likes_user_id.includes(activeUser.id);
-      setIsLiked(userHasLiked);
-    } else {
-      setIsLiked(false);
-    }
-  }, [likes_user_id, activeUser, id, isAIApp, isBlog]);
-
-  // Sync server-side liked status for blogs on mount or prop change
-  useEffect(() => {
-    if (isBlog) {
-      setIsLiked(initialIsLiked);
-    }
-  }, [initialIsLiked, isBlog]);
+    setIsLiked(initialIsLiked);
+  }, [initialIsLiked]);
 
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -316,12 +306,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
     // Call onLikeChange immediately to update parent state optimistically
     if (onLikeChange && activeUser?.id) {
-      const updatedUserIds = optimisticIsLiked
-        ? [...(likes_user_id || []), activeUser.id].filter(
-            (id, index, self) => self.indexOf(id) === index
-          )
-        : (likes_user_id || []).filter((uid) => uid !== activeUser.id);
-      onLikeChange(optimisticLikeCount, updatedUserIds);
+      onLikeChange(optimisticLikeCount, optimisticIsLiked);
     }
 
     setLoading(true);
@@ -348,7 +333,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         setIsLiked(previousIsLiked);
         setLikeCount(previousLikeCount);
         if (onLikeChange) {
-          onLikeChange(previousLikeCount, likes_user_id);
+          onLikeChange(previousLikeCount, previousIsLiked);
         }
         console.log("Server error. Are you online?", result);
         toast.error("Failed to update like");
@@ -361,14 +346,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       setLikeCount(body.likeCount);
       setIsLiked(body.isLikeUpdated);
 
-      if (onLikeChange && activeUser?.id) {
-        const updatedUserIds = body.isLikeUpdated
-          ? [...(likes_user_id || []), activeUser.id].filter(
-              (id, index, self) => self.indexOf(id) === index,
-            )
-          : (likes_user_id || []).filter((uid) => uid !== activeUser.id);
+      // Keep the my-likes cache in sync so other lists reflect the new state.
+      if (!isBlog && activeUser?.id) {
+        setCachedLike(isProduct ? "products" : "rapps", activeUser.id, id, body.isLikeUpdated);
+      }
 
-        onLikeChange(body.likeCount, updatedUserIds);
+      if (onLikeChange && activeUser?.id) {
+        onLikeChange(body.likeCount, body.isLikeUpdated);
       }
 
       if (onLikeClick) {
@@ -379,7 +363,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       setIsLiked(previousIsLiked);
       setLikeCount(previousLikeCount);
       if (onLikeChange) {
-        onLikeChange(previousLikeCount, likes_user_id);
+        onLikeChange(previousLikeCount, previousIsLiked);
       }
       console.error("Error liking item:", error);
       toast.error("Failed to update like");

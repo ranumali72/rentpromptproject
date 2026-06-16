@@ -9,6 +9,7 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import GlobalCard from "@/app/card"; // New global card component
+import { useMyLikes } from "@/hooks/useMyLikes";
 
 interface RentReelProps {
   href?: string;
@@ -54,8 +55,8 @@ const RentReel: React.FC<RentReelProps> = ({
   const observer = useRef<IntersectionObserver | null>(null);
   const lastItemRef = useRef<HTMLDivElement>(null);
   
-  // Track like updates locally to persist the state
-  const [localLikeUpdates, setLocalLikeUpdates] = useState<Record<string, { count: number; userIds: string[] }>>({});
+  // Track like updates locally to persist the state across re-fetches
+  const [localLikeUpdates, setLocalLikeUpdates] = useState<Record<string, { count: number; isLiked: boolean }>>({});
   
   // Track abort controller to cancel previous requests
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -268,6 +269,13 @@ const RentReel: React.FC<RentReelProps> = ({
 
   const rentProducts = data?.items || [];
 
+  // Per-user liked state. The collection depends on whether this reel renders
+  // products or apps. Fetched from the uncached my-likes endpoint.
+  const likedSet = useMyLikes(
+    isProduct ? "products" : "rapps",
+    rentProducts.map((p: any) => p?.id)
+  );
+
   // Show skeleton loaders on initial load
   let map: (Rapp | null)[] = [];
   if (rentProducts && rentProducts.length) {
@@ -373,19 +381,11 @@ const RentReel: React.FC<RentReelProps> = ({
             ? rentProduct.model?.name
             : rentProduct.model;
 
-        // Backend returns likes_user_id, likes_length directly, not nested in likes array
         const rentProductData = rentProduct as any;
 
         // Get likes count - backend returns likes_length or likesCount
         const resolvedLikesCount =
           rentProductData.likes_length ?? rentProductData.likesCount ?? 0;
-
-        // Get user IDs who liked - backend returns likes_user_id as array of user IDs
-        const likeUserIds = Array.isArray(rentProductData.likes_user_id)
-          ? rentProductData.likes_user_id.filter(
-              (id: any) => typeof id === "string" && id.length > 0
-            )
-          : [];
 
         const ratingsArray = Array.isArray(rentProduct.userRatings)
           ? rentProduct.userRatings.filter(Boolean)
@@ -419,20 +419,21 @@ const RentReel: React.FC<RentReelProps> = ({
           return average > 0 ? average : undefined;
         })();
 
-        // Apply local like updates if they exist for this product
+        // Apply local like updates if they exist for this product, otherwise
+        // fall back to the cached list count and the my-likes liked set.
         const localUpdate = localLikeUpdates[rentProduct.id];
         const finalLikesCount = localUpdate
           ? localUpdate.count
           : resolvedLikesCount;
-        const finalLikeUserIds = localUpdate
-          ? localUpdate.userIds
-          : likeUserIds;
+        const finalIsLiked = localUpdate
+          ? localUpdate.isLiked
+          : likedSet.has(String(rentProduct.id));
 
         // Handler for when like state changes
-        const handleLikeChange = (newCount: number, newUserIds: string[]) => {
+        const handleLikeChange = (newCount: number, newIsLiked: boolean) => {
           setLocalLikeUpdates((prev) => ({
             ...prev,
-            [rentProduct.id]: { count: newCount, userIds: newUserIds },
+            [rentProduct.id]: { count: newCount, isLiked: newIsLiked },
           }));
         };
 
@@ -463,7 +464,7 @@ const RentReel: React.FC<RentReelProps> = ({
               modelName={modelNameValue}
               isFeatured={rentProduct.isFeatured}
               likes={finalLikesCount}
-              likes_user_id={finalLikeUserIds}
+              isLiked={finalIsLiked}
               rating={derivedRating}
               href={
                 isProduct

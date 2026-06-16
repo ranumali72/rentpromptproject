@@ -3,6 +3,7 @@
 import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Product, User } from "@/server/payload-types";
 import GlobalCard from "@/app/card";
+import { useMyLikes } from "@/hooks/useMyLikes";
 import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
@@ -106,6 +107,12 @@ const ProductReel = (props: ProductReelProps) => {
   }, [query, filters]);
 
   const products = data ? data?.items : [];
+
+  // Per-user liked state (products), fetched from the uncached my-likes endpoint.
+  const likedSet = useMyLikes(
+    "products",
+    Array.isArray(products) ? products.map((p: any) => p?.id) : []
+  );
 
   let map: (Product | null)[] = [];
 
@@ -225,7 +232,7 @@ const ProductReel = (props: ProductReelProps) => {
                     productCategory={product.productCategory}
                     isFeatured={product.isFeatured}
                     likes={product?.likes_length}
-                    likes_user_id={product?.likes_user_id}
+                    isLiked={likedSet.has(String(product.id))}
                     rating={product.rating}
                     href={`/product/${product.slug}`}
                     user={user}

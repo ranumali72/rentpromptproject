@@ -227,22 +227,34 @@ const Page = async ({ params: { slug } }: PageProps) => {
       ? (rapp as any).likesCount
       : likesArray.length;
   const userId = user?.id ?? null;
-  const isInitiallyLiked = Boolean(
-    userId &&
-      likesArray.some((like: any) => {
-        if (!like) return false;
-        const likeUser = like.user;
-        if (typeof likeUser === "string") return likeUser === userId;
-        if (typeof likeUser === "object" && likeUser) {
-          return (
-            likeUser.id === userId ||
-            likeUser._id === userId ||
-            likeUser.value === userId
-          );
+
+  // Per-user liked state is no longer shipped on the (cached) rapp payload.
+  // Fetch it separately from the uncached my-likes endpoint with the user cookie.
+  let isInitiallyLiked = false;
+  if (userId) {
+    try {
+      const likeRes = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/my-likes`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Cookie: nextCookies.toString(),
+          },
+          body: JSON.stringify({ ids: [rapp.id] }),
+          cache: "no-store",
         }
-        return false;
-      })
-  );
+      );
+      if (likeRes.ok) {
+        const likeJson = await likeRes.json();
+        isInitiallyLiked = Array.isArray(likeJson?.likedIds)
+          ? likeJson.likedIds.map(String).includes(String(rapp.id))
+          : false;
+      }
+    } catch (error) {
+      console.error("Error fetching rapp like state in Page:", error);
+    }
+  }
 
   return (
     <>
