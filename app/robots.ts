@@ -1,13 +1,22 @@
 import type { MetadataRoute } from 'next'
 
 export default function robots(): MetadataRoute.Robots {
+  const baseUrl = 'https://rentprompts.com';
 
   return {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/private'],
+      disallow: [
+        '/api/',         // Next.js API routes
+        '/private',      // Private areas
+        '/profile',      // User profile
+        '/purchases',    // User purchases
+        '/dashboard',    // User dashboards
+        '/checkout',     // Checkout process
+      ],
     },
-    sitemap: `https://rentprompts.com/sitemap.xml`,
+    sitemap: `${baseUrl}/sitemap.xml`,
+    host: baseUrl,
   }
 }

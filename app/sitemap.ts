@@ -1,20 +1,23 @@
 import type { MetadataRoute } from "next";
 import blogData from "@/components/Blogs/Blog.json";
 
-export const dynamic = "force-dynamic";
+// Cache the sitemap generation for 10 minutes (ISR)
+export const revalidate = 600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const url = "https://rentprompts.com";
-  // Use current date for lastModified
+  // Use current date for dynamic pages
   const lastmod = new Date();
+  // Static date for crawl budget protection on structural pages
+  const STABLE = new Date('2025-01-01');
 
-  // Fetch AI apps dynamically
+  // Fetch AI apps dynamically with optimized projection (depth=0)
   let aiApps: Array<{ slug: string }> = [];
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps?limit=1000`,
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps?limit=1000&depth=0`,
       {
-        next: { revalidate: 3600 }, // Cache for 1 hour
+        next: { revalidate: 300 }, // Cache DB response for 5 minutes
       }
     );
     if (response.ok) {
@@ -34,41 +37,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
 
     // Priority 0.80 pages
-    {
-      url: `${url}/sign-in?from=%2Fdashboard`,
-      lastModified: lastmod,
-      priority: 0.8,
-    },
+
     {
       url: `${url}/pricing`,
-      lastModified: lastmod,
+      lastModified: STABLE,
       priority: 0.8,
     },
-    {
-      url: `${url}/profile`,
-      lastModified: lastmod,
-      priority: 0.8,
-    },
-    {
-      url: `${url}/notifications`,
-      lastModified: lastmod,
-      priority: 0.8,
-    },
-    {
-      url: `${url}/sign-in?from=%2Fdashboard%2Fmy-assets`,
-      lastModified: lastmod,
-      priority: 0.8,
-    },
-    {
-      url: `${url}/purchases`,
-      lastModified: lastmod,
-      priority: 0.8,
-    },
-    {
-      url: `${url}/payout`,
-      lastModified: lastmod,
-      priority: 0.8,
-    },
+
     {
       url: `${url}/community`,
       lastModified: lastmod,
@@ -96,12 +71,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${url}/aboutus`,
-      lastModified: lastmod,
+      lastModified: STABLE,
       priority: 0.8,
     },
     {
       url: `${url}/contact-us`,
-      lastModified: lastmod,
+      lastModified: STABLE,
       priority: 0.7,
     },
     {
@@ -171,12 +146,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${url}/termsandconditions`,
-      lastModified: lastmod,
+      lastModified: STABLE,
       priority: 0.8,
     },
     {
       url: `${url}/privacypolicy`,
-      lastModified: lastmod,
+      lastModified: STABLE,
       priority: 0.8,
     },
 
@@ -186,21 +161,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: lastmod,
       priority: 0.64,
     },
-    {
-      url: `${url}/forgot-password`,
-      lastModified: lastmod,
-      priority: 0.64,
-    },
-    {
-      url: `${url}/purchases?type=assets`,
-      lastModified: lastmod,
-      priority: 0.64,
-    },
-    {
-      url: `${url}/purchases?type=course`,
-      lastModified: lastmod,
-      priority: 0.64,
-    },
+
     {
       url: `${url}/generate/video`,
       lastModified: lastmod,
@@ -223,7 +184,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${url}/refundpolicy`,
-      lastModified: lastmod,
+      lastModified: STABLE,
       priority: 0.64,
     },
 
