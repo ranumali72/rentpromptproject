@@ -33,50 +33,66 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     textModelsData,
     audioModelsData,
     categoriesData,
+    productsData,
   ] = await Promise.all([
-    safeFetch<{ docs: Array<{ slug: string; updatedAt?: string }> }>(
-      `${api}/api/rapps?limit=1000&depth=0`,
+    // AI Apps — public endpoint, already filters status: 'approved' internally
+    safeFetch<{ docs: Array<{ slug: string }> }>(
+      `${api}/api/rapps/get-all-apps?limit=1000`,
       { docs: [] }
     ),
+    // Bounties — custom endpoint already filters approved + completed by default
     safeFetch<{ docs?: Array<{ slug?: string; id?: string; updatedAt?: string }>; bounties?: Array<{ slug?: string; id?: string; updatedAt?: string }> }>(
       `${api}/api/bounties/getAllBounty?limit=1000&depth=0`,
       { docs: [] }
     ),
+    // Courses — status: 'approved'
     safeFetch<{ docs: Array<{ slug?: string; id?: string; updatedAt?: string }> }>(
-      `${api}/api/courses?limit=1000&depth=0`,
+      `${api}/api/courses?limit=1000&depth=0&where[status][equals]=approved`,
       { docs: [] }
     ),
-    safeFetch<{ docs: Array<{ slug?: string; canonicalSlug?: string; id?: string; updatedAt?: string }> }>(
-      `${api}/api/workshops?limit=1000&depth=0`,
+    // Workshops — status: 'published' (explicit filter + access control both enforce this)
+    safeFetch<{ docs: Array<{ slug?: string; id?: string; updatedAt?: string }> }>(
+      `${api}/api/workshops?limit=1000&depth=0&where[status][equals]=published`,
       { docs: [] }
     ),
+    // Blogs — custom endpoint already filters status: 'approved'
     safeFetch<{ docs: Array<{ slug: string; updatedAt?: string }> }>(
       `${api}/api/blogs/getAllBlogs?limit=1000`,
       { docs: [] }
     ),
+    // Image models — custom endpoint already filters status: 'approved'
     safeFetch<{ docs: Array<{ slug: string; updatedAt?: string }> }>(
       `${api}/api/models/getAllModel?type=image&limit=500`,
       { docs: [] }
     ),
+    // Video models — custom endpoint already filters status: 'approved'
     safeFetch<{ docs: Array<{ slug: string; updatedAt?: string }> }>(
       `${api}/api/models/getAllModel?type=video&limit=500`,
       { docs: [] }
     ),
+    // Text models — custom endpoint already filters status: 'approved'
     safeFetch<{ docs: Array<{ slug: string; updatedAt?: string }> }>(
       `${api}/api/models/getAllModel?type=text&limit=500`,
       { docs: [] }
     ),
+    // Audio models — custom endpoint already filters status: 'approved'
     safeFetch<{ docs: Array<{ slug: string; updatedAt?: string }> }>(
       `${api}/api/models/getAllModel?type=audio&limit=500`,
       { docs: [] }
     ),
+    // Categories — admin-managed, no status gate
     safeFetch<{ result?: { docs: Array<{ value: string }> } }>(
       `${api}/api/category/category-data`,
       { result: { docs: [] } }
     ),
+    // Marketplace Products — public endpoint, already filters approvedForSale: 'approved' internally
+    safeFetch<{ docs: Array<{ slug: string; updatedAt?: string }> }>(
+      `${api}/api/products/get-all-products?limit=1000`,
+      { docs: [] }
+    ),
   ]);
 
-  const aiApps = aiAppsData.docs ?? [];
+  const aiApps = (aiAppsData.docs ?? []) as Array<{ slug: string }>;
   const bounties = (bountiesData.docs ?? bountiesData.bounties ?? []) as Array<{ slug?: string; id?: string; updatedAt?: string }>;
   const courses = coursesData.docs ?? [];
   const workshops = workshopsData.docs ?? [];
@@ -86,6 +102,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const textModels = textModelsData.docs ?? [];
   const audioModels = audioModelsData.docs ?? [];
   const categories = categoriesData.result?.docs ?? [];
+  const products = productsData.docs ?? [];
 
   return [
     // Homepage
@@ -153,7 +170,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((a) => a.slug)
       .map((a) => ({
         url: `${BASE_URL}/ai-apps/${encodeURIComponent(a.slug)}`,
-        lastModified: a.updatedAt ? new Date(a.updatedAt) : lastmod,
+        lastModified: lastmod,
         priority: 0.75 as const,
       })),
 
@@ -177,9 +194,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     // Dynamic Academy Workshop URLs
     ...workshops
-      .filter((w) => w.canonicalSlug || w.slug || w.id)
+      .filter((w) => w.slug || w.id)
       .map((w) => ({
-        url: `${BASE_URL}/ai-academy/workshop/${encodeURIComponent(w.canonicalSlug || w.slug || w.id!)}`,
+        url: `${BASE_URL}/ai-academy/workshop/${encodeURIComponent(w.slug || w.id!)}`,
         lastModified: w.updatedAt ? new Date(w.updatedAt) : lastmod,
         priority: 0.75 as const,
       })),
@@ -217,6 +234,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .map((m) => ({
         url: `${BASE_URL}/generate/audio/${encodeURIComponent(m.slug)}`,
         lastModified: m.updatedAt ? new Date(m.updatedAt) : lastmod,
+        priority: 0.75 as const,
+      })),
+
+    // Dynamic Marketplace Product URLs — approvedForSale: 'approved'
+    ...products
+      .filter((p) => p.slug)
+      .map((p) => ({
+        url: `${BASE_URL}/product/${encodeURIComponent(p.slug)}`,
+        lastModified: p.updatedAt ? new Date(p.updatedAt) : lastmod,
         priority: 0.75 as const,
       })),
 
