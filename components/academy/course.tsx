@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import CourseCard from './courseCard';
+import { WorkshopCard } from './WorkshopCard';
 
 interface Course {
   id: string;
@@ -87,11 +87,11 @@ const CourseSection = () => {
           <h2 className="heading-2 mb-6 sm:mb-8 text-secondary-foreground">Explore Courses</h2>
 
           {/* Loading Skeletons */}
-          <div className="flex overflow-hidden gap-6 sm:gap-8 md:gap-10 pb-4 md:pb-8 pt-2">
+          <div className="flex flex-nowrap overflow-hidden gap-4 sm:gap-8 md:gap-10 pb-4 md:pb-8 pt-2">
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="animate-pulse rounded-2xl min-h-[280px] sm:min-h-[320px] bg-muted w-[85vw] min-w-[85vw] sm:w-[45vw] sm:min-w-[45vw] md:w-[42%] md:min-w-[42%] lg:w-[40%] lg:min-w-[40%] shrink-0"
+                className="animate-pulse rounded-2xl min-h-[280px] sm:min-h-[320px] bg-muted w-[80vw] min-w-[80vw] sm:w-[45vw] sm:min-w-[45vw] md:w-[42%] md:min-w-[42%] lg:w-[40%] lg:min-w-[40%] shrink-0"
               />
             ))}
           </div>
@@ -107,33 +107,26 @@ const CourseSection = () => {
         <h2 className="heading-2 mb-6 sm:mb-8 text-secondary-foreground">Explore Courses</h2>
 
         {courses.length > 0 ? (
-          <>
-            {/* Mobile: Vertical Stack */}
-            <div className="flex flex-col gap-6 sm:hidden">
-              {courses.map((course) => (
-                <div key={course.id} className="w-full">
-                  <CourseCard
-                    course={course}
-                    featured={course.isFeatured}
-                    size="large"
-                  />
-                </div>
-              ))}
-            </div>
-
-            {/* Tablet/Desktop: Horizontal Scroll with partial 3rd card */}
-            <div className="hidden sm:flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-8 md:gap-10 pb-4 md:pb-8 pt-2 no-scrollbar" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-              {courses.map((course) => (
-                <div key={course.id} className="sm:w-[45vw] sm:min-w-[45vw] md:w-[42%] md:min-w-[42%] lg:w-[40%] lg:min-w-[40%] snap-start shrink-0">
-                  <CourseCard
-                    course={course}
-                    featured={course.isFeatured}
-                    size="large"
-                  />
-                </div>
-              ))}
-            </div>
-          </>
+          /* Horizontal scroll (mobile + desktop). overscroll-x-contain stops the
+             swipe from dragging the whole page once the row reaches its end.
+             Partial next card peeks so users know there are more courses. */
+          <div
+            className="flex flex-nowrap overflow-x-auto overscroll-x-contain snap-x snap-mandatory gap-4 sm:gap-8 md:gap-10 pb-4 md:pb-8 pt-2 no-scrollbar"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
+            {courses.map((course) => (
+              <div
+                key={course.id}
+                className="w-[80vw] min-w-[80vw] sm:w-[45vw] sm:min-w-[45vw] md:w-[42%] md:min-w-[42%] lg:w-[40%] lg:min-w-[40%] snap-start shrink-0"
+              >
+                <WorkshopCard
+                  course={course}
+                  featured={course.isFeatured}
+                  size="large"
+                />
+              </div>
+            ))}
+          </div>
         ) : (
           <div className="text-center py-8 sm:py-12">
             <h3 className="text-xl sm:text-2xl font-semibold mb-2 text-secondary-foreground">No courses available</h3>
