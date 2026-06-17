@@ -1,73 +1,103 @@
-"use client";
+'use client';
 
-import { Card } from "@/components/ui/card"
-import Link from "next/link"
-import Image from "next/image";
-interface CourseCardProps {
-  course: {
-    id: string;
-    title: string;
-    description?: string | any[];
-    shortDescription?: string;
-    cost: number;
-    isFree?: boolean;
-    level?: string;
-    slug?: string;
-    instructor?: {
-      name: string;
-      bio?: string;
-      image?: string;
-    };
-    attachment?: any[];
-    thumbnail?: any;
-    time?: string;
-    type?: string[];
-    isFeatured?: boolean;
+import React from 'react';
+import GlobalCard from '@/app/card';
+
+interface Course {
+  id: string;
+  title: string;
+  description?: string | any[];
+  shortDescription?: string;
+  cost: number;
+  isFree?: boolean;
+  thumbnail?: string | { url?: string };
+  bannerImage?: string | { url?: string };
+  level?: string;
+  slug?: string;
+  instructor?: {
+    name: string;
+    bio?: string;
     image?: string;
   };
-  index: number;
+  attachment?: any[];
+  time?: string;
+  type?: string[];
+  isFeatured?: boolean;
+  image?: string;
+  createdAt?: string;
 }
 
-export default function CourseCard({ course, index }: CourseCardProps) {
+interface CourseCardProps {
+  course: Course;
+  featured?: boolean;
+  size?: 'normal' | 'large';
+}
 
-  const imageUrl = course.image || course.thumbnail?.url || `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
+export const CourseCard: React.FC<CourseCardProps> = ({ course, featured = false, size = 'normal' }) => {
+  const getImageUrl = (): string => {
+    const resolve = (value: any): string => {
+      if (!value) return '';
+      if (typeof value === 'string') return value;
+      if (typeof value === 'object' && 'url' in value) return value.url || '';
+      return '';
+    };
+
+    return (
+      resolve(course.thumbnail) ||
+      resolve(course.image) ||
+      resolve(course.bannerImage) ||
+      `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/card_bgggg-0054de2b8be6.webp`
+    );
+  };
+
+  const getDescription = (): string => {
+    const description = course.shortDescription || course.description;
+    if (!description) return '';
+    if (typeof description === 'string') return description;
+
+    try {
+      // Lexical rich-text { root: { children: [...] } } or block array
+      const children = (description as any)?.root?.children ?? (Array.isArray(description) ? description : []);
+      return children
+        .map((node: any) =>
+          node.children ? node.children.map((child: any) => child.text || '').join('') : node.text || ''
+        )
+        .join(' ')
+        .trim();
+    } catch {
+      return '';
+    }
+  };
+
+  const formatPrice = (): number => {
+    if (course.isFree) return 0;
+    return course.cost ?? 0;
+  };
+
+  const validImages = [getImageUrl()].filter(Boolean);
+
   return (
-    <Link href={`/ai-academy/course/${course.slug}`} className="block">
-      <Card className="relative bg-card cursor-pointer border-2 border-border/80 rounded-2xl overflow-hidden group hover:border-border transition-colors duration-300">
-        {/* Number Badge */}
-        <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10">
-          <div className="bg-accent text-foreground font-bold text-base sm:text-lg px-2.5 py-0.5 sm:px-3 sm:py-1 rounded">{index}</div>
-        </div>
+    <GlobalCard
+      id={course.id}
+      name={course.title}
+      description={getDescription()}
+      price={formatPrice()}
+      images={validImages}
+      isFeatured={course.isFeatured || featured}
+      rupee={true}
+      href={`/ai-academy/course/${course.slug}`}
+      creator={{
+        user_name: course.instructor?.name || 'Expert Instructor',
+        id: '',
+      }}
+      createdAt={course.createdAt}
+      showCostInfo={true}
+      customButtonText="View Course"
+      category={course.level || ''}
+      className={size === 'large' ? 'h-full' : ''}
+      productCard={true}
+    />
+  );
+};
 
-        {/* Course Image */}
-        <div className="aspect-[4/3] overflow-hidden">
-          <Image
-            src={imageUrl}
-            alt={course.title}
-            className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
-            fill
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`;
-            }}
-          />
-        </div>
-
-        {/* Course Info */}
-        <div className="p-4 sm:p-5 md:p-6 space-y-3 sm:space-y-4">
-          <div>
-            <h3 className="text-secondary-foreground text-lg sm:text-xl font-semibold mb-1.5 sm:mb-2 text-balance">{course.title}</h3>
-            <p className="text-muted-foreground text-xs sm:text-sm">By {course.instructor?.name || 'Expert Instructor'}</p>
-          </div>
-
-          {/* Price */}
-          <div className="pt-1 sm:pt-2">
-            <p className="text-muted-foreground text-xs sm:text-sm uppercase tracking-wide mb-1">WORTH</p>
-            <p className="text-secondary-foreground text-xl sm:text-2xl font-bold">
-              {course.isFree ? 'FREE' : `₹${course.cost.toLocaleString("en-IN")}`}
-            </p>
-          </div>
-        </div>
-      </Card>
-    </Link>
-  )
-}
+export default CourseCard;
