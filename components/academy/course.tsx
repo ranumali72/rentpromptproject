@@ -61,7 +61,7 @@ const CourseSection = () => {
     try {
       setLoading(true);
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public?featured=true&limit=10`
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public?limit=10`
       );
 
       if (!response.ok) {

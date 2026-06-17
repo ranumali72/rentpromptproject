@@ -11,6 +11,7 @@ interface Course {
   cost: number;
   isFree?: boolean;
   thumbnail?: string | { url?: string };
+  courseThumbnailImage?: string | { url?: string };
   bannerImage?: string | { url?: string };
   level?: string;
   slug?: string;
@@ -42,12 +43,24 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, featured = false
       return '';
     };
 
-    return (
-      resolve(course.thumbnail) ||
-      resolve(course.image) ||
-      resolve(course.bannerImage) ||
-      `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/card_bgggg-0054de2b8be6.webp`
-    );
+    // Only accept real image URLs — thumbnail/banner fields can hold
+    // videos (.webm/.mp4) or documents (.pdf) which next/image can't render.
+    const isImageUrl = (url: string): boolean => {
+      if (!url) return false;
+      const path = url.split('?')[0].toLowerCase();
+      return /\.(webp|jpg|jpeg|png|gif|avif|svg)$/.test(path);
+    };
+
+    const candidate = [
+      course.courseThumbnailImage,
+      course.thumbnail,
+      course.bannerImage,
+      course.image,
+    ]
+      .map(resolve)
+      .find(isImageUrl);
+
+    return candidate || `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/card_bgggg-0054de2b8be6.webp`;
   };
 
   const getDescription = (): string => {
