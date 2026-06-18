@@ -318,6 +318,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
           difficulty,
           category: activeCategory === "all" ? "general" : activeCategory,
           guestToken: guestToken ?? undefined,
+          startedAt: data.startedAt,
         }),
       )
       router.push("/ai-games/say-what-you-see/play")

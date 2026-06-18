@@ -176,6 +176,7 @@ export default function DifficultySelector() {
         timeLimit: data.timeLimit,
         difficulty,
         category: selectedCategory === 'all' ? 'general' : selectedCategory,
+        startedAt: data.startedAt,
       }))
       router.push(`/ai-games/say-what-you-see/play`)
     } catch (err: any) {

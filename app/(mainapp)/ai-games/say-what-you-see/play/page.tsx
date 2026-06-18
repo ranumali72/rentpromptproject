@@ -84,6 +84,7 @@ interface RoundData {
   difficulty: string
   category?: string
   guestToken?: string
+  startedAt?: string
 }
 
 export default function GamePlayPage() {
@@ -175,7 +176,24 @@ export default function GamePlayPage() {
       router.replace("/ai-games/say-what-you-see")
       return
     }
-    setRoundData(JSON.parse(raw))
+    
+    const parsedData = JSON.parse(raw) as RoundData
+    if (parsedData.startedAt) {
+      const elapsed = (Date.now() - new Date(parsedData.startedAt).getTime()) / 1000
+      const remaining = Math.max(0, Math.floor(parsedData.timeLimit - elapsed))
+      
+      if (remaining <= 0) {
+        hasExpiredRef.current = true
+        // Only run routing once the effect completes
+        setTimeout(() => {
+          sessionStorage.removeItem("gameRound")
+          router.replace("/ai-games/say-what-you-see")
+        }, 100)
+        return
+      }
+      parsedData.timeLimit = remaining
+    }
+    setRoundData(parsedData)
   }, [router])
 
   useEffect(() => {
@@ -257,7 +275,15 @@ export default function GamePlayPage() {
       handleCompare()
     } catch (err: any) {
       toast.error(err.message || "Image generation failed")
-      setPhase("writing")
+      if (hasExpiredRef.current) {
+        toast.error("⏰ Time's up and submission failed — round forfeited.")
+        setTimeout(() => {
+          sessionStorage.removeItem("gameRound")
+          router.replace("/ai-games/say-what-you-see")
+        }, 1000)
+      } else {
+        setPhase("writing")
+      }
     }
   }
 
