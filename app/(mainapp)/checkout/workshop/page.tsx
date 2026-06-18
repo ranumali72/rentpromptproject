@@ -115,6 +115,16 @@ const WorkshopCheckout = () => {
     totalCoins: string;
   }) => {
     try {
+      // Meta Pixel Event: PayWithRazorpayClick
+      if (typeof window !== 'undefined' && (window as any).fbq) {
+        (window as any).fbq('trackCustom', 'PayWithRazorpayClick', {
+          content_name: packageName || 'Workshop',
+          content_ids: [packageId],
+          currency: 'INR',
+          value: finalAmount
+        });
+      }
+
       await loadRazorpayScript();
       
       let orderId = existingOrderId;
