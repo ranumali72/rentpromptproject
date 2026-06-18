@@ -280,7 +280,6 @@ export function useTrialSession(user: any) {
   const syncGuestTrial = useCallback(async () => {
     // Read directly from localStorage/ref — avoids race with fetchStatus clearing trial.guestToken
     const token = tokenRef.current || safeLocalStorage(LS_TOKEN_KEY)
-    console.log('[syncGuestTrial] called — token:', token, '| user:', user?.id)
     if (!token || !user) return
     try {
       const res = await fetch(`${BACKEND_URL}/api/game/trial-sync`, {
@@ -290,7 +289,6 @@ export function useTrialSession(user: any) {
         body: JSON.stringify({ guestToken: token, gameName: 'say-what-you-see' }),
       })
       const data = await res.json()
-      console.log('[syncGuestTrial] response:', res.status, data)
       if (res.ok) {
         // Keep token in localStorage — permanently registered to this user.
         // Next login on same device will re-sync and claim any new guest rounds.
@@ -308,7 +306,6 @@ export function useTrialSession(user: any) {
   useEffect(() => {
     if (!user) return
     const pendingToken = tokenRef.current || safeLocalStorage(LS_TOKEN_KEY)
-    console.log('[syncGuestTrial effect] user:', user?.id, '| pendingToken:', pendingToken)
     if (pendingToken) {
       syncGuestTrial()
     }

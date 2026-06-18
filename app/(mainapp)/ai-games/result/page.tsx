@@ -11,7 +11,9 @@ import { Trophy, RefreshCw, BarChart2, ChevronRight, Coins, Target, CheckCircle2
 import { BackButton } from "@/components/ui/helper/backbutton"
 import { useAuthModal } from "@/components/Auth/AuthModal"
 import { toast } from "sonner"
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button"
+import AudioButton from "@/components/game/AudioButton"
+import ShareResultButton from "@/components/game/ShareResultButton"
 
 const getBonusReasonIcon = (reason: string) => {
   const r = reason.toLowerCase()
@@ -105,7 +107,7 @@ export default function GameResultPage() {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.3 }}
-                className="flex flex-row gap-2 md:gap-3 w-full md:w-auto"
+                className="grid grid-cols-2 md:flex md:flex-row gap-2 md:gap-3 w-full md:w-auto"
               >
                 {/* <button
                   onClick={() => {
@@ -171,6 +173,13 @@ export default function GameResultPage() {
                     <span className="absolute inset-x-0 w-3/4 mx-auto -bottom-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px" />
                   </Button>
                 )}
+                
+                <ShareResultButton
+                  targetImageUrl={result.targetImageUrl}
+                  userImageUrl={result.userImageUrl}
+                  score={result.similarityScore}
+                  rank={result.newRank}
+                />
                 {/* <button
                   onClick={() => {
                     sessionStorage.removeItem("gameResult")
@@ -310,6 +319,7 @@ export default function GameResultPage() {
               <PromptAnalyzerCard 
                 analysis={result.promptAnalysis} 
                 userPrompt={result.userPrompt} 
+                targetPrompt={result.targetPrompt}
               />
             )}
 
@@ -391,9 +401,12 @@ export default function GameResultPage() {
                   >
                     {/* Target Prompt */}
                     <div className="bg-[#0a0414]/60 backdrop-blur-xl border border-violet-500/20 rounded-2xl p-5 space-y-3 shadow-2xl">
-                      <h3 className="text-xs font-semibold text-white/80 uppercase tracking-wider flex items-center gap-1.5">
-                        <Key className="w-4 h-4 text-violet-400" /> Target Prompt Revealed
-                      </h3>
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-xs font-semibold text-white/80 uppercase tracking-wider flex items-center gap-1.5">
+                          <Key className="w-4 h-4 text-violet-400" /> Target Prompt Revealed
+                        </h3>
+                        <AudioButton text={result.targetPrompt} />
+                      </div>
                       <p className="text-gray-300 text-sm leading-relaxed">
                         "{result.targetPrompt}"
                       </p>
