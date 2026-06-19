@@ -61,6 +61,8 @@ interface GlobalCardProps {
 
   // Common optional fields
   isFeatured?: boolean;
+  // Show a "FEATURED" label badge on the image (opt-in; used by academy cards)
+  showFeaturedBadge?: boolean;
   likes?: number;
   likes_length?: number;
   likes_user_id?: string[];
@@ -174,6 +176,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   appCost = 0,
   productUserId,
   isFeatured = false,
+  showFeaturedBadge = false,
   likes,
   likes_length,
   likes_user_id = [],
@@ -791,12 +794,22 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
             {!fullHeightImage && (
               <>
+                {/* Featured corner ribbon — flush to the top-left corner, with shine */}
+                {showFeaturedBadge && isFeatured && (
+                  <div className="absolute top-0 left-0 z-20 overflow-hidden rounded-tl-3xl rounded-br-2xl bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] px-3.5 py-1.5 pl-4 text-xs md:text-sm font-extrabold tracking-wide text-white shadow-lg">
+                    FEATURED
+                    <span className="absolute inset-0 h-full w-full translate-x-full bg-gradient-to-r from-transparent to-white opacity-70 animate-slide-glow" />
+                  </div>
+                )}
+                {/* Category badge — sits below the ribbon on featured cards */}
                 <Badge
-                  className={`absolute ${
-                    profilecard || productCard
+                  className={`absolute z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm ${
+                    showFeaturedBadge && isFeatured
+                      ? "top-11 left-2"
+                      : profilecard || productCard
                       ? "top-8 left-7 md:top-2 md:left-2"
                       : "top-4 left-4 sm:top-2 sm:left-2"
-                  } z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm`}
+                  }`}
                   variant="secondary"
                 >
                   {modelType || categoryLabel || "General"}

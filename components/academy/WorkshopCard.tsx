@@ -136,6 +136,7 @@ export const WorkshopCard: React.FC<WorkshopCardProps> = ({
       price={data.price}
       images={[data.image].filter(Boolean)}
       isFeatured={data.isFeatured}
+      showFeaturedBadge={true}
       rupee={true}
       href={data.href}
       creator={{

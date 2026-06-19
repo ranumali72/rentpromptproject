@@ -70,7 +70,11 @@ const CourseSection = () => {
 
       const result = await response.json();
       const coursesData: any[] = result?.data || [];
-      setCourses(coursesData);
+      // Featured courses first (keep API's -createdAt order within each group)
+      const sorted = [...coursesData].sort(
+        (a, b) => Number(b.isFeatured) - Number(a.isFeatured)
+      );
+      setCourses(sorted);
 
     } catch (error) {
       setCourses([]);
