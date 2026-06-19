@@ -5,6 +5,7 @@ import { Product } from "@/server/payload-types";
 import Link from "next/link";
 // import ProductListing from "./ProductListing"; // Commented out old component
 import GlobalCard from "@/app/card"; // New global card component
+import { useMyLikes } from "@/hooks/useMyLikes";
 import { BackgroundGradient } from "./ui/background-gradient";
 import { useEffect, useState } from "react";
 import axios from "axios";
@@ -52,6 +53,11 @@ const RentProduct = (props: ProductReelProps) => {
 
   const products = data?.pages.flatMap((page) => page.items);
 
+  const likedSet = useMyLikes(
+    "products",
+    Array.isArray(products) ? products.map((p: any) => p?.id) : []
+  );
+
   let map: (Product | null)[] = [];
   if (products && products.length) {
     map = products;
@@ -96,7 +102,7 @@ const RentProduct = (props: ProductReelProps) => {
                   productCategory={product.productCategory}
                   isFeatured={product.isFeatured}
                   likes={product.likes?.length || 0}
-                  likes_user_id={product?.likes?.map((likeUser: any) => likeUser?.user?.id) ?? []}
+                  isLiked={likedSet.has(String(product.id))}
                   rating={product.rating}
                   href={`/product/${product.slug}`}
                   user={undefined}

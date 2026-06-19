@@ -2,12 +2,19 @@
 import React, { useState } from "react";
 import GlobalCard from "@/app/card";
 import { Loader2, Package } from "lucide-react";
+import { useMyLikes } from "@/hooks/useMyLikes";
 
 const ProductExpandableList = ({ initialItems, user, totalDocs, userId, apiEndpoint }) => {
   const [items, setItems] = useState(initialItems || []);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(initialItems?.length < totalDocs);
+
+  // Per-user liked state (products), fetched from the uncached my-likes endpoint.
+  const likedSet = useMyLikes(
+    "products",
+    Array.isArray(items) ? items.map((it: any) => it?.id) : []
+  );
 
   const loadMore = async () => {
     if (loading || !hasMore) return;
@@ -37,8 +44,8 @@ const ProductExpandableList = ({ initialItems, user, totalDocs, userId, apiEndpo
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {items.map((item, i) => {
           if (!item) return null
-          
-          const isliked = item.likes_user_id?.includes(user?.id)
+
+          const isliked = likedSet.has(String(item.id))
 
           return (
             <GlobalCard
@@ -55,7 +62,6 @@ const ProductExpandableList = ({ initialItems, user, totalDocs, userId, apiEndpo
               isFeatured={item.isFeatured}
               likes={item.likesCount || 0}
               likes_length= {item.likes_length}
-              likes_user_id={item.likes_user_id}
               rating={item.rating}
               href={`/product/${item.slug}`}
               user={user}

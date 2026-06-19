@@ -209,7 +209,34 @@ const Page = async ({ params: { slug } }: PageProps) => {
     (product.user as any)?.profileImage ||
     "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
   const likes = product?.likesCount || 0;
-  const isInitiallyLiked = product.likes_user_id?.includes(user?.id) || false;
+
+  // Per-user liked state is no longer shipped on the (cached) product payload.
+  // Fetch it separately from the uncached my-likes endpoint with the user cookie.
+  let isInitiallyLiked = false;
+  if (user?.id) {
+    try {
+      const likeRes = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-likes`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Cookie: cookies().toString(),
+          },
+          body: JSON.stringify({ ids: [product.id] }),
+          cache: "no-store",
+        }
+      );
+      if (likeRes.ok) {
+        const likeJson = await likeRes.json();
+        isInitiallyLiked = Array.isArray(likeJson?.likedIds)
+          ? likeJson.likedIds.map(String).includes(String(product.id))
+          : false;
+      }
+    } catch (error) {
+      console.error("Error fetching product like state in Page:", error);
+    }
+  }
 
   return (
     <>
