@@ -10,6 +10,7 @@ import { PageHeader, SectionDivider } from "./ui/typography";
 import GlobalCard from "@/app/card";
 import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
 import { Badge } from "./ui/badge";
+import { useMyLikes } from "@/hooks/useMyLikes";
 
 interface RappReelProps {
   title: string;
@@ -148,6 +149,14 @@ const RappReel = (props: RappReelProps) => {
   }, [query]);
 
   const rapps = data ? data?.items : [];
+
+  // Per-user liked state (apps). Fetched from the uncached my-likes endpoint;
+  // the cached list payload no longer ships like user-id arrays.
+  const likedSet = useMyLikes(
+    "rapps",
+    Array.isArray(rapps) ? rapps.map((r: any) => r?.id) : []
+  );
+
   let map: (Rapp | null)[] = [];
 
   if (rapps && rapps.length) {
@@ -268,19 +277,11 @@ const RappReel = (props: RappReelProps) => {
                   ? rapp.model?.name
                   : (rapp as any).modelName ?? rapp.model ?? "";
 
-              // Backend returns likes_user_id, likes_length directly
               const rappData = rapp as any;
 
               // Get likes count - backend returns likes_length or likesCount
               const resolvedLikesCount =
                 rappData.likes_length ?? rappData.likesCount ?? 0;
-
-              // Get user IDs who liked - backend returns likes_user_id as array of user IDs
-              const likeUserIds = Array.isArray(rappData.likes_user_id)
-                ? rappData.likes_user_id.filter(
-                    (id: any) => typeof id === "string" && id.length > 0
-                  )
-                : [];
 
               const ratingsArray = Array.isArray(rapp.userRatings)
                 ? rapp.userRatings.filter(Boolean)
@@ -338,7 +339,7 @@ const RappReel = (props: RappReelProps) => {
                     modelName={modelNameValue}
                     isFeatured={rapp.isFeatured}
                     likes={resolvedLikesCount}
-                    likes_user_id={likeUserIds}
+                    isLiked={likedSet.has(String(rapp.id))}
                     rating={derivedRating}
                     href={`/ai-apps/${rapp.slug}`}
                     user={user}

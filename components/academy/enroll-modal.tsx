@@ -77,8 +77,23 @@ const EnrollModal = ({ workshop, isOpen, onClose, showCancelButton = true }: Enr
       reset();
       setPhoneValue('');
       setPhoneError('');
+      
+      // Meta Pixel Event: InitiateCheckout (Enroll Now click)
+      if (typeof window !== 'undefined' && (window as any).fbq) {
+        (window as any).fbq('track', 'InitiateCheckout', {
+          content_name: workshop.title,
+          content_ids: [workshop.id],
+          currency: workshop.pricing?.currency || 'INR',
+          value: workshop.pricing?.price || 0
+        });
+        (window as any).fbq('trackCustom', 'EnrollNowClick', {
+          content_name: workshop.title,
+          currency: workshop.pricing?.currency || 'INR',
+          value: workshop.pricing?.price || 0
+        });
+      }
     }
-  }, [isOpen, reset]);
+  }, [isOpen, reset, workshop.title, workshop.id, workshop.pricing]);
 
   // ── Digits only, max 10 ───────────────────────────────────────────────────
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -181,6 +196,20 @@ const EnrollModal = ({ workshop, isOpen, onClose, showCancelButton = true }: Enr
           `/thank-you/workshop-success?orderId=${orderResult.order?.id}&enrollmentId=${orderResult.enrollmentId}`
         );
         onClose(); return;
+      }
+
+      // Meta Pixel Event: ProceedToCheckout / AddPaymentInfo
+      if (typeof window !== 'undefined' && (window as any).fbq) {
+        (window as any).fbq('track', 'AddPaymentInfo', {
+          content_name: workshop.title,
+          currency: workshop.pricing?.currency || 'INR',
+          value: price
+        });
+        (window as any).fbq('trackCustom', 'ProceedToCheckoutClick', {
+          content_name: workshop.title,
+          currency: workshop.pricing?.currency || 'INR',
+          value: price
+        });
       }
 
       const cp = new URLSearchParams({
