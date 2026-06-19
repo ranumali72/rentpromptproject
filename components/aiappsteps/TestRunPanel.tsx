@@ -94,7 +94,7 @@ interface Props {
     video?: string;
     multipleVideosData?: string[];
     audioInput?: string;
-    fileInput?: string;
+    files?: {name: string, type: string, data: string}[];
     key?: string;
     totalCost?: number;
     costPerSecond?: number;
@@ -145,6 +145,8 @@ const TestRunPanel: React.FC<Props> = ({
   const [startFrameUp, setStartFrameUp] = useState(false);
   const [endFrameUp, setEndFrameUp] = useState(false);
   const [multiImgUp, setMultiImgUp] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [fileUp, setFileUp] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   // Messages we author ourselves are already user-friendly — pass them through as-is.
@@ -378,6 +380,14 @@ const TestRunPanel: React.FC<Props> = ({
       }
     }
 
+    const modelFileCaps = selectedModel?.mediaCapabilities?.file;
+    if (modelFileCaps && !modelFileCaps.optional && (modelFileCaps.acceptsInput || modelFileCaps.multipleFiles)) {
+      if (!formData.files || formData.files.length === 0) {
+        setError("Document is required.");
+        return;
+      }
+    }
+
     // Cancel any in-progress request
     abortRef.current?.abort();
     abortRef.current = new AbortController();
@@ -412,7 +422,7 @@ const TestRunPanel: React.FC<Props> = ({
       video: formData.video,
       multipleVideosData: formData.multipleVideosData,
       audioInput: formData.audioInput,
-      fileInput: formData.fileInput,
+      files: formData.files || [],
     };
 
     try {
@@ -1579,6 +1589,104 @@ const TestRunPanel: React.FC<Props> = ({
                       </button>
                     )}
                   </>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* ── Document File upload ── */}
+          {(() => {
+            const fileCaps = formData?.mediaCapabilities?.file;
+            const modelFileCaps = selectedModel?.mediaCapabilities?.file;
+            
+            const isFileEnabled = (modelFileCaps?.acceptsInput && !modelFileCaps?.optional) || !!fileCaps?.optional;
+            if (!isFileEnabled) return null;
+
+            const isMultiFile = !!fileCaps?.multipleFiles || !!modelFileCaps?.multipleFiles;
+            const maxLimit = fileCaps?.maxInputFiles || modelFileCaps?.maxInputFiles || 5;
+
+            return (
+              <div className="md:px-4 py-2.5 border-b border-border/60 space-y-2">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  multiple={isMultiFile}
+                  onChange={async (e) => {
+                    const files = Array.from(e.target.files || []);
+                    if (!files.length) return;
+                    
+                    const currentCount = formData.files?.length || 0;
+                    const allowedRemaining = isMultiFile ? (maxLimit - currentCount) : 1 - currentCount;
+
+                    let filesToProcess = files;
+                    if (files.length > allowedRemaining) {
+                      toast.error(`You can only upload up to ${isMultiFile ? maxLimit : 1} document(s) total.`);
+                      filesToProcess = files.slice(0, Math.max(0, allowedRemaining));
+                    }
+                    if (!filesToProcess.length) return;
+
+                    setFileUp(true);
+                    try {
+                      const results = [...(formData.files || [])];
+                      for (const file of filesToProcess) {
+                        try {
+                          const reader = new FileReader();
+                          const dataUrl = await new Promise<string>((res, rej) => {
+                            reader.onload = (ev) => res(ev.target?.result as string);
+                            reader.onerror = rej;
+                            reader.readAsDataURL(file);
+                          });
+                          results.push({
+                            name: file.name,
+                            type: file.type || "application/octet-stream",
+                            data: dataUrl
+                          });
+                        } catch (err) {
+                          toast.error(`Failed to read file: ${file.name}`);
+                        }
+                      }
+                      setFormData((p: any) => ({ ...p, files: results }));
+                    } catch { } finally { setFileUp(false); }
+                    if (fileRef.current) fileRef.current.value = "";
+                  }}
+                  className="hidden"
+                />
+                {formData.files?.length ? (
+                  <div className="flex flex-col gap-2">
+                    {formData.files.map((file: any, idx: number) => (
+                      <div key={idx} className="flex items-center gap-2.5 bg-secondary/30 rounded p-2 text-xs">
+                        <span className="truncate flex-1 font-medium">{file.name}</span>
+                        <button
+                          onClick={() => setFormData((p: any) => ({
+                            ...p,
+                            files: p.files.filter((_: any, i: number) => i !== idx)
+                          }))}
+                          className="text-red-500 hover:text-red-600 transition-colors px-1"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                    {isMultiFile && formData.files.length < maxLimit && (
+                       <button
+                         onClick={() => fileRef.current?.click()}
+                         disabled={fileUp}
+                         className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-dashed border-border hover:border-primary/50 text-xs text-muted-foreground transition-all mt-1"
+                       >
+                         {fileUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "+"}
+                         {fileUp ? "Uploading…" : "Add Document"}
+                       </button>
+                    )}
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => fileRef.current?.click()}
+                    disabled={fileUp}
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                  >
+                    {fileUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                    {fileUp ? "Uploading…" : "Upload document" + (isMultiFile ? "s" : "")}
+                  </button>
                 )}
               </div>
             );

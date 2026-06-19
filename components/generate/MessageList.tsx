@@ -17,6 +17,7 @@ import {
   Maximize2,
   X,
   Loader2,
+  FileText,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -379,28 +380,30 @@ export const MessageList = memo(function MessageList({
                   : "bg-transparent border-0 shadow-none p-0", // Removed card style for Assistant Text
             )}
           >
-            {/* User Content Check (Image + Video + Text) */}
+            {/* User Content Check (Image + Video + Text + File) */}
             {msg.role === "user" &&
-            // Check for images/video in content (current session) OR in attachments (loaded history)
+            // Check for images/video/files in content (current session) OR in attachments (loaded history)
             ((typeof msg.content === "object" &&
               (msg.content.image ||
                 msg.content.images?.length > 0 ||
-                msg.content.video)) ||
+                msg.content.video ||
+                msg.content.files?.length > 0)) ||
               (msg.attachments &&
                 msg.attachments.some(
                   (a: any) =>
-                    (a.type === "image" || a.type === "video") && a.url,
+                    (a.type === "image" || a.type === "video" || a.type === "file") && (a.url || a.data),
                 ))) ? (
               <div className="flex flex-col gap-2 items-end w-full">
-                {/* Media row: images + video side by side on md+, stacked on mobile */}
+                {/* Media row: images + video + files side by side on md+, stacked on mobile */}
                 {((typeof msg.content === "object" &&
                   (msg.content.images?.length > 0 ||
                     msg.content.image ||
-                    msg.content.video)) ||
+                    msg.content.video ||
+                    msg.content.files?.length > 0)) ||
                   (msg.attachments &&
                     msg.attachments.some(
                       (a: any) =>
-                        (a.type === "image" || a.type === "video") && a.url,
+                        (a.type === "image" || a.type === "video" || a.type === "file") && (a.url || a.data),
                     ))) && (
                   <div className="flex flex-col md:flex-row flex-wrap gap-2 justify-end items-end w-full">
                     {/* Images from content (current session: base64) */}
@@ -472,6 +475,36 @@ export const MessageList = memo(function MessageList({
                             <div className="absolute top-1.5 left-1.5 bg-black/60 rounded px-1.5 py-0.5 text-[10px] text-violet-300 font-medium uppercase tracking-wide">
                               Video Input
                             </div>
+                          </div>
+                        ))}
+
+                    {/* Files from content (current session) */}
+                    {typeof msg.content === "object" && msg.content.files?.length > 0 &&
+                      msg.content.files.map((file: any, fileIdx: number) => (
+                        <div
+                          key={`file-${fileIdx}`}
+                          className="flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 px-3 py-2 rounded-xl flex-shrink-0"
+                        >
+                          <FileText className="w-4 h-4 text-blue-400" />
+                          <span className="text-xs text-blue-200 truncate max-w-[150px]">
+                            {file.name}
+                          </span>
+                        </div>
+                      ))}
+
+                    {/* Files from attachments (chat reload) */}
+                    {!(typeof msg.content === "object" && msg.content.files?.length > 0) &&
+                      msg.attachments
+                        ?.filter((a: any) => a.type === "file")
+                        .map((attachment: any, fileIdx: number) => (
+                          <div
+                            key={`att-file-${fileIdx}`}
+                            className="flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 px-3 py-2 rounded-xl flex-shrink-0"
+                          >
+                            <FileText className="w-4 h-4 text-blue-400" />
+                            <span className="text-xs text-blue-200 truncate max-w-[150px]">
+                              {attachment.name || `Attached File ${fileIdx + 1}`}
+                            </span>
                           </div>
                         ))}
                   </div>

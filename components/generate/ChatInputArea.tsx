@@ -22,6 +22,7 @@ import {
   Maximize2,
   Minimize2,
   Info,
+  FileText,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -88,6 +89,11 @@ interface ChatInputAreaProps {
   audioFileInputRef: React.RefObject<HTMLInputElement>;
   onAudioFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   isUploadingVideo: boolean;
+  documentFileInputRef?: React.RefObject<HTMLInputElement>;
+  onDocumentFileChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  attachedFiles?: { name: string; type: string; data: string }[];
+  setAttachedFiles?: React.Dispatch<React.SetStateAction<{ name: string; type: string; data: string }[]>>;
+  isUploadingFile?: boolean;
   chatTextareaRef: React.RefObject<HTMLTextAreaElement>;
   adjustTextareaHeight: (el: HTMLTextAreaElement) => void;
   tabs: { id: string; label: string; icon: any }[];
@@ -147,6 +153,11 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   setEndFrame,
   isUploadingVideo,
   isUploadingAudio,
+  documentFileInputRef,
+  onDocumentFileChange,
+  attachedFiles = [],
+  setAttachedFiles,
+  isUploadingFile,
   audioFileInputRef,
   onAudioFileChange,
   chatTextareaRef,
@@ -781,6 +792,23 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                   </span>
                 </button>
               )}
+              {(selectedModel?.mediaCapabilities?.file?.acceptsInput ||
+                selectedModel?.mediaCapabilities?.file?.optional) && (
+                <button
+                  onClick={() => {
+                    documentFileInputRef?.current?.click();
+                    setShowMobilePlusMenu(false);
+                  }}
+                  className="flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]"
+                >
+                  <div className="w-12 h-12 rounded-full bg-blue-500/15 flex items-center justify-center">
+                    <FileText className="w-5 h-5 text-blue-400" />
+                  </div>
+                  <span className="text-[11px] text-center leading-tight font-medium text-foreground/90 px-1">
+                    Document
+                  </span>
+                </button>
+              )}
               <button
                 onClick={() => {
                   setWebSearchEnabled(!webSearchEnabled);
@@ -909,6 +937,14 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
         ref={audioFileInputRef}
         onChange={onAudioFileChange}
         accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/x-m4a"
+      />
+      <input
+        type="file"
+        ref={documentFileInputRef}
+        className="hidden"
+        accept=".pdf,.doc,.docx,.txt,application/pdf,text/plain"
+        multiple={Boolean(selectedModel?.mediaCapabilities?.file?.multipleFiles)}
+        onChange={onDocumentFileChange}
       />
       <input
         type="file"
@@ -1227,6 +1263,8 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
               attachedAudio ||
               isUploadingVideo ||
               isUploadingAudio ||
+              attachedFiles.length > 0 ||
+              isUploadingFile ||
               startFrame ||
               endFrame) && (
               <div className="flex gap-2 overflow-x-auto px-4 pt-2 pb-1 mt-1">
@@ -1336,6 +1374,35 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     </span>
                   </div>
                 )}
+                {attachedFiles.map((file, idx) => (
+                  <div key={idx} className="relative flex-shrink-0 group/doc">
+                    <div className="h-12 w-16 rounded-lg border border-blue-500/40 bg-black flex items-center justify-center">
+                      <FileText className="w-5 h-5 text-blue-400" />
+                    </div>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none p-1">
+                      <span className="text-[8px] text-white/80 truncate w-full text-center mt-4">
+                        {file.name}
+                      </span>
+                    </div>
+                    <button
+                      onClick={() =>
+                        setAttachedFiles &&
+                        setAttachedFiles((p) => p.filter((_, i) => i !== idx))
+                      }
+                      className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/doc:opacity-100 transition-opacity"
+                    >
+                      <X className="w-2.5 h-2.5" />
+                    </button>
+                  </div>
+                ))}
+                {isUploadingFile && (
+                  <div className="h-12 w-16 rounded-lg border border-blue-500/30 bg-blue-500/10 flex flex-col items-center justify-center gap-1 flex-shrink-0">
+                    <Loader2 className="w-3.5 h-3.5 text-blue-500 animate-spin" />
+                    <span className="text-[9px] text-blue-500">
+                      Uploading…
+                    </span>
+                  </div>
+                )}
               </div>
             )}
 
@@ -1389,46 +1456,32 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                           <button
                             disabled={
                               !selectedModel ||
-                              (!selectedModel?.mediaCapabilities?.image
-                                ?.acceptsInput &&
-                                !selectedModel?.mediaCapabilities?.image
-                                  ?.optional &&
-                                !selectedModel?.mediaCapabilities?.image
-                                  ?.multipleImages &&
-                                !selectedModel?.mediaCapabilities?.video
-                                  ?.acceptsInput &&
-                                !selectedModel?.mediaCapabilities?.video
-                                  ?.optional &&
-                                !selectedModel?.mediaCapabilities?.audio
-                                  ?.acceptsInput &&
-                                !selectedModel?.mediaCapabilities?.audio
-                                  ?.optional &&
-                                !selectedModel?.mediaCapabilities?.image
-                                  ?.startFrame &&
-                                !selectedModel?.mediaCapabilities?.image
-                                  ?.endFrame)
+                              (!selectedModel?.mediaCapabilities?.image?.acceptsInput &&
+                                !selectedModel?.mediaCapabilities?.image?.optional &&
+                                !selectedModel?.mediaCapabilities?.image?.multipleImages &&
+                                !selectedModel?.mediaCapabilities?.video?.acceptsInput &&
+                                !selectedModel?.mediaCapabilities?.video?.optional &&
+                                !selectedModel?.mediaCapabilities?.audio?.acceptsInput &&
+                                !selectedModel?.mediaCapabilities?.audio?.optional &&
+                                !selectedModel?.mediaCapabilities?.image?.startFrame &&
+                                !selectedModel?.mediaCapabilities?.image?.endFrame &&
+                                selectedModel?.type !== 'text' && 
+                                selectedModel?.type !== 'vision')
                             }
                             className={cn(
                               "flex items-center justify-center w-7 h-7 rounded-lg border transition-all shrink-0",
                               !selectedModel ||
-                                (!selectedModel?.mediaCapabilities?.image
-                                  ?.acceptsInput &&
-                                  !selectedModel?.mediaCapabilities?.image
-                                    ?.optional &&
-                                  !selectedModel?.mediaCapabilities?.image
-                                    ?.multipleImages &&
-                                  !selectedModel?.mediaCapabilities?.video
-                                    ?.acceptsInput &&
-                                  !selectedModel?.mediaCapabilities?.video
-                                    ?.optional &&
-                                  !selectedModel?.mediaCapabilities?.audio
-                                    ?.acceptsInput &&
-                                  !selectedModel?.mediaCapabilities?.audio
-                                    ?.optional &&
-                                  !selectedModel?.mediaCapabilities?.image
-                                    ?.startFrame &&
-                                  !selectedModel?.mediaCapabilities?.image
-                                    ?.endFrame)
+                                (!selectedModel?.mediaCapabilities?.image?.acceptsInput &&
+                                  !selectedModel?.mediaCapabilities?.image?.optional &&
+                                  !selectedModel?.mediaCapabilities?.image?.multipleImages &&
+                                  !selectedModel?.mediaCapabilities?.video?.acceptsInput &&
+                                  !selectedModel?.mediaCapabilities?.video?.optional &&
+                                  !selectedModel?.mediaCapabilities?.audio?.acceptsInput &&
+                                  !selectedModel?.mediaCapabilities?.audio?.optional &&
+                                  !selectedModel?.mediaCapabilities?.image?.startFrame &&
+                                  !selectedModel?.mediaCapabilities?.image?.endFrame &&
+                                  selectedModel?.type !== 'text' && 
+                                  selectedModel?.type !== 'vision')
                                 ? "bg-white/[0.02] border-white/[0.06] text-muted-foreground/40 cursor-not-allowed"
                                 : "bg-white/[0.04] hover:bg-white/[0.09] border-white/10 text-muted-foreground hover:text-foreground",
                             )}
@@ -1580,22 +1633,41 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                           selectedModel?.mediaCapabilities?.audio
                             ?.optional) && (
                           <DropdownMenuItem
-                            onClick={() => audioFileInputRef.current?.click()}
+                            onClick={() => audioFileInputRef?.current?.click()}
                             className="cursor-pointer hover:bg-white/[0.05]"
                           >
                             <Music className="w-4 h-4 mr-2 opacity-70" /> Add
                             Audio
                           </DropdownMenuItem>
                         )}
+                        {(selectedModel?.mediaCapabilities?.file?.acceptsInput ||
+                          selectedModel?.mediaCapabilities?.file?.optional) && (
+                          <DropdownMenuItem
+                            onClick={() => documentFileInputRef?.current?.click()}
+                            className="cursor-pointer hover:bg-white/[0.05]"
+                          >
+                            <FileText className="w-4 h-4 mr-2 opacity-70" /> Add
+                            Document
+                          </DropdownMenuItem>
+                        )}
                       </DropdownMenuContent>
                     )}
                   </DropdownMenu>
-                  {selectedModel?.mediaCapabilities?.image?.multipleImages && (
-                    <span className="text-[10px] text-muted-foreground px-1">
-                      {attachedImages.length}/
-                      {selectedModel?.mediaCapabilities?.image
-                        ?.maxInputImages || 9}
-                    </span>
+                  {(attachedImages.length > 0 || attachedFiles.length > 0) && (
+                    <div className="text-[10px] text-muted-foreground px-1 flex gap-1">
+                      {selectedModel?.mediaCapabilities?.image?.multipleImages && attachedImages.length > 0 && (
+                        <span>
+                          {attachedImages.length}/
+                          {selectedModel?.mediaCapabilities?.image?.maxInputImages || 9}
+                        </span>
+                      )}
+                      {selectedModel?.mediaCapabilities?.file?.multipleFiles && attachedFiles.length > 0 && (
+                        <span>
+                          {attachedFiles.length}/
+                          {selectedModel?.mediaCapabilities?.file?.maxInputFiles || 5}
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
 
@@ -1839,6 +1911,8 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
               attachedAudio ||
               isUploadingVideo ||
               isUploadingAudio ||
+              attachedFiles.length > 0 ||
+              isUploadingFile ||
               startFrame ||
               endFrame) && (
               <div
@@ -1951,6 +2025,35 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     </span>
                   </div>
                 )}
+                {attachedFiles.map((file, idx) => (
+                  <div key={idx} className="relative flex-shrink-0 group/doc">
+                    <div className="h-14 w-20 rounded-xl border border-blue-500/40 bg-black flex items-center justify-center">
+                      <FileText className="w-6 h-6 text-blue-400" />
+                    </div>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none p-1">
+                      <span className="text-[9px] text-white/80 truncate w-full text-center mt-5">
+                        {file.name}
+                      </span>
+                    </div>
+                    <button
+                      onClick={() =>
+                        setAttachedFiles &&
+                        setAttachedFiles((p) => p.filter((_, i) => i !== idx))
+                      }
+                      className="absolute -top-1.5 -right-1.5 bg-destructive text-white rounded-full p-0.5 shadow-md"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+                {isUploadingFile && (
+                  <div className="h-14 w-20 rounded-xl border border-blue-500/30 bg-blue-500/10 flex flex-col items-center justify-center gap-1 flex-shrink-0">
+                    <Loader2 className="w-3.5 h-3.5 text-blue-500 animate-spin" />
+                    <span className="text-[9px] text-blue-500">
+                      Uploading…
+                    </span>
+                  </div>
+                )}
               </div>
             )}
 
@@ -2052,11 +2155,20 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                   >
                     <Plus className="w-8 h-8" />
                   </button>
-                  {selectedModel?.mediaCapabilities?.image?.multipleImages && (
-                    <span className="text-[9px] text-muted-foreground absolute -bottom-3 text-center whitespace-nowrap">
-                      {attachedImages.length}/
-                      {selectedModel?.mediaCapabilities?.image
-                        ?.maxInputImages || 9}
+                  {(attachedImages.length > 0 || attachedFiles.length > 0) && (
+                    <span className="text-[9px] text-muted-foreground absolute -bottom-3 text-center whitespace-nowrap flex gap-1">
+                      {selectedModel?.mediaCapabilities?.image?.multipleImages && attachedImages.length > 0 && (
+                        <span>
+                          {attachedImages.length}/
+                          {selectedModel?.mediaCapabilities?.image?.maxInputImages || 9}
+                        </span>
+                      )}
+                      {selectedModel?.mediaCapabilities?.file?.multipleFiles && attachedFiles.length > 0 && (
+                        <span>
+                          {attachedFiles.length}/
+                          {selectedModel?.mediaCapabilities?.file?.maxInputFiles || 5}
+                        </span>
+                      )}
                     </span>
                   )}
                 </div>

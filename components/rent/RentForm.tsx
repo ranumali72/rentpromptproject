@@ -13,6 +13,7 @@ import {
   Share2,
   Sparkles,
   FileText,
+  Upload,
   X,
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
@@ -103,6 +104,8 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
   const [base64Audio, setBase64Audio] = useState<string | null>(null);
   const [isAudioUploading, setIsAudioUploading] = useState(false);
   const [audioError, setAudioError] = useState<string | null>(null);
+  const [attachedFiles, setAttachedFiles] = useState<{name: string, type: string, data: string}[]>([]);
+  const documentFileInputRef = useRef<HTMLInputElement>(null);
   const [showWarning, setShowWarning] = useState(true);
 
   const [selectedOptions, setSelectedOptions] = useState<
@@ -216,6 +219,43 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
       reader.onerror = (error) => reject(error);
       reader.readAsDataURL(file);
     });
+  };
+
+  const handleDocumentFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    const maxFiles = rapp?.mediaCapabilities?.file?.multipleFiles
+      ? rapp.mediaCapabilities.file.maxInputFiles || 5
+      : 1;
+
+    const remainingSlots = maxFiles - attachedFiles.length;
+    if (remainingSlots <= 0) {
+      toast.error(`You can only attach up to ${maxFiles} document(s).`);
+      return;
+    }
+
+    const filesToProcess = files.slice(0, remainingSlots);
+    const newAttachedFiles: { name: string; type: string; data: string }[] = [];
+
+    for (const file of filesToProcess) {
+      try {
+        const dataUrl = await convertFileToBase64(file);
+        newAttachedFiles.push({
+          name: file.name,
+          type: file.type || "application/octet-stream",
+          data: dataUrl,
+        });
+      } catch (err) {
+        toast.error(`Failed to read file: ${file.name}`);
+      }
+    }
+
+    setAttachedFiles((prev) => [...prev, ...newAttachedFiles]);
+
+    if (documentFileInputRef.current) {
+      documentFileInputRef.current.value = "";
+    }
   };
 
   const handleImageFileChange = async (
@@ -546,6 +586,10 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
     } else {
       setAudioError(null);
     }
+    if (rapp?.mediaCapabilities?.file?.acceptsInput && !rapp?.mediaCapabilities?.file?.optional && attachedFiles.length === 0) {
+      toast.error("Document is required.");
+      hasError = true;
+    }
     if (hasError) return;
     if (activeUser?.coinBalance <= rapp?.totalCost) {
       toast.error("Insufficient Credits to Run this app");
@@ -602,6 +646,7 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
         ...(base64EndFrame ? { endFrame: base64EndFrame } : {}),
         ...(base64Video ? { video: base64Video } : {}),
         ...(base64Audio ? { audio: base64Audio } : {}),
+        ...(attachedFiles.length > 0 ? { files: attachedFiles } : {}),
       };
 
       // Track: user passed all validation — API call is imminent
@@ -1874,6 +1919,62 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
               )}
               {audioError && (
                 <p className="text-xs text-red-500 mt-1">{audioError}</p>
+              )}
+            </div>
+          ) : null}
+
+          {rapp?.mediaCapabilities?.file?.acceptsInput || rapp?.mediaCapabilities?.file?.optional ? (
+            <div className="space-y-2">
+              <Label className="block text-sm font-semibold text-foreground">
+                Document(s){" "}
+                {rapp?.mediaCapabilities?.file?.acceptsInput && !rapp?.mediaCapabilities?.file?.optional && (
+                  <span className="text-red-500">*</span>
+                )}
+              </Label>
+              <input
+                ref={documentFileInputRef}
+                type="file"
+                accept=".pdf,.doc,.docx,.txt,.rtf,.md,.csv,.json,.xml"
+                multiple={!!rapp?.mediaCapabilities?.file?.multipleFiles}
+                onChange={handleDocumentFileChange}
+                className="hidden"
+              />
+              {attachedFiles.length > 0 ? (
+                <div className="flex flex-col gap-2">
+                  {attachedFiles.map((file, idx) => (
+                    <div key={idx} className="flex items-center gap-2.5 bg-secondary/30 rounded p-2 text-xs">
+                      <span className="truncate flex-1 font-medium">{file.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => setAttachedFiles((prev) => prev.filter((_, i) => i !== idx))}
+                        className="text-red-500 hover:text-red-600 transition-colors px-1"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                  {!!rapp?.mediaCapabilities?.file?.multipleFiles && attachedFiles.length < (rapp.mediaCapabilities.file.maxInputFiles || 5) && (
+                    <button
+                      type="button"
+                      onClick={() => documentFileInputRef.current?.click()}
+                      className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-dashed border-border hover:border-primary/50 text-xs text-muted-foreground transition-all mt-1"
+                    >
+                      <span>+ Add Another Document</span>
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => documentFileInputRef.current?.click()}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-3 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background/40 text-sm text-muted-foreground transition-all"
+                >
+                  <Upload className="w-4 h-4" />
+                  <span>
+                    Upload Document{rapp?.mediaCapabilities?.file?.multipleFiles ? "s" : ""}
+                    {rapp?.mediaCapabilities?.file?.multipleFiles && ` (max ${rapp.mediaCapabilities.file.maxInputFiles || 5})`}
+                  </span>
+                </button>
               )}
             </div>
           ) : null}

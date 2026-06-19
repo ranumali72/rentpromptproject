@@ -263,6 +263,8 @@ export const MultiGenChatbot = ({
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const [attachedAudio, setAttachedAudio] = useState<string | null>(null);
   const [isUploadingAudio, setIsUploadingAudio] = useState(false);
+  const [attachedFiles, setAttachedFiles] = useState<{name: string, type: string, data: string}[]>([]);
+  const [isUploadingFile, setIsUploadingFile] = useState(false);
   const [modelSettings, setModelSettings] = useState<Record<string, any>>({});
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -498,6 +500,9 @@ export const MultiGenChatbot = ({
       const pendingEndFrame = sessionStorage.getItem("pendingChatEndFrame");
       const hasPendingEndFrame = !!pendingEndFrame;
 
+      const pendingFiles = sessionStorage.getItem("pendingChatFiles");
+      const hasPendingFiles = pendingFiles && JSON.parse(pendingFiles).length > 0;
+
       // 4. Pre-fill prompt — auto-submit when autoSend=true (set by /generate page)
       const urlAutoSend = searchParams.get("autoSend") === "true";
 
@@ -506,7 +511,8 @@ export const MultiGenChatbot = ({
           hasPendingImages ||
           hasPendingVideo ||
           hasPendingStartFrame ||
-          hasPendingEndFrame) &&
+          hasPendingEndFrame ||
+          hasPendingFiles) &&
         !selectedModel &&
         models.length === 0
       ) {
@@ -520,7 +526,8 @@ export const MultiGenChatbot = ({
         hasPendingImages ||
         hasPendingVideo ||
         hasPendingStartFrame ||
-        hasPendingEndFrame
+        hasPendingEndFrame ||
+        hasPendingFiles
       ) {
         // Only mark as started once we actually process it
         if (!selectedModel) {
@@ -541,6 +548,16 @@ export const MultiGenChatbot = ({
             setAttachedImages(parsedImages);
           } catch (e) {
             console.error("Failed to parse pending images:", e);
+          }
+        }
+
+        let parsedFiles: any[] = [];
+        if (hasPendingFiles) {
+          try {
+            parsedFiles = JSON.parse(pendingFiles!);
+            setAttachedFiles(parsedFiles);
+          } catch (e) {
+            console.error("Failed to parse pending files:", e);
           }
         }
 
@@ -565,6 +582,7 @@ export const MultiGenChatbot = ({
             sessionStorage.removeItem("pendingChatStartFrame");
           if (hasPendingEndFrame)
             sessionStorage.removeItem("pendingChatEndFrame");
+          if (hasPendingFiles) sessionStorage.removeItem("pendingChatFiles");
 
           handleGenerate(
             urlPrompt,
@@ -572,6 +590,7 @@ export const MultiGenChatbot = ({
             parsedImages.length > 0 ? parsedImages : undefined,
             hasPendingStartFrame ? pendingStartFrame : undefined,
             hasPendingEndFrame ? pendingEndFrame : undefined,
+            parsedFiles.length > 0 ? parsedFiles : undefined,
           );
         }
       }
@@ -795,6 +814,7 @@ export const MultiGenChatbot = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoFileInputRef = useRef<HTMLInputElement>(null);
   const audioFileInputRef = useRef<HTMLInputElement>(null);
+  const documentFileInputRef = useRef<HTMLInputElement>(null);
   const chatTextareaRef = useRef<HTMLTextAreaElement>(null);
 
   const landingTextareaRef = useRef<HTMLTextAreaElement>(null);
@@ -1153,6 +1173,62 @@ export const MultiGenChatbot = ({
       if (audioFileInputRef.current) audioFileInputRef.current.value = "";
     }
   };
+
+  // Document upload handler
+  const onDocumentFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    const maxFiles = selectedModel?.mediaCapabilities?.file?.multipleFiles
+      ? selectedModel?.mediaCapabilities?.file?.maxInputFiles || 5
+      : 1;
+    const remainingSlots = maxFiles - attachedFiles.length;
+
+    if (remainingSlots <= 0) {
+      toast.error(
+        `You can only upload up to ${maxFiles} documents for this model.`,
+      );
+      e.target.value = "";
+      return;
+    }
+
+    const filesToProcess = Array.from(files).slice(0, remainingSlots);
+    if (files.length > remainingSlots) {
+      toast.warning(
+        `Only ${remainingSlots} document(s) added. This model only supports up to ${maxFiles} documents at once.`
+      );
+    }
+    setIsUploadingFile(true);
+
+    try {
+      const newFiles = await Promise.all(
+        filesToProcess.map((file) => {
+          return new Promise<{name: string, type: string, data: string}>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve({
+              name: file.name,
+              type: file.type,
+              data: reader.result as string
+            });
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+        }),
+      );
+
+      setAttachedFiles((prev) => {
+        const combined = [...prev, ...newFiles];
+        return combined.slice(0, maxFiles);
+      });
+    } catch (err) {
+      console.error("File upload error:", err);
+      toast.error("Failed to read file.");
+    } finally {
+      setIsUploadingFile(false);
+      if (documentFileInputRef.current) documentFileInputRef.current.value = "";
+    }
+  };
+
   // Voice Input Handler
   const handleVoiceInput = () => {
     if (!("webkitSpeechRecognition" in window)) {
@@ -1355,6 +1431,7 @@ export const MultiGenChatbot = ({
     overrideImages?: string[],
     overrideStartFrame?: string | null,
     overrideEndFrame?: string | null,
+    overrideFiles?: any[],
   ) => {
     // Guard: still loading or localStorage token present → don't show modal
     if (!requireAuth("signin")) return;
@@ -1409,9 +1486,10 @@ export const MultiGenChatbot = ({
       !effectivePrompt.trim() &&
       allImages.length === 0 &&
       !attachedVideo &&
-      !attachedAudio
+      !attachedAudio &&
+      (overrideFiles || attachedFiles).length === 0
     ) {
-      toast.error("Please enter a prompt or upload an image/video/audio.");
+      toast.error("Please enter a prompt or upload an image/video/audio/document.");
       return;
     }
 
@@ -1444,6 +1522,10 @@ export const MultiGenChatbot = ({
       selectedModel?.mediaCapabilities?.audio?.acceptsInput &&
       !selectedModel?.mediaCapabilities?.audio?.optional &&
       !attachedAudio;
+    const needsFile =
+      selectedModel?.mediaCapabilities?.file?.acceptsInput &&
+      !selectedModel?.mediaCapabilities?.file?.optional &&
+      (overrideFiles || attachedFiles).length === 0;
 
     // Validate multiple images count
     if (
@@ -1498,6 +1580,12 @@ export const MultiGenChatbot = ({
       );
       return;
     }
+    if (needsFile) {
+      toast.error(
+        "This model requires a document. Please upload a document to continue.",
+      );
+      return;
+    }
 
     // Check if user has images but model doesn't support images
     const modelSupportsImages =
@@ -1529,6 +1617,19 @@ export const MultiGenChatbot = ({
     if (attachedAudio && !modelSupportsAudio) {
       toast.error(
         "This model does not support audio input. Please remove the audio or select a different model.",
+      );
+      return;
+    }
+
+    // Check if user has file attached but model doesn't support file input
+    const modelSupportsFiles =
+      selectedModel?.mediaCapabilities?.file?.acceptsInput ||
+      selectedModel?.mediaCapabilities?.file?.optional ||
+      selectedModel?.mediaCapabilities?.file?.multipleFiles;
+    
+    if ((overrideFiles || attachedFiles).length > 0 && !modelSupportsFiles) {
+      toast.error(
+        "This model does not support document input. Please remove the document or select a different model.",
       );
       return;
     }
@@ -1694,16 +1795,18 @@ export const MultiGenChatbot = ({
 
     // Add User Message IMMEDIATELY with base64 images for instant display
     // NO attachments here - they're only for DB storage to avoid duplicate display
+    const filesToUse = overrideFiles || attachedFiles;
     const userMessage: Message = {
       role: "user",
       content:
-        displayImages.length > 0 || attachedVideo || attachedAudio
+        displayImages.length > 0 || attachedVideo || attachedAudio || filesToUse.length > 0
           ? {
               prompt: effectivePrompt,
               image: displayImages[0] || null,
               images: displayImages,
               ...(attachedVideo ? { video: attachedVideo } : {}),
               ...(attachedAudio ? { audio: attachedAudio } : {}),
+              ...(filesToUse.length > 0 ? { files: filesToUse } : {}),
             }
           : effectivePrompt,
       type: activeTab,
@@ -1719,20 +1822,23 @@ export const MultiGenChatbot = ({
       role: "user",
       content:
         effectivePrompt ||
-        (displayImages.length > 0 ? `[${displayImages.length} image(s)]` : ""),
+        (displayImages.length > 0 ? `[${displayImages.length} image(s)]` : "") ||
+        (filesToUse.length > 0 ? `[${filesToUse.length} file(s)]` : ""),
       type: activeTab,
       timestamp: Date.now(),
       // Note: attachments will be added later when we have the uploaded URLs
     };
 
-    // Snapshot video URL before clearing (needed later for DB save)
+    // Snapshot video URL and files before clearing (needed later for DB save)
     const attachedVideoSnapshot = attachedVideo;
+    const attachedFilesSnapshot = [...filesToUse];
 
     // Clear Input immediately for better feel
     setPrompt("");
     setAttachedImages([]);
     setAttachedVideo(null);
     setAttachedAudio(null);
+    setAttachedFiles([]);
     setStartFrame(null);
     setEndFrame(null);
     setPinnedContexts([]);
@@ -1740,6 +1846,7 @@ export const MultiGenChatbot = ({
     if (fileInputRef.current) fileInputRef.current.value = "";
     if (videoFileInputRef.current) videoFileInputRef.current.value = "";
     if (audioFileInputRef.current) audioFileInputRef.current.value = "";
+    if (documentFileInputRef.current) documentFileInputRef.current.value = "";
 
     // Create chat EARLY if not exists - RUNS IN BACKGROUND (non-blocking)
     // Using a ref to capture the chat ID for the DB save that happens later
@@ -1819,6 +1926,7 @@ export const MultiGenChatbot = ({
       ...(effectiveStartFrame ? { startFrame: effectiveStartFrame } : {}),
       ...(effectiveEndFrame ? { endFrame: effectiveEndFrame } : {}),
       ...(allImages.length > 0 ? { images: allImages } : {}),
+      ...(filesToUse.length > 0 ? { files: filesToUse } : {}),
     };
 
     // Use streaming for text models (OpenAI/OpenRouter providers)
@@ -2058,6 +2166,17 @@ export const MultiGenChatbot = ({
                   url: attachedVideoSnapshot,
                   name: "Attached video",
                 },
+              ];
+            }
+            if (attachedFilesSnapshot && attachedFilesSnapshot.length > 0) {
+              userMessageForDB.attachments = [
+                ...(userMessageForDB.attachments || []),
+                ...attachedFilesSnapshot.map((file) => ({
+                  type: "file",
+                  url: "",
+                  name: file.name,
+                  data: file.data, // Temporary: Store data to keep it across reloads
+                })),
               ];
             }
 
@@ -2585,6 +2704,17 @@ export const MultiGenChatbot = ({
               },
             ];
           }
+          if (attachedFilesSnapshot && attachedFilesSnapshot.length > 0) {
+            userMessageForDB.attachments = [
+              ...(userMessageForDB.attachments || []),
+              ...attachedFilesSnapshot.map(file => ({
+                type: "file",
+                url: "", // Files aren't uploaded to R2 yet, so no URL
+                name: file.name,
+                data: file.data, // Temporary: Store data to keep it across reloads
+              })),
+            ];
+          }
 
           // Find if userMessageForDB is already in there, if not, append it
           // OR better: we know it's a new or existing chat. The cleanest fallback is to just save
@@ -2955,6 +3085,20 @@ export const MultiGenChatbot = ({
         params.set("hasImages", "true");
       }
 
+      // Store attached files in sessionStorage
+      if (attachedFiles.length > 0) {
+        try {
+          sessionStorage.setItem(
+            "pendingChatFiles",
+            JSON.stringify(attachedFiles),
+          );
+          params.set("hasFiles", "true");
+        } catch (e) {
+          console.error("Failed to save files to session storage:", e);
+          toast.error("File is too large to carry over automatically. Please re-attach it.");
+        }
+      }
+
       // Store attached video in sessionStorage
       if (attachedVideo) {
         sessionStorage.setItem("pendingChatVideo", attachedVideo);
@@ -3026,6 +3170,11 @@ export const MultiGenChatbot = ({
     adjustTextareaHeight,
     audioFileInputRef,
     onAudioFileChange,
+    documentFileInputRef,
+    onDocumentFileChange,
+    attachedFiles,
+    setAttachedFiles,
+    isUploadingFile,
     tabs: [
       { id: "text", label: "Text", icon: Type },
       { id: "image", label: "Image", icon: ImageIcon },
@@ -3571,7 +3720,9 @@ export const MultiGenChatbot = ({
                       {/* Attached Images & Videos inline */}
                       {(attachedImages.length > 0 ||
                         attachedVideo ||
-                        isUploadingVideo) && (
+                        isUploadingVideo ||
+                        attachedFiles.length > 0 ||
+                        isUploadingFile) && (
                         <div className="flex gap-2 overflow-x-auto p-1 mb-2 custom-scrollbar">
                           {attachedImages.map((img, idx) => (
                             <div
@@ -3615,6 +3766,41 @@ export const MultiGenChatbot = ({
                               >
                                 <X className="w-3 h-3" />
                               </button>
+                            </div>
+                          )}
+
+                          {/* Uploaded Files */}
+                          {attachedFiles.map((file, idx) => (
+                            <div
+                              key={`file-${idx}`}
+                              className="relative inline-block group/file flex-shrink-0"
+                            >
+                              <div className="h-16 w-24 bg-secondary/80 rounded-lg border border-border shadow-sm flex flex-col items-center justify-center gap-1 overflow-hidden p-1">
+                                <FileText className="w-5 h-5 text-blue-500 flex-shrink-0" />
+                                <span className="text-[8px] text-muted-foreground w-full text-center truncate px-1">
+                                  {file.name}
+                                </span>
+                              </div>
+                              <button
+                                onClick={() =>
+                                  setAttachedFiles((prev) =>
+                                    prev.filter((_, i) => i !== idx),
+                                  )
+                                }
+                                className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 shadow-md opacity-0 group-hover/file:opacity-100 transition-opacity duration-200"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                          ))}
+
+                          {/* File uploading placeholder */}
+                          {isUploadingFile && (
+                            <div className="h-16 w-24 rounded-lg border border-blue-500/30 bg-blue-500/10 flex flex-col items-center justify-center gap-1 flex-shrink-0">
+                              <Loader2 className="w-4 h-4 text-blue-500 animate-spin" />
+                              <span className="text-[9px] text-blue-500">
+                                Reading...
+                              </span>
                             </div>
                           )}
 
@@ -3702,7 +3888,41 @@ export const MultiGenChatbot = ({
                                                             <DropdownMenuSeparator /> */}
                               {activeTab === "text" && (
                                 <>
-                                  <DropdownMenuSeparator />
+                                 {(selectedModel?.mediaCapabilities?.video
+                                  ?.acceptsInput ||
+                                  selectedModel?.mediaCapabilities?.video
+                                    ?.optional) && (
+                                  <DropdownMenuItem
+                                    onSelect={() =>
+                                      videoFileInputRef.current?.click()
+                                    }
+                                    className="gap-3 py-2.5"
+                                  >
+                                    <Video className="w-4 h-4 text-violet-500" />
+                                    <span>
+                                      {isUploadingVideo
+                                        ? "Uploading..."
+                                        : "Upload Video"}
+                                    </span>
+                                  </DropdownMenuItem>
+                                )}
+                                 {(selectedModel?.mediaCapabilities?.file?.acceptsInput ||
+                                   selectedModel?.mediaCapabilities?.file?.optional) && (
+                                  <DropdownMenuItem
+                                    onSelect={() =>
+                                      documentFileInputRef.current?.click()
+                                    }
+                                    className="gap-3 py-2.5"
+                                  >
+                                    <FileText className="w-4 h-4 text-blue-500" />
+                                    <span>
+                                      {isUploadingFile
+                                        ? "Reading..."
+                                        : "Upload Document"}
+                                    </span>
+                                  </DropdownMenuItem>
+                                 )}
+                                <DropdownMenuSeparator />
                                   <DropdownMenuItem
                                     onSelect={() =>
                                       setWebSearchEnabled(!webSearchEnabled)
@@ -3963,6 +4183,22 @@ export const MultiGenChatbot = ({
                                 </span>
                               </DropdownMenuItem>
                             )}
+                            {(selectedModel?.mediaCapabilities?.file?.acceptsInput ||
+                              selectedModel?.mediaCapabilities?.file?.optional) && (
+                              <DropdownMenuItem
+                                onSelect={() =>
+                                  documentFileInputRef.current?.click()
+                                }
+                                className="cursor-pointer gap-2"
+                              >
+                                <FileText className="w-4 h-4 text-blue-500" />
+                                <span>
+                                  {isUploadingFile
+                                    ? "Reading…"
+                                    : "Upload Document"}
+                                </span>
+                              </DropdownMenuItem>
+                            )}
                             <DropdownMenuSeparator />
                             {/* Tools */}
                             <DropdownMenuLabel className="text-[10px] text-muted-foreground uppercase tracking-wider">
@@ -4061,6 +4297,14 @@ export const MultiGenChatbot = ({
                           className="hidden"
                           accept="video/mp4,video/quicktime,.mp4,.mov"
                           onChange={onVideoFileChange}
+                        />
+                        <input
+                          type="file"
+                          ref={documentFileInputRef}
+                          className="hidden"
+                          accept=".pdf,.doc,.docx,.txt,application/pdf,text/plain"
+                          multiple
+                          onChange={onDocumentFileChange}
                         />
 
                         {/* Web Search active pill — quick-toggle off */}
