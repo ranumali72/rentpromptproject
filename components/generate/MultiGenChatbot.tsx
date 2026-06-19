@@ -492,11 +492,21 @@ export const MultiGenChatbot = ({
       const pendingVideo = sessionStorage.getItem("pendingChatVideo");
       const hasPendingVideo = !!pendingVideo;
 
+      const pendingStartFrame = sessionStorage.getItem("pendingChatStartFrame");
+      const hasPendingStartFrame = !!pendingStartFrame;
+
+      const pendingEndFrame = sessionStorage.getItem("pendingChatEndFrame");
+      const hasPendingEndFrame = !!pendingEndFrame;
+
       // 4. Pre-fill prompt — auto-submit when autoSend=true (set by /generate page)
       const urlAutoSend = searchParams.get("autoSend") === "true";
 
       if (
-        (urlPrompt || hasPendingImages || hasPendingVideo) &&
+        (urlPrompt ||
+          hasPendingImages ||
+          hasPendingVideo ||
+          hasPendingStartFrame ||
+          hasPendingEndFrame) &&
         !selectedModel &&
         models.length === 0
       ) {
@@ -505,7 +515,13 @@ export const MultiGenChatbot = ({
         return;
       }
 
-      if (urlPrompt || hasPendingImages || hasPendingVideo) {
+      if (
+        urlPrompt ||
+        hasPendingImages ||
+        hasPendingVideo ||
+        hasPendingStartFrame ||
+        hasPendingEndFrame
+      ) {
         // Only mark as started once we actually process it
         if (!selectedModel) {
           // Still waiting for model to be selected
@@ -523,7 +539,6 @@ export const MultiGenChatbot = ({
           try {
             parsedImages = JSON.parse(pendingImages!);
             setAttachedImages(parsedImages);
-            sessionStorage.removeItem("pendingChatImages");
           } catch (e) {
             console.error("Failed to parse pending images:", e);
           }
@@ -531,16 +546,32 @@ export const MultiGenChatbot = ({
 
         if (hasPendingVideo) {
           setAttachedVideo(pendingVideo);
-          sessionStorage.removeItem("pendingChatVideo");
+        }
+
+        if (hasPendingStartFrame) {
+          setStartFrame(pendingStartFrame);
+        }
+
+        if (hasPendingEndFrame) {
+          setEndFrame(pendingEndFrame);
         }
 
         router.replace("/generate/ai-chat", { scroll: false });
 
         if (urlAutoSend && urlPrompt && selectedModel) {
+          if (hasPendingImages) sessionStorage.removeItem("pendingChatImages");
+          if (hasPendingVideo) sessionStorage.removeItem("pendingChatVideo");
+          if (hasPendingStartFrame)
+            sessionStorage.removeItem("pendingChatStartFrame");
+          if (hasPendingEndFrame)
+            sessionStorage.removeItem("pendingChatEndFrame");
+
           handleGenerate(
             urlPrompt,
             urlWebSearch === "true",
             parsedImages.length > 0 ? parsedImages : undefined,
+            hasPendingStartFrame ? pendingStartFrame : undefined,
+            hasPendingEndFrame ? pendingEndFrame : undefined,
           );
         }
       }
@@ -583,6 +614,14 @@ export const MultiGenChatbot = ({
           // Restore images
           if (data.images && data.images.length > 0) {
             setAttachedImages(data.images);
+          }
+
+          if (data.startFrame) {
+            setStartFrame(data.startFrame);
+          }
+
+          if (data.endFrame) {
+            setEndFrame(data.endFrame);
           }
 
           // Restore webSearch
@@ -1314,6 +1353,8 @@ export const MultiGenChatbot = ({
     overridePrompt?: string,
     overrideWebSearch?: boolean,
     overrideImages?: string[],
+    overrideStartFrame?: string | null,
+    overrideEndFrame?: string | null,
   ) => {
     // Guard: still loading or localStorage token present → don't show modal
     if (!requireAuth("signin")) return;
@@ -1374,11 +1415,16 @@ export const MultiGenChatbot = ({
       return;
     }
 
+    const effectiveStartFrame =
+      overrideStartFrame !== undefined ? overrideStartFrame : startFrame;
+    const effectiveEndFrame =
+      overrideEndFrame !== undefined ? overrideEndFrame : endFrame;
+
     // Check if model requires image and/or video but they are not provided
     // A model that supports startFrame/endFrame is satisfied if EITHER a reference image
     // OR at least one frame (startFrame / endFrame) is uploaded.
     const hasAnyFrameOrImage =
-      allImages.length > 0 || !!startFrame || !!endFrame;
+      allImages.length > 0 || !!effectiveStartFrame || !!effectiveEndFrame;
     const modelSupportsFrames =
       selectedModel?.mediaCapabilities?.image?.startFrame ||
       selectedModel?.mediaCapabilities?.image?.endFrame;
@@ -1568,48 +1614,94 @@ export const MultiGenChatbot = ({
     // Start image upload in BACKGROUND (non-blocking) - we'll use URLs later when saving to DB
     // Separate images: R2 URLs (already permanent) vs base64 (need upload)
     const uploadedImageUrlsRef = { current: [] as string[] };
-    if (allImages.length > 0 && checkUser) {
-      // Separate already-permanent URLs from base64 images that need uploading
-      const permanentUrls: string[] = [];
-      const base64Images: string[] = [];
+    const uploadedStartFrameRef = { current: null as string | null };
+    const uploadedEndFrameRef = { current: null as string | null };
 
-      allImages.forEach((img) => {
-        // R2 URLs start with http, base64 starts with "data:" or is raw base64
-        if (img.startsWith("http://") || img.startsWith("https://")) {
-          permanentUrls.push(img);
+    if (checkUser) {
+      if (allImages.length > 0) {
+        // Separate already-permanent URLs from base64 images that need uploading
+        const permanentUrls: string[] = [];
+        const base64Images: string[] = [];
+
+        allImages.forEach((img) => {
+          // R2 URLs start with http, base64 starts with "data:" or is raw base64
+          if (img.startsWith("http://") || img.startsWith("https://")) {
+            permanentUrls.push(img);
+          } else {
+            base64Images.push(img);
+          }
+        });
+
+        // If we have base64 images, upload them in background
+        if (base64Images.length > 0) {
+          uploadChatImages(base64Images)
+            .then((urls) => {
+              // Combine permanent URLs with newly uploaded URLs
+              uploadedImageUrlsRef.current = [...permanentUrls, ...urls];
+            })
+            .catch((err) => {
+              console.error("[Generate] Background upload failed:", err);
+              // Still keep permanent URLs even if upload fails
+              uploadedImageUrlsRef.current = permanentUrls;
+            });
         } else {
-          base64Images.push(img);
+          // All images are already permanent URLs - no upload needed
+          uploadedImageUrlsRef.current = permanentUrls;
         }
-      });
+      }
 
-      // If we have base64 images, upload them in background
-      if (base64Images.length > 0) {
-        uploadChatImages(base64Images)
-          .then((urls) => {
-            // Combine permanent URLs with newly uploaded URLs
-            uploadedImageUrlsRef.current = [...permanentUrls, ...urls];
-          })
-          .catch((err) => {
-            console.error("[Generate] Background upload failed:", err);
-            // Still keep permanent URLs even if upload fails
-            uploadedImageUrlsRef.current = permanentUrls;
-          });
-      } else {
-        // All images are already permanent URLs - no upload needed
-        uploadedImageUrlsRef.current = permanentUrls;
+      // Upload startFrame in background
+      if (effectiveStartFrame) {
+        if (
+          effectiveStartFrame.startsWith("http://") ||
+          effectiveStartFrame.startsWith("https://")
+        ) {
+          uploadedStartFrameRef.current = effectiveStartFrame;
+        } else {
+          uploadChatImages([effectiveStartFrame])
+            .then((urls) => {
+              uploadedStartFrameRef.current = urls[0];
+            })
+            .catch((err) => {
+              uploadedStartFrameRef.current = effectiveStartFrame;
+            });
+        }
+      }
+
+      // Upload endFrame in background
+      if (effectiveEndFrame) {
+        if (
+          effectiveEndFrame.startsWith("http://") ||
+          effectiveEndFrame.startsWith("https://")
+        ) {
+          uploadedEndFrameRef.current = effectiveEndFrame;
+        } else {
+          uploadChatImages([effectiveEndFrame])
+            .then((urls) => {
+              uploadedEndFrameRef.current = urls[0];
+            })
+            .catch((err) => {
+              uploadedEndFrameRef.current = effectiveEndFrame;
+            });
+        }
       }
     }
+
+    // Combine all images for the local ChatBubble display
+    const displayImages = [...allImages];
+    if (effectiveStartFrame) displayImages.push(effectiveStartFrame);
+    if (effectiveEndFrame) displayImages.push(effectiveEndFrame);
 
     // Add User Message IMMEDIATELY with base64 images for instant display
     // NO attachments here - they're only for DB storage to avoid duplicate display
     const userMessage: Message = {
       role: "user",
       content:
-        allImages.length > 0 || attachedVideo || attachedAudio
+        displayImages.length > 0 || attachedVideo || attachedAudio
           ? {
               prompt: effectivePrompt,
-              image: allImages[0] || null,
-              images: allImages,
+              image: displayImages[0] || null,
+              images: displayImages,
               ...(attachedVideo ? { video: attachedVideo } : {}),
               ...(attachedAudio ? { audio: attachedAudio } : {}),
             }
@@ -1627,7 +1719,7 @@ export const MultiGenChatbot = ({
       role: "user",
       content:
         effectivePrompt ||
-        (allImages.length > 0 ? `[${allImages.length} image(s)]` : ""),
+        (displayImages.length > 0 ? `[${displayImages.length} image(s)]` : ""),
       type: activeTab,
       timestamp: Date.now(),
       // Note: attachments will be added later when we have the uploaded URLs
@@ -1724,8 +1816,9 @@ export const MultiGenChatbot = ({
       // (matches how videomodelpage.tsx structures the request)
       ...(attachedVideo ? { video: attachedVideo } : {}),
       ...(attachedAudio ? { audio: attachedAudio } : {}),
-      ...(startFrame ? { startFrame: startFrame } : {}),
-      ...(endFrame ? { endFrame: endFrame } : {}),
+      ...(effectiveStartFrame ? { startFrame: effectiveStartFrame } : {}),
+      ...(effectiveEndFrame ? { endFrame: effectiveEndFrame } : {}),
+      ...(allImages.length > 0 ? { images: allImages } : {}),
     };
 
     // Use streaming for text models (OpenAI/OpenRouter providers)
@@ -1922,9 +2015,38 @@ export const MultiGenChatbot = ({
 
             // Add uploaded image URLs to the DB message if available
             if (uploadedImageUrlsRef.current.length > 0) {
-              userMessageForDB.attachments = uploadedImageUrlsRef.current
-                .filter((url) => url)
-                .map((url) => ({ type: "image", url, name: "Attached image" }));
+              userMessageForDB.attachments = [
+                ...(userMessageForDB.attachments || []),
+                ...uploadedImageUrlsRef.current
+                  .filter((url) => url)
+                  .map((url) => ({
+                    type: "image",
+                    url,
+                    name: "Attached image",
+                  })),
+              ];
+            }
+
+            if (uploadedStartFrameRef.current) {
+              userMessageForDB.attachments = [
+                ...(userMessageForDB.attachments || []),
+                {
+                  type: "image",
+                  url: uploadedStartFrameRef.current,
+                  name: "Start Frame",
+                },
+              ];
+            }
+
+            if (uploadedEndFrameRef.current) {
+              userMessageForDB.attachments = [
+                ...(userMessageForDB.attachments || []),
+                {
+                  type: "image",
+                  url: uploadedEndFrameRef.current,
+                  name: "End Frame",
+                },
+              ];
             }
 
             // Also persist the video URL as a video attachment for chat reload
@@ -2249,13 +2371,38 @@ export const MultiGenChatbot = ({
 
               // Add uploaded image URLs to the DB message if available
               if (uploadedImageUrlsRef.current.length > 0) {
-                userMessageForDB.attachments = uploadedImageUrlsRef.current
-                  .filter((url) => url)
-                  .map((url) => ({
+                userMessageForDB.attachments = [
+                  ...(userMessageForDB.attachments || []),
+                  ...uploadedImageUrlsRef.current
+                    .filter((url) => url)
+                    .map((url) => ({
+                      type: "image",
+                      url,
+                      name: "Attached image",
+                    })),
+                ];
+              }
+
+              if (uploadedStartFrameRef.current) {
+                userMessageForDB.attachments = [
+                  ...(userMessageForDB.attachments || []),
+                  {
                     type: "image",
-                    url,
-                    name: "Attached image",
-                  }));
+                    url: uploadedStartFrameRef.current,
+                    name: "Start Frame",
+                  },
+                ];
+              }
+
+              if (uploadedEndFrameRef.current) {
+                userMessageForDB.attachments = [
+                  ...(userMessageForDB.attachments || []),
+                  {
+                    type: "image",
+                    url: uploadedEndFrameRef.current,
+                    name: "End Frame",
+                  },
+                ];
               }
 
               // Also persist the video URL as a video attachment for chat reload
@@ -2399,9 +2546,34 @@ export const MultiGenChatbot = ({
         try {
           // Make sure latest attachments are on the message
           if (uploadedImageUrlsRef.current.length > 0) {
-            userMessageForDB.attachments = uploadedImageUrlsRef.current
-              .filter((url) => url)
-              .map((url) => ({ type: "image", url, name: "Attached image" }));
+            userMessageForDB.attachments = [
+              ...(userMessageForDB.attachments || []),
+              ...uploadedImageUrlsRef.current
+                .filter((url) => url)
+                .map((url) => ({ type: "image", url, name: "Attached image" })),
+            ];
+          }
+
+          if (uploadedStartFrameRef.current) {
+            userMessageForDB.attachments = [
+              ...(userMessageForDB.attachments || []),
+              {
+                type: "image",
+                url: uploadedStartFrameRef.current,
+                name: "Start Frame",
+              },
+            ];
+          }
+
+          if (uploadedEndFrameRef.current) {
+            userMessageForDB.attachments = [
+              ...(userMessageForDB.attachments || []),
+              {
+                type: "image",
+                url: uploadedEndFrameRef.current,
+                name: "End Frame",
+              },
+            ];
           }
           if (attachedVideoSnapshot) {
             userMessageForDB.attachments = [
@@ -2714,6 +2886,8 @@ export const MultiGenChatbot = ({
             modelSettings: settingsToPersist,
             images: attachedImages,
             webSearch: webSearchEnabled,
+            startFrame: startFrame,
+            endFrame: endFrame,
           }),
         );
       }
@@ -2785,6 +2959,16 @@ export const MultiGenChatbot = ({
       if (attachedVideo) {
         sessionStorage.setItem("pendingChatVideo", attachedVideo);
         params.set("hasVideo", "true");
+      }
+
+      if (startFrame) {
+        sessionStorage.setItem("pendingChatStartFrame", startFrame);
+        params.set("hasStartFrame", "true");
+      }
+
+      if (endFrame) {
+        sessionStorage.setItem("pendingChatEndFrame", endFrame);
+        params.set("hasEndFrame", "true");
       }
 
       router.push(`/generate/ai-chat?${params.toString()}`);

@@ -21,6 +21,7 @@ import {
   ArrowUp,
   Maximize2,
   Minimize2,
+  Info,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -631,9 +632,30 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     handleStartFrameUpload();
                     setShowMobilePlusMenu(false);
                   }}
-                  className="flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]"
+                  className="relative flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06] group/mitem"
                 >
-                  <div className="w-12 h-12 rounded-full bg-emerald-500/15 flex items-center justify-center">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span
+                        className="absolute top-2 right-2 p-1 text-white/30 group-hover/mitem:text-primary transition-colors"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          e.preventDefault();
+                        }}
+                      >
+                        <Info className="w-3.5 h-3.5" />
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent
+                      side="bottom"
+                      sideOffset={5}
+                      className="max-w-[200px] text-[11px] leading-tight bg-popover/95 backdrop-blur-md border-border/50 text-muted-foreground shadow-xl z-50"
+                    >
+                      Input image for image-to-video generation (first frame).
+                      Cannot be combined with reference images.
+                    </TooltipContent>
+                  </Tooltip>
+                  <div className="w-12 h-12 rounded-full bg-emerald-500/15 flex items-center justify-center mt-2">
                     <ImageIcon className="w-5 h-5 text-emerald-400" />
                   </div>
                   <span className="text-[11px] text-center leading-tight font-medium text-foreground/90 px-1">
@@ -647,9 +669,30 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     handleEndFrameUpload();
                     setShowMobilePlusMenu(false);
                   }}
-                  className="flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]"
+                  className="relative flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06] group/mitem"
                 >
-                  <div className="w-12 h-12 rounded-full bg-emerald-500/15 flex items-center justify-center">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span
+                        className="absolute top-2 right-2 p-1 text-white/30 group-hover/mitem:text-primary transition-colors"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          e.preventDefault();
+                        }}
+                      >
+                        <Info className="w-3.5 h-3.5" />
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent
+                      side="bottom"
+                      sideOffset={5}
+                      className="max-w-[200px] text-[11px] leading-tight bg-popover/95 backdrop-blur-md border-border/50 text-muted-foreground shadow-xl z-50"
+                    >
+                      Input image for last frame generation. Only works if a
+                      first frame image is also provided.
+                    </TooltipContent>
+                  </Tooltip>
+                  <div className="w-12 h-12 rounded-full bg-emerald-500/15 flex items-center justify-center mt-2">
                     <ImageIcon className="w-5 h-5 text-emerald-400" />
                   </div>
                   <span className="text-[11px] text-center leading-tight font-medium text-foreground/90 px-1">
@@ -665,9 +708,35 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     handleDirectUpload();
                     setShowMobilePlusMenu(false);
                   }}
-                  className="flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]"
+                  className="relative flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06] group/mitem"
                 >
-                  <div className="w-12 h-12 rounded-full bg-emerald-500/15 flex items-center justify-center">
+                  {(selectedModel?.mediaCapabilities?.image?.startFrame ||
+                    selectedModel?.mediaCapabilities?.image?.endFrame) && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span
+                          className="absolute top-2 right-2 p-1 text-white/30 group-hover/mitem:text-primary transition-colors"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                          }}
+                        >
+                          <Info className="w-3.5 h-3.5" />
+                        </span>
+                      </TooltipTrigger>
+                      <TooltipContent
+                        side="bottom"
+                        sideOffset={5}
+                        className="max-w-[200px] text-[11px] leading-tight bg-popover/95 backdrop-blur-md border-border/50 text-muted-foreground shadow-xl z-50"
+                      >
+                        Reference images for character consistency, style
+                        guidance, and scene composition. Cannot be used together
+                        with first/last frame images. You can reference them in
+                        your prompt as [Image1], [Image2], etc.
+                      </TooltipContent>
+                    </Tooltip>
+                  )}
+                  <div className="w-12 h-12 rounded-full bg-emerald-500/15 flex items-center justify-center mt-2">
                     <ImageIcon className="w-5 h-5 text-emerald-400" />
                   </div>
                   <span className="text-[11px] text-center leading-tight font-medium text-foreground/90 px-1">
@@ -1274,6 +1343,43 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
             <div className="flex items-center justify-between px-3 pt-1 pb-2 border-t border-white/[0.04]">
               {/* Left zone */}
               <div className="flex items-center gap-1.5">
+                {/* Image Input Modes Guide Badge */}
+                {(selectedModel?.mediaCapabilities?.image?.startFrame ||
+                  selectedModel?.mediaCapabilities?.image?.endFrame) &&
+                  selectedModel?.mediaCapabilities?.image?.multipleImages && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button type="button" className="relative flex items-center gap-1.5 cursor-help mr-1 focus:outline-none">
+                          <div className="flex items-center justify-center w-5 h-5 rounded-full bg-primary/10 transition-colors hover:bg-primary/20">
+                            <Info className="h-3 w-3 text-primary" />
+                          </div>
+                          <span className="text-[11px] font-semibold text-primary transition-colors">
+                            Guide
+                          </span>
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" align="start" className="w-[280px] p-4 z-50">
+                        <p className="font-bold mb-3 text-foreground text-[13px]">
+                          Image Input Modes
+                        </p>
+                        <div className="space-y-3 text-[11px] text-left">
+                          <p className="text-muted-foreground leading-relaxed">
+                            <span className="font-semibold text-foreground block mb-1">
+                              🎯 Start + End Frame
+                            </span>
+                            Anchors the video to your exact images. Best for preserving identity.
+                          </p>
+                          <p className="text-muted-foreground leading-relaxed">
+                            <span className="font-semibold text-foreground block mb-1">
+                              🖼 Reference Images
+                            </span>
+                            Loose visual guidance for style or character. Cannot be combined with frames.
+                          </p>
+                        </div>
+                      </TooltipContent>
+                    </Tooltip>
+                  )}
+
                 {/* + icon (Upload Image directly) */}
                 <div className="flex items-center gap-1">
                   <DropdownMenu>
@@ -1345,19 +1451,68 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                           ?.startFrame && (
                           <DropdownMenuItem
                             onClick={handleStartFrameUpload}
-                            className="cursor-pointer hover:bg-white/[0.05]"
+                            disabled={attachedImages.length > 0}
+                            className={cn(
+                              "cursor-pointer hover:bg-white/[0.05] flex justify-between items-center group/item",
+                              attachedImages.length > 0 && "opacity-50 pointer-events-none"
+                            )}
                           >
-                            <ImageIcon className="w-4 h-4 mr-2 opacity-70" />{" "}
-                            Add First Frame
+                            <span className="flex items-center">
+                              <ImageIcon className="w-4 h-4 mr-2 opacity-70" />
+                              Add First Frame
+                            </span>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="ml-4 cursor-help text-muted-foreground/40 group-hover/item:text-primary transition-colors"
+                                >
+                                  <Info className="w-3.5 h-3.5" />
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent
+                                side="right"
+                                sideOffset={10}
+                                className="max-w-[200px] text-xs leading-tight bg-popover/95 backdrop-blur-md border-border/50 text-muted-foreground shadow-xl z-50"
+                              >
+                                Input image for image-to-video generation (first
+                                frame). Cannot be combined with reference
+                                images.
+                              </TooltipContent>
+                            </Tooltip>
                           </DropdownMenuItem>
                         )}
                         {selectedModel?.mediaCapabilities?.image?.endFrame && (
                           <DropdownMenuItem
                             onClick={handleEndFrameUpload}
-                            className="cursor-pointer hover:bg-white/[0.05]"
+                            disabled={attachedImages.length > 0}
+                            className={cn(
+                              "cursor-pointer hover:bg-white/[0.05] flex justify-between items-center group/item",
+                              attachedImages.length > 0 && "opacity-50 pointer-events-none"
+                            )}
                           >
-                            <ImageIcon className="w-4 h-4 mr-2 opacity-70" />{" "}
-                            Add Last Frame
+                            <span className="flex items-center">
+                              <ImageIcon className="w-4 h-4 mr-2 opacity-70" />
+                              Add Last Frame
+                            </span>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="ml-4 cursor-help text-muted-foreground/40 group-hover/item:text-primary transition-colors"
+                                >
+                                  <Info className="w-3.5 h-3.5" />
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent
+                                side="right"
+                                sideOffset={10}
+                                className="max-w-[200px] text-xs leading-tight bg-popover/95 backdrop-blur-md border-border/50 text-muted-foreground shadow-xl z-50"
+                              >
+                                Input image for last frame generation. Only
+                                works if a first frame image is also provided.
+                              </TooltipContent>
+                            </Tooltip>
                           </DropdownMenuItem>
                         )}
                         {(selectedModel?.mediaCapabilities?.image
@@ -1367,14 +1522,45 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                             ?.multipleImages) && (
                           <DropdownMenuItem
                             onClick={handleDirectUpload}
-                            className="cursor-pointer hover:bg-white/[0.05]"
+                            disabled={!!startFrame || !!endFrame}
+                            className={cn(
+                              "cursor-pointer hover:bg-white/[0.05] flex justify-between items-center group/item",
+                              (!!startFrame || !!endFrame) && "opacity-50 pointer-events-none"
+                            )}
                           >
-                            <ImageIcon className="w-4 h-4 mr-2 opacity-70" />
-                            {selectedModel?.mediaCapabilities?.image
+                            <span className="flex items-center">
+                              <ImageIcon className="w-4 h-4 mr-2 opacity-70" />
+                              {selectedModel?.mediaCapabilities?.image?.startFrame ||
+                              selectedModel?.mediaCapabilities?.image?.endFrame
+                                ? "Add Reference Image"
+                                : "Add Image"}
+                            </span>
+                            {(selectedModel?.mediaCapabilities?.image
                               ?.startFrame ||
-                            selectedModel?.mediaCapabilities?.image?.endFrame
-                              ? "Add Reference Image"
-                              : "Add Image"}
+                              selectedModel?.mediaCapabilities?.image
+                                ?.endFrame) && (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <span
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="ml-4 cursor-help text-muted-foreground/40 group-hover/item:text-primary transition-colors"
+                                  >
+                                    <Info className="w-3.5 h-3.5" />
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent
+                                  side="right"
+                                  sideOffset={10}
+                                  className="max-w-[200px] text-xs leading-tight bg-popover/95 backdrop-blur-md border-border/50 text-muted-foreground shadow-xl z-50"
+                                >
+                                  Reference images for character consistency,
+                                  style guidance, and scene composition. Cannot
+                                  be used together with first/last frame images.
+                                  You can reference them in your prompt as
+                                  [Image1], [Image2], etc.
+                                </TooltipContent>
+                              </Tooltip>
+                            )}
                           </DropdownMenuItem>
                         )}
                         {(selectedModel?.mediaCapabilities?.video
@@ -1767,6 +1953,45 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 )}
               </div>
             )}
+
+            {/* Image Input Modes Guide Badge (Mobile) */}
+            {(selectedModel?.mediaCapabilities?.image?.startFrame ||
+              selectedModel?.mediaCapabilities?.image?.endFrame) &&
+              selectedModel?.mediaCapabilities?.image?.multipleImages && (
+                <div className="px-3 pb-2 pt-1 flex justify-center w-full">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <div className="relative flex items-center gap-1.5 w-max">
+                        <div className="flex items-center justify-center w-5 h-5 rounded-full bg-primary/10 transition-colors hover:bg-primary/20">
+                          <Info className="h-3 w-3 text-primary" />
+                        </div>
+                        <span className="text-[11px] font-semibold text-primary transition-colors">
+                          Image Input Modes Guide
+                        </span>
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" align="center" className="w-[280px] p-4 z-50">
+                      <p className="font-bold mb-3 text-foreground text-[13px]">
+                        Image Input Modes
+                      </p>
+                      <div className="space-y-3 text-[11px] text-left">
+                        <p className="text-muted-foreground leading-relaxed">
+                          <span className="font-semibold text-foreground block mb-1">
+                            🎯 Start + End Frame
+                          </span>
+                          Anchors the video to your exact images. Best for preserving identity.
+                        </p>
+                        <p className="text-muted-foreground leading-relaxed">
+                          <span className="font-semibold text-foreground block mb-1">
+                            🖼 Reference Images
+                          </span>
+                          Loose visual guidance for style or character. Cannot be combined with frames.
+                        </p>
+                      </div>
+                    </TooltipContent>
+                  </Tooltip>
+                </div>
+              )}
 
             {/* ── V4 main input row: Single Pill [+, textarea, mic/send] ─────── */}
             <div className="px-2 pb-2 pt-1">

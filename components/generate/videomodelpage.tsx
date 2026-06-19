@@ -21,8 +21,16 @@ import {
   SingleFrameUploader,
   MultiImageUploader,
 } from "@/components/ui/FrameImageUploader";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
+import { cn } from "@/lib/utils";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useAuthGuard } from "@/app/hooks/use-auth-guard";
@@ -86,8 +94,14 @@ const UploaderAccordion = ({
   children,
   hasValue,
   onRemove,
+  disabled,
 }: any) => (
-  <div className="border border-border/60 rounded-xl bg-card transition-all duration-300 shadow-sm hover:shadow-md">
+  <div
+    className={cn(
+      "border border-border/60 rounded-xl bg-card transition-all duration-300 shadow-sm hover:shadow-md",
+      disabled && "opacity-50 pointer-events-none",
+    )}
+  >
     <button
       type="button"
       onClick={onToggle}
@@ -834,12 +848,15 @@ const VideoModelDetails = () => {
                           <div className="relative z-10 flex items-start gap-3">
                             <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                             <p className="text-[13px] text-muted-foreground leading-snug">
-                              <span className="text-foreground font-bold">Info: </span>
+                              <span className="text-foreground font-bold">
+                                Info:{" "}
+                              </span>
                               Use{" "}
                               <span className="text-foreground font-medium">
                                 anime, stylized characters, or distorted faces
                               </span>
-                              . Real human faces are rejected by the safety filter.
+                              . Real human faces are rejected by the safety
+                              filter.
                             </p>
                           </div>
                         </div>
@@ -874,16 +891,18 @@ const VideoModelDetails = () => {
                         {(model?.mediaCapabilities?.image?.startFrame ||
                           model?.mediaCapabilities?.image?.endFrame) &&
                           model?.mediaCapabilities?.image?.multipleImages && (
-                            <div className="group relative flex items-center gap-2 cursor-help w-max mb-2">
-                              <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 transition-colors group-hover:bg-primary/20">
-                                <Info className="h-3.5 w-3.5 text-primary" />
-                              </div>
-                              <span className="text-[13px] font-semibold text-primary transition-colors">
-                                Image Input Modes Guide
-                              </span>
-
-                              {/* Tooltip Content */}
-                              <div className="absolute left-0 bottom-full mb-3 hidden w-[320px] rounded-xl border border-border bg-card p-4 shadow-xl group-hover:block z-50 animate-in fade-in slide-in-from-bottom-2">
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <div className="relative flex items-center gap-2 cursor-help w-max mb-2">
+                                  <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 transition-colors hover:bg-primary/20">
+                                    <Info className="h-3.5 w-3.5 text-primary" />
+                                  </div>
+                                  <span className="text-[13px] font-semibold text-primary transition-colors">
+                                    Image Input Modes Guide
+                                  </span>
+                                </div>
+                              </TooltipTrigger>
+                              <TooltipContent side="top" align="start" className="w-[320px] p-4 z-50">
                                 <p className="font-bold mb-3 text-foreground text-[14px]">
                                   Image Input Modes
                                 </p>
@@ -903,8 +922,8 @@ const VideoModelDetails = () => {
                                     character. Cannot be combined with frames.
                                   </p>
                                 </div>
-                              </div>
-                            </div>
+                              </TooltipContent>
+                            </Tooltip>
                           )}
 
                         {/* ── START FRAME ── only shown when model supports it */}
@@ -916,6 +935,7 @@ const VideoModelDetails = () => {
                             onToggle={() =>
                               setIsStartFrameOpen(!isStartFrameOpen)
                             }
+                            disabled={multipleImages.length > 0}
                           >
                             <SingleFrameUploader
                               label="Start Frame"
@@ -933,6 +953,7 @@ const VideoModelDetails = () => {
                             description="Input image for last frame generation. Only works if a first frame image is also provided."
                             isOpen={isEndFrameOpen}
                             onToggle={() => setIsEndFrameOpen(!isEndFrameOpen)}
+                            disabled={multipleImages.length > 0}
                           >
                             <SingleFrameUploader
                               label="End Frame"
@@ -947,11 +968,12 @@ const VideoModelDetails = () => {
                         {model?.mediaCapabilities?.image?.multipleImages && (
                           <UploaderAccordion
                             title="Reference Images"
-                            description="Reference images for character consistency, style guidance, and scene composition."
+                            description="Reference images for character consistency, style guidance, and scene composition. Cannot be used together with first/last frame images. You can reference them in your prompt as [Image1], [Image2], etc."
                             isOpen={isRefImagesOpen}
                             onToggle={() =>
                               setIsRefImagesOpen(!isRefImagesOpen)
                             }
+                            disabled={!!startFrame || !!endFrame}
                           >
                             <MultiImageUploader
                               maxCount={
@@ -1029,6 +1051,7 @@ const VideoModelDetails = () => {
                             }
                             hasValue={multipleImages.length > 0}
                             onRemove={() => setMultipleImages([])}
+                            disabled={!!startFrame || !!endFrame}
                           >
                             <MultiImageUploader
                               maxCount={
@@ -1053,6 +1076,7 @@ const VideoModelDetails = () => {
                             }
                             hasValue={!!startFrame}
                             onRemove={() => setStartFrame(null)}
+                            disabled={multipleImages.length > 0}
                           >
                             <SingleFrameUploader
                               label="Start Frame"
@@ -1072,6 +1096,7 @@ const VideoModelDetails = () => {
                             onToggle={() => setIsEndFrameOpen(!isEndFrameOpen)}
                             hasValue={!!endFrame}
                             onRemove={() => setEndFrame(null)}
+                            disabled={multipleImages.length > 0}
                           >
                             <SingleFrameUploader
                               label="End Frame"

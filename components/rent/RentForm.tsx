@@ -39,7 +39,7 @@ const ImageWithAspectRatio = dynamic(
 );
 import Image from "next/image";
 import VideoUploader from "@/components/ui/VideoUploader";
-import { MultiImageUploader } from "@/components/ui/FrameImageUploader";
+import { MultiImageUploader, SingleFrameUploader } from "@/components/ui/FrameImageUploader";
 
 interface RentFormProps {
   rapp: any;
@@ -92,10 +92,17 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [base64Images, setBase64Images] = useState<string[]>([]);
+  const [base64StartFrame, setBase64StartFrame] = useState<string | null>(null);
+  const [base64EndFrame, setBase64EndFrame] = useState<string | null>(null);
+  const [isStartFrameUploading, setIsStartFrameUploading] = useState(false);
+  const [isEndFrameUploading, setIsEndFrameUploading] = useState(false);
   const [base64Video, setBase64Video] = useState<string | null>(null);
   const [isVideoUploading, setIsVideoUploading] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
   const [videoError, setVideoError] = useState<string | null>(null);
+  const [base64Audio, setBase64Audio] = useState<string | null>(null);
+  const [isAudioUploading, setIsAudioUploading] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
   const [showWarning, setShowWarning] = useState(true);
 
   const [selectedOptions, setSelectedOptions] = useState<
@@ -310,6 +317,127 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
     }
   };
 
+  const handleStartFrameChange = async (e: React.ChangeEvent<HTMLInputElement> | string | null) => {
+    if (typeof e === 'string' || e === null) {
+      setBase64StartFrame(e);
+      setImageError(null);
+      return;
+    }
+    const file = e.target.files?.[0] || null;
+    if (file) {
+      if (file.size < 1024 * 1024) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setBase64StartFrame(reader.result as string);
+          setImageError(null);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        setIsStartFrameUploading(true);
+        try {
+          const { smartUpload } = await import("@/lib/utils/presignedUpload");
+          const r = await smartUpload(file, "media");
+          setBase64StartFrame(r.url);
+          setImageError(null);
+        } catch (err) {
+          console.error(err);
+        } finally {
+          setIsStartFrameUploading(false);
+        }
+      }
+    } else {
+      setBase64StartFrame(null);
+    }
+  };
+
+  const handleEndFrameChange = async (e: React.ChangeEvent<HTMLInputElement> | string | null) => {
+    if (typeof e === 'string' || e === null) {
+      setBase64EndFrame(e);
+      setImageError(null);
+      return;
+    }
+    const file = e.target.files?.[0] || null;
+    if (file) {
+      if (file.size < 1024 * 1024) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setBase64EndFrame(reader.result as string);
+          setImageError(null);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        setIsEndFrameUploading(true);
+        try {
+          const { smartUpload } = await import("@/lib/utils/presignedUpload");
+          const r = await smartUpload(file, "media");
+          setBase64EndFrame(r.url);
+          setImageError(null);
+        } catch (err) {
+          console.error(err);
+        } finally {
+          setIsEndFrameUploading(false);
+        }
+      }
+    } else {
+      setBase64EndFrame(null);
+    }
+  };
+
+  const uploadAudioToR2 = async (file: File) => {
+    try {
+      setIsAudioUploading(true);
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("type", "audio");
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media/upload`,
+        {
+          method: "POST",
+          body: formData,
+          credentials: "include",
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("Upload failed");
+      }
+
+      const data = await response.json();
+
+      if (data.success && data.url) {
+        setBase64Audio(data.url);
+        toast.success("Audio uploaded successfully.");
+      } else {
+        throw new Error("Upload failed");
+      }
+    } catch (error: any) {
+      console.error("Audio upload error:", error);
+      toast.error(`Audio upload failed: ${error.message}`);
+      setBase64Audio(null);
+    } finally {
+      setIsAudioUploading(false);
+    }
+  };
+
+  const handleAudioFileChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0] || null;
+    if (file) {
+      const maxSize = 50 * 1024 * 1024; // 50MB
+      if (file.size > maxSize) {
+        toast.error("Audio file size must be less than 50MB.");
+        e.target.value = "";
+        return;
+      }
+      await uploadAudioToR2(file);
+    } else {
+      setBase64Audio(null);
+    }
+  };
+
   const pollForVideo = async (predictionId: string): Promise<string | null> => {
     const MAX_POLLS = 240; // 240 × 5s = 20 minutes max for large videos
     let attempts = 0;
@@ -391,15 +519,18 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
     sessionStorage.removeItem(`rent-form-${rapp.id}`);
     // Validate required media before submitting
     let hasError = false;
-    const isOptionalImage = rapp?.mediaCapabilities?.image?.optional;
-    if (
-      rapp?.mediaCapabilities?.image?.acceptsInput &&
-      !isOptionalImage &&
-      !base64Image &&
-      base64Images.length === 0
-    ) {
-      setImageError("Image is required.");
-      hasError = true;
+    const imgCaps = rapp?.mediaCapabilities?.image;
+    if (imgCaps && !imgCaps.optional && (imgCaps.acceptsInput || imgCaps.multipleImages || imgCaps.startFrame || imgCaps.endFrame)) {
+      const hasSingle = !!base64Image;
+      const hasMulti = base64Images.length > 0;
+      const hasStart = !!base64StartFrame;
+      const hasEnd = !!base64EndFrame;
+      if (!hasSingle && !hasMulti && !hasStart && !hasEnd) {
+        setImageError("At least one image or frame is required.");
+        hasError = true;
+      } else {
+        setImageError(null);
+      }
     } else {
       setImageError(null);
     }
@@ -408,6 +539,12 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
       hasError = true;
     } else {
       setVideoError(null);
+    }
+    if (rapp?.mediaCapabilities?.audio?.acceptsInput && !rapp?.mediaCapabilities?.audio?.optional && !base64Audio) {
+      setAudioError("Audio is required.");
+      hasError = true;
+    } else {
+      setAudioError(null);
     }
     if (hasError) return;
     if (activeUser?.coinBalance <= rapp?.totalCost) {
@@ -448,11 +585,10 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
         }
       }
 
-      const isImageRequired = Boolean(
-        rapp?.mediaCapabilities?.image?.acceptsInput && !(rapp?.mediaCapabilities?.image?.optional ?? false),
-      );
-      if (isImageRequired && !imagePayload && base64Images.length === 0) {
-        toast.error("Image is required for this app. Please upload an image.");
+      const imgCaps = rapp?.mediaCapabilities?.image;
+      const isImageRequired = Boolean(imgCaps && !imgCaps.optional && (imgCaps.acceptsInput || imgCaps.multipleImages || imgCaps.startFrame || imgCaps.endFrame));
+      if (isImageRequired && !imagePayload && base64Images.length === 0 && !base64StartFrame && !base64EndFrame) {
+        toast.error("Image is required for this app. Please upload an image or frame.");
         setSpinLoading(false);
         return;
       }
@@ -462,7 +598,10 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
         obj: formObject,
         ...(imagePayload ? { url: imagePayload } : {}),
         ...(base64Images.length > 0 ? { images: base64Images } : {}),
+        ...(base64StartFrame ? { startFrame: base64StartFrame } : {}),
+        ...(base64EndFrame ? { endFrame: base64EndFrame } : {}),
         ...(base64Video ? { video: base64Video } : {}),
+        ...(base64Audio ? { audio: base64Audio } : {}),
       };
 
       // Track: user passed all validation — API call is imminent
@@ -1584,78 +1723,115 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
             )}
           </div>
 
-          {rapp?.mediaCapabilities?.image?.acceptsInput || rapp?.mediaCapabilities?.image?.optional ? (
-            <div className="space-y-2">
-              {/* ── WARNING FOR SENSITIVE MODELS (FLOATING ABOVE) ── */}
-              {(rapp?.modelName?.toLowerCase().includes("seedance") ||
-                rapp?.slug?.toLowerCase().includes("seedance")) &&
-                !base64Image &&
-                showWarning && (
-                  <div className="w-full mb-3 animate-in fade-in slide-in-from-bottom-2">
-                    <div className="relative overflow-hidden rounded-xl bg-secondary/95 border border-white/10 shadow-lg px-3 py-2">
-                      <div className="absolute inset-0 pointer-events-none" />
-                      <div className="relative z-10 flex items-start justify-between gap-3">
-                        <div className="flex items-start gap-3">
-                          <div className="flex flex-col">
-                            <p className="text-xs text-white/80 leading-snug mt-0.5">
-                              <span className="text-white font-bold">
-                                Info:{" "}
-                              </span>
-                              Use{" "}
-                              <span className="text-white font-medium">
-                                anime, stylized characters, or distorted faces
-                              </span>
-                              . Real human faces are rejected by the safety
-                              filter.
-                            </p>
+          {(() => {
+            const imgCaps = rapp?.mediaCapabilities?.image;
+            const isImageEnabled = (imgCaps?.acceptsInput || imgCaps?.multipleImages || imgCaps?.startFrame || imgCaps?.endFrame) || !!imgCaps?.optional;
+            if (!isImageEnabled) return null;
+
+            const hasAlternatives = !!(imgCaps?.multipleImages || imgCaps?.startFrame || imgCaps?.endFrame);
+            const showMulti = !!imgCaps?.multipleImages;
+            const showSingle = (!hasAlternatives || !!imgCaps?.acceptsInput) && !showMulti;
+            const showStart = !!imgCaps?.startFrame;
+            const showEnd = !!imgCaps?.endFrame;
+
+            if (!showSingle && !showMulti && !showStart && !showEnd) return null;
+
+            return (
+              <div className="space-y-4">
+                {/* ── WARNING FOR SENSITIVE MODELS (FLOATING ABOVE) ── */}
+                {(rapp?.modelName?.toLowerCase().includes("seedance") ||
+                  rapp?.slug?.toLowerCase().includes("seedance")) &&
+                  !base64Image &&
+                  showWarning && (
+                    <div className="w-full mb-3 animate-in fade-in slide-in-from-bottom-2">
+                      <div className="relative overflow-hidden rounded-xl bg-secondary/95 border border-white/10 shadow-lg px-3 py-2">
+                        <div className="absolute inset-0 pointer-events-none" />
+                        <div className="relative z-10 flex items-start justify-between gap-3">
+                          <div className="flex items-start gap-3">
+                            <div className="flex flex-col">
+                              <p className="text-xs text-white/80 leading-snug mt-0.5">
+                                <span className="text-white font-bold">
+                                  Info:{" "}
+                                </span>
+                                Use{" "}
+                                <span className="text-white font-medium">
+                                  anime, stylized characters, or distorted faces
+                                </span>
+                                . Real human faces are rejected by the safety
+                                filter.
+                              </p>
+                            </div>
                           </div>
+                          <button
+                            onClick={() => setShowWarning(false)}
+                            className="shrink-0 p-1 rounded-md text-white/50 hover:bg-white/10 hover:text-white transition-colors"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
                         </div>
-                        <button
-                          onClick={() => setShowWarning(false)}
-                          className="shrink-0 p-1 rounded-md text-white/50 hover:bg-white/10 hover:text-white transition-colors"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
                       </div>
                     </div>
+                  )}
+
+                {showSingle && (
+                  <div className="space-y-2">
+                    <Label className="block text-sm font-semibold text-foreground">
+                      Image{" "}
+                      {imgCaps?.acceptsInput && !imgCaps?.optional && <span className="text-red-500">*</span>}
+                    </Label>
+                    <Input
+                      type="file"
+                      name={"image"}
+                      accept="image/*"
+                      onChange={handleImageFileChange}
+                      className={cn(
+                        "w-full rounded-lg border px-3 py-2 text-sm text-foreground bg-background/40",
+                        imageError ? "border-red-500" : "border-border/60",
+                      )}
+                      placeholder="Add image"
+                    />
                   </div>
                 )}
-              {!rapp.acceptsMultipleImages && (
-                <Label className="block text-sm font-semibold text-foreground">
-                  Image{" "}
-                  {rapp?.mediaCapabilities?.image?.acceptsInput && <span className="text-red-500">*</span>}
-                </Label>
-              )}
-              {rapp.acceptsMultipleImages ? (
-                <MultiImageUploader
-                  maxCount={rapp.modelDetails?.mediaCapabilities?.image?.maxInputImages || 9}
-                  values={base64Images}
-                  onChange={(images) => {
-                    setBase64Images(images);
-                    setImageError(null);
-                    // Set first image to single state as fallback
-                    setBase64Image(images.length > 0 ? images[0] : null);
-                  }}
-                  file="Rentform"
-                />
-              ) : (
-                <Input
-                  type="file"
-                  name={"image"}
-                  accept="image/*"
-                  onChange={handleImageFileChange}
-                  className={cn(
-                    "w-full rounded-lg border px-3 py-2 text-sm text-foreground bg-background/40",
-                    imageError ? "border-red-500" : "border-border/60",
-                  )}
-                  placeholder="Add image"
-                />
-              )}
-              {imageError && (
-                <p className="text-xs text-red-500 mt-1">{imageError}</p>
-              )}
-            </div>
-          ) : null}
+
+                {showMulti && (
+                  <div className="space-y-2">
+                    <MultiImageUploader
+                      maxCount={rapp?.mediaCapabilities?.image?.maxInputImages || rapp?.modelDetails?.mediaCapabilities?.image?.maxInputImages || 9}
+                      values={base64Images}
+                      onChange={(images) => {
+                        setBase64Images(images);
+                        setImageError(null);
+                        setBase64Image(images.length > 0 ? images[0] : null);
+                      }}
+                      file="Rentform"
+                    />
+                  </div>
+                )}
+
+                {showStart && (
+                  <SingleFrameUploader
+                    label="First Frame"
+                    required={imgCaps?.startFrame && !imgCaps?.optional ? true : false}
+                    value={base64StartFrame}
+                    onChange={handleStartFrameChange}
+                  />
+                )}
+
+                {showEnd && (
+                  <SingleFrameUploader
+                    label="Last Frame"
+                    required={imgCaps?.endFrame && !imgCaps?.optional ? true : false}
+                    value={base64EndFrame}
+                    onChange={handleEndFrameChange}
+                  />
+                )}
+
+                {imageError && (
+                  <p className="text-xs text-red-500 mt-1">{imageError}</p>
+                )}
+              </div>
+            );
+          })()}
 
           {rapp?.mediaCapabilities?.video?.acceptsInput || rapp?.mediaCapabilities?.video?.optional ? (
             <div className="space-y-1">
@@ -1674,19 +1850,49 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
             </div>
           ) : null}
 
+          {rapp?.mediaCapabilities?.audio?.acceptsInput || rapp?.mediaCapabilities?.audio?.optional ? (
+            <div className="space-y-2">
+              <Label className="block text-sm font-semibold text-foreground">
+                Audio{" "}
+                {rapp?.mediaCapabilities?.audio?.acceptsInput && !rapp?.mediaCapabilities?.audio?.optional && (
+                  <span className="text-red-500">*</span>
+                )}
+              </Label>
+              <Input
+                type="file"
+                name="audio"
+                accept="audio/*"
+                onChange={handleAudioFileChange}
+                className={cn(
+                  "w-full rounded-lg border px-3 py-2 text-sm text-foreground bg-background/40",
+                  audioError ? "border-red-500" : "border-border/60"
+                )}
+                placeholder="Add audio"
+              />
+              {isAudioUploading && (
+                <p className="text-xs text-muted-foreground mt-1">Uploading audio...</p>
+              )}
+              {audioError && (
+                <p className="text-xs text-red-500 mt-1">{audioError}</p>
+              )}
+            </div>
+          ) : null}
+
           <div className="pt-2">
             <button
               type="submit"
-              disabled={spinLoading || isVideoUploading}
+              disabled={spinLoading || isVideoUploading || isAudioUploading}
               className={cn(
                 "group inline-flex w-full items-center justify-center gap-2 rounded-xl border bg-primary text-primary-foreground px-6 py-3 text-base font-semibold shadow-lg transition min-w-[120px]",
-                spinLoading || isVideoUploading
+                spinLoading || isVideoUploading || isAudioUploading
                   ? "opacity-50 cursor-not-allowed"
                   : "hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
               )}
             >
               {isVideoUploading ? (
                 <span>Uploading video…</span>
+              ) : isAudioUploading ? (
+                <span>Uploading audio…</span>
               ) : spinLoading ? (
                 <span>Generating…</span>
               ) : (

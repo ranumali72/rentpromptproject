@@ -44,11 +44,13 @@ interface AiAppFormData {
       acceptsInput?: boolean;
       optional?: boolean;
       multipleImages?: boolean;
+      maxInputImages?: number;
       startFrame?: boolean;
       endFrame?: boolean;
     };
-    video?: { acceptsInput?: boolean; optional?: boolean };
-    audio?: { acceptsInput?: boolean; optional?: boolean };
+    video?: { acceptsInput?: boolean; optional?: boolean; multipleVideos?: boolean; maxInputVideos?: number };
+    audio?: { acceptsInput?: boolean; optional?: boolean; multipleAudios?: boolean; maxInputAudios?: number };
+    file?: { acceptsInput?: boolean; optional?: boolean; multipleFiles?: boolean; maxInputFiles?: number };
   };
   promptVariables: any[];
   systemVariables: any[];
@@ -96,8 +98,9 @@ const EMPTY = (userId = "", type = "private"): AiAppFormData => ({
       startFrame: false,
       endFrame: false,
     },
-    video: { acceptsInput: false, optional: false },
-    audio: { acceptsInput: false, optional: false },
+    video: { acceptsInput: false, optional: false, multipleVideos: false },
+    audio: { acceptsInput: false, optional: false, multipleAudios: false },
+    file: { acceptsInput: false, optional: false, multipleFiles: false },
   },
   promptVariables: [],
   systemVariables: [],
@@ -575,8 +578,9 @@ export default function CreateAiAppForm() {
                 startFrame: false,
                 endFrame: false,
               },
-              video: { acceptsInput: false, optional: false },
-              audio: { acceptsInput: false, optional: false },
+              video: { acceptsInput: false, optional: false, multipleVideos: false },
+              audio: { acceptsInput: false, optional: false, multipleAudios: false },
+              file: { acceptsInput: false, optional: false, multipleFiles: false },
             },
             // App details (step 2)
             name: r.name || "",
@@ -652,8 +656,39 @@ export default function CreateAiAppForm() {
     selectedModel?.negativeprompt === false;
   const modelValid = Boolean(formData.type && formData.model);
   const promptValid = isSpecial || formData.prompt.trim() !== "";
+
+  // Media validity: if model requires an input type AND has alternatives, at least one sub-option must be selected
+  const mediaValid = (() => {
+    if (!selectedModel?.mediaCapabilities) return true;
+
+    const imgCaps = selectedModel.mediaCapabilities.image;
+    const formImgCaps = formData.mediaCapabilities?.image;
+    if (imgCaps?.acceptsInput && !imgCaps?.optional) {
+      const hasAlts = !!(imgCaps.multipleImages || imgCaps.startFrame || imgCaps.endFrame);
+      if (hasAlts) {
+        // Must select single, multi-image OR first_frame — endFrame alone is not sufficient
+        const primarySelected = !!(formImgCaps?.acceptsInput || formImgCaps?.multipleImages || formImgCaps?.startFrame);
+        if (!primarySelected) return false;
+      }
+    }
+
+    const vidCaps = selectedModel.mediaCapabilities.video;
+    const formVidCaps = formData.mediaCapabilities?.video;
+    if (vidCaps?.acceptsInput && !vidCaps?.optional && vidCaps?.multipleVideos) {
+      if (!(formVidCaps?.acceptsInput || formVidCaps?.multipleVideos)) return false;
+    }
+
+    const audCaps = selectedModel.mediaCapabilities.audio;
+    const formAudCaps = formData.mediaCapabilities?.audio;
+    if (audCaps?.acceptsInput && !audCaps?.optional && audCaps?.multipleAudios) {
+      if (!(formAudCaps?.acceptsInput || formAudCaps?.multipleAudios)) return false;
+    }
+
+    return true;
+  })();
+
   // step1Valid is computed live — Continue button reads this directly, not stepValid[1]
-  const step1Valid = modelValid && promptValid;
+  const step1Valid = modelValid && promptValid && mediaValid;
 
   // Keep stepValid for step 2 submit check; step 1 uses step1Valid directly
   useEffect(() => {
@@ -733,8 +768,9 @@ export default function CreateAiAppForm() {
             startFrame: false,
             endFrame: false,
           },
-          video: { acceptsInput: false, optional: false },
-          audio: { acceptsInput: false, optional: false },
+          video: { acceptsInput: false, optional: false, multipleVideos: false },
+          audio: { acceptsInput: false, optional: false, multipleAudios: false },
+          file: { acceptsInput: false, optional: false, multipleFiles: false },
         },
         settings: formData.settings,
         promptVariables: formData.promptVariables,

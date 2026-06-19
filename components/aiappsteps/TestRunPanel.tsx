@@ -79,14 +79,22 @@ interface Props {
         acceptsInput?: boolean;
         optional?: boolean;
         multipleImages?: boolean;
+        maxInputImages?: number;
         startFrame?: boolean;
         endFrame?: boolean;
       };
-      video?: { acceptsInput?: boolean; optional?: boolean };
-      audio?: { acceptsInput?: boolean; optional?: boolean };
+      video?: { acceptsInput?: boolean; optional?: boolean; multipleVideos?: boolean };
+      audio?: { acceptsInput?: boolean; optional?: boolean; multipleAudios?: boolean };
+      file?: { acceptsInput?: boolean; optional?: boolean; multipleFiles?: boolean };
     };
     image?: string;
+    startFrameImage?: string;
+    endFrameImage?: string;
+    multipleImagesData?: string[];
     video?: string;
+    multipleVideosData?: string[];
+    audioInput?: string;
+    fileInput?: string;
     key?: string;
     totalCost?: number;
     costPerSecond?: number;
@@ -131,6 +139,12 @@ const TestRunPanel: React.FC<Props> = ({
   const [editingVar, setEditingVar] = useState<string | null>(null); // identifier of the open edit row
   const imgRef = useRef<HTMLInputElement>(null);
   const vidRef = useRef<HTMLInputElement>(null);
+  const startFrameRef = useRef<HTMLInputElement>(null);
+  const endFrameRef = useRef<HTMLInputElement>(null);
+  const multiImgRef = useRef<HTMLInputElement>(null);
+  const [startFrameUp, setStartFrameUp] = useState(false);
+  const [endFrameUp, setEndFrameUp] = useState(false);
+  const [multiImgUp, setMultiImgUp] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   // Messages we author ourselves are already user-friendly — pass them through as-is.
@@ -242,7 +256,7 @@ const TestRunPanel: React.FC<Props> = ({
       return "This model is temporarily unavailable. Please try again later or use a different model.";
 
     // If the message is suspiciously long or looks like raw JSON, hide it
-    if (msg.length > 200 || /["[\]{]/.test(msg.slice(0, 10)))
+    if (msg.length > 500 || /["[\]{]/.test(msg.slice(0, 10)))
       return "Something went wrong. Please try again.";
 
     return msg;
@@ -342,21 +356,26 @@ const TestRunPanel: React.FC<Props> = ({
       setError("User prompt is required.");
       return;
     }
-    if (
-      selectedModel?.mediaCapabilities?.image?.acceptsInput &&
-      !selectedModel?.mediaCapabilities?.image?.optional &&
-      !formData.image
-    ) {
-      setError("Image is required.");
-      return;
+    const modelImgCaps = selectedModel?.mediaCapabilities?.image;
+    if (modelImgCaps && !modelImgCaps.optional && (modelImgCaps.acceptsInput || modelImgCaps.multipleImages || modelImgCaps.startFrame || modelImgCaps.endFrame)) {
+      const hasSingle = !!formData.image;
+      const hasMulti = !!(formData.multipleImagesData && formData.multipleImagesData.length > 0);
+      const hasStart = !!formData.startFrameImage;
+      const hasEnd = !!formData.endFrameImage;
+      if (!hasSingle && !hasMulti && !hasStart && !hasEnd) {
+        setError("Image is required.");
+        return;
+      }
     }
-    if (
-      selectedModel?.mediaCapabilities?.video?.acceptsInput &&
-      !selectedModel?.mediaCapabilities?.video?.optional &&
-      !formData.video
-    ) {
-      setError("Video is required.");
-      return;
+
+    const modelVidCaps = selectedModel?.mediaCapabilities?.video;
+    if (modelVidCaps && !modelVidCaps.optional && (modelVidCaps.acceptsInput || modelVidCaps.multipleVideos)) {
+      const hasSingle = !!formData.video;
+      const hasMulti = !!(formData.multipleVideosData && formData.multipleVideosData.length > 0);
+      if (!hasSingle && !hasMulti) {
+        setError("Video is required.");
+        return;
+      }
     }
 
     // Cancel any in-progress request
@@ -384,7 +403,16 @@ const TestRunPanel: React.FC<Props> = ({
       modelId: formData.model,
       keyRaw: formData.key || "test",
       image: formData.image,
+      startFrame: formData.startFrameImage,
+      endFrame: formData.endFrameImage,
+      images: formData.multipleImagesData,
+      startFrameImage: formData.startFrameImage,
+      endFrameImage: formData.endFrameImage,
+      multipleImagesData: formData.multipleImagesData,
       video: formData.video,
+      multipleVideosData: formData.multipleVideosData,
+      audioInput: formData.audioInput,
+      fileInput: formData.fileInput,
     };
 
     try {
@@ -439,8 +467,8 @@ const TestRunPanel: React.FC<Props> = ({
         return;
       }
 
-      if (!res.ok || data?.error || data?.success === false) {
-        const friendly = toFriendlyError(data?.error);
+      if (!res.ok || data?.error || data?.message || data?.success === false) {
+        const friendly = data?.message || toFriendlyError(data?.error);
         toast.error(friendly);
         setError(friendly);
         setLoading(false);
@@ -823,6 +851,35 @@ const TestRunPanel: React.FC<Props> = ({
     return msgs;
   }, [formData.type, formData.modelName, output, streamOutput, isStreaming]);
 
+  const isMissingRequiredInput = useMemo(() => {
+    // 1. Prompt
+    const noPrompt =
+      selectedModel?.systemprompt === false &&
+      selectedModel?.enablePrompt === false &&
+      selectedModel?.negativeprompt === false;
+    if (!noPrompt && !formData.prompt.trim()) return true;
+
+    // 2. Image
+    const modelImgCaps = selectedModel?.mediaCapabilities?.image;
+    if (modelImgCaps && !modelImgCaps.optional && (modelImgCaps.acceptsInput || modelImgCaps.multipleImages || modelImgCaps.startFrame || modelImgCaps.endFrame)) {
+      const hasSingle = !!formData.image;
+      const hasMulti = !!(formData.multipleImagesData && formData.multipleImagesData.length > 0);
+      const hasStart = !!formData.startFrameImage;
+      const hasEnd = !!formData.endFrameImage;
+      if (!hasSingle && !hasMulti && !hasStart && !hasEnd) return true;
+    }
+
+    // 3. Video
+    const modelVidCaps = selectedModel?.mediaCapabilities?.video;
+    if (modelVidCaps && !modelVidCaps.optional && (modelVidCaps.acceptsInput || modelVidCaps.multipleVideos)) {
+      const hasSingle = !!formData.video;
+      const hasMulti = !!(formData.multipleVideosData && formData.multipleVideosData.length > 0);
+      if (!hasSingle && !hasMulti) return true;
+    }
+
+    return false;
+  }, [selectedModel, formData]);
+
   return (
     <>
       {/* Card — flex-col, full height, internal scrolling */}
@@ -1198,59 +1255,334 @@ const TestRunPanel: React.FC<Props> = ({
             </div>
           )}
 
-          {/* ── Image upload ── */}
-          {(selectedModel?.mediaCapabilities?.image?.acceptsInput ||
-            formData?.mediaCapabilities?.image?.optional) && (
-            <div className="md:px-4 py-2.5 border-b border-border/60">
-              <input
-                ref={imgRef}
-                type="file"
-                accept="image/*"
-                onChange={(e) =>
-                  e.target.files?.[0] &&
-                  uploadMedia(e.target.files[0], setImgUp, "image")
-                }
-                className="hidden"
-              />
-              {formData.image ? (
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0">
-                    <NextImage
-                      src={formData.image}
-                      alt="input"
-                      width={32}
-                      height={32}
-                      className="w-full h-full object-cover"
+          {/* ── Image upload section ── */}
+          {(() => {
+            const imgCaps = formData?.mediaCapabilities?.image;
+            const modelImgCaps = selectedModel?.mediaCapabilities?.image;
+            
+            // Enabled if required by model or explicitly enabled as optional by creator
+            const isImageEnabled = (modelImgCaps?.acceptsInput && !modelImgCaps?.optional) || !!imgCaps?.optional;
+            if (!isImageEnabled) return null;
+
+            const hasAlternatives = !!(modelImgCaps?.multipleImages || modelImgCaps?.startFrame || modelImgCaps?.endFrame);
+
+            // Rules:
+            // - showMulti = multipleImages is checked
+            // - showSingle = if there are no alternatives, it defaults to true. Otherwise, it must be explicitly checked.
+            const showMulti = !!imgCaps?.multipleImages;
+            const showSingle = (!hasAlternatives || !!imgCaps?.acceptsInput) && !showMulti;
+            const showStart = !!imgCaps?.startFrame;
+            const showEnd = !!imgCaps?.endFrame;
+
+            // If nothing is selected, show nothing
+            const hasAnyUploader = showSingle || showMulti || showStart || showEnd;
+            if (!hasAnyUploader) return null;
+
+            return (
+              <div className="md:px-4 py-2.5 border-b border-border/60 space-y-2">
+                {/* Single Image Uploader — only when multipleImages is NOT checked */}
+                {showSingle && (
+                  <>
+                    <input
+                      ref={imgRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) =>
+                        e.target.files?.[0] &&
+                        uploadMedia(e.target.files[0], setImgUp, "image")
+                      }
+                      className="hidden"
                     />
-                  </div>
-                  <span className="text-xs text-foreground flex-1">
-                    Image ready
-                  </span>
-                  <button
-                    onClick={() =>
-                      setFormData((p: any) => ({ ...p, image: "" }))
-                    }
-                    className="text-muted-foreground hover:text-destructive transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ) : (
-                <button
-                  onClick={() => imgRef.current?.click()}
-                  disabled={imgUp}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
-                >
-                  {imgUp ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Upload className="w-3.5 h-3.5" />
-                  )}
-                  {imgUp ? "Uploading…" : "Upload image input"}
-                </button>
-              )}
-            </div>
-          )}
+                    {formData.image ? (
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0">
+                          <NextImage src={formData.image} alt="input" width={32} height={32} className="w-full h-full object-cover" />
+                        </div>
+                        <span className="text-xs text-foreground flex-1">Reference image ready</span>
+                        <button onClick={() => setFormData((p: any) => ({ ...p, image: "" }))} className="text-muted-foreground hover:text-destructive transition-colors">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => imgRef.current?.click()}
+                        disabled={imgUp}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                      >
+                        {imgUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                        {imgUp ? "Uploading…" : "Upload image input"}
+                      </button>
+                    )}
+                  </>
+                )}
+
+                {/* Multi Image Uploader */}
+                {showMulti && (
+                  <>
+                    <input
+                      ref={multiImgRef}
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={async (e) => {
+                        let files = Array.from(e.target.files || []);
+                        if (!files.length) return;
+                        const maxLimit = formData.mediaCapabilities?.image?.maxInputImages || selectedModel?.mediaCapabilities?.image?.maxInputImages || 2;
+                        const currentCount = formData.multipleImagesData?.length || 0;
+                        const allowedRemaining = maxLimit - currentCount;
+
+                        if (files.length > allowedRemaining) {
+                          toast.error(`You can only upload up to ${maxLimit} images total.`);
+                          files = files.slice(0, Math.max(0, allowedRemaining));
+                        }
+                        if (!files.length) return;
+
+                        setMultiImgUp(true);
+                        try {
+                          const results: string[] = [];
+                          for (const file of files) {
+                            if (file.size < 1024 * 1024) {
+                              const url = await new Promise<string>((res) => {
+                                const reader = new FileReader();
+                                reader.onloadend = () => res(reader.result as string);
+                                reader.readAsDataURL(file);
+                              });
+                              results.push(url);
+                            } else {
+                              const { smartUpload } = await import("@/lib/utils/presignedUpload");
+                              const r = await smartUpload(file, "media");
+                              results.push(r.url);
+                            }
+                          }
+                          setFormData((p: any) => ({ ...p, multipleImagesData: [...(p.multipleImagesData || []), ...results] }));
+                        } catch { } finally { setMultiImgUp(false); }
+                      }}
+                      className="hidden"
+                    />
+                    {formData.multipleImagesData?.length ? (
+                      <div className="flex flex-col gap-2">
+                        <div className="flex gap-1.5 flex-wrap">
+                          {formData.multipleImagesData.map((src: string, i: number) => (
+                            <div key={i} className="relative w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0 group">
+                              <NextImage src={src} alt={`img${i}`} width={32} height={32} className="w-full h-full object-cover" />
+                              <button 
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setFormData((p: any) => ({ 
+                                    ...p, 
+                                    multipleImagesData: p.multipleImagesData.filter((_: any, index: number) => index !== i) 
+                                  }));
+                                }}
+                                className="absolute top-0 right-0 bg-black/60 hover:bg-black/80 rounded-bl text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center w-4 h-4"
+                              >
+                                <X className="w-2.5 h-2.5" />
+                              </button>
+                            </div>
+                          ))}
+                          {formData.multipleImagesData.length < (formData.mediaCapabilities?.image?.maxInputImages || selectedModel?.mediaCapabilities?.image?.maxInputImages || 2) && (
+                            <button
+                              onClick={() => multiImgRef.current?.click()}
+                              disabled={multiImgUp}
+                              className="w-8 h-8 rounded-lg border border-dashed border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors bg-background flex-shrink-0"
+                            >
+                              {multiImgUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                            </button>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-xs text-foreground flex-1">{formData.multipleImagesData.length} image{formData.multipleImagesData.length > 1 ? "s" : ""} ready</span>
+                          <button onClick={() => setFormData((p: any) => ({ ...p, multipleImagesData: [] }))} className="text-muted-foreground hover:text-destructive transition-colors">
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => multiImgRef.current?.click()}
+                        disabled={multiImgUp}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                      >
+                        {multiImgUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                        {multiImgUp ? "Uploading…" : "Upload multiple images"}
+                      </button>
+                    )}
+                  </>
+                )}
+
+                {/* First Frame Uploader */}
+                {showStart && (
+                  <>
+                    <input
+                      ref={startFrameRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) =>
+                        e.target.files?.[0] &&
+                        uploadMedia(e.target.files[0], setStartFrameUp, "startFrameImage")
+                      }
+                      className="hidden"
+                    />
+                    {formData.startFrameImage ? (
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0">
+                          <NextImage unoptimized src={formData.startFrameImage} alt="first frame" width={32} height={32} className="w-full h-full object-cover" />
+                        </div>
+                        <span className="text-xs text-foreground flex-1">First frame ready</span>
+                        <button onClick={() => setFormData((p: any) => ({ ...p, startFrameImage: "" }))} className="text-muted-foreground hover:text-destructive transition-colors">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => startFrameRef.current?.click()}
+                        disabled={startFrameUp}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                      >
+                        {startFrameUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                        {startFrameUp ? "Uploading…" : "Upload first frame"}
+                      </button>
+                    )}
+                  </>
+                )}
+
+                {/* Last Frame Uploader */}
+                {showEnd && (
+                  <>
+                    <input
+                      ref={endFrameRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) =>
+                        e.target.files?.[0] &&
+                        uploadMedia(e.target.files[0], setEndFrameUp, "endFrameImage")
+                      }
+                      className="hidden"
+                    />
+                    {formData.endFrameImage ? (
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0">
+                          <NextImage unoptimized src={formData.endFrameImage} alt="last frame" width={32} height={32} className="w-full h-full object-cover" />
+                        </div>
+                        <span className="text-xs text-foreground flex-1">Last frame ready</span>
+                        <button onClick={() => setFormData((p: any) => ({ ...p, endFrameImage: "" }))} className="text-muted-foreground hover:text-destructive transition-colors">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => endFrameRef.current?.click()}
+                        disabled={endFrameUp}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                      >
+                        {endFrameUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                        {endFrameUp ? "Uploading…" : "Upload last frame"}
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* ── Video upload ── */}
+          {(() => {
+            const vidCaps = formData?.mediaCapabilities?.video;
+            const modelVidCaps = selectedModel?.mediaCapabilities?.video;
+            
+            const isVideoEnabled = (modelVidCaps?.acceptsInput && !modelVidCaps?.optional) || !!vidCaps?.optional;
+            if (!isVideoEnabled) return null;
+
+            const hasVidAlternatives = !!(modelVidCaps?.multipleVideos);
+            const showMultiVid = !!vidCaps?.multipleVideos;
+            const showSingleVid = (!hasVidAlternatives || !!vidCaps?.acceptsInput) && !showMultiVid;
+            
+            const hasAnyVidUploader = showSingleVid || showMultiVid;
+            if (!hasAnyVidUploader) return null;
+
+            return (
+              <div className="md:px-4 py-2.5 border-b border-border/60 space-y-2">
+                {/* Single Video Uploader */}
+                {showSingleVid && (
+                  <>
+                    <input
+                      ref={vidRef}
+                      type="file"
+                      accept="video/*"
+                      onChange={(e) =>
+                        e.target.files?.[0] &&
+                        uploadMedia(e.target.files[0], setVidUp, "video")
+                      }
+                      className="hidden"
+                    />
+                    {formData.video ? (
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0 bg-secondary flex items-center justify-center">
+                          <Volume2 className="w-4 h-4 text-muted-foreground" />
+                        </div>
+                        <span className="text-xs text-foreground flex-1">Video ready</span>
+                        <button onClick={() => setFormData((p: any) => ({ ...p, video: "" }))} className="text-muted-foreground hover:text-destructive transition-colors">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => vidRef.current?.click()}
+                        disabled={vidUp}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                      >
+                        {vidUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                        {vidUp ? "Uploading…" : "Upload video input"}
+                      </button>
+                    )}
+                  </>
+                )}
+
+                {/* Multi video uploader */}
+                {showMultiVid && (
+                  <>
+                    <input
+                      type="file"
+                      accept="video/*"
+                      multiple
+                      onChange={async (e) => {
+                        const files = Array.from(e.target.files || []);
+                        if (!files.length) return;
+                        setVidUp(true);
+                        try {
+                          const results: string[] = [];
+                          for (const file of files) {
+                            const { smartUpload } = await import("@/lib/utils/presignedUpload");
+                            const r = await smartUpload(file, "media");
+                            results.push(r.url);
+                          }
+                          setFormData((p: any) => ({ ...p, multipleVideosData: results }));
+                        } catch { } finally { setVidUp(false); }
+                      }}
+                      className="hidden"
+                      id="multi-vid-input"
+                    />
+                    {formData.multipleVideosData?.length ? (
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-xs text-foreground flex-1">{formData.multipleVideosData.length} video{formData.multipleVideosData.length > 1 ? "s" : ""} ready</span>
+                        <button onClick={() => setFormData((p: any) => ({ ...p, multipleVideosData: [] }))} className="text-muted-foreground hover:text-destructive transition-colors">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => document.getElementById("multi-vid-input")?.click()}
+                        disabled={vidUp}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                      >
+                        {vidUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                        {vidUp ? "Uploading…" : "Upload multiple videos"}
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            );
+          })()}
 
           {/* ── Output ── renders at full natural height, no internal scroll ── */}
           <div className="flex-1 flex flex-col md:px-4 py-5 space-y-4 w-full min-w-0">
@@ -1315,15 +1647,7 @@ const TestRunPanel: React.FC<Props> = ({
               </div>
             )}
 
-            {/* Error */}
-            {error && !loading && (
-              <div className="flex items-start gap-2 p-3.5 rounded-xl border border-destructive/20 bg-destructive/8 text-xs text-destructive">
-                <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
-                <p className="min-w-0 flex-1 break-all whitespace-pre-wrap leading-relaxed">
-                  {error}
-                </p>
-              </div>
-            )}
+            {/* Error is now only shown in a toast per user request */}
 
             {/* Message List Output */}
             {mockMessages.length > 0 && (
@@ -1465,7 +1789,7 @@ const TestRunPanel: React.FC<Props> = ({
         <div className="flex-shrink-0 md:px-4 py-3.5 border-t border-border/60 bg-background/30 flex justify-center">
           <button
             onClick={run}
-            disabled={isRunning}
+            disabled={isRunning || isMissingRequiredInput}
             className="h-9 px-8 flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-bold transition-all disabled:opacity-50 shadow-[0_0_20px_hsl(var(--primary)_/_0.3)] hover:shadow-[0_0_28px_hsl(var(--primary)_/_0.5)] active:scale-[0.99] min-w-[140px]"
           >
             {isRunning ? (

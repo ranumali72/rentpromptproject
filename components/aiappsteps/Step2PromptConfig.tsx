@@ -5,6 +5,12 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ChevronDown, ChevronUp, AlertCircle, Info, Hash } from "lucide-react";
 import RangeSliderInput from "@/components/ui/RangeSliderInput";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface Variable {
   identifier: string;
@@ -201,6 +207,16 @@ const VariableEditor: React.FC<VarEditorProps> = ({ variables, onChange }) => {
 // ── Single prompt textarea block ──────────────────────────────────────────────
 // Defined OUTSIDE the parent so React never sees a new component type on re-render.
 // Previously defined inside Step2PromptConfig → caused unmount on every keystroke.
+
+const InfoTooltip = ({ text }: { text: string }) => (
+  <span className="group relative cursor-help ml-1">
+    <Info className="w-3.5 h-3.5 text-muted-foreground" />
+    <span className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-2 w-48 px-2 py-1.5 rounded-lg bg-popover border border-border text-[11px] font-normal text-muted-foreground opacity-0 group-hover:opacity-100 z-20 shadow-lg transition-opacity whitespace-normal">
+      {text}
+    </span>
+  </span>
+);
+
 interface PromptAreaProps {
   label: string;
   field: string;
@@ -290,11 +306,28 @@ interface Props {
         acceptsInput?: boolean;
         optional?: boolean;
         multipleImages?: boolean;
+        maxInputImages?: number;
         startFrame?: boolean;
         endFrame?: boolean;
       };
-      video?: { acceptsInput?: boolean; optional?: boolean };
-      audio?: { acceptsInput?: boolean; optional?: boolean };
+      video?: {
+        acceptsInput?: boolean;
+        optional?: boolean;
+        multipleVideos?: boolean;
+        maxInputVideos?: number;
+      };
+      audio?: {
+        acceptsInput?: boolean;
+        optional?: boolean;
+        multipleAudios?: boolean;
+        maxInputAudios?: number;
+      };
+      file?: {
+        acceptsInput?: boolean;
+        optional?: boolean;
+        multipleFiles?: boolean;
+        maxInputFiles?: number;
+      };
     };
     settings: Record<string, any>;
     promptVariables: Variable[];
@@ -327,8 +360,65 @@ const Step2PromptConfig: React.FC<Props> = ({
     selectedModel?.negativeprompt === false;
 
   useEffect(() => {
-    onValidationChange(isSpecial || formData.prompt.trim() !== "");
-  }, [formData.prompt, isSpecial, onValidationChange]);
+    // Compute media validity: if a media type is required by the model AND has alternatives,
+    // at least one sub-option must be selected by the creator.
+    let mediaValid = true;
+
+    const modelImgCaps = selectedModel?.mediaCapabilities?.image;
+    const formImgCaps = formData.mediaCapabilities?.image;
+    if (modelImgCaps?.acceptsInput && !modelImgCaps?.optional) {
+      const hasAlternatives = !!(
+        modelImgCaps.multipleImages ||
+        modelImgCaps.startFrame ||
+        modelImgCaps.endFrame
+      );
+      if (hasAlternatives) {
+        // Must select single, multi-image OR first_frame — last frame alone is not sufficient
+        const primarySelected = !!(
+          formImgCaps?.acceptsInput ||
+          formImgCaps?.multipleImages ||
+          formImgCaps?.startFrame
+        );
+        if (!primarySelected) mediaValid = false;
+      }
+    }
+
+    const modelVidCaps = selectedModel?.mediaCapabilities?.video;
+    const formVidCaps = formData.mediaCapabilities?.video;
+    if (
+      modelVidCaps?.acceptsInput &&
+      !modelVidCaps?.optional &&
+      modelVidCaps?.multipleVideos
+    ) {
+      const anySelected = !!(
+        formVidCaps?.acceptsInput || formVidCaps?.multipleVideos
+      );
+      if (!anySelected) mediaValid = false;
+    }
+
+    const modelAudCaps = selectedModel?.mediaCapabilities?.audio;
+    const formAudCaps = formData.mediaCapabilities?.audio;
+    if (
+      modelAudCaps?.acceptsInput &&
+      !modelAudCaps?.optional &&
+      modelAudCaps?.multipleAudios
+    ) {
+      const anySelected = !!(
+        formAudCaps?.acceptsInput || formAudCaps?.multipleAudios
+      );
+      if (!anySelected) mediaValid = false;
+    }
+
+    onValidationChange(
+      (isSpecial || formData.prompt.trim() !== "") && mediaValid,
+    );
+  }, [
+    formData.prompt,
+    formData.mediaCapabilities,
+    isSpecial,
+    selectedModel,
+    onValidationChange,
+  ]);
 
   // Stable callback — updating a prompt field and syncing its $$variables
   const handleTextChange = useCallback(
@@ -531,26 +621,246 @@ const Step2PromptConfig: React.FC<Props> = ({
       {/* ── Image input ─────────────────────────────────────────────────────── */}
       {selectedModel.mediaCapabilities?.image?.acceptsInput &&
         !selectedModel.mediaCapabilities?.image?.optional && (
-          // Model REQUIRES image — no checkbox, always active
-          <div className="flex items-start gap-3 px-3.5 py-3 rounded-xl border border-primary/20 bg-primary/5">
-            <div className="w-4 h-4 mt-0.5 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
-              <div className="w-2 h-2 rounded-full bg-primary-foreground" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-foreground">
-                Image Input{" "}
-                <span className="ml-1 text-xs font-normal text-primary">
-                  required by model
-                </span>
-              </p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Users must upload an image to run this app.
-              </p>
+          // Model REQUIRES image — locked indicator + optional sub-variant checkboxes
+          <div className="space-y-0">
+            <div className="flex items-start gap-3 px-3.5 py-3 rounded-xl border border-primary/20 bg-primary/5">
+              <div className="w-4 h-4 mt-0.5 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
+                <div className="w-2 h-2 rounded-full bg-primary-foreground" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-foreground">
+                  Image Input{" "}
+                  <span className="ml-1 text-xs font-normal text-primary">
+                    required by model
+                  </span>
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Users must upload an image to run this app.
+                </p>
+                {/* Sub-variants — only show when model offers alternatives */}
+                {(selectedModel.mediaCapabilities.image.multipleImages ||
+                  selectedModel.mediaCapabilities.image.startFrame ||
+                  selectedModel.mediaCapabilities.image.endFrame) && (
+                  <div className="mt-3 pt-3 border-t border-primary/20 space-y-2">
+                    <div className="flex items-center justify-between mb-2">
+                      <p className="text-xs font-semibold text-foreground">
+                        Which input types should users be able to provide?{" "}
+                        <span className="text-destructive">*</span>
+                      </p>
+
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div className="relative flex items-center gap-2 cursor-help w-max">
+                            <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 transition-colors hover:bg-primary/20">
+                              <Info className="h-3.5 w-3.5 text-primary" />
+                            </div>
+                            <span className="text-[13px] font-semibold text-primary transition-colors">
+                              Image Input Modes Guide
+                            </span>
+                          </div>
+                        </TooltipTrigger>
+                        <TooltipContent
+                          side="top"
+                          align="end"
+                          className="w-[320px] p-4 z-50"
+                        >
+                          <p className="font-bold mb-3 text-foreground text-[14px]">
+                            Image Input Modes
+                          </p>
+                          <div className="space-y-3 text-[12px] text-left">
+                            <p className="text-muted-foreground leading-relaxed">
+                              <span className="font-semibold text-foreground block mb-1">
+                                🎯 Start + End Frame
+                              </span>
+                              Anchors the video to your exact images. Best for
+                              preserving identity.
+                            </p>
+                            <p className="text-muted-foreground leading-relaxed">
+                              <span className="font-semibold text-foreground block mb-1">
+                                🖼 Reference Images
+                              </span>
+                              Loose visual guidance for style or character.
+                              Cannot be combined with frames.
+                            </p>
+                          </div>
+                        </TooltipContent>
+                      </Tooltip>
+                    </div>
+                    {(selectedModel.mediaCapabilities.image.acceptsInput ||
+                      selectedModel.mediaCapabilities.image.multipleImages) && (
+                      <label className="flex items-center gap-2 cursor-pointer w-max">
+                        <Checkbox
+                          checked={
+                            !!formData.mediaCapabilities?.image?.acceptsInput
+                          }
+                          onCheckedChange={(v) =>
+                            setFormData((p: any) => ({
+                              ...p,
+                              mediaCapabilities: {
+                                ...p.mediaCapabilities,
+                                image: {
+                                  ...p.mediaCapabilities?.image,
+                                  acceptsInput: !!v,
+                                  ...(v ? { multipleImages: false, startFrame: false, endFrame: false } : {}),
+                                },
+                              },
+                            }))
+                          }
+                        />
+                        <span className="text-sm text-foreground">
+                          Single Image Input
+                        </span>
+                      </label>
+                    )}
+                    {selectedModel.mediaCapabilities.image.multipleImages && (
+                      <div className="space-y-2">
+                        <label className="flex items-center gap-2 cursor-pointer w-max">
+                          <Checkbox
+                            checked={
+                              !!formData.mediaCapabilities?.image
+                                ?.multipleImages
+                            }
+                            onCheckedChange={(v) =>
+                              setFormData((p: any) => ({
+                                ...p,
+                                mediaCapabilities: {
+                                  ...p.mediaCapabilities,
+                                  image: {
+                                    ...p.mediaCapabilities?.image,
+                                    multipleImages: !!v,
+                                    // deselect single image and frames when multi is checked
+                                    ...(v
+                                      ? {
+                                          acceptsInput: false,
+                                          startFrame: false,
+                                          endFrame: false,
+                                        }
+                                      : {}),
+                                  },
+                                },
+                                // Clear obsolete data so backend doesn't receive conflicting fields
+                                ...(v
+                                  ? {
+                                      image: undefined,
+                                      startFrameImage: undefined,
+                                      endFrameImage: undefined,
+                                    }
+                                  : {}),
+                              }))
+                            }
+                          />
+                          <span className="text-sm text-foreground">
+                            Multi Image Input
+                          </span>
+                          <InfoTooltip text="Reference images for character consistency, style guidance, and scene composition. Cannot be used together with first/last frame images. You can reference them in your prompt as [Image1], [Image2], etc." />
+                        </label>
+                        {formData.mediaCapabilities?.image?.multipleImages && (
+                          <div className="ml-6 flex items-center gap-2">
+                            <span className="text-xs text-muted-foreground whitespace-nowrap">
+                              Max images user can upload:
+                            </span>
+                            <input
+                              type="number"
+                              min={2}
+                              max={
+                                selectedModel.mediaCapabilities.image
+                                  .maxInputImages || 20
+                              }
+                              value={
+                                formData.mediaCapabilities?.image?.maxInputImages ||
+                                selectedModel.mediaCapabilities.image.maxInputImages || 
+                                2
+                              }
+                              onChange={(e) =>
+                                setFormData((p: any) => ({
+                                  ...p,
+                                  mediaCapabilities: {
+                                    ...p.mediaCapabilities,
+                                    image: {
+                                      ...p.mediaCapabilities?.image,
+                                      maxInputImages: Number(e.target.value),
+                                    },
+                                  },
+                                }))
+                              }
+                              className="w-16 h-7 px-2 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:border-primary/50 text-center"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    {selectedModel.mediaCapabilities.image.startFrame && (
+                      <label className="flex items-center gap-2 cursor-pointer w-max">
+                        <Checkbox
+                          checked={
+                            !!formData.mediaCapabilities?.image?.startFrame
+                          }
+                          onCheckedChange={(v) =>
+                            setFormData((p: any) => ({
+                              ...p,
+                              mediaCapabilities: {
+                                ...p.mediaCapabilities,
+                                image: {
+                                  ...p.mediaCapabilities?.image,
+                                  startFrame: !!v,
+                                  ...(v ? { multipleImages: false, acceptsInput: false } : {}),
+                                },
+                              },
+                              ...(v ? { multipleImagesData: [] } : {}),
+                            }))
+                          }
+                        />
+                        <span className="text-sm text-foreground">
+                          First Frame Input
+                        </span>
+                        <InfoTooltip text="Input image for image-to-video generation (first frame). Cannot be combined with reference images." />
+                      </label>
+                    )}
+                    {selectedModel.mediaCapabilities.image.endFrame && (
+                      <label className="flex items-center gap-2 cursor-pointer w-max">
+                        <Checkbox
+                          checked={
+                            !!formData.mediaCapabilities?.image?.endFrame
+                          }
+                          onCheckedChange={(v) =>
+                            setFormData((p: any) => ({
+                              ...p,
+                              mediaCapabilities: {
+                                ...p.mediaCapabilities,
+                                image: {
+                                  ...p.mediaCapabilities?.image,
+                                  endFrame: !!v,
+                                  ...(v ? { multipleImages: false, acceptsInput: false } : {}),
+                                },
+                              },
+                              ...(v ? { multipleImagesData: [] } : {}),
+                            }))
+                          }
+                        />
+                        <span className="text-sm text-foreground">
+                          Last Frame Input
+                        </span>
+                        <InfoTooltip text="Input image for image-to-video generation (last frame). Cannot be combined with reference images." />
+                      </label>
+                    )}
+                    {/* Validation error — must select single, multi-image OR first frame */}
+                    {!formData.mediaCapabilities?.image?.acceptsInput &&
+                      !formData.mediaCapabilities?.image?.multipleImages &&
+                      !formData.mediaCapabilities?.image?.startFrame && (
+                        <p className="flex items-center gap-1.5 text-xs text-destructive pt-1">
+                          <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                          Select Single Image Input, Multi Image Input or First
+                          Frame Input to continue.
+                        </p>
+                      )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         )}
       {selectedModel.mediaCapabilities?.image?.optional && (
-        // Model OPTIONALLY accepts image — show togglable checkbox
+        // Model OPTIONALLY accepts image — outer toggle + sub-variant checkboxes
         <div
           className="flex items-start gap-3 px-3.5 py-3 rounded-xl border border-border bg-secondary/20 cursor-pointer hover:border-primary/30 transition-colors"
           onClick={(e) => {
@@ -584,7 +894,7 @@ const Step2PromptConfig: React.FC<Props> = ({
               }))
             }
           />
-          <div>
+          <div className="flex-1">
             <p className="text-sm font-semibold text-foreground">
               Accept Image Input{" "}
               <span className="ml-1 text-xs font-normal text-muted-foreground">
@@ -596,6 +906,166 @@ const Step2PromptConfig: React.FC<Props> = ({
                 ? "Users can upload an image when running this app. Uncheck to disable."
                 : "Image input is disabled. Check to allow users to upload an image."}
             </p>
+            {/* Sub-variant checkboxes when optional is enabled and alternatives exist */}
+            {formData.mediaCapabilities?.image?.optional &&
+              (selectedModel.mediaCapabilities.image.multipleImages ||
+                selectedModel.mediaCapabilities.image.startFrame ||
+                selectedModel.mediaCapabilities.image.endFrame) && (
+                <div
+                  className="mt-3 pt-3 border-t border-border space-y-2"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <p className="text-xs font-semibold text-foreground mb-2">
+                    Which input types to allow?
+                  </p>
+                  {(selectedModel.mediaCapabilities.image.acceptsInput ||
+                    selectedModel.mediaCapabilities.image.multipleImages) && (
+                    <label className="flex items-center gap-2 cursor-pointer w-max">
+                      <Checkbox
+                        checked={
+                          !!formData.mediaCapabilities?.image?.acceptsInput
+                        }
+                        onCheckedChange={(v) =>
+                          setFormData((p: any) => ({
+                            ...p,
+                            mediaCapabilities: {
+                              ...p.mediaCapabilities,
+                              image: {
+                                ...p.mediaCapabilities?.image,
+                                acceptsInput: !!v,
+                                ...(v ? { multipleImages: false, startFrame: false, endFrame: false } : {}),
+                              },
+                            },
+                          }))
+                        }
+                      />
+                      <span className="text-sm text-foreground">
+                        Single Image Input
+                      </span>
+                    </label>
+                  )}
+                  {selectedModel.mediaCapabilities.image.multipleImages && (
+                    <div className="space-y-1.5">
+                      <label className="flex items-center gap-2 cursor-pointer w-max">
+                        <Checkbox
+                          checked={
+                            !!formData.mediaCapabilities?.image?.multipleImages
+                          }
+                          onCheckedChange={(v) =>
+                            setFormData((p: any) => ({
+                              ...p,
+                              mediaCapabilities: {
+                                ...p.mediaCapabilities,
+                                image: {
+                                  ...p.mediaCapabilities?.image,
+                                  multipleImages: !!v,
+                                  // deselect single image and frames when multi is checked
+                                  ...(v
+                                    ? {
+                                        acceptsInput: false,
+                                        startFrame: false,
+                                        endFrame: false,
+                                      }
+                                    : {}),
+                                },
+                              },
+                            }))
+                          }
+                        />
+                        <span className="text-sm text-foreground">
+                          Multi Image Input
+                        </span>
+                        <InfoTooltip text="Reference images for character consistency, style guidance, and scene composition. Cannot be used together with first/last frame images. You can reference them in your prompt as [Image1], [Image2], etc." />
+                      </label>
+                      {formData.mediaCapabilities?.image?.multipleImages && (
+                        <div className="ml-6 flex items-center gap-2">
+                          <span className="text-xs text-muted-foreground whitespace-nowrap">
+                            Max images user can upload:
+                          </span>
+                          <input
+                            type="number"
+                            min={2}
+                            max={
+                              selectedModel.mediaCapabilities.image
+                                .maxInputImages || 20
+                            }
+                            value={
+                              formData.mediaCapabilities?.image?.maxInputImages ||
+                              selectedModel.mediaCapabilities.image.maxInputImages || 
+                              2
+                            }
+                            onChange={(e) =>
+                              setFormData((p: any) => ({
+                                ...p,
+                                mediaCapabilities: {
+                                  ...p.mediaCapabilities,
+                                  image: {
+                                    ...p.mediaCapabilities?.image,
+                                    maxInputImages: Number(e.target.value),
+                                  },
+                                },
+                              }))
+                            }
+                            className="w-16 h-7 px-2 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:border-primary/50 text-center"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {selectedModel.mediaCapabilities.image.startFrame && (
+                    <label className="flex items-center gap-2 cursor-pointer w-max">
+                      <Checkbox
+                        checked={
+                          !!formData.mediaCapabilities?.image?.startFrame
+                        }
+                        onCheckedChange={(v) =>
+                          setFormData((p: any) => ({
+                            ...p,
+                            mediaCapabilities: {
+                              ...p.mediaCapabilities,
+                              image: {
+                                ...p.mediaCapabilities?.image,
+                                startFrame: !!v,
+                                ...(v ? { multipleImages: false, acceptsInput: false } : {}),
+                              },
+                            },
+                            ...(v ? { multipleImagesData: [] } : {}),
+                          }))
+                        }
+                      />
+                      <span className="text-sm text-foreground">
+                        First Frame Input
+                      </span>
+                      <InfoTooltip text="Input image for image-to-video generation (first frame). Cannot be combined with reference images." />
+                    </label>
+                  )}
+                  {selectedModel.mediaCapabilities.image.endFrame && (
+                    <label className="flex items-center gap-2 cursor-pointer w-max">
+                      <Checkbox
+                        checked={!!formData.mediaCapabilities?.image?.endFrame}
+                        onCheckedChange={(v) =>
+                          setFormData((p: any) => ({
+                            ...p,
+                            mediaCapabilities: {
+                              ...p.mediaCapabilities,
+                              image: {
+                                ...p.mediaCapabilities?.image,
+                                endFrame: !!v,
+                                ...(v ? { multipleImages: false, acceptsInput: false } : {}),
+                              },
+                            },
+                            ...(v ? { multipleImagesData: [] } : {}),
+                          }))
+                        }
+                      />
+                      <span className="text-sm text-foreground">
+                        Last Frame Input
+                      </span>
+                      <InfoTooltip text="Input image for image-to-video generation (last frame). Cannot be combined with reference images." />
+                    </label>
+                  )}
+                </div>
+              )}
           </div>
         </div>
       )}
@@ -607,7 +1077,7 @@ const Step2PromptConfig: React.FC<Props> = ({
             <div className="w-4 h-4 mt-0.5 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
               <div className="w-2 h-2 rounded-full bg-primary-foreground" />
             </div>
-            <div>
+            <div className="flex-1">
               <p className="text-sm font-semibold text-foreground">
                 Video Input{" "}
                 <span className="ml-1 text-xs font-normal text-primary">
@@ -617,6 +1087,58 @@ const Step2PromptConfig: React.FC<Props> = ({
               <p className="text-xs text-muted-foreground mt-0.5">
                 Users must upload a video to run this app.
               </p>
+              {selectedModel.mediaCapabilities.video.multipleVideos && (
+                <div className="mt-3 pt-3 border-t border-primary/20 space-y-2">
+                  <p className="text-xs font-semibold text-foreground mb-2">
+                    Which input types should users be able to provide?{" "}
+                    <span className="text-destructive">*</span>
+                  </p>
+                  <label className="flex items-center gap-2 cursor-pointer w-max">
+                    <Checkbox
+                      checked={
+                        !!formData.mediaCapabilities?.video?.acceptsInput
+                      }
+                      onCheckedChange={(v) =>
+                        setFormData((p: any) => ({
+                          ...p,
+                          mediaCapabilities: {
+                            ...p.mediaCapabilities,
+                            video: {
+                              ...p.mediaCapabilities?.video,
+                              acceptsInput: !!v,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                    <span className="text-sm text-foreground">
+                      Single Video Input
+                    </span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer w-max">
+                    <Checkbox
+                      checked={
+                        !!formData.mediaCapabilities?.video?.multipleVideos
+                      }
+                      onCheckedChange={(v) =>
+                        setFormData((p: any) => ({
+                          ...p,
+                          mediaCapabilities: {
+                            ...p.mediaCapabilities,
+                            video: {
+                              ...p.mediaCapabilities?.video,
+                              multipleVideos: !!v,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                    <span className="text-sm text-foreground">
+                      Multi Video Input
+                    </span>
+                  </label>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -654,7 +1176,7 @@ const Step2PromptConfig: React.FC<Props> = ({
               }))
             }
           />
-          <div>
+          <div className="flex-1">
             <p className="text-sm font-semibold text-foreground">
               Accept Video Input{" "}
               <span className="ml-1 text-xs font-normal text-muted-foreground">
@@ -666,6 +1188,61 @@ const Step2PromptConfig: React.FC<Props> = ({
                 ? "Users can upload a video when running this app. Uncheck to disable."
                 : "Video input is disabled. Check to allow users to upload a video."}
             </p>
+            {formData.mediaCapabilities?.video?.optional &&
+              selectedModel.mediaCapabilities.video.multipleVideos && (
+                <div
+                  className="mt-3 pt-3 border-t border-border space-y-2"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <p className="text-xs font-semibold text-foreground mb-2">
+                    Which input types to allow?
+                  </p>
+                  <label className="flex items-center gap-2 cursor-pointer w-max">
+                    <Checkbox
+                      checked={
+                        !!formData.mediaCapabilities?.video?.acceptsInput
+                      }
+                      onCheckedChange={(v) =>
+                        setFormData((p: any) => ({
+                          ...p,
+                          mediaCapabilities: {
+                            ...p.mediaCapabilities,
+                            video: {
+                              ...p.mediaCapabilities?.video,
+                              acceptsInput: !!v,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                    <span className="text-sm text-foreground">
+                      Single Video Input
+                    </span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer w-max">
+                    <Checkbox
+                      checked={
+                        !!formData.mediaCapabilities?.video?.multipleVideos
+                      }
+                      onCheckedChange={(v) =>
+                        setFormData((p: any) => ({
+                          ...p,
+                          mediaCapabilities: {
+                            ...p.mediaCapabilities,
+                            video: {
+                              ...p.mediaCapabilities?.video,
+                              multipleVideos: !!v,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                    <span className="text-sm text-foreground">
+                      Multi Video Input
+                    </span>
+                  </label>
+                </div>
+              )}
           </div>
         </div>
       )}
@@ -677,7 +1254,7 @@ const Step2PromptConfig: React.FC<Props> = ({
             <div className="w-4 h-4 mt-0.5 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
               <div className="w-2 h-2 rounded-full bg-primary-foreground" />
             </div>
-            <div>
+            <div className="flex-1">
               <p className="text-sm font-semibold text-foreground">
                 Audio Input{" "}
                 <span className="ml-1 text-xs font-normal text-primary">
@@ -687,6 +1264,58 @@ const Step2PromptConfig: React.FC<Props> = ({
               <p className="text-xs text-muted-foreground mt-0.5">
                 Users must upload an audio file to run this app.
               </p>
+              {selectedModel.mediaCapabilities.audio.multipleAudios && (
+                <div className="mt-3 pt-3 border-t border-primary/20 space-y-2">
+                  <p className="text-xs font-semibold text-foreground mb-2">
+                    Which input types should users be able to provide?{" "}
+                    <span className="text-destructive">*</span>
+                  </p>
+                  <label className="flex items-center gap-2 cursor-pointer w-max">
+                    <Checkbox
+                      checked={
+                        !!formData.mediaCapabilities?.audio?.acceptsInput
+                      }
+                      onCheckedChange={(v) =>
+                        setFormData((p: any) => ({
+                          ...p,
+                          mediaCapabilities: {
+                            ...p.mediaCapabilities,
+                            audio: {
+                              ...p.mediaCapabilities?.audio,
+                              acceptsInput: !!v,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                    <span className="text-sm text-foreground">
+                      Single Audio Input
+                    </span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer w-max">
+                    <Checkbox
+                      checked={
+                        !!formData.mediaCapabilities?.audio?.multipleAudios
+                      }
+                      onCheckedChange={(v) =>
+                        setFormData((p: any) => ({
+                          ...p,
+                          mediaCapabilities: {
+                            ...p.mediaCapabilities,
+                            audio: {
+                              ...p.mediaCapabilities?.audio,
+                              multipleAudios: !!v,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                    <span className="text-sm text-foreground">
+                      Multi Audio Input
+                    </span>
+                  </label>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -724,7 +1353,7 @@ const Step2PromptConfig: React.FC<Props> = ({
               }))
             }
           />
-          <div>
+          <div className="flex-1">
             <p className="text-sm font-semibold text-foreground">
               Accept Audio Input{" "}
               <span className="ml-1 text-xs font-normal text-muted-foreground">
@@ -736,6 +1365,234 @@ const Step2PromptConfig: React.FC<Props> = ({
                 ? "Users can upload an audio file when running this app. Uncheck to disable."
                 : "Audio input is disabled. Check to allow users to upload an audio file."}
             </p>
+            {formData.mediaCapabilities?.audio?.optional &&
+              selectedModel.mediaCapabilities.audio.multipleAudios && (
+                <div
+                  className="mt-3 pt-3 border-t border-border space-y-2"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <p className="text-xs font-semibold text-foreground mb-2">
+                    Which input types to allow?
+                  </p>
+                  <label className="flex items-center gap-2 cursor-pointer w-max">
+                    <Checkbox
+                      checked={
+                        !!formData.mediaCapabilities?.audio?.acceptsInput
+                      }
+                      onCheckedChange={(v) =>
+                        setFormData((p: any) => ({
+                          ...p,
+                          mediaCapabilities: {
+                            ...p.mediaCapabilities,
+                            audio: {
+                              ...p.mediaCapabilities?.audio,
+                              acceptsInput: !!v,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                    <span className="text-sm text-foreground">
+                      Single Audio Input
+                    </span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer w-max">
+                    <Checkbox
+                      checked={
+                        !!formData.mediaCapabilities?.audio?.multipleAudios
+                      }
+                      onCheckedChange={(v) =>
+                        setFormData((p: any) => ({
+                          ...p,
+                          mediaCapabilities: {
+                            ...p.mediaCapabilities,
+                            audio: {
+                              ...p.mediaCapabilities?.audio,
+                              multipleAudios: !!v,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                    <span className="text-sm text-foreground">
+                      Multi Audio Input
+                    </span>
+                  </label>
+                </div>
+              )}
+          </div>
+        </div>
+      )}
+
+      {/* ── File input ──────────────────────────────────────────────────────── */}
+      {selectedModel.mediaCapabilities?.file?.acceptsInput &&
+        !selectedModel.mediaCapabilities?.file?.optional && (
+          <div className="flex items-start gap-3 px-3.5 py-3 rounded-xl border border-primary/20 bg-primary/5">
+            <div className="w-4 h-4 mt-0.5 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
+              <div className="w-2 h-2 rounded-full bg-primary-foreground" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-foreground">
+                File Input{" "}
+                <span className="ml-1 text-xs font-normal text-primary">
+                  required by model
+                </span>
+              </p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Users must upload a file to run this app.
+              </p>
+              {selectedModel.mediaCapabilities.file.multipleFiles && (
+                <div className="mt-3 pt-3 border-t border-primary/20 space-y-2">
+                  <p className="text-xs font-semibold text-foreground mb-2">
+                    Which input types should users be able to provide?{" "}
+                    <span className="text-destructive">*</span>
+                  </p>
+                  <label className="flex items-center gap-2 cursor-pointer w-max">
+                    <Checkbox
+                      checked={!!formData.mediaCapabilities?.file?.acceptsInput}
+                      onCheckedChange={(v) =>
+                        setFormData((p: any) => ({
+                          ...p,
+                          mediaCapabilities: {
+                            ...p.mediaCapabilities,
+                            file: {
+                              ...p.mediaCapabilities?.file,
+                              acceptsInput: !!v,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                    <span className="text-sm text-foreground">
+                      Single File Input
+                    </span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer w-max">
+                    <Checkbox
+                      checked={
+                        !!formData.mediaCapabilities?.file?.multipleFiles
+                      }
+                      onCheckedChange={(v) =>
+                        setFormData((p: any) => ({
+                          ...p,
+                          mediaCapabilities: {
+                            ...p.mediaCapabilities,
+                            file: {
+                              ...p.mediaCapabilities?.file,
+                              multipleFiles: !!v,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                    <span className="text-sm text-foreground">
+                      Multi File Input
+                    </span>
+                  </label>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      {selectedModel.mediaCapabilities?.file?.optional && (
+        <div
+          className="flex items-start gap-3 px-3.5 py-3 rounded-xl border border-border bg-secondary/20 cursor-pointer hover:border-primary/30 transition-colors"
+          onClick={(e) => {
+            if ((e.target as Element).closest('button[role="checkbox"]'))
+              return;
+            setFormData((p: any) => ({
+              ...p,
+              mediaCapabilities: {
+                ...p.mediaCapabilities,
+                file: {
+                  ...p.mediaCapabilities?.file,
+                  optional: !p.mediaCapabilities?.file?.optional,
+                },
+              },
+            }));
+          }}
+        >
+          <Checkbox
+            checked={Boolean(formData.mediaCapabilities?.file?.optional)}
+            className="mt-0.5 flex-shrink-0"
+            onCheckedChange={(v) =>
+              setFormData((p: any) => ({
+                ...p,
+                mediaCapabilities: {
+                  ...p.mediaCapabilities,
+                  file: {
+                    ...p.mediaCapabilities?.file,
+                    optional: Boolean(v),
+                  },
+                },
+              }))
+            }
+          />
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-foreground">
+              Accept File Input{" "}
+              <span className="ml-1 text-xs font-normal text-muted-foreground">
+                (optional)
+              </span>
+            </p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {formData.mediaCapabilities?.file?.optional
+                ? "Users can upload a file when running this app. Uncheck to disable."
+                : "File input is disabled. Check to allow users to upload a file."}
+            </p>
+            {formData.mediaCapabilities?.file?.optional &&
+              selectedModel.mediaCapabilities.file.multipleFiles && (
+                <div
+                  className="mt-3 pt-3 border-t border-border space-y-2"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <p className="text-xs font-semibold text-foreground mb-2">
+                    Which input types to allow?
+                  </p>
+                  <label className="flex items-center gap-2 cursor-pointer w-max">
+                    <Checkbox
+                      checked={!!formData.mediaCapabilities?.file?.acceptsInput}
+                      onCheckedChange={(v) =>
+                        setFormData((p: any) => ({
+                          ...p,
+                          mediaCapabilities: {
+                            ...p.mediaCapabilities,
+                            file: {
+                              ...p.mediaCapabilities?.file,
+                              acceptsInput: !!v,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                    <span className="text-sm text-foreground">
+                      Single File Input
+                    </span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer w-max">
+                    <Checkbox
+                      checked={
+                        !!formData.mediaCapabilities?.file?.multipleFiles
+                      }
+                      onCheckedChange={(v) =>
+                        setFormData((p: any) => ({
+                          ...p,
+                          mediaCapabilities: {
+                            ...p.mediaCapabilities,
+                            file: {
+                              ...p.mediaCapabilities?.file,
+                              multipleFiles: !!v,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                    <span className="text-sm text-foreground">
+                      Multi File Input
+                    </span>
+                  </label>
+                </div>
+              )}
           </div>
         </div>
       )}
