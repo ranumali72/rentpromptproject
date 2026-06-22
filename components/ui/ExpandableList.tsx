@@ -2,12 +2,19 @@
 import React, { useState } from "react";
 import GlobalCard from "@/app/card";
 import { Loader2, Rocket } from "lucide-react";
+import { useMyLikes } from "@/hooks/useMyLikes";
 
 const ExpandableList = ({ initialItems, user, totalDocs, userId, apiEndpoint }) => {
   const [items, setItems] = useState(initialItems || []);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(initialItems?.length < totalDocs);
+
+  // Per-user liked state (apps), fetched from the uncached my-likes endpoint.
+  const likedSet = useMyLikes(
+    "rapps",
+    Array.isArray(items) ? items.map((it: any) => it?.id) : []
+  );
 
   const loadMore = async () => {
     if (loading || !hasMore) return;
@@ -64,7 +71,7 @@ const ExpandableList = ({ initialItems, user, totalDocs, userId, apiEndpoint }) 
                 typeof url === "string" && url.length > 0
             );
           
-          const isliked = item.likes_user_id?.includes(user?.id)
+          const isliked = likedSet.has(String(item.id))
 
           const modelNameValue =
               typeof item.model === "object" && item.model
@@ -107,7 +114,6 @@ const ExpandableList = ({ initialItems, user, totalDocs, userId, apiEndpoint }) 
               isFeatured={item.isFeatured}
               likes={item.likesCount || 0}
               likes_length= {item.likes_length}
-              likes_user_id={item.likes_user_id}
               rating={item.rating}
               href={`/ai-apps/${item.slug}`}
               user={user}

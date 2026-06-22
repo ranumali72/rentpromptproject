@@ -52,6 +52,7 @@ const WorkshopSuccessPage = () => {
   const [workshop, setWorkshop] = useState<Workshop | null>(null);
   const [loadingWorkshop, setLoadingWorkshop] = useState<boolean>(true);
   const [hasVerified, setHasVerified] = useState<boolean>(false);
+  const [hasTrackedPurchase, setHasTrackedPurchase] = useState<boolean>(false);
 
   // Auto-verify PhonePe if redirected with tx parameter
   useEffect(() => {
@@ -160,6 +161,34 @@ const WorkshopSuccessPage = () => {
   const workshopTitle = useMemo(() => {
     return workshop?.title || workshopTitleParam || 'Workshop';
   }, [workshop, workshopTitleParam]);
+
+  // Track Purchase Event
+  useEffect(() => {
+    if (status === 'success' && !hasTrackedPurchase) {
+      if (typeof window !== 'undefined' && (window as any).fbq) {
+        const value = totalParam ? parseFloat(totalParam) : (workshop?.pricing?.price || 0);
+        
+        // Standard Purchase Event
+        (window as any).fbq('track', 'Purchase', {
+          content_name: workshopTitle,
+          content_ids: workshopIdParam ? [workshopIdParam] : [],
+          currency: 'INR',
+          value: value,
+          order_id: finalOrderId
+        });
+
+        // Custom Event
+        (window as any).fbq('trackCustom', 'WorkshopPurchaseSuccess', {
+          content_name: workshopTitle,
+          content_ids: workshopIdParam ? [workshopIdParam] : [],
+          currency: 'INR',
+          value: value,
+          order_id: finalOrderId
+        });
+      }
+      setHasTrackedPurchase(true);
+    }
+  }, [status, hasTrackedPurchase, workshopTitle, workshopIdParam, totalParam, finalOrderId, workshop]);
 
   const workshopImage = useMemo(() => {
     return resolveWorkshopImageUrl(workshop);

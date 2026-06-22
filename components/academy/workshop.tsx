@@ -195,23 +195,18 @@ const WorkshopSection: React.FC<WorkshopSectionProps> = ({
           Interactive AI sessions for hands-on tool mastery and applications.
         </div>
 
-        {/* Mobile: Vertical Stack */}
-        <div className="flex flex-col gap-6 sm:hidden">
+        {/* Horizontal scroll (mobile + desktop). overscroll-x-contain stops the
+            swipe from dragging the whole page once the row reaches its end.
+            Partial next card peeks so users know there are more workshops. */}
+        <div
+          className="flex flex-nowrap overflow-x-auto overscroll-x-contain snap-x snap-mandatory gap-4 sm:gap-8 md:gap-10 pb-4 md:pb-8 pt-2 no-scrollbar"
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        >
           {workshops.map((workshop) => (
-            <div key={workshop.id} className="w-full">
-              <WorkshopCard
-                workshop={workshop}
-                featured={workshop.isFeatured}
-                size="large"
-              />
-            </div>
-          ))}
-        </div>
-
-        {/* Tablet/Desktop: Horizontal Scroll with partial 3rd card */}
-        <div className="hidden sm:flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-8 md:gap-10 pb-4 md:pb-8 pt-2 no-scrollbar" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-          {workshops.map((workshop) => (
-            <div key={workshop.id} className="sm:w-[45vw] sm:min-w-[45vw] md:w-[42%] md:min-w-[42%] lg:w-[40%] lg:min-w-[40%] snap-start shrink-0">
+            <div
+              key={workshop.id}
+              className="w-[80vw] min-w-[80vw] sm:w-[45vw] sm:min-w-[45vw] md:w-[42%] md:min-w-[42%] lg:w-[40%] lg:min-w-[40%] snap-start shrink-0"
+            >
               <WorkshopCard
                 workshop={workshop}
                 featured={workshop.isFeatured}

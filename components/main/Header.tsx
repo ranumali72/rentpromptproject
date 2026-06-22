@@ -324,20 +324,19 @@ const Navbar = ({ user: serverUser }) => {
                   </li>
                 )}
 
-                {/* My Assets - Only for logged-in users */}
-                {user?.id && (
-                  <li>
-                    <Link href="/dashboard/my-assets" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                      <FolderOpen className="w-6 h-6" />
-                      MY ASSETS
-                    </Link>
-                  </li>
-                )}
                   {/* Community - Always visible */}
                 <li>
                   <Link href="/community" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                     <Icons.communtiy className="w-6 h-6" />
                     COMMUNITY
+                  </Link>
+                </li>
+
+                {/* Generate - Always visible */}
+                <li>
+                  <Link href="/generate" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                    <Icons.generateicon className="w-6 h-6" />
+                    GENERATE
                   </Link>
                 </li>
                       {/* AI Games - Always visible */}
@@ -360,14 +359,6 @@ const Navbar = ({ user: serverUser }) => {
                   <Link href="/bounties" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                     <Trophy className="h-6 w-6" />
                     BOUNTIES
-                  </Link>
-                </li>
-
-                {/* Generate - Always visible */}
-                <li>
-                  <Link href="/generate" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                    <Icons.generateicon className="w-6 h-6" />
-                    GENERATE
                   </Link>
                 </li>
 
@@ -399,6 +390,16 @@ const Navbar = ({ user: serverUser }) => {
                     ACADEMY
                   </Link>
                 </li>
+
+                {/* My Assets - Only for logged-in users */}
+                {user?.id && (
+                  <li>
+                    <Link href="/dashboard/my-assets" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                      <FolderOpen className="w-6 h-6" />
+                      MY ASSETS
+                    </Link>
+                  </li>
+                )}
                     {/* Blogs - Always visible */}
                 <li>
                   <Link href="/blog" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
