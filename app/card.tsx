@@ -22,6 +22,7 @@ import {
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import { useRedirectToSignIn } from "./utils/redirectToSignIn";
 import { useUser } from "@/app/context/UserContext";
+import { setCachedLike } from "@/hooks/useMyLikes";
 
 interface GlobalCardProps {
   // Common fields
@@ -60,6 +61,8 @@ interface GlobalCardProps {
 
   // Common optional fields
   isFeatured?: boolean;
+  // Show a "FEATURED" label badge on the image (opt-in; used by academy cards)
+  showFeaturedBadge?: boolean;
   likes?: number;
   likes_length?: number;
   likes_user_id?: string[];
@@ -79,7 +82,7 @@ interface GlobalCardProps {
   productCard?: boolean;
   // Callbacks
   onLikeClick?: (id: string) => void;
-  onLikeChange?: (newCount: number, newUserIds: string[]) => void;
+  onLikeChange?: (newCount: number, isLiked: boolean) => void;
   onClick?: () => void;
   customButtonText?: string;
   profilecard?: boolean;
@@ -173,6 +176,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   appCost = 0,
   productUserId,
   isFeatured = false,
+  showFeaturedBadge = false,
   likes,
   likes_length,
   likes_user_id = [],
@@ -275,24 +279,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     validImages[currentImageIndex] ||
     `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/placeholder-09.webp`;
 
-  // Check if user has liked this item (for products and AI apps)
+  // Liked state is now provided by the parent via the `isLiked` prop for ALL
+  // item types (apps, products, blogs). The per-user liked subset comes from a
+  // separate, uncached endpoint (see useMyLikes) — we no longer derive it from
+  // a `likes_user_id` array, which is no longer shipped on the public payload.
   useEffect(() => {
-    if (isBlog) return;
-    
-    if (likes_user_id && activeUser?.id) {
-      const userHasLiked = likes_user_id.includes(activeUser.id);
-      setIsLiked(userHasLiked);
-    } else {
-      setIsLiked(false);
-    }
-  }, [likes_user_id, activeUser, id, isAIApp, isBlog]);
-
-  // Sync server-side liked status for blogs on mount or prop change
-  useEffect(() => {
-    if (isBlog) {
-      setIsLiked(initialIsLiked);
-    }
-  }, [initialIsLiked, isBlog]);
+    setIsLiked(initialIsLiked);
+  }, [initialIsLiked]);
 
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -316,12 +309,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
     // Call onLikeChange immediately to update parent state optimistically
     if (onLikeChange && activeUser?.id) {
-      const updatedUserIds = optimisticIsLiked
-        ? [...(likes_user_id || []), activeUser.id].filter(
-            (id, index, self) => self.indexOf(id) === index
-          )
-        : (likes_user_id || []).filter((uid) => uid !== activeUser.id);
-      onLikeChange(optimisticLikeCount, updatedUserIds);
+      onLikeChange(optimisticLikeCount, optimisticIsLiked);
     }
 
     setLoading(true);
@@ -348,7 +336,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         setIsLiked(previousIsLiked);
         setLikeCount(previousLikeCount);
         if (onLikeChange) {
-          onLikeChange(previousLikeCount, likes_user_id);
+          onLikeChange(previousLikeCount, previousIsLiked);
         }
         console.log("Server error. Are you online?", result);
         toast.error("Failed to update like");
@@ -361,14 +349,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       setLikeCount(body.likeCount);
       setIsLiked(body.isLikeUpdated);
 
-      if (onLikeChange && activeUser?.id) {
-        const updatedUserIds = body.isLikeUpdated
-          ? [...(likes_user_id || []), activeUser.id].filter(
-              (id, index, self) => self.indexOf(id) === index,
-            )
-          : (likes_user_id || []).filter((uid) => uid !== activeUser.id);
+      // Keep the my-likes cache in sync so other lists reflect the new state.
+      if (!isBlog && activeUser?.id) {
+        setCachedLike(isProduct ? "products" : "rapps", activeUser.id, id, body.isLikeUpdated);
+      }
 
-        onLikeChange(body.likeCount, updatedUserIds);
+      if (onLikeChange && activeUser?.id) {
+        onLikeChange(body.likeCount, body.isLikeUpdated);
       }
 
       if (onLikeClick) {
@@ -379,7 +366,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       setIsLiked(previousIsLiked);
       setLikeCount(previousLikeCount);
       if (onLikeChange) {
-        onLikeChange(previousLikeCount, likes_user_id);
+        onLikeChange(previousLikeCount, previousIsLiked);
       }
       console.error("Error liking item:", error);
       toast.error("Failed to update like");
@@ -807,12 +794,22 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
             {!fullHeightImage && (
               <>
+                {/* Featured corner ribbon — flush to the top-left corner, with shine */}
+                {showFeaturedBadge && isFeatured && (
+                  <div className="absolute top-0 left-0 z-20 overflow-hidden rounded-tl-3xl rounded-br-2xl bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))] px-3.5 py-1.5 pl-4 text-xs md:text-sm font-extrabold tracking-wide text-white shadow-lg">
+                    FEATURED
+                    <span className="absolute inset-0 h-full w-full translate-x-full bg-gradient-to-r from-transparent to-white opacity-70 animate-slide-glow" />
+                  </div>
+                )}
+                {/* Category badge — sits below the ribbon on featured cards */}
                 <Badge
-                  className={`absolute ${
-                    profilecard || productCard
+                  className={`absolute z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm ${
+                    showFeaturedBadge && isFeatured
+                      ? "top-11 left-2"
+                      : profilecard || productCard
                       ? "top-8 left-7 md:top-2 md:left-2"
                       : "top-4 left-4 sm:top-2 sm:left-2"
-                  } z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm`}
+                  }`}
                   variant="secondary"
                 >
                   {modelType || categoryLabel || "General"}
