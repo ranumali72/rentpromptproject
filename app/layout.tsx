@@ -11,7 +11,6 @@ const cabin = localFont({
 });
 import { Toaster } from "sonner";
 import { cookies } from "next/headers";
-import { getServerSideUser } from "@/lib/payload-utils";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
 import LayoutWrapper from "@/components/main/LayoutWrapper";
 import TopLoadingBar from "@/components/topLoadingBar";
@@ -53,14 +52,43 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+/**
+ * Decode the user from the JWT cookie WITHOUT any network call. Payload embeds
+ * `id` + `email` in the token (and `role`/`accountStatus` via saveToJWT) — enough
+ * to render the logged-in shell instantly and seed analytics. The full profile
+ * (name, avatar URL, coin balance) is hydrated client-side by UserContext, which
+ * already refetches on every page. Previously this layout did
+ * `await getServerSideUser()` (an meapi HTTP call) here, which blocked the ENTIRE
+ * page's HTML on a network round-trip. This decode is synchronous and instant.
+ */
+function getSeedUserFromCookie() {
+  try {
+    const token = cookies().get("payload-token")?.value;
+    if (!token) return null;
+    const base64 = token.split(".")[1]?.replace(/-/g, "+").replace(/_/g, "/");
+    if (!base64) return null;
+    const payload = JSON.parse(atob(base64));
+    if (!payload?.id) return null;
+    // Treat expired tokens as logged-out — matches the previous server-validated
+    // behaviour (meapi would have rejected an expired token → logged-out shell).
+    if (payload.exp && payload.exp * 1000 < Date.now()) return null;
+    return {
+      id: payload.id,
+      email: payload.email,
+      role: payload.role,
+      accountStatus: payload.accountStatus,
+    } as any;
+  } catch {
+    return null;
+  }
+}
+
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const nextCookies = cookies();
-  const response = await getServerSideUser(nextCookies);
-  const user = 'user' in response ? response.user : null;
+  const user = getSeedUserFromCookie();
 
   return (
     <html lang="en" className="no-scrollbar">
