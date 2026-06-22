@@ -13,6 +13,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { BackButton } from "@/components/ui/helper/backbutton";
 import BlogPostSchema from "@/components/seo/BlogPostSchema";
 import { BlogViewTracker } from "@/components/BlogViewTracker";
+import { getProfileImageUrl } from "@/lib/utils";
 import DescriptionToggle from "@/components/DescriptionToggle";
 import BlogLikeButton from "@/components/BlogLikeButton";
 import ShareButton from "@/components/ui/ShareButton";
@@ -218,7 +219,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
   const userName = blogData?.user?.user_name ?? null;
   const userEmailName = blogData?.user?.email?.split("@")[0] ?? null;
   const userId = blogData?.user?.id ?? null;
-  const userImage = (blogData?.user as any)?.profileImage?.url ?? null;
+  const userImage = getProfileImageUrl((blogData?.user as any)?.profileImage);
   const imageUrls =
     blogData?.images
       ?.map((item) => item?.image?.url)

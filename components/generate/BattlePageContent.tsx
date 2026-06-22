@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Trophy, Crown, Swords, Loader2, Sparkles, Info, Copy, Check, User, Cpu, Zap, Users, Star, ChevronLeft, ChevronRight, TrendingUp, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { cn, getProfileImageUrl } from '@/lib/utils';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -1002,7 +1002,7 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                                                     {/* Avatar */}
                                                                     <Link href={`/users/${earner.name}`} className="shrink-0 mx-2 md:mx-3">
                                                                         <Avatar className="w-6 h-6 md:w-8 md:h-8 border border-white/10 group-hover:border-primary/50 transition-colors">
-                                                                            <AvatarImage src={(earner.avatar && typeof earner.avatar === 'object' && 'url' in earner.avatar) ? earner.avatar.url : ''} alt={earner.name} />
+                                                                            <AvatarImage src={getProfileImageUrl(earner.avatar)} alt={earner.name} />
                                                                             <AvatarFallback className="bg-primary/20 text-primary text-[10px] md:text-xs font-bold">{earner.name.charAt(0).toUpperCase()}</AvatarFallback>
                                                                         </Avatar>
                                                                     </Link>
@@ -1055,7 +1055,7 @@ export default function BattlePage({ topGenerationsLabel = 'Top Generations', wi
                                                     {/* Avatar (Clickable) */}
                                                     <Link href={`/users/${myRank.slug || user?.email?.split('@')[0] || user?.user_name}`} className="shrink-0 mx-2 md:mx-3">
                                                         <Avatar className="w-6 h-6 md:w-8 md:h-8 border border-purple-500/50 group-hover:border-purple-400 transition-colors">
-                                                            <AvatarImage src={user?.profileImage && (typeof user.profileImage === 'string' ? user.profileImage : user.profileImage.url)} />
+                                                            <AvatarImage src={getProfileImageUrl(user?.profileImage)} />
                                                             <AvatarFallback className="bg-purple-500/20 text-purple-300 text-[10px] md:text-xs font-bold">
                                                                 {(user?.user_name || user?.email || "?").charAt(0).toUpperCase()}
                                                             </AvatarFallback>

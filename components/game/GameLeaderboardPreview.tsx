@@ -9,6 +9,7 @@ import { toast } from "sonner"
 
 import { copyLeaderboardShareLink, shareLeaderboardNative } from "@/lib/gameShare"
 import { fetchLeaderboardStats } from "@/services/community/communityServices"
+import { getProfileImageUrl } from "@/lib/utils"
 
 interface LeaderboardEntry {
   rank: number
@@ -116,7 +117,7 @@ export default function GameLeaderboardPreview({
                 <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                   <span className="w-6 text-center text-sm font-black text-violet-300">#{entry.rank}</span>
                   <Avatar className="h-10 w-10 border border-white/10 transition-colors group-hover:border-primary/50">
-                    <AvatarImage src={entry.profileImage || undefined} />
+                    <AvatarImage src={getProfileImageUrl(entry.profileImage)} />
                     <AvatarFallback className="bg-secondary text-xs">
                       {entry.username?.charAt(0) || "U"}
                     </AvatarFallback>

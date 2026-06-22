@@ -7,6 +7,7 @@ import { User as UserType } from "@/server/payload-types";
 import Image from "next/image";
 import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
 import { useUser } from "@/app/context/UserContext";
+import { getProfileImageUrl } from "@/lib/utils";
 
 interface Comment {
   id: string;
@@ -280,18 +281,14 @@ const ProductCommentsSection = ({
               key={index}
               className="flex items-start gap-3 p-4 bg-accent/30 rounded-lg"
             >
-              <div className="flex-shrink-0 w-10 h-10 sm:w-8 sm:h-8 bg-primary rounded-full flex items-center justify-center">
-                {comment.user.profileImage?.url ? (
-                  <Image
-                    width={8}
-                    height={8}
-                    src={comment.user.profileImage.url}
-                    alt={comment.user.user_name || "User"}
-                    className="w-full h-full rounded-full object-cover"
-                  />
-                ) : (
-                  <User className="h-4 w-4 text-primary-foreground" />
-                )}
+              <div className="flex-shrink-0 w-10 h-10 sm:w-8 sm:h-8 bg-primary rounded-full flex items-center justify-center overflow-hidden">
+                <Image
+                  width={32}
+                  height={32}
+                  src={getProfileImageUrl(comment.user.profileImage)}
+                  alt={comment.user.user_name || "User"}
+                  className="w-full h-full object-cover"
+                />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center  items-center justify-between flex-wrap gap-1 mb-2">

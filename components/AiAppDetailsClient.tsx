@@ -182,7 +182,7 @@ const AiAppDetailsClient = ({
   );
 
   const defaultCreatorImage =
-    "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
+    "https://assets.rentprompts.com/defultprofile-fe9b6595ce83.webp";
   const creator = useMemo(() => {
     if (rapp.creator && typeof rapp.creator === "object") {
       return rapp.creator as Record<string, any>;

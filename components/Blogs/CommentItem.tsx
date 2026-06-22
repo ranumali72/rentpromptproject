@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatedModal } from "../ui/animated-modal";
+import { getProfileImageUrl } from "@/lib/utils";
 import { User as UserIcon, Send, X, Heart, MoreVertical, Edit2, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useUser } from "@/app/context/UserContext";
@@ -46,18 +48,10 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountCh
   const displayName = author?.user_name || author?.email?.split("@")[0] || "Anonymous";
   
   // Backend resolves profileImage to an absolute URL string (or null)
-  const avatar = author?.profileImage || null;
+  const avatar = getProfileImageUrl(author?.profileImage);
 
   // Logged-in user's avatar (from auth context, may still be object form)
-  let loggedInAvatar = (user as any)?.externalProfileImage || null;
-  if (!loggedInAvatar && (user as any)?.profileImage) {
-    const pImage = (user as any).profileImage;
-    if (typeof pImage === 'string') {
-      loggedInAvatar = pImage.startsWith('http') ? pImage : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}${pImage}`;
-    } else if (typeof pImage === 'object' && pImage.url) {
-      loggedInAvatar = pImage.url.startsWith('http') ? pImage.url : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}${pImage.url}`;
-    }
-  }
+  const loggedInAvatar = getProfileImageUrl((user as any)?.profileImage);
 
   const fetchReplies = async () => {
     try {

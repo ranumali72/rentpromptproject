@@ -7,6 +7,7 @@ import { Metadata } from "next";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { PRODUCT_CATEGORIES } from "@/constants";
+import { getProfileImageUrl } from "@/lib/utils";
 
 const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://assets.rentprompts.com";
 
@@ -205,9 +206,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
     : dbUrls;
 
   const userName = (product.user as any)?.user_name;
-  const userImage =
-    (product.user as any)?.profileImage ||
-    "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
+  const userImage = getProfileImageUrl((product.user as any)?.profileImage);
   const likes = product?.likesCount || 0;
 
   // Per-user liked state is no longer shipped on the (cached) product payload.

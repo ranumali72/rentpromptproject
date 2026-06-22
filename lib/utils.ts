@@ -51,3 +51,24 @@ export const getStatusColorClass = (
       return 'bg-indigo-500 text-white hover:bg-indigo-600 active:scale-95 shadow-md transition-all';
   }
 };
+
+export const getProfileImageUrl = (profileImage: any): string => {
+  const defaultImage = "https://assets.rentprompts.com/defultprofile-fe9b6595ce83.webp";
+  if (!profileImage) return defaultImage;
+  
+  if (typeof profileImage === "string") {
+    return profileImage;
+  }
+  
+  if (typeof profileImage === "object") {
+    if (profileImage.url) {
+      return profileImage.url;
+    }
+    const thumb = profileImage.sizes?.thumbnail?.url ?? profileImage.sizes?.card?.url;
+    if (thumb) {
+      return thumb;
+    }
+  }
+  
+  return defaultImage;
+};

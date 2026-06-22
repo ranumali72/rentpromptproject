@@ -8,6 +8,7 @@ import React from "react";
 import WorkGallery from "./WorkGallery";
 import ProfileInteractiveSection from "./ProfileStats";
 import Link from "next/link";
+import { getProfileImageUrl } from "@/lib/utils";
 
 interface PageProps {
   params: {
@@ -108,7 +109,7 @@ const page = async ({ params }: PageProps) => {
   else console.error("Error fetching remixes:", remixesResult.reason);
 
 
-  const profileImage = portfolioUser?.profileImage?.url ?? "";
+  const profileImage = getProfileImageUrl(portfolioUser?.profileImage);
   
   // Cover image — string URL directly from user data
   const coverImage: string | null =
@@ -197,7 +198,6 @@ const page = async ({ params }: PageProps) => {
           <ProfileInteractiveSection
             avatarNode={
               <div className="shrink-0 p-1 bg-[#0c051a] rounded-full w-24 h-24 md:w-36 md:h-36 flex items-center justify-center shadow-xl border-4 border-[#0c051a]">
-                {hasProfileImage ? (
                   <Image
                     className="w-full h-full rounded-full object-cover"
                     src={profileImage}
@@ -205,11 +205,6 @@ const page = async ({ params }: PageProps) => {
                     width={144}
                     height={144}
                   />
-                ) : (
-                  <div className="w-full h-full rounded-full bg-slate-900 flex items-center justify-center text-white text-3xl font-extrabold">
-                    {getInitials(displayName)}
-                  </div>
-                )}
               </div>
             }
             userPortfolio={portfolioUser}
