@@ -13,7 +13,7 @@ interface ShareResultButtonProps {
 export default function ShareResultButton({ targetImageUrl, userImageUrl, score, rank }: ShareResultButtonProps) {
   const [isGenerating, setIsGenerating] = useState(false)
 
-  const shareText = `I just scored ${score}%${rank ? ` and ranked ${rank}` : ''} on the RentPrompts 'Say What You See' AI Challenge! Can you beat my score? 🚀\n\nPlay here: https://rentprompts.com/ai-games/say-what-you-see`
+  const shareText = `I just scored ${score}% on the RentPrompts 'Say What You See' AI Challenge! Can you beat my score? 🚀`
 
   const generateAndDownloadImage = async () => {
     setIsGenerating(true)
@@ -28,7 +28,6 @@ export default function ShareResultButton({ targetImageUrl, userImageUrl, score,
         const textShareData = {
           title: 'Say What You See - AI Challenge',
           text: shareText,
-          url: 'https://rentprompts.com/ai-games/say-what-you-see',
         }
         if (navigator.share) {
           try {
@@ -164,7 +163,6 @@ export default function ShareResultButton({ targetImageUrl, userImageUrl, score,
       const shareData = {
         title: 'Say What You See - AI Challenge',
         text: shareText,
-        url: 'https://rentprompts.com/ai-games/say-what-you-see',
         files: [file],
       }
 
