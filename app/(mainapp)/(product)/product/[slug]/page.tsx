@@ -6,7 +6,6 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Metadata } from "next";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
-import Breadcrumbs from "@/components/Breadcrumbs";
 import { PRODUCT_CATEGORIES } from "@/constants";
 
 const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://assets.rentprompts.com";
@@ -318,8 +317,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
           Visually hidden (sr-only) to avoid duplicating the styled UI heading. */}
       <h1 className="sr-only">{product.name}</h1>
       <p className="sr-only">{seoDescription}</p>
-
-      <Breadcrumbs items={breadcrumbItems} />
 
       <Loader />
       <ProductDetailsClient
