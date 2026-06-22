@@ -6,7 +6,7 @@ import localFont from "next/font/local";
 import { Providers } from "@/components/Providers";
 const cabin = localFont({
   src: "./fonts/Cabin.woff2",
-  display: "block",
+  display: "swap",
   fallback: ["system-ui", "sans-serif"],
 });
 import { Toaster } from "sonner";
@@ -125,7 +125,10 @@ export default async function RootLayout({
               "url": "https://rentprompts.com/",
               "potentialAction": {
                 "@type": "SearchAction",
-                "target": "https://rentprompts.com/search?q={search_term_string}",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://rentprompts.com/marketplace?search={search_term_string}"
+                },
                 "query-input": "required name=search_term_string"
               }
             })
