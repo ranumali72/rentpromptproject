@@ -16,8 +16,6 @@ import LayoutWrapper from "@/components/main/LayoutWrapper";
 import TopLoadingBar from "@/components/topLoadingBar";
 import Script from "next/script";
 import MetaPixel from "@/components/MetaPixel";
-import dynamic from "next/dynamic";
-const AmplitudeProvider = dynamic(() => import("@/components/AmplitudeProvider"), { ssr: false });
 import GoogleOneTap from "@/components/Auth/GoogleOneTap";
 
 const metadataBaseUrl =
@@ -224,7 +222,6 @@ export default function RootLayout({
         )}
         {/* End Google Tag Manager (noscript) */}
     
-        <AmplitudeProvider userId={user?.id} />
         <TopLoadingBar />
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
           <Providers initialUser={user}>

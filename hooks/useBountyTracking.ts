@@ -4,11 +4,10 @@
  * useBountyTracking
  *
  * Unified client-side tracking hook for all Bounty user interactions.
- * Fires to three destinations simultaneously — all fire-and-forget, never throw:
+ * Fires to two destinations simultaneously — all fire-and-forget, never throw:
  *
- *  1. Amplitude  — structured event + props (via lib/amplitude.ts proxy)
- *  2. Microsoft Clarity — custom tag (key/value) + custom event for session heatmaps
- *  3. Google Tag Manager — dataLayer.push() for GA4 / GTM custom triggers
+ *  1. Microsoft Clarity — custom tag (key/value) + custom event for session heatmaps
+ *  2. Google Tag Manager — dataLayer.push() for GA4 / GTM custom triggers
  *
  * Usage:
  *   const tracking = useBountyTracking()
@@ -16,7 +15,6 @@
  */
 
 import { useCallback } from 'react'
-import { trackEvent } from '@/lib/amplitude'
 
 // ── Clarity helpers ───────────────────────────────────────────────────────────
 // Clarity is loaded globally in layout.tsx. TypeScript doesn't know about it.
@@ -121,15 +119,6 @@ export interface BountyPackagePurchasedPayload {
 export function useBountyTracking() {
   // ── BOUNTY_VIEWED ────────────────────────────────────────────────────────────
   const bountyViewed = useCallback((p: BountyViewedPayload) => {
-    trackEvent('BOUNTY_VIEWED', {
-      bounty_id: p.bountyId,
-      bounty_slug: p.bountySlug,
-      bounty_title: p.bountyTitle,
-      bounty_status: p.bountyStatus,
-      estimated_price: p.estimatedPrice,
-      is_owner: p.isOwner,
-      source: p.source,
-    })
     claritySet('bounty_id', p.bountyId)
     if (p.bountyTitle) claritySet('bounty_title', p.bountyTitle)
     clarityEvent('bounty_viewed')
@@ -143,12 +132,6 @@ export function useBountyTracking() {
 
   // ── BOUNTY_APPLIED ───────────────────────────────────────────────────────────
   const bountyApplied = useCallback((p: BountyAppliedPayload) => {
-    trackEvent('BOUNTY_APPLIED', {
-      bounty_id: p.bountyId,
-      bounty_slug: p.bountySlug,
-      bounty_title: p.bountyTitle,
-      estimated_price: p.estimatedPrice,
-    })
     claritySet('bounty_id', p.bountyId)
     clarityEvent('bounty_applied')
     gtmPush('bounty_applied', {
@@ -160,12 +143,6 @@ export function useBountyTracking() {
 
   // ── BOUNTY_APPLICANT_APPROVED / REJECTED ─────────────────────────────────────
   const applicantDecision = useCallback((p: BountyApplicantDecisionPayload) => {
-    const event = p.decision === 'approved' ? 'BOUNTY_APPLICANT_APPROVED' : 'BOUNTY_APPLICANT_REJECTED'
-    trackEvent(event, {
-      bounty_id: p.bountyId,
-      applicant_user_id: p.applicantUserId,
-      decision: p.decision,
-    })
     clarityEvent(`applicant_${p.decision}`)
     gtmPush(`bounty_applicant_${p.decision}`, {
       bounty_id: p.bountyId,
@@ -175,12 +152,6 @@ export function useBountyTracking() {
 
   // ── BOUNTY_SUBMISSION_CREATED ────────────────────────────────────────────────
   const submissionCreated = useCallback((p: BountySubmissionPayload) => {
-    trackEvent('BOUNTY_SUBMISSION_CREATED', {
-      bounty_id: p.bountyId,
-      bounty_title: p.bountyTitle,
-      submission_index: p.submissionIndex,
-      max_submissions: 3,
-    })
     claritySet('bounty_id', p.bountyId)
     clarityEvent('bounty_submission_created')
     gtmPush('bounty_submission_created', {
@@ -191,21 +162,12 @@ export function useBountyTracking() {
 
   // ── BOUNTY_SUBMISSION_ACCEPTED / REJECTED ────────────────────────────────────
   const submissionDecision = useCallback((p: BountySubmissionDecisionPayload) => {
-    const event = p.decision === 'accepted' ? 'BOUNTY_SUBMISSION_ACCEPTED' : 'BOUNTY_SUBMISSION_REJECTED'
-    trackEvent(event, { bounty_id: p.bountyId, decision: p.decision })
     clarityEvent(`submission_${p.decision}`)
     gtmPush(`bounty_submission_${p.decision}`, { bounty_id: p.bountyId })
   }, [])
 
   // ── BOUNTY_REWARD_DISTRIBUTED ────────────────────────────────────────────────
   const rewardDistributed = useCallback((p: BountyRewardPayload) => {
-    trackEvent('BOUNTY_REWARD_DISTRIBUTED', {
-      bounty_id: p.bountyId,
-      bounty_title: p.bountyTitle,
-      winner_count: p.winnerCount,
-      total_joules_distributed: p.totalJoules,
-      released_by: p.releasedBy,
-    })
     clarityEvent('bounty_reward_distributed')
     gtmPush('bounty_reward_distributed', {
       bounty_id: p.bountyId,
@@ -217,11 +179,6 @@ export function useBountyTracking() {
 
   // ── BOUNTY_ESCALATED ─────────────────────────────────────────────────────────
   const bountyEscalated = useCallback((p: BountyEscalatedPayload) => {
-    trackEvent('BOUNTY_ESCALATED', {
-      bounty_id: p.bountyId,
-      bounty_title: p.bountyTitle,
-      bounty_status: p.bountyStatus,
-    })
     claritySet('bounty_id', p.bountyId)
     clarityEvent('bounty_escalated')
     gtmPush('bounty_escalated', {
@@ -232,25 +189,12 @@ export function useBountyTracking() {
 
   // ── BOUNTY_AGENT_SESSION (started / published / abandoned) ───────────────────
   const agentSessionStarted = useCallback((p: BountyAgentSessionPayload) => {
-    trackEvent('BOUNTY_AGENT_SESSION_STARTED', {
-      bounty_id: p.bountyId,
-      session_id: p.sessionId,
-      is_guest: p.isGuest,
-    })
     claritySet('bounty_agent_user_type', p.isGuest ? 'guest' : 'logged_in')
     clarityEvent('bounty_agent_session_started')
     gtmPush('bounty_agent_session_started', { is_guest: p.isGuest })
   }, [])
 
   const agentSessionPublished = useCallback((p: BountyAgentSessionPayload) => {
-    trackEvent('BOUNTY_AGENT_SESSION_PUBLISHED', {
-      bounty_id: p.bountyId,
-      session_id: p.sessionId,
-      is_guest: p.isGuest,
-      tokens_used: p.tokensUsed,
-      messages_exchanged: p.messagesExchanged,
-      ended_reason: 'published',
-    })
     clarityEvent('bounty_agent_published')
     gtmPush('bounty_agent_session_published', {
       is_guest: p.isGuest,
@@ -259,13 +203,6 @@ export function useBountyTracking() {
   }, [])
 
   const agentSessionAbandoned = useCallback((p: BountyAgentSessionPayload) => {
-    trackEvent('BOUNTY_AGENT_SESSION_ABANDONED', {
-      bounty_id: p.bountyId,
-      session_id: p.sessionId,
-      is_guest: p.isGuest,
-      ended_reason: p.endedReason,
-      conversation_phase: p.conversationPhase,
-    })
     clarityEvent('bounty_agent_abandoned')
     gtmPush('bounty_agent_session_abandoned', {
       is_guest: p.isGuest,
@@ -275,11 +212,6 @@ export function useBountyTracking() {
 
   // ── BOUNTY_PACKAGE_PURCHASED ─────────────────────────────────────────────────
   const packagePurchased = useCallback((p: BountyPackagePurchasedPayload) => {
-    trackEvent('BOUNTY_PACKAGE_PURCHASED', {
-      sessions_purchased: p.sessionsPurchased,
-      cost_joules: p.costJoules,
-      service_type: 'bounty',
-    })
     clarityEvent('bounty_package_purchased')
     gtmPush('bounty_package_purchased', {
       sessions_purchased: p.sessionsPurchased,
@@ -289,19 +221,12 @@ export function useBountyTracking() {
 
   // ── BOUNTY_LIST_VIEWED ───────────────────────────────────────────────────────
   const bountyListViewed = useCallback((p: { category?: string; status?: string; sortBy?: string } = {}) => {
-    trackEvent('BOUNTY_LIST_VIEWED', { category: p.category ?? 'all', status: p.status ?? 'all', sort_by: p.sortBy ?? 'posting_date' })
     clarityEvent('bounty_list_viewed')
     gtmPush('bounty_list_viewed', { category: p.category ?? 'all', status: p.status ?? 'all' })
   }, [])
 
   // ── BOUNTY_FILTERED ──────────────────────────────────────────────────────────
   const bountyFiltered = useCallback((p: { category?: string; status?: string; sortBy?: string; searchQuery?: string }) => {
-    trackEvent('BOUNTY_FILTERED', {
-      category: p.category ?? 'all',
-      status: p.status ?? 'all',
-      sort_by: p.sortBy ?? 'posting_date',
-      has_search: !!p.searchQuery,
-    })
     clarityEvent('bounty_filtered')
     gtmPush('bounty_filtered', { category: p.category ?? 'all', status: p.status ?? 'all', sort_by: p.sortBy ?? 'posting_date' })
   }, [])

@@ -1,12 +1,9 @@
 'use client'
 
 import { useCallback, useRef } from 'react'
-import { trackEvent, isReady } from '@/lib/amplitude'
 
 function fireAll(name: string, props: Record<string, string | number | boolean>): void {
   if (typeof window === 'undefined') return
-  // Amplitude (proxied through /api/analytics/collect)
-  if (isReady()) trackEvent(name, props)
   // GA4
   if (typeof (window as any).gtag === 'function') {
     ;(window as any).gtag('event', name, props)
@@ -28,7 +25,7 @@ export interface AiAppTrackers {
 /**
  * Client-side analytics for AI app pages.
  * Fires AI_APP_VIEWED / AI_APP_STARTED / AI_APP_INTERACTION / AI_APP_COMPLETED / AI_APP_ABANDONED
- * to Amplitude, GA4, and Clarity simultaneously.
+ * to GA4 and Clarity simultaneously.
  *
  * All internal state lives in refs — callbacks are stable across renders.
  */
