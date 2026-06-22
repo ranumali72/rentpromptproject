@@ -13,9 +13,39 @@ interface ShareResultButtonProps {
 export default function ShareResultButton({ targetImageUrl, userImageUrl, score, rank }: ShareResultButtonProps) {
   const [isGenerating, setIsGenerating] = useState(false)
 
+  const shareText = `I just scored ${score}%${rank ? ` and ranked ${rank}` : ''} on the RentPrompts 'Say What You See' AI Challenge! Can you beat my score? 🚀\n\nPlay here: https://rentprompts.com/ai-games/say-what-you-see`
+
   const generateAndDownloadImage = async () => {
     setIsGenerating(true)
     try {
+      // Check if user is on Mobile
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
+
+      // Desktop: open the native share dialog with text only (no image).
+      // Skipping files avoids the OS-clipboard limitation and lets the user
+      // pick where to share directly.
+      if (!isMobile) {
+        const textShareData = {
+          title: 'Say What You See - AI Challenge',
+          text: shareText,
+          url: 'https://rentprompts.com/ai-games/say-what-you-see',
+        }
+        if (navigator.share) {
+          try {
+            await navigator.share(textShareData)
+          } catch (shareError: any) {
+            if (shareError.name === 'AbortError') return
+            // Fall back to clipboard if the share dialog fails
+            await navigator.clipboard.writeText(shareText)
+            toast.success("Link copied to clipboard! Paste it anywhere to share.", { duration: 5000 })
+          }
+        } else {
+          await navigator.clipboard.writeText(shareText)
+          toast.success("Link copied to clipboard! Paste it anywhere to share.", { duration: 5000 })
+        }
+        return
+      }
+
       const canvas = document.createElement('canvas')
       // High resolution for social media (e.g. 1200x630 is standard OG image, but square is good for Insta)
       canvas.width = 1080
@@ -133,38 +163,32 @@ export default function ShareResultButton({ targetImageUrl, userImageUrl, score,
 
       const shareData = {
         title: 'Say What You See - AI Challenge',
-        text: `I just scored ${score}% on the RentPrompts 'Say What You See' AI Challenge! Can you beat my score? 🚀\n\nPlay here: https://rentprompts.com/ai-games/say-what-you-see`,
+        text: shareText,
         url: 'https://rentprompts.com/ai-games/say-what-you-see',
         files: [file],
       }
 
-      // Check if user is on Mobile
-      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
-
-      // Only use native sharing on Mobile (Desktop native share is buggy with files)
-      if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+      // Mobile: native share with the generated image
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
           await navigator.share(shareData)
           // Mobile share promises resolve after the share UI closes
           toast.success("Result shared successfully!")
         } catch (shareError: any) {
           if (shareError.name === 'AbortError') return
-          throw shareError 
+          throw shareError
         }
       } else {
-        // Fallback for Laptops/Desktops: 
-        // OS Clipboards (like Windows) and apps like WhatsApp Web will IGNORE text if an image is in the clipboard.
-        // To ensure the URL is actually shared, we must strictly copy the TEXT to the clipboard, 
-        // and let them drag & drop the downloaded image.
+        // Fallback if native file sharing is unavailable: copy text + download image
         try {
-          await navigator.clipboard.writeText(shareData.text)
+          await navigator.clipboard.writeText(shareText)
           toast.success("Link copied! Attach the downloaded image and paste the text.", { duration: 5000 })
         } catch (err) {
           console.error("Clipboard write failed", err)
           toast.success("Image downloaded to your device!", { duration: 4000 })
         }
 
-        // 2. Download the Image
+        // Download the Image
         const link = document.createElement('a')
         link.href = dataUrl
         link.download = `RentPrompts-Result-${score}.png`
