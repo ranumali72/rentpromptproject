@@ -16,6 +16,8 @@ import LayoutWrapper from "@/components/main/LayoutWrapper";
 import TopLoadingBar from "@/components/topLoadingBar";
 import Script from "next/script";
 import MetaPixel from "@/components/MetaPixel";
+import dynamic from "next/dynamic";
+const PostHogProvider = dynamic(() => import("@/components/PostHogProvider"), { ssr: false });
 import GoogleOneTap from "@/components/Auth/GoogleOneTap";
 
 const metadataBaseUrl =
@@ -221,7 +223,10 @@ export default function RootLayout({
           </noscript>
         )}
         {/* End Google Tag Manager (noscript) */}
-    
+
+        {/* ✅ PostHog — PRODUCTION ONLY. Single gate, no override flag. */}
+        {process.env.SERVER_ENV === "prod" && <PostHogProvider userId={user?.id} />}
+
         <TopLoadingBar />
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
           <Providers initialUser={user}>

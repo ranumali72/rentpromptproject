@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { jsPDF } from "jspdf";
 import { CheckCircleIcon, ClipboardCopyIcon, DownloadIcon } from "@heroicons/react/outline";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { track } from "@/lib/analytics";
 
 const RappSuccessPage = () => {
     const searchParams = useSearchParams();
@@ -18,6 +19,26 @@ const RappSuccessPage = () => {
 
     const [promptData, setPromptData] = useState<any>(null);
     const [loading, setLoading] = useState(true);
+
+    // Client-side Purchase conversion → Meta Pixel + GA4, deduped against the
+    // server CAPI via eventId=orderId. Fire the generic PAYMENT_SUCCESS (not the
+    // server's PRODUCT_PURCHASED) to avoid double-counting in PostHog/GA.
+    const trackedRef = useRef(false);
+    useEffect(() => {
+        if (trackedRef.current || !orderId) return;
+        trackedRef.current = true;
+        track(
+            "PAYMENT_SUCCESS",
+            {
+                currency: "INR",
+                purchase_type: "rapp",
+                item_name: title ? decodeURIComponent(title) : undefined,
+                rapp_id: rappId || undefined,
+                order_id: orderId,
+            },
+            { eventId: orderId },
+        );
+    }, [orderId, title, rappId]);
 
     useEffect(() => {
         const fetchPrompt = async () => {

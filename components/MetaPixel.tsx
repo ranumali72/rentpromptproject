@@ -6,7 +6,10 @@ interface MetaPixelProps {
   email?: string | null;
 }
 
-const PIXEL_ID = "1579238653222915";
+// Single source of truth for the Pixel id. MUST equal the backend's
+// META_PIXEL_ID env (used by server-side CAPI) or Pixel↔CAPI dedup breaks.
+// Falls back to the historical hardcoded id so nothing breaks if the env is unset.
+const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "1579238653222915";
 
 export default function MetaPixel({ email }: MetaPixelProps) {
   const advancedMatching = email ? JSON.stringify({ em: email }) : "{}";

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { useUser } from '@/app/context/UserContext'
 import { useAuthModal } from '@/components/Auth/AuthModal'
+import { track } from '@/lib/analytics'
 import ConfirmationModal from '@/components/ui/dashboard/confirmdelete'
 import Step1ModelSelection from './Step1ModelSelection'
 import Step2PromptConfig from './Step2PromptConfig'
@@ -435,6 +436,11 @@ export default function CreateAiAppForm() {
       localStorage.removeItem(FORM_KEY); localStorage.removeItem(STEP_KEY)
       try { const r = await fetch(`${BACKEND}/api/users/meapi`, { credentials: 'include' }); if (r.ok && setUser) { const d = await r.json(); setUser(d.data ?? d) } } catch {}
       const appId = resData?.data?.id || resData?.doc?.id || editId
+      track(isPublishing ? 'AI_APP_PUBLISHED' : 'AI_APP_DRAFT_SAVED', {
+        app_id: appId,
+        is_update: !!editId,
+        app_type: formData.rappCreateType,
+      })
       router.push(appId ? `/dashboard/ai-app/result?id=${appId}` : '/dashboard/ai-app')
     } catch (err: any) {
       toast.error(err.message || 'An error occurred.')

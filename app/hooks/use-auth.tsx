@@ -2,6 +2,7 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { useUser } from '@/app/context/UserContext'
 import { useAuth as useAuthContext } from '@/app/context/AuthContext'
+import { reset as analyticsReset } from '@/lib/analytics'
 
 export const useAuth = () => {
   const router = useRouter()
@@ -31,6 +32,10 @@ export const useAuth = () => {
         .forEach((k) => sessionStorage.removeItem(k))
       setToken(null)
       setUser(null)
+
+      // Break the PostHog + Clarity person link so the next anonymous session
+      // isn't attributed to this user.
+      analyticsReset()
 
       // Redirect to home after sign-out (not sign-in — intentional logout should go home)
       router.push('/')

@@ -1,5 +1,6 @@
 
 import axios from 'axios';
+import { track } from '@/lib/analytics';
 
 const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL;
 
@@ -92,6 +93,7 @@ export const fetchBattlePairs = async () => {
 export const trackRemix = async (id: string) => {
     try {
         const response = await axios.post(`${API_URL}/api/community-generations/remix`, { id }, { withCredentials: true });
+        track('REMIX_CREATED', { generation_id: id });
         return response.data;
     } catch (error) {
         console.error("Error tracking remix:", error);
@@ -107,6 +109,7 @@ export const voteBattle = async (leftId: string, rightId: string, winner: 'left'
             { leftId, rightId, winner },
             { withCredentials: true }
         );
+        track('BATTLE_VOTED', { winner });
         return response.data;
     } catch (error: any) {
         // Check if already voted
@@ -125,6 +128,7 @@ export const reportGeneration = async (id: string, reason: 'inappropriate' | 'sp
             { id, reason },
             { withCredentials: true }
         );
+        track('CONTENT_REPORTED', { generation_id: id, reason });
         return response.data;
     } catch (error) {
         console.error("Error reporting generation:", error);

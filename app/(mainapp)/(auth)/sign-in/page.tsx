@@ -19,6 +19,7 @@ import React, { useEffect, useRef, useState, Suspense } from "react";
 import { User } from "@/server/payload-types";
 import { signIn } from "next-auth/react";
 import AuthSplitShell from "../AuthSplitShell";
+import { track } from "@/lib/analytics";
 
 type AuthView = "oauth" | "email-form";
 
@@ -65,6 +66,10 @@ const SignInContent = () => {
   } = useForm<TAuthCredentialsValidator>({
     resolver: zodResolver(AuthCredentialsValidator),
   });
+
+  useEffect(() => {
+    track('AUTH_LOGIN_STARTED', { source_page: '/sign-in' })
+  }, [])
 
   // Check session on mount
   useEffect(() => {

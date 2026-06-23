@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { toast } from "sonner";
+import { track } from "@/lib/analytics";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ArrowRight } from "./ui";
 
@@ -84,6 +85,7 @@ export default function ContactModal({
       if (!res.ok) {
         toast.error(data?.errors?.[0]?.message || "Something went wrong. Please try again.");
       } else {
+        track('CONTACT_FORM_SUBMITTED', { source: 'business', has_organization: true });
         toast.success("Thanks — we'll be in touch shortly.");
         setForm(EMPTY);
         setDone(true);

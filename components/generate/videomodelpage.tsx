@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import ModelSettings from "@/components/ModelSettings";
+import { track } from "@/lib/analytics";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
@@ -282,6 +283,7 @@ const VideoModelDetails = () => {
       const formData = new FormData(e.currentTarget);
       const formObject = Object.fromEntries(formData.entries());
 
+      track('GENERATE_CLICKED', { model_id: model?.id ?? '', model_type: 'video', prompt_length: String(formObject.prompt ?? '').length });
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${model?.id}`,
         {

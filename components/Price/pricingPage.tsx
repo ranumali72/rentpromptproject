@@ -7,6 +7,7 @@ import { Icons } from "@/components/Icons";
 import ReferralBanner from "../ui/dashboard/ReferralBanner";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useUser } from "@/app/context/UserContext";
+import { track } from "@/lib/analytics";
 import JoulesGuide from "./JoulesGuide";
 
 /* ─── Types ─────────────────────────────────────────────────────────────────── */
@@ -877,6 +878,7 @@ const PricingPage: React.FC = () => {
     }
   }, [loading]);
 
+
   useEffect(() => {
     const fetchPrices = async () => {
       try {
@@ -908,6 +910,7 @@ const PricingPage: React.FC = () => {
 
   const handlePayClick = (plan: Plan | TopUp) => {
     if (!user) { openModal("signin"); return; }
+    track('PLAN_SELECTED', { plan_id: plan.id, plan_name: plan.packageName, price: plan.numberOfCoins });
     const base = plan.numberOfCoins;
     const discountPercent = getPlanDiscount(plan);
     const disc = (base * discountPercent) / 100;

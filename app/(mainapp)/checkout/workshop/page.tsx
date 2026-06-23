@@ -6,9 +6,11 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
 import AcademyFooter from "@/components/academy/AcademyFooter";
+import { track } from "@/lib/analytics";
 
 const WorkshopCheckout = () => {
   const searchParams = useSearchParams();
+  React.useEffect(() => { track('CHECKOUT_STARTED', { purchase_type: 'workshop' }) }, []);
   const [couponCode, setCouponCode] = useState<string>("");
   const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
   const [couponLoading, setCouponLoading] = useState<boolean>(false);
