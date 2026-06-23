@@ -795,6 +795,23 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
               Compete Now
             </button>
           </div>
+
+          {/* Daily One-Image Challenge entry */}
+          <Link
+            href="/ai-games/daily-challenge"
+            className="group mb-5 flex items-center justify-between gap-3 rounded-2xl border border-orange-500/30 bg-gradient-to-r from-orange-500/10 to-red-500/10 px-4 py-3 transition-all hover:from-orange-500/20 hover:to-red-500/20"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <Flame className="h-5 w-5 shrink-0 text-orange-400" />
+              <div className="min-w-0 text-left">
+                <p className="truncate text-sm font-bold text-white">Daily One-Image Challenge</p>
+                <p className="truncate text-xs text-gray-300">Same image for everyone · one shot · top 3 win joules at midnight</p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-bold text-orange-300 transition-transform group-hover:translate-x-0.5">
+              Play <ChevronRight className="h-4 w-4" />
+            </span>
+          </Link>
         </div>
       </motion.div>
 

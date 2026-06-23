@@ -81,7 +81,7 @@ interface RoundData {
   roundId: string
   targetImageUrl: string
   timeLimit: number
-  difficulty: string
+  difficulty: "easy" | "medium" | "hard" | "extreme"
   category?: string
   guestToken?: string
   startedAt?: string
@@ -236,7 +236,7 @@ export default function GamePlayPage() {
   }, [phase, userPrompt])
 
   const handleCompare = async () => {
-    if (!roundData?.roundId) return
+    if (!roundData || !roundData.roundId) return
     setPhase("comparing")
     try {
       const result = await compareGameRound(roundData.roundId, roundData.guestToken)
@@ -246,8 +246,13 @@ export default function GamePlayPage() {
         userPrompt,
         difficulty: roundData.difficulty,
         category: roundData.category ?? "all",
+        isDailyChallenge: roundData.isDailyChallenge,
       }))
-      router.push(`/ai-games/result`)
+      if (roundData.isDailyChallenge) {
+        router.push("/ai-games/daily-challenge")
+      } else {
+        router.push(`/ai-games/result`)
+      }
     } catch (err: any) {
       toast.error(err.message || "Comparison failed")
       setPhase("ready")

@@ -100,6 +100,23 @@ export const fetchGameConfig = async (gameName: string) => {
     return data
 }
 
+export const startDailyChallenge = async () => {
+    const res = await fetchWithAuth(`${BACKEND_URL}/api/game/daily-start`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+    })
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error || 'Failed to start daily challenge')
+    return data
+}
+
+export const fetchDailyLeaderboard = async (limit = 20) => {
+    const res = await fetchWithAuth(`${BACKEND_URL}/api/game/daily-leaderboard?limit=${limit}`)
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error || 'Failed to load daily leaderboard')
+    return data
+}
+
 export const syncGuestTrialState = async (guestToken: string) => {
     const res = await fetchWithAuth(`${BACKEND_URL}/api/game/trial-sync`, {
         method: 'POST',
