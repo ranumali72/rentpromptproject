@@ -53,7 +53,7 @@ export const getStatusColorClass = (
 };
 
 export const getProfileImageUrl = (profileImage: any): string => {
-  const defaultImage = "https://assets.rentprompts.com/defultprofile-fe9b6595ce83.webp";
+  const defaultImage = "https://assets.rentprompts.com/rentprompts_avatar_fixed-98dbc2dd294e.webp";
   if (!profileImage) return defaultImage;
   
   if (typeof profileImage === "string") {

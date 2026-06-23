@@ -20,7 +20,7 @@ const ProductCheckout = () => {
     const userEmail = searchParams.get("userEmail");
     const userPhone = searchParams.get("userPhone");
 
-    const finalAmount = parseInt(productPrice || "0");
+    const finalAmount = parseFloat(productPrice || "0");
 
     const formatIndianNumber = (number: number | string) => {
         const numStr = number.toString();
