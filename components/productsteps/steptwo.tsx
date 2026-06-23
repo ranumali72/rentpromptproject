@@ -1163,7 +1163,7 @@ export const Step2 = ({ prevStep, formData, setFormData, errors, setErrors }) =>
                         or drag and drop
                       </p>
                       <p className="text-[11px] text-white/40 mt-2 font-bold tracking-wide w-full px-2 break-words text-balance text-center">
-                        JPEG, PNG, WEBP (1:1 recommended, Max 10MB)
+                        JPEG, PNG, WEBP — 16:9 landscape recommended (e.g. 1280×720), Max 10MB
                       </p>
                     </div>
                   </>
