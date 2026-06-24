@@ -209,12 +209,12 @@ const Step3AppDetails: React.FC<Props> = ({ formData, setFormData, onValidationC
         </Field>
       )}
 
-      <Field label="Thumbnails" required error={hasAttemptedSubmit ? errors.images : ''} hint="Upload up to 4 images. Drag to reorder. First image is the cover.">
+      <Field label="Thumbnails" required error={hasAttemptedSubmit ? errors.images : ''} hint="Upload up to 4 images. Drag to reorder. First image is the cover. Use a 16:9 landscape image (e.g. 1280×720) for the best fit.">
         {!(formData.imageString?.length) ? (
           <label className="relative flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer bg-background hover:border-foreground/40 hover:bg-muted/10 transition-all group">
             <div className="p-2.5 rounded-xl bg-secondary border border-border mb-2 group-hover:border-primary/40 transition-colors"><UploadCloud className="w-5 h-5 text-muted-foreground" /></div>
             <p className="text-sm font-medium text-foreground"><span className="text-primary">Click to upload</span></p>
-            <p className="text-xs text-muted-foreground mt-0.5">PNG, JPG, WEBP — max 4 images</p>
+            <p className="text-xs text-muted-foreground mt-0.5">PNG, JPG, WEBP — 16:9 landscape recommended, max 4 images</p>
             <input type="file" accept="image/*" multiple onChange={handleFileUpload} className="hidden" />
           </label>
         ) : (

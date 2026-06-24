@@ -137,6 +137,9 @@ const ImageSlider = ({
           <>
             {urls.map((url, i) => (
               <SwiperSlide key={i} className="-z-10 relative h-full w-full">
+                {/* Stretch the image to fully fill the frame — the whole
+                    uploaded image stays visible (no crop) and there are no
+                    empty bars/gaps. */}
                 <Image
                   fill
                   src={
@@ -146,7 +149,7 @@ const ImageSlider = ({
                       : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
                   }
                   alt="Product image"
-                  className="object-cover"
+                  className="object-fill"
                   loading="eager"
                   draggable={false}
                   unoptimized

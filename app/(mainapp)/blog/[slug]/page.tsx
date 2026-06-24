@@ -282,10 +282,12 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
             <TracingBeam className="w-full">
               <div className="space-y-10">
                 <div className="mt-10 text-muted-foreground">
+                  {/* Stretch to fully fill the frame — whole image stays
+                      visible (no crop) and there are no empty bars/gaps. */}
                   <Image
                     alt={blogData?.title ?? "Blog cover image"}
                     src={heroImage}
-                    className="w-full object-cover rounded-2xl aspect-video shadow-md"
+                    className="w-full object-fill rounded-2xl aspect-video shadow-md"
                     loading="lazy"
                     width={1024}
                     height={1024}
