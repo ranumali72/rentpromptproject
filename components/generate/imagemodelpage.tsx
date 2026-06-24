@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import ModelSettings from "@/components/ModelSettings";
+import { track } from "@/lib/analytics";
 import ImageUploader from "@/components/ui/ImageUploader";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
@@ -272,6 +273,7 @@ const ImageModelDetails = () => {
           return acc;
         }, {} as Record<string, any>);
 
+      track('GENERATE_CLICKED', { model_id: model?.id ?? '', model_type: 'image', prompt_length: String(selectedFields.prompt ?? '').length });
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${model?.id}`,
         {

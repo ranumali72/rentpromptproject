@@ -7,7 +7,7 @@ import { Icons } from "@/components/Icons";
 import ReferralBanner from "../ui/dashboard/ReferralBanner";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useUser } from "@/app/context/UserContext";
-import { trackEvent } from "@/lib/amplitude";
+import { track } from "@/lib/analytics";
 import JoulesGuide from "./JoulesGuide";
 
 /* ─── Types ─────────────────────────────────────────────────────────────────── */
@@ -878,7 +878,6 @@ const PricingPage: React.FC = () => {
     }
   }, [loading]);
 
-  useEffect(() => { trackEvent('PRICING_VIEWED', { source_page: '/pricing' }) }, []);
 
   useEffect(() => {
     const fetchPrices = async () => {
@@ -911,7 +910,7 @@ const PricingPage: React.FC = () => {
 
   const handlePayClick = (plan: Plan | TopUp) => {
     if (!user) { openModal("signin"); return; }
-    trackEvent('PLAN_SELECTED', { plan_id:plan.id, plan_name:plan.packageName, price:plan.numberOfCoins });
+    track('PLAN_SELECTED', { plan_id: plan.id, plan_name: plan.packageName, price: plan.numberOfCoins });
     const base = plan.numberOfCoins;
     const discountPercent = getPlanDiscount(plan);
     const disc = (base * discountPercent) / 100;

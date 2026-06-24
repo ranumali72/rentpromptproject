@@ -136,6 +136,21 @@ export async function generateMetadata({
         })),
       },
 
+      twitter: {
+        card: "summary_large_image",
+        title: product?.name || "Product",
+        description:
+          product?.meta?.description ||
+          (typeof product?.description === "string"
+            ? product.description
+            : "") ||
+          "Product details on Rentprompts.",
+        images: validUrls.map((url) =>
+          url.startsWith("/") ? `${baseUrl}${url}` : url
+        ),
+        site: "@RentPrompts",
+      },
+
       verification: {
         google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
       },
@@ -209,6 +224,53 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const userImage = getProfileImageUrl((product.user as any)?.profileImage);
   const likes = product?.likesCount || 0;
 
+  // ── SEO: server-rendered, crawlable content + structured data ───────────────
+  // The interactive product UI ships as a client-only island (ssr:false), so we
+  // render the indexable name/description here in the server HTML, plus JSON-LD.
+  const seoDescription =
+    (typeof product?.meta?.description === "string" &&
+      product.meta.description) ||
+    (typeof product?.description === "string" && product.description) ||
+    `Explore ${product.name} on RentPrompts — generative AI prompts, apps and digital assets.`;
+  const canonicalProductUrl = `https://rentprompts.com/product/${product.slug}`;
+  const jsonLdImages =
+    validUrls.length > 0
+      ? validUrls
+      : ["https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"];
+
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: seoDescription,
+    image: jsonLdImages,
+    sku: String(product.id),
+    brand: { "@type": "Brand", name: "RentPrompts" },
+    ...(label ? { category: label } : {}),
+    ...(userName ? { author: { "@type": "Person", name: userName } } : {}),
+    url: canonicalProductUrl,
+  };
+
+  const breadcrumbItems = [
+    { name: "Home", href: "/" },
+    { name: "Marketplace", href: "/marketplace" },
+    ...(label
+      ? [{ name: label, href: `/marketplace/category/${product.category}` }]
+      : []),
+    { name: product.name, href: `/product/${product.slug}` },
+  ];
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbItems.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: `https://rentprompts.com${item.href}`,
+    })),
+  };
+
   // Per-user liked state is no longer shipped on the (cached) product payload.
   // Fetch it separately from the uncached my-likes endpoint with the user cookie.
   let isInitiallyLiked = false;
@@ -239,6 +301,22 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   return (
     <>
+      {/* Structured data — Product + breadcrumb (server-rendered, in initial HTML) */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+
+      {/* Crawlable SEO content — the interactive UI below is a client-only island,
+          so the canonical H1 + description are rendered here in the server HTML.
+          Visually hidden (sr-only) to avoid duplicating the styled UI heading. */}
+      <h1 className="sr-only">{product.name}</h1>
+      <p className="sr-only">{seoDescription}</p>
+
       <Loader />
       <ProductDetailsClient
         product={product}

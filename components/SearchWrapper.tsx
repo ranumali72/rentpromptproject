@@ -15,6 +15,7 @@ import { Copy, ChevronRight, Mic, Volume2, Search, Pencil, ShoppingBag, Zap, Dol
 import { useChat } from "@ai-sdk/react";
 import { useUser } from "@/provider/User";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { track } from "@/lib/analytics";
 const PHRASES = [
   "How do developers earn from Bounties?",
   "Where should creators start selling?",
@@ -2761,6 +2762,8 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
     e.preventDefault();
     const trimmed = query.trim();
     if (!trimmed) return;
+
+    track('SEARCH_PERFORMED', { query: trimmed, query_length: trimmed.length });
 
     // Trigger BOTH immediate search and AI Agent on Enter pressing
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);

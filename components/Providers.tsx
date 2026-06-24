@@ -10,6 +10,7 @@ import { SessionProvider } from 'next-auth/react';
 import { AuthModalProvider, useAuthModal } from '@/components/Auth/AuthModal';
 import { restoreAuthFormSnapshot } from '@/lib/authFormPersistence';
 import { useSetCoinBalance } from '@/lib/userStore';
+import { identify as analyticsIdentify } from '@/lib/analytics';
 
 export const Providers: React.FC<{
   children: React.ReactNode;
@@ -26,6 +27,7 @@ export const Providers: React.FC<{
               <AuthModalProvider>
                 <AuthFormSnapshotRestorer />
                 <UserCoinBalanceSyncer />
+                <AnalyticsIdentitySyncer />
                 <TokenExpirationChecker>{children}</TokenExpirationChecker>
               </AuthModalProvider>
             </NotificationProvider>
@@ -48,6 +50,27 @@ const UserCoinBalanceSyncer: React.FC = () => {
       setCoinBalance(user.coinBalance);
     }
   }, [user?.id, user?.coinBalance]);
+
+  return null;
+};
+
+// Ties every analytics destination to the logged-in user the moment the user
+// object becomes available — covers ALL login paths (email, OAuth, One-Tap,
+// modal) because they all hydrate UserContext. Stitches anon → known journeys.
+const AnalyticsIdentitySyncer: React.FC = () => {
+  const { user } = useUser();
+  const lastIdentified = React.useRef<string | null>(null);
+
+  useEffect(() => {
+    const id = user?.id;
+    if (!id || lastIdentified.current === id) return;
+    lastIdentified.current = id;
+    analyticsIdentify(id, {
+      plan: (user as any)?.plan,
+      role: (user as any)?.role,
+      coin_balance: (user as any)?.coinBalance,
+    });
+  }, [user?.id]);
 
   return null;
 };

@@ -6,19 +6,18 @@ import localFont from "next/font/local";
 import { Providers } from "@/components/Providers";
 const cabin = localFont({
   src: "./fonts/Cabin.woff2",
-  display: "block",
+  display: "swap",
   fallback: ["system-ui", "sans-serif"],
 });
 import { Toaster } from "sonner";
 import { cookies } from "next/headers";
-import { getServerSideUser } from "@/lib/payload-utils";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
 import LayoutWrapper from "@/components/main/LayoutWrapper";
 import TopLoadingBar from "@/components/topLoadingBar";
 import Script from "next/script";
 import MetaPixel from "@/components/MetaPixel";
 import dynamic from "next/dynamic";
-const AmplitudeProvider = dynamic(() => import("@/components/AmplitudeProvider"), { ssr: false });
+const PostHogProvider = dynamic(() => import("@/components/PostHogProvider"), { ssr: false });
 import GoogleOneTap from "@/components/Auth/GoogleOneTap";
 
 const metadataBaseUrl =
@@ -53,14 +52,43 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+/**
+ * Decode the user from the JWT cookie WITHOUT any network call. Payload embeds
+ * `id` + `email` in the token (and `role`/`accountStatus` via saveToJWT) — enough
+ * to render the logged-in shell instantly and seed analytics. The full profile
+ * (name, avatar URL, coin balance) is hydrated client-side by UserContext, which
+ * already refetches on every page. Previously this layout did
+ * `await getServerSideUser()` (an meapi HTTP call) here, which blocked the ENTIRE
+ * page's HTML on a network round-trip. This decode is synchronous and instant.
+ */
+function getSeedUserFromCookie() {
+  try {
+    const token = cookies().get("payload-token")?.value;
+    if (!token) return null;
+    const base64 = token.split(".")[1]?.replace(/-/g, "+").replace(/_/g, "/");
+    if (!base64) return null;
+    const payload = JSON.parse(atob(base64));
+    if (!payload?.id) return null;
+    // Treat expired tokens as logged-out — matches the previous server-validated
+    // behaviour (meapi would have rejected an expired token → logged-out shell).
+    if (payload.exp && payload.exp * 1000 < Date.now()) return null;
+    return {
+      id: payload.id,
+      email: payload.email,
+      role: payload.role,
+      accountStatus: payload.accountStatus,
+    } as any;
+  } catch {
+    return null;
+  }
+}
+
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const nextCookies = cookies();
-  const response = await getServerSideUser(nextCookies);
-  const user = 'user' in response ? response.user : null;
+  const user = getSeedUserFromCookie();
 
   return (
     <html lang="en" className="no-scrollbar">
@@ -125,7 +153,10 @@ export default async function RootLayout({
               "url": "https://rentprompts.com/",
               "potentialAction": {
                 "@type": "SearchAction",
-                "target": "https://rentprompts.com/search?q={search_term_string}",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://rentprompts.com/marketplace?search={search_term_string}"
+                },
                 "query-input": "required name=search_term_string"
               }
             })
@@ -192,8 +223,10 @@ export default async function RootLayout({
           </noscript>
         )}
         {/* End Google Tag Manager (noscript) */}
-    
-        <AmplitudeProvider userId={user?.id} />
+
+        {/* ✅ PostHog — PRODUCTION ONLY. Single gate, no override flag. */}
+        {process.env.SERVER_ENV === "prod" && <PostHogProvider userId={user?.id} />}
+
         <TopLoadingBar />
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
           <Providers initialUser={user}>

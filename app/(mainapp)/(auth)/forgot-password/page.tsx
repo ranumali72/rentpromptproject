@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import axios from "axios";
+import { track } from "@/lib/analytics";
 import { ForgotPasswordValidator, TForgotPasswordValidator } from "@/lib/validators/forgot-password-validator";
 import { Loader2, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,7 @@ const ForgotPasswordPage = () => {
       );
       setIsLoading(false);
       if (data?.message === 'Success') {
+        track('AUTH_PASSWORD_RESET_REQUESTED', { source_page: '/forgot-password' });
         setSentToEmail(email);
         setEmailSent(true);
       } else {

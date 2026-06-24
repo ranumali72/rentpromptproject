@@ -5,10 +5,12 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { track } from "@/lib/analytics";
 
 const ProductCheckout = () => {
     const searchParams = useSearchParams();
     const router = useRouter();
+    React.useEffect(() => { track('CHECKOUT_STARTED', { purchase_type: 'product' }) }, []);
     const { openModal } = useAuthModal();
 
     const productId = searchParams.get("productId");

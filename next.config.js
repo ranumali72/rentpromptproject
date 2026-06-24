@@ -27,6 +27,7 @@ const nextConfig = {
     return config;
   },
   staticPageGenerationTimeout: 120,
+  trailingSlash: false,
 
   images: {
     remotePatterns: [
