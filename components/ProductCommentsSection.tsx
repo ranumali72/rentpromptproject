@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { MessageCircle, Send, Edit, User, Plus, X } from "lucide-react";
+import { MessageCircle, Send, Edit, Plus, X } from "lucide-react";
 import { User as UserType } from "@/server/payload-types";
 import Image from "next/image";
 import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
@@ -209,8 +209,14 @@ const ProductCommentsSection = ({
       {activeUser && showCommentForm && (
         <div className="mb-6 p-4 bg-accent/50 rounded-lg">
           <div className="flex gap-2 sm:gap-3">
-            <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-              <User className="h-4 w-4 text-primary-foreground" />
+            <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center overflow-hidden">
+              <Image
+                width={32}
+                height={32}
+                src={getProfileImageUrl((activeUser as any)?.profileImage)}
+                alt={activeUser?.user_name || "Your Profile"}
+                className="w-full h-full object-cover"
+              />
             </div>
             <div className="flex-1">
               <textarea

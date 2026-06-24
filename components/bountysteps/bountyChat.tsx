@@ -1139,13 +1139,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     >
                       <ArrowLeft size={18} />
                     </button>
-                    <div className="w-7 h-7 flex items-center justify-center rounded-full bg-primary/15 text-primary border border-primary/20 font-semibold text-xs">
+                    <div className="w-7 h-7 flex items-center justify-center overflow-hidden rounded-full bg-primary/15 text-primary border border-primary/20 font-semibold text-xs">
                       {(isOwner || isAdmin) ? (
-                        selectedApplicant?.userImage ? (
-                          <Image alt="User Avatar" width={28} height={28} src={selectedApplicant.userImage} className="rounded-full w-7 h-7 object-cover" />
-                        ) : (
-                          selectedApplicant?.userName?.charAt(0)
-                        )
+                        <Image alt={selectedApplicant?.userName || 'User Avatar'} width={28} height={28} src={getProfileImageUrl(selectedApplicant?.userImage)} className="rounded-full w-7 h-7 object-cover" />
                       ) : (
                         <Image alt="User Avatar" width={40} height={40} src={getProfileImageUrl(bounty.user?.profileImage)} className="rounded-full w-7 h-7 object-cover" />
                       )}
