@@ -16,6 +16,7 @@ const RappSuccessPage = () => {
     const title = searchParams.get("title");
     const email = searchParams.get("email");
     const rappId = searchParams.get("rappId");
+    const amount = searchParams.get("amount");
 
     const [promptData, setPromptData] = useState<any>(null);
     const [loading, setLoading] = useState(true);
@@ -27,10 +28,13 @@ const RappSuccessPage = () => {
     useEffect(() => {
         if (trackedRef.current || !orderId) return;
         trackedRef.current = true;
+        const value = amount ? Number(amount) : undefined;
         track(
             "PAYMENT_SUCCESS",
             {
                 currency: "INR",
+                value,
+                revenue: value,
                 purchase_type: "rapp",
                 item_name: title ? decodeURIComponent(title) : undefined,
                 rapp_id: rappId || undefined,
@@ -38,7 +42,7 @@ const RappSuccessPage = () => {
             },
             { eventId: orderId },
         );
-    }, [orderId, title, rappId]);
+    }, [orderId, title, rappId, amount]);
 
     useEffect(() => {
         const fetchPrompt = async () => {
