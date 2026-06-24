@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatedModal } from "../ui/animated-modal";
 import { getProfileImageUrl } from "@/lib/utils";
 import { User as UserIcon, Send, X, Heart, MoreVertical, Edit2, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
