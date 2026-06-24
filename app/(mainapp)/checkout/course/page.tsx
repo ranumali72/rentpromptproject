@@ -6,10 +6,12 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
 import AcademyFooter from "@/components/academy/AcademyFooter";
+import { track } from "@/lib/analytics";
 
 const CourseCheckout = () => {
   const searchParams = useSearchParams();
   const router = useRouter();
+  useEffect(() => { track('CHECKOUT_STARTED', { purchase_type: 'course' }) }, []);
   const [isChecking, setIsChecking] = useState(true);
   const [existingOrderId, setExistingOrderId] = useState<string | null>(null); // Store order ID
   const [paymentDetails, setPaymentDetails] = useState<any>(null); // Store payment details from backend

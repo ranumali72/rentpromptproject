@@ -1,4 +1,14 @@
 import Loader from "@/components/Loader";
+import { getPageMetadata } from "@/app/utils/getPageMetadata";
+
+export async function generateMetadata() {
+  return await getPageMetadata(
+    "refundpolicy",
+    "Refund Policy | RentPrompts",
+    "Understand RentPrompts' refund policy for AI apps, prompts, courses and digital assets purchased on the platform.",
+    "/refundpolicy"
+  );
+}
 
 const page = () => {
   return (

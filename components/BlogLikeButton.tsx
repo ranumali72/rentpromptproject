@@ -5,6 +5,7 @@ import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useUser } from "@/app/context/UserContext";
+import { track } from "@/lib/analytics";
 
 interface BlogLikeButtonProps {
   blogId: string;
@@ -110,6 +111,7 @@ const BlogLikeButton = ({
           setLikes(body.likeCount);
           setIsLiked(body.isLikeUpdated);
           onLikeChange?.(body.likeCount, body.isLikeUpdated);
+          track('CONTENT_LIKED', { content_type: 'blog', content_id: blogId, liked: !!body.isLikeUpdated });
         }
       } catch (error) {
         console.error("[BlogLikeButton] Error:", error);

@@ -32,7 +32,7 @@ const NotificationList = ({
     <div
       key={notif?.id}
       onClick={handleClick}
-      className={`flex gap-2 border-b px-4 py-3 hover:shadow-md cursor-pointer scrollbar-hide transition-all duration-200 text-white`}
+      className={`flex gap-2 border-b px-2 py-3 hover:shadow-md cursor-pointer scrollbar-hide transition-all duration-200 text-white`}
     >
       {/* Sender avatar — stops propagation so clicking avatar goes to profile, not notif link */}
       {notif.sender.userName ? (

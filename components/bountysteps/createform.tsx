@@ -10,6 +10,7 @@ import {
   CalendarCheck, CheckCircle2, AlertCircle, ChevronDown, X, UploadCloud,
 } from 'lucide-react'
 import { Input } from '../ui/input'
+import { track } from '@/lib/analytics'
 import { Textarea } from '../ui/textarea'
 import TooltipWrapper from '@/components/bountysteps/tooltipWrapper'
 import { handleUploadFile, handleRemoveFile } from '@/app/utils/fileuploadhelper'
@@ -295,6 +296,11 @@ export default function CreateBountyForm() {
   const id = searchParams?.get('Id')
   const { openModal } = useAuthModal()
 
+  // Bounty creation funnel — top: creator opened the create form (not editing).
+  useEffect(() => {
+    if (!id) track('BOUNTY_CREATE_STARTED', { source_page: '/bounties/create' })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [submitConfirmModal, setSubmitConfirmModal] = useState(false)
@@ -527,6 +533,11 @@ export default function CreateBountyForm() {
       })
       if (res.ok) {
         const result = await res.json()
+        track(needsApproval ? 'BOUNTY_PUBLISHED' : 'BOUNTY_DRAFT_SAVED', {
+          bounty_id: result?.doc?.id,
+          is_update: !!id,
+          estimated_price: Number(formData.estimatedPrice) || 0,
+        })
         toast.success(id ? 'Bounty Updated!' : 'Bounty Created!')
         localStorage.removeItem(getStorageKey())
         router.push(`/dashboard/bounty/result?slug=${result?.doc?.slug}`)

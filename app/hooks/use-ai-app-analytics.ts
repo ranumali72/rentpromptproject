@@ -1,21 +1,7 @@
 'use client'
 
 import { useCallback, useRef } from 'react'
-import { trackEvent, isReady } from '@/lib/amplitude'
-
-function fireAll(name: string, props: Record<string, string | number | boolean>): void {
-  if (typeof window === 'undefined') return
-  // Amplitude (proxied through /api/analytics/collect)
-  if (isReady()) trackEvent(name, props)
-  // GA4
-  if (typeof (window as any).gtag === 'function') {
-    ;(window as any).gtag('event', name, props)
-  }
-  // Microsoft Clarity — tags the session recording with the event name
-  if (typeof (window as any).clarity === 'function') {
-    ;(window as any).clarity('event', name)
-  }
-}
+import { track as fireAll } from '@/lib/analytics'
 
 export interface AiAppTrackers {
   trackViewed(): void
@@ -27,8 +13,13 @@ export interface AiAppTrackers {
 
 /**
  * Client-side analytics for AI app pages.
- * Fires AI_APP_VIEWED / AI_APP_STARTED / AI_APP_INTERACTION / AI_APP_COMPLETED / AI_APP_ABANDONED
- * to Amplitude, GA4, and Clarity simultaneously.
+ *
+ * Only AI_APP_ABANDONED is emitted — it's the one signal the server cannot see.
+ * App views and runs are tracked authoritatively on the BACKEND already
+ * (AI_APP_PAGE_VIEWED + AI_APP_RUN_STARTED/COMPLETED/FAILED with real joules/cost),
+ * so firing client AI_APP_VIEWED/STARTED/INTERACTION/COMPLETED here would just be
+ * redundant noise. The view/start/interaction refs are kept only to give the
+ * abandonment event accurate duration + actions_count.
  *
  * All internal state lives in refs — callbacks are stable across renders.
  */
@@ -46,41 +37,23 @@ export function useAiAppAnalytics(
     if (viewedRef.current) return
     viewedRef.current = true
     mountTimeRef.current = Date.now()
-    const props: Record<string, string | number | boolean> = { app_id: appId, app_name: appName }
-    if (modelType) props.model_type = modelType
-    fireAll('AI_APP_VIEWED', props)
-  }, [appId, appName, modelType])
+    // No event — server fires AI_APP_PAGE_VIEWED. Ref only resets the timer.
+  }, [])
 
-  const trackStarted = useCallback((runType?: 'creator_run' | 'user_purchase') => {
+  const trackStarted = useCallback((_runType?: 'creator_run' | 'user_purchase') => {
     interactionCountRef.current++
-    const props: Record<string, string | number | boolean> = { app_id: appId, app_name: appName }
-    if (modelType) props.model_type = modelType
-    if (runType) props.run_type = runType
-    fireAll('AI_APP_STARTED', props)
-  }, [appId, appName, modelType])
+    // No event — server fires AI_APP_RUN_STARTED with authoritative joules/run_type.
+  }, [])
 
   const trackInteraction = useCallback(() => {
     interactionCountRef.current++
-    const props: Record<string, string | number | boolean> = {
-      app_id: appId,
-      app_name: appName,
-      step: interactionCountRef.current,
-    }
-    if (modelType) props.model_type = modelType
-    fireAll('AI_APP_INTERACTION', props)
-  }, [appId, appName, modelType])
+    // No event — per-step interactions are noise; ref feeds actions_count below.
+  }, [])
 
-  const trackCompleted = useCallback((sessionDuration?: number) => {
+  const trackCompleted = useCallback((_sessionDuration?: number) => {
     completedRef.current = true
-    const props: Record<string, string | number | boolean> = {
-      app_id: appId,
-      app_name: appName,
-      actions_count: interactionCountRef.current,
-    }
-    if (modelType) props.model_type = modelType
-    if (sessionDuration !== undefined) props.session_duration = sessionDuration
-    fireAll('AI_APP_COMPLETED', props)
-  }, [appId, appName, modelType])
+    // No event — server fires AI_APP_RUN_COMPLETED. Ref suppresses the abandon event.
+  }, [])
 
   const trackAbandoned = useCallback(() => {
     if (completedRef.current) return
