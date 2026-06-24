@@ -17,7 +17,7 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { initPostHog, isPostHogReady, phIdentify, phCaptureException, phCapture, getPostHog } from '@/lib/posthog'
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY ?? ''
-const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? 'https://us.i.posthog.com'
+const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? '/ingest'
 
 /**
  * Route → clear, named page-view event. So PostHog shows e.g.
