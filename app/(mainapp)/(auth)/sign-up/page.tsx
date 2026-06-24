@@ -17,7 +17,7 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
-import { trackEvent } from "@/lib/amplitude";
+import { track } from "@/lib/analytics";
 import Image from "next/image";
 import AuthSplitShell from "../AuthSplitShell";
 
@@ -83,7 +83,7 @@ const Page = () => {
   };
 
   useEffect(() => {
-    trackEvent('AUTH_SIGNUP_STARTED', { source_page: '/sign-up' })
+    track('AUTH_SIGNUP_STARTED', { source_page: '/sign-up' })
   }, [])
 
   useEffect(() => {

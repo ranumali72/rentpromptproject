@@ -4,9 +4,13 @@ import { Loader2 } from 'lucide-react'
 import TopHeader from '@/components/ui/topheader'
 import CreateAiAppForm from './CreateAiAppForm'
 import { useUser } from '@/app/context/UserContext'
+import { track } from '@/lib/analytics'
 
 export default function CreateAiAppFormWrapper() {
   const { user } = useUser() ?? {}
+
+  // Creator opened the AI-app builder — top of the AIF creation funnel.
+  useEffect(() => { track('AI_APP_CREATE_STARTED', { source_page: '/dashboard/create/ai-app' }) }, [])
 
   // Hide footer as soon as this route mounts — before even the skeleton renders
   useEffect(() => {

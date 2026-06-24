@@ -1,21 +1,14 @@
 import React from 'react'
 import '../globals.css'
-import { toast, Toaster } from 'sonner'
-import { SidebarComponent } from '@/components/main/sidebar'
-import {Providers} from '@/components/Providers'
-import HeaderItems from '@/components/main/header/headeritems'
 import ConditionalFooter from '@/components/ConditionalFooter'
-import { cookies } from 'next/headers'
-import { getServerSideUser } from '@/lib/payload-utils'
 
-export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const nextCookies = cookies();
-  const response = await getServerSideUser(nextCookies);
-  const { user } = response;
-
+// NOTE: this layout previously did `await getServerSideUser()` but never used the
+// result — a wasted, blocking meapi call on every main-app page. Removed so the
+// layout renders instantly. User data is already client-sourced via UserContext.
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      {/* Just return children since sidebar and header are now in root layout */}
+      {/* Sidebar and header live in the root layout; just render children. */}
       {children}
 
       {/* Footer for mainapp pages (conditionally hidden for academy) */}

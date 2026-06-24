@@ -5,6 +5,7 @@ import { Heart } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { useUser } from "@/app/context/UserContext";
+import { track } from "@/lib/analytics";
 
 interface LikeButtonProps {
   productId: string;
@@ -75,6 +76,7 @@ const LikeButton = ({
       setLikes(body.likeCount);
       setIsLike(body.isLikeUpdated);
       onLikeChange?.(body.likeCount, body.isLikeUpdated);
+      track('CONTENT_LIKED', { content_type: 'product', content_id: productId, liked: !!body.isLikeUpdated });
     } catch (error) {
       console.error("Error during the like request:", error);
       // Rollback to previous state on error

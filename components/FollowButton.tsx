@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
+import { track } from "@/lib/analytics";
 
 interface FollowButtonProps {
   userPortfolio: User;
@@ -191,6 +192,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
       // Sync state with server's source of truth
       setIsFollowing(body.isFollowingUpdated);
       setFollowersCount(body.Followers);
+      track('USER_FOLLOWED', { target_user_id: userId, following: !!body.isFollowingUpdated });
     }
     catch(error){
       // Rollback to previous state on error

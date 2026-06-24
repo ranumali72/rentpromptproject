@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { toast } from "sonner";
+import { track } from "@/lib/analytics";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Button } from "./ui/button";
@@ -91,6 +92,7 @@ export function PricingContactModal({ isOpen, onClose }: PricingContactModalProp
         const errorText = data.errors?.[0]?.message || "Unknown error";
         toast.error(errorText);
       } else {
+        track('CONTACT_FORM_SUBMITTED', { source: 'pricing' });
         toast.success("Form submitted successfully");
         setFormSubmitted(true);
         setFormData({

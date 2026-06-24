@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Calculator, Copy, Share2, Users, Wallet, Gift, Loader2, Trophy, Clock, BadgeCheck, Check, UserCheck } from "lucide-react";
 import { toast } from "sonner";
+import { track } from "@/lib/analytics";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import TopHeader from "@/components/ui/topheader";
@@ -229,6 +230,7 @@ export default function ReferAndEarnPage() {
   const copyToClipboard = (text: string, label: string) => {
     if (!text || text === "Generate") return;
     navigator.clipboard.writeText(text);
+    track('REFERRAL_LINK_COPIED', { copied: label });
     toast.success(`${label} copied to clipboard!`);
   };
 

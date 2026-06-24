@@ -4,6 +4,7 @@
 
 import { useState } from "react";
 import axios from "axios";
+import { track } from "@/lib/analytics";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { Eye, EyeOff } from "lucide-react";
@@ -45,6 +46,7 @@ const ResetPasswordPage = () => {
             });
 
             if (response.status) {
+                track('AUTH_PASSWORD_RESET_COMPLETED', { source_page: '/reset-password' });
                 toast.success("Password reset successfully. Please sign in");
                 router.push("/sign-in");
             } else {

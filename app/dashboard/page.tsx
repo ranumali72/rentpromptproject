@@ -6,9 +6,52 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
 
+// ── Loading skeletons — exact replicas of each section's real layout, so the UI
+// doesn't shift when the real component swaps in (replaces "Loading..." text). ──
+function TopHeaderSkeleton() {
+  return (
+    <div className="sticky top-0 z-40 m-3 md:m-4 md:top-4 flex flex-row items-center justify-between gap-2 rounded-xl p-2 px-3 sm:px-4 backdrop-blur-xl bg-muted-foreground/20 animate-pulse">
+      <div className="h-4 w-28 rounded bg-muted-foreground/30" />
+      <div className="h-8 w-24 rounded-full bg-muted-foreground/30" />
+    </div>
+  );
+}
+
+function GettingStartedCardSkeleton() {
+  return (
+    <div className="flex h-full w-full flex-row items-center justify-between gap-2 rounded-lg border border-[hsl(var(--border))] bg-dash-foreground p-4 shadow-lg animate-pulse">
+      <div className="w-full space-y-3">
+        <div className="h-5 w-2/3 rounded bg-[hsl(var(--muted-foreground))]/25" />
+        <div className="h-3 w-full rounded bg-[hsl(var(--muted-foreground))]/15" />
+        <div className="h-3 w-4/5 rounded bg-[hsl(var(--muted-foreground))]/15" />
+      </div>
+      <div className="h-12 w-12 shrink-0 rounded-full bg-[hsl(var(--primary))]/20" />
+    </div>
+  );
+}
+
+function InventorySkeleton() {
+  return (
+    <div className="grid w-full grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-6">
+      {[1, 2, 3, 4, 5, 6].map((i) => (
+        <div
+          key={i}
+          className="flex h-[110px] flex-col items-center justify-center gap-2 rounded-xl border bg-card p-4 text-center animate-pulse"
+        >
+          <div className="h-9 w-9 rounded-full bg-primary/10" />
+          <div className="flex w-full flex-col items-center space-y-1">
+            <div className="h-7 w-12 rounded bg-slate-200 dark:bg-slate-700" />
+            <div className="h-3 w-16 rounded bg-slate-200 dark:bg-slate-700" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const TopHeader = dynamic(() => import("@/components/ui/topheader"), {
   ssr: false,
-  loading: () => <div className="text-white">Loading Header...</div>,
+  loading: () => <TopHeaderSkeleton />,
 });
 
 const EarningCard = dynamic(() => import("@/components/ui/earingcard"), {
@@ -23,9 +66,7 @@ const DashboardCard = dynamic(
     import("@/components/ui/dashboardcard").then((mod) => mod.DashboardCard),
   {
     ssr: false,
-    loading: () => (
-      <div className="bg-indigo-800 p-4 rounded">Loading Card...</div>
-    ),
+    loading: () => <GettingStartedCardSkeleton />,
   }
 );
 
@@ -33,7 +74,7 @@ const DataCardsWrapper = dynamic(
   () => import("@/components/ui/dashboard/datatable"),
   {
     ssr: false,
-    loading: () => <div className="text-white">Loading Data Table...</div>,
+    loading: () => <InventorySkeleton />,
   }
 );
 
@@ -86,8 +127,19 @@ function DashboardContent({ user }: { user: any }) {
       ssr: false,
       loading: () => (
         <div className="grid grid-cols-1 w-full md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="rounded-lg p-4 bg-[hsl(var(--card))] border border-[hsl(var(--border))] h-[88px] animate-pulse" />
+          {["Balance", "Last 7 Days", "Last 28 Days", "Total Earnings"].map((title) => (
+            <div
+              key={title}
+              className="rounded-lg p-4 bg-[hsl(var(--card))] w-full relative border border-[hsl(var(--border))]"
+            >
+              <div className="flex items-center space-x-1">
+                <span className="text-[hsl(var(--muted-foreground))] font-medium">{title}</span>
+              </div>
+              <div className="flex items-center mt-2 gap-1">
+                <div className="h-9 w-9 rounded-full bg-muted animate-pulse" />
+                <div className="h-7 w-16 bg-muted rounded animate-pulse" />
+              </div>
+            </div>
           ))}
         </div>
       ),
@@ -150,9 +202,7 @@ const ReferralBanner = dynamic(
         </div>
 
         <div className="py-4 px-4 md:px-6">
-          <Suspense
-            fallback={<div className="text-white">Loading your content...</div>}
-          >
+          <Suspense fallback={<InventorySkeleton />}>
             <DataCardsWrapper userId={user?.id} />
           </Suspense>
         </div>

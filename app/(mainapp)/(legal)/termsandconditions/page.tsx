@@ -1,4 +1,14 @@
 import Loader from "@/components/Loader";
+import { getPageMetadata } from "@/app/utils/getPageMetadata";
+
+export async function generateMetadata() {
+  return await getPageMetadata(
+    "termsandconditions",
+    "Terms & Conditions | RentPrompts",
+    "Review the terms and conditions governing the use of RentPrompts — the generative AI marketplace for apps, prompts and digital assets.",
+    "/termsandconditions"
+  );
+}
 
 const page = () => {
   return (
