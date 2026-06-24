@@ -89,15 +89,43 @@ function clean(props: Props): Record<string, string | number | boolean> {
   return out
 }
 
-/** Meta custom_data expects `value`/`currency`; map our revenue fields onto them. */
-function toMetaParams(props: Record<string, string | number | boolean>): Record<string, unknown> {
+// Meta standard events that REQUIRE value + currency, or Events Manager flags
+// "value and currency parameters are missing" (e.g. CompleteRegistration, the
+// homepage Google-One-Tap signup). For these we always send both, defaulting a
+// non-commerce event's value to 0.
+const META_VALUE_EVENTS = new Set([
+  'Purchase',
+  'InitiateCheckout',
+  'AddToCart',
+  'AddPaymentInfo',
+  'ViewContent',
+  'CompleteRegistration',
+  'Lead',
+  'Subscribe',
+  'StartTrial',
+])
+
+/**
+ * Build Meta custom_data: map our revenue fields onto `value`, and — for the
+ * standard events Meta requires it on — guarantee both `value` and `currency`
+ * are present so no event is ever flagged as missing them.
+ */
+function toMetaParams(
+  event: string,
+  props: Record<string, string | number | boolean>,
+): Record<string, unknown> {
   const p: Record<string, unknown> = { ...props }
   if (p.value == null) {
     if (p.revenue != null) p.value = p.revenue
     else if (p.amount != null) p.value = p.amount
     else if (p.amount_inr != null) p.value = p.amount_inr
   }
-  if (p.value != null && p.currency == null) p.currency = 'INR'
+  if (META_VALUE_EVENTS.has(event)) {
+    if (p.value == null) p.value = 0
+    if (p.currency == null) p.currency = 'INR'
+  } else if (p.value != null && p.currency == null) {
+    p.currency = 'INR'
+  }
   return p
 }
 
@@ -117,8 +145,9 @@ function toMeta(
   try {
     const fbq = (window as any).fbq
     if (typeof fbq !== 'function') return
-    if (eventId) fbq('track', event, toMetaParams(props), { eventID: eventId })
-    else fbq('track', event, toMetaParams(props))
+    const params = toMetaParams(event, props)
+    if (eventId) fbq('track', event, params, { eventID: eventId })
+    else fbq('track', event, params)
   } catch {
     /* ignore */
   }

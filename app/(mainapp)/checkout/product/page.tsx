@@ -142,6 +142,9 @@ const ProductCheckout = () => {
                             if (productId) qp.set('productId', String(productId));
                             if (userEmail) qp.set('email', String(userEmail));
                             if (productName) qp.set('title', productName);
+                            // amount is in paise (Razorpay) — pass rupees so the
+                            // success page's Meta Purchase carries real value.
+                            if (amount) qp.set('amount', String(Number(amount) / 100));
                             router.push(`/thank-you/product-success?${qp.toString()}`);
                         } else {
                             toast.error("Payment verification failed");
