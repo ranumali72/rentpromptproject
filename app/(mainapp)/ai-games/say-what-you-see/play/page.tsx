@@ -85,6 +85,7 @@ interface RoundData {
   category?: string
   guestToken?: string
   startedAt?: string
+  isDailyChallenge?: boolean
 }
 
 export default function GamePlayPage() {
@@ -187,7 +188,7 @@ export default function GamePlayPage() {
         // Only run routing once the effect completes
         setTimeout(() => {
           sessionStorage.removeItem("gameRound")
-          router.replace("/ai-games/say-what-you-see")
+          router.replace(parsedData.isDailyChallenge ? "/ai-games/daily-challenge" : "/ai-games/say-what-you-see")
         }, 100)
         return
       }
@@ -231,9 +232,9 @@ export default function GamePlayPage() {
     } else if (phase === "writing") {
       toast.error("⏰ Time's up and no prompt entered — round forfeited.")
       sessionStorage.removeItem("gameRound")
-      router.replace("/ai-games/say-what-you-see")
+      router.replace(roundData?.isDailyChallenge ? "/ai-games/daily-challenge" : "/ai-games/say-what-you-see")
     }
-  }, [phase, userPrompt])
+  }, [phase, userPrompt, roundData, router])
 
   const handleCompare = async () => {
     if (!roundData || !roundData.roundId) return
@@ -284,7 +285,7 @@ export default function GamePlayPage() {
         toast.error("⏰ Time's up and submission failed — round forfeited.")
         setTimeout(() => {
           sessionStorage.removeItem("gameRound")
-          router.replace("/ai-games/say-what-you-see")
+          router.replace(roundData?.isDailyChallenge ? "/ai-games/daily-challenge" : "/ai-games/say-what-you-see")
         }, 1000)
       } else {
         setPhase("writing")
