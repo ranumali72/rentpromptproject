@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { X, ImagePlus } from "lucide-react";
+import { X, ImagePlus, RefreshCw } from "lucide-react";
 import Image from "next/image";
+import { MediaUploadEntry } from "@/hooks/useMediaUploadState";
 
 /**
  * SingleFrameUploader
@@ -14,6 +15,8 @@ interface SingleFrameUploaderProps {
   required?: boolean;
   value: string | null;
   onChange: (base64: string | null) => void;
+  onFileSelect?: (file: File) => void;
+  uploadEntry?: MediaUploadEntry | null;
 }
 
 export function SingleFrameUploader({
@@ -21,6 +24,8 @@ export function SingleFrameUploader({
   required,
   value,
   onChange,
+  onFileSelect,
+  uploadEntry,
 }: SingleFrameUploaderProps) {
   const [isDragOver, setIsDragOver] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -37,14 +42,20 @@ export function SingleFrameUploader({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) processFile(file);
+    if (file) {
+      if (onFileSelect) onFileSelect(file);
+      else processFile(file);
+    }
   };
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragOver(false);
     const file = e.dataTransfer.files?.[0];
-    if (file) processFile(file);
+    if (file) {
+      if (onFileSelect) onFileSelect(file);
+      else processFile(file);
+    }
   };
 
   const inputId = `frame-upload-${label.replace(/\s+/g, "-").toLowerCase()}`;
@@ -56,16 +67,33 @@ export function SingleFrameUploader({
         {required && <span className="text-red-500 ml-1">*</span>}
       </label>
 
-      {value ? (
+      {value || uploadEntry?.localPreview ? (
         <div className="relative w-full h-40 rounded-xl overflow-hidden border border-border/50 bg-card">
-          <Image src={value} alt={label} fill className="object-contain" />
+          <Image
+            src={uploadEntry ? uploadEntry.localPreview : (value as string)}
+            alt={label}
+            fill
+            className="object-contain"
+          />
           <button
             type="button"
             onClick={() => onChange(null)}
-            className="absolute top-2 right-2 p-1 rounded-full bg-red-500/90 hover:bg-red-600 transition-colors"
+            className="absolute top-2 right-2 p-1 rounded-full bg-red-500/90 hover:bg-red-600 transition-colors z-10"
           >
             <X className="w-3.5 h-3.5 text-white" />
           </button>
+          {uploadEntry?.status === "uploading" && (
+            <div className="absolute inset-0 bg-background/50 backdrop-blur-[2px] flex items-center justify-center">
+              <RefreshCw className="w-8 h-8 text-primary animate-spin" />
+            </div>
+          )}
+          {uploadEntry?.status === "failed" && (
+            <div className="absolute inset-0 bg-red-500/10 flex flex-col items-center justify-center border-2 border-red-500/50 rounded-xl">
+              <p className="text-red-500 font-bold text-xs bg-background/80 px-2 py-1 rounded">
+                Upload Failed
+              </p>
+            </div>
+          )}
           <label
             htmlFor={inputId}
             className="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs px-3 py-1 rounded-full bg-primary/80 text-primary-foreground cursor-pointer hover:bg-primary transition-colors"
@@ -98,7 +126,7 @@ export function SingleFrameUploader({
             htmlFor={inputId}
             className="flex flex-col items-center gap-2 cursor-pointer w-full h-full justify-center px-4"
           >
-            {loading ? (
+            {loading || uploadEntry?.status === "uploading" ? (
               <svg
                 className="animate-spin w-6 h-6 text-primary"
                 xmlns="http://www.w3.org/2000/svg"
@@ -124,7 +152,7 @@ export function SingleFrameUploader({
               <ImagePlus className="w-7 h-7 text-muted-foreground" />
             )}
             <p className="card-subtitle text-card-foreground text-sm text-center">
-              {loading
+              {loading || uploadEntry?.status === "uploading"
                 ? "Uploading..."
                 : isDragOver
                   ? "Drop here!"
@@ -154,6 +182,10 @@ interface MultiImageUploaderProps {
   values: string[];
   onChange: (images: string[]) => void;
   file: string;
+  onFilesSelect?: (files: File[]) => void;
+  uploadEntries?: MediaUploadEntry[];
+  onRemove?: (index: number) => void;
+  required?: boolean;
 }
 
 export function MultiImageUploader({
@@ -161,6 +193,10 @@ export function MultiImageUploader({
   values,
   onChange,
   file,
+  onFilesSelect,
+  uploadEntries,
+  onRemove,
+  required,
 }: MultiImageUploaderProps) {
   const [isDragOver, setIsDragOver] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -190,7 +226,8 @@ export function MultiImageUploader({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    processFiles(files);
+    if (onFilesSelect) onFilesSelect(files);
+    else processFiles(files);
     e.target.value = "";
   };
 
@@ -200,14 +237,19 @@ export function MultiImageUploader({
     const files = Array.from(e.dataTransfer.files).filter((f) =>
       f.type.startsWith("image/"),
     );
-    processFiles(files);
+    if (onFilesSelect) onFilesSelect(files);
+    else processFiles(files);
   };
 
   const removeImage = (index: number) => {
-    onChange(values.filter((_, i) => i !== index));
+    if (onRemove) onRemove(index);
+    else onChange(values.filter((_, i) => i !== index));
   };
 
-  const isFull = values.length >= maxCount;
+  const isFull = uploadEntries
+    ? uploadEntries.length >= maxCount
+    : values.length >= maxCount;
+  const renderItems = uploadEntries || values;
 
   return (
     <div className="mb-4">
@@ -215,35 +257,57 @@ export function MultiImageUploader({
         className={`${file === "Rentform" ? "text-sm font-semibold text-foreground" : "text-card-foreground font-bold"} card-title mb-2 block`}
       >
         Upload Images
-        {/* <span className="text-red-500 ml-1">*</span> */}
+        {required && (
+          <span className="text-red-500 ml-1">*</span>
+        )}
         <span className="text-xs font-normal text-muted-foreground ml-2">
-          ({values.length}/{maxCount} uploaded)
+          ({renderItems.length}/{maxCount} uploaded)
         </span>
       </label>
 
       {/* Uploaded image thumbnails */}
-      {values.length > 0 && (
+      {renderItems.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-3">
-          {values.map((img, i) => (
-            <div
-              key={i}
-              className="relative w-20 h-20 rounded-lg overflow-hidden border border-border/50"
-            >
-              <Image
-                src={img}
-                alt={`image-${i + 1}`}
-                fill
-                className="object-cover"
-              />
-              <button
-                type="button"
-                onClick={() => removeImage(i)}
-                className="absolute top-1 right-1 p-0.5 rounded-full bg-red-500/90 hover:bg-red-600 transition-colors"
+          {renderItems.map((item, i) => {
+            const isEntry = uploadEntries !== undefined;
+            const img = isEntry
+              ? (item as MediaUploadEntry).localPreview
+              : (item as string);
+            const status = isEntry
+              ? (item as MediaUploadEntry).status
+              : "uploaded";
+
+            return (
+              <div
+                key={i}
+                className="relative w-20 h-20 rounded-lg overflow-hidden border border-border/50 group"
               >
-                <X className="w-3 h-3 text-white" />
-              </button>
-            </div>
-          ))}
+                <Image
+                  src={img}
+                  alt={`image-${i + 1}`}
+                  fill
+                  className="object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => removeImage(i)}
+                  className="absolute top-1 right-1 p-0.5 rounded-full bg-red-500/90 hover:bg-red-600 transition-colors z-10"
+                >
+                  <X className="w-3 h-3 text-white" />
+                </button>
+                {status === "uploading" && (
+                  <div className="absolute inset-0 bg-background/50 backdrop-blur-[2px] flex items-center justify-center">
+                    <RefreshCw className="w-6 h-6 text-primary animate-spin" />
+                  </div>
+                )}
+                {status === "failed" && (
+                  <div className="absolute inset-0 bg-red-500/10 flex flex-col items-center justify-center border-2 border-red-500/50 rounded-lg">
+                    <X className="w-6 h-6 text-red-500" />
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
 

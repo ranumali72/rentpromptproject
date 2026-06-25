@@ -159,3 +159,102 @@ export async function smartUpload(
   if (usePresigned) return uploadWithPresignedUrl(file, collection, onProgress)
   return uploadLegacy(file, collection)
 }
+
+/**
+ * Upload multiple files in parallel.
+ * - Fetches the auth token once (shared across all uploads)
+ * - Converts images to WebP in parallel
+ * - Requests all presigned URLs in parallel
+ * - Uploads to R2 in parallel
+ * - Confirms all uploads in parallel
+ * This is much faster than calling smartUpload() sequentially for each file.
+ */
+export async function batchUpload(
+  files: File[],
+  collection: 'media' | 'product_files' = 'media',
+): Promise<UploadResult[]> {
+  if (!files.length) return []
+
+  // 1. Get auth token once
+  const authToken = await getAuthToken()
+  const authHeaders: Record<string, string> = authToken ? { Authorization: `JWT ${authToken}` } : {}
+
+  // 2. Convert images to WebP in parallel
+  const prepared = await Promise.all(
+    files.map(async (file) => {
+      if (collection === 'media' && isImageFile(file)) {
+        try {
+          const converted = await convertToWebP(file, 0.8)
+          return { blob: converted.blob, filename: converted.filename, mimeType: 'image/webp' as string }
+        } catch {
+          // fallback to original
+        }
+      }
+      return { blob: file as Blob, filename: file.name, mimeType: file.type }
+    })
+  )
+
+  // 3. Request all presigned URLs in parallel
+  const presignedResults = await Promise.all(
+    prepared.map(({ filename, mimeType }) =>
+      fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/get-presigned-url`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        body: JSON.stringify({ filename, contentType: mimeType, collection }),
+      }).then(async (res) => {
+        if (!res.ok) throw new Error(`Failed to get upload URL: ${res.statusText}`)
+        const data: PresignedUrlResponse = await res.json()
+        if (!data.success) throw new Error(data.message || 'Failed to get presigned URL')
+        return data
+      })
+    )
+  )
+
+  // 4. Upload all files to R2 in parallel
+  await Promise.all(
+    presignedResults.map(({ presignedUrl }, i) =>
+      fetch(presignedUrl, {
+        method: 'PUT',
+        mode: 'cors',
+        headers: { 'Content-Type': prepared[i].mimeType },
+        body: prepared[i].blob,
+      }).then((res) => {
+        if (!res.ok) throw new Error(`Direct upload failed: ${res.statusText}`)
+      })
+    )
+  )
+
+  // 5. Confirm all uploads in parallel
+  const confirmed = await Promise.all(
+    presignedResults.map(({ key, publicUrl }, i) =>
+      fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/confirm-upload`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        body: JSON.stringify({
+          key,
+          filename: key,
+          url: publicUrl,
+          mimeType: prepared[i].mimeType,
+          filesize: prepared[i].blob.size,
+          collection,
+        }),
+      }).then(async (res) => {
+        if (!res.ok) throw new Error(`Failed to confirm upload: ${res.statusText}`)
+        const data: ConfirmUploadResponse = await res.json()
+        if (!data.success) throw new Error(data.message || 'Failed to confirm upload')
+        return data.doc
+      })
+    )
+  )
+
+  return confirmed.map((doc) => ({
+    id: doc.id,
+    filename: doc.filename,
+    url: doc.url,
+    mimeType: doc.mimeType,
+    filesize: doc.filesize,
+    doc,
+  }))
+}

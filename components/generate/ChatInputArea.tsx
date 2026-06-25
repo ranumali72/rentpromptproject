@@ -23,6 +23,9 @@ import {
   Minimize2,
   Info,
   FileText,
+  Music,
+  RefreshCw,
+  CheckCircle2,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -41,6 +44,7 @@ import {
   TooltipContent,
 } from "@/components/ui/tooltip";
 import { usePathname } from "next/navigation";
+import type { MediaUploadEntry, AttachedFileEntry } from "@/hooks/useMediaUploadState";
 
 interface ChatInputAreaProps {
   prompt: string;
@@ -54,8 +58,36 @@ interface ChatInputAreaProps {
   isEnhancing: boolean;
   pinnedContexts: any[];
   setPinnedContexts: React.Dispatch<React.SetStateAction<any[]>>;
+  // ── Media (legacy flat arrays for display) ──
   attachedImages: string[];
-  setAttachedImages: React.Dispatch<React.SetStateAction<string[]>>;
+  attachedVideo: string | null;
+  attachedAudio: string | null;
+  attachedFiles: { name: string; type: string; data: string }[];
+  startFrame: string | null;
+  endFrame: string | null;
+  // ── Rich upload entry state ──
+  imageUploadEntries?: MediaUploadEntry[];
+  videoUploadEntry?: MediaUploadEntry | null;
+  audioUploadEntry?: MediaUploadEntry | null;
+  fileUploadEntries?: AttachedFileEntry[];
+  startFrameEntry?: MediaUploadEntry | null;
+  endFrameEntry?: MediaUploadEntry | null;
+  // ── Upload status flags ──
+  isAnyUploading?: boolean;
+  hasAnyFailed?: boolean;
+  // ── Remove callbacks (from hook) ──
+  onRemoveImage?: (idx: number) => void;
+  onRemoveVideo?: () => void;
+  onRemoveAudio?: () => void;
+  onRemoveFile?: (idx: number) => void;
+  onRemoveStartFrame?: () => void;
+  onRemoveEndFrame?: () => void;
+  // ── Retry callbacks (from hook) ──
+  onRetryImage?: (idx: number) => void;
+  onRetryVideo?: () => void;
+  onRetryAudio?: () => void;
+  onRetryStartFrame?: () => void;
+  onRetryEndFrame?: () => void;
   selectedModel: any;
   modelSettings: any;
   handleSettingsChange: (settings: any) => void;
@@ -77,22 +109,15 @@ interface ChatInputAreaProps {
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   videoFileInputRef: React.RefObject<HTMLInputElement>;
   onVideoFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  attachedVideo: string | null;
-  setAttachedVideo: React.Dispatch<React.SetStateAction<string | null>>;
-  startFrame: string | null;
-  setStartFrame: React.Dispatch<React.SetStateAction<string | null>>;
-  endFrame: string | null;
-  setEndFrame: React.Dispatch<React.SetStateAction<string | null>>;
-  attachedAudio: string | null;
-  setAttachedAudio: React.Dispatch<React.SetStateAction<string | null>>;
+  isUploadingVideo: boolean;
   isUploadingAudio: boolean;
   audioFileInputRef: React.RefObject<HTMLInputElement>;
   onAudioFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  isUploadingVideo: boolean;
   documentFileInputRef?: React.RefObject<HTMLInputElement>;
   onDocumentFileChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  attachedFiles?: { name: string; type: string; data: string }[];
-  setAttachedFiles?: React.Dispatch<React.SetStateAction<{ name: string; type: string; data: string }[]>>;
+  // Frame change handlers (defined in parent, passed as props)
+  onStartFrameChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onEndFrameChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   isUploadingFile?: boolean;
   chatTextareaRef: React.RefObject<HTMLTextAreaElement>;
   adjustTextareaHeight: (el: HTMLTextAreaElement) => void;
@@ -121,7 +146,30 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   pinnedContexts,
   setPinnedContexts,
   attachedImages,
-  setAttachedImages,
+  attachedVideo,
+  attachedAudio,
+  attachedFiles = [],
+  startFrame,
+  endFrame,
+  imageUploadEntries = [],
+  videoUploadEntry,
+  audioUploadEntry,
+  fileUploadEntries = [],
+  startFrameEntry,
+  endFrameEntry,
+  isAnyUploading = false,
+  hasAnyFailed = false,
+  onRemoveImage,
+  onRemoveVideo,
+  onRemoveAudio,
+  onRemoveFile,
+  onRemoveStartFrame,
+  onRemoveEndFrame,
+  onRetryImage,
+  onRetryVideo,
+  onRetryAudio,
+  onRetryStartFrame,
+  onRetryEndFrame,
   selectedModel,
   modelSettings,
   handleSettingsChange,
@@ -143,20 +191,12 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   onFileChange,
   videoFileInputRef,
   onVideoFileChange,
-  attachedVideo,
-  setAttachedVideo,
-  attachedAudio,
-  setAttachedAudio,
-  startFrame,
-  setStartFrame,
-  endFrame,
-  setEndFrame,
   isUploadingVideo,
   isUploadingAudio,
   documentFileInputRef,
   onDocumentFileChange,
-  attachedFiles = [],
-  setAttachedFiles,
+  onStartFrameChange,
+  onEndFrameChange,
   isUploadingFile,
   audioFileInputRef,
   onAudioFileChange,
@@ -175,6 +215,21 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   const [showWarning, setShowWarning] = useState(true);
   const pathname = usePathname();
   const showShinyBorder = pathname === "/generate";
+
+  const hasAnyMediaCapability = !!(
+    selectedModel?.mediaCapabilities?.image?.startFrame ||
+    selectedModel?.mediaCapabilities?.image?.endFrame ||
+    selectedModel?.mediaCapabilities?.image?.acceptsInput ||
+    selectedModel?.mediaCapabilities?.image?.optional ||
+    selectedModel?.mediaCapabilities?.image?.multipleImages ||
+    selectedModel?.mediaCapabilities?.video?.acceptsInput ||
+    selectedModel?.mediaCapabilities?.video?.optional ||
+    selectedModel?.mediaCapabilities?.audio?.acceptsInput ||
+    selectedModel?.mediaCapabilities?.audio?.optional ||
+    selectedModel?.mediaCapabilities?.file?.acceptsInput ||
+    selectedModel?.mediaCapabilities?.file?.optional ||
+    selectedModel?.mediaCapabilities?.file?.multipleFiles
+  );
 
   useEffect(() => {
     setShowWarning(true);
@@ -210,23 +265,21 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   const handleStartFrameUpload = () => startFrameRef.current?.click();
   const handleEndFrameUpload = () => endFrameRef.current?.click();
 
-  const onStartFrameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Frame change handlers — use props if provided (from parent hook), fallback to local
+  const _localStartFrameChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onloadend = () => setStartFrame(reader.result as string);
-    reader.readAsDataURL(file);
+    // Fallback local handler (should not be reached when props are passed)
+    e.target.value = "";
+  };
+  const _localEndFrameChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
     e.target.value = "";
   };
 
-  const onEndFrameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onloadend = () => setEndFrame(reader.result as string);
-    reader.readAsDataURL(file);
-    e.target.value = "";
-  };
+  const _onStartFrameChange = onStartFrameChange ?? _localStartFrameChange;
+  const _onEndFrameChange = onEndFrameChange ?? _localEndFrameChange;
 
   // ─── Extract Aspect Ratio Setting ───────────────────────────────────────
   const aspectRatioSetting = Array.isArray(selectedModel?.settings)
@@ -951,14 +1004,14 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
         ref={startFrameRef}
         className="hidden"
         accept="image/*"
-        onChange={onStartFrameChange}
+        onChange={_onStartFrameChange}
       />
       <input
         type="file"
         ref={endFrameRef}
         className="hidden"
         accept="image/*"
-        onChange={onEndFrameChange}
+        onChange={_onEndFrameChange}
       />
 
       {/* ── WARNING FOR SENSITIVE MODELS (FLOATING ABOVE) ── */}
@@ -1143,7 +1196,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();
-                      if (!isGenerating && prompt.trim())
+                      if (!isGenerating && !isAnyUploading && !hasAnyFailed && prompt.trim())
                         handleGenerateWrapper();
                     }
                   }}
@@ -1272,7 +1325,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                   <div className="relative flex-shrink-0 group/img">
                     <img
                       src={startFrame}
-                      className="h-12 w-12 object-cover rounded-lg border border-emerald-500/40"
+                      className={cn(
+                        "h-12 w-12 object-cover rounded-lg border",
+                        startFrameEntry?.status === "failed" ? "border-red-500/60" : "border-emerald-500/40",
+                      )}
                       alt="Start Frame"
                     />
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -1280,8 +1336,22 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                         First
                       </div>
                     </div>
+                    {startFrameEntry?.status === "uploading" && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-lg pointer-events-none">
+                        <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
+                      </div>
+                    )}
+                    {startFrameEntry?.status === "failed" && (
+                      <button
+                        onClick={() => onRetryStartFrame?.()}
+                        className="absolute bottom-0.5 right-0.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow-md hover:bg-red-600 transition-colors"
+                        title="Retry upload"
+                      >
+                        <RefreshCw className="w-3 h-3" />
+                      </button>
+                    )}
                     <button
-                      onClick={() => setStartFrame(null)}
+                      onClick={() => onRemoveStartFrame ? onRemoveStartFrame() : undefined}
                       className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/img:opacity-100 transition-opacity"
                     >
                       <X className="w-2.5 h-2.5" />
@@ -1292,7 +1362,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                   <div className="relative flex-shrink-0 group/img">
                     <img
                       src={endFrame}
-                      className="h-12 w-12 object-cover rounded-lg border border-emerald-500/40"
+                      className={cn(
+                        "h-12 w-12 object-cover rounded-lg border",
+                        endFrameEntry?.status === "failed" ? "border-red-500/60" : "border-emerald-500/40",
+                      )}
                       alt="End Frame"
                     />
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -1300,31 +1373,76 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                         Last
                       </div>
                     </div>
+                    {endFrameEntry?.status === "uploading" && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-lg pointer-events-none">
+                        <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
+                      </div>
+                    )}
+                    {endFrameEntry?.status === "failed" && (
+                      <button
+                        onClick={() => onRetryEndFrame?.()}
+                        className="absolute bottom-0.5 right-0.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow-md hover:bg-red-600 transition-colors"
+                        title="Retry upload"
+                      >
+                        <RefreshCw className="w-3 h-3" />
+                      </button>
+                    )}
                     <button
-                      onClick={() => setEndFrame(null)}
+                      onClick={() => onRemoveEndFrame ? onRemoveEndFrame() : undefined}
                       className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/img:opacity-100 transition-opacity"
                     >
                       <X className="w-2.5 h-2.5" />
                     </button>
                   </div>
                 )}
-                {attachedImages.map((img, idx) => (
-                  <div key={idx} className="relative flex-shrink-0 group/img">
-                    <img
-                      src={img}
-                      className="h-12 w-12 object-cover rounded-lg border border-border"
-                      alt=""
-                    />
-                    <button
-                      onClick={() =>
-                        setAttachedImages((p) => p.filter((_, i) => i !== idx))
-                      }
-                      className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/img:opacity-100 transition-opacity"
-                    >
-                      <X className="w-2.5 h-2.5" />
-                    </button>
-                  </div>
-                ))}
+                {attachedImages.map((img, idx) => {
+                  const entry = imageUploadEntries[idx];
+                  const status = entry?.status ?? "uploaded";
+                  return (
+                    <div key={idx} className="relative flex-shrink-0 group/img">
+                      <img
+                        src={img}
+                        className={cn(
+                          "h-12 w-12 object-cover rounded-lg border",
+                          status === "failed"
+                            ? "border-red-500/60"
+                            : status === "uploading"
+                              ? "border-primary/40 opacity-70"
+                              : "border-border",
+                        )}
+                        alt=""
+                      />
+                      {/* Uploading overlay */}
+                      {status === "uploading" && (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-lg pointer-events-none">
+                          <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
+                        </div>
+                      )}
+                      {/* Uploaded checkmark (brief) */}
+                      {status === "uploaded" && entry?.uploadedUrl && (
+                        <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none">
+                          <CheckCircle2 className="w-2.5 h-2.5 text-white" />
+                        </div>
+                      )}
+                      {/* Failed: retry button */}
+                      {status === "failed" && (
+                        <button
+                          onClick={() => onRetryImage?.(idx)}
+                          className="absolute bottom-0.5 right-0.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow-md hover:bg-red-600 transition-colors"
+                          title="Retry upload"
+                        >
+                          <RefreshCw className="w-3 h-3" />
+                        </button>
+                      )}
+                      <button
+                        onClick={() => onRemoveImage ? onRemoveImage(idx) : undefined}
+                        className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/img:opacity-100 transition-opacity"
+                      >
+                        <X className="w-2.5 h-2.5" />
+                      </button>
+                    </div>
+                  );
+                })}
                 {attachedVideo && (
                   <div className="relative flex-shrink-0 group/vid">
                     <video
@@ -1338,7 +1456,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                       </div>
                     </div>
                     <button
-                      onClick={() => setAttachedVideo(null)}
+                      onClick={() => onRemoveVideo ? onRemoveVideo() : undefined}
                       className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/vid:opacity-100 transition-opacity"
                     >
                       <X className="w-2.5 h-2.5" />
@@ -1359,7 +1477,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                       <Music className="w-5 h-5 text-orange-400" />
                     </div>
                     <button
-                      onClick={() => setAttachedAudio(null)}
+                      onClick={() => onRemoveAudio ? onRemoveAudio() : undefined}
                       className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/aud:opacity-100 transition-opacity"
                     >
                       <X className="w-2.5 h-2.5" />
@@ -1374,27 +1492,31 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     </span>
                   </div>
                 )}
-                {attachedFiles.map((file, idx) => (
-                  <div key={idx} className="relative flex-shrink-0 group/doc">
-                    <div className="h-12 w-16 rounded-lg border border-blue-500/40 bg-black flex items-center justify-center">
-                      <FileText className="w-5 h-5 text-blue-400" />
+                {attachedFiles.map((file, idx) => {
+                  const fEntry = fileUploadEntries[idx];
+                  const fStatus = fEntry?.status ?? "uploaded";
+                  return (
+                    <div key={idx} className="relative flex-shrink-0 group/doc">
+                      <div className={cn(
+                        "h-12 w-16 rounded-lg border flex items-center justify-center",
+                        fStatus === "failed" ? "border-red-500/60 bg-red-900/20" : "border-blue-500/40 bg-black",
+                      )}>
+                        <FileText className="w-5 h-5 text-blue-400" />
+                      </div>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none p-1">
+                        <span className="text-[8px] text-white/80 truncate w-full text-center mt-4">
+                          {file.name}
+                        </span>
+                      </div>
+                      <button
+                        onClick={() => onRemoveFile ? onRemoveFile(idx) : undefined}
+                        className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/doc:opacity-100 transition-opacity"
+                      >
+                        <X className="w-2.5 h-2.5" />
+                      </button>
                     </div>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none p-1">
-                      <span className="text-[8px] text-white/80 truncate w-full text-center mt-4">
-                        {file.name}
-                      </span>
-                    </div>
-                    <button
-                      onClick={() =>
-                        setAttachedFiles &&
-                        setAttachedFiles((p) => p.filter((_, i) => i !== idx))
-                      }
-                      className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/doc:opacity-100 transition-opacity"
-                    >
-                      <X className="w-2.5 h-2.5" />
-                    </button>
-                  </div>
-                ))}
+                  );
+                })}
                 {isUploadingFile && (
                   <div className="h-12 w-16 rounded-lg border border-blue-500/30 bg-blue-500/10 flex flex-col items-center justify-center gap-1 flex-shrink-0">
                     <Loader2 className="w-3.5 h-3.5 text-blue-500 animate-spin" />
@@ -1454,34 +1576,20 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                       <TooltipTrigger asChild>
                         <DropdownMenuTrigger asChild>
                           <button
-                            disabled={
-                              !selectedModel ||
-                              (!selectedModel?.mediaCapabilities?.image?.acceptsInput &&
-                                !selectedModel?.mediaCapabilities?.image?.optional &&
-                                !selectedModel?.mediaCapabilities?.image?.multipleImages &&
-                                !selectedModel?.mediaCapabilities?.video?.acceptsInput &&
-                                !selectedModel?.mediaCapabilities?.video?.optional &&
-                                !selectedModel?.mediaCapabilities?.audio?.acceptsInput &&
-                                !selectedModel?.mediaCapabilities?.audio?.optional &&
-                                !selectedModel?.mediaCapabilities?.image?.startFrame &&
-                                !selectedModel?.mediaCapabilities?.image?.endFrame &&
-                                selectedModel?.type !== 'text' && 
-                                selectedModel?.type !== 'vision')
-                            }
+                            disabled={!selectedModel || !hasAnyMediaCapability}
+                            onPointerDown={(e) => {
+                              if (!selectedModel || !hasAnyMediaCapability) {
+                                e.preventDefault();
+                              }
+                            }}
+                            onClick={(e) => {
+                              if (!selectedModel || !hasAnyMediaCapability) {
+                                e.preventDefault();
+                              }
+                            }}
                             className={cn(
                               "flex items-center justify-center w-7 h-7 rounded-lg border transition-all shrink-0",
-                              !selectedModel ||
-                                (!selectedModel?.mediaCapabilities?.image?.acceptsInput &&
-                                  !selectedModel?.mediaCapabilities?.image?.optional &&
-                                  !selectedModel?.mediaCapabilities?.image?.multipleImages &&
-                                  !selectedModel?.mediaCapabilities?.video?.acceptsInput &&
-                                  !selectedModel?.mediaCapabilities?.video?.optional &&
-                                  !selectedModel?.mediaCapabilities?.audio?.acceptsInput &&
-                                  !selectedModel?.mediaCapabilities?.audio?.optional &&
-                                  !selectedModel?.mediaCapabilities?.image?.startFrame &&
-                                  !selectedModel?.mediaCapabilities?.image?.endFrame &&
-                                  selectedModel?.type !== 'text' && 
-                                  selectedModel?.type !== 'vision')
+                              !selectedModel || !hasAnyMediaCapability
                                 ? "bg-white/[0.02] border-white/[0.06] text-muted-foreground/40 cursor-not-allowed"
                                 : "bg-white/[0.04] hover:bg-white/[0.09] border-white/10 text-muted-foreground hover:text-foreground",
                             )}
@@ -1495,7 +1603,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                       </TooltipContent>
                     </Tooltip>
 
-                    {selectedModel && (
+                    {selectedModel && hasAnyMediaCapability && (
                       <DropdownMenuContent
                         align="start"
                         className="w-48 bg-[#1a1a24] border-white/[0.08] text-foreground"
@@ -1812,10 +1920,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     <TooltipTrigger asChild>
                       <button
                         onClick={handleGenerateWrapper}
-                        disabled={!prompt.trim() || !selectedModel}
+                        disabled={!prompt.trim() || !selectedModel || isAnyUploading || hasAnyFailed}
                         className={cn(
                           "flex items-center justify-center w-8 h-8 rounded-full transition-all duration-200 shrink-0",
-                          !prompt.trim() || !selectedModel
+                          !prompt.trim() || !selectedModel || isAnyUploading || hasAnyFailed
                             ? "bg-white/[0.04] text-white/20 border border-white/5 cursor-not-allowed"
                             : "bg-primary text-primary-foreground shadow-md shadow-primary/30 hover:shadow-primary/50 hover:brightness-110 active:scale-95",
                         )}
@@ -1826,9 +1934,13 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     <TooltipContent side="top" sideOffset={8}>
                       {!selectedModel
                         ? "Select a model first"
-                        : !prompt.trim()
-                          ? "Type a prompt first"
-                          : "Generate"}
+                        : isAnyUploading
+                          ? "Waiting for uploads to complete…"
+                          : hasAnyFailed
+                            ? "Some uploads failed — retry or remove them to continue"
+                            : !prompt.trim()
+                              ? "Type a prompt first"
+                              : "Generate"}
                     </TooltipContent>
                   </Tooltip>
                 )}
@@ -1923,7 +2035,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                   <div className="relative flex-shrink-0">
                     <img
                       src={startFrame}
-                      className="h-14 w-14 object-cover rounded-xl border border-emerald-500/40"
+                      className={cn(
+                        "h-14 w-14 object-cover rounded-xl border",
+                        startFrameEntry?.status === "failed" ? "border-red-500/60" : "border-emerald-500/40",
+                      )}
                       alt="Start Frame"
                     />
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -1931,8 +2046,21 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                         First
                       </div>
                     </div>
+                    {startFrameEntry?.status === "uploading" && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-xl pointer-events-none">
+                        <Loader2 className="w-4 h-4 text-white animate-spin" />
+                      </div>
+                    )}
+                    {startFrameEntry?.status === "failed" && (
+                      <button
+                        onClick={() => onRetryStartFrame?.()}
+                        className="absolute bottom-1 right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center"
+                      >
+                        <RefreshCw className="w-3 h-3" />
+                      </button>
+                    )}
                     <button
-                      onClick={() => setStartFrame(null)}
+                      onClick={() => onRemoveStartFrame ? onRemoveStartFrame() : undefined}
                       className="absolute -top-2 -right-2 bg-destructive text-white rounded-full p-0.5 shadow-md"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -1943,7 +2071,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                   <div className="relative flex-shrink-0">
                     <img
                       src={endFrame}
-                      className="h-14 w-14 object-cover rounded-xl border border-emerald-500/40"
+                      className={cn(
+                        "h-14 w-14 object-cover rounded-xl border",
+                        endFrameEntry?.status === "failed" ? "border-red-500/60" : "border-emerald-500/40",
+                      )}
                       alt="End Frame"
                     />
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -1951,31 +2082,64 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                         Last
                       </div>
                     </div>
+                    {endFrameEntry?.status === "uploading" && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-xl pointer-events-none">
+                        <Loader2 className="w-4 h-4 text-white animate-spin" />
+                      </div>
+                    )}
+                    {endFrameEntry?.status === "failed" && (
+                      <button
+                        onClick={() => onRetryEndFrame?.()}
+                        className="absolute bottom-1 right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center"
+                      >
+                        <RefreshCw className="w-3 h-3" />
+                      </button>
+                    )}
                     <button
-                      onClick={() => setEndFrame(null)}
+                      onClick={() => onRemoveEndFrame ? onRemoveEndFrame() : undefined}
                       className="absolute -top-2 -right-2 bg-destructive text-white rounded-full p-0.5 shadow-md"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 )}
-                {attachedImages.map((img, idx) => (
-                  <div key={idx} className="relative flex-shrink-0">
-                    <img
-                      src={img}
-                      className="h-14 w-14 object-cover rounded-xl border border-border"
-                      alt=""
-                    />
-                    <button
-                      onClick={() =>
-                        setAttachedImages((p) => p.filter((_, i) => i !== idx))
-                      }
-                      className="absolute -top-2 -right-2 bg-destructive text-white rounded-full p-0.5 shadow-md text-bold"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
+                {attachedImages.map((img, idx) => {
+                  const mEntry = imageUploadEntries[idx];
+                  const mStatus = mEntry?.status ?? "uploaded";
+                  return (
+                    <div key={idx} className="relative flex-shrink-0">
+                      <img
+                        src={img}
+                        className={cn(
+                          "h-14 w-14 object-cover rounded-xl border",
+                          mStatus === "failed" ? "border-red-500/60" : "border-border",
+                          mStatus === "uploading" && "opacity-70",
+                        )}
+                        alt=""
+                      />
+                      {mStatus === "uploading" && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-xl pointer-events-none">
+                          <Loader2 className="w-4 h-4 text-white animate-spin" />
+                        </div>
+                      )}
+                      {mStatus === "failed" && (
+                        <button
+                          onClick={() => onRetryImage?.(idx)}
+                          className="absolute bottom-1 right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow-md"
+                          title="Retry"
+                        >
+                          <RefreshCw className="w-3 h-3" />
+                        </button>
+                      )}
+                      <button
+                        onClick={() => onRemoveImage ? onRemoveImage(idx) : undefined}
+                        className="absolute -top-2 -right-2 bg-destructive text-white rounded-full p-0.5 shadow-md text-bold"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  );
+                })}
                 {attachedVideo && (
                   <div className="relative flex-shrink-0">
                     <video
@@ -1989,7 +2153,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                       </div>
                     </div>
                     <button
-                      onClick={() => setAttachedVideo(null)}
+                      onClick={() => onRemoveVideo ? onRemoveVideo() : undefined}
                       className="absolute -top-1.5 -right-1.5 bg-destructive text-white rounded-full p-0.5 shadow-md"
                     >
                       <X className="w-3 h-3" />
@@ -2010,7 +2174,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                       <Music className="w-6 h-6 text-orange-400" />
                     </div>
                     <button
-                      onClick={() => setAttachedAudio(null)}
+                      onClick={() => onRemoveAudio ? onRemoveAudio() : undefined}
                       className="absolute -top-1.5 -right-1.5 bg-destructive text-white rounded-full p-0.5 shadow-md"
                     >
                       <X className="w-3 h-3" />
@@ -2036,10 +2200,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                       </span>
                     </div>
                     <button
-                      onClick={() =>
-                        setAttachedFiles &&
-                        setAttachedFiles((p) => p.filter((_, i) => i !== idx))
-                      }
+                      onClick={() => onRemoveFile ? onRemoveFile(idx) : undefined}
                       className="absolute -top-1.5 -right-1.5 bg-destructive text-white rounded-full p-0.5 shadow-md"
                     >
                       <X className="w-3 h-3" />
@@ -2150,8 +2311,20 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 {/* + button — opens action sheet */}
                 <div className="flex flex-col items-center justify-center shrink-0 mb-0.5 ml-0.5 relative">
                   <button
-                    onClick={() => setShowMobilePlusMenu(true)}
-                    className="flex items-center justify-center w-12 h-12 rounded-full text-foreground hover:text-foreground hover:bg-white/[0.05] active:scale-95 transition-all"
+                    disabled={!selectedModel || !hasAnyMediaCapability}
+                    onClick={(e) => {
+                      if (!selectedModel || !hasAnyMediaCapability) {
+                        e.preventDefault();
+                        return;
+                      }
+                      setShowMobilePlusMenu(true);
+                    }}
+                    className={cn(
+                      "flex items-center justify-center w-12 h-12 rounded-full transition-all",
+                      !selectedModel || !hasAnyMediaCapability
+                        ? "text-muted-foreground/40 cursor-not-allowed bg-transparent"
+                        : "text-foreground hover:text-foreground hover:bg-white/[0.05] active:scale-95"
+                    )}
                   >
                     <Plus className="w-8 h-8" />
                   </button>
@@ -2199,7 +2372,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && !e.shiftKey) {
                         e.preventDefault();
-                        if (!isGenerating && prompt.trim())
+                        if (!isGenerating && !isAnyUploading && !hasAnyFailed && prompt.trim())
                           handleGenerateWrapper();
                       }
                     }}
@@ -2235,7 +2408,13 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 ) : prompt.trim() ? (
                   <button
                     onClick={handleGenerateWrapper}
-                    className="flex items-center justify-center w-12 h-12 rounded-full bg-primary text-primary-foreground active:scale-95 transition-all shrink-0 mb-0.5 mr-0.5 shadow-md shadow-primary/20"
+                    disabled={isAnyUploading || hasAnyFailed}
+                    className={cn(
+                      "flex items-center justify-center w-12 h-12 rounded-full active:scale-95 transition-all shrink-0 mb-0.5 mr-0.5 shadow-md shadow-primary/20",
+                      isAnyUploading || hasAnyFailed
+                        ? "bg-white/10 text-white/30 cursor-not-allowed"
+                        : "bg-primary text-primary-foreground",
+                    )}
                   >
                     <ArrowUp className="w-7 h-7" />
                   </button>

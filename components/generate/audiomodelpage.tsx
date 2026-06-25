@@ -32,6 +32,7 @@ import ModelApiDropdown from "@/components/ui/ModelApiDropdown";
 import ModelShareButton from "@/components/ui/ModelShareButton";
 import ModelPageSkeleton from "@/components/ui/ModelPageSkeleton";
 import ImageUploader from "@/components/ui/ImageUploader";
+import { useMediaUploadState } from "@/hooks/useMediaUploadState";
 
 export interface Model {
   settings: any;
@@ -132,7 +133,22 @@ const AudioModelDetails = () => {
   const type = "audio";
   const { slug } = useParams();
   const [prompt, setPrompt] = React.useState("");
-  const [base64Image, setBase64Image] = useState<string | null>(null);
+
+  const {
+    images,
+    isAnyUploading,
+    hasAnyFailed,
+    uploadedImageUrls,
+    uploadedVideoUrl,
+    uploadedAudioUrl,
+    uploadedStartFrameUrl,
+    uploadedEndFrameUrl,
+    attachedFiles: hookAttachedFiles,
+    addImages,
+    removeImage,
+    clearAll,
+  } = useMediaUploadState();
+
   const [isSingleImageOpen, setIsSingleImageOpen] = useState(false);
 
   const { user: ctxUser, isLoadingUser: userLoading } = useUser();
@@ -366,6 +382,81 @@ const AudioModelDetails = () => {
 
     if (!requireAuth("signin")) return;
 
+    const missingInputs: string[] = [];
+
+    const allImages = uploadedImageUrls;
+    const modelSupportsFrames = model?.mediaCapabilities?.image?.startFrame || model?.mediaCapabilities?.image?.endFrame;
+    const hasAnyFrameOrImage = allImages.length > 0 || uploadedStartFrameUrl || uploadedEndFrameUrl;
+
+    // 1. Multiple Images Requirement
+    if (
+      model?.mediaCapabilities?.image?.multipleImages &&
+      !model?.mediaCapabilities?.image?.optional &&
+      allImages.length === 0 &&
+      !hasAnyFrameOrImage
+    ) {
+      missingInputs.push(modelSupportsFrames ? "at least one image, first frame, or last frame" : "at least one image");
+    }
+    // 2. Single Image Requirement
+    else if (
+      model?.mediaCapabilities?.image?.acceptsInput &&
+      !model?.mediaCapabilities?.image?.optional &&
+      !model?.mediaCapabilities?.image?.multipleImages &&
+      allImages.length === 0 &&
+      !(modelSupportsFrames && hasAnyFrameOrImage)
+    ) {
+      missingInputs.push(modelSupportsFrames ? "a reference image, first frame, or last frame" : "an image");
+    }
+
+    // 3. Video Requirement
+    if (
+      model?.mediaCapabilities?.video?.acceptsInput &&
+      !model?.mediaCapabilities?.video?.optional &&
+      !uploadedVideoUrl
+    ) {
+      missingInputs.push("a video");
+    }
+
+    // 4. Audio Requirement
+    if (
+      model?.mediaCapabilities?.audio?.acceptsInput &&
+      !model?.mediaCapabilities?.audio?.optional &&
+      !uploadedAudioUrl
+    ) {
+      missingInputs.push("audio");
+    }
+
+    // 5. File Requirement
+    if (
+      model?.mediaCapabilities?.file?.acceptsInput &&
+      !model?.mediaCapabilities?.file?.optional &&
+      (!hookAttachedFiles || hookAttachedFiles.length === 0)
+    ) {
+      if (model?.mediaCapabilities?.file?.multipleFiles) {
+        missingInputs.push("at least one document");
+      } else {
+        missingInputs.push("a document");
+      }
+    }
+
+    if (missingInputs.length > 0) {
+      let errorMessage = "This model requires ";
+      if (missingInputs.length === 1) {
+        errorMessage += missingInputs[0] + ".";
+      } else if (missingInputs.length === 2) {
+        errorMessage += missingInputs[0] + " and " + missingInputs[1] + ".";
+      } else {
+        errorMessage +=
+          missingInputs.slice(0, -1).join(", ") +
+          ", and " +
+          missingInputs[missingInputs.length - 1] +
+          ".";
+      }
+      errorMessage += " Please upload the required media to continue.";
+      toast.error(errorMessage);
+      return;
+    }
+
     try {
       setSpinLoading(true);
 
@@ -373,7 +464,7 @@ const AudioModelDetails = () => {
       const formObject = Object.fromEntries(formData.entries());
       const selectedFields = {
         prompt: prompt || (formObject.prompt as string) || "",
-        ...(base64Image ? { image: base64Image } : {}),
+        ...(uploadedImageUrls.length > 0 ? { image: uploadedImageUrls[0] } : {}),
       };
 
       const modelSettingsWithSeed = modelSettings
@@ -796,13 +887,15 @@ const AudioModelDetails = () => {
                         onToggle={() =>
                           setIsSingleImageOpen(!isSingleImageOpen)
                         }
-                        hasValue={!!base64Image}
-                        onRemove={() => setBase64Image(null)}
+                        hasValue={images.length > 0}
+                        onRemove={() => clearAll()}
                       >
                         <ImageUploader
                           model={model}
-                          setBase64Image={setBase64Image}
-                          base64Image={base64Image}
+                          onFileSelect={(file) => addImages([file], model)}
+                          uploadEntry={images[0]}
+                          setBase64Image={() => {}}
+                          base64Image=""
                         />
                       </UploaderAccordion>
                     )}
@@ -854,6 +947,7 @@ const AudioModelDetails = () => {
                   type="button"
                   onClick={() => {
                     setPrompt("");
+                    clearAll();
                     setModelSettings({});
                   }}
                   variant="outline"
@@ -864,7 +958,7 @@ const AudioModelDetails = () => {
                 <Button
                   form="pg-form"
                   type="submit"
-                  disabled={spinLoading || userLoading}
+                  disabled={spinLoading || userLoading || isAnyUploading || hasAnyFailed}
                   variant="gradient"
                   className="flex items-center gap-2 px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
@@ -873,11 +967,15 @@ const AudioModelDetails = () => {
                   ) : (
                     <Play className="w-3 h-3 fill-current" />
                   )}
-                  {userLoading
+                  {isCostLoading
                     ? "Loading..."
                     : spinLoading
                       ? "Generating..."
-                      : "RUN"}
+                      : isAnyUploading
+                        ? "Uploading..."
+                        : hasAnyFailed
+                          ? "Upload Failed"
+                          : "RUN"}
                 </Button>
               </div>
             </div>

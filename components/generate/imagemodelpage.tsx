@@ -23,6 +23,7 @@ import {
   SingleFrameUploader,
   MultiImageUploader,
 } from "@/components/ui/FrameImageUploader";
+import { useMediaUploadState } from "@/hooks/useMediaUploadState";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
@@ -170,18 +171,37 @@ const ImageModelDetails = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const type = "image";
   const { slug } = useParams();
-  const [base64Image, setBase64Image] = useState<string | null>(null);
+  
+  const {
+    images,
+    startFrame: startFrameEntry,
+    endFrame: endFrameEntry,
+    isAnyUploading,
+    hasAnyFailed,
+    uploadedImageUrls,
+    uploadedVideoUrl,
+    uploadedAudioUrl,
+    uploadedStartFrameUrl,
+    uploadedEndFrameUrl,
+    attachedFiles: hookAttachedFiles,
+    addImages,
+    addStartFrame,
+    addEndFrame,
+    addFiles,
+    removeImage,
+    removeStartFrame,
+    removeEndFrame,
+    removeFile,
+    clearAll,
+  } = useMediaUploadState();
+
   const [isSingleImageOpen, setIsSingleImageOpen] = useState(false);
   const [isRefImagesOpen, setIsRefImagesOpen] = useState(false);
   const [isStartFrameOpen, setIsStartFrameOpen] = useState(false);
   const [isEndFrameOpen, setIsEndFrameOpen] = useState(false);
   const [isDocumentOpen, setIsDocumentOpen] = useState(false);
-  const [multipleImages, setMultipleImages] = useState<string[]>([]);
-  const [startFrame, setStartFrame] = useState<string | null>(null);
-  const [endFrame, setEndFrame] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [prompt, setPrompt] = React.useState("");
-  const [attachedFiles, setAttachedFiles] = useState<{name: string, type: string, data: string}[]>([]);
   const documentFileInputRef = useRef<HTMLInputElement>(null);
   const { user: checkUser, isLoadingUser: userLoading } = useUser();
   const [modelSettings, setModelSettings] = useState<
@@ -392,51 +412,78 @@ const ImageModelDetails = () => {
     setOutput("");
     if (!requireAuth("signin")) return;
 
-    const fileCaps = model?.mediaCapabilities?.file;
-    const fileRequired = fileCaps?.acceptsInput && !fileCaps?.optional;
+    const missingInputs: string[] = [];
 
-    if (fileRequired && attachedFiles.length === 0) {
-      toast.error("Please upload a document to use this model.");
-      return;
-    }
+    const allImages = uploadedImageUrls;
+    const modelSupportsFrames = model?.mediaCapabilities?.image?.startFrame || model?.mediaCapabilities?.image?.endFrame;
+    const hasAnyFrameOrImage = allImages.length > 0 || uploadedStartFrameUrl || uploadedEndFrameUrl;
 
-    // Only show errors for fields that are explicitly required
-    // (acceptsInput = true AND optional = false/undefined).
-    const imageRequired =
-      model?.mediaCapabilities?.image?.acceptsInput &&
-      !model?.mediaCapabilities?.image?.optional;
-
+    // 1. Multiple Images Requirement
     if (
-      imageRequired &&
-      !model?.mediaCapabilities?.image?.multipleImages &&
-      !model?.mediaCapabilities?.image?.startFrame &&
-      !base64Image
-    ) {
-      toast.error("Please upload an image to use this model.");
-      return;
-    }
-    if (
-      imageRequired &&
       model?.mediaCapabilities?.image?.multipleImages &&
-      multipleImages.length === 0
+      !model?.mediaCapabilities?.image?.optional &&
+      allImages.length === 0 &&
+      !hasAnyFrameOrImage
     ) {
-      toast.error("Please upload at least one image.");
-      return;
+      missingInputs.push(modelSupportsFrames ? "at least one image, first frame, or last frame" : "at least one image");
     }
-    if (
-      imageRequired &&
-      model?.mediaCapabilities?.image?.startFrame &&
-      !startFrame
+    // 2. Single Image Requirement
+    else if (
+      model?.mediaCapabilities?.image?.acceptsInput &&
+      !model?.mediaCapabilities?.image?.optional &&
+      !model?.mediaCapabilities?.image?.multipleImages &&
+      allImages.length === 0 &&
+      !(modelSupportsFrames && hasAnyFrameOrImage)
     ) {
-      toast.error("Please upload a start frame image.");
-      return;
+      missingInputs.push(modelSupportsFrames ? "a reference image, first frame, or last frame" : "an image");
     }
+
+    // 3. Video Requirement
     if (
-      imageRequired &&
-      model?.mediaCapabilities?.image?.endFrame &&
-      !endFrame
+      model?.mediaCapabilities?.video?.acceptsInput &&
+      !model?.mediaCapabilities?.video?.optional &&
+      !uploadedVideoUrl
     ) {
-      toast.error("Please upload an end frame image.");
+      missingInputs.push("a video");
+    }
+
+    // 4. Audio Requirement
+    if (
+      model?.mediaCapabilities?.audio?.acceptsInput &&
+      !model?.mediaCapabilities?.audio?.optional &&
+      !uploadedAudioUrl
+    ) {
+      missingInputs.push("audio");
+    }
+
+    // 5. File Requirement
+    if (
+      model?.mediaCapabilities?.file?.acceptsInput &&
+      !model?.mediaCapabilities?.file?.optional &&
+      (!hookAttachedFiles || hookAttachedFiles.length === 0)
+    ) {
+      if (model?.mediaCapabilities?.file?.multipleFiles) {
+        missingInputs.push("at least one document");
+      } else {
+        missingInputs.push("a document");
+      }
+    }
+
+    if (missingInputs.length > 0) {
+      let errorMessage = "This model requires ";
+      if (missingInputs.length === 1) {
+        errorMessage += missingInputs[0] + ".";
+      } else if (missingInputs.length === 2) {
+        errorMessage += missingInputs[0] + " and " + missingInputs[1] + ".";
+      } else {
+        errorMessage +=
+          missingInputs.slice(0, -1).join(", ") +
+          ", and " +
+          missingInputs[missingInputs.length - 1] +
+          ".";
+      }
+      errorMessage += " Please upload the required media to continue.";
+      toast.error(errorMessage);
       return;
     }
 
@@ -445,15 +492,15 @@ const ImageModelDetails = () => {
       const formData = new FormData(e.currentTarget);
       const formObject = Object.fromEntries(formData.entries());
       const selectedFields = {
-        image: base64Image || undefined,
+        image: uploadedImageUrls[0] || undefined,
         prompt: prompt || formObject.prompt || "",
         ...(model?.mediaCapabilities?.image?.multipleImages &&
-          multipleImages.length > 0 && { images: multipleImages }),
+          uploadedImageUrls.length > 0 && { images: uploadedImageUrls }),
         ...(model?.mediaCapabilities?.image?.startFrame &&
-          startFrame && { startFrame }),
+          uploadedStartFrameUrl && { startFrame: uploadedStartFrameUrl }),
         ...(model?.mediaCapabilities?.image?.endFrame &&
-          endFrame && { endFrame }),
-        ...(attachedFiles.length > 0 && { files: attachedFiles }),
+          uploadedEndFrameUrl && { endFrame: uploadedEndFrameUrl }),
+        ...(hookAttachedFiles.length > 0 && { files: hookAttachedFiles }),
       };
       const modelSettingsWithSeed = modelSettings
         ? {
@@ -479,7 +526,7 @@ const ImageModelDetails = () => {
           body: JSON.stringify({
             obj: selectedFields,
             settings: modelSettingsWithSeed,
-            url: base64Image,
+            url: uploadedImageUrls[0] || undefined,
           }),
           credentials: "include",
         },
@@ -980,8 +1027,9 @@ const ImageModelDetails = () => {
                         >
                           <ImageUploader
                             model={model}
-                            setBase64Image={setBase64Image}
-                            base64Image={base64Image}
+                            onFileSelect={(file) => addImages([file], model)}
+                            uploadEntry={images[0]}
+                            setBase64Image={() => {}} // kept for backward compat safety
                           />
                         </UploaderAccordion>
                       )}
@@ -994,16 +1042,19 @@ const ImageModelDetails = () => {
                         required={model?.mediaCapabilities?.image?.acceptsInput && !model?.mediaCapabilities?.image?.optional}
                         isOpen={isRefImagesOpen}
                         onToggle={() => setIsRefImagesOpen(!isRefImagesOpen)}
-                        hasValue={multipleImages.length > 0}
-                        onRemove={() => setMultipleImages([])}
-                        disabled={!!startFrame || !!endFrame}
+                        hasValue={images.length > 0}
+                        onRemove={() => clearAll()}
+                        disabled={!!uploadedStartFrameUrl || !!uploadedEndFrameUrl}
                       >
                         <MultiImageUploader
                           maxCount={
                             model?.mediaCapabilities?.image?.maxInputImages ?? 4
                           }
-                          values={multipleImages}
-                          onChange={setMultipleImages}
+                          values={[]}
+                          onFilesSelect={(files) => addImages(files, model)}
+                          uploadEntries={images}
+                          onRemove={(idx) => removeImage(idx)}
+                          onChange={() => {}}
                           file="imagemodel"
                         />
                       </UploaderAccordion>
@@ -1017,15 +1068,17 @@ const ImageModelDetails = () => {
                         required={model?.mediaCapabilities?.image?.acceptsInput && !model?.mediaCapabilities?.image?.optional}
                         isOpen={isStartFrameOpen}
                         onToggle={() => setIsStartFrameOpen(!isStartFrameOpen)}
-                        hasValue={!!startFrame}
-                        onRemove={() => setStartFrame(null)}
-                        disabled={multipleImages.length > 0}
+                        hasValue={!!uploadedStartFrameUrl || !!startFrameEntry}
+                        onRemove={() => removeStartFrame()}
+                        disabled={images.length > 0}
                       >
                         <SingleFrameUploader
                           label="Start Frame"
                           required={!model?.mediaCapabilities?.image?.optional}
-                          value={startFrame}
-                          onChange={setStartFrame}
+                          value={null}
+                          onFileSelect={(file) => addStartFrame(file)}
+                          uploadEntry={startFrameEntry}
+                          onChange={() => removeStartFrame()}
                         />
                       </UploaderAccordion>
                     )}
@@ -1038,15 +1091,17 @@ const ImageModelDetails = () => {
                         required={model?.mediaCapabilities?.image?.acceptsInput && !model?.mediaCapabilities?.image?.optional}
                         isOpen={isEndFrameOpen}
                         onToggle={() => setIsEndFrameOpen(!isEndFrameOpen)}
-                        hasValue={!!endFrame}
-                        onRemove={() => setEndFrame(null)}
-                        disabled={multipleImages.length > 0}
+                        hasValue={!!uploadedEndFrameUrl || !!endFrameEntry}
+                        onRemove={() => removeEndFrame()}
+                        disabled={images.length > 0}
                       >
                         <SingleFrameUploader
                           label="End Frame"
                           required={!model?.mediaCapabilities?.image?.optional}
-                          value={endFrame}
-                          onChange={setEndFrame}
+                          value={null}
+                          onFileSelect={(file) => addEndFrame(file)}
+                          uploadEntry={endFrameEntry}
+                          onChange={() => removeEndFrame()}
                         />
                       </UploaderAccordion>
                     )}
@@ -1076,59 +1131,28 @@ const ImageModelDetails = () => {
                           onChange={async (e) => {
                             const files = Array.from(e.target.files || []);
                             if (!files.length) return;
-
-                            const maxFiles = model?.mediaCapabilities?.file?.multipleFiles
-                              ? model.mediaCapabilities.file.maxInputFiles || 5
-                              : 1;
-
-                            const remainingSlots = maxFiles - attachedFiles.length;
-                            if (remainingSlots <= 0) {
-                              toast.error(`You can only attach up to ${maxFiles} document(s).`);
-                              return;
-                            }
-
-                            const filesToProcess = files.slice(0, remainingSlots);
-                            const newAttachedFiles: { name: string; type: string; data: string }[] = [];
-
-                            for (const file of filesToProcess) {
-                              try {
-                                const dataUrl = await new Promise<string>((resolve, reject) => {
-                                  const reader = new FileReader();
-                                  reader.onload = (ev) => resolve(ev.target?.result as string);
-                                  reader.onerror = reject;
-                                  reader.readAsDataURL(file);
-                                });
-                                newAttachedFiles.push({
-                                  name: file.name,
-                                  type: file.type || "application/octet-stream",
-                                  data: dataUrl,
-                                });
-                              } catch (err) {
-                                toast.error(`Failed to read file: ${file.name}`);
-                              }
-                            }
-                            setAttachedFiles((prev) => [...prev, ...newAttachedFiles]);
+                            addFiles(files, model);
                             if (documentFileInputRef.current) {
                               documentFileInputRef.current.value = "";
                             }
                           }}
                           className="hidden"
                         />
-                        {attachedFiles.length > 0 ? (
+                        {hookAttachedFiles.length > 0 ? (
                           <div className="flex flex-col gap-2 mt-3">
-                            {attachedFiles.map((file, idx) => (
+                            {hookAttachedFiles.map((file, idx) => (
                               <div key={idx} className="flex items-center gap-2.5 bg-secondary/30 rounded p-2 text-xs">
                                 <span className="truncate flex-1 font-medium">{file.name}</span>
                                 <button
                                   type="button"
-                                  onClick={() => setAttachedFiles((prev) => prev.filter((_, i) => i !== idx))}
+                                  onClick={() => removeFile(idx)}
                                   className="text-red-500 hover:text-red-600 transition-colors px-1"
                                 >
                                   Remove
                                 </button>
                               </div>
                             ))}
-                            {!!model?.mediaCapabilities?.file?.multipleFiles && attachedFiles.length < (model.mediaCapabilities.file.maxInputFiles || 5) && (
+                            {!!model?.mediaCapabilities?.file?.multipleFiles && hookAttachedFiles.length < (model.mediaCapabilities.file.maxInputFiles || 5) && (
                               <button
                                 type="button"
                                 onClick={() => documentFileInputRef.current?.click()}
@@ -1201,7 +1225,7 @@ const ImageModelDetails = () => {
                     {JSON.stringify(
                       {
                         prompt,
-                        base64Image: base64Image ? "[base64 data]" : null,
+                        base64Image: images.length > 0 ? "[media data]" : null,
                         settings: modelSettings,
                       },
                       null,
@@ -1219,7 +1243,7 @@ const ImageModelDetails = () => {
                   type="button"
                   onClick={() => {
                     setPrompt("");
-                    setBase64Image(null);
+                    clearAll();
                     setModelSettings({});
                   }}
                   variant="outline"
@@ -1230,7 +1254,7 @@ const ImageModelDetails = () => {
                 <Button
                   form="pg-form"
                   type="submit"
-                  disabled={spinLoading || userLoading}
+                  disabled={spinLoading || userLoading || isAnyUploading || hasAnyFailed}
                   variant="gradient"
                   className="flex items-center gap-2 px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                 >
@@ -1243,7 +1267,11 @@ const ImageModelDetails = () => {
                     ? "Loading..."
                     : spinLoading
                       ? "Generating..."
-                      : "RUN"}
+                      : isAnyUploading
+                        ? "Uploading..."
+                        : hasAnyFailed
+                          ? "Upload Failed"
+                          : "RUN"}
                 </Button>
               </div>
               {/* Fixed overlay — confined to left card width/position */}
@@ -1259,7 +1287,7 @@ const ImageModelDetails = () => {
                     type="button"
                     onClick={() => {
                       setPrompt("");
-                      setBase64Image(null);
+                      clearAll();
                       setModelSettings({});
                     }}
                     variant="outline"
@@ -1270,7 +1298,7 @@ const ImageModelDetails = () => {
                   <Button
                     form="pg-form"
                     type="submit"
-                    disabled={spinLoading || userLoading}
+                    disabled={spinLoading || userLoading || isAnyUploading || hasAnyFailed}
                     variant="gradient"
                     className="flex items-center gap-2 px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                   >
@@ -1283,7 +1311,11 @@ const ImageModelDetails = () => {
                       ? "Loading..."
                       : spinLoading
                         ? "Generating..."
-                        : "RUN"}
+                        : isAnyUploading
+                          ? "Uploading..."
+                          : hasAnyFailed
+                            ? "Upload Failed"
+                            : "RUN"}
                   </Button>
                 </div>
               )}

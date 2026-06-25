@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
-import { AlertCircle, Check, ChevronDown, GripVertical, Globe, Lock, Tag, UploadCloud, X } from 'lucide-react'
+import { AlertCircle, Check, ChevronDown, GripVertical, Globe, Lock, Tag, UploadCloud, X, Loader2 } from 'lucide-react'
 import NextImage from 'next/image'
 
 interface Category { id: string | number; value: string; label: string }
@@ -23,6 +23,8 @@ interface Props {
   onValidationChange: (valid: boolean) => void
   hasAttemptedSubmit?: boolean
   isEdit?: boolean
+  isUploadingThumbnails?: boolean
+  setIsUploadingThumbnails?: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 const BACKEND = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
@@ -38,7 +40,7 @@ const Field = ({ label, required, error, hint, children }: { label: string; requ
   </div>
 )
 
-const Step3AppDetails: React.FC<Props> = ({ formData, setFormData, onValidationChange, hasAttemptedSubmit, isEdit }) => {
+const Step3AppDetails: React.FC<Props> = ({ formData, setFormData, onValidationChange, hasAttemptedSubmit, isEdit, isUploadingThumbnails, setIsUploadingThumbnails }) => {
   const [categories, setCategories] = useState<Category[]>([])
   const [tags,       setTags]       = useState<TagItem[]>([])
   const [tagSearch,  setTagSearch]  = useState('')
@@ -88,20 +90,93 @@ const Step3AppDetails: React.FC<Props> = ({ formData, setFormData, onValidationC
   }
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files; if (!files?.length) return
+    const files = e.target.files; if (!files?.length) return;
+    
+    const maxLimit = 4;
+    const currentCount = formData.images?.length || 0;
+    const allowedRemaining = maxLimit - currentCount;
+    
+    let filesToProcess = Array.from(files);
+    if (files.length > allowedRemaining) {
+      toast.error(`Maximum ${maxLimit} images allowed. Keeping first ${allowedRemaining}.`);
+      filesToProcess = filesToProcess.slice(0, Math.max(0, allowedRemaining));
+    }
+    
+    if (!filesToProcess.length) return;
+
+    setIsUploadingThumbnails?.(true);
+
     try {
-      const b64s = await Promise.all(Array.from(files).map((f) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result as string); r.onerror = () => rej(); r.readAsDataURL(f) })))
+      const b64s = await Promise.all(
+        filesToProcess.map(
+          (f) =>
+            new Promise<string>((res, rej) => {
+              const r = new FileReader();
+              r.onload = () => res(r.result as string);
+              r.onerror = () => rej();
+              r.readAsDataURL(f);
+            })
+        )
+      );
+
+      // Add temporary loading state
+      const tempImages = b64s.map((b64) => ({ image: "", preview: b64, status: "uploading" }));
+      
+      setFormData((p: any) => ({
+        ...p,
+        images: [...(p.images || []), ...tempImages],
+        imageString: [...(p.imageString || []), ...b64s],
+      }));
+      setErrors((p) => ({ ...p, images: '' }));
+
+      const uploadedImages = [];
+      
+      // Upload each file immediately
+      for (const file of filesToProcess) {
+        const fd = new FormData();
+        fd.append("file", file);
+        const uploadRes = await fetch(`${BACKEND}/api/media`, {
+          method: "POST",
+          body: fd,
+          credentials: "include",
+        });
+        if (!uploadRes.ok) {
+          throw new Error("Failed to upload thumbnail");
+        }
+        const uploadData = await uploadRes.json();
+        uploadedImages.push(uploadData.doc.id);
+      }
+
+      // Update state with actual doc IDs
       setFormData((p: any) => {
-        const currentImages = p.images || []
-        const currentB64s = p.imageString || []
-        const newImages = [...currentImages, ...Array.from(files).map((f) => ({ image: f }))]
-        const newB64s = [...currentB64s, ...b64s]
-        if (newImages.length > 4) { toast.error('Maximum 4 images allowed. Keeping first 4.') }
-        return { ...p, images: newImages.slice(0, 4), imageString: newB64s.slice(0, 4) }
-      })
-      setErrors((p) => ({ ...p, images: '' }))
-    } catch { toast.error('Failed to process images.') }
-    e.target.value = ''
+        const currentImages = [...(p.images || [])];
+        // The last `uploadedImages.length` items in currentImages are our temporary ones
+        const startIndex = currentImages.length - uploadedImages.length;
+        for (let i = 0; i < uploadedImages.length; i++) {
+          if (currentImages[startIndex + i]) {
+            currentImages[startIndex + i] = {
+              image: uploadedImages[i],
+              preview: currentImages[startIndex + i].preview,
+              status: "uploaded",
+            };
+          }
+        }
+        return { ...p, images: currentImages };
+      });
+
+    } catch (err: any) {
+      toast.error(err.message || "Failed to process images.");
+      // Rollback temporary images if there's an error
+      setFormData((p: any) => {
+        const currentImages = (p.images || []).filter((img: any) => img.status !== "uploading");
+        const currentStrings = (p.imageString || []).slice(0, currentImages.length);
+        return { ...p, images: currentImages, imageString: currentStrings };
+      });
+    } finally {
+      setIsUploadingThumbnails?.(false);
+    }
+    
+    e.target.value = '';
   }
 
   const removeImage = (idx: number) => setFormData((p: any) => ({ ...p, images: (p.images || []).filter((_: any, i: number) => i !== idx), imageString: (p.imageString || []).filter((_: any, i: number) => i !== idx) }))
@@ -227,6 +302,12 @@ const Step3AppDetails: React.FC<Props> = ({ formData, setFormData, onValidationC
                     <NextImage src={b64} alt={`thumb-${idx}`} fill className="object-cover" />
                     {idx === 0 && <span className="absolute bottom-0 left-0 right-0 bg-primary/80 text-primary-foreground text-[9px] font-bold text-center py-0.5">COVER</span>}
                     <GripVertical className="absolute top-0.5 left-0.5 w-3.5 h-3.5 text-white drop-shadow" />
+                    
+                    {formData.images?.[idx]?.status === "uploading" && (
+                      <div className="absolute inset-0 bg-background/50 flex items-center justify-center">
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      </div>
+                    )}
                   </div>
                   <button onClick={() => removeImage(idx)} className="absolute -top-1.5 -right-1.5 z-10 w-5 h-5 rounded-full bg-status-danger text-destructive-foreground flex items-center justify-center shadow-sm"><X className="w-3 h-3" /></button>
                 </div>

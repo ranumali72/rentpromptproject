@@ -23,7 +23,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useUser } from "@/app/context/UserContext";
-import { smartUpload } from "@/lib/utils/presignedUpload";
+import { smartUpload, batchUpload } from "@/lib/utils/presignedUpload";
 import { SaveMediaButton } from "@/components/SaveMediaButton";
 import { PublishModal } from "@/components/ui/PublishModal";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
@@ -32,6 +32,7 @@ import dynamic from "next/dynamic";
 import useStreamHandler from "@/lib/hooks/useStreamHandler";
 import { MessageList } from "@/components/generate/MessageList";
 import { Message } from "@/components/generate/MultiGenChatbot";
+import { useMediaUploadState } from "@/hooks/useMediaUploadState";
 
 const ImageWithAspectRatio = dynamic(
   () => import("@/components/ImageWithAspectRatio"),
@@ -83,9 +84,21 @@ interface Props {
         startFrame?: boolean;
         endFrame?: boolean;
       };
-      video?: { acceptsInput?: boolean; optional?: boolean; multipleVideos?: boolean };
-      audio?: { acceptsInput?: boolean; optional?: boolean; multipleAudios?: boolean };
-      file?: { acceptsInput?: boolean; optional?: boolean; multipleFiles?: boolean };
+      video?: {
+        acceptsInput?: boolean;
+        optional?: boolean;
+        multipleVideos?: boolean;
+      };
+      audio?: {
+        acceptsInput?: boolean;
+        optional?: boolean;
+        multipleAudios?: boolean;
+      };
+      file?: {
+        acceptsInput?: boolean;
+        optional?: boolean;
+        multipleFiles?: boolean;
+      };
     };
     image?: string;
     startFrameImage?: string;
@@ -94,7 +107,7 @@ interface Props {
     video?: string;
     multipleVideosData?: string[];
     audioInput?: string;
-    files?: {name: string, type: string, data: string}[];
+    files?: { name: string; type: string; data: string }[];
     key?: string;
     totalCost?: number;
     costPerSecond?: number;
@@ -136,17 +149,48 @@ const TestRunPanel: React.FC<Props> = ({
   const [vidUp, setVidUp] = useState(false);
   const [showPublishModal, setShowPublishModal] = useState(false);
   const [publishData, setPublishData] = useState<any>(null);
-  const [editingVar, setEditingVar] = useState<string | null>(null); // identifier of the open edit row
+  const [editingVar, setEditingVar] = useState<string | null>(null);
+
+  const {
+    images,
+    video: videoUpload,
+    audio: audioUpload,
+    files: documentFiles,
+    startFrame,
+    endFrame,
+    isAnyUploading,
+    hasAnyFailed,
+    uploadedImageUrls,
+    addImages,
+    setStartFrameImage,
+    setEndFrameImage,
+    setVideoFile,
+    setAudioFile: setAudioFileInput,
+    addFiles,
+    removeImage,
+    removeFile,
+    clearStartFrame,
+    clearEndFrame,
+    clearVideo,
+    clearAudio,
+    clearImages,
+    clearAll,
+  } = useMediaUploadState();
+
+  const isImageUploading = images.some((i) => i.status === "uploading");
+  const isStartFrameUploading = startFrame?.status === "uploading";
+  const isEndFrameUploading = endFrame?.status === "uploading";
+  const isVideoUploading = videoUpload?.status === "uploading";
+  const isFileUploading = documentFiles.some((f) => f.status === "uploading");
+
   const imgRef = useRef<HTMLInputElement>(null);
   const vidRef = useRef<HTMLInputElement>(null);
   const startFrameRef = useRef<HTMLInputElement>(null);
   const endFrameRef = useRef<HTMLInputElement>(null);
   const multiImgRef = useRef<HTMLInputElement>(null);
-  const [startFrameUp, setStartFrameUp] = useState(false);
-  const [endFrameUp, setEndFrameUp] = useState(false);
-  const [multiImgUp, setMultiImgUp] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [fileUp, setFileUp] = useState(false);
+  const audioRef = useRef<HTMLInputElement>(null);
+
   const abortRef = useRef<AbortController | null>(null);
 
   // Messages we author ourselves are already user-friendly — pass them through as-is.
@@ -315,28 +359,7 @@ const TestRunPanel: React.FC<Props> = ({
     return null;
   };
 
-  const uploadMedia = async (
-    file: File,
-    setUploading: (v: boolean) => void,
-    field: string,
-  ) => {
-    if (file.size < 1024 * 1024) {
-      const reader = new FileReader();
-      reader.onloadend = () =>
-        setFormData((p: any) => ({ ...p, [field]: reader.result as string }));
-      reader.readAsDataURL(file);
-    } else {
-      try {
-        setUploading(true);
-        const res = await smartUpload(file, "media");
-        setFormData((p: any) => ({ ...p, [field]: res.url }));
-      } catch (err: any) {
-        toast.error(`Upload failed: ${err.message}`);
-      } finally {
-        setUploading(false);
-      }
-    }
-  };
+  // Media upload is now handled by useMediaUploadState
 
   // Collect variable values — arrays (multi-select) are joined with comma
   const buildVarValues = (vars: Variable[]) =>
@@ -358,34 +381,112 @@ const TestRunPanel: React.FC<Props> = ({
       setError("User prompt is required.");
       return;
     }
-    const modelImgCaps = selectedModel?.mediaCapabilities?.image;
-    if (modelImgCaps && !modelImgCaps.optional && (modelImgCaps.acceptsInput || modelImgCaps.multipleImages || modelImgCaps.startFrame || modelImgCaps.endFrame)) {
-      const hasSingle = !!formData.image;
-      const hasMulti = !!(formData.multipleImagesData && formData.multipleImagesData.length > 0);
-      const hasStart = !!formData.startFrameImage;
-      const hasEnd = !!formData.endFrameImage;
-      if (!hasSingle && !hasMulti && !hasStart && !hasEnd) {
-        setError("Image is required.");
-        return;
+    const missingInputs: string[] = [];
+
+    const mImg = selectedModel?.mediaCapabilities?.image;
+    const fImg = formData?.mediaCapabilities?.image;
+    const imgRequired =
+      (mImg &&
+        !mImg.optional &&
+        (mImg.acceptsInput ||
+          mImg.multipleImages ||
+          mImg.startFrame ||
+          mImg.endFrame)) ||
+      (fImg &&
+        !fImg.optional &&
+        (fImg.acceptsInput ||
+          fImg.multipleImages ||
+          fImg.startFrame ||
+          fImg.endFrame));
+
+    const modelSupportsFrames =
+      mImg?.startFrame || mImg?.endFrame || fImg?.startFrame || fImg?.endFrame;
+    const hasAnyFrameOrImage =
+      uploadedImageUrls.length > 0 ||
+      startFrame?.uploadedUrl ||
+      endFrame?.uploadedUrl;
+
+    if (imgRequired) {
+      if (
+        (mImg?.multipleImages || fImg?.multipleImages) &&
+        uploadedImageUrls.length === 0 &&
+        !hasAnyFrameOrImage
+      ) {
+        missingInputs.push(
+          modelSupportsFrames
+            ? "at least one image, first frame, or last frame"
+            : "at least one image",
+        );
+      } else if (
+        (mImg?.acceptsInput || fImg?.acceptsInput) &&
+        uploadedImageUrls.length === 0 &&
+        !(modelSupportsFrames && hasAnyFrameOrImage)
+      ) {
+        missingInputs.push(
+          modelSupportsFrames
+            ? "a reference image, first frame, or last frame"
+            : "an image",
+        );
+      } else if (!hasAnyFrameOrImage) {
+        missingInputs.push(
+          modelSupportsFrames
+            ? "at least one image, first frame, or last frame"
+            : "an image",
+        );
       }
     }
 
-    const modelVidCaps = selectedModel?.mediaCapabilities?.video;
-    if (modelVidCaps && !modelVidCaps.optional && (modelVidCaps.acceptsInput || modelVidCaps.multipleVideos)) {
-      const hasSingle = !!formData.video;
-      const hasMulti = !!(formData.multipleVideosData && formData.multipleVideosData.length > 0);
-      if (!hasSingle && !hasMulti) {
-        setError("Video is required.");
-        return;
+    const mVid = selectedModel?.mediaCapabilities?.video;
+    const fVid = formData?.mediaCapabilities?.video;
+    const vidRequired =
+      (mVid && !mVid.optional && (mVid.acceptsInput || mVid.multipleVideos)) ||
+      (fVid && !fVid.optional && (fVid.acceptsInput || fVid.multipleVideos));
+
+    if (vidRequired && !videoUpload?.uploadedUrl) {
+      missingInputs.push("a video");
+    }
+
+    const mAud = selectedModel?.mediaCapabilities?.audio;
+    const fAud = formData?.mediaCapabilities?.audio;
+    const audRequired =
+      (mAud && !mAud.optional && (mAud.acceptsInput || mAud.multipleAudios)) ||
+      (fAud && !fAud.optional && (fAud.acceptsInput || fAud.multipleAudios));
+
+    if (audRequired && !audioUpload?.uploadedUrl) {
+      missingInputs.push("audio");
+    }
+
+    const mFile = selectedModel?.mediaCapabilities?.file;
+    const fFile = formData?.mediaCapabilities?.file;
+    const fileRequired =
+      (mFile &&
+        !mFile.optional &&
+        (mFile.acceptsInput || mFile.multipleFiles)) ||
+      (fFile && !fFile.optional && (fFile.acceptsInput || fFile.multipleFiles));
+
+    if (fileRequired && documentFiles.length === 0) {
+      if (mFile?.multipleFiles || fFile?.multipleFiles) {
+        missingInputs.push("at least one document");
+      } else {
+        missingInputs.push("a document");
       }
     }
 
-    const modelFileCaps = selectedModel?.mediaCapabilities?.file;
-    if (modelFileCaps && !modelFileCaps.optional && (modelFileCaps.acceptsInput || modelFileCaps.multipleFiles)) {
-      if (!formData.files || formData.files.length === 0) {
-        setError("Document is required.");
-        return;
+    if (missingInputs.length > 0) {
+      let errorMessage = "This app requires ";
+      if (missingInputs.length === 1) {
+        errorMessage += missingInputs[0] + ".";
+      } else if (missingInputs.length === 2) {
+        errorMessage += missingInputs[0] + " and " + missingInputs[1] + ".";
+      } else {
+        errorMessage +=
+          missingInputs.slice(0, -1).join(", ") +
+          ", and " +
+          missingInputs[missingInputs.length - 1] +
+          ".";
       }
+      setError(errorMessage);
+      return;
     }
 
     // Cancel any in-progress request
@@ -412,17 +513,18 @@ const TestRunPanel: React.FC<Props> = ({
       settingsRaw: formData.settings,
       modelId: formData.model,
       keyRaw: formData.key || "test",
-      image: formData.image,
-      startFrame: formData.startFrameImage,
-      endFrame: formData.endFrameImage,
-      images: formData.multipleImagesData,
-      startFrameImage: formData.startFrameImage,
-      endFrameImage: formData.endFrameImage,
-      multipleImagesData: formData.multipleImagesData,
-      video: formData.video,
-      multipleVideosData: formData.multipleVideosData,
-      audioInput: formData.audioInput,
-      files: formData.files || [],
+      // Only pass exactly the requested media once to prevent backend duplication
+      image: uploadedImageUrls.length === 1 ? uploadedImageUrls[0] : "",
+      images: uploadedImageUrls.length > 1 ? uploadedImageUrls : [],
+      startFrameImage: startFrame?.uploadedUrl || "",
+      endFrameImage: endFrame?.uploadedUrl || "",
+      video: videoUpload?.uploadedUrl || "",
+      audioInput: audioUpload?.uploadedUrl || "",
+
+      // Pass the complete AttachedFileEntry object array, exactly matching /generate/ai-chat
+      files: documentFiles,
+
+      mediaCapabilities: formData.mediaCapabilities,
     };
 
     try {
@@ -870,25 +972,70 @@ const TestRunPanel: React.FC<Props> = ({
     if (!noPrompt && !formData.prompt.trim()) return true;
 
     // 2. Image
-    const modelImgCaps = selectedModel?.mediaCapabilities?.image;
-    if (modelImgCaps && !modelImgCaps.optional && (modelImgCaps.acceptsInput || modelImgCaps.multipleImages || modelImgCaps.startFrame || modelImgCaps.endFrame)) {
-      const hasSingle = !!formData.image;
-      const hasMulti = !!(formData.multipleImagesData && formData.multipleImagesData.length > 0);
-      const hasStart = !!formData.startFrameImage;
-      const hasEnd = !!formData.endFrameImage;
-      if (!hasSingle && !hasMulti && !hasStart && !hasEnd) return true;
+    const mImg = selectedModel?.mediaCapabilities?.image;
+    const fImg = formData?.mediaCapabilities?.image;
+    const imgRequired =
+      (mImg &&
+        !mImg.optional &&
+        (mImg.acceptsInput ||
+          mImg.multipleImages ||
+          mImg.startFrame ||
+          mImg.endFrame)) ||
+      (fImg &&
+        !fImg.optional &&
+        (fImg.acceptsInput ||
+          fImg.multipleImages ||
+          fImg.startFrame ||
+          fImg.endFrame));
+
+    if (imgRequired) {
+      const hasAnyFrameOrImage =
+        uploadedImageUrls.length > 0 ||
+        !!startFrame?.uploadedUrl ||
+        !!endFrame?.uploadedUrl;
+      if (!hasAnyFrameOrImage) return true;
     }
 
     // 3. Video
-    const modelVidCaps = selectedModel?.mediaCapabilities?.video;
-    if (modelVidCaps && !modelVidCaps.optional && (modelVidCaps.acceptsInput || modelVidCaps.multipleVideos)) {
-      const hasSingle = !!formData.video;
-      const hasMulti = !!(formData.multipleVideosData && formData.multipleVideosData.length > 0);
-      if (!hasSingle && !hasMulti) return true;
-    }
+    const mVid = selectedModel?.mediaCapabilities?.video;
+    const fVid = formData?.mediaCapabilities?.video;
+    const vidRequired =
+      (mVid && !mVid.optional && (mVid.acceptsInput || mVid.multipleVideos)) ||
+      (fVid && !fVid.optional && (fVid.acceptsInput || fVid.multipleVideos));
+
+    if (vidRequired && !videoUpload?.uploadedUrl) return true;
+
+    // 4. File
+    const mFile = selectedModel?.mediaCapabilities?.file;
+    const fFile = formData?.mediaCapabilities?.file;
+    const fileRequired =
+      (mFile &&
+        !mFile.optional &&
+        (mFile.acceptsInput || mFile.multipleFiles)) ||
+      (fFile && !fFile.optional && (fFile.acceptsInput || fFile.multipleFiles));
+
+    if (fileRequired && documentFiles.length === 0) return true;
+
+    // 5. Audio
+    const mAud = selectedModel?.mediaCapabilities?.audio;
+    const fAud = formData?.mediaCapabilities?.audio;
+    const audRequired =
+      (mAud && !mAud.optional && (mAud.acceptsInput || mAud.multipleAudios)) ||
+      (fAud && !fAud.optional && (fAud.acceptsInput || fAud.multipleAudios));
+
+    if (audRequired && !audioUpload?.uploadedUrl) return true;
 
     return false;
-  }, [selectedModel, formData]);
+  }, [
+    selectedModel,
+    formData,
+    uploadedImageUrls,
+    startFrame,
+    endFrame,
+    videoUpload,
+    documentFiles,
+    audioUpload,
+  ]);
 
   return (
     <>
@@ -1269,23 +1416,46 @@ const TestRunPanel: React.FC<Props> = ({
           {(() => {
             const imgCaps = formData?.mediaCapabilities?.image;
             const modelImgCaps = selectedModel?.mediaCapabilities?.image;
-            
+
             // Enabled if required by model or explicitly enabled as optional by creator
-            const isImageEnabled = (modelImgCaps?.acceptsInput && !modelImgCaps?.optional) || !!imgCaps?.optional;
+            const mImgRequired =
+              modelImgCaps &&
+              !modelImgCaps?.optional &&
+              (modelImgCaps?.acceptsInput ||
+                modelImgCaps?.multipleImages ||
+                modelImgCaps?.startFrame ||
+                modelImgCaps?.endFrame);
+            const isImageEnabled =
+              mImgRequired ||
+              !!imgCaps?.acceptsInput ||
+              !!imgCaps?.multipleImages ||
+              !!imgCaps?.startFrame ||
+              !!imgCaps?.endFrame;
             if (!isImageEnabled) return null;
 
-            const hasAlternatives = !!(modelImgCaps?.multipleImages || modelImgCaps?.startFrame || modelImgCaps?.endFrame);
+            const hasAlternatives = !!(
+              modelImgCaps?.multipleImages ||
+              modelImgCaps?.startFrame ||
+              modelImgCaps?.endFrame
+            );
 
             // Rules:
-            // - showMulti = multipleImages is checked
-            // - showSingle = if there are no alternatives, it defaults to true. Otherwise, it must be explicitly checked.
-            const showMulti = !!imgCaps?.multipleImages;
-            const showSingle = (!hasAlternatives || !!imgCaps?.acceptsInput) && !showMulti;
+            const maxInputLimit =
+              formData.mediaCapabilities?.image?.maxInputImages ||
+              selectedModel?.mediaCapabilities?.image?.maxInputImages ||
+              2;
+            const isEffectivelySingle = maxInputLimit === 1;
+
+            const showMulti = !!imgCaps?.multipleImages && !isEffectivelySingle;
+            const showSingle =
+              ((!hasAlternatives || !!imgCaps?.acceptsInput) && !showMulti) ||
+              (!!imgCaps?.multipleImages && isEffectivelySingle);
             const showStart = !!imgCaps?.startFrame;
             const showEnd = !!imgCaps?.endFrame;
 
             // If nothing is selected, show nothing
-            const hasAnyUploader = showSingle || showMulti || showStart || showEnd;
+            const hasAnyUploader =
+              showSingle || showMulti || showStart || showEnd;
             if (!hasAnyUploader) return null;
 
             return (
@@ -1297,30 +1467,49 @@ const TestRunPanel: React.FC<Props> = ({
                       ref={imgRef}
                       type="file"
                       accept="image/*"
-                      onChange={(e) =>
-                        e.target.files?.[0] &&
-                        uploadMedia(e.target.files[0], setImgUp, "image")
-                      }
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || []);
+                        if (files.length) addImages(files, undefined, 1);
+                        if (imgRef.current) imgRef.current.value = "";
+                      }}
                       className="hidden"
                     />
-                    {formData.image ? (
+                    {uploadedImageUrls.length > 0 ? (
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0">
-                          <NextImage src={formData.image} alt="input" width={32} height={32} className="w-full h-full object-cover" />
+                        <div className="w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0 relative group">
+                          <NextImage
+                            src={uploadedImageUrls[0]}
+                            alt="input"
+                            width={32}
+                            height={32}
+                            className="w-full h-full object-cover"
+                          />
+                          {images[0]?.status === "uploading" && (
+                            <div className="absolute inset-0 bg-background/50 flex items-center justify-center">
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            </div>
+                          )}
                         </div>
-                        <span className="text-xs text-foreground flex-1">Reference image ready</span>
-                        <button onClick={() => setFormData((p: any) => ({ ...p, image: "" }))} className="text-muted-foreground hover:text-destructive transition-colors">
+                        <span className="text-xs text-foreground flex-1">
+                          {images[0]?.status === "uploading"
+                            ? "Uploading..."
+                            : "Reference image ready"}
+                        </span>
+                        <button
+                          onClick={() => removeImage(0)}
+                          className="text-muted-foreground hover:text-destructive transition-colors"
+                        >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     ) : (
                       <button
                         onClick={() => imgRef.current?.click()}
-                        disabled={imgUp}
+                        disabled={isAnyUploading}
                         className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
                       >
-                        {imgUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-                        {imgUp ? "Uploading…" : "Upload image input"}
+                        <Upload className="w-3.5 h-3.5" />
+                        Upload image input
                       </button>
                     )}
                   </>
@@ -1334,54 +1523,55 @@ const TestRunPanel: React.FC<Props> = ({
                       type="file"
                       accept="image/*"
                       multiple
-                      onChange={async (e) => {
-                        let files = Array.from(e.target.files || []);
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || []);
                         if (!files.length) return;
-                        const maxLimit = formData.mediaCapabilities?.image?.maxInputImages || selectedModel?.mediaCapabilities?.image?.maxInputImages || 2;
-                        const currentCount = formData.multipleImagesData?.length || 0;
-                        const allowedRemaining = maxLimit - currentCount;
-
+                        const maxLimit =
+                          formData.mediaCapabilities?.image?.maxInputImages ||
+                          selectedModel?.mediaCapabilities?.image
+                            ?.maxInputImages ||
+                          2;
+                        const allowedRemaining = maxLimit - images.length;
                         if (files.length > allowedRemaining) {
-                          toast.error(`You can only upload up to ${maxLimit} images total.`);
-                          files = files.slice(0, Math.max(0, allowedRemaining));
+                          toast.error(
+                            `You can only upload up to ${maxLimit} images total.`,
+                          );
+                          addImages(
+                            files.slice(0, Math.max(0, allowedRemaining)),
+                            undefined,
+                            maxLimit,
+                          );
+                        } else {
+                          addImages(files, undefined, maxLimit);
                         }
-                        if (!files.length) return;
-
-                        setMultiImgUp(true);
-                        try {
-                          const results: string[] = [];
-                          for (const file of files) {
-                            if (file.size < 1024 * 1024) {
-                              const url = await new Promise<string>((res) => {
-                                const reader = new FileReader();
-                                reader.onloadend = () => res(reader.result as string);
-                                reader.readAsDataURL(file);
-                              });
-                              results.push(url);
-                            } else {
-                              const { smartUpload } = await import("@/lib/utils/presignedUpload");
-                              const r = await smartUpload(file, "media");
-                              results.push(r.url);
-                            }
-                          }
-                          setFormData((p: any) => ({ ...p, multipleImagesData: [...(p.multipleImagesData || []), ...results] }));
-                        } catch { } finally { setMultiImgUp(false); }
+                        if (multiImgRef.current) multiImgRef.current.value = "";
                       }}
                       className="hidden"
                     />
-                    {formData.multipleImagesData?.length ? (
+                    {images.length ? (
                       <div className="flex flex-col gap-2">
                         <div className="flex gap-1.5 flex-wrap">
-                          {formData.multipleImagesData.map((src: string, i: number) => (
-                            <div key={i} className="relative w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0 group">
-                              <NextImage src={src} alt={`img${i}`} width={32} height={32} className="w-full h-full object-cover" />
-                              <button 
+                          {images.map((img, i: number) => (
+                            <div
+                              key={i}
+                              className="relative w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0 group"
+                            >
+                              <NextImage
+                                src={img.localPreview || img.uploadedUrl || ""}
+                                alt={`img${i}`}
+                                width={32}
+                                height={32}
+                                className="w-full h-full object-cover"
+                              />
+                              {img.status === "uploading" && (
+                                <div className="absolute inset-0 bg-background/50 flex items-center justify-center">
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                </div>
+                              )}
+                              <button
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  setFormData((p: any) => ({ 
-                                    ...p, 
-                                    multipleImagesData: p.multipleImagesData.filter((_: any, index: number) => index !== i) 
-                                  }));
+                                  removeImage(i);
                                 }}
                                 className="absolute top-0 right-0 bg-black/60 hover:bg-black/80 rounded-bl text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center w-4 h-4"
                               >
@@ -1389,19 +1579,30 @@ const TestRunPanel: React.FC<Props> = ({
                               </button>
                             </div>
                           ))}
-                          {formData.multipleImagesData.length < (formData.mediaCapabilities?.image?.maxInputImages || selectedModel?.mediaCapabilities?.image?.maxInputImages || 2) && (
+                          {images.length <
+                            (formData.mediaCapabilities?.image
+                              ?.maxInputImages ||
+                              selectedModel?.mediaCapabilities?.image
+                                ?.maxInputImages ||
+                              2) && (
                             <button
                               onClick={() => multiImgRef.current?.click()}
-                              disabled={multiImgUp}
+                              disabled={isAnyUploading}
                               className="w-8 h-8 rounded-lg border border-dashed border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors bg-background flex-shrink-0"
                             >
-                              {multiImgUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                              <Upload className="w-3.5 h-3.5" />
                             </button>
                           )}
                         </div>
                         <div className="flex items-center gap-2.5">
-                          <span className="text-xs text-foreground flex-1">{formData.multipleImagesData.length} image{formData.multipleImagesData.length > 1 ? "s" : ""} ready</span>
-                          <button onClick={() => setFormData((p: any) => ({ ...p, multipleImagesData: [] }))} className="text-muted-foreground hover:text-destructive transition-colors">
+                          <span className="text-xs text-foreground flex-1">
+                            {images.length} image
+                            {images.length > 1 ? "s" : ""} ready
+                          </span>
+                          <button
+                            onClick={clearImages}
+                            className="text-muted-foreground hover:text-destructive transition-colors"
+                          >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
@@ -1409,11 +1610,11 @@ const TestRunPanel: React.FC<Props> = ({
                     ) : (
                       <button
                         onClick={() => multiImgRef.current?.click()}
-                        disabled={multiImgUp}
+                        disabled={isAnyUploading}
                         className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
                       >
-                        {multiImgUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-                        {multiImgUp ? "Uploading…" : "Upload multiple images"}
+                        <Upload className="w-3.5 h-3.5" />
+                        Upload multiple images
                       </button>
                     )}
                   </>
@@ -1426,30 +1627,56 @@ const TestRunPanel: React.FC<Props> = ({
                       ref={startFrameRef}
                       type="file"
                       accept="image/*"
-                      onChange={(e) =>
-                        e.target.files?.[0] &&
-                        uploadMedia(e.target.files[0], setStartFrameUp, "startFrameImage")
-                      }
+                      onChange={(e) => {
+                        if (e.target.files?.[0]) {
+                          setStartFrameImage(e.target.files[0]);
+                        }
+                        if (startFrameRef.current)
+                          startFrameRef.current.value = "";
+                      }}
                       className="hidden"
                     />
-                    {formData.startFrameImage ? (
+                    {startFrame ? (
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0">
-                          <NextImage unoptimized src={formData.startFrameImage} alt="first frame" width={32} height={32} className="w-full h-full object-cover" />
+                        <div className="w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0 relative">
+                          <NextImage
+                            unoptimized
+                            src={
+                              startFrame.localPreview ||
+                              startFrame.uploadedUrl ||
+                              ""
+                            }
+                            alt="first frame"
+                            width={32}
+                            height={32}
+                            className="w-full h-full object-cover"
+                          />
+                          {startFrame.status === "uploading" && (
+                            <div className="absolute inset-0 bg-background/50 flex items-center justify-center">
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            </div>
+                          )}
                         </div>
-                        <span className="text-xs text-foreground flex-1">First frame ready</span>
-                        <button onClick={() => setFormData((p: any) => ({ ...p, startFrameImage: "" }))} className="text-muted-foreground hover:text-destructive transition-colors">
+                        <span className="text-xs text-foreground flex-1">
+                          {startFrame.status === "uploading"
+                            ? "Uploading..."
+                            : "First frame ready"}
+                        </span>
+                        <button
+                          onClick={clearStartFrame}
+                          className="text-muted-foreground hover:text-destructive transition-colors"
+                        >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     ) : (
                       <button
                         onClick={() => startFrameRef.current?.click()}
-                        disabled={startFrameUp}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                        disabled={isAnyUploading}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all mt-2"
                       >
-                        {startFrameUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-                        {startFrameUp ? "Uploading…" : "Upload first frame"}
+                        <Upload className="w-3.5 h-3.5" />
+                        Upload first frame
                       </button>
                     )}
                   </>
@@ -1462,30 +1689,55 @@ const TestRunPanel: React.FC<Props> = ({
                       ref={endFrameRef}
                       type="file"
                       accept="image/*"
-                      onChange={(e) =>
-                        e.target.files?.[0] &&
-                        uploadMedia(e.target.files[0], setEndFrameUp, "endFrameImage")
-                      }
+                      onChange={(e) => {
+                        if (e.target.files?.[0]) {
+                          setEndFrameImage(e.target.files[0]);
+                        }
+                        if (endFrameRef.current) endFrameRef.current.value = "";
+                      }}
                       className="hidden"
                     />
-                    {formData.endFrameImage ? (
+                    {endFrame ? (
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0">
-                          <NextImage unoptimized src={formData.endFrameImage} alt="last frame" width={32} height={32} className="w-full h-full object-cover" />
+                        <div className="w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0 relative">
+                          <NextImage
+                            unoptimized
+                            src={
+                              endFrame.localPreview ||
+                              endFrame.uploadedUrl ||
+                              ""
+                            }
+                            alt="last frame"
+                            width={32}
+                            height={32}
+                            className="w-full h-full object-cover"
+                          />
+                          {endFrame.status === "uploading" && (
+                            <div className="absolute inset-0 bg-background/50 flex items-center justify-center">
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            </div>
+                          )}
                         </div>
-                        <span className="text-xs text-foreground flex-1">Last frame ready</span>
-                        <button onClick={() => setFormData((p: any) => ({ ...p, endFrameImage: "" }))} className="text-muted-foreground hover:text-destructive transition-colors">
+                        <span className="text-xs text-foreground flex-1">
+                          {endFrame.status === "uploading"
+                            ? "Uploading..."
+                            : "Last frame ready"}
+                        </span>
+                        <button
+                          onClick={clearEndFrame}
+                          className="text-muted-foreground hover:text-destructive transition-colors"
+                        >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     ) : (
                       <button
                         onClick={() => endFrameRef.current?.click()}
-                        disabled={endFrameUp}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                        disabled={isAnyUploading}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all mt-2"
                       >
-                        {endFrameUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-                        {endFrameUp ? "Uploading…" : "Upload last frame"}
+                        <Upload className="w-3.5 h-3.5" />
+                        Upload last frame
                       </button>
                     )}
                   </>
@@ -1498,14 +1750,30 @@ const TestRunPanel: React.FC<Props> = ({
           {(() => {
             const vidCaps = formData?.mediaCapabilities?.video;
             const modelVidCaps = selectedModel?.mediaCapabilities?.video;
-            
-            const isVideoEnabled = (modelVidCaps?.acceptsInput && !modelVidCaps?.optional) || !!vidCaps?.optional;
+
+            const mVidRequired =
+              modelVidCaps &&
+              !modelVidCaps?.optional &&
+              (modelVidCaps?.acceptsInput || modelVidCaps?.multipleVideos);
+            const isVideoEnabled =
+              mVidRequired ||
+              !!vidCaps?.acceptsInput ||
+              !!vidCaps?.multipleVideos;
             if (!isVideoEnabled) return null;
 
-            const hasVidAlternatives = !!(modelVidCaps?.multipleVideos);
-            const showMultiVid = !!vidCaps?.multipleVideos;
-            const showSingleVid = (!hasVidAlternatives || !!vidCaps?.acceptsInput) && !showMultiVid;
-            
+            const hasVidAlternatives = !!modelVidCaps?.multipleVideos;
+            const maxLimitVid =
+              formData?.mediaCapabilities?.video?.maxInputVideos ||
+              selectedModel?.mediaCapabilities?.video?.maxInputVideos ||
+              2;
+            const isVidSingle = maxLimitVid === 1;
+
+            const showMultiVid = !!vidCaps?.multipleVideos && !isVidSingle;
+            const showSingleVid =
+              ((!hasVidAlternatives || !!vidCaps?.acceptsInput) &&
+                !showMultiVid) ||
+              (!!vidCaps?.multipleVideos && isVidSingle);
+
             const hasAnyVidUploader = showSingleVid || showMultiVid;
             if (!hasAnyVidUploader) return null;
 
@@ -1518,30 +1786,44 @@ const TestRunPanel: React.FC<Props> = ({
                       ref={vidRef}
                       type="file"
                       accept="video/*"
-                      onChange={(e) =>
-                        e.target.files?.[0] &&
-                        uploadMedia(e.target.files[0], setVidUp, "video")
-                      }
+                      onChange={(e) => {
+                        if (e.target.files?.[0]) {
+                          setVideoFile(e.target.files[0]);
+                        }
+                        if (vidRef.current) vidRef.current.value = "";
+                      }}
                       className="hidden"
                     />
-                    {formData.video ? (
+                    {videoUpload ? (
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0 bg-secondary flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0 bg-secondary flex items-center justify-center relative">
                           <Volume2 className="w-4 h-4 text-muted-foreground" />
+                          {videoUpload.status === "uploading" && (
+                            <div className="absolute inset-0 bg-background/50 flex items-center justify-center">
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            </div>
+                          )}
                         </div>
-                        <span className="text-xs text-foreground flex-1">Video ready</span>
-                        <button onClick={() => setFormData((p: any) => ({ ...p, video: "" }))} className="text-muted-foreground hover:text-destructive transition-colors">
+                        <span className="text-xs text-foreground flex-1">
+                          {videoUpload.status === "uploading"
+                            ? "Uploading..."
+                            : "Video ready"}
+                        </span>
+                        <button
+                          onClick={clearVideo}
+                          className="text-muted-foreground hover:text-destructive transition-colors"
+                        >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     ) : (
                       <button
                         onClick={() => vidRef.current?.click()}
-                        disabled={vidUp}
+                        disabled={isAnyUploading}
                         className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
                       >
-                        {vidUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-                        {vidUp ? "Uploading…" : "Upload video input"}
+                        <Upload className="w-3.5 h-3.5" />
+                        Upload video input
                       </button>
                     )}
                   </>
@@ -1559,32 +1841,53 @@ const TestRunPanel: React.FC<Props> = ({
                         if (!files.length) return;
                         setVidUp(true);
                         try {
-                          const results: string[] = [];
-                          for (const file of files) {
-                            const { smartUpload } = await import("@/lib/utils/presignedUpload");
-                            const r = await smartUpload(file, "media");
-                            results.push(r.url);
-                          }
-                          setFormData((p: any) => ({ ...p, multipleVideosData: results }));
-                        } catch { } finally { setVidUp(false); }
+                          const uploads = await batchUpload(files, "media");
+                          setFormData((p: any) => ({
+                            ...p,
+                            multipleVideosData: uploads.map((u) => u.url),
+                          }));
+                        } catch {
+                        } finally {
+                          setVidUp(false);
+                        }
                       }}
                       className="hidden"
                       id="multi-vid-input"
                     />
                     {formData.multipleVideosData?.length ? (
                       <div className="flex items-center gap-2.5">
-                        <span className="text-xs text-foreground flex-1">{formData.multipleVideosData.length} video{formData.multipleVideosData.length > 1 ? "s" : ""} ready</span>
-                        <button onClick={() => setFormData((p: any) => ({ ...p, multipleVideosData: [] }))} className="text-muted-foreground hover:text-destructive transition-colors">
+                        <span className="text-xs text-foreground flex-1">
+                          {formData.multipleVideosData.length} video
+                          {formData.multipleVideosData.length > 1
+                            ? "s"
+                            : ""}{" "}
+                          ready
+                        </span>
+                        <button
+                          onClick={() =>
+                            setFormData((p: any) => ({
+                              ...p,
+                              multipleVideosData: [],
+                            }))
+                          }
+                          className="text-muted-foreground hover:text-destructive transition-colors"
+                        >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     ) : (
                       <button
-                        onClick={() => document.getElementById("multi-vid-input")?.click()}
+                        onClick={() =>
+                          document.getElementById("multi-vid-input")?.click()
+                        }
                         disabled={vidUp}
                         className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
                       >
-                        {vidUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                        {vidUp ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Upload className="w-3.5 h-3.5" />
+                        )}
                         {vidUp ? "Uploading…" : "Upload multiple videos"}
                       </button>
                     )}
@@ -1598,94 +1901,103 @@ const TestRunPanel: React.FC<Props> = ({
           {(() => {
             const fileCaps = formData?.mediaCapabilities?.file;
             const modelFileCaps = selectedModel?.mediaCapabilities?.file;
-            
-            const isFileEnabled = (modelFileCaps?.acceptsInput && !modelFileCaps?.optional) || !!fileCaps?.optional;
+
+            const mFileRequired =
+              modelFileCaps &&
+              !modelFileCaps?.optional &&
+              (modelFileCaps?.acceptsInput || modelFileCaps?.multipleFiles);
+            const isFileEnabled =
+              mFileRequired ||
+              !!fileCaps?.acceptsInput ||
+              !!fileCaps?.multipleFiles;
             if (!isFileEnabled) return null;
 
-            const isMultiFile = !!fileCaps?.multipleFiles || !!modelFileCaps?.multipleFiles;
-            const maxLimit = fileCaps?.maxInputFiles || modelFileCaps?.maxInputFiles || 5;
+            const maxLimit =
+              fileCaps?.maxInputFiles || modelFileCaps?.maxInputFiles || 5;
+            const isMultiFile =
+              (!!fileCaps?.multipleFiles || !!modelFileCaps?.multipleFiles) &&
+              maxLimit > 1;
 
             return (
               <div className="md:px-4 py-2.5 border-b border-border/60 space-y-2">
                 <input
                   ref={fileRef}
                   type="file"
+                  accept=".pdf,.doc,.docx,.txt,.csv,.json,.xlsx,.md"
                   multiple={isMultiFile}
                   onChange={async (e) => {
                     const files = Array.from(e.target.files || []);
                     if (!files.length) return;
-                    
-                    const currentCount = formData.files?.length || 0;
-                    const allowedRemaining = isMultiFile ? (maxLimit - currentCount) : 1 - currentCount;
+
+                    const currentCount = documentFiles.length;
+                    const allowedRemaining = isMultiFile
+                      ? maxLimit - currentCount
+                      : 1 - currentCount;
 
                     let filesToProcess = files;
                     if (files.length > allowedRemaining) {
-                      toast.error(`You can only upload up to ${isMultiFile ? maxLimit : 1} document(s) total.`);
-                      filesToProcess = files.slice(0, Math.max(0, allowedRemaining));
+                      toast.error(
+                        `You can only upload up to ${isMultiFile ? maxLimit : 1} document(s) total.`,
+                      );
+                      filesToProcess = files.slice(
+                        0,
+                        Math.max(0, allowedRemaining),
+                      );
                     }
-                    if (!filesToProcess.length) return;
-
-                    setFileUp(true);
-                    try {
-                      const results = [...(formData.files || [])];
-                      for (const file of filesToProcess) {
-                        try {
-                          const reader = new FileReader();
-                          const dataUrl = await new Promise<string>((res, rej) => {
-                            reader.onload = (ev) => res(ev.target?.result as string);
-                            reader.onerror = rej;
-                            reader.readAsDataURL(file);
-                          });
-                          results.push({
-                            name: file.name,
-                            type: file.type || "application/octet-stream",
-                            data: dataUrl
-                          });
-                        } catch (err) {
-                          toast.error(`Failed to read file: ${file.name}`);
-                        }
-                      }
-                      setFormData((p: any) => ({ ...p, files: results }));
-                    } catch { } finally { setFileUp(false); }
+                    if (filesToProcess.length) {
+                      addFiles(
+                        filesToProcess,
+                        undefined,
+                        isMultiFile ? maxLimit : 1,
+                      );
+                    }
                     if (fileRef.current) fileRef.current.value = "";
                   }}
                   className="hidden"
                 />
-                {formData.files?.length ? (
+                {documentFiles.length ? (
                   <div className="flex flex-col gap-2">
-                    {formData.files.map((file: any, idx: number) => (
-                      <div key={idx} className="flex items-center gap-2.5 bg-secondary/30 rounded p-2 text-xs">
-                        <span className="truncate flex-1 font-medium">{file.name}</span>
-                        <button
-                          onClick={() => setFormData((p: any) => ({
-                            ...p,
-                            files: p.files.filter((_: any, i: number) => i !== idx)
-                          }))}
-                          className="text-red-500 hover:text-red-600 transition-colors px-1"
+                    <div className="flex flex-col gap-2 max-h-[70px] overflow-y-auto pr-1 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-border [&::-webkit-scrollbar-thumb]:rounded-full">
+                      {documentFiles.map((file, idx: number) => (
+                        <div
+                          key={idx}
+                          className="flex items-center gap-2.5 bg-secondary/30 rounded p-2 text-xs relative"
                         >
-                          Remove
-                        </button>
-                      </div>
-                    ))}
-                    {isMultiFile && formData.files.length < maxLimit && (
-                       <button
-                         onClick={() => fileRef.current?.click()}
-                         disabled={fileUp}
-                         className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-dashed border-border hover:border-primary/50 text-xs text-muted-foreground transition-all mt-1"
-                       >
-                         {fileUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "+"}
-                         {fileUp ? "Uploading…" : "Add Document"}
-                       </button>
+                          {file.status === "uploading" && (
+                            <div className="absolute inset-0 bg-background/50 flex items-center justify-center rounded">
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            </div>
+                          )}
+                          <span className="truncate flex-1 font-medium">
+                            {file.name}
+                          </span>
+                          <button
+                            onClick={() => removeFile(idx)}
+                            className="text-red-500 hover:text-red-600 transition-colors px-1 shrink-0"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    {isMultiFile && documentFiles.length < maxLimit && (
+                      <button
+                        onClick={() => fileRef.current?.click()}
+                        disabled={isAnyUploading}
+                        className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-dashed border-border hover:border-primary/50 text-xs text-muted-foreground transition-all"
+                      >
+                        + Add Document
+                      </button>
                     )}
                   </div>
                 ) : (
                   <button
                     onClick={() => fileRef.current?.click()}
-                    disabled={fileUp}
+                    disabled={isAnyUploading}
                     className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
                   >
-                    {fileUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-                    {fileUp ? "Uploading…" : "Upload document" + (isMultiFile ? "s" : "")}
+                    <Upload className="w-3.5 h-3.5" />
+                    Upload document{isMultiFile ? "s" : ""}
                   </button>
                 )}
               </div>
@@ -1897,7 +2209,12 @@ const TestRunPanel: React.FC<Props> = ({
         <div className="flex-shrink-0 md:px-4 py-3.5 border-t border-border/60 bg-background/30 flex justify-center">
           <button
             onClick={run}
-            disabled={isRunning || isMissingRequiredInput}
+            disabled={
+              isRunning ||
+              isMissingRequiredInput ||
+              isAnyUploading ||
+              hasAnyFailed
+            }
             className="h-9 px-8 flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-bold transition-all disabled:opacity-50 shadow-[0_0_20px_hsl(var(--primary)_/_0.3)] hover:shadow-[0_0_28px_hsl(var(--primary)_/_0.5)] active:scale-[0.99] min-w-[140px]"
           >
             {isRunning ? (

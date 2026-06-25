@@ -516,6 +516,7 @@ export default function CreateAiAppForm() {
   const [hasAttemptedNext, setHasAttemptedNext] = useState(false);
   const [cancelModal, setCancelModal] = useState(false);
   const [stepValid, setStepValid] = useState({ 1: false, 2: false });
+  const [isUploadingThumbnails, setIsUploadingThumbnails] = useState(false);
   // rappCreateType is chosen by the user in Step 2 — default is public
   const [formData, setFormData] = useState<AiAppFormData>(() =>
     EMPTY(user?.id || "", "public"),
@@ -773,30 +774,13 @@ export default function CreateAiAppForm() {
     setIsSubmitting(true);
     setClickedAction(isPublishing ? "publish" : "draft");
     try {
-      // Process images: upload new File objects, keep existing IDs
-      const finalImages = [];
-      for (const imgObj of formData.images || []) {
+      // Images are now pre-uploaded in Step3AppDetails, so we just map formData.images
+      const finalImages = (formData.images || []).map((imgObj: any) => {
         let imgVal = imgObj.image;
-        if (imgVal instanceof File) {
-          const fd = new FormData();
-          fd.append("file", imgVal);
-          const uploadRes = await fetch(`${BACKEND}/api/media`, {
-            method: "POST",
-            body: fd,
-            credentials: "include",
-          });
-          if (!uploadRes.ok) {
-            const err = await uploadRes.json();
-            throw new Error(err.message || "Failed to upload image");
-          }
-          const uploadData = await uploadRes.json();
-          finalImages.push({ image: uploadData.doc.id });
-        } else if (typeof imgVal === "object" && imgVal?.id) {
-          finalImages.push({ image: imgVal.id });
-        } else if (typeof imgVal === "string") {
-          finalImages.push({ image: imgVal });
-        }
-      }
+        if (typeof imgVal === "object" && imgVal?.id) return { image: imgVal.id };
+        if (typeof imgVal === "string") return { image: imgVal };
+        return { image: imgVal };
+      }).filter((img: any) => img.image);
 
       const payload: Record<string, any> = {
         type: formData.type,
@@ -1099,6 +1083,8 @@ export default function CreateAiAppForm() {
                     }
                     hasAttemptedSubmit={hasAttemptedNext}
                     isEdit={!!editId}
+                    isUploadingThumbnails={isUploadingThumbnails}
+                    setIsUploadingThumbnails={setIsUploadingThumbnails}
                   />
                 </div>
 
@@ -1162,7 +1148,7 @@ export default function CreateAiAppForm() {
               <>
                 <button
                   onClick={() => handleSubmit(false)}
-                  disabled={isSubmitting && clickedAction === "publish"}
+                  disabled={(isSubmitting && clickedAction === "publish") || isUploadingThumbnails}
                   className="h-9 px-4 rounded-xl text-sm font-semibold bg-secondary text-foreground border border-border hover:bg-secondary/80 transition-colors flex items-center gap-1.5 disabled:opacity-50"
                 >
                   {isSubmitting && clickedAction === "draft" ? (
@@ -1178,7 +1164,7 @@ export default function CreateAiAppForm() {
                 </button>
                 <button
                   onClick={() => handleSubmit(true)}
-                  disabled={isSubmitting && clickedAction === "draft"}
+                  disabled={(isSubmitting && clickedAction === "draft") || isUploadingThumbnails}
                   className="h-9 px-5 rounded-xl text-sm font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-all flex items-center gap-1.5 shadow-[0_0_20px_hsl(var(--primary)_/_0.3)] disabled:opacity-50"
                 >
                   {isSubmitting && clickedAction === "publish" ? (
@@ -1227,7 +1213,7 @@ export default function CreateAiAppForm() {
               <>
                 <button
                   onClick={() => handleSubmit(false)}
-                  disabled={isSubmitting && clickedAction === "publish"}
+                  disabled={(isSubmitting && clickedAction === "publish") || isUploadingThumbnails}
                   className="h-9 px-3 rounded-xl text-xs font-semibold bg-secondary text-foreground border border-border hover:bg-secondary/80 transition-colors flex items-center gap-1 disabled:opacity-50"
                 >
                   {isSubmitting && clickedAction === "draft" ? (
@@ -1242,7 +1228,7 @@ export default function CreateAiAppForm() {
                 </button>
                 <button
                   onClick={() => handleSubmit(true)}
-                  disabled={isSubmitting && clickedAction === "draft"}
+                  disabled={(isSubmitting && clickedAction === "draft") || isUploadingThumbnails}
                   className="h-9 px-5 rounded-xl text-sm font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-all flex items-center gap-1.5 shadow-[0_0_20px_hsl(var(--primary)_/_0.3)] disabled:opacity-50"
                 >
                   {isSubmitting && clickedAction === "publish" ? (

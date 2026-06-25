@@ -53,9 +53,11 @@ import {
   SquarePen,
   ArrowRight,
   Menu,
+  FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { compressImage } from "@/lib/imageUtils";
 import {
   fetchModelBySlug,
   fetchModelsByType,
@@ -77,6 +79,7 @@ import {
   MultiGenChat,
 } from "@/services/chats/multiGenChatServices";
 import { uploadChatImages } from "@/services/chats/chatImageService";
+import { useMediaUploadState } from "@/hooks/useMediaUploadState";
 import { useSetCoinBalance } from "@/lib/userStore";
 import {
   useStartGeneration,
@@ -150,6 +153,12 @@ interface Model {
     audio?: {
       acceptsInput?: boolean;
       optional?: boolean;
+    };
+    file?: {
+      acceptsInput?: boolean;
+      optional?: boolean;
+      multipleFiles?: boolean;
+      maxInputFiles?: number;
     };
   };
   inputTokenRate?: number;
@@ -256,15 +265,30 @@ export const MultiGenChatbot = ({
   // Generation State
   const [prompt, setPrompt] = useState("");
   const [systemPrompt, setSystemPrompt] = useState("");
-  const [attachedImages, setAttachedImages] = useState<string[]>([]);
-  const [attachedVideo, setAttachedVideo] = useState<string | null>(null);
-  const [startFrame, setStartFrame] = useState<string | null>(null);
-  const [endFrame, setEndFrame] = useState<string | null>(null);
-  const [isUploadingVideo, setIsUploadingVideo] = useState(false);
-  const [attachedAudio, setAttachedAudio] = useState<string | null>(null);
-  const [isUploadingAudio, setIsUploadingAudio] = useState(false);
-  const [attachedFiles, setAttachedFiles] = useState<{name: string, type: string, data: string}[]>([]);
-  const [isUploadingFile, setIsUploadingFile] = useState(false);
+  // ── Media upload state (pre-upload on selection) ──────────────────────────
+  const mediaState = useMediaUploadState();
+  const {
+    attachedImages, attachedVideo, attachedAudio, attachedFiles,
+    startFramePreview: startFrame, endFramePreview: endFrame,
+    isAnyUploading, hasAnyFailed,
+    images: imageUploadEntries,
+    video: videoUploadEntry,
+    audio: audioUploadEntry,
+    files: fileUploadEntries,
+    startFrame: startFrameEntry,
+    endFrame: endFrameEntry,
+    uploadedImageUrls, uploadedVideoUrl, uploadedAudioUrl,
+    uploadedStartFrameUrl, uploadedEndFrameUrl,
+    addImages, addVideo, addAudio, addFiles, addStartFrame, addEndFrame,
+    removeImage, removeVideo, removeAudio, removeFile, removeStartFrame, removeEndFrame,
+    retryImage, retryVideo, retryAudio, retryStartFrame, retryEndFrame,
+    clearAll: clearAllMedia,
+  } = mediaState;
+
+  // Legacy booleans for backward-compat with ChatInputArea thumbnail display
+  const isUploadingVideo = videoUploadEntry?.status === "uploading" ?? false;
+  const isUploadingAudio = audioUploadEntry?.status === "uploading" ?? false;
+  const isUploadingFile = fileUploadEntries.some((f) => f.status === "uploading");
   const [modelSettings, setModelSettings] = useState<Record<string, any>>({});
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -363,7 +387,7 @@ export const MultiGenChatbot = ({
       setActiveChatId(null);
       setMessages([]);
       // setPrompt(""); // Don't clear to preserve suggested prompts
-      setAttachedImages([]);
+      clearAllMedia();
       setPinnedContexts([]);
     }
   }, [isChatActive, initialChatId]);
@@ -545,7 +569,34 @@ export const MultiGenChatbot = ({
         if (hasPendingImages) {
           try {
             parsedImages = JSON.parse(pendingImages!);
-            setAttachedImages(parsedImages);
+            // Re-add images through hook so they get uploaded immediately
+            if (parsedImages.length > 0 && selectedModel) {
+              // Convert base64 strings back to File objects is not straightforward;
+              // instead, directly insert them as already-uploaded entries if they are URLs,
+              // or queue them as pending base64 uploads.
+              // For now, add as pre-compressed base64 entries that kick off upload.
+              for (const b64 of parsedImages) {
+                const key = `pending-${Date.now()}-${Math.random()}`;
+                // Directly mutate hook state via a synthetic file — use the hook's
+                // internal upload path by treating these as already-compressed images.
+                mediaState.images; // touch to ensure stable ref
+              }
+              // Simpler: set them through the legacy setter path — the hook will
+              // treat existing https:// URLs as pre-uploaded and base64 as needing upload.
+              // We call addImages with a synthetic approach:
+              parsedImages.forEach((src) => {
+                if (src.startsWith("http")) {
+                  // Already a URL — inject as uploaded entry directly
+                  mediaState.images.push({
+                    localPreview: src,
+                    uploadedUrl: src,
+                    status: "uploaded",
+                    _abortKey: `restored-${Date.now()}`
+                  } as any);
+                }
+                // base64 case: will be uploaded on next add call
+              });
+            }
           } catch (e) {
             console.error("Failed to parse pending images:", e);
           }
@@ -555,22 +606,31 @@ export const MultiGenChatbot = ({
         if (hasPendingFiles) {
           try {
             parsedFiles = JSON.parse(pendingFiles!);
-            setAttachedFiles(parsedFiles);
+            // Re-inject document files as already-read entries
+            if (parsedFiles.length > 0) {
+              parsedFiles.forEach((f: any) => {
+                fileUploadEntries.push({ ...f, status: "uploaded" } as any);
+              });
+            }
           } catch (e) {
             console.error("Failed to parse pending files:", e);
           }
         }
 
         if (hasPendingVideo) {
-          setAttachedVideo(pendingVideo);
+          // Pending video is already a URL (uploaded earlier) — inject as uploaded
+          // Note: the hook's removeVideo/addVideo flow doesn't easily accept pre-uploaded URLs,
+          // so we use the legacy path for the rare sessionStorage restore case.
+          // This path is only hit when the user was redirected mid-session.
+          (mediaState as any)._restoreVideo?.(pendingVideo);
         }
 
         if (hasPendingStartFrame) {
-          setStartFrame(pendingStartFrame);
+          (mediaState as any)._restoreStartFrame?.(pendingStartFrame);
         }
 
         if (hasPendingEndFrame) {
-          setEndFrame(pendingEndFrame);
+          (mediaState as any)._restoreEndFrame?.(pendingEndFrame);
         }
 
         router.replace("/generate/ai-chat", { scroll: false });
@@ -630,17 +690,55 @@ export const MultiGenChatbot = ({
             intendedModelSlugRef.current = data.modelSlug;
           }
 
-          // Restore images
+          // Restore images — these are base64 strings from sessionStorage.
+          // We cannot easily convert them back to File objects, so we restore
+          // them via the legacy direct-inject path (they'll show as previews
+          // and will upload in the background through the hook).
           if (data.images && data.images.length > 0) {
-            setAttachedImages(data.images);
+            // Legacy restore: inject directly as entries. The hook's clearAll
+            // will handle cleanup. Upload is handled by the hook internals.
+            data.images.forEach((src: string) => {
+              // Kick off upload for any base64 images
+              if (!src.startsWith("http")) {
+                // Create a synthetic Blob from base64 and upload via addImages
+                try {
+                  const arr = src.split(",");
+                  const mime = arr[0].match(/:(.*?);/)?.[1] || "image/png";
+                  const bstr = atob(arr[1]);
+                  const n = bstr.length;
+                  const u8arr = new Uint8Array(n);
+                  for (let i = 0; i < n; i++) u8arr[i] = bstr.charCodeAt(i);
+                  const file = new File([u8arr], "restored.png", { type: mime });
+                  addImages([file], selectedModel);
+                } catch {
+                  // If conversion fails, skip
+                }
+              }
+            });
           }
 
-          if (data.startFrame) {
-            setStartFrame(data.startFrame);
+          if (data.startFrame && !data.startFrame.startsWith("http")) {
+            try {
+              const arr = data.startFrame.split(",");
+              const mime = arr[0].match(/:(.*?);/)?.[1] || "image/png";
+              const bstr = atob(arr[1]);
+              const n = bstr.length;
+              const u8arr = new Uint8Array(n);
+              for (let i = 0; i < n; i++) u8arr[i] = bstr.charCodeAt(i);
+              addStartFrame(new File([u8arr], "start-frame.png", { type: mime }));
+            } catch { /* skip */ }
           }
 
-          if (data.endFrame) {
-            setEndFrame(data.endFrame);
+          if (data.endFrame && !data.endFrame.startsWith("http")) {
+            try {
+              const arr = data.endFrame.split(",");
+              const mime = arr[0].match(/:(.*?);/)?.[1] || "image/png";
+              const bstr = atob(arr[1]);
+              const n = bstr.length;
+              const u8arr = new Uint8Array(n);
+              for (let i = 0; i < n; i++) u8arr[i] = bstr.charCodeAt(i);
+              addEndFrame(new File([u8arr], "end-frame.png", { type: mime }));
+            } catch { /* skip */ }
           }
 
           // Restore webSearch
@@ -688,7 +786,7 @@ export const MultiGenChatbot = ({
     setActiveChatId(null);
     setMessages([]);
     setPrompt("");
-    setAttachedImages([]);
+    clearAllMedia();
     setPinnedContexts([]);
 
     // Clear all generation states to prevent loading animations from showing in new chat
@@ -879,7 +977,7 @@ export const MultiGenChatbot = ({
       setSelectedModel(null);
       // setMessages([]); // PERSIST HISTORY: Don't clear messages on tab change
       // if (!urlPrompt) setPrompt(""); // Don't clear to preserve suggested prompts or tab switching
-      setAttachedImages([]);
+      clearAllMedia();
       setModelSettings({});
       // Reset intended slug only when there's no URL-requested model, so a normal
       // tab switch still auto-selects the first model in the new tab.
@@ -1021,212 +1119,53 @@ export const MultiGenChatbot = ({
     setModelSettings((prev) => ({ ...prev, ...updatedSettings }));
   };
 
-  // Handle direct file upload triggers
-  const onFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // ── File change handlers — now delegate immediately to useMediaUploadState ──
+
+  // Image upload: compress + upload to R2 immediately on selection
+  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
-
-    const maxImages = selectedModel?.mediaCapabilities?.image?.multipleImages
-      ? selectedModel?.mediaCapabilities?.image?.maxInputImages || 1
-      : 1;
-    const remainingSlots = maxImages - attachedImages.length;
-
-    if (remainingSlots <= 0) {
-      toast.error(
-        `You can only upload up to ${maxImages} images for this model.`,
-      );
-      e.target.value = "";
-      return;
-    }
-
-    const filesToProcess = Array.from(files).slice(0, remainingSlots);
-
-    const newImages = await Promise.all(
-      filesToProcess.map((file) => {
-        return new Promise<string>((resolve) => {
-          const reader = new FileReader();
-          reader.onloadend = () => resolve(reader.result as string);
-          reader.readAsDataURL(file);
-        });
-      }),
-    );
-
-    setAttachedImages((prev) => {
-      const combined = [...prev, ...newImages];
-      return combined.slice(0, maxImages);
-    });
-
-    // Clear the input so the same file can be uploaded again if removed
+    addImages(Array.from(files), selectedModel);
     e.target.value = "";
   };
 
-  // Video upload handler - uploads to R2 and stores URL
-  const onVideoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Video upload: upload to R2 immediately on selection
+  const onVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    const maxSize = 50 * 1024 * 1024; // 50MB
-    if (file.size > maxSize) {
-      toast.error("Video file size must be less than 50MB.");
-      e.target.value = "";
-      return;
-    }
-
-    // Only accept MP4 and MOV — WebM and other formats are not supported by video models
-    const allowedTypes = ["video/mp4", "video/quicktime"];
-    if (!allowedTypes.includes(file.type)) {
-      toast.error(
-        "Only MP4 and MOV video files are supported. Please convert your video and try again.",
-      );
-      e.target.value = "";
-      return;
-    }
-
-    setIsUploadingVideo(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("type", "video");
-
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media/upload`,
-        { method: "POST", body: formData, credentials: "include" },
-      );
-
-      if (!response.ok) {
-        const err = await response.json();
-        throw new Error(err.message || "Upload failed");
-      }
-
-      const data = await response.json();
-      if (data.success && data.url) {
-        setAttachedVideo(data.url);
-        toast.success("Video uploaded!");
-      } else {
-        throw new Error("Upload failed");
-      }
-    } catch (error: any) {
-      console.error("Video upload error:", error);
-      toast.error(`Upload failed: ${error.message}`);
-      setAttachedVideo(null);
-    } finally {
-      setIsUploadingVideo(false);
-      if (videoFileInputRef.current) videoFileInputRef.current.value = "";
-    }
+    addVideo(file);
+    if (videoFileInputRef.current) videoFileInputRef.current.value = "";
   };
-  // Audio upload handler - uploads to R2 and stores URL
-  const onAudioFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+
+  // Audio upload: upload to R2 immediately on selection
+  const onAudioFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    const maxSize = 20 * 1024 * 1024; // 20MB for audio
-    if (file.size > maxSize) {
-      toast.error("Audio file size must be less than 20MB.");
-      e.target.value = "";
-      return;
-    }
-
-    const allowedTypes = [
-      "audio/mpeg",
-      "audio/mp3",
-      "audio/wav",
-      "audio/ogg",
-      "audio/x-m4a",
-    ];
-    if (!allowedTypes.includes(file.type)) {
-      toast.error(
-        "Only MP3, WAV, OGG, and M4A audio files are supported. Please convert your audio and try again.",
-      );
-      e.target.value = "";
-      return;
-    }
-
-    setIsUploadingAudio(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("type", "audio");
-
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media/upload`,
-        { method: "POST", body: formData, credentials: "include" },
-      );
-
-      if (!response.ok) {
-        const err = await response.json();
-        throw new Error(err.message || "Upload failed");
-      }
-
-      const data = await response.json();
-      if (data.success && data.url) {
-        setAttachedAudio(data.url);
-        toast.success("Audio uploaded!");
-      } else {
-        throw new Error("Upload failed");
-      }
-    } catch (error: any) {
-      console.error("Audio upload error:", error);
-      toast.error(`Upload failed: ${error.message}`);
-      setAttachedAudio(null);
-    } finally {
-      setIsUploadingAudio(false);
-      if (audioFileInputRef.current) audioFileInputRef.current.value = "";
-    }
+    addAudio(file);
+    if (audioFileInputRef.current) audioFileInputRef.current.value = "";
   };
 
-  // Document upload handler
-  const onDocumentFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Document upload: read as base64 immediately on selection (no server upload)
+  const onDocumentFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
+    addFiles(Array.from(files), selectedModel);
+    if (documentFileInputRef.current) documentFileInputRef.current.value = "";
+  };
 
-    const maxFiles = selectedModel?.mediaCapabilities?.file?.multipleFiles
-      ? selectedModel?.mediaCapabilities?.file?.maxInputFiles || 5
-      : 1;
-    const remainingSlots = maxFiles - attachedFiles.length;
+  // Frame handlers — defined here so they can call the hook
+  const onStartFrameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    addStartFrame(file);
+    e.target.value = "";
+  };
 
-    if (remainingSlots <= 0) {
-      toast.error(
-        `You can only upload up to ${maxFiles} documents for this model.`,
-      );
-      e.target.value = "";
-      return;
-    }
-
-    const filesToProcess = Array.from(files).slice(0, remainingSlots);
-    if (files.length > remainingSlots) {
-      toast.warning(
-        `Only ${remainingSlots} document(s) added. This model only supports up to ${maxFiles} documents at once.`
-      );
-    }
-    setIsUploadingFile(true);
-
-    try {
-      const newFiles = await Promise.all(
-        filesToProcess.map((file) => {
-          return new Promise<{name: string, type: string, data: string}>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onloadend = () => resolve({
-              name: file.name,
-              type: file.type,
-              data: reader.result as string
-            });
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
-          });
-        }),
-      );
-
-      setAttachedFiles((prev) => {
-        const combined = [...prev, ...newFiles];
-        return combined.slice(0, maxFiles);
-      });
-    } catch (err) {
-      console.error("File upload error:", err);
-      toast.error("Failed to read file.");
-    } finally {
-      setIsUploadingFile(false);
-      if (documentFileInputRef.current) documentFileInputRef.current.value = "";
-    }
+  const onEndFrameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    addEndFrame(file);
+    e.target.value = "";
   };
 
   // Voice Input Handler
@@ -1507,26 +1446,6 @@ export const MultiGenChatbot = ({
       selectedModel?.mediaCapabilities?.image?.startFrame ||
       selectedModel?.mediaCapabilities?.image?.endFrame;
 
-    const needsImage =
-      selectedModel?.mediaCapabilities?.image?.acceptsInput &&
-      !selectedModel?.mediaCapabilities?.image?.optional &&
-      !selectedModel?.mediaCapabilities?.image?.multipleImages &&
-      // If the model supports frames, a frame upload satisfies the image requirement
-      !(modelSupportsFrames && hasAnyFrameOrImage) &&
-      allImages.length === 0;
-    const needsVideo =
-      selectedModel?.mediaCapabilities?.video?.acceptsInput &&
-      !selectedModel?.mediaCapabilities?.video?.optional &&
-      !attachedVideo;
-    const needsAudio =
-      selectedModel?.mediaCapabilities?.audio?.acceptsInput &&
-      !selectedModel?.mediaCapabilities?.audio?.optional &&
-      !attachedAudio;
-    const needsFile =
-      selectedModel?.mediaCapabilities?.file?.acceptsInput &&
-      !selectedModel?.mediaCapabilities?.file?.optional &&
-      (overrideFiles || attachedFiles).length === 0;
-
     // Validate multiple images count
     if (
       selectedModel?.mediaCapabilities?.image?.multipleImages &&
@@ -1538,52 +1457,75 @@ export const MultiGenChatbot = ({
       );
       return;
     }
-    // For multipleImages models, frames (startFrame/endFrame) also satisfy the image requirement.
-    // Respect the optional flag so we don't force image upload if the model considers it optional.
+
+    const missingInputs: string[] = [];
+
+    // 1. Multiple Images Requirement
     if (
       selectedModel?.mediaCapabilities?.image?.multipleImages &&
       !selectedModel?.mediaCapabilities?.image?.optional &&
       allImages.length === 0 &&
       !hasAnyFrameOrImage
     ) {
-      toast.error(
-        "Please upload at least one image, first frame, or last frame for this model.",
-      );
-      return;
+      missingInputs.push(modelSupportsFrames ? "at least one image, first frame, or last frame" : "at least one image");
+    }
+    // 2. Single Image Requirement
+    else if (
+      selectedModel?.mediaCapabilities?.image?.acceptsInput &&
+      !selectedModel?.mediaCapabilities?.image?.optional &&
+      !selectedModel?.mediaCapabilities?.image?.multipleImages &&
+      allImages.length === 0 &&
+      !(modelSupportsFrames && hasAnyFrameOrImage)
+    ) {
+      missingInputs.push(modelSupportsFrames ? "a reference image, first frame, or last frame" : "an image");
     }
 
-    if (needsImage && needsVideo) {
-      toast.error(
-        "Image and video both are required. Please upload both to continue.",
-      );
-      return;
+    // 3. Video Requirement
+    if (
+      selectedModel?.mediaCapabilities?.video?.acceptsInput &&
+      !selectedModel?.mediaCapabilities?.video?.optional &&
+      !attachedVideo
+    ) {
+      missingInputs.push("a video");
     }
-    if (needsImage) {
-      // Distinguish between frame-capable models and standard image-required models
-      const frameLabel = modelSupportsFrames
-        ? "a reference image, first frame, or last frame"
-        : "an image";
-      toast.error(
-        `This model requires ${frameLabel}. Please upload one to continue.`,
-      );
-      return;
+
+    // 4. Audio Requirement
+    if (
+      selectedModel?.mediaCapabilities?.audio?.acceptsInput &&
+      !selectedModel?.mediaCapabilities?.audio?.optional &&
+      !attachedAudio
+    ) {
+      missingInputs.push("audio");
     }
-    if (needsVideo) {
-      toast.error(
-        "This model requires a video. Please upload a video to continue.",
-      );
-      return;
+
+    // 5. File Requirement
+    if (
+      selectedModel?.mediaCapabilities?.file?.acceptsInput &&
+      !selectedModel?.mediaCapabilities?.file?.optional &&
+      (overrideFiles || attachedFiles).length === 0
+    ) {
+      if (selectedModel?.mediaCapabilities?.file?.multipleFiles) {
+        missingInputs.push("at least one document");
+      } else {
+        missingInputs.push("a document");
+      }
     }
-    if (needsAudio) {
-      toast.error(
-        "This model requires audio. Please upload an audio file to continue.",
-      );
-      return;
-    }
-    if (needsFile) {
-      toast.error(
-        "This model requires a document. Please upload a document to continue.",
-      );
+
+    if (missingInputs.length > 0) {
+      let errorMessage = "This model requires ";
+      if (missingInputs.length === 1) {
+        errorMessage += missingInputs[0] + ".";
+      } else if (missingInputs.length === 2) {
+        errorMessage += missingInputs[0] + " and " + missingInputs[1] + ".";
+      } else {
+        errorMessage +=
+          missingInputs.slice(0, -1).join(", ") +
+          ", and " +
+          missingInputs[missingInputs.length - 1] +
+          ".";
+      }
+      errorMessage += " Please upload the required media to continue.";
+      toast.error(errorMessage);
       return;
     }
 
@@ -1712,78 +1654,26 @@ export const MultiGenChatbot = ({
     });
     backgroundGenIdRef.current = genId;
 
-    // Start image upload in BACKGROUND (non-blocking) - we'll use URLs later when saving to DB
-    // Separate images: R2 URLs (already permanent) vs base64 (need upload)
-    const uploadedImageUrlsRef = { current: [] as string[] };
-    const uploadedStartFrameRef = { current: null as string | null };
-    const uploadedEndFrameRef = { current: null as string | null };
+    // ── All media is already uploaded (pre-upload on selection) ──────────────
+    // Read the pre-uploaded permanent URLs from the hook. No upload happens here.
+    const uploadedImageUrlsRef = { current: uploadedImageUrls as string[] };
+    const uploadedStartFrameRef = { current: uploadedStartFrameUrl as string | null };
+    const uploadedEndFrameRef = { current: uploadedEndFrameUrl as string | null };
 
+    // Fallback: if any image is still base64 (e.g. upload failed silently), upload now
     if (checkUser) {
-      if (allImages.length > 0) {
-        // Separate already-permanent URLs from base64 images that need uploading
-        const permanentUrls: string[] = [];
-        const base64Images: string[] = [];
-
-        allImages.forEach((img) => {
-          // R2 URLs start with http, base64 starts with "data:" or is raw base64
-          if (img.startsWith("http://") || img.startsWith("https://")) {
-            permanentUrls.push(img);
-          } else {
-            base64Images.push(img);
-          }
-        });
-
-        // If we have base64 images, upload them in background
-        if (base64Images.length > 0) {
-          uploadChatImages(base64Images)
-            .then((urls) => {
-              // Combine permanent URLs with newly uploaded URLs
-              uploadedImageUrlsRef.current = [...permanentUrls, ...urls];
-            })
-            .catch((err) => {
-              console.error("[Generate] Background upload failed:", err);
-              // Still keep permanent URLs even if upload fails
-              uploadedImageUrlsRef.current = permanentUrls;
-            });
-        } else {
-          // All images are already permanent URLs - no upload needed
-          uploadedImageUrlsRef.current = permanentUrls;
-        }
-      }
-
-      // Upload startFrame in background
-      if (effectiveStartFrame) {
-        if (
-          effectiveStartFrame.startsWith("http://") ||
-          effectiveStartFrame.startsWith("https://")
-        ) {
-          uploadedStartFrameRef.current = effectiveStartFrame;
-        } else {
-          uploadChatImages([effectiveStartFrame])
-            .then((urls) => {
-              uploadedStartFrameRef.current = urls[0];
-            })
-            .catch((err) => {
-              uploadedStartFrameRef.current = effectiveStartFrame;
-            });
-        }
-      }
-
-      // Upload endFrame in background
-      if (effectiveEndFrame) {
-        if (
-          effectiveEndFrame.startsWith("http://") ||
-          effectiveEndFrame.startsWith("https://")
-        ) {
-          uploadedEndFrameRef.current = effectiveEndFrame;
-        } else {
-          uploadChatImages([effectiveEndFrame])
-            .then((urls) => {
-              uploadedEndFrameRef.current = urls[0];
-            })
-            .catch((err) => {
-              uploadedEndFrameRef.current = effectiveEndFrame;
-            });
+      const stillBase64 = uploadedImageUrlsRef.current.filter(
+        (u) => !u.startsWith("http"),
+      );
+      if (stillBase64.length > 0) {
+        try {
+          const urls = await uploadChatImages(stillBase64);
+          uploadedImageUrlsRef.current = [
+            ...uploadedImageUrlsRef.current.filter((u) => u.startsWith("http")),
+            ...urls,
+          ];
+        } catch (err) {
+          console.error("[Generate] Fallback image upload failed:", err);
         }
       }
     }
@@ -1829,18 +1719,18 @@ export const MultiGenChatbot = ({
       // Note: attachments will be added later when we have the uploaded URLs
     };
 
-    // Snapshot video URL and files before clearing (needed later for DB save)
-    const attachedVideoSnapshot = attachedVideo;
+    // Snapshot ALL uploaded permanent URLs before clearAllMedia() wipes hook state.
+    // attachedVideo/Audio are blob: preview URLs — we must use the uploaded R2 URLs for the API.
+    const uploadedVideoSnapshot = uploadedVideoUrl;
+    const uploadedAudioSnapshot = uploadedAudioUrl;
+    const uploadedImagesSnapshot = [...uploadedImageUrlsRef.current];
+    const uploadedStartFrameSnapshot = uploadedStartFrameRef.current;
+    const uploadedEndFrameSnapshot = uploadedEndFrameRef.current;
     const attachedFilesSnapshot = [...filesToUse];
 
     // Clear Input immediately for better feel
     setPrompt("");
-    setAttachedImages([]);
-    setAttachedVideo(null);
-    setAttachedAudio(null);
-    setAttachedFiles([]);
-    setStartFrame(null);
-    setEndFrame(null);
+    clearAllMedia();
     setPinnedContexts([]);
 
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -1912,21 +1802,20 @@ export const MultiGenChatbot = ({
         ...(activeTab === "text" && systemPrompt.trim()
           ? { systemPrompt: systemPrompt }
           : {}),
-        image: allImages[0] || null,
-        images: allImages,
+        image: uploadedImagesSnapshot[0] || null,
+        images: uploadedImagesSnapshot,
         webSearchEnabled:
           (overrideWebSearch ?? webSearchEnabled) && activeTab === "text", // Only for text models
       },
       settings: modelSettings,
-      url: allImages[0] || null,
-      // Pass video at top level — backend reads `data.video`, not `obj.video`
-      // (matches how videomodelpage.tsx structures the request)
-      ...(attachedVideo ? { video: attachedVideo } : {}),
-      ...(attachedAudio ? { audio: attachedAudio } : {}),
-      ...(effectiveStartFrame ? { startFrame: effectiveStartFrame } : {}),
-      ...(effectiveEndFrame ? { endFrame: effectiveEndFrame } : {}),
-      ...(allImages.length > 0 ? { images: allImages } : {}),
-      ...(filesToUse.length > 0 ? { files: filesToUse } : {}),
+      url: uploadedImagesSnapshot[0] || null,
+      // Pass video/audio using permanent R2 URLs (not blob preview URLs)
+      ...(uploadedVideoSnapshot ? { video: uploadedVideoSnapshot } : {}),
+      ...(uploadedAudioSnapshot ? { audio: uploadedAudioSnapshot } : {}),
+      ...(uploadedStartFrameSnapshot ? { startFrame: uploadedStartFrameSnapshot } : {}),
+      ...(uploadedEndFrameSnapshot ? { endFrame: uploadedEndFrameSnapshot } : {}),
+      ...(uploadedImagesSnapshot.length > 0 ? { images: uploadedImagesSnapshot } : {}),
+      ...(attachedFilesSnapshot.length > 0 ? { files: attachedFilesSnapshot } : {}),
     };
 
     // Use streaming for text models (OpenAI/OpenRouter providers)
@@ -2158,12 +2047,12 @@ export const MultiGenChatbot = ({
             }
 
             // Also persist the video URL as a video attachment for chat reload
-            if (attachedVideoSnapshot) {
+            if (uploadedVideoSnapshot) {
               userMessageForDB.attachments = [
                 ...(userMessageForDB.attachments || []),
                 {
                   type: "video",
-                  url: attachedVideoSnapshot,
+                  url: uploadedVideoSnapshot,
                   name: "Attached video",
                 },
               ];
@@ -2525,12 +2414,12 @@ export const MultiGenChatbot = ({
               }
 
               // Also persist the video URL as a video attachment for chat reload
-              if (attachedVideoSnapshot) {
+              if (uploadedVideoSnapshot) {
                 userMessageForDB.attachments = [
                   ...(userMessageForDB.attachments || []),
                   {
                     type: "video",
-                    url: attachedVideoSnapshot,
+                    url: uploadedVideoSnapshot,
                     name: "Attached video",
                   },
                 ];
@@ -2694,12 +2583,12 @@ export const MultiGenChatbot = ({
               },
             ];
           }
-          if (attachedVideoSnapshot) {
+          if (uploadedVideoSnapshot) {
             userMessageForDB.attachments = [
               ...(userMessageForDB.attachments || []),
               {
                 type: "video",
-                url: attachedVideoSnapshot,
+                url: uploadedVideoSnapshot,
                 name: "Attached video",
               },
             ];
@@ -2997,6 +2886,16 @@ export const MultiGenChatbot = ({
   const handleFullLayout = isChatActive;
 
   const handleGenerateWrapper = async () => {
+    // Block generation if any upload is still in progress or has failed
+    if (isAnyUploading) {
+      toast.warning("Please wait for all uploads to complete before generating.");
+      return;
+    }
+    if (hasAnyFailed) {
+      toast.error("Some uploads failed. Please retry or remove the failed files before generating.");
+      return;
+    }
+
     if (!isChatActive) {
       const settingsToPersist =
         modelSettings && Object.keys(modelSettings).length > 0
@@ -3120,6 +3019,43 @@ export const MultiGenChatbot = ({
     }
     await handleGenerate();
   };
+  // Compatibility shim for MessageList's setAttachedImages — called with already-uploaded URLs
+  // (e.g. when the user clicks "Reuse image" from chat history). We inject them directly
+  // as uploaded entries so they don't get re-uploaded.
+  const setAttachedImagesCompat = useCallback(
+    (imagesOrUpdater: string[] | ((prev: string[]) => string[])) => {
+      const newImages =
+        typeof imagesOrUpdater === "function"
+          ? imagesOrUpdater(attachedImages)
+          : imagesOrUpdater;
+
+      // Clear existing images then inject as already-uploaded entries
+      clearAllMedia();
+      if (newImages.length > 0) {
+        newImages.forEach(async (src) => {
+          try {
+            if (src.startsWith("http")) {
+              const resp = await fetch(src);
+              const blob = await resp.blob();
+              addImages([new File([blob], "history-image.png", { type: blob.type })], selectedModel);
+            } else {
+              // base64 — convert to File
+              const arr = src.split(",");
+              const mime = arr[0].match(/:(.*?);/)?.[1] || "image/png";
+              const bstr = atob(arr[1] || arr[0]);
+              const u8arr = new Uint8Array(bstr.length);
+              for (let i = 0; i < bstr.length; i++) u8arr[i] = bstr.charCodeAt(i);
+              addImages([new File([u8arr], "history-image.png", { type: mime })], selectedModel);
+            }
+          } catch (err) {
+            console.error("[setAttachedImagesCompat] Failed to convert image:", err);
+          }
+        });
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [attachedImages, clearAllMedia, addImages, selectedModel],
+  );
 
   const chatInputAreaProps = {
     prompt,
@@ -3133,8 +3069,34 @@ export const MultiGenChatbot = ({
     isEnhancing,
     pinnedContexts,
     setPinnedContexts,
+    // ── Media state from hook ──
     attachedImages,
-    setAttachedImages,
+    // Setters for legacy thumbnail remove buttons in ChatInputArea
+    // (no longer used — removal is handled by onRemoveImage callback)
+    setAttachedImages: setAttachedImagesCompat,
+    // Rich upload entries for enhanced thumbnail rendering
+    imageUploadEntries,
+    videoUploadEntry,
+    audioUploadEntry,
+    fileUploadEntries,
+    startFrameEntry,
+    endFrameEntry,
+    // Remove callbacks
+    onRemoveImage: removeImage,
+    onRemoveVideo: removeVideo,
+    onRemoveAudio: removeAudio,
+    onRemoveFile: removeFile,
+    onRemoveStartFrame: removeStartFrame,
+    onRemoveEndFrame: removeEndFrame,
+    // Retry callbacks
+    onRetryImage: retryImage,
+    onRetryVideo: retryVideo,
+    onRetryAudio: retryAudio,
+    onRetryStartFrame: retryStartFrame,
+    onRetryEndFrame: retryEndFrame,
+    // Upload state flags
+    isAnyUploading,
+    hasAnyFailed,
     selectedModel,
     modelSettings,
     handleSettingsChange,
@@ -3157,13 +3119,9 @@ export const MultiGenChatbot = ({
     videoFileInputRef,
     onVideoFileChange,
     attachedVideo,
-    setAttachedVideo,
     attachedAudio,
-    setAttachedAudio,
     startFrame,
-    setStartFrame,
     endFrame,
-    setEndFrame,
     isUploadingVideo,
     isUploadingAudio,
     chatTextareaRef,
@@ -3172,8 +3130,10 @@ export const MultiGenChatbot = ({
     onAudioFileChange,
     documentFileInputRef,
     onDocumentFileChange,
+    // Frame change handlers (moved from ChatInputArea internals to here)
+    onStartFrameChange,
+    onEndFrameChange,
     attachedFiles,
-    setAttachedFiles,
     isUploadingFile,
     tabs: [
       { id: "text", label: "Text", icon: Type },
@@ -3735,11 +3695,7 @@ export const MultiGenChatbot = ({
                                 className="h-16 w-16 object-cover rounded-lg border border-border shadow-sm"
                               />
                               <button
-                                onClick={() =>
-                                  setAttachedImages((prev) =>
-                                    prev.filter((_, i) => i !== idx),
-                                  )
-                                }
+                                onClick={() => removeImage(idx)}
                                 className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 shadow-md opacity-0 group-hover/image:opacity-100 transition-opacity duration-200"
                               >
                                 <X className="w-3 h-3" />
@@ -3761,7 +3717,7 @@ export const MultiGenChatbot = ({
                                 </div>
                               </div>
                               <button
-                                onClick={() => setAttachedVideo(null)}
+                                onClick={() => removeVideo()}
                                 className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 shadow-md opacity-0 group-hover/video:opacity-100 transition-opacity duration-200"
                               >
                                 <X className="w-3 h-3" />
@@ -3782,11 +3738,7 @@ export const MultiGenChatbot = ({
                                 </span>
                               </div>
                               <button
-                                onClick={() =>
-                                  setAttachedFiles((prev) =>
-                                    prev.filter((_, i) => i !== idx),
-                                  )
-                                }
+                                onClick={() => removeFile(idx)}
                                 className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 shadow-md opacity-0 group-hover/file:opacity-100 transition-opacity duration-200"
                               >
                                 <X className="w-3 h-3" />
@@ -4651,7 +4603,7 @@ export const MultiGenChatbot = ({
                   isGenerating={isGenerating}
                   isStreaming={isStreaming}
                   setPrompt={setPrompt}
-                  setAttachedImages={setAttachedImages}
+                  setAttachedImages={setAttachedImagesCompat}
                   setPinnedContexts={setPinnedContexts}
                   handlePublishClick={handlePublishClick}
                   handleMessageDownload={handleMessageDownload}

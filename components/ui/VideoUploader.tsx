@@ -1,12 +1,15 @@
 import { useState, useEffect } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { MediaUploadEntry } from "@/hooks/useMediaUploadState";
 
 interface VideoUploaderProps {
   model: any;
   setBase64Video: (video: string) => void;
   base64Video: string;
   variant?: string;
+  onFileSelect?: (file: File) => void;
+  uploadEntry?: MediaUploadEntry | null;
 }
 
 function VideoUploader({
@@ -14,6 +17,8 @@ function VideoUploader({
   setBase64Video,
   base64Video,
   variant,
+  onFileSelect,
+  uploadEntry,
 }: VideoUploaderProps) {
   const [uploadedFileName, setUploadedFileName] = useState("");
   const [loading, setLoading] = useState(false);
@@ -75,6 +80,10 @@ function VideoUploader({
   const handleVideoChange = async (event) => {
     const file = event.target.files[0];
     if (file) {
+      if (onFileSelect) {
+        onFileSelect(file);
+        return;
+      }
       // Validate file size (max 50MB - direct upload prevents stack overflow)
       const maxSize = 50 * 1024 * 1024; // 50MB
       if (file.size > maxSize) {
@@ -95,7 +104,10 @@ function VideoUploader({
     event.preventDefault();
     setIsDragOver(false);
     const file = event.dataTransfer.files[0];
-    if (file) processFile(file);
+    if (file) {
+      if (onFileSelect) onFileSelect(file);
+      else processFile(file);
+    }
     else resetFile();
   };
 
@@ -171,10 +183,10 @@ function VideoUploader({
         <label
           htmlFor="video"
           className={`relative flex flex-col items-center justify-center text-center w-full h-full cursor-pointer transition-shadow duration-300 rounded-xl ${
-            loading ? "bg-secondary" : "bg-card"
+            loading || uploadEntry?.status === "uploading" ? "bg-secondary" : "bg-card"
           }`}
         >
-          {loading ? (
+          {loading || uploadEntry?.status === "uploading" ? (
             <div className="flex items-center">
               <svg
                 className="animate-spin mr-2 text-card-foreground"
@@ -199,7 +211,7 @@ function VideoUploader({
                 <p className="card-title text-card-foreground">
                   Drop the video here!
                 </p>
-              ) : uploadedFileName || base64Video ? (
+              ) : uploadedFileName || base64Video || uploadEntry?.localPreview ? (
                 <div className="flex flex-col items-center p-2">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -218,20 +230,40 @@ function VideoUploader({
                     <path d="m10 11 5 3-5 3v-6Z" />
                   </svg>
                   <div className="mt-4 space-y-2 text-center">
-                    <p>
-                      <span className="text-green-400 font-semibold text-base">
-                        Video uploaded,{" "}
-                      </span>
-                      <span className="card-title text-card-foreground font-semibold text-base italic underline decoration-dotted">
-                        Tap to change
-                      </span>
-                    </p>
-                    <p className="text-green-400 text-sm font-medium">
-                      Uploaded:{" "}
-                      <span className="card-title text-card-foreground">
-                        {uploadedFileName || "Previously saved video"}
-                      </span>
-                    </p>
+                    {uploadEntry?.status === "failed" ? (
+                      <>
+                        <p>
+                          <span className="text-red-500 font-semibold text-base">
+                            Upload Failed,{" "}
+                          </span>
+                          <span className="card-title text-card-foreground font-semibold text-base italic underline decoration-dotted">
+                            Tap to retry
+                          </span>
+                        </p>
+                        {uploadEntry.error && (
+                          <p className="text-red-500/80 text-xs max-w-xs truncate">
+                            {uploadEntry.error}
+                          </p>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <p>
+                          <span className="text-green-400 font-semibold text-base">
+                            Video uploaded,{" "}
+                          </span>
+                          <span className="card-title text-card-foreground font-semibold text-base italic underline decoration-dotted">
+                            Tap to change
+                          </span>
+                        </p>
+                        <p className="text-green-400 text-sm font-medium">
+                          Uploaded:{" "}
+                          <span className="card-title text-card-foreground">
+                            {uploadedFileName || "Saved video"}
+                          </span>
+                        </p>
+                      </>
+                    )}
                   </div>
                 </div>
               ) : (
