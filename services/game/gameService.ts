@@ -106,7 +106,11 @@ export const startDailyChallenge = async () => {
         body: JSON.stringify({}),
     })
     const data = await res.json()
-    if (!res.ok) throw new Error(data.error || 'Failed to start daily challenge')
+    if (!res.ok) {
+        const err = new Error(data.error || 'Failed to start daily challenge') as Error & { status?: number }
+        err.status = res.status
+        throw err
+    }
     return data
 }
 
