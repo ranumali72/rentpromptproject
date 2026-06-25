@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
       alternates: {
         canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
           meta?.canonicalURL || "marketplace"
-        } `,
+        }`,
       },
       openGraph: {
         title:
@@ -44,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
           "The ultimate platform for AI engineers, and creative minds to buy, sell, and monetize AI prompts and applications effortlessly.",
         url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
           meta?.canonicalURL || "marketplace"
-        } `,
+        }`,
         siteName: "Rentprompts",
         images: [
           {
@@ -87,8 +87,20 @@ export default async function ExplorePage() {
   const user = await fetchUser();
 
   return (
-    <Suspense fallback={<Loader />}>
-      <RentPlace user={user} />
-    </Suspense>
+    <>
+      {/* Crawlable content — the marketplace grid is a client-only island, so the
+          page's canonical H1 + intro are rendered here in the server HTML. */}
+      <h1 className="sr-only">
+        Generative AI Marketplace — Discover AI Apps, Prompts &amp; Digital Assets
+      </h1>
+      <p className="sr-only">
+        Browse and buy AI apps, prompts, images, audio, video and digital
+        assets on RentPrompts. The marketplace for AI creators to monetize and
+        for builders to discover ready-to-use generative AI tools.
+      </p>
+      <Suspense fallback={<Loader />}>
+        <RentPlace user={user} />
+      </Suspense>
+    </>
   );
 }

@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import { Metadata } from "next";
 import fetchUser from "../../fetchUser";
 import Loader from "@/components/Loader";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 
 const RentPlace = dynamic(() => import("@/components/ui/rentplace"), {
@@ -97,14 +98,64 @@ export async function generateMetadata({
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const user = await fetchUser();
-  
+
   // Parse multiple categories from slug (separated by &)
   const categories = params.slug.split('&');
   const initialCategory = categories.length === 1 ? categories[0] : categories;
 
-  return (
-    <Suspense fallback={<Loader />}>
-      <RentPlace user={user} initialCategory={initialCategory} />
-    </Suspense>
+  // Human-readable category name (mirrors generateMetadata)
+  const categoryNames = categories.map((cat) =>
+    cat
+      .split('-')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ')
   );
-} 
+  const categoryName =
+    categoryNames.length > 1
+      ? categoryNames.slice(0, -1).join(', ') +
+        ' & ' +
+        categoryNames[categoryNames.length - 1]
+      : categoryNames[0];
+
+  const breadcrumbItems = [
+    { name: 'Home', href: '/' },
+    { name: 'Marketplace', href: '/marketplace' },
+    { name: categoryName, href: `/marketplace/category/${params.slug}` },
+  ];
+
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbItems.map((item, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: item.name,
+      item: `https://rentprompts.com${item.href}`,
+    })),
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+
+      {/* Crawlable content — the grid below is a client-only island. */}
+      <h1 className="sr-only">
+        {categoryName} — AI Apps, Prompts &amp; Digital Products
+      </h1>
+      <p className="sr-only">
+        Discover premium {categoryName} AI apps, prompts and digital products on
+        RentPrompts. Browse a curated collection of {categoryName.toLowerCase()}{' '}
+        tools and assets.
+      </p>
+
+      <Breadcrumbs items={breadcrumbItems} />
+
+      <Suspense fallback={<Loader />}>
+        <RentPlace user={user} initialCategory={initialCategory} />
+      </Suspense>
+    </>
+  );
+}

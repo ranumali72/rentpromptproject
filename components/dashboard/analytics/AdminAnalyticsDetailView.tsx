@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { getProfileImageUrl } from '@/lib/utils'
 import {
   Select,
   SelectContent,
@@ -43,7 +44,7 @@ function normalizeGamePlayer(raw: any, isGuest: boolean) {
   return {
     id: String(raw?.userId || raw?.id || raw?.token || ''),
     name: raw?.username || raw?.name || (isGuest ? `Guest (${String(raw?.token || '').slice(0, 8)}…)` : 'Unknown'),
-    profileImage: typeof raw?.profileImage === 'string' && raw.profileImage.startsWith('http') ? raw.profileImage : null,
+    profileImage: getProfileImageUrl(raw?.profileImage),
     isGuest,
     totalGamesPlayed: toNum(raw?.totalGamesPlayed ?? raw?.playsUsed ?? 0),
     totalCoins: toNum(raw?.totalJoulsEarned ?? raw?.joulsEarned ?? raw?.totalCoins ?? 0),
@@ -114,12 +115,8 @@ function GameStatsInlineView({ range }: { range: string }) {
                     <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center flex-shrink-0">
                       <UserRound className="w-4 h-4 text-white" />
                     </div>
-                  ) : row.profileImage ? (
-                    <img src={row.profileImage} alt={row.name} className="w-8 h-8 rounded-full object-cover flex-shrink-0 ring-1 ring-border" />
                   ) : (
-                    <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 text-xs font-bold text-primary ring-1 ring-primary/30">
-                      {row.name.charAt(0).toUpperCase()}
-                    </div>
+                    <img src={row.profileImage} alt={row.name} className="w-8 h-8 rounded-full object-cover flex-shrink-0 ring-1 ring-border" />
                   )}
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="font-semibold text-secondary-foreground truncate max-w-[180px]" title={row.name}>{row.name}</span>
@@ -478,9 +475,9 @@ const AdminPerformanceList = ({
                                                 <span className="text-muted-foreground/50 w-5 md:w-6 text-xs font-mono flex-shrink-0">#{idx + 1}</span>
                                                 {item.thumbnail ? (
                                                     <img src={item.thumbnail} alt="" className="w-7 h-7 md:w-8 md:h-8 rounded-md object-cover flex-shrink-0" />
-                                                ) : item.avatar ? ( // User Avatar
+                                                ) : "avatar" in item ? ( // User Avatar
                                                      // If item.avatar is object with url or string url
-                                                     <img src={typeof item.avatar === 'string' ? item.avatar : item.avatar?.url || getInitials(item.name)} alt="" className="w-7 h-7 md:w-8 md:h-8 rounded-full object-cover flex-shrink-0" />
+                                                     <img src={getProfileImageUrl(item.avatar)} alt="" className="w-7 h-7 md:w-8 md:h-8 rounded-full object-cover flex-shrink-0" />
                                                 ) : (
                                                     <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary flex-shrink-0">
                                                         {item.name.substring(0,2).toUpperCase()}
@@ -1107,13 +1104,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
                         <td className="px-4 py-3 text-center text-xs font-mono text-muted-foreground">#{i + 1}</td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
-                            {h.profileImage ? (
-                              <img src={h.profileImage} alt={h.user_name} className="w-8 h-8 rounded-full object-cover ring-1 ring-border flex-shrink-0" />
-                            ) : (
-                              <div className="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center text-xs font-bold text-amber-600 flex-shrink-0">
-                                {(h.user_name || '?').charAt(0).toUpperCase()}
-                              </div>
-                            )}
+                              <img src={getProfileImageUrl(h.profileImage)} alt={h.user_name} className="w-8 h-8 rounded-full object-cover ring-1 ring-border flex-shrink-0" />
                             <Link
                               href={`/users/${h.user_name}`}
                               className="font-medium text-sm truncate hover:text-primary hover:underline transition-colors"

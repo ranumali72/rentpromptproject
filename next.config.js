@@ -27,6 +27,7 @@ const nextConfig = {
     return config;
   },
   staticPageGenerationTimeout: 120,
+  trailingSlash: false,
 
   images: {
     remotePatterns: [
@@ -101,6 +102,29 @@ const nextConfig = {
       },
     ];
   },
+
+  // ── PostHog reverse proxy ───────────────────────────────────────────────────
+  // Routes PostHog ingestion through our OWN domain (rentprompts.com/ingest/*)
+  // so ad blockers / privacy extensions can't block the requests to a known
+  // 3rd-party analytics host — recovering otherwise-lost events. The client SDK
+  // points api_host at "/ingest" (NEXT_PUBLIC_POSTHOG_HOST). US cloud region:
+  //   - static assets (recorder, surveys, config) → us-assets.i.posthog.com
+  //   - everything else (capture, flags, replay)   → us.i.posthog.com
+  async rewrites() {
+    return [
+      {
+        source: '/ingest/static/:path*',
+        destination: 'https://us-assets.i.posthog.com/static/:path*',
+      },
+      {
+        source: '/ingest/:path*',
+        destination: 'https://us.i.posthog.com/:path*',
+      },
+    ];
+  },
+  // PostHog's API expects trailing-slash paths to pass through unchanged; without
+  // this, Next's trailing-slash redirect would break some PostHog requests.
+  skipTrailingSlashRedirect: true,
 };
 
 module.exports = nextConfig;

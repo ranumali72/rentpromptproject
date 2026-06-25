@@ -5,6 +5,7 @@ import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useUser } from "@/app/context/UserContext";
+import { track } from "@/lib/analytics";
 
 interface LikeButtonProps {
   productId: string;
@@ -99,6 +100,7 @@ const LikeButton = ({
         setLikes(body.likeCount);
         setIsLike(body.isLikeUpdated);
         onLikeChange?.(body.likeCount, body.isLikeUpdated);
+        track('CONTENT_LIKED', { content_type: 'rapp', content_id: productId, liked: !!body.isLikeUpdated });
       }
     } catch (error) {
       console.error("Error during like request:", error);

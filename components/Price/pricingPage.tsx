@@ -7,7 +7,7 @@ import { Icons } from "@/components/Icons";
 import ReferralBanner from "../ui/dashboard/ReferralBanner";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useUser } from "@/app/context/UserContext";
-import { trackEvent } from "@/lib/amplitude";
+import { track } from "@/lib/analytics";
 import JoulesGuide from "./JoulesGuide";
 
 /* ─── Types ─────────────────────────────────────────────────────────────────── */
@@ -181,6 +181,10 @@ interface CardProps {
   disabled?: boolean;
   selectedIdx?: number;
   onSelectIdx?: (idx: number) => void;
+  /** Override the badge background (e.g. to drop the green "Free" pill for logged-in users). */
+  badgeBgOverride?: string;
+  /** Show the Free-tier "Explore Features" quick links. Defaults to true only for the free tier. */
+  showExploreTabs?: boolean;
 }
 
 const renderPriceSub = (text: string, activeDiscount?: number) => {
@@ -344,6 +348,8 @@ function PricingTicketCard({
   disabled,
   selectedIdx: propSelectedIdx,
   onSelectIdx,
+  badgeBgOverride,
+  showExploreTabs: showExploreTabsProp,
 }: CardProps) {
   const [hovered, setHovered] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -356,6 +362,8 @@ function PricingTicketCard({
   const [localSelectedIdx, setLocalSelectedIdx] = useState(() => planOptions && planOptions.length > 1 ? planOptions.length - 1 : 0);
   const [freeTabIdx, setFreeTabIdx] = useState(-1); // Start with none highlighted
   const p = TIER_CFG[tierKey];
+  const badgeBg = badgeBgOverride ?? p.badgeBg;
+  const showExploreTabs = showExploreTabsProp ?? (tierKey === "free");
   const LAYERS = 10;
 
   const selectedIdx = propSelectedIdx !== undefined && propSelectedIdx !== -1 ? propSelectedIdx : localSelectedIdx;
@@ -453,7 +461,7 @@ function PricingTicketCard({
             display:"inline-block",
             padding: "6px 14px",
             borderRadius:999,
-            background: p.badgeBg.includes("gradient") ? p.badgeBg : `linear-gradient(${p.badgeBg}, ${p.badgeBg}), #070010`, // Handles both solid and gradient backgrounds while blocking border underneath
+            background: badgeBg.includes("gradient") ? badgeBg : `linear-gradient(${badgeBg}, ${badgeBg}), #070010`, // Handles both solid and gradient backgrounds while blocking border underneath
             color: p.badgeText,
             fontSize: 12,
             lineHeight:1,
@@ -588,10 +596,10 @@ function PricingTicketCard({
                   padding: "0", // Remove padding to maximize button width
                   boxSizing: "border-box"
                 }}>
-                  <span style={{ 
-                    fontSize: 9.5, 
-                    fontWeight: 800, 
-                    color: "rgba(255, 255, 255, 0.45)", 
+                  <span style={{
+                    fontSize: 9.5,
+                    fontWeight: 800,
+                    color: "rgba(255, 255, 255, 0.45)",
                     marginBottom: 4,
                     letterSpacing: "0.05em",
                     textTransform: "uppercase"
@@ -646,7 +654,7 @@ function PricingTicketCard({
               )}
 
               {/* NO CARD REQUIRED & TOGGLES (Only for Free Card) */}
-              {tierKey === "free" && (
+              {showExploreTabs && (
                 <div style={{
                   display: "flex",
                   flexDirection: "column",
@@ -878,7 +886,6 @@ const PricingPage: React.FC = () => {
     }
   }, [loading]);
 
-  useEffect(() => { trackEvent('PRICING_VIEWED', { source_page: '/pricing' }) }, []);
 
   useEffect(() => {
     const fetchPrices = async () => {
@@ -911,7 +918,7 @@ const PricingPage: React.FC = () => {
 
   const handlePayClick = (plan: Plan | TopUp) => {
     if (!user) { openModal("signin"); return; }
-    trackEvent('PLAN_SELECTED', { plan_id:plan.id, plan_name:plan.packageName, price:plan.numberOfCoins });
+    track('PLAN_SELECTED', { plan_id: plan.id, plan_name: plan.packageName, price: plan.numberOfCoins });
     const base = plan.numberOfCoins;
     const discountPercent = getPlanDiscount(plan);
     const disc = (base * discountPercent) / 100;
@@ -973,6 +980,11 @@ const PricingPage: React.FC = () => {
         plan,
       };
     });
+  // The "Free" card maps to the smallest purchasable plan (10 Joules). There is no
+  // dedicated "free" price package, so fall back to the 10-Joule Starter plan.
+  const freeTier       = getLastByTier("free")
+    ?? getAllByTier("starter").find(p => p.numberOfCoins === 10)
+    ?? getAllByTier("starter")[0];
   const starterTier    = getLastByTier("starter");
   const creatorTier    = getLastByTier("creator");
   const enterpriseTier = getLastByTier("enterprise");
@@ -1022,6 +1034,12 @@ const PricingPage: React.FC = () => {
     { text: "Advanced analytics dashboard", included: false },
     { text: "API access for integrations", included: false },
   ];
+
+  // Logged-in users have already claimed the signup bonus, so swap that line for
+  // "Community Support" and present the card as a normal purchasable plan.
+  const freeFeaturesLoggedIn = freeFeatures.map(f =>
+    /on signup/i.test(f.text) ? { text: "Community Support", included: true } : f
+  );
 
   const makeFeatures = (plan: Plan, extras: { text:string; included:boolean }[] = []) =>
     [...formatBenefits(plan.benefits), ...extras].slice(0, 10);
@@ -1684,10 +1702,18 @@ const PricingPage: React.FC = () => {
 
             {/* FREE */}
             <PricingTicketCard
-              tierKey="free" badge="Free" price="$0" priceSub="10 Joules"
-              features={freeFeatures}
-              ctaLabel="Signup"
-              onCta={() => router.push("/sign-up?from=/pricing")}
+              tierKey="free"
+              badge={user ? "Starter" : "Free"}
+              price={user && freeTier ? `$${calcPrice(freeTier).toFixed(2)}` : "$0"}
+              priceSub="10 Joules"
+              features={user ? freeFeaturesLoggedIn : freeFeatures}
+              ctaLabel={user ? "Buy now" : "Signup"}
+              badgeBgOverride={user ? "rgba(255, 255, 255, 0.16)" : undefined}
+              onCta={(plan) => {
+                if (!user) { router.push("/sign-up?from=/pricing"); return; }
+                const t = plan || freeTier;
+                if (t) handlePayClick(t);
+              }}
               disabled={userLoading}
             />
 
@@ -1832,10 +1858,18 @@ const PricingPage: React.FC = () => {
             {/* Card 0: FREE */}
             <div className={`mobile-swiper-card-wrapper ${activeCardIdx !== 0 ? "inactive" : ""}`}>
               <PricingTicketCard
-                tierKey="free" badge="Free" price="$0" priceSub="10 Joules"
-                features={freeFeatures}
-                ctaLabel="Signup"
-                onCta={() => router.push("/sign-up?from=/pricing")}
+                tierKey="free"
+                badge={user ? "Starter" : "Free"}
+                price={user && freeTier ? `$${calcPrice(freeTier).toFixed(2)}` : "$0"}
+                priceSub="10 Joules"
+                features={user ? freeFeaturesLoggedIn : freeFeatures}
+                ctaLabel={user ? "Buy now" : "Signup"}
+                badgeBgOverride={user ? "rgba(255, 255, 255, 0.16)" : undefined}
+                onCta={(plan) => {
+                  if (!user) { router.push("/sign-up?from=/pricing"); return; }
+                  const t = plan || freeTier;
+                  if (t) handlePayClick(t);
+                }}
                 disabled={userLoading}
               />
             </div>

@@ -5,10 +5,12 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { track } from "@/lib/analytics";
 
 const ProductCheckout = () => {
     const searchParams = useSearchParams();
     const router = useRouter();
+    React.useEffect(() => { track('CHECKOUT_STARTED', { purchase_type: 'product' }) }, []);
     const { openModal } = useAuthModal();
 
     const productId = searchParams.get("productId");
@@ -20,7 +22,7 @@ const ProductCheckout = () => {
     const userEmail = searchParams.get("userEmail");
     const userPhone = searchParams.get("userPhone");
 
-    const finalAmount = parseInt(productPrice || "0");
+    const finalAmount = parseFloat(productPrice || "0");
 
     const formatIndianNumber = (number: number | string) => {
         const numStr = number.toString();
@@ -140,6 +142,9 @@ const ProductCheckout = () => {
                             if (productId) qp.set('productId', String(productId));
                             if (userEmail) qp.set('email', String(userEmail));
                             if (productName) qp.set('title', productName);
+                            // amount is in paise (Razorpay) — pass rupees so the
+                            // success page's Meta Purchase carries real value.
+                            if (amount) qp.set('amount', String(Number(amount) / 100));
                             router.push(`/thank-you/product-success?${qp.toString()}`);
                         } else {
                             toast.error("Payment verification failed");

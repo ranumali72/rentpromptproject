@@ -28,6 +28,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { track } from "@/lib/analytics";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { cn } from "@/lib/utils";
@@ -59,7 +60,12 @@ export interface Model {
     image?: { acceptsInput?: boolean; optional?: boolean };
     video?: { acceptsInput?: boolean; optional?: boolean };
     audio?: { acceptsInput?: boolean; optional?: boolean };
-    file?: { acceptsInput?: boolean; optional?: boolean; multipleFiles?: boolean; maxInputFiles?: number };
+    file?: {
+      acceptsInput?: boolean;
+      optional?: boolean;
+      multipleFiles?: boolean;
+      maxInputFiles?: number;
+    };
   };
 
   maxInputImages?: number;
@@ -162,7 +168,9 @@ const VideoModelDetails = () => {
   const [multipleImages, setMultipleImages] = useState<string[]>([]);
   const [startFrame, setStartFrame] = useState<string | null>(null);
   const [endFrame, setEndFrame] = useState<string | null>(null);
-  const [attachedFiles, setAttachedFiles] = useState<{name: string, type: string, data: string}[]>([]);
+  const [attachedFiles, setAttachedFiles] = useState<
+    { name: string; type: string; data: string }[]
+  >([]);
   const documentFileInputRef = useRef<HTMLInputElement>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [prompt, setPrompt] = React.useState("");
@@ -362,7 +370,9 @@ const VideoModelDetails = () => {
     });
   };
 
-  const handleDocumentFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleDocumentFileChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
 
@@ -403,7 +413,6 @@ const VideoModelDetails = () => {
       documentFileInputRef.current.value = "";
     }
   };
-
 
   const pollForVideo = async (predictionId: string): Promise<string | null> => {
     const pollInterval = 4000;
@@ -534,6 +543,11 @@ const VideoModelDetails = () => {
       //   • images[]             → input_references (multimodal reference)
       //   • url (base64Image)    → single reference image
       // Always send all available image fields so the backend can decide.
+      track("GENERATE_CLICKED", {
+        model_id: model?.id ?? "",
+        model_type: "video",
+        prompt_length: String(formObject.prompt ?? "").length,
+      });
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${model?.id}`,
         {
@@ -961,7 +975,11 @@ const VideoModelDetails = () => {
                                   </span>
                                 </div>
                               </TooltipTrigger>
-                              <TooltipContent side="top" align="start" className="w-[320px] p-4 z-50">
+                              <TooltipContent
+                                side="top"
+                                align="start"
+                                className="w-[320px] p-4 z-50"
+                              >
                                 <p className="font-bold mb-3 text-foreground text-[14px]">
                                   Image Input Modes
                                 </p>
@@ -990,7 +1008,10 @@ const VideoModelDetails = () => {
                           <UploaderAccordion
                             title="Start Frame"
                             description="Input image for image-to-video generation (first frame). Cannot be combined with reference images."
-                            required={model?.mediaCapabilities?.image?.acceptsInput && !model?.mediaCapabilities?.image?.optional}
+                            required={
+                              model?.mediaCapabilities?.image?.acceptsInput &&
+                              !model?.mediaCapabilities?.image?.optional
+                            }
                             isOpen={isStartFrameOpen}
                             onToggle={() =>
                               setIsStartFrameOpen(!isStartFrameOpen)
@@ -1011,7 +1032,10 @@ const VideoModelDetails = () => {
                           <UploaderAccordion
                             title="End Frame"
                             description="Input image for last frame generation. Only works if a first frame image is also provided."
-                            required={model?.mediaCapabilities?.image?.acceptsInput && !model?.mediaCapabilities?.image?.optional}
+                            required={
+                              model?.mediaCapabilities?.image?.acceptsInput &&
+                              !model?.mediaCapabilities?.image?.optional
+                            }
                             isOpen={isEndFrameOpen}
                             onToggle={() => setIsEndFrameOpen(!isEndFrameOpen)}
                             disabled={multipleImages.length > 0}
@@ -1030,7 +1054,10 @@ const VideoModelDetails = () => {
                           <UploaderAccordion
                             title="Reference Images"
                             description="Reference images for character consistency, style guidance, and scene composition. Cannot be used together with first/last frame images. You can reference them in your prompt as [Image1], [Image2], etc."
-                            required={model?.mediaCapabilities?.image?.acceptsInput && !model?.mediaCapabilities?.image?.optional}
+                            required={
+                              model?.mediaCapabilities?.image?.acceptsInput &&
+                              !model?.mediaCapabilities?.image?.optional
+                            }
                             isOpen={isRefImagesOpen}
                             onToggle={() =>
                               setIsRefImagesOpen(!isRefImagesOpen)
@@ -1087,7 +1114,10 @@ const VideoModelDetails = () => {
                                   ? "Required reference image for the generation."
                                   : "Optional reference image for the generation."
                               }
-                              required={model?.mediaCapabilities?.image?.acceptsInput && !model?.mediaCapabilities?.image?.optional}
+                              required={
+                                model?.mediaCapabilities?.image?.acceptsInput &&
+                                !model?.mediaCapabilities?.image?.optional
+                              }
                               isOpen={isSingleImageOpen}
                               onToggle={() =>
                                 setIsSingleImageOpen(!isSingleImageOpen)
@@ -1108,7 +1138,10 @@ const VideoModelDetails = () => {
                           <UploaderAccordion
                             title="Reference Images"
                             description="Upload multiple reference images"
-                            required={model?.mediaCapabilities?.image?.acceptsInput && !model?.mediaCapabilities?.image?.optional}
+                            required={
+                              model?.mediaCapabilities?.image?.acceptsInput &&
+                              !model?.mediaCapabilities?.image?.optional
+                            }
                             isOpen={isRefImagesOpen}
                             onToggle={() =>
                               setIsRefImagesOpen(!isRefImagesOpen)
@@ -1134,7 +1167,10 @@ const VideoModelDetails = () => {
                           <UploaderAccordion
                             title="Start Frame"
                             description="Optional start frame for the video."
-                            required={model?.mediaCapabilities?.image?.acceptsInput && !model?.mediaCapabilities?.image?.optional}
+                            required={
+                              model?.mediaCapabilities?.image?.acceptsInput &&
+                              !model?.mediaCapabilities?.image?.optional
+                            }
                             isOpen={isStartFrameOpen}
                             onToggle={() =>
                               setIsStartFrameOpen(!isStartFrameOpen)
@@ -1157,7 +1193,10 @@ const VideoModelDetails = () => {
                           <UploaderAccordion
                             title="End Frame"
                             description="Last frame of the video"
-                            required={model?.mediaCapabilities?.image?.acceptsInput && !model?.mediaCapabilities?.image?.optional}
+                            required={
+                              model?.mediaCapabilities?.image?.acceptsInput &&
+                              !model?.mediaCapabilities?.image?.optional
+                            }
                             isOpen={isEndFrameOpen}
                             onToggle={() => setIsEndFrameOpen(!isEndFrameOpen)}
                             hasValue={!!endFrame}
@@ -1187,7 +1226,10 @@ const VideoModelDetails = () => {
                               ? "Required video input for generation."
                               : "Optional video input for generation."
                           }
-                          required={model?.mediaCapabilities?.video?.acceptsInput && !model?.mediaCapabilities?.video?.optional}
+                          required={
+                            model?.mediaCapabilities?.video?.acceptsInput &&
+                            !model?.mediaCapabilities?.video?.optional
+                          }
                           isOpen={isVideoOpen}
                           onToggle={() => setIsVideoOpen(!isVideoOpen)}
                           hasValue={!!base64Video}
@@ -1214,7 +1256,10 @@ const VideoModelDetails = () => {
                               ? "Required document input for generation."
                               : "Optional document input for generation."
                           }
-                          required={model?.mediaCapabilities?.file?.acceptsInput && !model?.mediaCapabilities?.file?.optional}
+                          required={
+                            model?.mediaCapabilities?.file?.acceptsInput &&
+                            !model?.mediaCapabilities?.file?.optional
+                          }
                           isOpen={isDocumentOpen}
                           onToggle={() => setIsDocumentOpen(!isDocumentOpen)}
                         >
@@ -1224,7 +1269,9 @@ const VideoModelDetails = () => {
                               ref={documentFileInputRef}
                               onChange={handleDocumentFileChange}
                               accept=".pdf,.doc,.docx,.txt,.rtf,.md,.csv,.json,.xml"
-                              multiple={!!model?.mediaCapabilities?.file?.multipleFiles}
+                              multiple={
+                                !!model?.mediaCapabilities?.file?.multipleFiles
+                              }
                               className="hidden"
                               id="videomodel-document-upload"
                             />
@@ -1237,24 +1284,36 @@ const VideoModelDetails = () => {
                               </div>
                               <div className="text-center">
                                 <p className="text-sm font-semibold text-foreground">
-                                  Click to upload document{model?.mediaCapabilities?.file?.multipleFiles && "s"}
-                                  {model?.mediaCapabilities?.file?.multipleFiles && ` (max ${model.mediaCapabilities.file.maxInputFiles || 5})`}
+                                  Click to upload document
+                                  {model?.mediaCapabilities?.file
+                                    ?.multipleFiles && "s"}
+                                  {model?.mediaCapabilities?.file
+                                    ?.multipleFiles &&
+                                    ` (max ${model.mediaCapabilities.file.maxInputFiles || 5})`}
                                 </p>
                                 <p className="text-xs text-muted-foreground mt-1">
-                                  {attachedFiles.length} file(s) currently attached
+                                  {attachedFiles.length} file(s) currently
+                                  attached
                                 </p>
                               </div>
                             </label>
                             {attachedFiles.length > 0 && (
                               <div className="w-full mt-4 space-y-2">
                                 {attachedFiles.map((file, idx) => (
-                                  <div key={idx} className="flex items-center justify-between p-2 rounded bg-secondary/30 text-xs">
-                                    <span className="truncate max-w-[200px] font-medium">{file.name}</span>
+                                  <div
+                                    key={idx}
+                                    className="flex items-center justify-between p-2 rounded bg-secondary/30 text-xs"
+                                  >
+                                    <span className="truncate max-w-[200px] font-medium">
+                                      {file.name}
+                                    </span>
                                     <button
                                       type="button"
                                       onClick={(e) => {
                                         e.preventDefault();
-                                        setAttachedFiles(prev => prev.filter((_, i) => i !== idx));
+                                        setAttachedFiles((prev) =>
+                                          prev.filter((_, i) => i !== idx),
+                                        );
                                       }}
                                       className="text-red-500 hover:text-red-600 px-2"
                                     >

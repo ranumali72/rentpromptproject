@@ -563,6 +563,19 @@ body,
   scroll-behavior: smooth;
 }
 
+/* Prevent page-level horizontal scroll on ALL screen sizes.
+   (The overflow-x:hidden guards elsewhere are inside a mobile-only media
+   query, so desktop had no guard — a wide child like a horizontal card
+   carousel could scroll the whole page sideways.)
+   `clip` is used instead of `hidden` so it does NOT create a scroll
+   container: vertical scrolling, sticky positioning and #anchor smooth
+   scrolling all keep working. Component-level carousels keep their own
+   overflow-x:auto and are unaffected. */
+html,
+body {
+  overflow-x: clip;
+}
+
 /* Override any white backgrounds */
 .bg-white {
   background-color: hsl(var(--card)) !important;

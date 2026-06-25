@@ -2,7 +2,7 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { useUser } from '@/app/context/UserContext'
 import { useAuth as useAuthContext } from '@/app/context/AuthContext'
-import { resetUser as amplitudeResetUser } from '@/lib/amplitude'
+import { reset as analyticsReset } from '@/lib/analytics'
 
 export const useAuth = () => {
   const router = useRouter()
@@ -33,10 +33,9 @@ export const useAuth = () => {
       setToken(null)
       setUser(null)
 
-      // ✅ Clear Amplitude identity so the next anonymous session is not
-      // attributed to this user. Also resets the session dedup flag so
-      // SESSION_STARTED fires correctly on the next login.
-      amplitudeResetUser()
+      // Break the PostHog + Clarity person link so the next anonymous session
+      // isn't attributed to this user.
+      analyticsReset()
 
       // Redirect to home after sign-out (not sign-in — intentional logout should go home)
       router.push('/')

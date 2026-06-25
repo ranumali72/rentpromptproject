@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { cn } from "@/lib/utils";
+import { cn, getProfileImageUrl } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
 import { Button } from "@/components/ui/button";
 import { Copy, Share2, AlertCircle, RefreshCw, X, ThumbsUp, ThumbsDown, Info, Settings2, Maximize2, Minimize2, Sparkles, Loader2, Pencil, Trash2, FileText, Search, Check, ChevronDown } from "lucide-react";
@@ -298,20 +298,7 @@ export default function ComparisonOutput({
 
   const getUserAvatar = () => {
     if (!user) return null;
-
-    // Handle if profileImage is a string (URL)
-    if (typeof user.profileImage === 'string') {
-      return user.profileImage.startsWith('http')
-        ? user.profileImage
-        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}${user.profileImage}`;
-    }
-
-    // Handle if profileImage is an object with url property
-    if (user.profileImage && typeof user.profileImage === 'object' && 'url' in user.profileImage) {
-      return `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}${user.profileImage.url}`;
-    }
-
-    return null;
+    return getProfileImageUrl(user.profileImage);
   };
 
   const getGridCols = () => {

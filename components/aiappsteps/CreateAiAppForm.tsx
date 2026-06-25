@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useUser } from "@/app/context/UserContext";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { track } from "@/lib/analytics";
 import ConfirmationModal from "@/components/ui/dashboard/confirmdelete";
 import Step1ModelSelection from "./Step1ModelSelection";
 import Step2PromptConfig from "./Step2PromptConfig";
@@ -48,9 +49,24 @@ interface AiAppFormData {
       startFrame?: boolean;
       endFrame?: boolean;
     };
-    video?: { acceptsInput?: boolean; optional?: boolean; multipleVideos?: boolean; maxInputVideos?: number };
-    audio?: { acceptsInput?: boolean; optional?: boolean; multipleAudios?: boolean; maxInputAudios?: number };
-    file?: { acceptsInput?: boolean; optional?: boolean; multipleFiles?: boolean; maxInputFiles?: number };
+    video?: {
+      acceptsInput?: boolean;
+      optional?: boolean;
+      multipleVideos?: boolean;
+      maxInputVideos?: number;
+    };
+    audio?: {
+      acceptsInput?: boolean;
+      optional?: boolean;
+      multipleAudios?: boolean;
+      maxInputAudios?: number;
+    };
+    file?: {
+      acceptsInput?: boolean;
+      optional?: boolean;
+      multipleFiles?: boolean;
+      maxInputFiles?: number;
+    };
   };
   promptVariables: any[];
   systemVariables: any[];
@@ -578,9 +594,21 @@ export default function CreateAiAppForm() {
                 startFrame: false,
                 endFrame: false,
               },
-              video: { acceptsInput: false, optional: false, multipleVideos: false },
-              audio: { acceptsInput: false, optional: false, multipleAudios: false },
-              file: { acceptsInput: false, optional: false, multipleFiles: false },
+              video: {
+                acceptsInput: false,
+                optional: false,
+                multipleVideos: false,
+              },
+              audio: {
+                acceptsInput: false,
+                optional: false,
+                multipleAudios: false,
+              },
+              file: {
+                acceptsInput: false,
+                optional: false,
+                multipleFiles: false,
+              },
             },
             // App details (step 2)
             name: r.name || "",
@@ -664,24 +692,42 @@ export default function CreateAiAppForm() {
     const imgCaps = selectedModel.mediaCapabilities.image;
     const formImgCaps = formData.mediaCapabilities?.image;
     if (imgCaps?.acceptsInput && !imgCaps?.optional) {
-      const hasAlts = !!(imgCaps.multipleImages || imgCaps.startFrame || imgCaps.endFrame);
+      const hasAlts = !!(
+        imgCaps.multipleImages ||
+        imgCaps.startFrame ||
+        imgCaps.endFrame
+      );
       if (hasAlts) {
         // Must select single, multi-image OR first_frame — endFrame alone is not sufficient
-        const primarySelected = !!(formImgCaps?.acceptsInput || formImgCaps?.multipleImages || formImgCaps?.startFrame);
+        const primarySelected = !!(
+          formImgCaps?.acceptsInput ||
+          formImgCaps?.multipleImages ||
+          formImgCaps?.startFrame
+        );
         if (!primarySelected) return false;
       }
     }
 
     const vidCaps = selectedModel.mediaCapabilities.video;
     const formVidCaps = formData.mediaCapabilities?.video;
-    if (vidCaps?.acceptsInput && !vidCaps?.optional && vidCaps?.multipleVideos) {
-      if (!(formVidCaps?.acceptsInput || formVidCaps?.multipleVideos)) return false;
+    if (
+      vidCaps?.acceptsInput &&
+      !vidCaps?.optional &&
+      vidCaps?.multipleVideos
+    ) {
+      if (!(formVidCaps?.acceptsInput || formVidCaps?.multipleVideos))
+        return false;
     }
 
     const audCaps = selectedModel.mediaCapabilities.audio;
     const formAudCaps = formData.mediaCapabilities?.audio;
-    if (audCaps?.acceptsInput && !audCaps?.optional && audCaps?.multipleAudios) {
-      if (!(formAudCaps?.acceptsInput || formAudCaps?.multipleAudios)) return false;
+    if (
+      audCaps?.acceptsInput &&
+      !audCaps?.optional &&
+      audCaps?.multipleAudios
+    ) {
+      if (!(formAudCaps?.acceptsInput || formAudCaps?.multipleAudios))
+        return false;
     }
 
     return true;
@@ -768,8 +814,16 @@ export default function CreateAiAppForm() {
             startFrame: false,
             endFrame: false,
           },
-          video: { acceptsInput: false, optional: false, multipleVideos: false },
-          audio: { acceptsInput: false, optional: false, multipleAudios: false },
+          video: {
+            acceptsInput: false,
+            optional: false,
+            multipleVideos: false,
+          },
+          audio: {
+            acceptsInput: false,
+            optional: false,
+            multipleAudios: false,
+          },
           file: { acceptsInput: false, optional: false, multipleFiles: false },
         },
         settings: formData.settings,
@@ -836,6 +890,11 @@ export default function CreateAiAppForm() {
         }
       } catch {}
       const appId = resData?.data?.id || resData?.doc?.id || editId;
+      track(isPublishing ? "AI_APP_PUBLISHED" : "AI_APP_DRAFT_SAVED", {
+        app_id: appId,
+        is_update: !!editId,
+        app_type: formData.rappCreateType,
+      });
       router.push(
         appId ? `/dashboard/ai-app/result?id=${appId}` : "/dashboard/ai-app",
       );
