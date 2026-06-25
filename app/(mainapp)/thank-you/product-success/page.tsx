@@ -15,6 +15,7 @@ const ProductSuccessPage = () => {
     const title = searchParams.get("title");
     const email = searchParams.get("email");
     const productId = searchParams.get("productId");
+    const amount = searchParams.get("amount");
 
     const [downloading, setDownloading] = useState(false);
 
@@ -25,10 +26,13 @@ const ProductSuccessPage = () => {
     useEffect(() => {
         if (trackedRef.current || !orderId) return;
         trackedRef.current = true;
+        const value = amount ? Number(amount) : undefined;
         track(
             "PAYMENT_SUCCESS",
             {
                 currency: "INR",
+                value,
+                revenue: value,
                 purchase_type: "product",
                 item_name: title ? decodeURIComponent(title) : undefined,
                 product_id: productId || undefined,
@@ -36,7 +40,7 @@ const ProductSuccessPage = () => {
             },
             { eventId: orderId },
         );
-    }, [orderId, title, productId]);
+    }, [orderId, title, productId, amount]);
 
     const handleDownload = async () => {
         if (!orderId || !productId) {
