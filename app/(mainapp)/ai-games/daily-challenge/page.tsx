@@ -116,8 +116,11 @@ export default function DailyChallengePage() {
       )
       router.push("/ai-games/say-what-you-see/play")
     } catch (err: any) {
-      toast.error(err.message || "Failed to start daily challenge")
-      if (err.message?.toLowerCase().includes("sign in")) openModal("signin")
+      if (err.message?.toLowerCase().includes("sign in")) {
+        openModal("signin")
+      } else {
+        toast.error(err.message || "Failed to start daily challenge")
+      }
       setLoading(false)
     }
   }
