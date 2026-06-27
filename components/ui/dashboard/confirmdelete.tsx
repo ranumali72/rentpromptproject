@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "../button";
 
 interface ConfirmationModalProps {
@@ -21,6 +22,10 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   message = "Are you sure you want to proceed?",
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
+  // Portal needs the DOM — only mount it on the client.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -39,9 +44,13 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isOpen, onCancel]);
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
-  return (
+  // Portal to <body> + an explicit pointer-events-auto and a z-index above the
+  // app-wide Radix auth dialog overlay (z-[199]). Without this, when any Radix
+  // dialog is/was active it covers this modal (or leaves pointer-events:none on
+  // <body>), which silently kills the Confirm/Cancel buttons.
+  return createPortal(
     <div
       className={`fixed inset-0 bg-muted/80 ${
         component === "pro1st" ||
@@ -51,7 +60,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
         "blogForm"
           ? "bg-opacity-85"
           : "bg-opacity-50"
-      } flex items-center justify-center z-[150] p-4`}
+      } flex items-center justify-center z-[1000] p-4 pointer-events-auto`}
     >
       <div
         className="bg-card p-6 rounded-md shadow-lg max-w-sm mx-auto w-full border-2 border-border/80 whitespace-normal"
@@ -87,7 +96,8 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
