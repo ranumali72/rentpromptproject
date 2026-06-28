@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic'
 import { Metadata } from 'next'
 import { getServerSideUser } from '@/lib/payload-utils'
 import { fetchSeoData } from '@/services/seo/fetchSeoData'
+import { jsonLdHtml } from '@/app/utils/jsonLd'
 
 const CreateBountyForm = dynamic(
   () => import('@/components/bountysteps/CreateBountyForm'),
@@ -89,7 +90,7 @@ const Page = async () => {
       {/* JSON-LD structured data for SEO */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
       />
 
       {/* Hero / CTA banner */}

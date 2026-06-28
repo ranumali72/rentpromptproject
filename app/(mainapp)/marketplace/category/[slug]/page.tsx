@@ -5,10 +5,20 @@ import fetchUser from "../../fetchUser";
 import Loader from "@/components/Loader";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
+import { jsonLdHtml } from "@/app/utils/jsonLd";
 
 const RentPlace = dynamic(() => import("@/components/ui/rentplace"), {
   ssr: false,
 });
+
+/** Safely percent-decode a single category slug segment (e.g. "ai%2Fml" → "ai/ml"). */
+function decodeSlugSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
 
 interface CategoryPageProps {
   params: {
@@ -26,11 +36,13 @@ export async function generateMetadata({
       : meta?.metaImage?.url ||
         "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
 
-  // Parse multiple categories from slug (separated by &)
-  const categories = params.slug.split('&');
-  
+  // Parse multiple categories from slug (separated by &). Decode each segment so
+  // percent-encoded characters (e.g. %2F → "/" in "ai%2Fml") render as real text
+  // in the title/description instead of leaking the raw "AI%2FML".
+  const categories = params.slug.split('&').map(decodeSlugSegment);
+
   // Format category names for display (convert slug to title case)
-  const categoryNames = categories.map(cat => 
+  const categoryNames = categories.map(cat =>
     cat.split('-')
       .map(word => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ')
@@ -99,8 +111,9 @@ export async function generateMetadata({
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const user = await fetchUser();
 
-  // Parse multiple categories from slug (separated by &)
-  const categories = params.slug.split('&');
+  // Parse multiple categories from slug (separated by &), decoding each segment
+  // so the real category value (e.g. "ai/ml") is used for filtering and display.
+  const categories = params.slug.split('&').map(decodeSlugSegment);
   const initialCategory = categories.length === 1 ? categories[0] : categories;
 
   // Human-readable category name (mirrors generateMetadata)
@@ -138,7 +151,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbJsonLd) }}
       />
 
       {/* Crawlable content — the grid below is a client-only island. */}

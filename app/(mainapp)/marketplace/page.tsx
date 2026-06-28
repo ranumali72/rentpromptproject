@@ -4,10 +4,42 @@ import { Metadata } from "next";
 import fetchUser from "./fetchUser";
 import Loader from "@/components/Loader";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
+import CrawlableLinks, {
+  humanizeSlug,
+  type CrawlLink,
+} from "@/components/seo/CrawlableLinks";
 
 const RentPlace = dynamic(() => import("@/components/ui/rentplace"), {
   ssr: false,
 });
+
+// Server-side crawl path: the marketplace grid is a client-only island, so we
+// render a bounded set of real <a href> links to product + app detail pages in
+// the initial HTML. Reuses the cached /api/sitemap-data endpoint (slug-only).
+async function fetchCrawlLinks(): Promise<CrawlLink[]> {
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/sitemap-data`,
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(2500) }
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    const products: Array<{ slug: string }> = data?.products ?? [];
+    const apps: Array<{ slug: string }> = data?.apps ?? [];
+    // Cap each list so the HTML stays lean; full discovery is via sitemap.xml.
+    const productLinks = products.slice(0, 120).map((p) => ({
+      href: `/product/${p.slug}`,
+      label: humanizeSlug(p.slug),
+    }));
+    const appLinks = apps.slice(0, 120).map((a) => ({
+      href: `/ai-apps/${a.slug}`,
+      label: humanizeSlug(a.slug),
+    }));
+    return [...productLinks, ...appLinks];
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await fetchSeoData("marketplace");
@@ -84,7 +116,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ExplorePage() {
-  const user = await fetchUser();
+  const [user, crawlLinks] = await Promise.all([
+    fetchUser(),
+    fetchCrawlLinks(),
+  ]);
 
   return (
     <>
@@ -98,6 +133,10 @@ export default async function ExplorePage() {
         assets on RentPrompts. The marketplace for AI creators to monetize and
         for builders to discover ready-to-use generative AI tools.
       </p>
+      <CrawlableLinks
+        heading="Browse AI apps and products"
+        links={crawlLinks}
+      />
       <Suspense fallback={<Loader />}>
         <RentPlace user={user} />
       </Suspense>

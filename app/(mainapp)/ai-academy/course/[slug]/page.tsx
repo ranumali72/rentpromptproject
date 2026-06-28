@@ -8,6 +8,7 @@ import TestimonialsSection from "@/components/academy/testimonials";
 import { generatePageMetadata } from "@/app/utils/metadataforslug";
 import { cookies } from "next/headers";
 import { CourseViewTracker } from "@/components/CourseViewTracker";
+import CourseSchema from "@/components/seo/CourseSchema";
 
 export async function generateMetadata({
   params,
@@ -115,6 +116,7 @@ export default async function CoursePage({
 
     return (
       <div className="px-0">
+        <CourseSchema course={course} />
         <AcademyNavbar />
         <Loader />
         {isPreview && (

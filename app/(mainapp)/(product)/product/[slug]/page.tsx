@@ -8,6 +8,7 @@ import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { PRODUCT_CATEGORIES } from "@/constants";
 import { getProfileImageUrl } from "@/lib/utils";
+import { jsonLdHtml } from "@/app/utils/jsonLd";
 
 const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://assets.rentprompts.com";
 
@@ -304,11 +305,11 @@ const Page = async ({ params: { slug } }: PageProps) => {
       {/* Structured data — Product + breadcrumb (server-rendered, in initial HTML) */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(productJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbJsonLd) }}
       />
 
       {/* Crawlable SEO content — the interactive UI below is a client-only island,

@@ -4,6 +4,30 @@ import dynamic from "next/dynamic";
 import { Metadata } from "next";
 import BlogChild from "./components/BlogChild";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
+import CrawlableLinks, {
+  humanizeSlug,
+  type CrawlLink,
+} from "@/components/seo/CrawlableLinks";
+
+// Server-side crawl path: the blog list hydrates client-side, so render real
+// <a href> links to every post in the initial HTML (from cached /api/sitemap-data).
+async function fetchBlogCrawlLinks(): Promise<CrawlLink[]> {
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/sitemap-data`,
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(2500) }
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    const blogs: Array<{ slug: string }> = data?.blogs ?? [];
+    return blogs.slice(0, 300).map((b) => ({
+      href: `/blog/${b.slug}`,
+      label: humanizeSlug(b.slug),
+    }));
+  } catch {
+    return [];
+  }
+}
 
 type DynamicSquareBackgroundProps = {
   buttonHref: string;
@@ -44,7 +68,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ],
       alternates: {
         canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
-          meta?.canonicalURL || "blogs"
+          meta?.canonicalURL || "blog"
         }`,
       },
       description:
@@ -57,7 +81,7 @@ export async function generateMetadata(): Promise<Metadata> {
           meta?.metaDescription ||
           "Stay informed with our latest blogs on Generative AI tools, AI marketplace trends, and creative AI innovations.",
         url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
-          meta?.canonicalURL || "blogs"
+          meta?.canonicalURL || "blog"
         }`,
         siteName: "Rentprompts",
         images: [
@@ -97,9 +121,16 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-const App = () => {
+const App = async () => {
+  const blogLinks = await fetchBlogCrawlLinks();
   return (
     <Container>
+      {/* Page-defining H1 (the visible title lives inside the client widget below,
+          so this server-rendered, sr-only H1 guarantees one crawlable heading). */}
+      <h1 className="sr-only">
+        RentPrompts Blog — Generative AI Insights, Tools &amp; Tutorials
+      </h1>
+      <CrawlableLinks heading="All blog posts" links={blogLinks} />
       <section className="w-full rounded-md overflow-hidden max-w-full relative">
         <Suspense
           fallback={<div className="h-96 w-full bg-gray-200 animate-pulse" />}
