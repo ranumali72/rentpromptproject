@@ -100,9 +100,12 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   try {
     const blogData = await fetchBlogData(params.slug);
-    const img = blogData?.meta?.image?.url || blogData?.images?.[0]?.image?.url || "";
     const blogUrl = `${process.env.NEXT_PUBLIC_SERVER_URL}/blog/${params.slug}`;
-    const blogimg = img ?? FALLBACK_BLOG_IMAGE;
+    // Use `||` not `??`: the field accessors above can yield "" (empty string),
+    // which `??` would NOT replace — leaving an empty OG/Twitter image. `||`
+    // correctly falls through empty strings to the branded fallback.
+    const blogimg =
+      blogData?.meta?.image?.url || blogData?.images?.[0]?.image?.url || FALLBACK_BLOG_IMAGE;
 
     const baseMetadata: Metadata = {
       title: blogData?.meta?.title ?? blogData?.title ?? "RentPrompts Blog",
@@ -288,7 +291,9 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                     alt={blogData?.title ?? "Blog cover image"}
                     src={heroImage}
                     className="w-full object-fill rounded-2xl aspect-video shadow-md"
-                    loading="lazy"
+                    // LCP element: load eagerly + preload (fetchpriority high)
+                    // instead of lazy, which was delaying Largest Contentful Paint.
+                    priority
                     width={1024}
                     height={1024}
                   />
@@ -299,12 +304,13 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                     <span className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
                       Featured insight
                     </span>
-                    <h1 className="heading-1 text-secondary-foreground capitalize  hidden sm:block">
+                    {/* Single responsive <h1> — was previously split into a
+                        desktop-only <h1> (hidden on mobile) + a mobile <h5>,
+                        which left mobile with no visible top-level heading and
+                        duplicated the title. Mobile keeps the smaller sizing. */}
+                    <h1 className="text-secondary-foreground capitalize font-semibold text-lg leading-tight sm:font-bold sm:tracking-tight sm:text-3xl md:text-4xl lg:text-5xl">
                       {blogData?.title}
                     </h1>
-                    <h5 className="text-secondary-foreground capitalize  block sm:hidden text-lg font-semibold">
-                      {blogData?.title}
-                    </h5>
                     <DescriptionToggle description={blogSummary} />
                   </div>
 
