@@ -875,6 +875,20 @@ export function AuthModalProvider({ children }: { children: React.ReactNode }) {
     }
   }, [pathname, isOpen, closeModal]);
 
+  useEffect(() => {
+    if (isOpen) return;
+    const t = setTimeout(() => {
+      if (document.body.style.pointerEvents !== "none") return;
+      const otherOverlayOpen = document.querySelector(
+        '[data-state="open"][role="dialog"], [data-state="open"][role="alertdialog"]'
+      );
+      if (!otherOverlayOpen) {
+        document.body.style.pointerEvents = "";
+      }
+    }, 0);
+    return () => clearTimeout(t);
+  }, [isOpen]);
+
   return (
     <AuthModalContext.Provider value={{ isOpen, openModal, closeModal }}>
       {children}
