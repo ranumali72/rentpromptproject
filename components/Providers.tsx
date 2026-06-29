@@ -25,6 +25,7 @@ export const Providers: React.FC<{
           <QueryClientProvider client={queryClient}>
             <NotificationProvider>
               <AuthModalProvider>
+                <PointerEventsGuard />
                 <AuthFormSnapshotRestorer />
                 <UserCoinBalanceSyncer />
                 <AnalyticsIdentitySyncer />
@@ -78,6 +79,48 @@ const AnalyticsIdentitySyncer: React.FC = () => {
 const AuthFormSnapshotRestorer: React.FC = () => {
   useEffect(() => {
     restoreAuthFormSnapshot();
+  }, []);
+
+  return null;
+};
+
+// Self-heals the well-known Radix body-lock leak. Radix Select / Dropdown /
+// Popover / Dialog set `document.body.style.pointerEvents = 'none'` while open
+// (so clicks behind the overlay are blocked) and restore it on close. If one of
+// them unmounts or closes in certain orders the restore is skipped, leaving the
+// ENTIRE page unclickable — links don't navigate and the top loading bar hangs
+// because the click that started it never completes a route change.
+//
+// A pointer/click listener can't recover this (a pointer-locked body dispatches
+// no pointer events), but a MutationObserver still receives DOM mutations. So
+// whenever an overlay is added/removed or the body style changes, we re-check:
+// if the body is locked but no Radix overlay is actually open, clear the lock.
+const PointerEventsGuard: React.FC = () => {
+  useEffect(() => {
+    const isOverlayOpen = () =>
+      !!document.querySelector(
+        '[data-state="open"][role="dialog"], [data-state="open"][role="alertdialog"], [data-radix-popper-content-wrapper]',
+      );
+
+    const clearStrayLock = () => {
+      if (document.body.style.pointerEvents !== 'none') return;
+      if (isOverlayOpen()) return; // a real, still-open overlay needs the lock
+      document.body.style.pointerEvents = '';
+    };
+
+    const observer = new MutationObserver(clearStrayLock);
+    observer.observe(document.body, {
+      childList: true,
+      attributes: true,
+      attributeFilter: ['style'],
+    });
+    // Belt-and-suspenders: also re-check when the tab regains focus.
+    window.addEventListener('focus', clearStrayLock);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('focus', clearStrayLock);
+    };
   }, []);
 
   return null;
