@@ -230,7 +230,13 @@ const Step2PromptConfig: React.FC<Props> = ({
 
   useEffect(() => {
     onValidationChange(isSpecial || formData.prompt.trim() !== '')
-  }, [formData.prompt, isSpecial, onValidationChange])
+    // onValidationChange intentionally omitted from deps — the parent passes a new
+    // inline arrow every render, so depending on it creates an infinite render loop
+    // (effect → setStepValid → re-render → new callback → effect …) that starves
+    // route transitions. Only re-notify when the validity inputs change. (Matches
+    // Step3AppDetails.)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formData.prompt, isSpecial])
 
   // Stable callback — updating a prompt field and syncing its $$variables
   const handleTextChange = useCallback((text: string, field: string) => {

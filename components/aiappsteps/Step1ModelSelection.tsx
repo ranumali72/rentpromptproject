@@ -102,7 +102,14 @@ const Step1ModelSelection: React.FC<Props> = ({
 
   useEffect(() => {
     onValidationChange(!!formData.type && !!formData.model)
-  }, [formData.type, formData.model, onValidationChange])
+    // onValidationChange is intentionally NOT a dependency. The parent passes a
+    // fresh inline arrow on every render, so including it makes this effect re-run
+    // each render → setStepValid → parent re-render → new callback → effect again:
+    // an infinite render loop that pegs the page and starves Next.js route
+    // transitions (links and router.push silently stop navigating). We only need
+    // to re-notify when the validity inputs change. (Matches Step3AppDetails.)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formData.type, formData.model])
 
   const pickType = (v: string) => {
     setFormData((p: any) => ({ ...p, type: v, modelType: v, model: '', modelName: '' }))
