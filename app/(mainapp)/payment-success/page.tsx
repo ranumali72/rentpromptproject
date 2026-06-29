@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Clock, CreditCard, Home, AlertCircle } from "lucide-react";
+import PaymentSuccessTracker from "./PaymentSuccessTracker";
 
 interface PageProps {
   searchParams: {
@@ -89,6 +90,13 @@ const Page = async ({ searchParams }: PageProps) => {
 
   return (
     <>
+      <PaymentSuccessTracker
+        orderId={order.id}
+        status={order.status}
+        revenue={order.total}
+        credits={order.totalCoins}
+        paymentMethod={order.paymentMethod}
+      />
       <Loader />
       <main className="min-h-screen bg-background pt-16 sm:pt-20 pb-6 sm:pb-8 px-3 sm:px-6 lg:px-8">
         <div className="max-w-2xl mx-auto">

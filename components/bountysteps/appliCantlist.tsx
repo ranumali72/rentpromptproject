@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { List } from 'lucide-react'
+import { getProfileImageUrl } from '@/lib/utils'
 
 export interface Applicant {
   userId: string
@@ -51,18 +52,14 @@ export default function ApplicantList({
           >
             {/* Avatar with unread dot */}
             <div className="relative shrink-0">
-              <div className="w-10 h-10 flex items-center justify-center rounded-full bg-primary text-primary-foreground font-medium">
-                {applicant?.userImage ? (
-                  <Image
-                    alt="User Avatar"
-                    width={40}
-                    height={40}
-                    src={applicant.userImage}
-                    className="rounded-full w-10 h-10 object-cover"
-                  />
-                ) : (
-                  applicant?.userName?.charAt(0)
-                )}
+              <div className="w-10 h-10 flex items-center justify-center overflow-hidden rounded-full bg-primary text-primary-foreground font-medium">
+                <Image
+                  alt={applicant?.userName || 'User Avatar'}
+                  width={40}
+                  height={40}
+                  src={getProfileImageUrl(applicant.userImage)}
+                  className="rounded-full w-10 h-10 object-cover"
+                />
               </div>
               {unread > 0 && (
                 <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold bg-primary text-primary-foreground rounded-full border-2 border-card">

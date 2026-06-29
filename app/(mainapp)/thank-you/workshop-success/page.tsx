@@ -6,6 +6,7 @@ import Link from 'next/link';
 import AcademyNavbar from '@/components/academy/AcademyNavbar';
 import AcademyFooter from '@/components/academy/AcademyFooter';
 import Image from "next/image";
+import { track } from "@/lib/analytics";
 interface Workshop {
   id: string;
   title: string;
@@ -162,28 +163,34 @@ const WorkshopSuccessPage = () => {
     return workshop?.title || workshopTitleParam || 'Workshop';
   }, [workshop, workshopTitleParam]);
 
-  // Track Purchase Event
+  // Track Purchase Event — works for guests too (reads order from the URL).
   useEffect(() => {
     if (status === 'success' && !hasTrackedPurchase) {
-      if (typeof window !== 'undefined' && (window as any).fbq) {
-        const value = totalParam ? parseFloat(totalParam) : (workshop?.pricing?.price || 0);
-        
-        // Standard Purchase Event
-        (window as any).fbq('track', 'Purchase', {
-          content_name: workshopTitle,
-          content_ids: workshopIdParam ? [workshopIdParam] : [],
-          currency: 'INR',
-          value: value,
-          order_id: finalOrderId
-        });
+      const value = totalParam ? parseFloat(totalParam) : ((workshop as any)?.pricing?.price || 0);
 
-        // Custom Event
+      // Central dispatcher → Meta Pixel Purchase (deduped vs the server CAPI via
+      // eventId=order id) + GA4 purchase + PostHog PAYMENT_SUCCESS + Clarity/GTM.
+      track(
+        'PAYMENT_SUCCESS',
+        {
+          currency: 'INR',
+          purchase_type: 'workshop',
+          revenue: value,
+          workshop_id: workshopIdParam || undefined,
+          item_name: workshopTitle,
+          order_id: finalOrderId || undefined,
+        },
+        { eventId: finalOrderId || undefined },
+      );
+
+      // Workshop-specific custom Pixel event (kept for existing Meta funnels).
+      if (typeof window !== 'undefined' && (window as any).fbq) {
         (window as any).fbq('trackCustom', 'WorkshopPurchaseSuccess', {
           content_name: workshopTitle,
           content_ids: workshopIdParam ? [workshopIdParam] : [],
           currency: 'INR',
           value: value,
-          order_id: finalOrderId
+          order_id: finalOrderId,
         });
       }
       setHasTrackedPurchase(true);

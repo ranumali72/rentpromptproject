@@ -7,6 +7,7 @@ import { User } from "@/server/payload-types";
 import axios from "axios";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { track } from "@/lib/analytics";
 
 // Cutoff date for onboarding - only users created on/after this date should see onboarding
 const ONBOARDING_CUTOFF_DATE = new Date('2025-12-19T00:00:00');
@@ -42,6 +43,7 @@ const OnboardingWelcomePage = () => {
           // New user eligible for onboarding - show onboarding
           setUser(userData);
           setIsLoading(false);
+          track('ONBOARDING_STARTED', { source_page: '/onboarding/welcome' });
         } else {
           router.push("/sign-in");
         }
@@ -58,6 +60,7 @@ const OnboardingWelcomePage = () => {
 
   const handleOnboardingComplete = () => {
     // toast.success("Thanks for your time, Welcome to RentPrompts! 🎉");
+    track('ONBOARDING_COMPLETED', { source_page: '/onboarding/welcome' });
     const returnUrl = searchParams?.get('from') || "/";
     router.push(returnUrl);
   };

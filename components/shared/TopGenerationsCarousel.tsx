@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, Sparkles, Star, Loader2 } from "lucide-react
 import Image from "next/image";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { cn } from "@/lib/utils";
+import { cn, getProfileImageUrl } from "@/lib/utils";
 interface GenerationItem {
     id: string;
     prompt?: string;
@@ -197,7 +197,7 @@ export default function TopGenerationsCarousel({
                                                     className="flex items-center gap-2 text-white/80 hover:text-primary transition-colors"
                                                 >
                                                     <Avatar className="w-5 h-5 border border-white/20">
-                                                        <AvatarImage src={typeof gen.user?.profileImage === "string" ? gen.user.profileImage : gen.user?.profileImage?.url} />
+                                                        <AvatarImage src={getProfileImageUrl(gen.user?.profileImage)} />
                                                         <AvatarFallback className="text-[8px] bg-black">
                                                             {(gen.creatorName || gen.user?.user_name || "A").charAt(0)}
                                                         </AvatarFallback>

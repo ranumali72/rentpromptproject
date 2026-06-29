@@ -303,9 +303,9 @@ const ProductDetailsClient = ({
                   <div className="lg:w-1/2 w-full space-y-6">
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                       <div className="flex-1">
-                        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-2 text-[hsl(var(--card-foreground))]">
+                        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-2 text-[hsl(var(--card-foreground))]">
                           {capitalizeFirstLetter(product?.name)}
-                        </h1>
+                        </h2>
                         <div className="flex flex-row sm:flex-row sm:items-center gap-2 sm:gap-4 sm:mt-0">
                           <div className="flex items-center gap-2">
                             <div className="rounded-full w-8 h-8 overflow-hidden">

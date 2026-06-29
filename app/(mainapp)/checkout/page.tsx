@@ -5,9 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { track } from "@/lib/analytics";
 
 const Checkout = () => {
   const searchParams = useSearchParams();
+  React.useEffect(() => { track('CHECKOUT_STARTED', { purchase_type: 'credits' }) }, []);
   const [processingPayment, setProcessingPayment] = useState<'PHONEPE' | 'RAZORPAY' | null>(null);
   const [couponCode, setCouponCode] = useState<string>("");
   const [appliedCoupon, setAppliedCoupon] = useState<any>(null);

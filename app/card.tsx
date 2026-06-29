@@ -672,7 +672,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   alt={name}
                   fill
                   className={cn(
-                    "object-cover",
+                    "object-fill",
                     !fullHeightImage && "rounded-3xl ddddff",
                   )}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"

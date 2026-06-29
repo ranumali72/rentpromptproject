@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { track } from "@/lib/analytics";
 import { useRouter, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import TopHeader from "@/components/ui/topheader";
@@ -305,6 +306,8 @@ export default function MultiStepForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formErrors, setFormErrors] = useState({});
 
+  useEffect(() => { track('PRODUCT_CREATE_STARTED', { source_page: '/dashboard/create/product' }) }, []);
+
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -568,6 +571,11 @@ export default function MultiStepForm() {
 
       const result = await response.json();
       const productSlug = result?.doc?.slug;
+
+      track(isPublishing || isUpdate ? 'PRODUCT_PUBLISHED' : 'PRODUCT_DRAFT_SAVED', {
+        product_id: result?.doc?.id,
+        is_update: !!isUpdate,
+      });
 
       toast.success(
         isUpdate

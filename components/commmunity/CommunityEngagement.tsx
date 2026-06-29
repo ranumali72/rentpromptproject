@@ -5,7 +5,7 @@ import { Swords, Sparkles, Trophy, Crown, TrendingUp, ArrowRight, User, Star, Za
 
 import Link from "next/link";
 import Image from "next/image";
-import { cn } from "@/lib/utils";
+import { cn, getProfileImageUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { fetchTopRatedGenerations, fetchTopEarners, fetchLeaderboardStats, CommunityGeneration, LeaderboardUser } from "@/services/community/communityServices";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -438,7 +438,7 @@ export default function CommunityEngagement() {
                                                 </div>
                                                 
                                                 <Avatar className="w-10 h-10 border border-white/10 group-hover:border-primary/50 transition-colors">
-                                                    <AvatarImage src={typeof creator.avatar === 'string' ? creator.avatar : creator.avatar?.url} />
+                                                    <AvatarImage src={getProfileImageUrl(creator.avatar)} />
                                                     <AvatarFallback className="text-xs bg-secondary">
                                                         {creator.name?.charAt(0) || 'U'}
                                                     </AvatarFallback>
@@ -848,7 +848,7 @@ export default function CommunityEngagement() {
                                                     className="flex items-center gap-2 text-white/80 hover:text-primary transition-colors cursor-pointer"
                                                 >
                                                     <Avatar className="w-5 h-5 border border-white/20">
-                                                        <AvatarImage src={typeof gen.user?.profileImage === 'string' ? gen.user.profileImage : gen.user?.profileImage?.url} />
+                                                        <AvatarImage src={getProfileImageUrl(gen.user?.profileImage)} />
                                                         <AvatarFallback className="text-[8px] bg-black">{gen.user?.user_name?.charAt(0)}</AvatarFallback>
                                                     </Avatar>
                                                     <span className="truncate max-w-[80px]">{gen.user?.user_name || "Anon"}</span>
@@ -963,7 +963,7 @@ function PodiumStep({ earner, rank, delay, filter = 'week', nextEarnerEarnings }
                         isSecond ? "w-12 h-12 sm:w-20 sm:h-20 border-gray-300 shadow-[0_0_20px_rgba(209,213,219,0.2)]" :
                         "w-12 h-12 sm:w-20 sm:h-20 border-orange-700 shadow-[0_0_20px_rgba(194,65,12,0.2)]"
                     )}>
-                        <AvatarImage src={typeof earner.avatar === 'string' ? earner.avatar : earner.avatar?.url} className="object-cover" />
+                        <AvatarImage src={getProfileImageUrl(earner.avatar)} className="object-cover" />
                         <AvatarFallback className="bg-background text-muted-foreground font-black text-lg">
                             {earner.name?.charAt(0) || 'U'}
                         </AvatarFallback>

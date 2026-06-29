@@ -3,6 +3,7 @@
 import "../../components/Render/global.css";
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { track } from "@/lib/analytics";
 import dynamic from "next/dynamic";
 import QuillColorPicker from "./QuillColorPicker";
 import QuillBulletPicker from "./QuillBulletPicker";
@@ -206,6 +207,12 @@ const BlogMultiStepForm = ({ user }) => {
   const { openModal } = useAuthModal();
   const searchParams = useSearchParams();
   const id = searchParams.get("Id");
+
+  // Blog creation funnel — top: writer opened the create form (not editing).
+  useEffect(() => {
+    if (!id) track('BLOG_CREATE_STARTED', { source_page: '/dashboard/create/blog' })
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [isPublishLoading, setisPublishLoading] = useState(false);
@@ -1774,6 +1781,12 @@ const BlogMultiStepForm = ({ user }) => {
         const result = await response.json();
         const blogSlug = result?.doc?.slug;
 
+        track(data?.needsApproval ? 'BLOG_PUBLISHED' : 'BLOG_DRAFT_SAVED', {
+          blog_id: result?.doc?.id,
+          blog_slug: blogSlug,
+          is_update: !!id,
+        });
+
         // Show different message based on whether re-approval was triggered
         if (id) {
           if (
@@ -2492,6 +2505,9 @@ const BlogMultiStepForm = ({ user }) => {
                       Add a Blog Banner Image{" "}
                       <span className="text-red-500">*</span>
                     </label>
+                    <p className="text-xs text-muted-foreground mb-1">
+                      16:9 landscape recommended (e.g. 1280×720) for the best fit.
+                    </p>
                     <Input
                       type="text"
                       className="cursor-pointer w-full mx-auto border p-2 text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"

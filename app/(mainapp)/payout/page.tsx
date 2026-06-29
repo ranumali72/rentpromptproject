@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useUser } from "@/app/context/UserContext";
+import { track } from "@/lib/analytics";
 import TopHeader from "@/components/ui/topheader";
 import { Loader2 } from "lucide-react";
 
@@ -199,6 +200,7 @@ export default function UserBankForm() {
         );
 
         if (res.ok) {
+          track('PAYOUT_REQUESTED', { payout_method: formData.payoutType });
           toast.success("Payout Request Submitted");
           setFormData({
             userName: "",
