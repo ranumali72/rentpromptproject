@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { Metadata } from "next";
 import BlogChild from "./components/BlogChild";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
+import { jsonLdHtml } from "@/app/utils/jsonLd";
 import CrawlableLinks, {
   humanizeSlug,
   type CrawlLink,
@@ -123,8 +124,33 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const App = async () => {
   const blogLinks = await fetchBlogCrawlLinks();
+
+  // Invisible ItemList structured data so search/AI engines see this as a blog
+  // archive of individual posts (reuses the links already fetched above — no
+  // extra request, no UI). Capped to keep the HTML lean.
+  const siteUrl = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com";
+  const itemListJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "RentPrompts Blog — Generative AI Insights, Tools & Tutorials",
+    url: `${siteUrl}/blog`,
+    numberOfItems: blogLinks.length,
+    itemListElement: blogLinks.slice(0, 100).map((link, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: `${siteUrl}${link.href}`,
+      name: link.label,
+    })),
+  };
+
   return (
     <Container>
+      {blogLinks.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdHtml(itemListJsonLd) }}
+        />
+      )}
       {/* Page-defining H1 (the visible title lives inside the client widget below,
           so this server-rendered, sr-only H1 guarantees one crawlable heading). */}
       <h1 className="sr-only">

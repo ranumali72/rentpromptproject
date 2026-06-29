@@ -272,10 +272,12 @@ export default function CommunityEngagement() {
                 transition={{ delay: 0.1 }}
                 className="text-2xl sm:text-4xl md:text-[clamp(2rem,4.5vw,3.5rem)] font-black tracking-tight md:tracking-tighter leading-[1.15] md:leading-[1.1] flex flex-col items-center gap-1"
             >
-                <span className="text-white">Where the AI Guild</span>
-        
+                {/* Trailing space keeps the two stacked spans from concatenating
+                    into "GuildEarns" in the text/accessibility tree — no visual change. */}
+                <span className="text-white">Where the AI Guild{" "}</span>
+
                 <span className="bg-gradient-to-r from-primary to-secondary-foreground bg-clip-text text-secondary-foreground mt-3">
-                    Earns together
+                Earns together
                 </span>
             </motion.h1>
 
