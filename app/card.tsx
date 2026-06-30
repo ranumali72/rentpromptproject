@@ -22,7 +22,7 @@ import {
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import { useRedirectToSignIn } from "./utils/redirectToSignIn";
 import { useUser } from "@/app/context/UserContext";
-import { setCachedLike } from "@/hooks/useMyLikes";
+import { setCachedLike, setCachedLikeCount } from "@/hooks/useMyLikes";
 
 interface GlobalCardProps {
   // Common fields
@@ -287,6 +287,14 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     setIsLiked(initialIsLiked);
   }, [initialIsLiked]);
 
+  // Keep the displayed count in sync when the parent passes a new value (fresh
+  // fetch or a cached like-count override). Without this, likeCount stays frozen
+  // at its initial useState value, so the heart can flip via `initialIsLiked`
+  // while the number lags behind on back-navigation.
+  useEffect(() => {
+    setLikeCount(likes ?? likes_length ?? 0);
+  }, [likes, likes_length]);
+
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -351,7 +359,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
       // Keep the my-likes cache in sync so other lists reflect the new state.
       if (!isBlog && activeUser?.id) {
-        setCachedLike(isProduct ? "products" : "rapps", activeUser.id, id, body.isLikeUpdated);
+        const likeCollection = isProduct ? "products" : "rapps";
+        setCachedLike(likeCollection, activeUser.id, id, body.isLikeUpdated);
+        setCachedLikeCount(likeCollection, id, body.likeCount);
       }
 
       if (onLikeChange && activeUser?.id) {

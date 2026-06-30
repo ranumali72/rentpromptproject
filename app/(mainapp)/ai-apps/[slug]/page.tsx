@@ -221,14 +221,16 @@ const Page = async ({ params: { slug } }: PageProps) => {
     .filter(Boolean) as string[];
 
   const likesArray = Array.isArray(rapp.likes) ? rapp.likes : [];
-  const likes =
+  // Cached fallback count from the (CDN-cached) rapp payload.
+  let likes =
     typeof (rapp as any).likesCount === "number"
       ? (rapp as any).likesCount
       : likesArray.length;
   const userId = user?.id ?? null;
 
-  // Per-user liked state is no longer shipped on the (cached) rapp payload.
-  // Fetch it separately from the uncached my-likes endpoint with the user cookie.
+  // Per-user liked state AND the live count are no longer shipped on the (cached)
+  // rapp payload. Fetch both from the uncached my-likes endpoint with the user
+  // cookie so the heart and number stay in sync with the listing (blog-style).
   let isInitiallyLiked = false;
   if (userId) {
     try {
@@ -249,6 +251,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
         isInitiallyLiked = Array.isArray(likeJson?.likedIds)
           ? likeJson.likedIds.map(String).includes(String(rapp.id))
           : false;
+        const freshCount = likeJson?.counts?.[String(rapp.id)];
+        if (typeof freshCount === "number") likes = freshCount;
       }
     } catch (error) {
       console.error("Error fetching rapp like state in Page:", error);

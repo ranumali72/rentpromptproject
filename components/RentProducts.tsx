@@ -5,7 +5,7 @@ import { Product } from "@/server/payload-types";
 import Link from "next/link";
 // import ProductListing from "./ProductListing"; // Commented out old component
 import GlobalCard from "@/app/card"; // New global card component
-import { useMyLikes } from "@/hooks/useMyLikes";
+import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
 import { BackgroundGradient } from "./ui/background-gradient";
 import { useEffect, useState } from "react";
 import axios from "axios";
@@ -101,7 +101,7 @@ const RentProduct = (props: ProductReelProps) => {
                   listingCategory={product.listingCategory}
                   productCategory={product.productCategory}
                   isFeatured={product.isFeatured}
-                  likes={product.likes?.length || 0}
+                  likes={getCachedLikeCount("products", product.id) ?? (product.likes?.length || 0)}
                   isLiked={likedSet.has(String(product.id))}
                   rating={product.rating}
                   href={`/product/${product.slug}`}

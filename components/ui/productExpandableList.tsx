@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import GlobalCard from "@/app/card";
 import { Loader2, Package } from "lucide-react";
-import { useMyLikes } from "@/hooks/useMyLikes";
+import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
 
 const ProductExpandableList = ({ initialItems, user, totalDocs, userId, apiEndpoint }) => {
   const [items, setItems] = useState(initialItems || []);
@@ -60,7 +60,7 @@ const ProductExpandableList = ({ initialItems, user, totalDocs, userId, apiEndpo
               listingCategory={item.listingCategory}
               productCategory={item.productCategory}
               isFeatured={item.isFeatured}
-              likes={item.likesCount || 0}
+              likes={getCachedLikeCount("products", item.id) ?? (item.likesCount || 0)}
               likes_length= {item.likes_length}
               rating={item.rating}
               href={`/product/${item.slug}`}
