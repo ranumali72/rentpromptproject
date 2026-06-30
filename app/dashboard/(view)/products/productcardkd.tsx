@@ -4,7 +4,7 @@ import React, { memo, useCallback, useMemo } from "react";
 import Image from "next/image";
 import { DotsHorizontalIcon } from "@radix-ui/react-icons";
 import { Badge } from "@/components/ui/badge";
-import { BellRing, Link, Pencil } from "lucide-react";
+import { Link, Pencil } from "lucide-react";
 import ImageSlider from "@/components/ImageSlider";
 import ActionBtn from "@/components/ui/dashboard/actionbtn";
 import { getStatusColorClass } from "@/lib/utils";
@@ -94,15 +94,6 @@ export const ProductCard = memo(
       [product.slug, onProductClick],
     );
 
-    const handleBellClickLocal = useCallback(
-      (e: React.MouseEvent) => {
-        if (product.adminReview) {
-          onBellClick(e, product.adminReview);
-        }
-      },
-      [product.adminReview, onBellClick],
-    );
-
     return (
       <article
         className="md:flex items-center bg-card border card-border rounded-lg shadow-md overflow-hidden md:h-60 md:mx-6 cursor-pointer"
@@ -149,17 +140,6 @@ export const ProductCard = memo(
                   </div>
                 </div>
               </div>
-
-              {/* Admin Review Notification */}
-              {product.adminReview && (
-                <button
-                  className="cursor-pointer hover:bg-accent/40 rounded-full p-2"
-                  onClick={handleBellClickLocal}
-                  aria-label="View admin review"
-                >
-                  <BellRing size={18} />
-                </button>
-              )}
             </div>
           </div>
 

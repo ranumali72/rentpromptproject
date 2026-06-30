@@ -395,6 +395,9 @@ export default function MultiStepForm() {
 
   useEffect(() => {
     if (id) {
+      // Editing: skip the "What are you sharing?" step and go straight to
+      // product configuration. listingCategory is editable on Step 2 instead.
+      setStep(2);
       const fetchProduct = async () => {
         try {
           const response = await fetch(
@@ -682,6 +685,7 @@ export default function MultiStepForm() {
                   setFormData={setFormData}
                   errors={formErrors}
                   setErrors={setFormErrors}
+                  isEditing={!!id}
                 />
               )}
             </AnimatePresence>

@@ -201,7 +201,7 @@ const ProductCard = memo(
                 )}
               </div>
               {/* Admin Review Notification */}
-              {product.adminReview && (
+              {/* {product.adminReview && (
                 <button
                   className="cursor-pointer hover:bg-accent/40 rounded-full p-2"
                   onClick={handleBellClickLocal}
@@ -209,7 +209,7 @@ const ProductCard = memo(
                 >
                   <BellRing size={18} />
                 </button>
-              )}
+              )} */}
             </div>
           </div>
 

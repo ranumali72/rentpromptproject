@@ -123,6 +123,15 @@ import {
   ChevronLeft,
 } from "lucide-react";
 
+const listingCategoryOptions = [
+  { value: "bundle", label: "Bundle" },
+  { value: "course or guide", label: "Course or Guide" },
+  { value: "e-book", label: "E-book" },
+  { value: "code", label: "Code (Agents, Workflows)" },
+  { value: "dataset", label: "Dataset" },
+  { value: "other digital products", label: "Other Digital Products" },
+];
+
 const bundleTypeOptions = [
   { value: "prompts", label: "Prompts" },
   { value: "images", label: "Images" },
@@ -140,7 +149,14 @@ const promptTypeOptions = [
   { value: "code", label: "Code" },
 ];
 
-export const Step2 = ({ prevStep, formData, setFormData, errors, setErrors }) => {
+export const Step2 = ({
+  prevStep,
+  formData,
+  setFormData,
+  errors,
+  setErrors,
+  isEditing,
+}) => {
   const textareaRef = useRef(null);
 
   const quillModules = useMemo(
@@ -476,12 +492,14 @@ export const Step2 = ({ prevStep, formData, setFormData, errors, setErrors }) =>
     >
       <div className="mb-8 border-b border-[hsl(var(--border))]/50 pb-6">
         <div className="flex items-center gap-4">
-          <button
-            onClick={prevStep}
-            className="flex items-center justify-center shrink-0 w-10 h-10 p-0 rounded-full bg-[hsl(var(--muted))] hover:bg-[hsl(var(--primary))]/20 hover:text-[hsl(var(--primary))] transition-colors border border-[hsl(var(--border))]"
-          >
-            <ChevronLeft size={20} className="relative z-10" />
-          </button>
+          {!isEditing && (
+            <button
+              onClick={prevStep}
+              className="flex items-center justify-center shrink-0 w-10 h-10 p-0 rounded-full bg-[hsl(var(--muted))] hover:bg-[hsl(var(--primary))]/20 hover:text-[hsl(var(--primary))] transition-colors border border-[hsl(var(--border))]"
+            >
+              <ChevronLeft size={20} className="relative z-10" />
+            </button>
+          )}
           <div className="flex-1 w-full overflow-hidden">
             <h2 className="text-2xl md:text-3xl font-black text-white tracking-tight text-wrap text-balance">
               Product Configuration
@@ -698,6 +716,109 @@ export const Step2 = ({ prevStep, formData, setFormData, errors, setErrors }) =>
           </h3>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-10">
+            {isEditing && (
+              <div className="group min-w-0 lg:col-span-2">
+                <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-2 flex-wrap">
+                  <PackageOpen size={14} className="shrink-0" />
+                  <span className="min-w-0 break-words text-wrap">
+                    What are you sharing?
+                  </span>
+                  <span className="text-red-500 -ml-1 shrink-0">*</span>
+                </label>
+                <Select
+                  options={listingCategoryOptions}
+                  className="w-full text-base font-medium"
+                  getOptionLabel={(e) => e.label}
+                  getOptionValue={(e) => e.value}
+                  value={
+                    listingCategoryOptions.find(
+                      (o) => o.value === formData.listingCategory,
+                    ) || null
+                  }
+                  onChange={(selectedOption) => {
+                    const value = selectedOption?.value || "";
+                    setFormData((prev) => ({
+                      ...prev,
+                      listingCategory: value,
+                      // Reset bundle-only fields when switching away from bundle
+                      ...(value !== "bundle"
+                        ? { bundleType: "", generationType: "" }
+                        : {}),
+                    }));
+                    if (value !== "bundle") {
+                      setGenerationTypeSelection([]);
+                      setGenerationModel([]);
+                      setGenerationModels([]);
+                    }
+                    setErrors((prev) => ({ ...prev, listingCategory: "" }));
+                  }}
+                  placeholder="Select what you're sharing..."
+                  styles={{
+                    control: (base, state) => ({
+                      ...base,
+                      backgroundColor: "rgba(255, 255, 255, 0.03)",
+                      borderColor: state.isFocused
+                        ? "#3b82f6"
+                        : "rgba(255, 255, 255, 0.1)",
+                      borderRadius: "1rem",
+                      padding: "0.4rem 0.25rem",
+                      boxShadow: state.isFocused
+                        ? "0 0 0 3px rgba(59,130,246,0.15)"
+                        : "none",
+                      transition: "all 0.2s ease",
+                    }),
+                    singleValue: (base) => ({
+                      ...base,
+                      color: "white",
+                      fontWeight: 700,
+                    }),
+                    placeholder: (base) => ({
+                      ...base,
+                      color: "rgba(255,255,255,0.3)",
+                    }),
+                    menu: (base) => ({
+                      ...base,
+                      backgroundColor: "hsl(var(--card))",
+                      border: "1px solid hsl(var(--border))",
+                      borderRadius: "1rem",
+                      overflow: "hidden",
+                      boxShadow: "0 20px 40px -10px rgba(0,0,0,0.5)",
+                    }),
+                    menuList: (base) => ({
+                      ...base,
+                      "::-webkit-scrollbar": { display: "none" },
+                      msOverflowStyle: "none",
+                      scrollbarWidth: "none",
+                    }),
+                    option: (base, state) => ({
+                      ...base,
+                      backgroundColor: state.isFocused
+                        ? "rgba(59,130,246,0.15)"
+                        : "transparent",
+                      color: state.isFocused ? "#3b82f6" : "white",
+                      cursor: "pointer",
+                      fontWeight: state.isFocused ? 700 : 500,
+                    }),
+                    indicatorSeparator: () => ({ display: "none" }),
+                    dropdownIndicator: (base) => ({
+                      ...base,
+                      color: "rgba(255,255,255,0.4)",
+                      "&:hover": { color: "rgba(255,255,255,0.8)" },
+                    }),
+                    input: (base) => ({
+                      ...base,
+                      color: "white",
+                    }),
+                  }}
+                />
+                {errors.listingCategory && (
+                  <p className="text-xs text-red-500 mt-2 font-bold">
+                    {errors.listingCategory}
+                  </p>
+                )}
+              </div>
+            )}
+
             {formData.listingCategory === "bundle" && (
               <div className="group min-w-0">
                 <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-2 flex-wrap">

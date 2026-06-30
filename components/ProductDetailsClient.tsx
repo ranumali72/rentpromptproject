@@ -306,36 +306,38 @@ const ProductDetailsClient = ({
                         <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-2 text-[hsl(var(--card-foreground))]">
                           {capitalizeFirstLetter(product?.name)}
                         </h2>
-                        <div className="flex flex-row sm:flex-row sm:items-center gap-2 sm:gap-4 sm:mt-0">
-                          <div className="flex items-center gap-2">
-                            <div className="rounded-full w-8 h-8 overflow-hidden">
-                              <Image
-                                src={userImage ?? "/png/avatar/2.png"}
-                                alt="owner"
-                                width={32}
-                                height={32}
-                                className="w-full h-full object-cover"
-                              />
+                        <div className="flex items-center justify-between gap-4 sm:mt-0">
+                          <div className="flex flex-row sm:items-center gap-2 sm:gap-4">
+                            <div className="flex items-center gap-2">
+                              <div className="rounded-full w-8 h-8 overflow-hidden">
+                                <Image
+                                  src={userImage ?? "/png/avatar/2.png"}
+                                  alt="owner"
+                                  width={32}
+                                  height={32}
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                              <Link
+                                href={`/users/${userName}`}
+                                className="text-muted-foreground hover:text-foreground transition-colors"
+                              >
+                                {userName ? userName : "Anonymous"}
+                              </Link>
                             </div>
-                            <Link
-                              href={`/users/${userName}`}
-                              className="text-muted-foreground hover:text-foreground transition-colors"
-                            >
-                              {userName ? userName : "Anonymous"}
-                            </Link>
+                            <div className="flex items-center gap-1 text-green-500">
+                              <CheckCircleIcon className="h-5 w-5" />
+                              <span className="text-sm">Verified</span>
+                            </div>
                           </div>
-                          <div className="flex items-center gap-1 text-green-500">
-                            <CheckCircleIcon className="h-5 w-5" />
-                            <span className="text-sm">Verified</span>
+
+                          <div
+                            className="px-3 py-1 bg-accent text-accent-foreground rounded-full text-xs sm:text-sm font-medium w-fit max-w-[140px] sm:max-w-[260px] leading-tight line-clamp-2 shrink-0"
+                            title={primaryCategory}
+                          >
+                            {primaryCategory}
                           </div>
                         </div>
-                      </div>
-
-                      <div
-                        className="px-3 py-1 bg-accent text-accent-foreground rounded-full text-xs sm:text-sm font-medium w-fit max-w-[260px] leading-tight line-clamp-2"
-                        title={primaryCategory}
-                      >
-                        {primaryCategory}
                       </div>
                     </div>
 

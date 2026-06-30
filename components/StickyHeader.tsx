@@ -45,6 +45,7 @@ const StickyHeader = ({
   const ownerId =
     typeof product?.user === "object" && product?.user ? product.user.id : null;
   const isOwner = ownerId && buyer?.id ? ownerId === buyer.id : false;
+  const showBuy = Boolean(product) && !isOwner;
   const displayPrice =
     typeof product?.price === "number" ? product.price : productPrice;
 
@@ -89,9 +90,9 @@ const StickyHeader = ({
         `}
       >
         {/* Right side - Desktop & Mobile combined */}
-        <div className="flex items-center justify-between gap-3 w-full min-h-[56px] sm:min-h-[64px]">
+        <div className="flex items-center justify-between gap-2 sm:gap-3 w-full min-h-[52px] sm:min-h-[64px]">
           <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0">
-            <div className="relative flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 bg-accent rounded-lg overflow-hidden">
+            <div className="relative flex-shrink-0 w-9 h-9 sm:w-12 sm:h-12 bg-accent rounded-lg overflow-hidden">
               {productImage && (
                 <Image
                   src={
@@ -106,7 +107,7 @@ const StickyHeader = ({
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="text-sm sm:text-lg font-semibold truncate text-foreground">
+              <h1 className="text-xs sm:text-sm font-semibold leading-tight truncate text-foreground">
                     {capitalizeFirstLetter(productName)}
               </h1>
               <div className="flex items-center gap-2">
@@ -121,7 +122,7 @@ const StickyHeader = ({
                         alt="Coin"
                         width={20}
                         height={20}
-                        className="ml-1"
+                        className="ml-1 w-4 h-4 sm:w-5 sm:h-5"
                       />
                     </span>
                   )}
@@ -130,24 +131,28 @@ const StickyHeader = ({
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-2 flex-shrink-0">
-            <ProductLikeButton
-              productId={productId}
-              initialLikes={likes}
-              isInitiallyLiked={liked}
-              userId={userId}
-              onLikeChange={(nextLikes, isLike) => {
-                setLikes(nextLikes);
-                setLiked(isLike);
-                onLikeChange?.(nextLikes, isLike);
-              }}
-            />
-            <ProductShareButton
-              productName={productName}
-              productUrl={productUrl}
-              productImage={productImage}
-            />
-            {product && !isOwner ? (
-              <div className="min-w-[120px] hidden sm:flex">
+            <div className={showBuy ? "hidden sm:flex" : "flex"}>
+              <ProductLikeButton
+                productId={productId}
+                initialLikes={likes}
+                isInitiallyLiked={liked}
+                userId={userId}
+                onLikeChange={(nextLikes, isLike) => {
+                  setLikes(nextLikes);
+                  setLiked(isLike);
+                  onLikeChange?.(nextLikes, isLike);
+                }}
+              />
+            </div>
+            <div className={showBuy ? "hidden sm:flex" : "flex"}>
+              <ProductShareButton
+                productName={productName}
+                productUrl={productUrl}
+                productImage={productImage}
+              />
+            </div>
+            {showBuy ? (
+              <div className="min-w-[100px] sm:min-w-[120px] flex">
                 <BuyNowProductWrapper
                   product={product}
                   user={buyer ?? null}
