@@ -1508,6 +1508,19 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                           {file.name}
                         </span>
                       </div>
+                        {/* Uploading overlay */}
+                        {fStatus === "uploading" && (
+                          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-lg pointer-events-none">
+                            <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
+                          </div>
+                        )}
+                        
+                        {/* Uploaded checkmark */}
+                        {fStatus === "uploaded" && (file as any).uploadedUrl && (
+                          <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none">
+                            <CheckCircle2 className="w-2.5 h-2.5 text-white" />
+                          </div>
+                        )}
                       <button
                         onClick={() => onRemoveFile ? onRemoveFile(idx) : undefined}
                         className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/doc:opacity-100 transition-opacity"
@@ -1517,14 +1530,6 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     </div>
                   );
                 })}
-                {isUploadingFile && (
-                  <div className="h-12 w-16 rounded-lg border border-blue-500/30 bg-blue-500/10 flex flex-col items-center justify-center gap-1 flex-shrink-0">
-                    <Loader2 className="w-3.5 h-3.5 text-blue-500 animate-spin" />
-                    <span className="text-[9px] text-blue-500">
-                      Uploading…
-                    </span>
-                  </div>
-                )}
               </div>
             )}
 

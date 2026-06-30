@@ -33,12 +33,15 @@ export interface MediaUploadEntry {
   _abortKey: string;
 }
 
-/** Lightweight shape for document attachments (kept as base64, not uploaded to R2) */
+/** Shape for document attachments */
 export interface AttachedFileEntry {
   name: string;
   type: string;
   data: string; // base64 data URL
-  status: UploadStatus; // always 'uploaded' once read successfully
+  uploadedUrl: string | null;
+  status: UploadStatus;
+  error?: string;
+  _abortKey: string;
 }
 
 // ─── Helper: generate a stable key per upload attempt ─────────────────────────
@@ -54,7 +57,7 @@ const PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL;
 
 async function uploadBinaryFile(
   file: File,
-  type: "video" | "audio",
+  type: "video" | "audio" | "file",
 ): Promise<string> {
   const formData = new FormData();
   formData.append("file", file);
@@ -145,7 +148,7 @@ export function useMediaUploadState() {
       key: string,
       file: File,
       preview: string,
-      type: "video" | "audio",
+      type: "video" | "audio" | "file",
       onStart: (entry: MediaUploadEntry) => void,
       onSuccess: (key: string, url: string) => void,
       onFail: (key: string, err: string) => void,
@@ -472,7 +475,7 @@ export function useMediaUploadState() {
     setAudio(null);
   }, []);
 
-  // ── DOCUMENT / FILE helpers (kept as base64, no server upload) ───────────────
+  // ── DOCUMENT / FILE helpers ──────────────────────────────────────────────────
 
   const addFiles = useCallback(
     async (newFiles: File[], model?: any, maxLimitOverride?: number) => {
@@ -502,9 +505,11 @@ export function useMediaUploadState() {
         );
       }
 
+      const keys = toProcess.map(() => nextKey());
+
       const newEntries = await Promise.all(
         toProcess.map(
-          (file) =>
+          (file, idx) =>
             new Promise<AttachedFileEntry>((resolve, reject) => {
               const reader = new FileReader();
               reader.onloadend = () =>
@@ -512,7 +517,9 @@ export function useMediaUploadState() {
                   name: file.name,
                   type: file.type,
                   data: reader.result as string,
-                  status: "uploaded",
+                  uploadedUrl: null,
+                  status: "uploading",
+                  _abortKey: keys[idx],
                 });
               reader.onerror = reject;
               reader.readAsDataURL(file);
@@ -520,13 +527,65 @@ export function useMediaUploadState() {
         ),
       );
 
-      setFiles((prev) => [...prev, ...newEntries].slice(0, maxFiles));
+      setFiles((prev) => {
+        const combined = [...prev, ...newEntries];
+        return combined.slice(0, maxFiles);
+      });
+
+      // Kick off uploads
+      for (let i = 0; i < toProcess.length; i++) {
+        const file = toProcess[i];
+        const key = keys[i];
+        const preview = newEntries[i].data;
+
+        _uploadBinary(
+          key,
+          file,
+          preview,
+          "file",
+          () => {
+            // onStart is ignored because we already set it to uploading above
+          },
+          (k, url) => {
+            setFiles((prev) =>
+              prev.map((e) =>
+                e._abortKey === k
+                  ? { ...e, uploadedUrl: url, status: "uploaded" }
+                  : e,
+              ),
+            );
+          },
+          (k, err) => {
+            setFiles((prev) =>
+              prev.map((e) =>
+                e._abortKey === k
+                  ? { ...e, status: "failed", error: err }
+                  : e,
+              ),
+            );
+            toast.error(`Document upload failed: ${err}`);
+          },
+        );
+      }
     },
-    [files.length],
+    [files.length, _uploadBinary],
   );
 
   const removeFile = useCallback((idx: number) => {
-    setFiles((prev) => prev.filter((_, i) => i !== idx));
+    setFiles((prev) => {
+      const entry = prev[idx];
+      if (entry) activeKeysRef.current.delete(entry._abortKey);
+      return prev.filter((_, i) => i !== idx);
+    });
+  }, []);
+
+  const retryFile = useCallback((idx: number) => {
+    toast.info("Please re-select the document to retry the upload.");
+    setFiles((prev) => {
+      const entry = prev[idx];
+      if (entry) activeKeysRef.current.delete(entry._abortKey);
+      return prev.filter((_, i) => i !== idx);
+    });
   }, []);
 
   // ── START FRAME helpers ──────────────────────────────────────────────────────
@@ -677,6 +736,7 @@ export function useMediaUploadState() {
 
   const isAnyUploading =
     images.some((e) => e.status === "uploading") ||
+    files.some((e) => e.status === "uploading") ||
     video?.status === "uploading" ||
     audio?.status === "uploading" ||
     startFrame?.status === "uploading" ||
@@ -684,6 +744,7 @@ export function useMediaUploadState() {
 
   const hasAnyFailed =
     images.some((e) => e.status === "failed") ||
+    files.some((e) => e.status === "failed") ||
     video?.status === "failed" ||
     audio?.status === "failed" ||
     startFrame?.status === "failed" ||
@@ -695,7 +756,7 @@ export function useMediaUploadState() {
   const attachedImages = images.map((e) => e.localPreview);
   const attachedVideo = video?.localPreview ?? null;
   const attachedAudio = audio?.localPreview ?? null;
-  const attachedFiles = files.map(({ name, type, data }) => ({ name, type, data }));
+  const attachedFiles = files.map(({ name, type, data, uploadedUrl, status }) => ({ name, type, data, uploadedUrl, status }));
   const startFramePreview = startFrame?.localPreview ?? null;
   const endFramePreview = endFrame?.localPreview ?? null;
 
@@ -759,6 +820,7 @@ export function useMediaUploadState() {
     retryImage,
     retryVideo,
     retryAudio,
+    retryFile,
     retryStartFrame,
     retryEndFrame,
 

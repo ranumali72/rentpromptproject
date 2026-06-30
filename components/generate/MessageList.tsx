@@ -31,6 +31,7 @@ import { SaveMediaButton } from "@/components/SaveMediaButton";
 import { TextOutputFormatter } from "@/components/generate/TextOutputFormatter";
 import { WebSearchSources } from "@/components/generate/WebSearchSources";
 import { Message } from "./MultiGenChatbot"; // Ensure this is exported from parent or types file
+import ImageFullScreenViewer from "@/components/ImageFullScreenViewer";
 import axios from "axios";
 
 async function shareMediaFile(
@@ -114,6 +115,41 @@ const DownloadButton = ({ onDownload }: { onDownload: () => void }) => {
       )}
     </button>
   );
+};
+
+const openFilePreview = async (fileUrl?: string) => {
+  if (!fileUrl) return;
+  if (fileUrl.startsWith("data:")) {
+    // Open a blank window synchronously to prevent popup blockers
+    const newWindow = window.open("", "_blank");
+    if (newWindow) {
+      newWindow.document.write("<p>Loading file preview...</p>");
+      newWindow.document.title = "File Preview";
+    }
+
+    try {
+      // Use fetch to natively and safely parse the data URI (handles base64, URI encoding, etc.)
+      const res = await fetch(fileUrl);
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      
+      if (newWindow) {
+        newWindow.location.href = blobUrl;
+      } else {
+        window.open(blobUrl, "_blank");
+      }
+    } catch (err) {
+      console.error("Error opening base64 file", err);
+      // Fallback
+      if (newWindow) {
+        newWindow.location.href = fileUrl;
+      } else {
+        window.open(fileUrl, "_blank");
+      }
+    }
+  } else {
+    window.open(fileUrl, "_blank");
+  }
 };
 
 interface MessageListProps {
@@ -265,7 +301,7 @@ const MediaLoadingPlaceholder = ({
     <div
       className={cn(
         "relative w-full overflow-hidden rounded-2xl bg-white/[0.02] border border-white/5 shadow-2xl",
-        type === "audio" ? "h-20 max-w-sm" : "aspect-square max-w-lg",
+        "aspect-square max-w-lg",
       )}
     >
       <motion.div
@@ -352,7 +388,8 @@ export const MessageList = memo(function MessageList({
   };
 
   return (
-    <div 
+    <>
+      <div 
       className={cn(
         "flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar px-3 md:px-4 space-y-6 w-full mx-auto z-10",
         fullWidth ? "py-0 max-w-full" : "pt-20 md:pt-4 pb-4 md:max-w-5xl"
@@ -418,7 +455,8 @@ export const MessageList = memo(function MessageList({
                               key={imgIdx}
                               src={imgUrl}
                               alt={`User Upload ${imgIdx + 1}`}
-                              className="max-w-[120px] max-h-[120px] md:max-w-[200px] md:max-h-[200px] object-cover rounded-lg border border-white/10 flex-shrink-0"
+                              onClick={() => setFullscreenImage(imgUrl)}
+                              className="max-w-[120px] max-h-[120px] md:max-w-[200px] md:max-h-[200px] object-cover rounded-lg border border-white/10 flex-shrink-0 cursor-pointer hover:opacity-90 transition-opacity"
                             />
                           ))}
                         </>
@@ -438,7 +476,8 @@ export const MessageList = memo(function MessageList({
                             alt={
                               attachment.name || `Attached Image ${imgIdx + 1}`
                             }
-                            className="max-w-[120px] max-h-[120px] md:max-w-[200px] md:max-h-[200px] object-cover rounded-lg border border-white/10 flex-shrink-0"
+                            onClick={() => setFullscreenImage(attachment.url)}
+                            className="max-w-[120px] max-h-[120px] md:max-w-[200px] md:max-h-[200px] object-cover rounded-lg border border-white/10 flex-shrink-0 cursor-pointer hover:opacity-90 transition-opacity"
                           />
                         ))}
 
@@ -483,7 +522,11 @@ export const MessageList = memo(function MessageList({
                       msg.content.files.map((file: any, fileIdx: number) => (
                         <div
                           key={`file-${fileIdx}`}
-                          className="flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 px-3 py-2 rounded-xl flex-shrink-0"
+                          onClick={() => {
+                            const fileUrl = file.url || file.data;
+                            openFilePreview(fileUrl);
+                          }}
+                          className="flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 px-3 py-2 rounded-xl flex-shrink-0 cursor-pointer hover:bg-blue-500/20 transition-colors"
                         >
                           <FileText className="w-4 h-4 text-blue-400" />
                           <span className="text-xs text-blue-200 truncate max-w-[150px]">
@@ -499,7 +542,11 @@ export const MessageList = memo(function MessageList({
                         .map((attachment: any, fileIdx: number) => (
                           <div
                             key={`att-file-${fileIdx}`}
-                            className="flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 px-3 py-2 rounded-xl flex-shrink-0"
+                            onClick={() => {
+                              const fileUrl = attachment.url || attachment.data;
+                              openFilePreview(fileUrl);
+                            }}
+                            className="flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 px-3 py-2 rounded-xl flex-shrink-0 cursor-pointer hover:bg-blue-500/20 transition-colors"
                           >
                             <FileText className="w-4 h-4 text-blue-400" />
                             <span className="text-xs text-blue-200 truncate max-w-[150px]">
@@ -1192,52 +1239,16 @@ export const MessageList = memo(function MessageList({
         </div>
       )}
 
-      <div ref={scrollToBottomRef} />
-
-      {/* Fullscreen Image Lightbox */}
-      {mounted && typeof document !== "undefined" && createPortal(
-        <AnimatePresence>
-          {fullscreenImage && (
-            <motion.div
-              key="fullscreen-overlay"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed inset-0 z-[99999] bg-black/95 flex items-center justify-center p-4"
-              onClick={() => setFullscreenImage(null)}
-            >
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setFullscreenImage(null);
-                }}
-                className="absolute top-4 right-4 bg-white/10 hover:bg-white/20 text-white rounded-full p-2 transition-colors z-[110]"
-                aria-label="Close full image"
-              >
-                <X className="w-6 h-6" />
-              </button>
-
-              <div
-                className="relative w-full h-full max-w-6xl max-h-[85vh] flex items-center justify-center p-4 lg:p-10"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <motion.img
-                  key="fullscreen-img"
-                  initial={{ scale: 0.92, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.92, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  src={fullscreenImage}
-                  alt="Fullscreen view"
-                  className="object-contain absolute inset-0 w-full h-full"
-                />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>,
-        document.body
-      )}
+      <div ref={scrollToBottomRef} className="h-4" />
     </div>
+
+    {fullscreenImage && (
+      <ImageFullScreenViewer
+        imageSrc={fullscreenImage}
+        autoOpen={true}
+        onClose={() => setFullscreenImage(null)}
+      />
+    )}
+  </>
   );
 });

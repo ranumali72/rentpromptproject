@@ -54,6 +54,7 @@ import {
   ArrowRight,
   Menu,
   FileText,
+  CheckCircle2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -200,13 +201,13 @@ const sanitizeMessagesForDB = (messages: Message[]): Message[] => {
     if (msg.role === "user" && msg.content && typeof msg.content === "object") {
       // User message with images - convert to string content
       const content = msg.content as any;
-      if (content.images || content.image || content.video) {
+      if (content.images || content.image || content.video || content.files) {
         const imageCount = content.images?.length || (content.image ? 1 : 0);
         const promptText = content.prompt || "";
-        // Preserve real attachments (images + video) if already set on the message,
+        // Preserve real attachments (images + video + files) if already set on the message,
         // otherwise fall back to placeholder so the DB at least knows media was present
         const hasRealAttachments =
-          msg.attachments && msg.attachments.some((a: any) => a.url);
+          msg.attachments && msg.attachments.some((a: any) => a.url || a.data);
         return {
           ...msg,
           // Only show prompt text. If no prompt, leave empty string (UI renders attachments instead).
@@ -2062,7 +2063,7 @@ export const MultiGenChatbot = ({
                 ...(userMessageForDB.attachments || []),
                 ...attachedFilesSnapshot.map((file) => ({
                   type: "file",
-                  url: "",
+                  url: (file as any).uploadedUrl || "",
                   name: file.name,
                   data: file.data, // Temporary: Store data to keep it across reloads
                 })),
@@ -2598,7 +2599,7 @@ export const MultiGenChatbot = ({
               ...(userMessageForDB.attachments || []),
               ...attachedFilesSnapshot.map(file => ({
                 type: "file",
-                url: "", // Files aren't uploaded to R2 yet, so no URL
+                url: (file as any).uploadedUrl || "",
                 name: file.name,
                 data: file.data, // Temporary: Store data to keep it across reloads
               })),
@@ -3726,35 +3727,45 @@ export const MultiGenChatbot = ({
                           )}
 
                           {/* Uploaded Files */}
-                          {attachedFiles.map((file, idx) => (
-                            <div
-                              key={`file-${idx}`}
-                              className="relative inline-block group/file flex-shrink-0"
-                            >
-                              <div className="h-16 w-24 bg-secondary/80 rounded-lg border border-border shadow-sm flex flex-col items-center justify-center gap-1 overflow-hidden p-1">
-                                <FileText className="w-5 h-5 text-blue-500 flex-shrink-0" />
-                                <span className="text-[8px] text-muted-foreground w-full text-center truncate px-1">
-                                  {file.name}
-                                </span>
-                              </div>
-                              <button
-                                onClick={() => removeFile(idx)}
-                                className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 shadow-md opacity-0 group-hover/file:opacity-100 transition-opacity duration-200"
+                          {attachedFiles.map((file, idx) => {
+                            const status = (file as any).status || "uploaded";
+                            return (
+                              <div
+                                key={`file-${idx}`}
+                                className="relative inline-block group/file flex-shrink-0"
                               >
-                                <X className="w-3 h-3" />
-                              </button>
-                            </div>
-                          ))}
-
-                          {/* File uploading placeholder */}
-                          {isUploadingFile && (
-                            <div className="h-16 w-24 rounded-lg border border-blue-500/30 bg-blue-500/10 flex flex-col items-center justify-center gap-1 flex-shrink-0">
-                              <Loader2 className="w-4 h-4 text-blue-500 animate-spin" />
-                              <span className="text-[9px] text-blue-500">
-                                Reading...
-                              </span>
-                            </div>
-                          )}
+                                <div className={cn(
+                                  "h-16 w-24 rounded-lg border shadow-sm flex flex-col items-center justify-center gap-1 overflow-hidden p-1 relative",
+                                  status === "failed" ? "bg-red-900/20 border-red-500/60" : "bg-secondary/80 border-border"
+                                )}>
+                                  <FileText className={cn("w-5 h-5 flex-shrink-0", status === "failed" ? "text-red-400" : "text-blue-500")} />
+                                  <span className="text-[8px] text-muted-foreground w-full text-center truncate px-1">
+                                    {file.name}
+                                  </span>
+                                  
+                                  {/* Uploading overlay */}
+                                  {status === "uploading" && (
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 pointer-events-none">
+                                      <Loader2 className="w-4 h-4 text-white animate-spin" />
+                                    </div>
+                                  )}
+                                  
+                                  {/* Uploaded checkmark */}
+                                  {status === "uploaded" && (file as any).uploadedUrl && (
+                                    <div className="absolute bottom-1 right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none">
+                                      <CheckCircle2 className="w-2.5 h-2.5 text-white" />
+                                    </div>
+                                  )}
+                                </div>
+                                <button
+                                  onClick={() => removeFile(idx)}
+                                  className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 shadow-md opacity-0 group-hover/file:opacity-100 transition-opacity duration-200"
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                              </div>
+                            );
+                          })}
 
                           {/* Video uploading placeholder */}
                           {isUploadingVideo && (

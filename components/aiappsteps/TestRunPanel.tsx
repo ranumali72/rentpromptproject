@@ -385,6 +385,7 @@ const TestRunPanel: React.FC<Props> = ({
 
     const mImg = selectedModel?.mediaCapabilities?.image;
     const fImg = formData?.mediaCapabilities?.image;
+    // imgRequired: multipleImages alone is NOT required — it's a mode flag (single vs multi)
     const imgRequired =
       (mImg &&
         !mImg.optional &&
@@ -394,10 +395,7 @@ const TestRunPanel: React.FC<Props> = ({
           mImg.endFrame)) ||
       (fImg &&
         !fImg.optional &&
-        (fImg.acceptsInput ||
-          fImg.multipleImages ||
-          fImg.startFrame ||
-          fImg.endFrame));
+        (fImg.acceptsInput || fImg.startFrame || fImg.endFrame));
 
     const modelSupportsFrames =
       mImg?.startFrame || mImg?.endFrame || fImg?.startFrame || fImg?.endFrame;
@@ -407,27 +405,7 @@ const TestRunPanel: React.FC<Props> = ({
       endFrame?.uploadedUrl;
 
     if (imgRequired) {
-      if (
-        (mImg?.multipleImages || fImg?.multipleImages) &&
-        uploadedImageUrls.length === 0 &&
-        !hasAnyFrameOrImage
-      ) {
-        missingInputs.push(
-          modelSupportsFrames
-            ? "at least one image, first frame, or last frame"
-            : "at least one image",
-        );
-      } else if (
-        (mImg?.acceptsInput || fImg?.acceptsInput) &&
-        uploadedImageUrls.length === 0 &&
-        !(modelSupportsFrames && hasAnyFrameOrImage)
-      ) {
-        missingInputs.push(
-          modelSupportsFrames
-            ? "a reference image, first frame, or last frame"
-            : "an image",
-        );
-      } else if (!hasAnyFrameOrImage) {
+      if (!hasAnyFrameOrImage) {
         missingInputs.push(
           modelSupportsFrames
             ? "at least one image, first frame, or last frame"
@@ -458,18 +436,16 @@ const TestRunPanel: React.FC<Props> = ({
 
     const mFile = selectedModel?.mediaCapabilities?.file;
     const fFile = formData?.mediaCapabilities?.file;
+    // fileRequired: multipleFiles alone is NOT required — it's a mode flag
     const fileRequired =
       (mFile &&
         !mFile.optional &&
         (mFile.acceptsInput || mFile.multipleFiles)) ||
-      (fFile && !fFile.optional && (fFile.acceptsInput || fFile.multipleFiles));
+      (fFile && !fFile.optional && fFile.acceptsInput);
 
     if (fileRequired && documentFiles.length === 0) {
-      if (mFile?.multipleFiles || fFile?.multipleFiles) {
-        missingInputs.push("at least one document");
-      } else {
-        missingInputs.push("a document");
-      }
+      const isMulti = mFile?.multipleFiles || fFile?.multipleFiles;
+      missingInputs.push(isMulti ? "at least one document" : "a document");
     }
 
     if (missingInputs.length > 0) {
@@ -974,6 +950,7 @@ const TestRunPanel: React.FC<Props> = ({
     // 2. Image
     const mImg = selectedModel?.mediaCapabilities?.image;
     const fImg = formData?.mediaCapabilities?.image;
+    // multipleImages is a mode flag, not required on its own for formData
     const imgRequired =
       (mImg &&
         !mImg.optional &&
@@ -983,10 +960,7 @@ const TestRunPanel: React.FC<Props> = ({
           mImg.endFrame)) ||
       (fImg &&
         !fImg.optional &&
-        (fImg.acceptsInput ||
-          fImg.multipleImages ||
-          fImg.startFrame ||
-          fImg.endFrame));
+        (fImg.acceptsInput || fImg.startFrame || fImg.endFrame));
 
     if (imgRequired) {
       const hasAnyFrameOrImage =
@@ -1008,11 +982,12 @@ const TestRunPanel: React.FC<Props> = ({
     // 4. File
     const mFile = selectedModel?.mediaCapabilities?.file;
     const fFile = formData?.mediaCapabilities?.file;
+    // multipleFiles is a mode flag, not required on its own for formData
     const fileRequired =
       (mFile &&
         !mFile.optional &&
         (mFile.acceptsInput || mFile.multipleFiles)) ||
-      (fFile && !fFile.optional && (fFile.acceptsInput || fFile.multipleFiles));
+      (fFile && !fFile.optional && fFile.acceptsInput);
 
     if (fileRequired && documentFiles.length === 0) return true;
 
@@ -1417,7 +1392,8 @@ const TestRunPanel: React.FC<Props> = ({
             const imgCaps = formData?.mediaCapabilities?.image;
             const modelImgCaps = selectedModel?.mediaCapabilities?.image;
 
-            // Enabled if required by model or explicitly enabled as optional by creator
+            // Enabled ONLY if model requires it OR creator explicitly enabled it (via acceptsInput OR optional toggle).
+            // multipleImages does NOT control visibility — only upload count.
             const mImgRequired =
               modelImgCaps &&
               !modelImgCaps?.optional &&
@@ -1425,12 +1401,8 @@ const TestRunPanel: React.FC<Props> = ({
                 modelImgCaps?.multipleImages ||
                 modelImgCaps?.startFrame ||
                 modelImgCaps?.endFrame);
-            const isImageEnabled =
-              mImgRequired ||
-              !!imgCaps?.acceptsInput ||
-              !!imgCaps?.multipleImages ||
-              !!imgCaps?.startFrame ||
-              !!imgCaps?.endFrame;
+            const isImageOptedIn = imgCaps?.optional === true || (imgCaps?.optional === undefined && (!!imgCaps?.acceptsInput || !!imgCaps?.startFrame || !!imgCaps?.endFrame || !!imgCaps?.multipleImages));
+            const isImageEnabled = mImgRequired || isImageOptedIn;
             if (!isImageEnabled) return null;
 
             const hasAlternatives = !!(
@@ -1446,12 +1418,13 @@ const TestRunPanel: React.FC<Props> = ({
               2;
             const isEffectivelySingle = maxInputLimit === 1;
 
+            // showMulti: only when multipleImages IS checked AND max > 1
             const showMulti = !!imgCaps?.multipleImages && !isEffectivelySingle;
-            const showSingle =
-              ((!hasAlternatives || !!imgCaps?.acceptsInput) && !showMulti) ||
-              (!!imgCaps?.multipleImages && isEffectivelySingle);
             const showStart = !!imgCaps?.startFrame;
             const showEnd = !!imgCaps?.endFrame;
+
+            // showSingle: only show if no other specific image inputs (multi, start, end) are active
+            const showSingle = !showMulti && !showStart && !showEnd;
 
             // If nothing is selected, show nothing
             const hasAnyUploader =
@@ -1474,11 +1447,11 @@ const TestRunPanel: React.FC<Props> = ({
                       }}
                       className="hidden"
                     />
-                    {uploadedImageUrls.length > 0 ? (
+                    {images.length > 0 ? (
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0 relative group">
                           <NextImage
-                            src={uploadedImageUrls[0]}
+                            src={images[0]?.localPreview || images[0]?.uploadedUrl || ""}
                             alt="input"
                             width={32}
                             height={32}
@@ -1751,28 +1724,25 @@ const TestRunPanel: React.FC<Props> = ({
             const vidCaps = formData?.mediaCapabilities?.video;
             const modelVidCaps = selectedModel?.mediaCapabilities?.video;
 
+            // Visibility depends ONLY on acceptsInput or optional being enabled, not multipleVideos
             const mVidRequired =
               modelVidCaps &&
               !modelVidCaps?.optional &&
               (modelVidCaps?.acceptsInput || modelVidCaps?.multipleVideos);
-            const isVideoEnabled =
-              mVidRequired ||
-              !!vidCaps?.acceptsInput ||
-              !!vidCaps?.multipleVideos;
+            const isVideoOptedIn = vidCaps?.optional === true || (vidCaps?.optional === undefined && (!!vidCaps?.acceptsInput || !!vidCaps?.multipleVideos));
+            const isVideoEnabled = mVidRequired || isVideoOptedIn;
             if (!isVideoEnabled) return null;
 
-            const hasVidAlternatives = !!modelVidCaps?.multipleVideos;
             const maxLimitVid =
               formData?.mediaCapabilities?.video?.maxInputVideos ||
               selectedModel?.mediaCapabilities?.video?.maxInputVideos ||
               2;
             const isVidSingle = maxLimitVid === 1;
 
+            // showMulti: only when multipleVideos IS checked AND max > 1
             const showMultiVid = !!vidCaps?.multipleVideos && !isVidSingle;
-            const showSingleVid =
-              ((!hasVidAlternatives || !!vidCaps?.acceptsInput) &&
-                !showMultiVid) ||
-              (!!vidCaps?.multipleVideos && isVidSingle);
+            // showSingle: show whenever video is enabled and not multi
+            const showSingleVid = !showMultiVid;
 
             const hasAnyVidUploader = showSingleVid || showMultiVid;
             if (!hasAnyVidUploader) return null;
@@ -1902,21 +1872,18 @@ const TestRunPanel: React.FC<Props> = ({
             const fileCaps = formData?.mediaCapabilities?.file;
             const modelFileCaps = selectedModel?.mediaCapabilities?.file;
 
+            // Visibility depends ONLY on acceptsInput or optional being enabled, not multipleFiles
             const mFileRequired =
               modelFileCaps &&
               !modelFileCaps?.optional &&
               (modelFileCaps?.acceptsInput || modelFileCaps?.multipleFiles);
-            const isFileEnabled =
-              mFileRequired ||
-              !!fileCaps?.acceptsInput ||
-              !!fileCaps?.multipleFiles;
+            const isFileOptedIn = fileCaps?.optional === true || (fileCaps?.optional === undefined && (!!fileCaps?.acceptsInput || !!fileCaps?.multipleFiles));
+            const isFileEnabled = mFileRequired || isFileOptedIn;
             if (!isFileEnabled) return null;
 
             const maxLimit =
               fileCaps?.maxInputFiles || modelFileCaps?.maxInputFiles || 5;
-            const isMultiFile =
-              (!!fileCaps?.multipleFiles || !!modelFileCaps?.multipleFiles) &&
-              maxLimit > 1;
+            const isMultiFile = !!fileCaps?.multipleFiles && maxLimit > 1;
 
             return (
               <div className="md:px-4 py-2.5 border-b border-border/60 space-y-2">
@@ -1961,14 +1928,12 @@ const TestRunPanel: React.FC<Props> = ({
                       {documentFiles.map((file, idx: number) => (
                         <div
                           key={idx}
-                          className="flex items-center gap-2.5 bg-secondary/30 rounded p-2 text-xs relative"
+                          className="flex items-center gap-2.5 bg-secondary/30 rounded p-2 text-xs"
                         >
                           {file.status === "uploading" && (
-                            <div className="absolute inset-0 bg-background/50 flex items-center justify-center rounded">
-                              <Loader2 className="w-4 h-4 animate-spin" />
-                            </div>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-muted-foreground shrink-0" />
                           )}
-                          <span className="truncate flex-1 font-medium">
+                          <span className={`truncate flex-1 font-medium ${file.status === "uploading" ? "text-muted-foreground opacity-70" : ""}`}>
                             {file.name}
                           </span>
                           <button

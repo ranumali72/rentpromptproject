@@ -731,6 +731,17 @@ export default function CreateAiAppForm() {
         return false;
     }
 
+    const fileCaps = selectedModel.mediaCapabilities.file;
+    const formFileCaps = formData.mediaCapabilities?.file;
+    if (
+      fileCaps?.acceptsInput &&
+      !fileCaps?.optional &&
+      fileCaps?.multipleFiles
+    ) {
+      if (!(formFileCaps?.acceptsInput || formFileCaps?.multipleFiles))
+        return false;
+    }
+
     return true;
   })();
 
