@@ -48,10 +48,10 @@ function LikeButtonInner({ userPortfolio, loginUser, onLikesChange }: {
       disabled={loading}
       aria-label="Like profile"
       className={`p-2 rounded-full border transition-all cursor-pointer disabled:opacity-60 bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.10] ${
-        isLike ? "text-red-400" : "text-slate-300 hover:text-white"
+        isLike ? "text-red-500" : "text-slate-300 hover:text-white"
       }`}
     >
-      <Heart className={`w-4 h-4 transition-all ${isLike ? "fill-red-400 text-red-400" : ""} ${loading ? "animate-pulse" : ""}`} />
+      <Heart className={`w-4 h-4 transition-all ${isLike ? "fill-red-500 text-red-500" : ""} ${loading ? "animate-pulse" : ""}`} />
     </button>
   );
 }
