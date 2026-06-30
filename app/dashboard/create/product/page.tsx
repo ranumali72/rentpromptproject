@@ -11,6 +11,7 @@ import { ImageIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { useUser } from "@/app/context/UserContext";
 import { Loader2 } from "lucide-react";
+import ConfirmationModal from "@/components/ui/dashboard/confirmdelete";
 
 const Step1 = dynamic(
   () => import("@/components/productsteps/stepfirst").then((mod) => mod.Step1),
@@ -305,6 +306,17 @@ export default function MultiStepForm() {
   const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formErrors, setFormErrors] = useState({});
+  const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
+
+  const confirmCancel = () => {
+    localStorage.removeItem(STORAGE_KEY_FORM);
+    localStorage.removeItem(STORAGE_KEY_STEP);
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push("/dashboard/products");
+    }
+  };
 
   useEffect(() => { track('PRODUCT_CREATE_STARTED', { source_page: '/dashboard/create/product' }) }, []);
 
@@ -665,6 +677,12 @@ export default function MultiStepForm() {
               <span className="text-xs text-white/50 ml-2 font-black tracking-widest uppercase sm:hidden">
                 {step} / 2
               </span>
+              <button
+                onClick={() => setIsCancelModalOpen(true)}
+                className="ml-3 shrink-0 py-1.5 px-3 rounded-lg text-[11px] font-black uppercase tracking-widest border border-white/10 bg-white/[0.03] text-white/60 hover:bg-white/10 hover:text-white transition-colors"
+              >
+                Cancel
+              </button>
             </div>
 
             <AnimatePresence mode="wait">
@@ -705,6 +723,15 @@ export default function MultiStepForm() {
           </div>
         )}
       </div>
+
+      <ConfirmationModal
+        component="pro2nd"
+        isOpen={isCancelModalOpen}
+        onConfirm={confirmCancel}
+        onCancel={() => setIsCancelModalOpen(false)}
+        title="Confirm Cancel"
+        message="Are you sure want to cancel? Your unsaved changes will be lost."
+      />
     </div>
   );
 }
