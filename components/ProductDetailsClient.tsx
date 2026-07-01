@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, X, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { calculateRating } from "@/lib/utils";
 // import ProductLikeButton from "./ProductLikeButton";
 // import ProductShareButton from "./ProductShareButton";
 // import ProductWishlistButton from "./ProductWishlistButton";
@@ -95,6 +96,23 @@ const ProductDetailsClient = ({
   const [isFullImageOpen, setIsFullImageOpen] = useState(false);
   const [likeCount, setLikeCount] = useState(likes);
   const [isLiked, setIsLiked] = useState(isInitiallyLiked);
+  const [ratingInfo, setRatingInfo] = useState(() => calculateRating(product));
+
+  const refreshRating = useCallback(async () => {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/productbyslug/${product.slug}?t=${Date.now()}`
+      );
+      if (response.ok) {
+        const json = await response.json();
+        if (json.success && json.data) {
+          setRatingInfo(calculateRating(json.data));
+        }
+      }
+    } catch (err) {
+      console.error("Error refreshing rating:", err);
+    }
+  }, [product.slug]);
   const ownerId =
     typeof product?.user === "object" && product?.user ? product.user.id : null;
   const isOwner = ownerId && user?.id ? ownerId === user.id : false;
@@ -329,10 +347,16 @@ const ProductDetailsClient = ({
                               <CheckCircleIcon className="h-5 w-5" />
                               <span className="text-sm">Verified</span>
                             </div>
+                            {ratingInfo.rating && ratingInfo.rating > 0 && (
+                              <div className="flex items-center gap-1 bg-[#1e1a2f] border border-white/10 rounded-full px-2.5 py-0.5 text-xs text-white">
+                                <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
+                                <span className="font-semibold">{ratingInfo.rating.toFixed(1)}</span>
+                              </div>
+                            )}
                           </div>
 
                           <div
-                            className="px-3 py-1 bg-accent text-accent-foreground rounded-full text-xs sm:text-sm font-medium w-fit max-w-[140px] sm:max-w-[260px] leading-tight line-clamp-2 shrink-0"
+                            className="px-3 py-1 bg-accent text-accent-foreground rounded-lg text-xs sm:text-sm font-medium w-fit max-w-[140px] sm:max-w-[260px] leading-tight shrink-0 text-center"
                             title={primaryCategory}
                           >
                             {primaryCategory}
@@ -356,15 +380,13 @@ const ProductDetailsClient = ({
                             height={32}
                           />
                         )}
-                        {!isOwner && (
-                          <div className="block max-w-xs ml-2">
-                            <BuyNowProductWrapper
-                              product={product}
-                              user={user}
-                              size="sm"
-                            />
-                          </div>
-                        )}
+                        <div className="block max-w-xs ml-2">
+                          <BuyNowProductWrapper
+                            product={product}
+                            user={user}
+                            size="sm"
+                          />
+                        </div>
                       </div>
 
                       <div className="flex items-center gap-1 sm:gap-2">
@@ -385,7 +407,7 @@ const ProductDetailsClient = ({
                     </div>
 
                     {/* Signup credits text - below price and button */}
-                    {!user && !isOwner && (
+                    {!user && (
                       <div className="flex items-center gap-1 -mt-1">
                         <span className="text-sm text-green-500 font-semibold">
                           Free
@@ -405,6 +427,21 @@ const ProductDetailsClient = ({
                         </span>
                       </div>
                     )}
+
+                    {/* Star Rating - inline in hero like AI App */}
+                    <div className="flex flex-col gap-3">
+                      <div className="flex items-center gap-2">
+                        <StarRating
+                          user={user}
+                          productId={product?.id}
+                          initialRating={initialUserRating}
+                          onRatingSubmit={refreshRating}
+                        />
+                        <span className="text-sm text-muted-foreground">
+                          {user ? "Rate this product" : "Login to rate"}
+                        </span>
+                      </div>
+                    </div>
 
                     {/* <div className="hidden sm:flex flex items-center justify-between">
                     
@@ -433,15 +470,13 @@ const ProductDetailsClient = ({
                       </div>
                     </div> */}
 
-                    {!isOwner && (
-                      <div className="hidden pt-2 max-w-xs">
-                        <BuyNowProductWrapper
-                          product={product}
-                          user={user}
-                          size="md"
-                        />
-                      </div>
-                    )}
+                    <div className="hidden pt-2 max-w-xs">
+                      <BuyNowProductWrapper
+                        product={product}
+                        user={user}
+                        size="md"
+                      />
+                    </div>
 
                     <div className="space-y-2">
                       <h3 className="font-semibold text-foreground text-xl">
@@ -481,40 +516,6 @@ const ProductDetailsClient = ({
                     </h2>
                     <div className="prose prose-invert max-w-none">
                       <DescriptionToggle description={product?.description} />
-                    </div>
-                  </div>
-                </ScrollAnimations>
-
-                {/* Product Rating */}
-                <ScrollAnimations animation="slideUp" delay={400}>
-                  <div
-                    className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow"
-                    data-rating-section
-                  >
-                    <h2 className="text-xl font-bold text-foreground mb-4">
-                      Ratings
-                    </h2>
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-4">
-                        <ProductTotalRating
-                          productId={product?.id}
-                          user={user}
-                          onRatingFetched={() => {}}
-                        />
-                        <div className="text-sm text-muted-foreground">
-                          Rate this product
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <StarRating
-                          user={user}
-                          productId={product?.id}
-                          initialRating={initialUserRating}
-                        />
-                        <span className="text-sm text-muted-foreground">
-                          {user ? "Click to rate" : "Login to rate"}
-                        </span>
-                      </div>
                     </div>
                   </div>
                 </ScrollAnimations>
@@ -559,15 +560,11 @@ const ProductDetailsClient = ({
                             />
                           </div>
                         )}
-                        {product?.user &&
-                          typeof product?.user === "object" &&
-                          product?.user.id !== user?.id && (
-                            <BuyNowProductWrapper
-                              product={product}
-                              user={user}
-                              size="fit"
-                            />
-                          )}
+                        <BuyNowProductWrapper
+                          product={product}
+                          user={user}
+                          size="fit"
+                        />
                       </div>
 
                       <div className="text-sm text-start text-muted-foreground space-y-1">

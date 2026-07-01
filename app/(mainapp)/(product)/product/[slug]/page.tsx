@@ -331,21 +331,19 @@ const Page = async ({ params: { slug } }: PageProps) => {
         initialUserRating={userRating}
       />
 
-      {/* Similar Products */}
-      {product?.user?.id !== user?.id && (
-        <div className="bg-muted/30 py-12">
-          <Container>
-            <ProductReel
-              href="/products"
-              query={{ category: product.category, limit: 8, excludeId: product.id }}
-              title="Similar products"
-              subtitle={`Browse similar products just like '${product.name}'`}
-              user={user}
-              mobileSingleCard
-            />
-          </Container>
-        </div>
-      )}
+      {/* Similar Products - shown to all users including the product creator */}
+      <div className="bg-muted/30 py-12">
+        <Container>
+          <ProductReel
+            href="/products"
+            query={{ category: product.category, limit: 8, excludeId: product.id }}
+            title="Similar products"
+            subtitle={`Browse similar products just like '${product.name}'`}
+            user={user}
+            mobileSingleCard
+          />
+        </Container>
+      </div>
     </>
   );
 };
