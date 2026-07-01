@@ -322,6 +322,22 @@ export function useMediaUploadState() {
     });
   }, []);
 
+  const trimImages = useCallback((keepCount: number) => {
+    setImages((prev) => {
+      const removed = prev.slice(keepCount);
+      removed.forEach((e) => activeKeysRef.current.delete(e._abortKey));
+      return prev.slice(0, keepCount);
+    });
+  }, []);
+
+  const trimFiles = useCallback((keepCount: number) => {
+    setFiles((prev) => {
+      const removed = prev.slice(keepCount);
+      removed.forEach((e) => activeKeysRef.current.delete(e._abortKey));
+      return prev.slice(0, keepCount);
+    });
+  }, []);
+
   const retryImage = useCallback(
     (idx: number) => {
       setImages((prev) => {
@@ -816,6 +832,8 @@ export function useMediaUploadState() {
     removeEndFrame,
 
     clearImages,
+    trimImages,
+    trimFiles,
 
     retryImage,
     retryVideo,

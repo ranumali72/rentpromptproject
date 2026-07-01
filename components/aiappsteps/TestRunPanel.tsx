@@ -1,6 +1,6 @@
 "use client";
 // Uses the same inline SSE streaming pattern as MultiGenChatbot — no separate hook needed.
-import React, { useRef, useState, useMemo } from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import { toast } from "sonner";
 import {
   AlertCircle,
@@ -174,6 +174,8 @@ const TestRunPanel: React.FC<Props> = ({
     clearVideo,
     clearAudio,
     clearImages,
+    trimImages,
+    trimFiles,
     clearAll,
   } = useMediaUploadState();
 
@@ -192,6 +194,32 @@ const TestRunPanel: React.FC<Props> = ({
   const audioRef = useRef<HTMLInputElement>(null);
 
   const abortRef = useRef<AbortController | null>(null);
+
+  // ── Mode flags — derived from formData so they're always current ────────────
+  const isMultiImageEnabled = !!formData.mediaCapabilities?.image?.multipleImages;
+  const isMultiFileEnabled = !!formData.mediaCapabilities?.file?.multipleFiles;
+
+  // Refs give the effects stale-closure-safe access to the current arrays
+  const imagesRef = useRef(images);
+  imagesRef.current = images;
+  const documentFilesRef = useRef(documentFiles);
+  documentFilesRef.current = documentFiles;
+
+  // When the creator unchecks "Multi Image Input", trim down to one image immediately
+  useEffect(() => {
+    if (!isMultiImageEnabled && imagesRef.current.length > 1) {
+      trimImages(1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMultiImageEnabled]);
+
+  // When the creator unchecks "Multi File Input", trim down to one file immediately
+  useEffect(() => {
+    if (!isMultiFileEnabled && documentFilesRef.current.length > 1) {
+      trimFiles(1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMultiFileEnabled]);
 
   // Messages we author ourselves are already user-friendly — pass them through as-is.
   const FRIENDLY_ERRORS = useMemo(
@@ -479,6 +507,14 @@ const TestRunPanel: React.FC<Props> = ({
 
     // Send raw prompts + variable values separately — backend (replaceVariables) substitutes them.
     // This is the secure approach: prompt templates stay on the server for deployed apps.
+    // Clamp to single when the creator has disabled multi-input — ensures the payload always
+    // matches what is visible in the UI even if the trim effect hasn't flushed yet.
+    const effectiveImageUrls = isMultiImageEnabled
+      ? uploadedImageUrls
+      : uploadedImageUrls.slice(0, 1);
+    const effectiveDocumentFiles = isMultiFileEnabled
+      ? documentFiles
+      : documentFiles.slice(0, 1);
     const payload = {
       promptRaw: formData.prompt,
       systemPromptRaw: formData.systemprompt,
@@ -490,15 +526,15 @@ const TestRunPanel: React.FC<Props> = ({
       modelId: formData.model,
       keyRaw: formData.key || "test",
       // Only pass exactly the requested media once to prevent backend duplication
-      image: uploadedImageUrls.length === 1 ? uploadedImageUrls[0] : "",
-      images: uploadedImageUrls.length > 1 ? uploadedImageUrls : [],
+      image: effectiveImageUrls.length === 1 ? effectiveImageUrls[0] : "",
+      images: effectiveImageUrls.length > 1 ? effectiveImageUrls : [],
       startFrameImage: startFrame?.uploadedUrl || "",
       endFrameImage: endFrame?.uploadedUrl || "",
       video: videoUpload?.uploadedUrl || "",
       audioInput: audioUpload?.uploadedUrl || "",
 
       // Pass the complete AttachedFileEntry object array, exactly matching /generate/ai-chat
-      files: documentFiles,
+      files: effectiveDocumentFiles,
 
       mediaCapabilities: formData.mediaCapabilities,
     };
@@ -2084,6 +2120,7 @@ const TestRunPanel: React.FC<Props> = ({
                   }
                   selectedModel={selectedModel}
                   fullWidth={true}
+                  hideActionBar={true}
                 />
               </div>
             )}

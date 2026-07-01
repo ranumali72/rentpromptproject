@@ -166,6 +166,7 @@ interface MessageListProps {
   activeTab?: string;
   selectedModel?: any; // For image pinning validation
   fullWidth?: boolean; // Allow full width output
+  hideActionBar?: boolean; // Hide action bar for text messages
 }
 
 const MediaLoadingPlaceholder = ({
@@ -362,6 +363,7 @@ export const MessageList = memo(function MessageList({
   activeTab,
   selectedModel,
   fullWidth = false,
+  hideActionBar = false,
 }: MessageListProps) {
   const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -1065,7 +1067,8 @@ export const MessageList = memo(function MessageList({
           {msg.role === "assistant" &&
             msg.type === "text" &&
             !isStreaming &&
-            msg.content && (
+            msg.content &&
+            !hideActionBar && (
               <div className="flex items-center gap-1 mt-2">
                 {/* Model Name - Subtle label */}
                 <span className="text-[10px] text-muted-foreground hover:text-white/40 uppercase tracking-[0.2em] font-bold mr-3">
