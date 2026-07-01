@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../lib/payload-utils";
 import { Metadata } from "next";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
+import { jsonLdHtml } from "@/app/utils/jsonLd";
 import { ACADEMY_CAROUSEL } from "@/components/academy/VideoReelCarousel";
 
 // Above fold — SSR (SEO ke liye)
@@ -87,12 +88,30 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
+const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com";
+
+// Invisible structured data classifying this as the AI Academy education hub.
+// Server-rendered; produces no UI.
+const academyJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "RentPrompts AI Academy",
+  url: `${SITE_URL}/ai-academy`,
+  description:
+    "Learn AI tools, workflows, prompt engineering and automation through courses, workshops and expert guides at RentPrompts AI Academy.",
+  isPartOf: { "@type": "WebSite", name: "RentPrompts", url: `${SITE_URL}/` },
+};
+
 const AcademyPage = async () => {
   // const nextCookies = cookies();
   // const { user } = await getServerSideUser(nextCookies);
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(academyJsonLd) }}
+      />
       <AcademyNavbar />
       <div
         style={{ width: "100%", height: "100vh", position: "absolute" }}

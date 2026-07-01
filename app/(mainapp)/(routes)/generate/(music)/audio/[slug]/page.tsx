@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { fetchModelBySlug } from "@/services/models/modelServices";
 import { generatePageMetadata } from "@/app/utils/metadataforslug";
 import AudioModelDetails from "@/components/generate/audiomodelpage";
+import ModelSchema from "@/components/seo/ModelSchema";
 
 export const dynamic = "force-dynamic"; // adjust as needed: 'force-static' | 'force-dynamic'
 
@@ -51,6 +52,7 @@ export default async function Page({ params }: Props) {
 
   return (
     <>
+      {data?.data && <ModelSchema model={data.data} type="audio" />}
       <AudioModelDetails />
     </>
   );

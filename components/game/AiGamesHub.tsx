@@ -157,9 +157,11 @@ function FeaturedBanner({ game }: { game: (typeof featuredGames)[number] }) {
             {game.eyebrow}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            <h1 className="text-4xl font-extrabold tracking-tight md:text-5xl lg:text-6xl text-white drop-shadow-md">
+            {/* h2, not h1 — the page-level h1 lives in the hub header below.
+                Each featured game is a sub-heading within the games collection. */}
+            <h2 className="text-4xl font-extrabold tracking-tight md:text-5xl lg:text-6xl text-white drop-shadow-md">
               {game.name}
-            </h1>
+            </h2>
           </div>
           <p className={`mt-5 max-w-xl text-lg leading-8 ${game.subtleText}`}>
             {game.description}
@@ -313,7 +315,7 @@ export default function AiGamesHub() {
       <section className="mx-auto max-w-6xl">
         <div className="mb-8">
           <h1 className="text-4xl font-black tracking-tight text-foreground md:text-5xl">
-            AI Games Hub — Play free , compete and earn
+            AI Games Hub — Play Free, Compete and Earn
           </h1>
           <p className="mt-2 text-base text-muted-foreground">
             Jump into prompt battles, remix ideas, or take on image challenges

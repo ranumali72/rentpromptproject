@@ -4,6 +4,31 @@ import dynamic from "next/dynamic";
 import { Metadata } from "next";
 import BlogChild from "./components/BlogChild";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
+import { jsonLdHtml } from "@/app/utils/jsonLd";
+import CrawlableLinks, {
+  humanizeSlug,
+  type CrawlLink,
+} from "@/components/seo/CrawlableLinks";
+
+// Server-side crawl path: the blog list hydrates client-side, so render real
+// <a href> links to every post in the initial HTML (from cached /api/sitemap-data).
+async function fetchBlogCrawlLinks(): Promise<CrawlLink[]> {
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/sitemap-data`,
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(2500) }
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    const blogs: Array<{ slug: string }> = data?.blogs ?? [];
+    return blogs.slice(0, 300).map((b) => ({
+      href: `/blog/${b.slug}`,
+      label: humanizeSlug(b.slug),
+    }));
+  } catch {
+    return [];
+  }
+}
 
 type DynamicSquareBackgroundProps = {
   buttonHref: string;
@@ -44,7 +69,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ],
       alternates: {
         canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
-          meta?.canonicalURL || "blogs"
+          meta?.canonicalURL || "blog"
         }`,
       },
       description:
@@ -57,7 +82,7 @@ export async function generateMetadata(): Promise<Metadata> {
           meta?.metaDescription ||
           "Stay informed with our latest blogs on Generative AI tools, AI marketplace trends, and creative AI innovations.",
         url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
-          meta?.canonicalURL || "blogs"
+          meta?.canonicalURL || "blog"
         }`,
         siteName: "Rentprompts",
         images: [
@@ -97,9 +122,41 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-const App = () => {
+const App = async () => {
+  const blogLinks = await fetchBlogCrawlLinks();
+
+  // Invisible ItemList structured data so search/AI engines see this as a blog
+  // archive of individual posts (reuses the links already fetched above — no
+  // extra request, no UI). Capped to keep the HTML lean.
+  const siteUrl = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com";
+  const itemListJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "RentPrompts Blog — Generative AI Insights, Tools & Tutorials",
+    url: `${siteUrl}/blog`,
+    numberOfItems: blogLinks.length,
+    itemListElement: blogLinks.slice(0, 100).map((link, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: `${siteUrl}${link.href}`,
+      name: link.label,
+    })),
+  };
+
   return (
     <Container>
+      {blogLinks.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdHtml(itemListJsonLd) }}
+        />
+      )}
+      {/* Page-defining H1 (the visible title lives inside the client widget below,
+          so this server-rendered, sr-only H1 guarantees one crawlable heading). */}
+      <h1 className="sr-only">
+        RentPrompts Blog — Generative AI Insights, Tools &amp; Tutorials
+      </h1>
+      <CrawlableLinks heading="All blog posts" links={blogLinks} />
       <section className="w-full rounded-md overflow-hidden max-w-full relative">
         <Suspense
           fallback={<div className="h-96 w-full bg-gray-200 animate-pulse" />}

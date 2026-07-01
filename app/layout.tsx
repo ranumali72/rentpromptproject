@@ -19,6 +19,7 @@ import MetaPixel from "@/components/MetaPixel";
 import dynamic from "next/dynamic";
 const PostHogProvider = dynamic(() => import("@/components/PostHogProvider"), { ssr: false });
 import GoogleOneTap from "@/components/Auth/GoogleOneTap";
+import { jsonLdHtml } from "@/app/utils/jsonLd";
 
 const metadataBaseUrl =
   process.env.SERVER_ENV === "prod"
@@ -46,10 +47,12 @@ export const metadata: Metadata = {
   verification: {
     google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  // Only production is indexable. Non-prod deploys (beta/revamp/previews) are
+  // marked noindex,nofollow so staging copies never enter any search index.
+  robots:
+    process.env.SERVER_ENV === "prod"
+      ? { index: true, follow: true }
+      : { index: false, follow: false },
 };
 
 /**
@@ -122,16 +125,28 @@ export default function RootLayout({
         <link rel="preconnect" href={process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 ?? "https://testassets.rentprompts.com"} crossOrigin="anonymous" />
         <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 ?? "https://testassets.rentprompts.com"} />
 
-        {/* ✅ Organization Schema */}
+        {/* ✅ Organization Schema — real logo (≥112px), description + contactPoint
+            for AI entity resolution and Google logo rich result. */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: jsonLdHtml({
               "@context": "https://schema.org",
-              "@type": "Corporation",
+              "@type": "Organization",
               "name": "RentPrompts",
               "url": "https://rentprompts.com/",
-              "logo": "https://rentprompts.com/favicon.ico",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://rentprompts.com/meta-logo.jpg"
+              },
+              "description":
+                "RentPrompts is an all-in-one generative AI marketplace and community where creators learn AI, build and sell AI apps and prompts, complete paid bounties, and earn from usage across 60+ AI models.",
+              "contactPoint": {
+                "@type": "ContactPoint",
+                "contactType": "customer support",
+                "email": "community@rentprompts.com",
+                "url": "https://rentprompts.com/contact-us"
+              },
               "sameAs": [
                 "https://www.linkedin.com/company/crex-rentprompts/",
                 "https://www.instagram.com/rentprompts/",
@@ -146,7 +161,7 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: jsonLdHtml({
               "@context": "https://schema.org/",
               "@type": "WebSite",
               "name": "RentPrompts",

@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import { getRelativeTime } from "@/lib/getRelativeTime";
 import { generatePageMetadata } from "@/app/utils/metadataforslug";
+import { jsonLdHtml } from "@/app/utils/jsonLd";
 const AiAppDetailsClient = dynamic(
   () => import("@/components/AiAppDetailsClient"),
   {
@@ -256,8 +257,79 @@ const Page = async ({ params: { slug } }: PageProps) => {
     }
   }
 
+  // ── SEO: server-rendered, crawlable content + structured data ───────────────
+  // The interactive app UI ships as a client-only island (ssr:false), so the
+  // indexable name/description + JSON-LD are rendered here in the server HTML.
+  const appName = rapp.name || "AI App";
+  const seoDescription =
+    (typeof rapp.description === "string" && rapp.description) ||
+    (typeof overviewContent === "string" && overviewContent) ||
+    `Use ${appName} on RentPrompts — a ready-to-run generative AI app.`;
+  const canonicalAppUrl = `https://rentprompts.com/ai-apps/${rapp.slug}`;
+  const jsonLdImages =
+    validUrls.length > 0
+      ? validUrls
+      : ["https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"];
+  const creatorName = (rapp.creator as any)?.user_name;
+  const ratingValue = Number((rapp as any).rating);
+  const ratingCount = reviewsArray.length;
+
+  const softwareAppJsonLd: Record<string, any> = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: appName,
+    description: seoDescription,
+    image: jsonLdImages,
+    applicationCategory: "AIApplication",
+    operatingSystem: "Web",
+    url: canonicalAppUrl,
+    brand: { "@type": "Brand", name: "RentPrompts" },
+    ...(creatorName ? { author: { "@type": "Person", name: creatorName } } : {}),
+    // aggregateRating is only emitted when there is at least one real review,
+    // so we never ship an unverifiable / empty rating (which Google rejects).
+    ...(ratingValue > 0 && ratingCount > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: ratingValue,
+            reviewCount: ratingCount,
+          },
+        }
+      : {}),
+  };
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { name: "Home", href: "/" },
+      { name: "Marketplace", href: "/marketplace" },
+      { name: appName, href: `/ai-apps/${rapp.slug}` },
+    ].map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: `https://rentprompts.com${item.href}`,
+    })),
+  };
+
   return (
     <>
+      {/* Structured data — SoftwareApplication + breadcrumb (server-rendered) */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(softwareAppJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbJsonLd) }}
+      />
+
+      {/* Crawlable SEO content — the interactive UI below is a client-only island,
+          so the canonical H1 + description are rendered here in the server HTML. */}
+      <h1 className="sr-only">{appName}</h1>
+      <p className="sr-only">{seoDescription}</p>
+
       <Loader />
       <AiAppDetailsClient
         rapp={rappWithCreatorApps}

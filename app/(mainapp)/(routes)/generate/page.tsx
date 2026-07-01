@@ -1,7 +1,33 @@
 import { Metadata } from "next";
 import Container from "@/components/ui/container";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
+import { jsonLdHtml } from "@/app/utils/jsonLd";
 import GeneratePageContent from "@/components/generate/GeneratePageContent";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com";
+
+// Invisible structured data describing the generation tool itself (free,
+// web-based, multi-model). Server-rendered, no UI is produced from this.
+const generateAppJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "RentPrompts Generate",
+  url: `${SITE_URL}/generate`,
+  applicationCategory: "MultimediaApplication",
+  operatingSystem: "Web browser",
+  description:
+    "Generate text, images, video, audio, music and 3D with 60+ AI models in one place — no subscription required.",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  },
+  publisher: {
+    "@type": "Organization",
+    name: "RentPrompts",
+    url: "https://rentprompts.com/",
+  },
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
@@ -111,6 +137,10 @@ export default async function GeneratePage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(generateAppJsonLd) }}
+      />
       <Container>
         {/* <div className="w-full mx-auto rounded-md overflow-hidden">
           <Suspense

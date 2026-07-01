@@ -203,27 +203,41 @@ const Step1ModelSelection: React.FC<Props> = ({
       outputTokenRate: Number(m.outputTokenRate ?? 0),
       mediaCapabilities: {
         image: {
-          acceptsInput: !!(m.mediaCapabilities?.image?.acceptsInput || m.mediaCapabilities?.image?.multipleImages || m.mediaCapabilities?.image?.startFrame || m.mediaCapabilities?.image?.endFrame),
+          acceptsInput: !!(
+            m.mediaCapabilities?.image?.acceptsInput ||
+            m.mediaCapabilities?.image?.multipleImages ||
+            m.mediaCapabilities?.image?.startFrame ||
+            m.mediaCapabilities?.image?.endFrame
+          ),
           optional: !!m.mediaCapabilities?.image?.optional,
           multipleImages: false,
           maxInputImages: m.mediaCapabilities?.image?.maxInputImages || 2,
           startFrame: false,
           endFrame: false,
         },
-        video: { 
-          acceptsInput: !!(m.mediaCapabilities?.video?.acceptsInput || m.mediaCapabilities?.video?.multipleVideos), 
-          optional: !!m.mediaCapabilities?.video?.optional, 
-          multipleVideos: false 
+        video: {
+          acceptsInput: !!(
+            m.mediaCapabilities?.video?.acceptsInput ||
+            m.mediaCapabilities?.video?.multipleVideos
+          ),
+          optional: !!m.mediaCapabilities?.video?.optional,
+          multipleVideos: false,
         },
-        audio: { 
-          acceptsInput: !!(m.mediaCapabilities?.audio?.acceptsInput || m.mediaCapabilities?.audio?.multipleAudios), 
-          optional: !!m.mediaCapabilities?.audio?.optional, 
-          multipleAudios: false 
+        audio: {
+          acceptsInput: !!(
+            m.mediaCapabilities?.audio?.acceptsInput ||
+            m.mediaCapabilities?.audio?.multipleAudios
+          ),
+          optional: !!m.mediaCapabilities?.audio?.optional,
+          multipleAudios: false,
         },
-        file: { 
-          acceptsInput: !!(m.mediaCapabilities?.file?.acceptsInput || m.mediaCapabilities?.file?.multipleFiles), 
-          optional: !!m.mediaCapabilities?.file?.optional, 
-          multipleFiles: false 
+        file: {
+          acceptsInput: !!(
+            m.mediaCapabilities?.file?.acceptsInput ||
+            m.mediaCapabilities?.file?.multipleFiles
+          ),
+          optional: !!m.mediaCapabilities?.file?.optional,
+          multipleFiles: false,
         },
       },
       settings: defaultSettings,

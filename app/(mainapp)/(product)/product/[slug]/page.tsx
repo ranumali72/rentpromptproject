@@ -8,6 +8,7 @@ import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { PRODUCT_CATEGORIES } from "@/constants";
 import { getProfileImageUrl } from "@/lib/utils";
+import { jsonLdHtml } from "@/app/utils/jsonLd";
 
 const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://assets.rentprompts.com";
 
@@ -249,6 +250,20 @@ const Page = async ({ params: { slug } }: PageProps) => {
     ...(label ? { category: label } : {}),
     ...(userName ? { author: { "@type": "Person", name: userName } } : {}),
     url: canonicalProductUrl,
+    // aggregateRating is only emitted when there is at least one real rating, so
+    // we never ship an unverifiable/empty rating (which Google rejects). NOTE:
+    // `offers` is intentionally omitted — product price is in platform credits
+    // (joules), not a fiat ISO-4217 currency, so a USD Offer would misrepresent
+    // the price shown on-page and risk a structured-data penalty.
+    ...((product as any).rating > 0 && (product as any).ratingCount > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: (product as any).rating,
+            reviewCount: (product as any).ratingCount,
+          },
+        }
+      : {}),
   };
 
   const breadcrumbItems = [
@@ -304,11 +319,11 @@ const Page = async ({ params: { slug } }: PageProps) => {
       {/* Structured data — Product + breadcrumb (server-rendered, in initial HTML) */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(productJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbJsonLd) }}
       />
 
       {/* Crawlable SEO content — the interactive UI below is a client-only island,

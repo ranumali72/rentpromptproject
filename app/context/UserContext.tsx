@@ -97,7 +97,10 @@ export const UserProvider: React.FC<{
       );
 
       if (!response.ok) {
-        if (!userRef.current) {
+        if (response.status === 401) {
+          setUser(null);
+          if (typeof window !== "undefined") localStorage.removeItem("token");
+        } else if (!userRef.current) {
           setUser(null);
         }
         return;
