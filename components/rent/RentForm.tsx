@@ -1878,7 +1878,9 @@ const RentForm = ({
                   <div className="space-y-2">
                     <MultiImageUploader
                       maxCount={
-                        rapp?.mediaCapabilities?.image?.maxInputImages || 9
+                        rapp?.mediaCapabilities?.image?.maxInputImages ||
+                        rapp?.model?.mediaCapabilities?.image?.maxInputImages ||
+                        9
                       }
                       values={uploadedImageUrls}
                       uploadEntries={hookImages}
@@ -1997,7 +1999,10 @@ const RentForm = ({
             if (!isFileEnabled) return null;
 
             const isMultiFile = !!fileCaps?.multipleFiles;
-            const maxLimit = fileCaps?.maxInputFiles || 5;
+            const maxLimit =
+              fileCaps?.maxInputFiles ||
+              rapp?.model?.mediaCapabilities?.file?.maxInputFiles ||
+              5;
 
             return (
               <div className="space-y-2">
