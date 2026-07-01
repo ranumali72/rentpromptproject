@@ -80,10 +80,11 @@ const StickyHeader = ({
     <header className="fixed inset-x-0 bottom-0 z-50 w-full bg-[hsl(var(--background))] backdrop-blur-md md:top-0 md:bottom-auto">
       <div
         className={`${
-          isScrolled ? "md:py-3 py-2" : "md:py-4 py-3"
-        } px-2 sm:px-6 md:px-8
+          isScrolled ? "md:py-3 py-2.5" : "md:py-4 py-3"
+        } px-4 sm:px-6 md:px-8
         bg-[hsl(var(--background))]/95 text-[hsl(var(--foreground))]
-        border-0 sm:border-b sm:border-[hsl(var(--border))]
+        border-t border-[hsl(var(--border))] shadow-[0_-4px_24px_rgba(0,0,0,0.3)]
+        sm:border-t-0 sm:border-b sm:border-[hsl(var(--border))] sm:shadow-none
         relative transition-all duration-300
         rounded-b-[var(--radius)] w-full
         md:border-b md:border-t-0 md:rounded-t-none md:rounded-b-[var(--radius)]
@@ -106,12 +107,12 @@ const StickyHeader = ({
                 />
               )}
             </div>
-            <div className="min-w-0 flex-1">
-              <h1 className="text-xs sm:text-sm font-semibold leading-tight truncate text-foreground">
-                    {capitalizeFirstLetter(productName)}
-              </h1>
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="text-sm font-medium leading-snug truncate text-muted-foreground">
+                {capitalizeFirstLetter(productName)}
+              </p>
               <div className="flex items-center gap-2">
-                <span className="text-sm sm:text-xl font-bold text-white">
+                <span className="text-base sm:text-xl font-bold text-white">
                   {Number(displayPrice ?? 0) === 0 ? (
                     <span>FREE</span>
                   ) : (
@@ -152,7 +153,7 @@ const StickyHeader = ({
               />
             </div>
             {showBuy ? (
-              <div className="min-w-[100px] sm:min-w-[120px] flex">
+              <div className="min-w-[116px] sm:min-w-[128px] flex">
                 <BuyNowProductWrapper
                   product={product}
                   user={buyer ?? null}

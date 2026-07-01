@@ -276,7 +276,7 @@ const ProductDetailsClient = ({
             <div className="mx-auto max-w-7xl px-4 sm:px-4 pb-10 ">
               {/* Combined Hero Section: image + product info inside a single wrapper */}
               <ScrollAnimations animation="slideUp" delay={100}>
-                <div className="flex flex-col lg:flex-row items-start gap-8 px:0 sm:px-4">
+                <div className="flex flex-col lg:flex-row items-start gap-6 sm:gap-8 px-0 sm:px-4">
                   <div className="w-full lg:w-1/2">
                     <div className="bg-accent rounded-sm overflow-hidden shadow-lg">
                       <div className="w-full max-w-full mx-auto h-[280px] sm:h-[380px] md:h-[440px] rounded-lg overflow-hidden bg-accent shadow-lg">
@@ -324,8 +324,8 @@ const ProductDetailsClient = ({
                         <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-2 text-[hsl(var(--card-foreground))]">
                           {capitalizeFirstLetter(product?.name)}
                         </h2>
-                        <div className="flex items-center justify-between gap-4 sm:mt-0">
-                          <div className="flex flex-row sm:items-center gap-2 sm:gap-4">
+                        <div className="mt-1 flex flex-col items-start gap-3 sm:mt-0 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4 sm:gap-y-2">
+                          <div className="flex flex-row flex-wrap items-center gap-x-3 gap-y-1.5 sm:gap-4 min-w-0">
                             <div className="flex items-center gap-2">
                               <div className="rounded-full w-8 h-8 overflow-hidden">
                                 <Image
@@ -356,7 +356,7 @@ const ProductDetailsClient = ({
                           </div>
 
                           <div
-                            className="px-3 py-1 bg-accent text-accent-foreground rounded-lg text-xs sm:text-sm font-medium w-fit max-w-[140px] sm:max-w-[260px] leading-tight shrink-0 text-center"
+                            className="px-3 py-1 bg-accent text-accent-foreground rounded-full text-xs sm:text-sm font-medium w-fit max-w-full sm:max-w-[260px] leading-tight shrink-0 text-center truncate"
                             title={primaryCategory}
                           >
                             {primaryCategory}
@@ -365,50 +365,63 @@ const ProductDetailsClient = ({
                       </div>
                     </div>
 
-                    <div className="flex flex-row sm:flex-row items-center gap-2 sm:gap-3 my-2 sm:my-0 justify-between">
-                      <div className="flex items-center gap-1">
-                        <span className="text-3xl sm:text-4xl font-bold text-white">
-                          {Number(product?.price ?? 0) === 0
-                            ? "FREE"
-                            : `${product.price}`}
-                        </span>
-                        {Number(product?.price ?? 0) > 0 && (
-                          <Image
-                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                            alt="Coin"
-                            width={32}
-                            height={32}
+                    <div className="space-y-4 my-2 sm:my-0">
+                      {/* Price + Like/Share row */}
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-4xl font-bold text-white leading-none">
+                            {Number(product?.price ?? 0) === 0
+                              ? "FREE"
+                              : `${product.price}`}
+                          </span>
+                          {Number(product?.price ?? 0) > 0 && (
+                            <Image
+                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                              alt="Coin"
+                              width={32}
+                              height={32}
+                            />
+                          )}
+                          {/* Desktop: inline Buy Now next to price (unchanged) */}
+                          <div className="hidden sm:block max-w-xs ml-2">
+                            <BuyNowProductWrapper
+                              product={product}
+                              user={user}
+                              size="sm"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <ProductLikeButton
+                            productId={product.id}
+                            initialLikes={likeCount}
+                            isInitiallyLiked={isLiked}
+                            userId={user?.id ?? null}
+                            onLikeChange={handleLikeChange}
                           />
-                        )}
-                        <div className="block max-w-xs ml-2">
-                          <BuyNowProductWrapper
-                            product={product}
-                            user={user}
-                            size="sm"
+                          <ProductShareButton
+                            productName={product?.name}
+                            productUrl={`${process.env.NEXT_PUBLIC_SERVER_URL}/product/${product?.slug}`}
+                            productImage={validUrls[0]}
                           />
+                          {/* <ProductWishlistButton productId={product.id} userId={user?.id ?? null} /> */}
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1 sm:gap-2">
-                        <ProductLikeButton
-                          productId={product.id}
-                          initialLikes={likeCount}
-                          isInitiallyLiked={isLiked}
-                          userId={user?.id ?? null}
-                          onLikeChange={handleLikeChange}
+                      {/* Mobile only: prominent full-width Buy Now, easy to tap */}
+                      <div className="sm:hidden">
+                        <BuyNowProductWrapper
+                          product={product}
+                          user={user}
+                          size="xl"
                         />
-                        <ProductShareButton
-                          productName={product?.name}
-                          productUrl={`${process.env.NEXT_PUBLIC_SERVER_URL}/product/${product?.slug}`}
-                          productImage={validUrls[0]}
-                        />
-                        {/* <ProductWishlistButton productId={product.id} userId={user?.id ?? null} /> */}
                       </div>
                     </div>
 
                     {/* Signup credits text - below price and button */}
                     {!user && (
-                      <div className="flex items-center gap-1 -mt-1">
+                      <div className="flex items-center gap-1">
                         <span className="text-sm text-green-500 font-semibold">
                           Free
                         </span>
@@ -470,19 +483,11 @@ const ProductDetailsClient = ({
                       </div>
                     </div> */}
 
-                    <div className="hidden pt-2 max-w-xs">
-                      <BuyNowProductWrapper
-                        product={product}
-                        user={user}
-                        size="md"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <h3 className="font-semibold text-foreground text-xl">
+                    <div className="space-y-2.5 rounded-xl border border-border/60 bg-background/40 p-4 sm:border-0 sm:bg-transparent sm:p-0">
+                      <h3 className="font-semibold text-foreground text-lg sm:text-xl">
                         What&apos;s included:
                       </h3>
-                      <ul className="space-y-1 text-muted-foreground">
+                      <ul className="space-y-2 text-muted-foreground">
                         <li className="flex items-center gap-2">
                           <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
                           <span>Full access to all features</span>

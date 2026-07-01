@@ -37,12 +37,20 @@ const ProductReel = dynamic(() => import("@/components/ProductReel"), {
 
 // Fetch product data from external API
 async function fetchProductData(slug: string) {
+  // Pass the auth cookie so the backend can identify the owner. Non-approved
+  // products (draft/pending/denied) are only returned to their owner/admin —
+  // everyone else gets a 404 — matching the AI App slug behavior.
   const response = await fetch(
     `${
       process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
     }/api/products/productbyslug/${encodeURIComponent(slug)}`,
     {
       method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: cookies().toString(),
+      },
+      cache: "no-store",
     }
   );
   const data = await response.json();
