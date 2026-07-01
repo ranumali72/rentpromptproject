@@ -103,7 +103,7 @@ const ProductShareButton = ({
       <button
         ref={buttonRef}
         onClick={togglePopup}
-        className="inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-3 py-2 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:px-3 sm:py-1.5"
+        className="inline-flex h-10 w-10 items-center justify-center gap-2 rounded-full border border-border bg-transparent transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:h-9 sm:w-auto sm:px-3"
       >
         <Share2 className="h-4 w-4 sm:h-5 sm:w-5" />
         <span className="hidden sm:inline text-sm">Share</span>

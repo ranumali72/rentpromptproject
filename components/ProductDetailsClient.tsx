@@ -348,8 +348,8 @@ const ProductDetailsClient = ({
                               <span className="text-sm">Verified</span>
                             </div>
                             {ratingInfo.rating && ratingInfo.rating > 0 && (
-                              <div className="flex items-center gap-1 bg-[#1e1a2f] border border-white/10 rounded-full px-2.5 py-0.5 text-xs text-white">
-                                <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
+                              <div className="flex items-center gap-1 text-sm text-white">
+                                <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                                 <span className="font-semibold">{ratingInfo.rating.toFixed(1)}</span>
                               </div>
                             )}
