@@ -43,31 +43,39 @@ const Checkout = () => {
     setFinalAmount(amount);
   }, [packageAmount]);
 
-  // Validate coupon code
+  // Joule (coins) purchases are the default checkout type — anything that isn't
+  // a workshop or course enrollment.
+  const isCoins = type !== 'workshop' && type !== 'course';
+
+  // Validate coupon code (supports both workshop enrollments and Joule purchases)
   const validateCoupon = async () => {
     if (!couponCode.trim()) {
       toast.error("Please enter a coupon code");
       return;
     }
 
-    if (type !== 'workshop') {
-      toast.error("Coupons are only valid for workshops");
+    if (!isCoins && type !== 'workshop') {
+      toast.error("Coupons are not available for this purchase");
       return;
     }
 
     setCouponLoading(true);
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/validate-coupon`, {
+      const endpoint = isCoins
+        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/orders/validate-joule-coupon`
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/validate-coupon`;
+
+      const payload = isCoins
+        ? { code: couponCode.trim().toUpperCase(), pricePackageId: packageId }
+        : { code: couponCode.trim().toUpperCase(), workshopId: packageId, originalPrice: originalAmount, userId: undefined };
+
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          code: couponCode.trim().toUpperCase(),
-          workshopId: packageId,
-          originalPrice: originalAmount,
-          userId: undefined
-        }),
+        credentials: "include", // needed so the server can enforce per-user limits
+        body: JSON.stringify(payload),
       });
 
       const result = await response.json();
@@ -75,7 +83,7 @@ const Checkout = () => {
       if (result.valid) {
         setAppliedCoupon(result.coupon);
         setDiscountAmount(result.discountAmount || 0);
-        setFinalAmount(result.finalPrice || originalAmount);
+        setFinalAmount(result.finalPrice ?? originalAmount);
         toast.success(result.message || "Coupon applied successfully!");
       } else {
         toast.error(result.message || "Invalid coupon code");
@@ -166,17 +174,11 @@ const Checkout = () => {
             }
           );
           
-          if (!orderRes.ok) {
-            console.error("Order creation failed:", orderRes.status, orderRes.statusText);
-            toast.error("Failed to create workshop order");
-            setProcessingPayment(null);
-            return;
-          }
-          
-          const orderBody = await orderRes.json();
-          
-          if (!orderBody.success || !orderBody.order) {
-            toast.error("Failed to create workshop order: " + (orderBody.message || 'Unknown error'));
+          const orderBody = await orderRes.json().catch(() => ({}));
+
+          if (!orderRes.ok || !orderBody.success || !orderBody.order) {
+            // Surface the backend's reason (e.g. "This coupon has expired")
+            toast.error(orderBody.message || orderBody.error || "Failed to create workshop order");
             setProcessingPayment(null);
             return;
           }
@@ -356,10 +358,15 @@ const Checkout = () => {
             totalCoins: totalCoins,
             pricePackageId: pricePackageId,
             type: type,
-            // Send discounted amount if available (from pricing page)
-            customAmount: packageAmount ? parseFloat(packageAmount) : undefined,
-            originalAmount: originalAmountParam ? parseFloat(originalAmountParam) : undefined,
-            discountAmount: discountAmountParam ? parseFloat(discountAmountParam) : undefined,
+            // A coupon (validated + priced server-side) takes precedence over the
+            // pricing-page discount; never send both to avoid double-discounting.
+            ...(appliedCoupon
+              ? { couponCode: appliedCoupon.code }
+              : {
+                  customAmount: packageAmount ? parseFloat(packageAmount) : undefined,
+                  originalAmount: originalAmountParam ? parseFloat(originalAmountParam) : undefined,
+                  discountAmount: discountAmountParam ? parseFloat(discountAmountParam) : undefined,
+                }),
           }),
         }
       );
@@ -541,17 +548,11 @@ const Checkout = () => {
              }
            );
            
-           if (!orderRes.ok) {
-             console.error("PhonePe Order creation failed:", orderRes.status, orderRes.statusText);
-             toast.error("Failed to create workshop order");
-             setProcessingPayment(null);
-             return;
-           }
-           
-           const orderBody = await orderRes.json();
-           
-           if (!orderBody.success || !orderBody.order) {
-             toast.error("Failed to create workshop order: " + (orderBody.message || 'Unknown error'));
+           const orderBody = await orderRes.json().catch(() => ({}));
+
+           if (!orderRes.ok || !orderBody.success || !orderBody.order) {
+             // Surface the backend's reason (e.g. "This coupon has expired")
+             toast.error(orderBody.message || orderBody.error || "Failed to create workshop order");
              setProcessingPayment(null);
              return;
            }
@@ -713,10 +714,15 @@ const Checkout = () => {
               totalCoins: totalCoins,
               pricePackageId: pricePackageId,
               type: type,
-              // Send discounted amount if available (from pricing page)
-              customAmount: packageAmount ? parseFloat(packageAmount) : undefined,
-              originalAmount: originalAmountParam ? parseFloat(originalAmountParam) : undefined,
-              discountAmount: discountAmountParam ? parseFloat(discountAmountParam) : undefined,
+              // A coupon (validated + priced server-side) takes precedence over the
+              // pricing-page discount; never send both to avoid double-discounting.
+              ...(appliedCoupon
+                ? { couponCode: appliedCoupon.code }
+                : {
+                    customAmount: packageAmount ? parseFloat(packageAmount) : undefined,
+                    originalAmount: originalAmountParam ? parseFloat(originalAmountParam) : undefined,
+                    discountAmount: discountAmountParam ? parseFloat(discountAmountParam) : undefined,
+                  }),
             }),
           }
         );
@@ -748,6 +754,14 @@ const Checkout = () => {
   };
 
   const paymentGatewayCharge = (finalAmount * 0.02).toFixed(2);
+
+  // When a coupon is applied to a Joule purchase the taxable amount changes, so
+  // recompute GST proportionally to keep the displayed total in lock-step with
+  // what the server actually charges. Other flows keep their original GST value.
+  const baseForTax = parseFloat(packageAmount || "0");
+  const taxRate = baseForTax > 0 ? Number(packageTax || 0) / baseForTax : 0;
+  const effectiveTax = isCoins && appliedCoupon ? taxRate * finalAmount : Number(packageTax || 0);
+  const totalPaidDisplay = finalAmount + effectiveTax + Number(paymentGatewayCharge);
 
   return (
     <div className="min-h-screen flex items-start justify-center px-4 pt-20 pb-8">
@@ -787,8 +801,8 @@ const Checkout = () => {
             </div>
           )}
           
-          {/* Coupon Section - Only for workshops */}
-          {type === 'workshop' && (
+          {/* Coupon Section - Workshops and Joule (coins) purchases */}
+          {(type === 'workshop' || isCoins) && (
             <div className="border-t border-b py-4 space-y-3">
               <div className="text-sm font-semibold text-muted-foreground">Have a coupon code?</div>
               
@@ -798,7 +812,8 @@ const Checkout = () => {
                     type="text"
                     placeholder="Enter coupon code"
                     value={couponCode}
-                    onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                    maxLength={20}
+                    onChange={(e) => setCouponCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
                     className="flex-1 px-4 py-2 bg-background border border-input rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                     disabled={couponLoading}
                   />
@@ -858,7 +873,7 @@ const Checkout = () => {
           )}
           <div className="flex justify-between text-gray-700">
             <span>GST:</span>
-            <span className="font-semibold">₹{packageTax}</span>
+            <span className="font-semibold">₹{formatIndianNumber(effectiveTax.toFixed(2))}</span>
           </div>
           <div className="flex justify-between text-gray-700">
             <span>Payment Gateway Charge:</span>
@@ -868,7 +883,7 @@ const Checkout = () => {
           <div className="border-t border-border pt-4 flex justify-between text-secondary-foreground">
             <span className="font-bold text-lg">Total Paid:</span>
             <span className="font-bold text-lg">
-              ₹{formatIndianNumber(finalAmount + Number(packageTax) + Number(paymentGatewayCharge))}
+              ₹{formatIndianNumber(totalPaidDisplay.toFixed(2))}
             </span>
           </div>
         </div>
