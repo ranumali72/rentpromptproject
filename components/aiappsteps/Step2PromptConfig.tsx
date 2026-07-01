@@ -877,7 +877,12 @@ const Step2PromptConfig: React.FC<Props> = ({
                   image: {
                     ...p.mediaCapabilities?.image,
                     optional: newVal,
-                    ...(!hasAlts ? { acceptsInput: newVal } : {})
+                    // When disabling, always clear all flags to prevent stale acceptsInput from
+                    // making the disabled input appear as required on the published app page.
+                    // When enabling with no alternatives, auto-select single image input.
+                    ...(!newVal
+                      ? { acceptsInput: false, multipleImages: false, startFrame: false, endFrame: false }
+                      : !hasAlts ? { acceptsInput: true } : {}),
                   },
                 },
               };
@@ -898,7 +903,11 @@ const Step2PromptConfig: React.FC<Props> = ({
                     image: {
                       ...p.mediaCapabilities?.image,
                       optional: newVal,
-                      ...(!hasAlts ? { acceptsInput: newVal } : {})
+                      // When disabling, always clear all flags to prevent stale acceptsInput.
+                      // When enabling with no alternatives, auto-select single image input.
+                      ...(!newVal
+                        ? { acceptsInput: false, multipleImages: false, startFrame: false, endFrame: false }
+                        : !hasAlts ? { acceptsInput: true } : {}),
                     },
                   },
                 };
@@ -1496,7 +1505,11 @@ const Step2PromptConfig: React.FC<Props> = ({
                   file: {
                     ...p.mediaCapabilities?.file,
                     optional: newVal,
-                    ...(!hasAlts ? { acceptsInput: newVal } : {})
+                    // When disabling, always clear all flags to prevent stale acceptsInput.
+                    // When enabling with no alternatives, auto-select single file input.
+                    ...(!newVal
+                      ? { acceptsInput: false, multipleFiles: false }
+                      : !hasAlts ? { acceptsInput: true } : {}),
                   },
                 },
               };
@@ -1517,7 +1530,11 @@ const Step2PromptConfig: React.FC<Props> = ({
                     file: {
                       ...p.mediaCapabilities?.file,
                       optional: newVal,
-                      ...(!hasAlts ? { acceptsInput: newVal } : {})
+                      // When disabling, always clear all flags to prevent stale acceptsInput.
+                      // When enabling with no alternatives, auto-select single file input.
+                      ...(!newVal
+                        ? { acceptsInput: false, multipleFiles: false }
+                        : !hasAlts ? { acceptsInput: true } : {}),
                     },
                   },
                 };

@@ -1734,8 +1734,14 @@ const RentForm = ({
 
           {(() => {
             const imgCaps = rapp?.mediaCapabilities?.image;
-            
-            const isImageEnabled = imgCaps?.acceptsInput || imgCaps?.multipleImages || imgCaps?.startFrame || imgCaps?.endFrame || !!imgCaps?.optional;
+
+            // For text/vision rapps, image input is never required by the underlying model —
+            // it can only be an optional creator choice. If optional === false the creator
+            // explicitly disabled it, so hide regardless of a stale acceptsInput flag.
+            const isTextRapp = rapp?.modelType === "text" || rapp?.modelType === "vision";
+            const isImageEnabled = isTextRapp
+              ? imgCaps?.optional === true
+              : (imgCaps?.acceptsInput || imgCaps?.multipleImages || imgCaps?.startFrame || imgCaps?.endFrame || !!imgCaps?.optional);
             if (!isImageEnabled) return null;
 
             const hasAlternatives = !!(imgCaps?.multipleImages || imgCaps?.startFrame || imgCaps?.endFrame);
@@ -1981,10 +1987,12 @@ const RentForm = ({
           {(() => {
             const fileCaps = rapp?.mediaCapabilities?.file;
 
-            const isFileEnabled =
-              !!fileCaps?.acceptsInput ||
-              !!fileCaps?.multipleFiles ||
-              !!fileCaps?.optional;
+            // Same rationale as image: text/vision rapps never require file input —
+            // only show when the creator explicitly opted in (optional === true).
+            const isTextRappForFile = rapp?.modelType === "text" || rapp?.modelType === "vision";
+            const isFileEnabled = isTextRappForFile
+              ? fileCaps?.optional === true
+              : (!!fileCaps?.acceptsInput || !!fileCaps?.multipleFiles || !!fileCaps?.optional);
 
             if (!isFileEnabled) return null;
 
