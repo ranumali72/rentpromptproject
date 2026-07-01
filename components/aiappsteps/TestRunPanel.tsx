@@ -162,17 +162,17 @@ const TestRunPanel: React.FC<Props> = ({
     hasAnyFailed,
     uploadedImageUrls,
     addImages,
-    setStartFrameImage,
-    setEndFrameImage,
-    setVideoFile,
-    setAudioFile: setAudioFileInput,
+    addStartFrame: setStartFrameImage,
+    addEndFrame: setEndFrameImage,
+    addVideo: setVideoFile,
+    addAudio: setAudioFileInput,
     addFiles,
     removeImage,
     removeFile,
-    clearStartFrame,
-    clearEndFrame,
-    clearVideo,
-    clearAudio,
+    removeStartFrame: clearStartFrame,
+    removeEndFrame: clearEndFrame,
+    removeVideo: clearVideo,
+    removeAudio: clearAudio,
     clearImages,
     trimImages,
     trimFiles,
@@ -414,6 +414,8 @@ const TestRunPanel: React.FC<Props> = ({
     const mImg = selectedModel?.mediaCapabilities?.image;
     const fImg = formData?.mediaCapabilities?.image;
     // imgRequired: multipleImages alone is NOT required — it's a mode flag (single vs multi)
+    // The fImg second-clause only applies when the model itself doesn't offer optional image;
+    // if the model supports optional image, fImg.optional=false means "creator disabled it" (not required).
     const imgRequired =
       (mImg &&
         !mImg.optional &&
@@ -421,7 +423,8 @@ const TestRunPanel: React.FC<Props> = ({
           mImg.multipleImages ||
           mImg.startFrame ||
           mImg.endFrame)) ||
-      (fImg &&
+      (!mImg?.optional &&
+        fImg &&
         !fImg.optional &&
         (fImg.acceptsInput || fImg.startFrame || fImg.endFrame));
 
@@ -465,11 +468,13 @@ const TestRunPanel: React.FC<Props> = ({
     const mFile = selectedModel?.mediaCapabilities?.file;
     const fFile = formData?.mediaCapabilities?.file;
     // fileRequired: multipleFiles alone is NOT required — it's a mode flag
+    // The fFile second-clause only applies when the model itself doesn't offer optional file;
+    // if the model supports optional file, fFile.optional=false means "creator disabled it" (not required).
     const fileRequired =
       (mFile &&
         !mFile.optional &&
         (mFile.acceptsInput || mFile.multipleFiles)) ||
-      (fFile && !fFile.optional && fFile.acceptsInput);
+      (!mFile?.optional && fFile && !fFile.optional && fFile.acceptsInput);
 
     if (fileRequired && documentFiles.length === 0) {
       const isMulti = mFile?.multipleFiles || fFile?.multipleFiles;
@@ -987,6 +992,8 @@ const TestRunPanel: React.FC<Props> = ({
     const mImg = selectedModel?.mediaCapabilities?.image;
     const fImg = formData?.mediaCapabilities?.image;
     // multipleImages is a mode flag, not required on its own for formData
+    // The fImg second-clause only applies when the model itself doesn't offer optional image;
+    // if the model supports optional image, fImg.optional=false means "creator disabled it" (not required).
     const imgRequired =
       (mImg &&
         !mImg.optional &&
@@ -994,7 +1001,8 @@ const TestRunPanel: React.FC<Props> = ({
           mImg.multipleImages ||
           mImg.startFrame ||
           mImg.endFrame)) ||
-      (fImg &&
+      (!mImg?.optional &&
+        fImg &&
         !fImg.optional &&
         (fImg.acceptsInput || fImg.startFrame || fImg.endFrame));
 
@@ -1019,11 +1027,13 @@ const TestRunPanel: React.FC<Props> = ({
     const mFile = selectedModel?.mediaCapabilities?.file;
     const fFile = formData?.mediaCapabilities?.file;
     // multipleFiles is a mode flag, not required on its own for formData
+    // The fFile second-clause only applies when the model itself doesn't offer optional file;
+    // if the model supports optional file, fFile.optional=false means "creator disabled it" (not required).
     const fileRequired =
       (mFile &&
         !mFile.optional &&
         (mFile.acceptsInput || mFile.multipleFiles)) ||
-      (fFile && !fFile.optional && fFile.acceptsInput);
+      (!mFile?.optional && fFile && !fFile.optional && fFile.acceptsInput);
 
     if (fileRequired && documentFiles.length === 0) return true;
 

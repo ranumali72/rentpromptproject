@@ -87,17 +87,20 @@ interface Props {
 
 // Mirror of getPriceLabel() used in imagemodelpage / videomodelpage / audiomodelpage.
 // All fields are coerced with Number() because the API returns cost as a string ("50.00").
+// Token-based models show outputTokenRate (what the user pays per 1K output tokens).
 function getPriceLabel(m: Model): string {
   const cost = Number(m.cost ?? 0);
   const cps = Number(m.costPerSecond ?? 0);
   const bir = Number(m.baseImageRate ?? 0);
+  const otr = Number(m.outputTokenRate ?? 0);
   const itr = Number(m.inputTokenRate ?? 0);
+  const tokenRate = otr || itr;
 
-  if (cost + cps + bir + itr === 0) return "Free";
+  if (cost + cps + bir + tokenRate === 0) return "Free";
 
   if (cps > 0) return `${Number(cps.toFixed(2))} J / second`;
   if (bir > 0) return `${Number(bir.toFixed(2))} J / generation`;
-  if (itr > 0) return `${Number(itr.toFixed(4))} J / 1K tokens`;
+  if (tokenRate > 0) return `${Number(tokenRate.toFixed(4))} J / 1K tokens`;
   return `${Number(cost.toFixed(2))} J / generation`;
 }
 

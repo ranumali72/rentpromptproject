@@ -816,6 +816,7 @@ const ImageModelDetails = () => {
   const isFree =
     !model.cost &&
     !model.baseImageRate &&
+    !model.outputTokenRate &&
     !model.inputTokenRate &&
     !model.costPerSecond;
 
@@ -825,8 +826,8 @@ const ImageModelDetails = () => {
       return `${Number(model.baseImageRate.toFixed(2))} joules / generation`;
     if (model.costPerSecond)
       return `${Number(model.costPerSecond.toFixed(2))} joules / second`;
-    if (model.inputTokenRate)
-      return `${Number(model.inputTokenRate.toFixed(2))} joules / 1K tokens`;
+    if (model.outputTokenRate || model.inputTokenRate)
+      return `${Number((model.outputTokenRate || model.inputTokenRate || 0).toFixed(2))} joules / 1K tokens`;
     return `${Number((model.cost || 0).toFixed(2))} joules / generation`;
   };
 
@@ -1022,8 +1023,8 @@ const ImageModelDetails = () => {
                           onToggle={() =>
                             setIsSingleImageOpen(!isSingleImageOpen)
                           }
-                          hasValue={!!base64Image}
-                          onRemove={() => setBase64Image(null)}
+                          hasValue={images.length > 0}
+                          onRemove={() => removeImage(0)}
                         >
                           <ImageUploader
                             model={model}
