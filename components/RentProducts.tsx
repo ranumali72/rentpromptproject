@@ -96,6 +96,7 @@ const RentProduct = (props: ProductReelProps) => {
                   name={product.name}
                   description={product.description}
                   price={product.price}
+                  discountedPrice={(product as any).discountedPrice}
                   images={validUrls}
                   category={product.productCategory}
                   listingCategory={product.listingCategory}

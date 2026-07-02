@@ -383,26 +383,52 @@ const ProductDetailsClient = ({
                       {/* Price + Like/Share row */}
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-1.5">
-                          {Number(product?.price ?? 0) === 0 ? (
-                            <span className="text-4xl font-bold text-white leading-none">
-                              FREE
-                            </span>
-                          ) : isGuest ? (
-                            <span className="text-4xl font-bold text-white leading-none">
-                              {formatGuestPrice(product.price, guestCurrency)}
-                            </span>
+                          {typeof product?.discountedPrice === 'number' && product.discountedPrice >= 0 && product.discountedPrice < (product.price || 0) ? (
+                            <div className="flex items-end gap-3">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-4xl font-bold text-white leading-none">
+                                  {product.discountedPrice === 0 ? "FREE" : isGuest ? formatGuestPrice(product.discountedPrice, guestCurrency) : `${product.discountedPrice}`}
+                                </span>
+                                {product.discountedPrice > 0 && !isGuest && (
+                                  <Image
+                                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                    alt="Coin"
+                                    width={30}
+                                    height={30}
+                                  />
+                                )}
+                              </div>
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-xl text-white font-semibold line-through opacity-90 leading-none mb-1">
+                                  {isGuest ? formatGuestPrice(product.price, guestCurrency) : product.price}
+                                </span>
+                                {!isGuest && (
+                                  <Image
+                                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                    alt="Coin"
+                                    width={20}
+                                    height={20}
+                                    className="opacity-80 mb-1"
+                                  />
+                                )}
+                              </div>
+                            </div>
                           ) : (
-                            <>
+                            <div className="flex items-center gap-1.5">
                               <span className="text-4xl font-bold text-white leading-none">
-                                {product.price}
+                                {Number(product?.price ?? 0) === 0
+                                  ? "FREE"
+                                  : isGuest ? formatGuestPrice(product.price, guestCurrency) : `${product.price}`}
                               </span>
-                              <Image
-                                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                alt="Coin"
-                                width={32}
-                                height={32}
-                              />
-                            </>
+                              {Number(product?.price ?? 0) > 0 && !isGuest && (
+                                <Image
+                                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                  alt="Coin"
+                                  width={32}
+                                  height={32}
+                                />
+                              )}
+                            </div>
                           )}
                           {/* Desktop: inline Buy Now next to price (unchanged) */}
                           <div className="hidden sm:block max-w-xs ml-2">
@@ -574,7 +600,39 @@ const ProductDetailsClient = ({
                   <div className=" bg-card rounded-lg border border-border p-6 sticky top-6 shadow-lg hover:shadow-xl transition-shadow">
                     <div className="text-center space-y-4">
                       <div className="text-2xl sm:text-3xl font-bold text-white">
-                        {product?.price === 0 ? (
+                        {typeof product?.discountedPrice === 'number' && product.discountedPrice >= 0 && product.discountedPrice < (product.price || 0) ? (
+                          <div className="flex items-center justify-center gap-3">
+                            {product.discountedPrice === 0 ? (
+                              <div>FREE</div>
+                            ) : (
+                              <div className="flex items-center justify-center gap-1">
+                                <span>{isGuest ? formatGuestPrice(product.discountedPrice, guestCurrency) : product.discountedPrice}</span>
+                                {!isGuest && (
+                                  <Image
+                                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                    alt="Coin"
+                                    width={25}
+                                    height={25}
+                                  />
+                                )}
+                              </div>
+                            )}
+                            <div className="flex items-center justify-center gap-1">
+                              <span className="text-lg text-white font-semibold line-through opacity-90">
+                                {isGuest ? formatGuestPrice(product.price, guestCurrency) : product.price}
+                              </span>
+                              {!isGuest && (
+                                <Image
+                                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                  alt="Coin"
+                                  width={18}
+                                  height={18}
+                                  className="opacity-80"
+                                />
+                              )}
+                            </div>
+                          </div>
+                        ) : product?.price === 0 ? (
                           <div>FREE</div>
                         ) : isGuest ? (
                           <div>{formatGuestPrice(product.price, guestCurrency)}</div>

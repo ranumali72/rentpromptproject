@@ -127,7 +127,32 @@ const StickyHeader = ({
               </p>
               <div className="flex items-center gap-2">
                 <span className="text-base sm:text-xl font-bold text-white">
-                  {Number(displayPrice ?? 0) === 0 ? (
+                  {typeof product?.discountedPrice === 'number' && product.discountedPrice >= 0 && product.discountedPrice < (product?.price || 0) ? (
+                    <div className="flex items-center gap-2">
+                      <span className="flex items-center gap-1">
+                        <span>{product.discountedPrice === 0 ? "FREE" : Number(product.discountedPrice).toLocaleString()}</span>
+                        {product.discountedPrice > 0 && (
+                          <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                            alt="Coin"
+                            width={20}
+                            height={20}
+                            className="w-4 h-4 sm:w-5 sm:h-5"
+                          />
+                        )}
+                      </span>
+                      <span className="flex items-center gap-1 text-sm sm:text-base text-white font-semibold line-through opacity-90">
+                        <span>{Number(displayPrice).toLocaleString()}</span>
+                        <Image
+                          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                          alt="Coin"
+                          width={14}
+                          height={14}
+                          className="w-3 h-3 sm:w-4 sm:h-4 opacity-80"
+                        />
+                      </span>
+                    </div>
+                  ) : Number(displayPrice ?? 0) === 0 ? (
                     <span>FREE</span>
                   ) : showGuestPrice ? (
                     <span>{formatGuestPrice(displayPrice, guestCurrency!)}</span>
@@ -148,35 +173,13 @@ const StickyHeader = ({
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-2 flex-shrink-0">
-            <div className={showBuy ? "hidden sm:flex" : "flex"}>
-              <ProductLikeButton
-                productId={productId}
-                initialLikes={likes}
-                isInitiallyLiked={liked}
-                userId={userId}
-                onLikeChange={(nextLikes, isLike) => {
-                  setLikes(nextLikes);
-                  setLiked(isLike);
-                  onLikeChange?.(nextLikes, isLike);
-                }}
+            <div className="min-w-[116px] sm:min-w-[128px] flex">
+              <BuyNowProductWrapper
+                product={product}
+                user={buyer ?? null}
+                size="md"
               />
             </div>
-            <div className={showBuy ? "hidden sm:flex" : "flex"}>
-              <ProductShareButton
-                productName={productName}
-                productUrl={productUrl}
-                productImage={productImage}
-              />
-            </div>
-            {showBuy ? (
-              <div className="min-w-[116px] sm:min-w-[128px] flex">
-                <BuyNowProductWrapper
-                  product={product}
-                  user={buyer ?? null}
-                  size="md"
-                />
-              </div>
-            ) : null}
           </div>
         </div>
       </div>
