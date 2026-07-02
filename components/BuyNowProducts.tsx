@@ -31,6 +31,7 @@ interface BuyNowProductsProps {
 }
 interface Product {
   price?: number;
+  discountedPrice?: number;
   id: string;
   name?: string;
   slug?: string;
@@ -74,10 +75,15 @@ const BuyNowProducts = ({
   const handleBuyNow = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    
+    const productPrice = typeof (product as any).discountedPrice === 'number' && (product as any).discountedPrice >= 0 && (product as any).discountedPrice < (product.price || 0) 
+      ? (product as any).discountedPrice 
+      : (product.price ?? 0);
+
     if (activeUser) {
       // Logged-in user: existing credit-based flow
       const availableCredits = (activeUser as any).coinBalance ?? 0;
-      if (availableCredits >= (product.price ?? 0)) {
+      if (availableCredits >= productPrice) {
         setIsModalOpen(true);
       } else {
         toast.error("Insufficient Credits to buy the product");
@@ -177,26 +183,32 @@ const BuyNowProducts = ({
         >
           <div className="space-y-3 py-2 pb-2">
             <p className="text-2xl font-bold">
-              {product?.price === 0 ? (
-                "This asset is free and No credits will be deducted for this asset. Confirm your purchase"
-              ) : (
-                <div>
-                  The Assets Price of {product?.price}
-                  <Image
-                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                    alt="Coin"
-                    style={{
-                      width: "25px",
-                      height: "27px",
-                      display: "inline",
-                      margin: "0px 4px 4px 2px",
-                    }}
-                    width={25}
-                    height={27}
-                  />
-                  Credits will be deducted from your account for this purchase.
-                </div>
-              )}
+              {(() => {
+                const effectivePrice = typeof (product as any).discountedPrice === 'number' && (product as any).discountedPrice >= 0 && (product as any).discountedPrice < (product.price || 0) 
+                  ? (product as any).discountedPrice 
+                  : (product.price ?? 0);
+                
+                return effectivePrice === 0 ? (
+                  "This asset is free and No credits will be deducted for this asset. Confirm your purchase"
+                ) : (
+                  <div>
+                    The Assets Price of {effectivePrice}
+                    <Image
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                      alt="Coin"
+                      style={{
+                        width: "25px",
+                        height: "27px",
+                        display: "inline",
+                        margin: "0px 4px 4px 2px",
+                      }}
+                      width={25}
+                      height={27}
+                    />
+                    Credits will be deducted from your account for this purchase.
+                  </div>
+                );
+              })()}
             </p>
             {errorMessage && <p className="text-red-500">{errorMessage}</p>}
             <div className="pt-6 space-x-2 flex items-center justify-end">
@@ -233,7 +245,9 @@ const BuyNowProducts = ({
         product={{
           id: product.id,
           name: (product as any)?.name || "Product",
-          price: product.price ?? 0,
+          price: typeof (product as any).discountedPrice === 'number' && (product as any).discountedPrice >= 0 && (product as any).discountedPrice < (product.price || 0) 
+            ? (product as any).discountedPrice 
+            : (product.price ?? 0),
           slug: (product as any)?.slug,
           image: productImage,
         }}

@@ -309,6 +309,7 @@ const ProductReel = (props: ProductReelProps) => {
                     name={product.name}
                     description={product.description}
                     price={product.price}
+                    discountedPrice={(product as any).discountedPrice}
                     images={product.images}
                     listingCategory={product.listingCategory}
                     productCategory={product.productCategory}
@@ -364,6 +365,7 @@ const ProductReel = (props: ProductReelProps) => {
                   name={product.name}
                   description={product.description}
                   price={product.price}
+                  discountedPrice={(product as any).discountedPrice}
                   images={product.images}
                   listingCategory={product.listingCategory}
                   productCategory={product.productCategory}

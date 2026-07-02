@@ -393,21 +393,43 @@ export const Step2 = ({
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    if (name === "price") {
+    if (name === "price" || name === "discountedPrice") {
       if (!/^\d*\.?\d{0,1}$/.test(value) && value !== "") return;
       if (parseFloat(value) < 0) return;
       const num = parseFloat(value);
       if (!isNaN(num) && num > 0 && num < 15) {
         setErrors((prev) => ({
           ...prev,
-          price: "Price must be 0 (free) or at least 15 joules. Values between 1 and 14 are not allowed.",
+          [name]: `${name === 'price' ? 'Price' : 'Discounted price'} must be 0 (free) or at least 15 joules. Values between 1 and 14 are not allowed.`,
         }));
       } else {
-        setErrors((prev) => ({ ...prev, price: "" }));
+        setErrors((prev) => ({ ...prev, [name]: "" }));
+      }
+      
+      // additional check for discounted price
+      if (name === "discountedPrice" && !isNaN(num) && value !== "") {
+        const originalPrice = parseFloat(formData.price);
+        if (!isNaN(originalPrice) && num >= originalPrice) {
+          setErrors((prev) => ({
+            ...prev,
+            discountedPrice: "Discounted price must be less than the original price.",
+          }));
+        }
+      }
+      if (name === "price" && formData.discountedPrice) {
+         const dPrice = parseFloat(formData.discountedPrice);
+         if (!isNaN(dPrice) && !isNaN(num) && dPrice >= num) {
+           setErrors((prev) => ({
+             ...prev,
+             discountedPrice: "Discounted price must be less than the original price.",
+           }));
+         } else {
+           setErrors((prev) => ({ ...prev, discountedPrice: "" }));
+         }
       }
     }
     setFormData((prev) => ({ ...prev, [name]: value }));
-    if (name !== "price" && value.trim() !== "") setErrors((prev) => ({ ...prev, [name]: "" }));
+    if (name !== "price" && name !== "discountedPrice" && value.trim() !== "") setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
   const handleProductChange = (selectedOption) => {
@@ -1176,53 +1198,103 @@ export const Step2 = ({
                 </div>
               )}
 
-            <div className="group lg:col-span-2 border-t border-white/10 pt-8 mt-2 min-w-0">
-              <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-1.5 flex-wrap">
-                <span className="min-w-0 break-words text-wrap">
-                  Set your price (In Credits)
-                </span>
-                <span className="text-red-500 shrink-0">*</span>
-              </label>
-              <div className="relative w-full md:w-1/2">
-                <Input
-                  type="number"
-                  name="price"
-                  value={formData.price}
-                  onChange={handleChange}
-                  placeholder="e.g. 50"
-                  className="w-full h-16 pl-[4.5rem] pr-6 border border-white/10 rounded-2xl bg-white/[0.03] text-white focus:bg-white/10 focus:outline-none focus:ring-4 focus:ring-amber-500/20 focus:border-amber-500/50 transition-all text-2xl font-black shadow-inner"
-                  autoComplete="off"
-                />
-                <div className="absolute left-5 top-1/2 -translate-y-1/2 p-2 bg-amber-500/10 rounded-xl pointer-events-none">
-                  <Image
-                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                    alt="coin"
-                    className="w-6 h-6 object-contain"
-                    width={24}
-                    height={24}
-                  />
-                </div>
-              </div>
-              {errors.price && (
-                <p className="text-xs text-red-400 mt-2 font-semibold flex items-center gap-1.5">
-                  <span>⚠</span>
-                  {errors.price}
-                </p>
-              )}
-              <p className="text-xs text-white/50 mt-3 font-bold tracking-wide uppercase flex items-center gap-1.5">
-                {parseFloat(formData.price) > 0 && parseFloat(formData.price) >= 15 ? (
-                  <span className="text-emerald-400">
-                    ≈ $
-                    {(parseFloat(formData.price) * 0.012).toLocaleString(
-                      "en-US",
-                      { minimumFractionDigits: 2, maximumFractionDigits: 3 },
-                    )}{" "}
-                    USD
+            <div className="group lg:col-span-2 border-t border-white/10 pt-8 mt-2 min-w-0 flex flex-col md:flex-row gap-8">
+              <div className="flex-1 min-w-0">
+                <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-1.5 flex-wrap">
+                  <span className="min-w-0 break-words text-wrap">
+                    Set your price (In Credits)
                   </span>
-                ) : (
-                  <span>Set 0 for free · or min 15 joules to sell.</span>
+                  <span className="text-red-500 shrink-0">*</span>
+                </label>
+                <div className="relative w-full">
+                  <Input
+                    type="number"
+                    name="price"
+                    value={formData.price}
+                    onChange={handleChange}
+                    placeholder="e.g. 50"
+                    className="w-full h-16 pl-[4.5rem] pr-6 border border-white/10 rounded-2xl bg-white/[0.03] text-white focus:bg-white/10 focus:outline-none focus:ring-4 focus:ring-amber-500/20 focus:border-amber-500/50 transition-all text-2xl font-black shadow-inner"
+                    autoComplete="off"
+                  />
+                  <div className="absolute left-5 top-1/2 -translate-y-1/2 p-2 bg-amber-500/10 rounded-xl pointer-events-none">
+                    <Image
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                      alt="coin"
+                      className="w-6 h-6 object-contain"
+                      width={24}
+                      height={24}
+                    />
+                  </div>
+                </div>
+                {errors.price && (
+                  <p className="text-xs text-red-400 mt-2 font-semibold flex items-center gap-1.5">
+                    <span>⚠</span>
+                    {errors.price}
+                  </p>
                 )}
-              </p>
+                <p className="text-xs text-white/50 mt-3 font-bold tracking-wide uppercase flex items-center gap-1.5">
+                  {parseFloat(formData.price) > 0 && parseFloat(formData.price) >= 15 ? (
+                    <span className="text-emerald-400">
+                      ≈ $
+                      {(parseFloat(formData.price) * 0.012).toLocaleString(
+                        "en-US",
+                        { minimumFractionDigits: 2, maximumFractionDigits: 3 },
+                      )}{" "}
+                      USD
+                    </span>
+                  ) : (
+                    <span>Set 0 for free · or min 15 joules to sell.</span>
+                  )}
+                </p>
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-1.5 flex-wrap">
+                  <span className="min-w-0 break-words text-wrap">
+                    Discounted Price (Optional)
+                  </span>
+                </label>
+                <div className="relative w-full">
+                  <Input
+                    type="number"
+                    name="discountedPrice"
+                    value={formData.discountedPrice || ""}
+                    onChange={handleChange}
+                    placeholder="e.g. 30"
+                    className="w-full h-16 pl-[4.5rem] pr-6 border border-white/10 rounded-2xl bg-white/[0.03] text-white focus:bg-white/10 focus:outline-none focus:ring-4 focus:ring-amber-500/20 focus:border-amber-500/50 transition-all text-2xl font-black shadow-inner"
+                    autoComplete="off"
+                  />
+                  <div className="absolute left-5 top-1/2 -translate-y-1/2 p-2 bg-amber-500/10 rounded-xl pointer-events-none">
+                    <Image
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                      alt="coin"
+                      className="w-6 h-6 object-contain"
+                      width={24}
+                      height={24}
+                    />
+                  </div>
+                </div>
+                {errors.discountedPrice && (
+                  <p className="text-xs text-red-400 mt-2 font-semibold flex items-center gap-1.5">
+                    <span>⚠</span>
+                    {errors.discountedPrice}
+                  </p>
+                )}
+                <p className="text-xs text-white/50 mt-3 font-bold tracking-wide uppercase flex items-center gap-1.5">
+                  {parseFloat(formData.discountedPrice) > 0 && parseFloat(formData.discountedPrice) >= 15 ? (
+                    <span className="text-emerald-400">
+                      ≈ $
+                      {(parseFloat(formData.discountedPrice) * 0.012).toLocaleString(
+                        "en-US",
+                        { minimumFractionDigits: 2, maximumFractionDigits: 3 },
+                      )}{" "}
+                      USD
+                    </span>
+                  ) : (
+                    <span>Must be less than original price.</span>
+                  )}
+                </p>
+              </div>
             </div>
           </div>
         </section>

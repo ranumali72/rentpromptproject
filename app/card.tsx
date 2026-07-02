@@ -45,6 +45,7 @@ interface GlobalCardProps {
 
   // Product-specific fields
   price?: number;
+  discountedPrice?: number;
   category?: any;
   listingCategory?: string;
   productCategory?: any;
@@ -163,6 +164,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   isAiApp = false,
   showCostInfo = true,
   price = 0,
+  discountedPrice,
   category,
   listingCategory,
   productCategory,
@@ -233,10 +235,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   };
 
   const resolvedPrice = sanitizeNumeric(price);
+  const resolvedDiscountedPrice = sanitizeNumeric(discountedPrice);
+  const effectivePrice = resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice ? resolvedDiscountedPrice : resolvedPrice;
   const resolvedTotalCost = sanitizeNumeric(totalCost);
   const finalPrice = isAIApp
-    ? resolvedTotalCost + resolvedPrice
-    : resolvedPrice;
+    ? resolvedTotalCost + effectivePrice
+    : effectivePrice;
 
   const toPlainText = (value: string | null | undefined) =>
     (value || "")
@@ -859,19 +863,40 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                           ) : isWorkshop || rupee ? (
                             <span className="inline-flex items-center gap-1 rounded text-sm font-bold">
                               ₹{finalPrice}
+                              {resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice && (
+                                <span className="line-through text-white font-semibold ml-1 text-xs opacity-90">₹{resolvedPrice}</span>
+                              )}
                             </span>
                           ) : (
-                            <span className="inline-flex justify-center items-center gap-2 rounded text-sm font-bold ">
-                              <Image
-                                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                alt="Coin"
-                                width={14}
-                                height={14}
-                              />
-                              {finalPrice % 1 !== 0 &&
-                              finalPrice.toString().split(".")[1]?.length > 5
-                                ? finalPrice.toFixed(5)
-                                : finalPrice}
+                            <span className="inline-flex justify-center items-center gap-1.5 rounded text-sm font-bold ">
+                              <span className="inline-flex items-center gap-1">
+                                <span>
+                                  {finalPrice % 1 !== 0 &&
+                                  finalPrice.toString().split(".")[1]?.length > 5
+                                    ? finalPrice.toFixed(5)
+                                    : finalPrice}
+                                </span>
+                                <Image
+                                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                  alt="Coin"
+                                  width={14}
+                                  height={14}
+                                />
+                              </span>
+                              {resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice && (
+                                <span className="inline-flex items-center gap-1">
+                                  <span className="line-through text-white font-semibold text-xs opacity-90">
+                                    {resolvedPrice}
+                                  </span>
+                                  <Image
+                                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                    alt="Coin"
+                                    width={12}
+                                    height={12}
+                                    className="opacity-80"
+                                  />
+                                </span>
+                              )}
                             </span>
                           )}
                       </Badge>
