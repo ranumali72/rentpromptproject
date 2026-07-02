@@ -11,6 +11,11 @@ import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useGuestCountry } from "@/app/hooks/use-guest-country";
+import {
+    formatGuestPrice,
+    guestCurrencyForCountry,
+} from "@/lib/utils/guestCurrency";
 
 // List of common disposable/temporary email domains to block
 const DISPOSABLE_EMAIL_DOMAINS = [
@@ -77,6 +82,12 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
 }) => {
     const [loading, setLoading] = useState(false);
     const router = useRouter();
+
+    // Guests only reach this modal (logged-in users use the credits flow), so
+    // localize the displayed price by location: India → INR, elsewhere → USD.
+    // Display-only — the underlying order/payment amount is unchanged.
+    const visitorCountry = useGuestCountry(true);
+    const guestCurrency = guestCurrencyForCountry(visitorCountry);
 
     const {
         register,
@@ -176,7 +187,9 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
                         <div className="space-y-2 mt-2">
                             <p className="font-semibold">{product.name}</p>
                             {product.price > 0 && (
-                                <p className="text-lg font-bold text-primary">₹{product.price}</p>
+                                <p className="text-lg font-bold text-white">
+                                    {formatGuestPrice(product.price, guestCurrency)}
+                                </p>
                             )}
                             <p className="text-sm">
                                 {product.price === 0

@@ -23,6 +23,11 @@ import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { BackButton } from "./ui/helper/backbutton";
 import dynamic from "next/dynamic";
 import { useTrackView } from "@/app/hooks/use-track-view";
+import { useGuestCountry } from "@/app/hooks/use-guest-country";
+import {
+  formatGuestPrice,
+  guestCurrencyForCountry,
+} from "@/lib/utils/guestCurrency";
 const ProductShareButton = dynamic(() => import("./ProductShareButton"), {
   ssr: false,
 });
@@ -78,6 +83,7 @@ interface ProductDetailsClientProps {
   userImage: string;
   createdAt: string;
   initialUserRating?: number;
+  guestCountry?: string | null;
 }
 
 const ProductDetailsClient = ({
@@ -91,12 +97,19 @@ const ProductDetailsClient = ({
   userImage,
   createdAt,
   initialUserRating = 0,
+  guestCountry,
 }: ProductDetailsClientProps) => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isFullImageOpen, setIsFullImageOpen] = useState(false);
   const [likeCount, setLikeCount] = useState(likes);
   const [isLiked, setIsLiked] = useState(isInitiallyLiked);
   const [ratingInfo, setRatingInfo] = useState(() => calculateRating(product));
+
+  // Guest price localization (display-only): logged-out visitors see the price
+  // in INR (India) or USD (elsewhere); logged-in users keep the Joule price.
+  const isGuest = !user;
+  const visitorCountry = useGuestCountry(isGuest, guestCountry);
+  const guestCurrency = guestCurrencyForCountry(visitorCountry);
 
   const refreshRating = useCallback(async () => {
     try {
@@ -261,6 +274,7 @@ const ProductDetailsClient = ({
         productImage={validUrls[0]}
         product={product}
         user={user}
+        guestCurrency={guestCurrency}
       />
       <div className="flex flex-col pt-20 mx-auto max-w-7xl md:pt-24 overflow-hidden">
         <div className="px-4 sm:px-6 ">
@@ -369,18 +383,26 @@ const ProductDetailsClient = ({
                       {/* Price + Like/Share row */}
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-4xl font-bold text-white leading-none">
-                            {Number(product?.price ?? 0) === 0
-                              ? "FREE"
-                              : `${product.price}`}
-                          </span>
-                          {Number(product?.price ?? 0) > 0 && (
-                            <Image
-                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                              alt="Coin"
-                              width={32}
-                              height={32}
-                            />
+                          {Number(product?.price ?? 0) === 0 ? (
+                            <span className="text-4xl font-bold text-white leading-none">
+                              FREE
+                            </span>
+                          ) : isGuest ? (
+                            <span className="text-4xl font-bold text-white leading-none">
+                              {formatGuestPrice(product.price, guestCurrency)}
+                            </span>
+                          ) : (
+                            <>
+                              <span className="text-4xl font-bold text-white leading-none">
+                                {product.price}
+                              </span>
+                              <Image
+                                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                alt="Coin"
+                                width={32}
+                                height={32}
+                              />
+                            </>
                           )}
                           {/* Desktop: inline Buy Now next to price (unchanged) */}
                           <div className="hidden sm:block max-w-xs ml-2">
@@ -554,6 +576,8 @@ const ProductDetailsClient = ({
                       <div className="text-2xl sm:text-3xl font-bold text-white">
                         {product?.price === 0 ? (
                           <div>FREE</div>
+                        ) : isGuest ? (
+                          <div>{formatGuestPrice(product.price, guestCurrency)}</div>
                         ) : (
                           <div className="flex items-center justify-center gap-1">
                             <span>{product.price}</span>

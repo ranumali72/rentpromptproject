@@ -8,6 +8,10 @@ import ProductShareButton from "./ProductShareButton";
 import BuyNowProductWrapper from "./BuyNowProductWrapper";
 import { Product, User } from "@/server/payload-types";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
+import {
+  formatGuestPrice,
+  GuestCurrency,
+} from "@/lib/utils/guestCurrency";
 
 interface StickyHeaderProps {
   productName: string;
@@ -21,6 +25,12 @@ interface StickyHeaderProps {
   onLikeChange?: (likeCount: number, isLiked: boolean) => void;
   product?: Product;
   user?: User | null;
+  /**
+   * When set, guests (logged-out users) see the price localized to this
+   * currency (INR/USD) instead of Joules. Product Slug Page only; omitting it
+   * preserves the original Joule display.
+   */
+  guestCurrency?: GuestCurrency;
 }
 
 const StickyHeader = ({
@@ -35,6 +45,7 @@ const StickyHeader = ({
   onLikeChange,
   product,
   user,
+  guestCurrency,
 }: StickyHeaderProps) => {
   const [isSticky, setIsSticky] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -48,6 +59,9 @@ const StickyHeader = ({
   const showBuy = Boolean(product) && !isOwner;
   const displayPrice =
     typeof product?.price === "number" ? product.price : productPrice;
+  // Show localized guest currency only when the parent opts in (Product Slug
+  // Page) and the visitor is a guest; otherwise keep the Joule display.
+  const showGuestPrice = !buyer && !!guestCurrency;
 
  
 
@@ -115,6 +129,8 @@ const StickyHeader = ({
                 <span className="text-base sm:text-xl font-bold text-white">
                   {Number(displayPrice ?? 0) === 0 ? (
                     <span>FREE</span>
+                  ) : showGuestPrice ? (
+                    <span>{formatGuestPrice(displayPrice, guestCurrency!)}</span>
                   ) : (
                     <span className="flex items-center">
                       <span>{Number(displayPrice).toLocaleString()}</span>

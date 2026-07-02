@@ -1,6 +1,6 @@
 import React, { Suspense } from "react";
 import dynamic from "next/dynamic";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { getServerSideUser } from "../../../../../lib/payload-utils";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Metadata } from "next";
@@ -181,6 +181,15 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const { user } = userResponse;
   if (!product) return notFound();
 
+  // Guest price localization (display-only, Product Slug Page): detect the
+  // visitor's country from CDN geo headers when available. Guests in India see
+  // INR, guests elsewhere see USD; logged-in users are unaffected (Joules).
+  const requestHeaders = headers();
+  const guestCountry =
+    requestHeaders.get("cf-ipcountry") ||
+    requestHeaders.get("x-vercel-ip-country") ||
+    null;
+
   // Redirect old slugs to new canonical slug
   if (product.needsRedirect && product.canonicalSlug) {
     permanentRedirect(`/product/${product.canonicalSlug}`);
@@ -337,6 +346,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
         userImage={userImage}
         createdAt={product.createdAt}
         initialUserRating={userRating}
+        guestCountry={guestCountry}
       />
 
       {/* Similar Products - shown to all users including the product creator */}
