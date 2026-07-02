@@ -11,35 +11,61 @@ function decodeJwt(token: string): Record<string, any> | null {
   }
 }
 
+// Account-scoped routes: anything reachable from the profile dropdown that
+// renders per-user data. Unauthenticated visitors are sent to /sign-in with
+// a `from` param so they land back where they intended after login.
+const protectedPaths = [
+  "/dashboard",
+  "/likes",
+  "/profile",
+  "/purchases",
+  "/payout",
+  "/notifications",
+];
+
 export function middleware(req: NextRequest) {
   const token = req.cookies.get("payload-token")?.value;
   const { pathname } = req.nextUrl;
 
+  const payload = token ? decodeJwt(token) : null;
+
   // Enforce account block/suspension on every request — no DB call needed,
   // accountStatus is embedded in the JWT via saveToJWT: true
-  if (token) {
-    const payload = decodeJwt(token);
-    const status = payload?.accountStatus;
-    if (status === 'blocked' || status === 'suspended') {
-      const response = NextResponse.redirect(new URL('/sign-in', req.url));
-      response.cookies.delete('payload-token');
-      return response;
-    }
+  const status = payload?.accountStatus;
+  if (status === 'blocked' || status === 'suspended') {
+    const response = NextResponse.redirect(new URL('/sign-in', req.url));
+    response.cookies.delete('payload-token');
+    return response;
   }
 
-  // Protect dashboard routes
-  const protectedPaths = ["/dashboard", "/likes"];
+  // An expired (or undecodable) token is the same as no token: the backend
+  // would reject it anyway, so treat the visitor as logged out here instead
+  // of letting them load a protected page that then 401s client-side.
+  const isExpired =
+    !!token && (!payload || (payload.exp && payload.exp * 1000 < Date.now()));
+  const isAuthenticated = !!token && !isExpired;
+
   const isProtected = protectedPaths.some((path) => pathname.startsWith(path));
 
-  if (isProtected && !token) {
+  if (isProtected && !isAuthenticated) {
     const redirectUrl = new URL("/sign-in", req.url);
     redirectUrl.searchParams.set("from", pathname);
-    return NextResponse.redirect(redirectUrl);
+    const response = NextResponse.redirect(redirectUrl);
+    // Drop the dead cookie so SSR renders the logged-out shell immediately
+    if (token) response.cookies.delete("payload-token");
+    return response;
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/likes/:path*"],
+  matcher: [
+    "/dashboard/:path*",
+    "/likes/:path*",
+    "/profile/:path*",
+    "/purchases/:path*",
+    "/payout/:path*",
+    "/notifications/:path*",
+  ],
 };

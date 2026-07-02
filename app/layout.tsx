@@ -57,10 +57,11 @@ export const metadata: Metadata = {
 
 /**
  * Decode the user from the JWT cookie WITHOUT any network call. Payload embeds
- * `id` + `email` in the token (and `role`/`accountStatus` via saveToJWT) — enough
- * to render the logged-in shell instantly and seed analytics. The full profile
- * (name, avatar URL, coin balance) is hydrated client-side by UserContext, which
- * already refetches on every page. Previously this layout did
+ * `id` + `email` in the token, plus `role`/`accountStatus`/`user_name`/
+ * `profileImageUrl` via saveToJWT — enough to render the logged-in shell
+ * (including the real avatar and name, OIDC-style) instantly. Volatile data
+ * (coin balance, counts) is hydrated client-side by UserContext, which
+ * refetches on every page load. Previously this layout did
  * `await getServerSideUser()` (an meapi HTTP call) here, which blocked the ENTIRE
  * page's HTML on a network round-trip. This decode is synchronous and instant.
  */
@@ -70,7 +71,9 @@ function getSeedUserFromCookie() {
     if (!token) return null;
     const base64 = token.split(".")[1]?.replace(/-/g, "+").replace(/_/g, "/");
     if (!base64) return null;
-    const payload = JSON.parse(atob(base64));
+    // Buffer (not atob) — atob mangles multi-byte UTF-8, e.g. names with
+    // accents or emoji in the user_name claim.
+    const payload = JSON.parse(Buffer.from(base64, "base64").toString("utf8"));
     if (!payload?.id) return null;
     // Treat expired tokens as logged-out — matches the previous server-validated
     // behaviour (meapi would have rejected an expired token → logged-out shell).
@@ -80,6 +83,9 @@ function getSeedUserFromCookie() {
       email: payload.email,
       role: payload.role,
       accountStatus: payload.accountStatus,
+      // Same keys meapi returns, so consumers see one consistent shape.
+      name: payload.user_name,
+      profileImage: payload.profileImageUrl || undefined,
     } as any;
   } catch {
     return null;
@@ -243,7 +249,7 @@ export default function RootLayout({
         {process.env.SERVER_ENV === "prod" && <PostHogProvider userId={user?.id} />}
 
         <TopLoadingBar />
-        <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
+        <CoinBalanceProvider initialBalance={user?.coinBalance ?? null}>
           <Providers initialUser={user}>
             <LayoutWrapper user={user}>
               {children}

@@ -49,7 +49,7 @@ interface Model {
   id: string;
   name: string;
   description: string;
-  imageinputopt: boolean;
+  mediaCapabilities?: any;
   modelType: string;
   cost: number;
   commission: number;
