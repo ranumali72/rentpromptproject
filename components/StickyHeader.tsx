@@ -130,8 +130,8 @@ const StickyHeader = ({
                   {typeof product?.discountedPrice === 'number' && product.discountedPrice >= 0 && product.discountedPrice < (product?.price || 0) ? (
                     <div className="flex items-center gap-2">
                       <span className="flex items-center gap-1">
-                        <span>{product.discountedPrice === 0 ? "FREE" : Number(product.discountedPrice).toLocaleString()}</span>
-                        {product.discountedPrice > 0 && (
+                        <span>{product.discountedPrice === 0 ? "FREE" : showGuestPrice ? formatGuestPrice(product.discountedPrice, guestCurrency!) : Number(product.discountedPrice).toLocaleString()}</span>
+                        {product.discountedPrice > 0 && !showGuestPrice && (
                           <Image
                             src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                             alt="Coin"
@@ -142,14 +142,16 @@ const StickyHeader = ({
                         )}
                       </span>
                       <span className="flex items-center gap-1 text-sm sm:text-base text-white font-semibold line-through opacity-90">
-                        <span>{Number(displayPrice).toLocaleString()}</span>
-                        <Image
-                          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                          alt="Coin"
-                          width={14}
-                          height={14}
-                          className="w-3 h-3 sm:w-4 sm:h-4 opacity-80"
-                        />
+                        <span>{showGuestPrice ? formatGuestPrice(displayPrice, guestCurrency!) : Number(displayPrice).toLocaleString()}</span>
+                        {!showGuestPrice && (
+                          <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                            alt="Coin"
+                            width={14}
+                            height={14}
+                            className="w-3 h-3 sm:w-4 sm:h-4 opacity-80"
+                          />
+                        )}
                       </span>
                     </div>
                   ) : Number(displayPrice ?? 0) === 0 ? (
@@ -164,7 +166,7 @@ const StickyHeader = ({
                         alt="Coin"
                         width={20}
                         height={20}
-                        className="ml-1 w-4 h-4 sm:w-5 sm:h-5"
+                        className="w-4 h-4 sm:w-5 sm:h-5 ml-1"
                       />
                     </span>
                   )}
