@@ -52,6 +52,34 @@ const UserCoinBalanceSyncer: React.FC = () => {
     }
   }, [user?.id, user?.coinBalance]);
 
+  // The moment we know WHO the user is (available instantly from the JWT cookie
+  // seed), fetch the lightweight balance endpoint so the number lands in one
+  // small round-trip instead of waiting for the heavy meapi response. Runs once
+  // per session/user; silent on failure — the meapi sync above and the
+  // dropdown-open refresh both cover it, so a hiccup here never blocks anything.
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/balance`,
+          { method: "GET", credentials: "include" },
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled && typeof data?.coinBalance === "number") {
+          setCoinBalance(data.coinBalance);
+        }
+      } catch {
+        /* non-critical — balance also arrives via meapi sync / dropdown fetch */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
+
   return null;
 };
 
