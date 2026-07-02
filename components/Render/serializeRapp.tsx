@@ -29,7 +29,7 @@ interface Rapp {
   systemprompt: string;
   negativeprompt: string;
   model: { name: string } | null;
-  imageinput: boolean;
+  mediaCapabilities?: any;
   totalCost: number;
   creator: any;
   computationcost: number;
@@ -114,7 +114,7 @@ const SerializeRapp = (
       setSpinLoading(true);
       toast.loading("Running...");
       let imageUrl = null;
-      if (children.imageinput) {
+      if (children?.mediaCapabilities?.image?.acceptsInput) {
         const res = await axios.post(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media?depth=0`,
           {
@@ -284,7 +284,7 @@ const SerializeRapp = (
             <div className="bg-indigo-600 px-4">{userPrompt}</div>
             <div className="bg-indigo-600 px-4">{negativePrompt}</div>
 
-            {children.imageinput ? (
+            {children?.mediaCapabilities?.image?.acceptsInput ? (
               <div className="mb-4 px-4">
                 <Label className="block text-lg font-medium ml-1 mb-1">
                   {"Image"}:
