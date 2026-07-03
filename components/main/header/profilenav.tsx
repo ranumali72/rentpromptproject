@@ -49,6 +49,13 @@ const AccountDropdown4 = ({ user: serverUser }) => {
     if (typeof image === "string" && image.trim()) return image;
     if (image && typeof image === "object" && "url" in image && image.url) return image.url;
 
+    // First paint (SSR seed from the JWT) exposes the avatar as the `profileImageUrl` claim,
+    // before UserContext hydrates the resolved `profileImage` from /meapi — use it so the real
+    // avatar renders immediately. When there's no avatar, return null so the local initials
+    // underlay shows (no external placeholder service).
+    const claimUrl = (user as any)?.profileImageUrl;
+    if (typeof claimUrl === "string" && claimUrl.trim()) return claimUrl;
+
     return null;
   };
 

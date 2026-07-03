@@ -83,9 +83,8 @@ function getSeedUserFromCookie() {
       email: payload.email,
       role: payload.role,
       accountStatus: payload.accountStatus,
-      // Same keys meapi returns, so consumers see one consistent shape.
       name: payload.user_name,
-      profileImage: payload.profileImageUrl || undefined,
+      profileImageUrl: payload.profileImageUrl,
     } as any;
   } catch {
     return null;

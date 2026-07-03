@@ -12,6 +12,10 @@ const fetchUserByToken = cache(async (token: string) => {
     {
       method: "GET",
       headers: { Authorization: `Bearer ${token}` },
+      // Never let Next's Data Cache (force-cache by default in Next 13) persist this
+      // per-user PII response — it must be re-fetched per request so one user's profile
+      // can never be served to another / to a logged-out visitor.
+      cache: "no-store",
     }
   );
 
