@@ -45,6 +45,9 @@ const AccountDropdown4 = ({ user: serverUser }) => {
     if (typeof image === "string" && image.trim()) return image;
     if (image && typeof image === "object" && "url" in image && image.url) return image.url;
 
+    const claimUrl = (user as any)?.profileImageUrl;
+    if (typeof claimUrl === "string" && claimUrl.trim()) return claimUrl;
+
     return `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user?.email || user?.name || "user")}&backgroundColor=6366f1&textColor=ffffff`;
   };
 

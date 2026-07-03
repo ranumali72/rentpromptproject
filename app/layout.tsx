@@ -80,6 +80,8 @@ function getSeedUserFromCookie() {
       email: payload.email,
       role: payload.role,
       accountStatus: payload.accountStatus,
+      name: payload.user_name,
+      profileImageUrl: payload.profileImageUrl,
     } as any;
   } catch {
     return null;
