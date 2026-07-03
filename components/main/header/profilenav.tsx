@@ -16,9 +16,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
 import { useUser } from "@/app/context/UserContext";
-import { useCoinBalance, useSetCoinBalance } from "@/lib/userStore";
+import { useCoinBalance, useSetCoinBalance, useBalanceLoaded } from "@/lib/userStore";
 import { useCounterAnimation } from "@/app/hooks/use-counter-animation";
 
 const AccountDropdown4 = ({ user: serverUser }) => {
@@ -30,6 +29,7 @@ const AccountDropdown4 = ({ user: serverUser }) => {
   const dropdown = useRef<HTMLDivElement | null>(null);
   const setCoinBalance = useSetCoinBalance();
   const balance = useCoinBalance();
+  const balanceLoaded = useBalanceLoaded();
   const [previousBalance, setPreviousBalance] = useState<number>(balance);
   const [balanceDirection, setBalanceDirection] = useState<'up' | 'down' | null>(null);
 
@@ -39,19 +39,33 @@ const AccountDropdown4 = ({ user: serverUser }) => {
   // Animated counter - smoothly transitions between values
   const animatedBalance = useCounterAnimation(balance, 600);
 
+  // Real avatar URL or null — no external placeholder service. The URL is
+  // available on first paint via the JWT seed (profileImageUrl claim); until
+  // then the local initials fallback renders, so the avatar never flickers
+  // through intermediate images.
   const getProfileImage = () => {
     const image = user?.profileImage;
 
     if (typeof image === "string" && image.trim()) return image;
     if (image && typeof image === "object" && "url" in image && image.url) return image.url;
 
+    // First paint (SSR seed from the JWT) exposes the avatar as the `profileImageUrl` claim,
+    // before UserContext hydrates the resolved `profileImage` from /meapi — use it so the real
+    // avatar renders immediately. When there's no avatar, return null so the local initials
+    // underlay shows (no external placeholder service).
     const claimUrl = (user as any)?.profileImageUrl;
     if (typeof claimUrl === "string" && claimUrl.trim()) return claimUrl;
 
-    return `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user?.email || user?.name || "user")}&backgroundColor=6366f1&textColor=ffffff`;
+    return null;
   };
 
   const profileImage = getProfileImage();
+
+  const initials = user?.name
+    ? user.name.slice(0, 2).toUpperCase()
+    : user?.email
+      ? user.email.slice(0, 2).toUpperCase()
+      : "RP";
 
   // close on click outside
   useEffect(() => {
@@ -151,24 +165,33 @@ const AccountDropdown4 = ({ user: serverUser }) => {
           <button
             ref={trigger}
             onClick={clickDropdown}
+            aria-label="Account menu"
             className="p-0 m-0 bg-transparent border-none outline-none shadow-none"
           >
-            {/* <span className="sr-only">Open user menu</span> */}
             <div className="pr-2">
-              <Avatar className="h-9 w-9 md:h-10 md:w-10 shadow-md shadow-[#1e1b4b]">
-                <AvatarImage
-                  className="rounded-full hover:ring-1 hover:ring-offset-2 hover:ring-offset-blue-300"
-                  src={profileImage}
-                // src="https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain"
-                />
-                <AvatarFallback>
-                  {user?.name
-                    ? user.name.slice(0, 2).toUpperCase()
-                    : user?.email
-                      ? user.email.slice(0, 2).toUpperCase()
-                      : "RP"}
-                </AvatarFallback>
-              </Avatar>
+              {/* Plain <img> instead of Radix Avatar: Radix only mounts the img
+                  AFTER a client-side JS image-load succeeds, so the avatar could
+                  never appear in the SSR HTML and always waited for hydration.
+                  A real <img> in the server HTML starts downloading during HTML
+                  parse — the initials underlay shows until it paints over. */}
+              <div className="relative flex h-9 w-9 md:h-10 md:w-10 shrink-0 overflow-hidden rounded-full shadow-md shadow-[#1e1b4b]">
+                <div className="absolute inset-0 flex items-center justify-center rounded-full bg-muted text-sm font-semibold">
+                  {initials}
+                </div>
+                {profileImage && (
+                  <img
+                    src={profileImage}
+                    alt=""
+                    loading="eager"
+                    decoding="async"
+                    draggable={false}
+                    className="absolute inset-0 h-full w-full object-cover rounded-full hover:ring-1 hover:ring-offset-2 hover:ring-offset-blue-300"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                )}
+              </div>
             </div>
           </button>
         )}
@@ -179,13 +202,21 @@ const AccountDropdown4 = ({ user: serverUser }) => {
         >
           <div className="px-4 py-3 flex flex-row items-center gap-2">
             <div className="h-8 w-8 rounded-full overflow-hidden flex-shrink-0">
-              <Image
-                src={profileImage}
-                width={32}
-                height={32}
-                alt="Profile"
-                className="h-full w-full object-cover rounded-full"
-              />
+              {profileImage ? (
+                // Same URL as the header avatar and no /_next/image hop, so this
+                // is served straight from the browser cache when it opens.
+                <img
+                  src={profileImage}
+                  width={32}
+                  height={32}
+                  alt="Profile"
+                  className="h-full w-full object-cover rounded-full"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold text-white">
+                  {initials}
+                </div>
+              )}
             </div>
             <div>
               <p className="text-sm font-semibold text-dark dark:text-white">
@@ -199,10 +230,18 @@ const AccountDropdown4 = ({ user: serverUser }) => {
           <div className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium ">
             <div className="flex items-center gap-2">
               <p className="text-lg font-bold text-body-color dark:text-dark-6 flex items-center gap-1.5 relative">
-                {/* Animated counter */}
-                <span className="tabular-nums">
-                  {animatedBalance.toFixed(1)}
-                </span>
+                {/* Balance: skeleton shimmer until a real value is loaded, so we
+                    never flash a misleading "0.0". Once loaded it counts up. */}
+                {balanceLoaded ? (
+                  <span className="tabular-nums">
+                    {animatedBalance.toFixed(1)}
+                  </span>
+                ) : (
+                  <span
+                    className="inline-block h-5 w-12 rounded-md bg-white/15 animate-pulse"
+                    aria-label="Loading balance"
+                  />
+                )}
 
                 {/* Coin icon */}
                 <span className="relative">
