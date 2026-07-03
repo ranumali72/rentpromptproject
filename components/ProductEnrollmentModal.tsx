@@ -52,7 +52,6 @@ const isValidEmail = (email: string): boolean => {
 
 // Zod validator for product enrollment
 const ProductEnrollValidator = z.object({
-    name: z.string().min(2, { message: 'Name must be at least 2 characters' }),
     email: z.string()
         .email({ message: 'Invalid email address' })
         .refine(isValidEmail, { message: 'Please use a valid personal or work email. Temporary emails are not allowed.' }),
@@ -119,7 +118,7 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
                 productPrice: String(product.price ?? 0),
                 productImage: product.image || "",
                 productSlug: product.slug || "",
-                userName: formData.name,
+                userName: "",
                 userEmail: formData.email,
                 userPhone: cleanPhone,
             });
@@ -139,7 +138,7 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    name: formData.name,
+                    name: "",
                     email: formData.email,
                     phone: cleanPhone,
                 }),
@@ -202,20 +201,6 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                     <div className="space-y-2">
-                        <Label htmlFor="name">Full Name *</Label>
-                        <Input
-                            id="name"
-                            type="text"
-                            placeholder="Enter your full name"
-                            {...register("name")}
-                            disabled={loading}
-                        />
-                        {errors.name && (
-                            <p className="text-sm text-red-500">{errors.name.message}</p>
-                        )}
-                    </div>
-
-                    <div className="space-y-2">
                         <Label htmlFor="email">Email Address *</Label>
                         <Input
                             id="email"
@@ -244,20 +229,20 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
                         )}
                     </div>
 
-                    <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
+                    <DialogFooter className="flex-row justify-end gap-2">
                         <Button
                             type="button"
                             variant="outline"
                             onClick={onClose}
                             disabled={loading}
-                            className="w-full sm:w-auto"
+                            className="w-auto"
                         >
                             Cancel
                         </Button>
                         <Button
                             type="submit"
                             disabled={loading}
-                            className="w-full sm:w-auto"
+                            className="w-auto"
                         >
                             {loading ? (
                                 <>
