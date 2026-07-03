@@ -175,6 +175,26 @@ const StickyHeader = ({
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-2 flex-shrink-0">
+            {/* Like & Share are desktop-only; on mobile the docked header keeps
+                just the Buy Now action to save space. */}
+            <div className="hidden md:flex items-center gap-2">
+              <ProductLikeButton
+                productId={productId}
+                initialLikes={likes}
+                isInitiallyLiked={liked}
+                userId={userId}
+                onLikeChange={(likeCount, isLiked) => {
+                  setLikes(likeCount);
+                  setLiked(isLiked);
+                  onLikeChange?.(likeCount, isLiked);
+                }}
+              />
+              <ProductShareButton
+                productName={productName}
+                productUrl={productUrl}
+                productImage={productImage}
+              />
+            </div>
             <div className="min-w-[116px] sm:min-w-[128px] flex">
               <BuyNowProductWrapper
                 product={product}
