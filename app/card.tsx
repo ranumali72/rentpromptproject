@@ -549,7 +549,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             <div
               className={cn(
                 "relative overflow-hidden",
-                fullHeightImage ? "h-full min-h-[396px]" : "h-48 sm:h-60",
+                fullHeightImage
+                  ? "h-full min-h-[396px] rounded-[inherit]"
+                  : "h-48 sm:h-60",
               )}
             >
               <Tooltip>
