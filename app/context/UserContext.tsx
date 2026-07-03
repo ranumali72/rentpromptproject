@@ -60,6 +60,10 @@ export const UserProvider: React.FC<{
   const isRefreshingRef = useRef(false);
   const userRef = useRef<User | null>(initialUser);
   const hasRecordedLogin = useRef(false);
+  const hasRequestedCookieUpgrade = useRef(false);
+  // The SSR seed as it was decoded from the cookie — used to detect a token
+  // that predates the profileImageUrl JWT claim so we can upgrade it in place.
+  const seedUserRef = useRef<User | null>(initialUser);
 
   // Keep ref in sync
   useEffect(() => {
@@ -97,7 +101,10 @@ export const UserProvider: React.FC<{
       );
 
       if (!response.ok) {
-        if (!userRef.current) {
+        if (response.status === 401) {
+          setUser(null);
+          if (typeof window !== "undefined") localStorage.removeItem("token");
+        } else if (!userRef.current) {
           setUser(null);
         }
         return;
@@ -128,6 +135,23 @@ export const UserProvider: React.FC<{
       if (data.data) setUser(data.data);
       else if (data.user) setUser(data.user);
       else setUser(data);
+
+      // Cookie self-upgrade: if the SSR seed came from a token whose avatar
+      // claim is missing (issued before the claim existed) or stale (avatar
+      // changed since login), re-issue the cookie once. The
+      // next full page load then paints the current avatar straight from the
+      // SSR HTML. Avatar-less accounts (profileImageUrl null) never trigger it.
+      const seed = seedUserRef.current as any;
+      const claimUrl = (userData as any)?.profileImageUrl;
+      if (
+        !hasRequestedCookieUpgrade.current &&
+        seed?.id &&
+        claimUrl &&
+        seed.profileImage !== claimUrl
+      ) {
+        hasRequestedCookieUpgrade.current = true;
+        fetch("/api/auth/refresh-cookie", { method: "POST" }).catch(() => {});
+      }
     } catch (error) {
       console.error("Failed to fetch user:", error);
     } finally {

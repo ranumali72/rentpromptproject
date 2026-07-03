@@ -13,6 +13,9 @@ import {
   Share2,
   Sparkles,
   FileText,
+  Upload,
+  X,
+  Loader2,
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -27,6 +30,7 @@ import dynamic from "next/dynamic";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useAuthGuard } from "@/app/hooks/use-auth-guard";
 import { useUser } from "@/app/context/UserContext";
+import { useMediaUploadState } from "@/hooks/useMediaUploadState";
 const ReactMarkdown = dynamic(() => import("react-markdown"), {
   ssr: false,
 });
@@ -38,11 +42,15 @@ const ImageWithAspectRatio = dynamic(
 );
 import Image from "next/image";
 import VideoUploader from "@/components/ui/VideoUploader";
+import {
+  MultiImageUploader,
+  SingleFrameUploader,
+} from "@/components/ui/FrameImageUploader";
 
 interface RentFormProps {
   rapp: any;
   user: User;
-  onRunStarted?: (runType?: 'creator_run' | 'user_purchase') => void;
+  onRunStarted?: (runType?: "creator_run" | "user_purchase") => void;
   onRunCompleted?: (sessionDuration?: number) => void;
   onFormInteraction?: () => void;
 }
@@ -77,21 +85,50 @@ const getVarDescription = (
   return desc;
 };
 
-const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction }: RentFormProps) => {
+const RentForm = ({
+  rapp,
+  user,
+  onRunStarted,
+  onRunCompleted,
+  onFormInteraction,
+}: RentFormProps) => {
   const [output, setOutput] = useState<string | undefined>();
   const [data, setData] = useState<string | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
-  // const [imageFile, setImageFile] = useState<String | null>(null);
-  const [imageFile, setImageFile] = useState<File | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [audioKey, setAudioKey] = useState(0);
   const [videoOutput, setVideoOutput] = useState("");
   const [audioFile, setAudioFile] = useState<string | null>(null);
-  const [base64Image, setBase64Image] = useState<string | null>(null);
+  const [isStartFrameUploading, setIsStartFrameUploading] = useState(false);
+  const [isEndFrameUploading, setIsEndFrameUploading] = useState(false);
   const [base64Video, setBase64Video] = useState<string | null>(null);
   const [isVideoUploading, setIsVideoUploading] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
   const [videoError, setVideoError] = useState<string | null>(null);
+  const [base64StartFrame, setBase64StartFrame] = useState<string | null>(null);
+  const [base64EndFrame, setBase64EndFrame] = useState<string | null>(null);
+  const [base64Audio, setBase64Audio] = useState<string | null>(null);
+  const [isAudioUploading, setIsAudioUploading] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
+  const documentFileInputRef = useRef<HTMLInputElement>(null);
+  const [showWarning, setShowWarning] = useState(true);
+
+  // ── Pre-upload image state (images upload immediately on selection) ──
+  const {
+    images: hookImages,
+    uploadedImageUrls,
+    addImages,
+    removeImage,
+    clearImages,
+    isAnyUploading: isAnyImageUploading,
+    files: documentFiles,
+    addFiles,
+    removeFile,
+  } = useMediaUploadState();
+
+  const isFileUploading = documentFiles.some((f) => f.status === "uploading");
+
+  const setCoinBalance = useSetCoinBalance();
 
   const [selectedOptions, setSelectedOptions] = useState<
     Record<string, string | string[]>
@@ -106,7 +143,9 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
   const activeUser = contextUser || user;
   const formRef = useRef<HTMLFormElement>(null);
   const runStartTimeRef = useRef<number | null>(null);
-  const interactionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const interactionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
 
   const handleFormInteraction = useCallback(() => {
     if (!onFormInteraction) return;
@@ -197,34 +236,9 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
     return text;
   };
 
-  const convertFileToBase64 = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result as string);
-      reader.onerror = (error) => reject(error);
-      reader.readAsDataURL(file);
-    });
-  };
-
-  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0] || null;
-    setImageFile(file);
-    setImageError(null); // clear error when user picks a file
-
-    if (file) {
-      convertFileToBase64(file)
-        .then((imageUrl) => {
-          setBase64Image(imageUrl);
-        })
-        .catch((error) => {
-          console.error("Failed to convert image", error);
-          toast.error("Unable to read image. Please try another file.");
-          setBase64Image(null);
-        });
-    } else {
-      setBase64Image(null);
-    }
-  };
+  // ── Image: handled by useMediaUploadState — uploads immediately on selection ──
+  // addImages() is called directly from the file input onChange handlers below.
+  // base64StartFrame and base64EndFrame use their existing smartUpload logic.
 
   const uploadVideoToR2 = async (file: File) => {
     try {
@@ -281,6 +295,131 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
     }
   };
 
+  const handleStartFrameChange = async (
+    e: React.ChangeEvent<HTMLInputElement> | string | null,
+  ) => {
+    if (typeof e === "string" || e === null) {
+      setBase64StartFrame(e as string | null);
+      setImageError(null);
+      return;
+    }
+    const file = e.target.files?.[0] || null;
+    if (file) {
+      if (file.size < 1024 * 1024) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setBase64StartFrame(reader.result as string);
+          setImageError(null);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        setIsStartFrameUploading(true);
+        try {
+          const { smartUpload } = await import("@/lib/utils/presignedUpload");
+          const r = await smartUpload(file, "media");
+          setBase64StartFrame(r.url);
+          setImageError(null);
+        } catch (err) {
+          console.error(err);
+        } finally {
+          setIsStartFrameUploading(false);
+        }
+      }
+    } else {
+      setBase64StartFrame(null);
+    }
+  };
+
+  const handleEndFrameChange = async (
+    e: React.ChangeEvent<HTMLInputElement> | string | null,
+  ) => {
+    if (typeof e === "string" || e === null) {
+      setBase64EndFrame(e as string | null);
+      setImageError(null);
+      return;
+    }
+    const file = e.target.files?.[0] || null;
+    if (file) {
+      if (file.size < 1024 * 1024) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setBase64EndFrame(reader.result as string);
+          setImageError(null);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        setIsEndFrameUploading(true);
+        try {
+          const { smartUpload } = await import("@/lib/utils/presignedUpload");
+          const r = await smartUpload(file, "media");
+          setBase64EndFrame(r.url);
+          setImageError(null);
+        } catch (err) {
+          console.error(err);
+        } finally {
+          setIsEndFrameUploading(false);
+        }
+      }
+    } else {
+      setBase64EndFrame(null);
+    }
+  };
+
+  const uploadAudioToR2 = async (file: File) => {
+    try {
+      setIsAudioUploading(true);
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("type", "audio");
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media/upload`,
+        {
+          method: "POST",
+          body: formData,
+          credentials: "include",
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("Upload failed");
+      }
+
+      const data = await response.json();
+
+      if (data.success && data.url) {
+        setBase64Audio(data.url);
+        toast.success("Audio uploaded successfully.");
+      } else {
+        throw new Error("Upload failed");
+      }
+    } catch (error: any) {
+      console.error("Audio upload error:", error);
+      toast.error(`Audio upload failed: ${error.message}`);
+      setBase64Audio(null);
+    } finally {
+      setIsAudioUploading(false);
+    }
+  };
+
+  const handleAudioFileChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0] || null;
+    if (file) {
+      const maxSize = 50 * 1024 * 1024; // 50MB
+      if (file.size > maxSize) {
+        toast.error("Audio file size must be less than 50MB.");
+        e.target.value = "";
+        return;
+      }
+      await uploadAudioToR2(file);
+    } else {
+      setBase64Audio(null);
+    }
+  };
+
   const pollForVideo = async (predictionId: string): Promise<string | null> => {
     const MAX_POLLS = 240; // 240 × 5s = 20 minutes max for large videos
     let attempts = 0;
@@ -310,12 +449,17 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
         // Backend returned success:false — check if it's truly fatal or just a race condition
         if (!data.success && data.error) {
           // 'Prediction not found or expired' can happen as a race between the backend
-          // cleaning up after success and the frontend making one extra poll. 
+          // cleaning up after success and the frontend making one extra poll.
           // Allow a few more attempts before giving up.
-          if (data.error.includes('not found') || data.error.includes('expired')) {
+          if (
+            data.error.includes("not found") ||
+            data.error.includes("expired")
+          ) {
             consecutiveErrors++;
             if (consecutiveErrors >= 3) {
-              toast.error('Video generation failed: prediction expired. Please try again.');
+              toast.error(
+                "Video generation failed: prediction expired. Please try again.",
+              );
               return null;
             }
             // keep polling — might be a brief race condition
@@ -356,21 +500,77 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
     // If we reach here, we are logged in. Clear the "pending" state.
     sessionStorage.removeItem(`rent-form-${rapp.id}`);
     // Validate required media before submitting
-    let hasError = false;
-    const isOptionalImage = rapp.imageinputopt;
-    if (rapp.imageinput && !isOptionalImage && !base64Image) {
-      setImageError("Image is required.");
-      hasError = true;
-    } else {
-      setImageError(null);
+    const missingInputs: string[] = [];
+
+    // Image Validation
+    const imgCaps = rapp?.mediaCapabilities?.image;
+    const acceptsImage = Boolean(imgCaps?.acceptsInput || imgCaps?.multipleImages);
+    const acceptsFrame = Boolean(imgCaps?.startFrame || imgCaps?.endFrame);
+    
+    const isImageRequired = Boolean(
+      imgCaps && !imgCaps.optional && (acceptsImage || acceptsFrame)
+    );
+
+    if (isImageRequired) {
+      const hasImage = uploadedImageUrls.length > 0;
+      const hasStart = !!base64StartFrame;
+      const hasEnd = !!base64EndFrame;
+      if (!hasImage && !hasStart && !hasEnd) {
+        if (acceptsImage && acceptsFrame) {
+          missingInputs.push("at least one image or frame");
+        } else if (acceptsImage) {
+          missingInputs.push("at least one image");
+        } else if (acceptsFrame) {
+          missingInputs.push("at least one frame");
+        }
+      }
     }
-    if (rapp.videoinput && !rapp.videoinputopt && !base64Video) {
-      setVideoError("Video is required.");
-      hasError = true;
-    } else {
-      setVideoError(null);
+
+    // Video Validation
+    const vidCaps = rapp?.mediaCapabilities?.video;
+    const isVidRequired = Boolean(
+      vidCaps && !vidCaps.optional && (vidCaps.acceptsInput || vidCaps.multipleVideos)
+    );
+
+    if (isVidRequired && !base64Video) {
+      missingInputs.push("at least one video");
     }
-    if (hasError) return;
+
+    // Audio Validation
+    const audCaps = rapp?.mediaCapabilities?.audio;
+    const isAudRequired = Boolean(
+      audCaps && !audCaps.optional && (audCaps.acceptsInput || audCaps.multipleAudio)
+    );
+
+    if (isAudRequired && !base64Audio) {
+      missingInputs.push("at least one audio file");
+    }
+
+    // File Validation
+    const fileCaps = rapp?.mediaCapabilities?.file;
+    const isFileRequired = Boolean(
+      fileCaps && !fileCaps.optional && (fileCaps.acceptsInput || fileCaps.multipleFiles)
+    );
+
+    if (isFileRequired && documentFiles.length === 0) {
+      missingInputs.push("at least one document");
+    }
+
+    if (missingInputs.length > 0) {
+      let errorMessage = "This app requires ";
+      if (missingInputs.length === 1) {
+        errorMessage += missingInputs[0] + ".";
+      } else if (missingInputs.length === 2) {
+        errorMessage += missingInputs[0] + " and " + missingInputs[1] + ".";
+      } else {
+        errorMessage += missingInputs.slice(0, -1).join(", ") + ", and " + missingInputs[missingInputs.length - 1] + ".";
+      }
+      errorMessage += " Please upload the required media to continue.";
+      toast.error(errorMessage);
+      setSpinLoading(false);
+      return;
+    }
+    if (imageError || videoError || audioError) return;
     if (activeUser?.coinBalance <= rapp?.totalCost) {
       toast.error("Insufficient Credits to Run this app");
       return;
@@ -396,33 +596,21 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
         }
       }
 
-      let imagePayload = base64Image;
-      if (imageFile && !imagePayload) {
-        try {
-          imagePayload = await convertFileToBase64(imageFile);
-          setBase64Image(imagePayload);
-        } catch (conversionError) {
-          console.error("Image conversion failed", conversionError);
-          toast.error("Failed to process image. Please try again.");
-          setSpinLoading(false);
-          return;
-        }
-      }
-
-      const isImageRequired = Boolean(
-        rapp.imageinput && !(rapp.imageinputopt ?? false),
-      );
-      if (isImageRequired && !imagePayload) {
-        toast.error("Image is required for this app. Please upload an image.");
-        setSpinLoading(false);
-        return;
-      }
-
+      // Build image payload from pre-uploaded CDN URLs (via useMediaUploadState hook)
       const payload = {
         credentials: "include",
         obj: formObject,
-        ...(imagePayload ? { url: imagePayload } : {}),
+        // Single image: first uploaded CDN URL; multi-image: all URLs
+        ...(uploadedImageUrls.length === 1
+          ? { url: uploadedImageUrls[0] }
+          : {}),
+        ...(uploadedImageUrls.length > 1 ? { images: uploadedImageUrls } : {}),
+        ...(base64StartFrame ? { startFrame: base64StartFrame } : {}),
+        ...(base64EndFrame ? { endFrame: base64EndFrame } : {}),
         ...(base64Video ? { video: base64Video } : {}),
+        ...(base64Audio ? { audio: base64Audio } : {}),
+        // Files: kept as base64 (matching behavior in /generate/ai-chat and model detail pages)
+        ...(documentFiles.length > 0 ? { files: documentFiles } : {}),
       };
 
       // Track: user passed all validation — API call is imminent
@@ -478,16 +666,32 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
           out?.audioUrl ||
           out?.rawResponse?.data?.audio?.url ||
           out?.rawResponse?.data?.audio_file?.url ||
-          (typeof out === "string" && (out.startsWith("http") || out.startsWith("data:audio") || out.startsWith("data:video")) ? out : null) ||
-          (typeof out?.result === "string" && (out.result.startsWith("http") || out.result.startsWith("data:audio") || out.result.startsWith("data:video")) ? out.result : null);
+          (typeof out === "string" &&
+          (out.startsWith("http") ||
+            out.startsWith("data:audio") ||
+            out.startsWith("data:video"))
+            ? out
+            : null) ||
+          (typeof out?.result === "string" &&
+          (out.result.startsWith("http") ||
+            out.result.startsWith("data:audio") ||
+            out.result.startsWith("data:video"))
+            ? out.result
+            : null);
       }
 
       let duration = 0;
-      if (Number(rapp.costPerSecond) > 0 && outputUrlForDuration && (rapp.modelType === 'video' || rapp.modelType === 'audio')) {
+      if (
+        Number(rapp.costPerSecond) > 0 &&
+        outputUrlForDuration &&
+        (rapp.modelType === "video" || rapp.modelType === "audio")
+      ) {
         try {
           const rawDuration = await new Promise<number>((resolve) => {
-            const el = document.createElement(rapp.modelType === 'audio' ? 'audio' : 'video');
-            el.preload = 'metadata';
+            const el = document.createElement(
+              rapp.modelType === "audio" ? "audio" : "video",
+            );
+            el.preload = "metadata";
             const timeoutId = setTimeout(() => resolve(0), 10000);
             el.onloadedmetadata = () => {
               clearTimeout(timeoutId);
@@ -499,7 +703,8 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
             };
             el.src = outputUrlForDuration as string;
           });
-          duration = rapp.modelType === 'video' ? Math.round(rawDuration) : rawDuration;
+          duration =
+            rapp.modelType === "video" ? Math.round(rawDuration) : rawDuration;
         } catch (e) {
           console.error("Failed to get duration", e);
         }
@@ -553,7 +758,9 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
             setOutput(textOutput);
           } else {
             const out = runResponse.output;
-            setOutput(out?.result || (typeof out === "string" ? out : out?.[0]));
+            setOutput(
+              out?.result || (typeof out === "string" ? out : out?.[0]),
+            );
           }
           setData(runResponse.output);
         } else if (rapp.modelType === "audio") {
@@ -568,7 +775,7 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
         } else {
           const imageUrl = runResponse.output?.Url;
           const responseimage = await fetch(imageUrl);
-          
+
           const blob = await responseimage.blob();
           const reader = new FileReader();
           reader.onloadend = () => {
@@ -1525,59 +1732,406 @@ const RentForm = ({ rapp, user, onRunStarted, onRunCompleted, onFormInteraction 
             )}
           </div>
 
-          {rapp.imageinput || rapp.imageinputopt ? (
-            <div className="space-y-2">
-              <Label className="block text-sm font-semibold text-foreground">
-                Image{" "}
-                {rapp.imageinput && <span className="text-red-500">*</span>}
-              </Label>
-              <Input
-                type="file"
-                name={"image"}
-                accept="image/*"
-                onChange={handleImageFileChange}
-                className={cn(
-                  "w-full rounded-lg border px-3 py-2 text-sm text-foreground bg-background/40",
-                  imageError ? "border-red-500" : "border-border/60",
-                )}
-                placeholder="Add image"
-              />
-              {imageError && (
-                <p className="text-xs text-red-500 mt-1">{imageError}</p>
-              )}
-            </div>
-          ) : null}
+          {(() => {
+            const imgCaps = rapp?.mediaCapabilities?.image;
 
-          {rapp.videoinput || rapp.videoinputopt ? (
-            <div className="space-y-1">
-              <VideoUploader
-                model={rapp}
-                base64Video={base64Video}
-                setBase64Video={(val) => {
-                  setBase64Video(val);
-                  setVideoError(null);
-                }}
-                variant="RentForm"
-              />
-              {videoError && (
-                <p className="text-xs text-red-500 mt-1">{videoError}</p>
-              )}
-            </div>
-          ) : null}
+            // For text/vision rapps, image input is never required by the underlying model —
+            // it can only be an optional creator choice. If optional === false the creator
+            // explicitly disabled it, so hide regardless of a stale acceptsInput flag.
+            const isTextRapp = rapp?.modelType === "text" || rapp?.modelType === "vision";
+            const isImageEnabled = isTextRapp
+              ? imgCaps?.optional === true
+              : (imgCaps?.acceptsInput || imgCaps?.multipleImages || imgCaps?.startFrame || imgCaps?.endFrame || !!imgCaps?.optional);
+            if (!isImageEnabled) return null;
+
+            const hasAlternatives = !!(imgCaps?.multipleImages || imgCaps?.startFrame || imgCaps?.endFrame);
+            const showMulti = !!imgCaps?.multipleImages;
+            const showSingle = (!hasAlternatives || !!imgCaps?.acceptsInput) && !showMulti;
+            const showStart = !!imgCaps?.startFrame;
+            const showEnd = !!imgCaps?.endFrame;
+
+            const isRequiredUI = Boolean((imgCaps?.acceptsInput || imgCaps?.multipleImages || imgCaps?.startFrame || imgCaps?.endFrame) && !imgCaps?.optional);
+
+            if (!showSingle && !showMulti && !showStart && !showEnd) return null;
+
+            return (
+              <div className="space-y-4">
+                {/* ── WARNING FOR SENSITIVE MODELS (FLOATING ABOVE) ── */}
+                {(rapp?.modelName?.toLowerCase().includes("seedance") ||
+                  rapp?.slug?.toLowerCase().includes("seedance")) &&
+                  uploadedImageUrls.length === 0 &&
+                  showWarning && (
+                    <div className="w-full mb-3 animate-in fade-in slide-in-from-bottom-2">
+                      <div className="relative overflow-hidden rounded-xl bg-secondary/95 border border-white/10 shadow-lg px-3 py-2">
+                        <div className="absolute inset-0 pointer-events-none" />
+                        <div className="relative z-10 flex items-start justify-between gap-3">
+                          <div className="flex items-start gap-3">
+                            <div className="flex flex-col">
+                              <p className="text-xs text-white/80 leading-snug mt-0.5">
+                                <span className="text-white font-bold">
+                                  Info:{" "}
+                                </span>
+                                Use{" "}
+                                <span className="text-white font-medium">
+                                  anime, stylized characters, or distorted faces
+                                </span>
+                                . Real human faces are rejected by the safety
+                                filter.
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => setShowWarning(false)}
+                            className="shrink-0 p-1 rounded-md text-white/50 hover:bg-white/10 hover:text-white transition-colors"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                {showSingle && (
+                  <div className="space-y-2">
+                    <Label className="block text-sm font-semibold text-foreground">
+                      Image{" "}
+                      {isRequiredUI && (
+                        <span className="text-red-500">*</span>
+                      )}
+                    </Label>
+                    {/* Show upload status or preview if already uploaded */}
+                    {hookImages.length > 0 ? (
+                      <div className="flex flex-col gap-2">
+                        {hookImages.map((img, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-center gap-2.5 bg-secondary/30 rounded-lg p-2 text-xs"
+                          >
+                            {img.status === "uploading" ? (
+                              <span className="text-muted-foreground animate-pulse">
+                                Uploading…
+                              </span>
+                            ) : img.status === "uploaded" && img.uploadedUrl ? (
+                              <img
+                                src={img.uploadedUrl}
+                                alt="preview"
+                                className="h-10 w-10 rounded object-cover shrink-0"
+                              />
+                            ) : (
+                              <span className="text-red-400">
+                                Upload failed
+                              </span>
+                            )}
+                            <span className="truncate flex-1 text-muted-foreground">
+                              {img.uploadedUrl ? "Image ready" : "..."}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => removeImage(idx)}
+                              className="text-red-500 hover:text-red-600 transition-colors px-1"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        ))}
+                        <Input
+                          type="file"
+                          name="image"
+                          accept="image/*"
+                          onChange={(e) => {
+                            const files = Array.from(e.target.files || []);
+                            if (files.length) {
+                              clearImages();
+                              addImages(files, rapp);
+                              setImageError(null);
+                            }
+                            e.target.value = "";
+                          }}
+                          className="w-full rounded-lg border border-dashed border-border/60 bg-background/40 px-3 py-2 text-sm text-muted-foreground"
+                          placeholder="Replace image"
+                        />
+                      </div>
+                    ) : (
+                      <Input
+                        type="file"
+                        name="image"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const files = Array.from(e.target.files || []);
+                          if (files.length) {
+                            addImages(files, rapp);
+                            setImageError(null);
+                          }
+                          e.target.value = "";
+                        }}
+                        className={cn(
+                          "w-full rounded-lg border px-3 py-2 text-sm text-foreground bg-background/40",
+                          imageError ? "border-red-500" : "border-border/60",
+                        )}
+                        placeholder="Add image"
+                      />
+                    )}
+                  </div>
+                )}
+
+                {showMulti && (
+                  <div className="space-y-2">
+                    <MultiImageUploader
+                      maxCount={
+                        rapp?.mediaCapabilities?.image?.maxInputImages ||
+                        rapp?.model?.mediaCapabilities?.image?.maxInputImages ||
+                        9
+                      }
+                      values={uploadedImageUrls}
+                      uploadEntries={hookImages}
+                      onFilesSelect={(files) => {
+                        addImages(files, rapp);
+                        setImageError(null);
+                      }}
+                      onRemove={(idx) => removeImage(idx)}
+                      onChange={(urls) => {
+                        if (urls.length === 0) clearImages();
+                        setImageError(null);
+                      }}
+                      file="Rentform"
+                      required={isRequiredUI}
+                    />
+                    {isAnyImageUploading && (
+                      <p className="text-xs text-muted-foreground animate-pulse">
+                        Uploading image(s)…
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {showStart && (
+                  <SingleFrameUploader
+                    label="First Frame"
+                    required={isRequiredUI}
+                    value={base64StartFrame}
+                    onChange={handleStartFrameChange}
+                  />
+                )}
+
+                {showEnd && (
+                  <SingleFrameUploader
+                    label="Last Frame"
+                    required={isRequiredUI}
+                    value={base64EndFrame}
+                    onChange={handleEndFrameChange}
+                  />
+                )}
+
+                {imageError && (
+                  <p className="text-xs text-red-500 mt-1">{imageError}</p>
+                )}
+              </div>
+            );
+          })()}
+
+          {(() => {
+            const vidCaps = rapp?.mediaCapabilities?.video;
+            const isVidEnabled = vidCaps?.acceptsInput || vidCaps?.multipleVideos || vidCaps?.optional;
+            if (!isVidEnabled) return null;
+            return (
+              <div className="space-y-1">
+                <VideoUploader
+                  model={rapp}
+                  base64Video={base64Video}
+                  setBase64Video={(val) => {
+                    setBase64Video(val);
+                    setVideoError(null);
+                  }}
+                  variant="RentForm"
+                />
+                {videoError && (
+                  <p className="text-xs text-red-500 mt-1">{videoError}</p>
+                )}
+              </div>
+            );
+          })()}
+
+          {(() => {
+            const audCaps = rapp?.mediaCapabilities?.audio;
+            const isAudEnabled = audCaps?.acceptsInput || audCaps?.multipleAudio || audCaps?.optional;
+            const isAudRequiredUI = Boolean((audCaps?.acceptsInput || audCaps?.multipleAudio) && !audCaps?.optional);
+
+            if (!isAudEnabled) return null;
+            return (
+              <div className="space-y-2">
+                <Label className="block text-sm font-semibold text-foreground">
+                  Audio{" "}
+                  {isAudRequiredUI && (
+                    <span className="text-red-500">*</span>
+                  )}
+                </Label>
+                <Input
+                  type="file"
+                  name="audio"
+                  accept="audio/*"
+                  onChange={handleAudioFileChange}
+                  className={cn(
+                    "w-full rounded-lg border px-3 py-2 text-sm text-foreground bg-background/40",
+                    audioError ? "border-red-500" : "border-border/60"
+                  )}
+                  placeholder="Add audio"
+                />
+                {isAudioUploading && (
+                  <p className="text-xs text-muted-foreground mt-1">Uploading audio...</p>
+                )}
+                {audioError && (
+                  <p className="text-xs text-red-500 mt-1">{audioError}</p>
+                )}
+              </div>
+            );
+          })()}
+
+          {(() => {
+            const fileCaps = rapp?.mediaCapabilities?.file;
+
+            // Same rationale as image: text/vision rapps never require file input —
+            // only show when the creator explicitly opted in (optional === true).
+            const isTextRappForFile = rapp?.modelType === "text" || rapp?.modelType === "vision";
+            const isFileEnabled = isTextRappForFile
+              ? fileCaps?.optional === true
+              : (!!fileCaps?.acceptsInput || !!fileCaps?.multipleFiles || !!fileCaps?.optional);
+
+            if (!isFileEnabled) return null;
+
+            const isMultiFile = !!fileCaps?.multipleFiles;
+            const maxLimit =
+              fileCaps?.maxInputFiles ||
+              rapp?.model?.mediaCapabilities?.file?.maxInputFiles ||
+              5;
+
+            return (
+              <div className="space-y-2">
+                <Label className="block text-sm font-semibold text-foreground">
+                  Document(s){" "}
+                  {((fileCaps?.acceptsInput || fileCaps?.multipleFiles) && !fileCaps?.optional) && (
+                    <span className="text-red-500">*</span>
+                  )}
+                  {isMultiFile && (
+                    <span className="text-xs font-normal text-muted-foreground ml-2">
+                      ({documentFiles.length}/{maxLimit} uploaded)
+                    </span>
+                  )}
+                </Label>
+                <input
+                  ref={documentFileInputRef}
+                  type="file"
+                  accept=".pdf,.doc,.docx,.txt,.rtf,.md,.csv,.json,.xml"
+                  multiple={isMultiFile}
+                  onChange={(e) => {
+                    const files = Array.from(e.target.files || []);
+                    if (!files.length) return;
+
+                    const currentCount = documentFiles.length;
+                    const allowedRemaining = isMultiFile
+                      ? maxLimit - currentCount
+                      : 1 - currentCount;
+
+                    let filesToProcess = files;
+                    if (files.length > allowedRemaining) {
+                      toast.error(
+                        `You can only upload up to ${isMultiFile ? maxLimit : 1} document(s) total.`,
+                      );
+                      filesToProcess = files.slice(
+                        0,
+                        Math.max(0, allowedRemaining),
+                      );
+                    }
+                    if (filesToProcess.length) {
+                      addFiles(
+                        filesToProcess,
+                        undefined,
+                        isMultiFile ? maxLimit : 1,
+                      );
+                    }
+                    if (documentFileInputRef.current)
+                      documentFileInputRef.current.value = "";
+                  }}
+                  className="hidden"
+                />
+                {documentFiles.length ? (
+                  <div className="flex flex-col gap-2">
+                    <div className="flex flex-col gap-2 max-h-[140px] overflow-y-auto pr-1 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-border [&::-webkit-scrollbar-thumb]:rounded-full">
+                      {documentFiles.map((file, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-center gap-2.5 bg-secondary/30 rounded p-2 text-xs relative"
+                        >
+                          {file.status === "uploading" && (
+                            <div className="absolute inset-0 bg-background/50 flex items-center justify-center rounded">
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            </div>
+                          )}
+                          <span className="truncate flex-1 font-medium">
+                            {file.name}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => removeFile(idx)}
+                            className="text-red-500 hover:text-red-600 transition-colors px-1 shrink-0"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    {isMultiFile && documentFiles.length < maxLimit && (
+                      <button
+                        type="button"
+                        onClick={() => documentFileInputRef.current?.click()}
+                        disabled={isFileUploading}
+                        className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-dashed border-border hover:border-primary/50 text-xs text-muted-foreground transition-all"
+                      >
+                        + Add Document
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => documentFileInputRef.current?.click()}
+                    disabled={isFileUploading}
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    Upload document{isMultiFile ? "s" : ""}
+                  </button>
+                )}
+              </div>
+            );
+          })()}
 
           <div className="pt-2">
             <button
               type="submit"
-              disabled={spinLoading || isVideoUploading}
+              disabled={
+                spinLoading ||
+                isVideoUploading ||
+                isAudioUploading ||
+                isAnyImageUploading ||
+                isFileUploading
+              }
               className={cn(
                 "group inline-flex w-full items-center justify-center gap-2 rounded-xl border bg-primary text-primary-foreground px-6 py-3 text-base font-semibold shadow-lg transition min-w-[120px]",
-                spinLoading || isVideoUploading
+                spinLoading ||
+                  isVideoUploading ||
+                  isAudioUploading ||
+                  isAnyImageUploading ||
+                  isFileUploading
                   ? "opacity-50 cursor-not-allowed"
                   : "hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
               )}
             >
-              {isVideoUploading ? (
+              {isAnyImageUploading ? (
+                <span>Uploading image…</span>
+              ) : isVideoUploading ? (
                 <span>Uploading video…</span>
+              ) : isAudioUploading ? (
+                <span>Uploading audio…</span>
               ) : spinLoading ? (
                 <span>Generating…</span>
               ) : (

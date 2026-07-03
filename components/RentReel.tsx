@@ -9,7 +9,7 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import GlobalCard from "@/app/card"; // New global card component
-import { useMyLikes } from "@/hooks/useMyLikes";
+import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
 
 interface RentReelProps {
   href?: string;
@@ -420,11 +420,14 @@ const RentReel: React.FC<RentReelProps> = ({
         })();
 
         // Apply local like updates if they exist for this product, otherwise
+        // prefer the shared like-count override (set after a like on a detail
+        // page; survives back-navigation past the CDN-cached list count), then
         // fall back to the cached list count and the my-likes liked set.
         const localUpdate = localLikeUpdates[rentProduct.id];
         const finalLikesCount = localUpdate
           ? localUpdate.count
-          : resolvedLikesCount;
+          : getCachedLikeCount(isProduct ? "products" : "rapps", rentProduct.id) ??
+            resolvedLikesCount;
         const finalIsLiked = localUpdate
           ? localUpdate.isLiked
           : likedSet.has(String(rentProduct.id));

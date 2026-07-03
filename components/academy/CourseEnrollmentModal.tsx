@@ -504,7 +504,8 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
                     type="text"
                     placeholder="Enter coupon code"
                     value={couponCode}
-                    onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                    maxLength={20}
+                    onChange={(e) => setCouponCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
                     disabled={loading || validatingCoupon}
                     className="flex-1"
                   />

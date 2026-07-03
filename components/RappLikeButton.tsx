@@ -5,6 +5,7 @@ import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useUser } from "@/app/context/UserContext";
+import { setCachedLike, setCachedLikeCount } from "@/hooks/useMyLikes";
 import { track } from "@/lib/analytics";
 
 interface LikeButtonProps {
@@ -62,6 +63,10 @@ const LikeButton = ({
     setIsLike(optimisticIsLike);
     setLikes(optimisticLikes);
     onLikeChange?.(optimisticLikes, optimisticIsLike);
+    // Keep the shared my-likes cache in sync so lists (marketplace, reels)
+    // reflect the new state on client-side back-navigation without a refresh.
+    setCachedLike("rapps", activeUserId, productId, optimisticIsLike);
+    setCachedLikeCount("rapps", productId, optimisticLikes);
 
     activeRequestsRef.current.add(actionId);
     setLoading(true);
@@ -90,6 +95,8 @@ const LikeButton = ({
           setIsLike(previousIsLike);
           setLikes(previousLikes);
           onLikeChange?.(previousLikes, previousIsLike);
+          setCachedLike("rapps", activeUserId, productId, previousIsLike);
+          setCachedLikeCount("rapps", productId, previousLikes);
         }
         toast.error("Unable to update like. Please try again.");
         return;
@@ -100,6 +107,8 @@ const LikeButton = ({
         setLikes(body.likeCount);
         setIsLike(body.isLikeUpdated);
         onLikeChange?.(body.likeCount, body.isLikeUpdated);
+        setCachedLike("rapps", activeUserId, productId, body.isLikeUpdated);
+        setCachedLikeCount("rapps", productId, body.likeCount);
         track('CONTENT_LIKED', { content_type: 'rapp', content_id: productId, liked: !!body.isLikeUpdated });
       }
     } catch (error) {
@@ -108,6 +117,8 @@ const LikeButton = ({
         setIsLike(previousIsLike);
         setLikes(previousLikes);
         onLikeChange?.(previousLikes, previousIsLike);
+        setCachedLike("rapps", activeUserId, productId, previousIsLike);
+        setCachedLikeCount("rapps", productId, previousLikes);
       }
       toast.error("Something went wrong. Please retry.");
     } finally {

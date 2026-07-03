@@ -30,6 +30,7 @@ const CommunityCTA = dynamic(
   }
 );
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
+import { jsonLdHtml } from "@/app/utils/jsonLd";
 import CommunityMarketPlace from "@/components/commmunity/CommunityMarketPlace";
 const CommunityAcademy = dynamic(
   () => import("@/components/commmunity/CommunityAcademy"),
@@ -51,7 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
       alternates: {
         canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
           meta?.canonicalURL || "community"
-        } `,
+        }`,
       },
       keywords: (Array.isArray(meta?.metaKeywords) &&
         meta.metaKeywords.length > 0 &&
@@ -114,7 +115,7 @@ export async function generateMetadata(): Promise<Metadata> {
           "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewarded on solving AI bounties, read our blogs, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
         url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
           meta?.canonicalURL || "community"
-        } `,
+        }`,
         images: [
           {
             url:
@@ -149,9 +150,27 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
+const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com";
+
+// Invisible structured data classifying this as the community hub. Server-rendered;
+// no UI is produced from this.
+const communityJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "RentPrompts AI Community",
+  url: `${SITE_URL}/community`,
+  description:
+    "Join the RentPrompts AI community: compete in AI games, take on bounties, learn at the academy, sell creations, and connect with builders and prompt engineers.",
+  isPartOf: { "@type": "WebSite", name: "RentPrompts", url: `${SITE_URL}/` },
+};
+
 const Page = async () => {
   return (
     <Container>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(communityJsonLd) }}
+      />
       {/* ---------------------- Community Engagement (Battle/Remix/Leaderboard) --------------------*/}
       <div className="my-12 md:my-24">
         <CommunityEngagement />

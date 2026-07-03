@@ -88,6 +88,34 @@ const nextConfig = {
     pagesBufferLength: 4,
   },
 
+  // Security + trust headers applied to every route. Light SEO trust signal,
+  // real security value. Kept conservative (no CSP) to avoid breaking the many
+  // third-party embeds (GTM, Clarity, Meta Pixel, PostHog, R2 assets).
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          {
+            // 1-year HSTS WITHOUT `includeSubDomains`/`preload`. Those are
+            // hard-to-reverse commitments that force every subdomain
+            // (api., devpayload., beta., …) to HTTPS-forever — only add them
+            // once every subdomain is confirmed HTTPS-clean.
+            key: 'Strict-Transport-Security',
+            value: 'max-age=31536000',
+          },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=()',
+          },
+        ],
+      },
+    ]
+  },
+
   async redirects() {
     return [
       {

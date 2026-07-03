@@ -8,6 +8,7 @@ import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { PRODUCT_CATEGORIES } from "@/constants";
 import { getProfileImageUrl } from "@/lib/utils";
+import { jsonLdHtml } from "@/app/utils/jsonLd";
 
 const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://assets.rentprompts.com";
 
@@ -239,7 +240,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   const userName = (product.user as any)?.user_name;
   const userImage = getProfileImageUrl((product.user as any)?.profileImage);
-  const likes = product?.likesCount || 0;
+  // Cached fallback count from the (CDN-cached) product payload; refreshed below
+  // from the uncached my-likes endpoint so it stays in sync with the listing.
+  let likes = product?.likesCount || 0;
 
   // ── SEO: server-rendered, crawlable content + structured data ───────────────
   // The interactive product UI ships as a client-only island (ssr:false), so we
@@ -266,6 +269,20 @@ const Page = async ({ params: { slug } }: PageProps) => {
     ...(label ? { category: label } : {}),
     ...(userName ? { author: { "@type": "Person", name: userName } } : {}),
     url: canonicalProductUrl,
+    // aggregateRating is only emitted when there is at least one real rating, so
+    // we never ship an unverifiable/empty rating (which Google rejects). NOTE:
+    // `offers` is intentionally omitted — product price is in platform credits
+    // (joules), not a fiat ISO-4217 currency, so a USD Offer would misrepresent
+    // the price shown on-page and risk a structured-data penalty.
+    ...((product as any).rating > 0 && (product as any).ratingCount > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: (product as any).rating,
+            reviewCount: (product as any).ratingCount,
+          },
+        }
+      : {}),
   };
 
   const breadcrumbItems = [
@@ -310,6 +327,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
         isInitiallyLiked = Array.isArray(likeJson?.likedIds)
           ? likeJson.likedIds.map(String).includes(String(product.id))
           : false;
+        const freshCount = likeJson?.counts?.[String(product.id)];
+        if (typeof freshCount === "number") likes = freshCount;
       }
     } catch (error) {
       console.error("Error fetching product like state in Page:", error);
@@ -321,11 +340,11 @@ const Page = async ({ params: { slug } }: PageProps) => {
       {/* Structured data — Product + breadcrumb (server-rendered, in initial HTML) */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(productJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbJsonLd) }}
       />
 
       {/* Crawlable SEO content — the interactive UI below is a client-only island,
