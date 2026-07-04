@@ -185,8 +185,19 @@ const Step1ModelSelection: React.FC<Props> = ({
     const defaultSettings: Record<string, any> = {};
     if (Array.isArray(m.settings)) {
       m.settings.forEach((s: any) => {
-        if (s.name && s.defaultValue !== undefined && s.defaultValue !== null) {
-          defaultSettings[s.name] = s.defaultValue;
+        if (!s.name) return;
+        // Payload stores the default in a type-specific field — reading `defaultValue`
+        // unconditionally picks up a stale numeric value for select/string settings
+        // (e.g. a leftover `0` from when the setting was still type "integer"),
+        // which then gets sent to the provider as an integer where a string is expected.
+        const val =
+          s.type === "boolean"
+            ? (s.defaultValueBoolean ?? s.defaultValue)
+            : s.type === "select" || s.type === "string"
+              ? (s.defaultValueString ?? s.defaultValue)
+              : s.defaultValue;
+        if (val !== undefined && val !== null) {
+          defaultSettings[s.name] = val;
         }
       });
     }

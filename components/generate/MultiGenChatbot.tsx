@@ -2976,13 +2976,22 @@ export const MultiGenChatbot = ({
         sessionStorage.removeItem("pendingGenerateSettings");
       }
 
-      // Store attached images in sessionStorage (can't pass via URL)
-      if (attachedImages.length > 0) {
-        sessionStorage.setItem(
-          "pendingChatImages",
-          JSON.stringify(attachedImages),
-        );
-        params.set("hasImages", "true");
+      // Store attached images in sessionStorage (can't pass via URL). Persist the
+      // already-uploaded URLs, not the raw base64 local previews in `attachedImages` —
+      // previews are large enough (esp. with several images attached) to blow past
+      // sessionStorage's ~5-10MB quota, and the restore logic below only re-hydrates
+      // http(s) URLs anyway.
+      if (uploadedImageUrls.length > 0) {
+        try {
+          sessionStorage.setItem(
+            "pendingChatImages",
+            JSON.stringify(uploadedImageUrls),
+          );
+          params.set("hasImages", "true");
+        } catch (e) {
+          console.error("Failed to save images to session storage:", e);
+          toast.error("Images are too large to carry over automatically. Please re-attach them.");
+        }
       }
 
       // Store attached files in sessionStorage
