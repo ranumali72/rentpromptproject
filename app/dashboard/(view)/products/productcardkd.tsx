@@ -84,6 +84,15 @@ export const ProductCard = memo(
       [product.approvedForSale],
     );
 
+    // ✅ Show discounted price (with original struck through) when a valid discount exists
+    const hasDiscount = useMemo(
+      () =>
+        typeof product.discountedPrice === "number" &&
+        product.discountedPrice >= 0 &&
+        product.discountedPrice < (product.price ?? 0),
+      [product.discountedPrice, product.price],
+    );
+
     const handleClick = useCallback(
       (e: React.MouseEvent) => {
         const target = e.target as HTMLElement;
@@ -162,7 +171,16 @@ export const ProductCard = memo(
                   height={20}
                   loading="lazy"
                 />
-                <span className="font-bold">{product.price ?? 0}</span>
+                {hasDiscount ? (
+                  <span className="flex items-center gap-1.5">
+                    <span className="font-bold">{product.discountedPrice}</span>
+                    <span className="line-through text-muted-foreground text-sm font-medium opacity-80">
+                      {product.price}
+                    </span>
+                  </span>
+                ) : (
+                  <span className="font-bold">{product.price ?? 0}</span>
+                )}
               </Badge>
 
               {product.productCategory?.label && (
