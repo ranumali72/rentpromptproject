@@ -205,6 +205,58 @@ export function track(event: string, props: Props = {}, opts?: TrackOptions): vo
   if (meta) toMeta(meta, p, opts?.eventId)
 }
 
+// ── Meta catalogue events (Pixel-only) ────────────────────────────────────────
+// Fire ViewContent / AddToCart with catalogue product data so Meta can match the
+// item to real on-site activity — this is what drives the Commerce-Manager
+// "catalogue match rate" (Product views / adds to cart / purchases).
+//
+// These hit the Pixel DIRECTLY rather than routing through track(): PostHog/GA4
+// already receive the richer internal events (PRODUCT_PAGE_VIEWED, …) from the
+// server, so going through track() here would just double-count them.
+//
+// ⚠️  `contentIds` MUST exactly equal the item ids (retailer_id / "Content ID"
+//     column in Commerce Manager) of the catalogue items, and contentType MUST be
+//     'product'. Any mismatch → 0% match rate even though events are flowing.
+export interface MetaCatalogParams {
+  /** The catalogue item id(s) — must match the catalogue's retailer_id. */
+  contentIds: string[]
+  contentName?: string
+  /** Numeric price (not paise). Sent so Meta never flags value/currency missing. */
+  value?: number
+  currency?: string
+  /** Optional dedup id (pass the order id on Purchase-adjacent events). */
+  eventId?: string
+}
+
+function fireMetaCatalog(event: 'ViewContent' | 'AddToCart', p: MetaCatalogParams): void {
+  if (typeof window === 'undefined') return
+  try {
+    const fbq = (window as any).fbq
+    if (typeof fbq !== 'function') return
+    const params = {
+      content_type: 'product',
+      content_ids: p.contentIds,
+      content_name: p.contentName ?? '',
+      value: p.value ?? 0,
+      currency: p.currency ?? 'INR',
+    }
+    if (p.eventId) fbq('track', event, params, { eventID: p.eventId })
+    else fbq('track', event, params)
+  } catch {
+    /* never break the UI */
+  }
+}
+
+/** Meta ViewContent for a catalogue item. Call on product/app detail pages. */
+export function metaViewContent(p: MetaCatalogParams): void {
+  fireMetaCatalog('ViewContent', p)
+}
+
+/** Meta AddToCart for a catalogue item. Call on the Buy / Add-to-cart click. */
+export function metaAddToCart(p: MetaCatalogParams): void {
+  fireMetaCatalog('AddToCart', p)
+}
+
 /** Tie events to a user across PostHog + Clarity. Call after login. */
 export function identify(userId: string, props?: Props): void {
   if (!userId || typeof window === 'undefined') return

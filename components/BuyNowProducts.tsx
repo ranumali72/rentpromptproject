@@ -19,6 +19,7 @@ import { ShoppingCartIcon } from "@heroicons/react/outline";
 import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
 import ProductEnrollmentModal from "@/components/ProductEnrollmentModal";
 import { useUser } from "@/app/context/UserContext";
+import { metaAddToCart } from "@/lib/analytics";
 
 type BuyNowButtonSize = "xl" | "lg" | "md" | "sm" | "fit";
 
@@ -75,10 +76,25 @@ const BuyNowProducts = ({
   const handleBuyNow = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    
-    const productPrice = typeof (product as any).discountedPrice === 'number' && (product as any).discountedPrice >= 0 && (product as any).discountedPrice < (product.price || 0) 
-      ? (product as any).discountedPrice 
-      : (product.price ?? 0);
+
+    const productPrice =
+      typeof (product as any).discountedPrice === "number"
+        ? (product as any).discountedPrice
+        : (product.price ?? 0);
+
+    // Meta catalogue AddToCart — buy-intent signal for the catalogue match.
+    // content_ids MUST equal this product's EXISTING Content ID in the Meta
+    // catalogue (metaContentId, e.g. RP014). Fire only when set, so only
+    // products send events (no catalogue changes → running ads untouched).
+    const metaContentId = (product as any).metaContentId as string | undefined;
+    if (metaContentId) {
+      metaAddToCart({
+        contentIds: [metaContentId],
+        contentName: product.name,
+        value: productPrice,
+        currency: "INR",
+      });
+    }
 
     if (activeUser) {
       // Logged-in user: existing credit-based flow

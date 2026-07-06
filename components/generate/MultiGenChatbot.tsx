@@ -335,6 +335,12 @@ export const MultiGenChatbot = ({
   const setIsInFullChatMode = useSetIsInFullChatMode();
   const backgroundGenIdRef = useRef<string | null>(null);
   const autoGenStartedRef = useRef(false);
+  // Guards the landing-bar → /generate/ai-chat redirect below (handleGenerateWrapper).
+  // Unlike handleGenerate, that branch never flips `isGenerating`, so the Send button/
+  // Enter key stay live for the whole router.push() transition — a double-click or a
+  // held Enter key can fire it twice, producing two redirected navigations and, in turn,
+  // two independent auto-gen effect runs (duplicate prompt bubble + duplicate request).
+  const isRedirectingToChatRef = useRef(false);
   const intendedModelSlugRef = useRef<string | null>(null);
   const pendingRedirectSettingsRef = useRef<Record<string, any> | null>(null);
 
@@ -1657,7 +1663,17 @@ export const MultiGenChatbot = ({
 
     // ── All media is already uploaded (pre-upload on selection) ──────────────
     // Read the pre-uploaded permanent URLs from the hook. No upload happens here.
-    const uploadedImageUrlsRef = { current: uploadedImageUrls as string[] };
+    // Prefer `overrideImages` when the caller passed it (the /generate → /generate/ai-chat
+    // redirect restore path): those are already-uploaded URLs pulled from sessionStorage
+    // into a fresh mount, and mediaState's own `images`/`uploadedImageUrls` never actually
+    // reflects them (the restore code mutates the hook's array directly instead of calling
+    // its setter, so React never re-renders with it) — without this, the redirect path
+    // silently sends zero images to the model even though they were "attached" in the UI.
+    const uploadedImageUrlsRef = {
+      current: (
+        overrideImages && overrideImages.length > 0 ? overrideImages : uploadedImageUrls
+      ) as string[],
+    };
     const uploadedStartFrameRef = { current: uploadedStartFrameUrl as string | null };
     const uploadedEndFrameRef = { current: uploadedEndFrameUrl as string | null };
 
@@ -2898,6 +2914,9 @@ export const MultiGenChatbot = ({
     }
 
     if (!isChatActive) {
+      if (isRedirectingToChatRef.current) return;
+      isRedirectingToChatRef.current = true;
+
       const settingsToPersist =
         modelSettings && Object.keys(modelSettings).length > 0
           ? modelSettings
@@ -2924,7 +2943,10 @@ export const MultiGenChatbot = ({
 
       // requireAuth handles all cases: logged in, stale token, loading, logged out.
       // It opens the sign-in modal when the user is definitively not authenticated.
-      if (!requireAuth("signin")) return;
+      if (!requireAuth("signin")) {
+        isRedirectingToChatRef.current = false;
+        return;
+      }
 
       // Validate required image/video BEFORE redirecting
       if (selectedModel) {
@@ -2942,18 +2964,21 @@ export const MultiGenChatbot = ({
           toast.error(
             "Image and video both are required. Please upload both to continue.",
           );
+          isRedirectingToChatRef.current = false;
           return;
         }
         if (needsImage) {
           toast.error(
             "This model requires an image. Please upload an image to continue.",
           );
+          isRedirectingToChatRef.current = false;
           return;
         }
         if (needsVideo) {
           toast.error(
             "This model requires a video. Please upload a video to continue.",
           );
+          isRedirectingToChatRef.current = false;
           return;
         }
       }
@@ -2976,13 +3001,22 @@ export const MultiGenChatbot = ({
         sessionStorage.removeItem("pendingGenerateSettings");
       }
 
-      // Store attached images in sessionStorage (can't pass via URL)
-      if (attachedImages.length > 0) {
-        sessionStorage.setItem(
-          "pendingChatImages",
-          JSON.stringify(attachedImages),
-        );
-        params.set("hasImages", "true");
+      // Store attached images in sessionStorage (can't pass via URL). Persist the
+      // already-uploaded URLs, not the raw base64 local previews in `attachedImages` —
+      // previews are large enough (esp. with several images attached) to blow past
+      // sessionStorage's ~5-10MB quota, and the restore logic below only re-hydrates
+      // http(s) URLs anyway.
+      if (uploadedImageUrls.length > 0) {
+        try {
+          sessionStorage.setItem(
+            "pendingChatImages",
+            JSON.stringify(uploadedImageUrls),
+          );
+          params.set("hasImages", "true");
+        } catch (e) {
+          console.error("Failed to save images to session storage:", e);
+          toast.error("Images are too large to carry over automatically. Please re-attach them.");
+        }
       }
 
       // Store attached files in sessionStorage

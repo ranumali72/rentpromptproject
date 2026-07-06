@@ -596,8 +596,11 @@ const TestRunPanel: React.FC<Props> = ({
         return;
       }
 
-      if (!res.ok || data?.error || data?.message || data?.success === false) {
-        const friendly = data?.message || toFriendlyError(data?.error);
+      // Note: `data?.message` is NOT a failure signal — every successful runRapp
+      // response also sets `message: 'Rapp run successfully'`. Only `error` and
+      // `success === false` (and a non-2xx status) indicate an actual failure.
+      if (!res.ok || data?.error || data?.success === false) {
+        const friendly = toFriendlyError(data?.error);
         toast.error(friendly);
         setError(friendly);
         setLoading(false);
