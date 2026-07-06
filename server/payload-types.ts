@@ -68,6 +68,8 @@ export interface User {
     | null;
   rapps?: (string | Rapp)[] | null;
   profileImage?: string | Media | null;
+  externalProfileImage?: string | null;
+  profileImageUrl?: string | null;
   coverImage?: string | Media | null;
   genInfo?: {
     education?: string | null;

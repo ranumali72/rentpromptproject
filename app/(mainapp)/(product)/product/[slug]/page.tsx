@@ -223,7 +223,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   const userName = (product.user as any)?.user_name;
   const userImage = getProfileImageUrl((product.user as any)?.profileImage);
-  const likes = product?.likesCount || 0;
+  // Cached fallback count from the (CDN-cached) product payload; refreshed below
+  // from the uncached my-likes endpoint so it stays in sync with the listing.
+  let likes = product?.likesCount || 0;
 
   // ── SEO: server-rendered, crawlable content + structured data ───────────────
   // The interactive product UI ships as a client-only island (ssr:false), so we
@@ -308,6 +310,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
         isInitiallyLiked = Array.isArray(likeJson?.likedIds)
           ? likeJson.likedIds.map(String).includes(String(product.id))
           : false;
+        const freshCount = likeJson?.counts?.[String(product.id)];
+        if (typeof freshCount === "number") likes = freshCount;
       }
     } catch (error) {
       console.error("Error fetching product like state in Page:", error);

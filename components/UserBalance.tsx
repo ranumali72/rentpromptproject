@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { useCoinBalance } from "@/lib/userStore";
+import { useCoinBalance, useBalanceLoaded } from "@/lib/userStore";
 import { Button } from "./ui/button";
 
 const formatBalance = (balance: number): string => {
@@ -13,6 +13,7 @@ const formatBalance = (balance: number): string => {
 
 const UserBalance = () => {
   const coinBalance = useCoinBalance();
+  const balanceLoaded = useBalanceLoaded();
   const [animate, setAnimate] = useState(false);
   const previousBalanceRef = useRef<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -61,6 +62,7 @@ const UserBalance = () => {
   width={28}
   height={28}
   alt="Coin"
+  className={cn("transition-transform", !balanceLoaded && "animate-spin-slow")}
 />
 
 
@@ -73,7 +75,15 @@ const UserBalance = () => {
   animate && "animate-glow"
 )}
 >
-  {formatBalance(coinBalance)}
+  {balanceLoaded ? (
+    formatBalance(coinBalance)
+  ) : (
+    // Loading: shimmer bar in place of the number (the coin spins beside it)
+    <span
+      className="inline-block h-5 w-9 rounded-md bg-white/25 animate-pulse"
+      aria-label="Loading balance"
+    />
+  )}
   <ChevronRight className="text-white ml-[2px] h-6 w-6" />
 </span>
 

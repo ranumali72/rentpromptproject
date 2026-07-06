@@ -22,7 +22,7 @@ import {
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import { useRedirectToSignIn } from "./utils/redirectToSignIn";
 import { useUser } from "@/app/context/UserContext";
-import { setCachedLike } from "@/hooks/useMyLikes";
+import { setCachedLike, setCachedLikeCount } from "@/hooks/useMyLikes";
 
 interface GlobalCardProps {
   // Common fields
@@ -287,6 +287,14 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     setIsLiked(initialIsLiked);
   }, [initialIsLiked]);
 
+  // Keep the displayed count in sync when the parent passes a new value (fresh
+  // fetch or a cached like-count override). Without this, likeCount stays frozen
+  // at its initial useState value, so the heart can flip via `initialIsLiked`
+  // while the number lags behind on back-navigation.
+  useEffect(() => {
+    setLikeCount(likes ?? likes_length ?? 0);
+  }, [likes, likes_length]);
+
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -351,7 +359,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
       // Keep the my-likes cache in sync so other lists reflect the new state.
       if (!isBlog && activeUser?.id) {
-        setCachedLike(isProduct ? "products" : "rapps", activeUser.id, id, body.isLikeUpdated);
+        const likeCollection = isProduct ? "products" : "rapps";
+        setCachedLike(likeCollection, activeUser.id, id, body.isLikeUpdated);
+        setCachedLikeCount(likeCollection, id, body.likeCount);
       }
 
       if (onLikeChange && activeUser?.id) {
@@ -708,13 +718,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       className={cn(
                         "z-10 flex items-center bg-transparent rounded-full text-xs font-medium transition-all duration-200",
                         "backdrop-blur-sm hover:bg-black/80",
-                        isLiked ? "text-red-400" : "text-white",
+                        isLiked ? "text-red-500" : "text-white",
                         loading && "opacity-50 cursor-not-allowed",
                         likeCount === 0 ? "p-1 gap-0 ml-1" : "gap-1 px-2 py-1"
                       )}
                     >
                       <Heart
-                        className={cn("w-3 h-3", isLiked && "fill-red-400")}
+                        className={cn("w-3 h-3", isLiked && "fill-red-500 text-red-500")}
                       />
                       {likeCount > 0 && (
                         <span className="font-medium text-white text-xs">
@@ -734,7 +744,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     className={cn(
                       "absolute bottom-1 right-2 z-10 flex items-center rounded-full text-xs font-semibold transition-all duration-200",
                       "backdrop-blur-sm hover:bg-black/80 bg-black/60 border border-white/10 shadow-sm",
-                      isLiked ? "text-red-400" : "text-white",
+                      isLiked ? "text-red-500" : "text-white",
                       loading && "opacity-50 cursor-not-allowed",
                       (likeCount === 0) ? "p-1.5 gap-0" : "gap-1.5 px-2.5 py-1"
                     )}

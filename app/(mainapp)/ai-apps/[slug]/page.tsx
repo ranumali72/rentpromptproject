@@ -1,3 +1,4 @@
+import { cache } from "react";
 import dynamic from "next/dynamic";
 import { notFound, permanentRedirect } from "next/navigation";
 import Loader from "@/components/Loader";
@@ -19,30 +20,40 @@ interface PageProps {
     slug: string;
   };
 }
+
+const getRappBySlug = cache(async (slug: string) => {
+  const nextCookies = cookies();
+  const res = await fetch(
+    `${
+      process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
+    }/api/rapps/getRappSlug/${slug.toLowerCase()}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: nextCookies.toString(),
+      },
+      cache: "no-store",
+    }
+  );
+  return {
+    ok: res.ok,
+    status: res.status,
+    data: res.ok ? await res.json() : null,
+  };
+});
+
 export async function generateMetadata({
   params: { slug },
 }: PageProps): Promise<Metadata> {
   let rapp = null;
 
   try {
-    const nextCookies = cookies();
-    const res = await fetch(
-      `${
-        process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
-      }/api/rapps/getRappSlug/${slug.toLowerCase()}?_m=1`,
-      {
-        method: "GET",
-        headers: { 
-          "Content-Type": "application/json",
-          "Cookie": nextCookies.toString(),
-        },
-        cache: "no-store",
-      }
-    );
+    const result = await getRappBySlug(slug);
 
-    if (!res.ok) {
+    if (!result.ok) {
       console.error(
-        `Failed to fetch metadata for slug: ${slug}, status: ${res.status}`
+        `Failed to fetch metadata for slug: ${slug}, status: ${result.status}`
       );
       return {
         title: "App Not Found",
@@ -50,7 +61,7 @@ export async function generateMetadata({
       };
     }
 
-    rapp = await res.json();
+    rapp = result.data;
   } catch (error) {
     if ((error as any)?.digest?.startsWith("NEXT_REDIRECT")) throw error;
     console.error("Error fetching rapp data:", error);
@@ -76,29 +87,16 @@ const Page = async ({ params: { slug } }: PageProps) => {
   let creatorApps: any[] = [];
 
   try {
-    // First fetch the rapp to get its ID
-    const rappRes = await fetch(
-      `${
-        process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
-      }/api/rapps/getRappSlug/${slug.toLowerCase()}?_p=1`,
-      {
-        method: "GET",
-        headers: { 
-          "Content-Type": "application/json",
-          "Cookie": nextCookies.toString(),
-        },
-        cache: "no-store",
-      }
-    );
+    const rappResult = await getRappBySlug(slug);
 
-    if (!rappRes.ok) {
+    if (!rappResult.ok) {
       console.error(
-        `Failed to fetch rapp for page: ${slug}, status: ${rappRes.status}`
+        `Failed to fetch rapp for page: ${slug}, status: ${rappResult.status}`
       );
       return notFound();
     }
 
-    rapp = await rappRes.json();
+    rapp = rappResult.data;
 
     // Extract creator info for parallel fetching
     const resolveCreatorId = (creatorField: any): string | null => {
@@ -223,14 +221,16 @@ const Page = async ({ params: { slug } }: PageProps) => {
     .filter(Boolean) as string[];
 
   const likesArray = Array.isArray(rapp.likes) ? rapp.likes : [];
-  const likes =
+  // Cached fallback count from the (CDN-cached) rapp payload.
+  let likes =
     typeof (rapp as any).likesCount === "number"
       ? (rapp as any).likesCount
       : likesArray.length;
   const userId = user?.id ?? null;
 
-  // Per-user liked state is no longer shipped on the (cached) rapp payload.
-  // Fetch it separately from the uncached my-likes endpoint with the user cookie.
+  // Per-user liked state AND the live count are no longer shipped on the (cached)
+  // rapp payload. Fetch both from the uncached my-likes endpoint with the user
+  // cookie so the heart and number stay in sync with the listing (blog-style).
   let isInitiallyLiked = false;
   if (userId) {
     try {
@@ -251,6 +251,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
         isInitiallyLiked = Array.isArray(likeJson?.likedIds)
           ? likeJson.likedIds.map(String).includes(String(rapp.id))
           : false;
+        const freshCount = likeJson?.counts?.[String(rapp.id)];
+        if (typeof freshCount === "number") likes = freshCount;
       }
     } catch (error) {
       console.error("Error fetching rapp like state in Page:", error);

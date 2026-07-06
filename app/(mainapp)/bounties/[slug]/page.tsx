@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { cache } from 'react'
 import Link from 'next/link'
 import {
   Users,
@@ -46,10 +46,15 @@ async function fetchBountyData(url: string, token?: string) {
   return await response.json()
 }
 
+const getBountyData = cache(async (slug: string, token?: string) => {
+  const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/getBountyData/${slug}?depth=2`
+  return await fetchBountyData(url, token)
+})
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   try {
-    const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/getBountyData/${params.slug}?_m=1&depth=2`
-    const result = await fetchBountyData(url)
+    const token = cookies().get('payload-token')?.value
+    const result = await getBountyData(params.slug, token)
     const bountyData = result?.data
     return generatePageMetadata({ data: bountyData, type: 'bounties', slug: params?.slug })
   } catch {
@@ -110,8 +115,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
   let bounty: any
   let responseData: any
   try {
-    const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/getBountyData/${slug}?_p=1&depth=2`
-    responseData = await fetchBountyData(url, payloadToken?.value)
+    responseData = await getBountyData(slug, payloadToken?.value)
     bounty = responseData?.data
   } catch (error) {
     if ((error as Error).message === 'Bounty not found') notFound()

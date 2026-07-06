@@ -166,7 +166,7 @@ const Step1ModelSelection: React.FC<Props> = ({
 
   useEffect(() => {
     onValidationChange(!!formData.type && !!formData.model);
-  }, [formData.type, formData.model, onValidationChange]);
+  }, [formData.type, formData.model]);
 
   const pickType = (v: string) => {
     setFormData((p: any) => ({

@@ -10,7 +10,7 @@ import { PageHeader, SectionDivider } from "./ui/typography";
 import GlobalCard from "@/app/card";
 import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
 import { Badge } from "./ui/badge";
-import { useMyLikes } from "@/hooks/useMyLikes";
+import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
 
 interface RappReelProps {
   title: string;
@@ -338,7 +338,7 @@ const RappReel = (props: RappReelProps) => {
                     modelType={rapp.modelType}
                     modelName={modelNameValue}
                     isFeatured={rapp.isFeatured}
-                    likes={resolvedLikesCount}
+                    likes={getCachedLikeCount("rapps", rapp.id) ?? resolvedLikesCount}
                     isLiked={likedSet.has(String(rapp.id))}
                     rating={derivedRating}
                     href={`/ai-apps/${rapp.slug}`}

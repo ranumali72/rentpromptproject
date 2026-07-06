@@ -74,14 +74,21 @@ export function useMyLikes(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ids: missing }),
     })
-      .then((r) => (r.ok ? r.json() : { likedIds: [] }))
-      .then((data: { likedIds?: string[] }) => {
+      .then((r) => (r.ok ? r.json() : { likedIds: [], counts: {} }))
+      .then((data: { likedIds?: string[]; counts?: Record<string, number> }) => {
         if (cancelled) return;
         const liked = new Set((data?.likedIds ?? []).map(String));
         for (const id of missing) {
           const isLiked = liked.has(id);
           likeCache.set(cacheKey(collection, userId, id), isLiked);
           if (isLiked) known.add(id);
+        }
+        // Seed the shared count cache with the server's LIVE counts so lists show
+        // a fresh number despite the CDN-cached list payload (see setCachedLikeCount).
+        if (data?.counts) {
+          for (const [id, count] of Object.entries(data.counts)) {
+            setCachedLikeCount(collection, id, count);
+          }
         }
         setLikedSet(new Set(known));
       })
@@ -111,4 +118,29 @@ export function setCachedLike(
 ) {
   if (!userId) return;
   likeCache.set(cacheKey(collection, userId, String(id)), liked);
+}
+
+// Authoritative like-count overrides, set after a like/unlike toggle. The public
+// list endpoints are CDN-cached (s-maxage), so the count they ship can lag behind
+// a fresh like. Lists prefer this override (when present) so the count reflects
+// the user's own action immediately on back-navigation, without a refetch.
+// key = `${collection}:${id}` -> count
+const likeCountCache = new Map<string, number>();
+const countKey = (collection: LikeCollection, id: string) =>
+  `${collection}:${id}`;
+
+export function setCachedLikeCount(
+  collection: LikeCollection,
+  id: string | number,
+  count: number | undefined | null,
+) {
+  if (count === undefined || count === null || Number.isNaN(count)) return;
+  likeCountCache.set(countKey(collection, String(id)), count);
+}
+
+export function getCachedLikeCount(
+  collection: LikeCollection,
+  id: string | number,
+): number | undefined {
+  return likeCountCache.get(countKey(collection, String(id)));
 }
