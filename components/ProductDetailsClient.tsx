@@ -22,6 +22,7 @@ import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { BackButton } from "./ui/helper/backbutton";
 import dynamic from "next/dynamic";
 import { useTrackView } from "@/app/hooks/use-track-view";
+import { metaViewContent } from "@/lib/analytics";
 const ProductShareButton = dynamic(() => import("./ProductShareButton"), {
   ssr: false,
 });
@@ -121,6 +122,23 @@ const ProductDetailsClient = ({
     type: "products",
     enabled: !isOwner, // Don't track owner's own views
   });
+
+  // Meta catalogue ViewContent — feeds the Commerce-Manager catalogue match rate.
+  // content_ids MUST equal this product's EXISTING Content ID in the Meta
+  // catalogue (e.g. RP014), stored on the product as metaContentId. We fire only
+  // when it's set, so ONLY catalogue products send events (no noise, no catalogue
+  // changes) — this fixes 0% match rate without touching your running ads.
+  useEffect(() => {
+    const metaContentId = (product as any).metaContentId as string | undefined;
+    if (!metaContentId) return;
+    metaViewContent({
+      contentIds: [metaContentId],
+      contentName: product.name ?? undefined,
+      value: Number(product.price) || 0,
+      currency: "INR",
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product.id]);
 
   const normalizeCategoryValue = (value: unknown): string | null => {
     if (!value) return null;
