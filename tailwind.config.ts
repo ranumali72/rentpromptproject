@@ -252,6 +252,7 @@ module.exports = {
         wave: "wave 2s infinite",
         glow: "glow 0.8s ease-in-out",
         rotateY: "spin 0.6s ease-in-out",
+        "spin-slow": "spin 1.8s linear infinite",
       },
     },
   },

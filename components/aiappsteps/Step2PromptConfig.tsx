@@ -509,7 +509,6 @@ const Step2PromptConfig: React.FC<Props> = ({
     formData.mediaCapabilities,
     isSpecial,
     selectedModel,
-    onValidationChange,
   ]);
 
   // Stable callback — updating a prompt field and syncing its $$variables
