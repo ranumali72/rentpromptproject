@@ -99,7 +99,7 @@ const LikeButton = ({
   return (
     <div
       data-nprogress-disable
-      className="inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-3 py-2 sm:px-3 sm:py-1.5 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 cursor-pointer "
+      className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border bg-transparent px-4 sm:h-9 sm:px-3 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 cursor-pointer"
       onClick={handleLikeClick}
     >
       <Heart

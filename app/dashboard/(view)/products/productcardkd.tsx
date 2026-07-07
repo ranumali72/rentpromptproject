@@ -4,7 +4,7 @@ import React, { memo, useCallback, useMemo } from "react";
 import Image from "next/image";
 import { DotsHorizontalIcon } from "@radix-ui/react-icons";
 import { Badge } from "@/components/ui/badge";
-import { BellRing, Link, Pencil } from "lucide-react";
+import { Link, Pencil } from "lucide-react";
 import ImageSlider from "@/components/ImageSlider";
 import ActionBtn from "@/components/ui/dashboard/actionbtn";
 import { getStatusColorClass } from "@/lib/utils";
@@ -84,6 +84,15 @@ export const ProductCard = memo(
       [product.approvedForSale],
     );
 
+    // ✅ Show discounted price (with original struck through) when a valid discount exists
+    const hasDiscount = useMemo(
+      () =>
+        typeof product.discountedPrice === "number" &&
+        product.discountedPrice >= 0 &&
+        product.discountedPrice < (product.price ?? 0),
+      [product.discountedPrice, product.price],
+    );
+
     const handleClick = useCallback(
       (e: React.MouseEvent) => {
         const target = e.target as HTMLElement;
@@ -92,15 +101,6 @@ export const ProductCard = memo(
         }
       },
       [product.slug, onProductClick],
-    );
-
-    const handleBellClickLocal = useCallback(
-      (e: React.MouseEvent) => {
-        if (product.adminReview) {
-          onBellClick(e, product.adminReview);
-        }
-      },
-      [product.adminReview, onBellClick],
     );
 
     return (
@@ -149,17 +149,6 @@ export const ProductCard = memo(
                   </div>
                 </div>
               </div>
-
-              {/* Admin Review Notification */}
-              {product.adminReview && (
-                <button
-                  className="cursor-pointer hover:bg-accent/40 rounded-full p-2"
-                  onClick={handleBellClickLocal}
-                  aria-label="View admin review"
-                >
-                  <BellRing size={18} />
-                </button>
-              )}
             </div>
           </div>
 
@@ -182,7 +171,16 @@ export const ProductCard = memo(
                   height={20}
                   loading="lazy"
                 />
-                <span className="font-bold">{product.price ?? 0}</span>
+                {hasDiscount ? (
+                  <span className="flex items-center gap-1.5">
+                    <span className="font-bold">{product.discountedPrice}</span>
+                    <span className="line-through text-muted-foreground text-sm font-medium opacity-80">
+                      {product.price}
+                    </span>
+                  </span>
+                ) : (
+                  <span className="font-bold">{product.price ?? 0}</span>
+                )}
               </Badge>
 
               {product.productCategory?.label && (

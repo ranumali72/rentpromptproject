@@ -11,6 +11,11 @@ import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useGuestCountry } from "@/app/hooks/use-guest-country";
+import {
+    formatGuestPrice,
+    guestCurrencyForCountry,
+} from "@/lib/utils/guestCurrency";
 
 // List of common disposable/temporary email domains to block
 const DISPOSABLE_EMAIL_DOMAINS = [
@@ -47,7 +52,6 @@ const isValidEmail = (email: string): boolean => {
 
 // Zod validator for product enrollment
 const ProductEnrollValidator = z.object({
-    name: z.string().min(2, { message: 'Name must be at least 2 characters' }),
     email: z.string()
         .email({ message: 'Invalid email address' })
         .refine(isValidEmail, { message: 'Please use a valid personal or work email. Temporary emails are not allowed.' }),
@@ -77,6 +81,12 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
 }) => {
     const [loading, setLoading] = useState(false);
     const router = useRouter();
+
+    // Guests only reach this modal (logged-in users use the credits flow), so
+    // localize the displayed price by location: India → INR, elsewhere → USD.
+    // Display-only — the underlying order/payment amount is unchanged.
+    const visitorCountry = useGuestCountry(true);
+    const guestCurrency = guestCurrencyForCountry(visitorCountry);
 
     const {
         register,
@@ -108,7 +118,7 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
                 productPrice: String(product.price ?? 0),
                 productImage: product.image || "",
                 productSlug: product.slug || "",
-                userName: formData.name,
+                userName: "",
                 userEmail: formData.email,
                 userPhone: cleanPhone,
             });
@@ -128,7 +138,7 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    name: formData.name,
+                    name: "",
                     email: formData.email,
                     phone: cleanPhone,
                 }),
@@ -176,7 +186,9 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
                         <div className="space-y-2 mt-2">
                             <p className="font-semibold">{product.name}</p>
                             {product.price > 0 && (
-                                <p className="text-lg font-bold text-primary">₹{product.price}</p>
+                                <p className="text-lg font-bold text-white">
+                                    {formatGuestPrice(product.price, guestCurrency)}
+                                </p>
                             )}
                             <p className="text-sm">
                                 {product.price === 0
@@ -188,20 +200,6 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="name">Full Name *</Label>
-                        <Input
-                            id="name"
-                            type="text"
-                            placeholder="Enter your full name"
-                            {...register("name")}
-                            disabled={loading}
-                        />
-                        {errors.name && (
-                            <p className="text-sm text-red-500">{errors.name.message}</p>
-                        )}
-                    </div>
-
                     <div className="space-y-2">
                         <Label htmlFor="email">Email Address *</Label>
                         <Input
@@ -231,20 +229,20 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
                         )}
                     </div>
 
-                    <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
+                    <DialogFooter className="flex-row justify-end gap-2">
                         <Button
                             type="button"
                             variant="outline"
                             onClick={onClose}
                             disabled={loading}
-                            className="w-full sm:w-auto"
+                            className="w-auto"
                         >
                             Cancel
                         </Button>
                         <Button
                             type="submit"
                             disabled={loading}
-                            className="w-full sm:w-auto"
+                            className="w-auto"
                         >
                             {loading ? (
                                 <>

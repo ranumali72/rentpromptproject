@@ -2,7 +2,10 @@ import React, { Suspense } from "react";
 import Container from "@/components/ui/container";
 import dynamic from "next/dynamic";
 import { Metadata } from "next";
-import BlogChild from "./components/BlogChild";
+import BlogChild, {
+  BlogHeroSkeleton,
+  BlogListSkeleton,
+} from "./components/BlogChild";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 import CrawlableLinks, {
@@ -158,9 +161,7 @@ const App = async () => {
       </h1>
       <CrawlableLinks heading="All blog posts" links={blogLinks} />
       <section className="w-full rounded-md overflow-hidden max-w-full relative">
-        <Suspense
-          fallback={<div className="h-96 w-full bg-gray-200 animate-pulse" />}
-        >
+        <Suspense fallback={<BlogHeroSkeleton />}>
           <DynamicSquareBackground
             buttonHref="/dashboard/create/blog"
             buttonHref1="https://discord.gg/kPkYbzMvN3"
@@ -175,9 +176,7 @@ const App = async () => {
           />
         </Suspense>
       </section>
-      <Suspense
-        fallback={<div className="h-64 w-full bg-gray-200 animate-pulse" />}
-      >
+      <Suspense fallback={<BlogListSkeleton />}>
         <BlogChild />
       </Suspense>
     </Container>
