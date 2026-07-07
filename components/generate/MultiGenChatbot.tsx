@@ -4672,7 +4672,7 @@ export const MultiGenChatbot = ({
               !activeChatId &&
               !isLoadingMessages && (
                 <div className="absolute bottom-0 inset-x-0 z-10 pointer-events-none">
-                  <div className="pointer-events-auto px-3 pb-2">
+                  <div className="pointer-events-auto px-3">
                     {/* Mobile Free tier pill — above the input */}
                     <div className="flex md:hidden justify-center w-full mb-3 pointer-events-auto min-h-[28px]">
                       {showFreeTierStrip && (
