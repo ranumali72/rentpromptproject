@@ -3192,6 +3192,18 @@ export const MultiGenChatbot = ({
   // Landing-bar mode: render ONLY the input bar fixed at the bottom of the page.
   // All state/hooks above are still initialised so model loading, surprise-me, etc. work.
   if (landingBar) {
+    // Whether the desktop free-tier strip renders directly under the input.
+    // When it doesn't, an equal-height empty placeholder takes its place so the
+    // input stays at the exact same position either way. The input drops its
+    // bottom margin on desktop (md:mb-0) so it sits flush on the strip/placeholder.
+    const showFreeTierStrip = !!(
+      checkUser &&
+      checkUser?.isVerified &&
+      ((activeTab === "text" &&
+        (checkUser?.freeTextTokensUsed || 0) < 100000) ||
+        (activeTab === "image" &&
+          (checkUser?.freeImageGenerationsUsed || 0) < 2))
+    );
     return (
       <div
         className="fixed -bottom-3 md:-bottom-1 left-0 right-0 lg:left-[180px] z-50 px-3"
@@ -3231,14 +3243,9 @@ export const MultiGenChatbot = ({
               </div>
             )}
         </div>
-        <ChatInputArea {...chatInputAreaProps} className="mb-4" />
+        <ChatInputArea {...chatInputAreaProps} className="mb-4 md:mb-0" />
         {/* Desktop Free tier strip — black bar below the input */}
-        {checkUser &&
-        checkUser?.isVerified &&
-        ((activeTab === "text" &&
-          (checkUser?.freeTextTokensUsed || 0) < 100000) ||
-          (activeTab === "image" &&
-            (checkUser?.freeImageGenerationsUsed || 0) < 2)) ? (
+        {showFreeTierStrip ? (
           <div className="hidden md:flex max-w-3xl mx-auto w-full bg-background/95 backdrop-blur-2xl border-x border-b border-white/[0.05] items-center justify-center gap-4 py-1 mb-0 rounded-b-xl min-h-[24px]">
             {activeTab === "text" && (
               <div className="inline-flex items-center gap-1.5 text-xs">
@@ -4753,7 +4760,7 @@ export const MultiGenChatbot = ({
                 </div>
                 <ChatInputArea
                   {...chatInputAreaProps}
-                  className="flex-none mb-4 pt-2 px-3 md:px-0"
+                  className="flex-none mb-4 md:mb-0 pt-2 px-3 md:px-0"
                 />
                 {/* Desktop Free tier strip — black bar below the input */}
                 <div className="hidden md:block flex-none px-0 mb-0">
