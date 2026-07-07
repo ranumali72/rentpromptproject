@@ -76,20 +76,17 @@ const BuyNowProducts = ({
   const handleBuyNow = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-
     const productPrice =
       typeof (product as any).discountedPrice === "number"
         ? (product as any).discountedPrice
         : (product.price ?? 0);
 
-    // Meta catalogue AddToCart — buy-intent signal for the catalogue match.
-    // content_ids MUST equal this product's EXISTING Content ID in the Meta
-    // catalogue (metaContentId, e.g. RP014). Fire only when set, so only
-    // products send events (no catalogue changes → running ads untouched).
-    const metaContentId = (product as any).metaContentId as string | undefined;
-    if (metaContentId) {
+    // Meta catalogue AddToCart — buy-intent signal for the catalogue match rate.
+    // content_ids = the Payload product.id, which is also this item's Content ID
+    // (retailer_id) in the Meta catalogue.
+    if (product.id) {
       metaAddToCart({
-        contentIds: [metaContentId],
+        contentIds: [String(product.id)],
         contentName: product.name,
         value: productPrice,
         currency: "INR",

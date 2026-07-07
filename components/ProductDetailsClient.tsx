@@ -155,15 +155,13 @@ const ProductDetailsClient = ({
   });
 
   // Meta catalogue ViewContent — feeds the Commerce-Manager catalogue match rate.
-  // content_ids MUST equal this product's EXISTING Content ID in the Meta
-  // catalogue (e.g. RP014), stored on the product as metaContentId. We fire only
-  // when it's set, so ONLY catalogue products send events (no noise, no catalogue
-  // changes) — this fixes 0% match rate without touching your running ads.
+  // content_ids = the permanent Payload product.id, which is also set as this
+  // item's Content ID (retailer_id) in the Meta catalogue. product.id never
+  // changes, so the two can't drift.
   useEffect(() => {
-    const metaContentId = (product as any).metaContentId as string | undefined;
-    if (!metaContentId) return;
+    if (!product.id) return;
     metaViewContent({
-      contentIds: [metaContentId],
+      contentIds: [String(product.id)],
       contentName: product.name ?? undefined,
       value: Number(product.price) || 0,
       currency: "INR",
