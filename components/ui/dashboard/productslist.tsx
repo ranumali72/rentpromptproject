@@ -51,6 +51,7 @@ interface Product {
   name?: string;
   description?: string;
   price: number;
+  discountedPrice?: number;
   category?: string;
   // product_type?: string;
   approvedForSale?: string;
@@ -120,6 +121,15 @@ const ProductCard = memo(
     const statusColorClass = useMemo(() => {
       return getStatusColorClass(product.approvedForSale, "approvedForSale");
     }, [product.approvedForSale]);
+
+    // Show discounted price (with original struck through) when a valid discount exists
+    const hasDiscount = useMemo(() => {
+      return (
+        typeof product.discountedPrice === "number" &&
+        product.discountedPrice >= 0 &&
+        product.discountedPrice < (product.price ?? 0)
+      );
+    }, [product.discountedPrice, product.price]);
 
     const handleClick = useCallback(
       (e: React.MouseEvent) => {
@@ -201,7 +211,7 @@ const ProductCard = memo(
                 )}
               </div>
               {/* Admin Review Notification */}
-              {product.adminReview && (
+              {/* {product.adminReview && (
                 <button
                   className="cursor-pointer hover:bg-accent/40 rounded-full p-2"
                   onClick={handleBellClickLocal}
@@ -209,7 +219,7 @@ const ProductCard = memo(
                 >
                   <BellRing size={18} />
                 </button>
-              )}
+              )} */}
             </div>
           </div>
 
@@ -232,7 +242,16 @@ const ProductCard = memo(
                   height={20}
                   loading="lazy"
                 />
-                <span className="font-bold">{product.price}</span>
+                {hasDiscount ? (
+                  <span className="flex items-center gap-1.5">
+                    <span className="font-bold">{product.discountedPrice}</span>
+                    <span className="line-through text-muted-foreground text-sm font-medium opacity-80">
+                      {product.price}
+                    </span>
+                  </span>
+                ) : (
+                  <span className="font-bold">{product.price}</span>
+                )}
               </Badge>
 
               {product.category && (

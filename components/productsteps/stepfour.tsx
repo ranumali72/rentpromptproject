@@ -55,6 +55,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       const dataToSend = {
         ...formData,
         price,
+        discountedPrice: formData.discountedPrice !== "" && formData.discountedPrice !== undefined ? parseFloat(formData.discountedPrice) : null,
         product_files: productFile_id,
         images: productimg,
         productCategory: productCategory_id,
@@ -152,6 +153,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       const dataToSend = {
         ...formData,
         price: parseFloat(formData.price),
+        discountedPrice: formData.discountedPrice !== "" && formData.discountedPrice !== undefined ? parseFloat(formData.discountedPrice) : null,
         images: productimg,
         product_files: productFile_id,
         needsApproval: true,
@@ -347,6 +349,24 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           Price is shown in credits. 1 credit ≈ 1 INR (~$0.012).
         </p>
       </div>
+      {formData.discountedPrice && (
+      <div className="mb-6">
+        <label className="block text-sm font-medium mb-1 text-[hsl(var(--card-foreground))]">
+          Discounted Price
+        </label>
+        <input
+          type="text"
+          name="discountedPrice"
+          value={formData.discountedPrice}
+          onChange={handleChange}
+          readOnly
+          className="w-full p-3 border rounded-lg text-[hsl(var(--card-foreground))] focus:outline-none cursor-not-allowed opacity-50 bg-[hsl(var(--card))] border-[hsl(var(--border))]"
+        />
+        <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
+          Discounted price shown to users.
+        </p>
+      </div>
+      )}
       <div className="mb-6">
         <label className="block text-sm font-medium mb-1 text-[hsl(var(--card-foreground))]">
           Product Category

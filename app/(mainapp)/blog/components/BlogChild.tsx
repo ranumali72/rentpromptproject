@@ -17,6 +17,99 @@ import FilterComponent, {
   type FilterSection,
 } from "@/components/ui/filterComponent";
 
+// Single blog card skeleton — used both by BlogChild's `initialLoading` grid and
+// by the page-level Suspense fallbacks (BlogListSkeleton/BlogHeroSkeleton below),
+// so there is only ONE skeleton design and no flash between two of them.
+export const SkeletonCard = () => (
+  <div className="rounded-2xl border border-border/50 bg-card/50 overflow-hidden relative">
+    {/* Shimmer effect overlay */}
+    <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+    {/* Image skeleton */}
+    <div className="w-full h-48 bg-muted/20 animate-pulse" />
+
+    {/* Content skeleton */}
+    <div className="p-4 space-y-3">
+      {/* Category badge */}
+      <div className="w-20 h-5 bg-muted/30 rounded-full animate-pulse" />
+
+      {/* Title */}
+      <div className="space-y-2">
+        <div className="h-5 bg-muted/30 rounded w-3/4 animate-pulse" />
+        <div className="h-5 bg-muted/30 rounded w-1/2 animate-pulse" />
+      </div>
+
+      {/* Description */}
+      <div className="space-y-2 pt-2">
+        <div className="h-3 bg-muted/20 rounded w-full animate-pulse" />
+        <div className="h-3 bg-muted/20 rounded w-full animate-pulse" />
+        <div className="h-3 bg-muted/20 rounded w-2/3 animate-pulse" />
+      </div>
+
+      {/* Footer */}
+      <div className="flex items-center justify-between pt-3">
+        <div className="h-4 bg-muted/30 rounded w-24 animate-pulse" />
+        <div className="h-8 w-16 bg-muted/30 rounded-md animate-pulse" />
+      </div>
+    </div>
+  </div>
+);
+
+// Hero widget skeleton — mirrors <DynamicSquareBackground /> (landingWiget): a
+// tall rounded card with a left-aligned title, badge, description lines and two
+// buttons. Used as the page's hero Suspense fallback (which had only a gray box).
+export const BlogHeroSkeleton = () => (
+  <div className="relative flex w-full flex-col justify-center gap-8 overflow-hidden rounded-xl md:px-12 mt-20 min-h-[16rem] shadow-sm h-full bg-card/20 backdrop-blur-sm px-3">
+    {/* Shimmer overlay */}
+    <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent z-10" />
+
+    <div className="flex items-center z-20 py-6 h-full">
+      <div className="z-20 w-full md:w-1/2 h-full px-0 sm:px-10 md:px-0">
+        <div className="space-y-3 sm:px-4 md:px-0">
+          {/* Title + badge row */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="h-8 w-3/4 bg-muted/30 rounded animate-pulse" />
+            <div className="h-6 w-16 bg-muted/30 rounded-full animate-pulse" />
+          </div>
+
+          {/* Description lines */}
+          <div className="space-y-2 pt-1">
+            <div className="h-4 w-full bg-muted/20 rounded animate-pulse" />
+            <div className="h-4 w-5/6 bg-muted/20 rounded animate-pulse" />
+          </div>
+        </div>
+
+        {/* Buttons */}
+        <div className="flex gap-3 mt-6 sm:px-4 md:px-0">
+          <div className="h-10 w-32 bg-muted/30 rounded-md animate-pulse" />
+          <div className="h-10 w-32 bg-muted/30 rounded-md animate-pulse" />
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+// Blog list skeleton — mirrors BlogChild's toolbar + 8-card grid, reusing the
+// SAME SkeletonCard so the Suspense fallback and BlogChild look identical.
+export const BlogListSkeleton = () => (
+  <div className="w-full mx-auto flex min-h-screen px-0 sm:px-4 md:px-6 lg:px-8">
+    <main className="flex-1">
+      {/* Toolbar */}
+      <div className="w-full flex items-center justify-between py-2">
+        <div className="h-10 w-28 bg-muted/30 rounded-md animate-pulse" />
+        <div className="h-10 w-36 bg-muted/30 rounded-md animate-pulse" />
+      </div>
+
+      {/* Card grid — same layout as BlogChild's initialLoading grid */}
+      <div className="grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full px-0 sm:px-0 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-2 sm:mt-6">
+        {Array.from({ length: 8 }).map((_, index) => (
+          <SkeletonCard key={index} />
+        ))}
+      </div>
+    </main>
+  </div>
+);
+
 const BlogSidebar = dynamic(() => import("@/components/BlogSidebar"), {
   ssr: false,
 });
@@ -327,41 +420,6 @@ const BlogChild = () => {
   if (error) {
     return <div className="text-destructive">Error: {error}</div>;
   }
-
-  const SkeletonCard = () => (
-    <div className="rounded-2xl border border-border/50 bg-card/50 overflow-hidden relative">
-      {/* Shimmer effect overlay */}
-      <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-
-      {/* Image skeleton */}
-      <div className="w-full h-48 bg-muted/20 animate-pulse" />
-
-      {/* Content skeleton */}
-      <div className="p-4 space-y-3">
-        {/* Category badge */}
-        <div className="w-20 h-5 bg-muted/30 rounded-full animate-pulse" />
-
-        {/* Title */}
-        <div className="space-y-2">
-          <div className="h-5 bg-muted/30 rounded w-3/4 animate-pulse" />
-          <div className="h-5 bg-muted/30 rounded w-1/2 animate-pulse" />
-        </div>
-
-        {/* Description */}
-        <div className="space-y-2 pt-2">
-          <div className="h-3 bg-muted/20 rounded w-full animate-pulse" />
-          <div className="h-3 bg-muted/20 rounded w-full animate-pulse" />
-          <div className="h-3 bg-muted/20 rounded w-2/3 animate-pulse" />
-        </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-between pt-3">
-          <div className="h-4 bg-muted/30 rounded w-24 animate-pulse" />
-          <div className="h-8 w-16 bg-muted/30 rounded-md animate-pulse" />
-        </div>
-      </div>
-    </div>
-  );
 
   return (
     <div className="w-full mx-auto flex min-h-screen px-0 sm:px-4 md:px-6 lg:px-8">

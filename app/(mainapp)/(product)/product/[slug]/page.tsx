@@ -1,6 +1,6 @@
 import React, { Suspense } from "react";
 import dynamic from "next/dynamic";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { getServerSideUser } from "../../../../../lib/payload-utils";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Metadata } from "next";
@@ -38,12 +38,20 @@ const ProductReel = dynamic(() => import("@/components/ProductReel"), {
 
 // Fetch product data from external API
 async function fetchProductData(slug: string) {
+  // Pass the auth cookie so the backend can identify the owner. Non-approved
+  // products (draft/pending/denied) are only returned to their owner/admin —
+  // everyone else gets a 404 — matching the AI App slug behavior.
   const response = await fetch(
     `${
       process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
     }/api/products/productbyslug/${encodeURIComponent(slug)}`,
     {
       method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: cookies().toString(),
+      },
+      cache: "no-store",
     }
   );
   const data = await response.json();
@@ -173,6 +181,15 @@ const Page = async ({ params: { slug } }: PageProps) => {
   ]);
   const { user } = userResponse;
   if (!product) return notFound();
+
+  // Guest price localization (display-only, Product Slug Page): detect the
+  // visitor's country from CDN geo headers when available. Guests in India see
+  // INR, guests elsewhere see USD; logged-in users are unaffected (Joules).
+  const requestHeaders = headers();
+  const guestCountry =
+    requestHeaders.get("cf-ipcountry") ||
+    requestHeaders.get("x-vercel-ip-country") ||
+    null;
 
   // Redirect old slugs to new canonical slug
   if (product.needsRedirect && product.canonicalSlug) {
@@ -348,23 +365,22 @@ const Page = async ({ params: { slug } }: PageProps) => {
         userImage={userImage}
         createdAt={product.createdAt}
         initialUserRating={userRating}
+        guestCountry={guestCountry}
       />
 
-      {/* Similar Products */}
-      {product?.user?.id !== user?.id && (
-        <div className="bg-muted/30 py-12">
-          <Container>
-            <ProductReel
-              href="/products"
-              query={{ category: product.category, limit: 8, excludeId: product.id }}
-              title="Similar products"
-              subtitle={`Browse similar products just like '${product.name}'`}
-              user={user}
-              mobileSingleCard
-            />
-          </Container>
-        </div>
-      )}
+      {/* Similar Products - shown to all users including the product creator */}
+      <div className="bg-muted/30 py-12">
+        <Container>
+          <ProductReel
+            href="/products"
+            query={{ category: product.category, limit: 8, excludeId: product.id }}
+            title="Similar products"
+            subtitle={`Browse similar products just like '${product.name}'`}
+            user={user}
+            mobileSingleCard
+          />
+        </Container>
+      </div>
     </>
   );
 };
