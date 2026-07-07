@@ -681,73 +681,11 @@ const TestRunPanel: React.FC<Props> = ({
     aUrl?: string,
     streamUsage?: Record<string, number>,
   ) => {
-    try {
-      const type = formData.type;
-      const authH = {
-        "Content-Type": "application/json",
-        ...(jwt ? { Authorization: `JWT ${jwt}` } : {}),
-      };
-
-      const hasUsageBasedPricing =
-        ((type === "text" || type === "vision") &&
-          (Number(formData.inputTokenRate) > 0 ||
-            Number(formData.outputTokenRate) > 0)) ||
-        (type === "image" && Number(formData.baseImageRate) > 0) ||
-        ((type === "audio" || type === "video") &&
-          Number(formData.costPerSecond) > 0);
-
-      if (!hasUsageBasedPricing) {
-        await fetch(`${BACKEND}/api/purchaseGenerateText`, {
-          method: "POST",
-          body: JSON.stringify({ modelId: formData.model }),
-          headers: authH,
-          credentials: "include",
-        });
-        return;
-      }
-
-      let usageObj: Record<string, any> = {};
-
-      if (
-        (type === "text" || type === "vision") &&
-        (Number(formData.inputTokenRate) > 0 ||
-          Number(formData.outputTokenRate) > 0)
-      ) {
-        // Token-based: use counts from SSE stream's usage event; fall back to prompt length estimate
-        usageObj = {
-          inputTokens:
-            streamUsage?.inputTokens ||
-            streamUsage?.input_tokens ||
-            Math.ceil((formData.prompt?.length || 0) / 4),
-          outputTokens:
-            streamUsage?.outputTokens || streamUsage?.output_tokens || 0,
-        };
-      } else if (type === "image" && Number(formData.baseImageRate) > 0) {
-        const w =
-          Number(formData.settings?.width) ||
-          Number(formData.settings?.image_width) ||
-          1024;
-        const h =
-          Number(formData.settings?.height) ||
-          Number(formData.settings?.image_height) ||
-          1024;
-        usageObj = { width: w, height: h };
-      } else if (
-        (type === "audio" || type === "video") &&
-        Number(formData.costPerSecond) > 0
-      ) {
-        const mediaUrl = vUrl || aUrl;
-        const rawDur = mediaUrl ? await getDuration(mediaUrl) : 0;
-        usageObj = { duration: type === "video" ? Math.round(rawDur) : rawDur };
-      }
-
-      await fetch(`${BACKEND}/api/purchaseGenerateUsageBased`, {
-        method: "POST",
-        body: JSON.stringify({ modelId: formData.model, usage: usageObj }),
-        headers: authH,
-        credentials: "include",
-      });
-    } catch {}
+    // Deduction is handled SERVER-SIDE by /api/privateRapps/run/live now — the
+    // charge happens in the same request that produced the output, so the client
+    // no longer calls a deduction endpoint it could skip to run for free. The
+    // caller refreshes the balance after this returns.
+    return;
   };
 
   const refreshUser = async () => {

@@ -680,64 +680,17 @@ const RentForm = ({
             : null);
       }
 
-      let duration = 0;
-      if (
-        Number(rapp.costPerSecond) > 0 &&
-        outputUrlForDuration &&
-        (rapp.modelType === "video" || rapp.modelType === "audio")
-      ) {
-        try {
-          const rawDuration = await new Promise<number>((resolve) => {
-            const el = document.createElement(
-              rapp.modelType === "audio" ? "audio" : "video",
-            );
-            el.preload = "metadata";
-            const timeoutId = setTimeout(() => resolve(0), 10000);
-            el.onloadedmetadata = () => {
-              clearTimeout(timeoutId);
-              resolve(el.duration);
-            };
-            el.onerror = () => {
-              clearTimeout(timeoutId);
-              resolve(0);
-            };
-            el.src = outputUrlForDuration as string;
-          });
-          duration =
-            rapp.modelType === "video" ? Math.round(rawDuration) : rawDuration;
-        } catch (e) {
-          console.error("Failed to get duration", e);
-        }
-      }
-
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rappsPurchases/deduct-joules`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            RappsId: rapp.id,
-            modelId: rapp.modelId,
-            ...(duration > 0 ? { actualDuration: duration } : {}),
-          }),
-        },
-      );
-
-      const result = await response.json();
+      // Billing is SERVER-SIDE now: /api/run/:id charges the runner and pays the
+      // creator their app fee in the same request (async video settles in
+      // checkPrediction). The client no longer calls /deduct-joules — a call it
+      // could skip to run published apps for free. The balance is refreshed just
+      // below, after the output renders.
       toast.dismiss();
-
-      if (response.ok) {
-        toast.success("App Run Successful and Credits have been deducted.");
-        const sessionDuration = runStartTimeRef.current
-          ? Math.round((Date.now() - runStartTimeRef.current) / 1000)
-          : undefined;
-        onRunCompleted?.(sessionDuration);
-      } else {
-        toast.error(result.message);
-      }
+      toast.success("App Run Successful and Credits have been deducted.");
+      const sessionDuration = runStartTimeRef.current
+        ? Math.round((Date.now() - runStartTimeRef.current) / 1000)
+        : undefined;
+      onRunCompleted?.(sessionDuration);
 
       if (finalPolledUrl) {
         setVideoOutput(finalPolledUrl);

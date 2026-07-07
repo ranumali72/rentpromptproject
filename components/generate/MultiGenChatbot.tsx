@@ -2652,133 +2652,25 @@ export const MultiGenChatbot = ({
   };
 
   const handlePurchase = async (model: any, usage: any = {}) => {
+    // Billing is fully SERVER-SIDE now: runModel / runModelStream charge coins on
+    // the paid tier and advance the free-tier counters (tokens for text, one
+    // generation for image) on the free tier — both in the same request that
+    // produced the output, so nothing here can be skipped to game it. The client
+    // only refreshes the user to reflect the new balance / free allowance.
     try {
-      // FREE TIER TRACKING
-      const freeTextTokensUsed = checkUser?.freeTextTokensUsed || 0;
-      const freeImageGenerationsUsed = checkUser?.freeImageGenerationsUsed || 0;
-      const FREE_TEXT_TOKEN_LIMIT = 100000;
-      const FREE_IMAGE_LIMIT = 2;
-      const isVerified = checkUser?.isVerified || false;
-
-      // Support for multiple text free tier modes (10M tokens or 250K arena tokens)
-      const isTextFreeTier =
-        isVerified &&
-        model.type === "text" &&
-        freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
-
-      const isImageFreeTier =
-        isVerified &&
-        model.type === "image" &&
-        freeImageGenerationsUsed < FREE_IMAGE_LIMIT;
-
-      // Track and return for free tier generations
-      if (isTextFreeTier && (usage.inputTokens || usage.outputTokens)) {
-        try {
-          await fetch(
-            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/track-text-usage`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              credentials: "include",
-              body: JSON.stringify({
-                inputTokens: usage.inputTokens || 0,
-                outputTokens: usage.outputTokens || 0,
-              }),
-            },
-          );
-          const userRes = await fetch(
-            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-            { credentials: "include" },
-          );
-          if (userRes.ok) {
-            setCheckUser((await userRes.json()).data);
-          }
-        } catch (err) {
-          console.error("Track text usage error:", err);
-        }
-        return;
-      }
-
-      if (isImageFreeTier) {
-        try {
-          await fetch(
-            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/track-image-usage`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              credentials: "include",
-              body: JSON.stringify({ count: 1 }),
-            },
-          );
-          const userRes = await fetch(
-            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-            { credentials: "include" },
-          );
-          if (userRes.ok) {
-            setCheckUser((await userRes.json()).data);
-          }
-        } catch (err) {
-          console.error("Track image usage error:", err);
-        }
-        return;
-      }
-
-      // Detect usage-based pricing by checking if pricing fields exist
-      const hasUsageBasedPricing = Boolean(
-        (model.type === "text" &&
-          (model.inputTokenRate || model.outputTokenRate)) ||
-        (model.type === "image" && model.baseImageRate) ||
-        ((model.type === "audio" || model.type === "video") &&
-          model.costPerSecond),
+      const userRes = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+        { credentials: "include" },
       );
-
-      const endpoint = hasUsageBasedPricing
-        ? "/api/purchaseGenerateUsageBased"
-        : "/api/purchaseGenerateText";
-
-      const requestBody = hasUsageBasedPricing
-        ? { modelId: model.id, usage }
-        : { modelId: model.id };
-
-      const purchaseResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}${endpoint}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify(requestBody),
-        },
-      );
-      const purchaseData = await purchaseResponse.json();
-
-      if (purchaseData.status === "success") {
-        const userRes = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          { credentials: "include" },
-        );
-        if (userRes.ok) {
-          const userData = await userRes.json();
+      if (userRes.ok) {
+        const userData = await userRes.json();
+        if (typeof userData?.data?.coinBalance !== "undefined") {
           setCoinBalance(userData.data.coinBalance);
-
-          // Show detailed cost info for usage-based pricing (skip if free)
-          if (hasUsageBasedPricing && purchaseData.details?.costBreakdown) {
-            const { costBreakdown } = purchaseData.details;
-            if (costBreakdown.totalCost > 0) {
-              toast.success(`Cost: ${costBreakdown.totalCost} joules deducted`);
-            }
-          }
         }
-      } else if (purchaseData.status === "error") {
-        // Show error toast and redirect if insufficient balance
-        if (purchaseData.message?.includes("Insufficient")) {
-          toast.error("You have insufficient balance, please recharge");
-          setTimeout(() => {
-            router.push("/pricing");
-          }, 1500);
-        }
+        setCheckUser(userData.data);
       }
     } catch (err) {
-      console.error("Purchase error", err);
+      console.error("Balance refresh error:", err);
     }
   };
 
