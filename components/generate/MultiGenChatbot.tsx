@@ -3071,6 +3071,18 @@ export const MultiGenChatbot = ({
     checkUser,
   };
 
+  // Whether the free-tier indicator (mobile pill / desktop strip) should render.
+  // Shared across every input layout (landing bar, chat empty state, chat state)
+  // so all of them show the exact same UI and wording.
+  const showFreeTierStrip = !!(
+    checkUser &&
+    checkUser?.isVerified &&
+    ((activeTab === "text" &&
+      (checkUser?.freeTextTokensUsed || 0) < 100000) ||
+      (activeTab === "image" &&
+        (checkUser?.freeImageGenerationsUsed || 0) < 2))
+  );
+
   // Inline-centered mode: input bar rendered in normal document flow (centered).
   // Parent detects scroll-out and shows a floating FAB instead.
   if (inlineCentered) {
@@ -3123,14 +3135,9 @@ export const MultiGenChatbot = ({
               </div>
             )}
         </div>
-        <ChatInputArea {...chatInputAreaProps} className="mb-4" />
+        <ChatInputArea {...chatInputAreaProps} className="mb-4 md:mb-0" />
         {/* Desktop Free tier strip — black bar below the input */}
-        {checkUser &&
-        checkUser?.isVerified &&
-        ((activeTab === "text" &&
-          (checkUser?.freeTextTokensUsed || 0) < 100000) ||
-          (activeTab === "image" &&
-            (checkUser?.freeImageGenerationsUsed || 0) < 2)) ? (
+        {showFreeTierStrip ? (
           <div className="hidden md:flex max-w-3xl mx-auto w-full bg-background/95 backdrop-blur-2xl border-x border-b border-white/[0.05] items-center justify-center gap-4 py-1 mb-0 rounded-b-xl min-h-[24px]">
             {activeTab === "text" && (
               <div className="inline-flex items-center gap-1.5 text-xs">
@@ -4557,21 +4564,12 @@ export const MultiGenChatbot = ({
               !activeChatId &&
               !isLoadingMessages && (
                 <div className="absolute bottom-0 inset-x-0 z-10 pointer-events-none">
-                  <div className="pointer-events-auto px-3 pb-2">
-                    <ChatInputArea
-                      {...chatInputAreaProps}
-                      className="max-w-3xl mx-auto w-full mb-0"
-                    />
-                    {/* Free tier strip — black bar below the input */}
-                    {checkUser &&
-                    checkUser?.isVerified &&
-                    ((activeTab === "text" &&
-                      (checkUser?.freeTextTokensUsed || 0) < 100000) ||
-                      (activeTab === "image" &&
-                        (checkUser?.freeImageGenerationsUsed || 0) < 2)) ? (
-                      <div className="max-w-3xl mx-auto w-full bg-background/95 backdrop-blur-2xl border-x border-b border-white/[0.05] flex items-center justify-center gap-4 py-1 rounded-b-xl min-h-[24px]">
-                        {activeTab === "text" &&
-                          (checkUser?.freeTextTokensUsed || 0) < 100000 && (
+                  <div className="pointer-events-auto px-3">
+                    {/* Mobile Free tier pill — above the input */}
+                    <div className="flex md:hidden justify-center w-full mb-3 pointer-events-auto min-h-[28px]">
+                      {showFreeTierStrip && (
+                        <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#0a0a0f]/80 backdrop-blur-xl border border-emerald-500/10 shadow-sm">
+                          {activeTab === "text" && (
                             <div className="inline-flex items-center gap-1.5 text-xs">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                               <span className="text-emerald-400 font-medium">
@@ -4581,24 +4579,56 @@ export const MultiGenChatbot = ({
                                     (checkUser?.freeTextTokensUsed || 0)) /
                                   1000
                                 ).toFixed(0)}
-                                K/100K tokens for new users
+                                K/100K tokens left
                               </span>
                             </div>
                           )}
-                        {activeTab === "image" &&
-                          (checkUser?.freeImageGenerationsUsed || 0) < 2 && (
+                          {activeTab === "image" && (
                             <div className="inline-flex items-center gap-1.5 text-xs">
                               <span className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
                               <span className="text-violet-400 font-medium">
                                 Free:{" "}
-                                {2 - (checkUser?.freeImageGenerationsUsed || 0)}
-                                /2 images left
+                                {2 - (checkUser?.freeImageGenerationsUsed || 0)}/2
+                                images left
                               </span>
                             </div>
                           )}
+                        </div>
+                      )}
+                    </div>
+                    <ChatInputArea
+                      {...chatInputAreaProps}
+                      className="max-w-3xl mx-auto w-full mb-4 md:mb-0"
+                    />
+                    {/* Desktop Free tier strip — black bar below the input */}
+                    {showFreeTierStrip ? (
+                      <div className="hidden md:flex max-w-3xl mx-auto w-full bg-background/95 backdrop-blur-2xl border-x border-b border-white/[0.05] items-center justify-center gap-4 py-1 rounded-b-xl min-h-[24px]">
+                        {activeTab === "text" && (
+                          <div className="inline-flex items-center gap-1.5 text-xs">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            <span className="text-emerald-400 font-medium">
+                              Free:{" "}
+                              {(
+                                (100000 - (checkUser?.freeTextTokensUsed || 0)) /
+                                1000
+                              ).toFixed(0)}
+                              K/100K tokens left
+                            </span>
+                          </div>
+                        )}
+                        {activeTab === "image" && (
+                          <div className="inline-flex items-center gap-1.5 text-xs">
+                            <span className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
+                            <span className="text-violet-400 font-medium">
+                              Free:{" "}
+                              {2 - (checkUser?.freeImageGenerationsUsed || 0)}/2
+                              images left
+                            </span>
+                          </div>
+                        )}
                       </div>
                     ) : (
-                      <div className="w-full min-h-[24px] mb-0 pointer-events-none" />
+                      <div className="hidden md:block w-full min-h-[24px] mb-0 pointer-events-none" />
                     )}
                   </div>
                 </div>
@@ -4609,12 +4639,7 @@ export const MultiGenChatbot = ({
               <>
                 {/* Mobile Free tier pill — above the input */}
                 <div className="flex-none flex md:hidden justify-center w-full px-3 mb-2 pointer-events-auto min-h-[28px]">
-                  {checkUser &&
-                    checkUser?.isVerified &&
-                    ((activeTab === "text" &&
-                      (checkUser?.freeTextTokensUsed || 0) < 100000) ||
-                      (activeTab === "image" &&
-                        (checkUser?.freeImageGenerationsUsed || 0) < 2)) && (
+                  {showFreeTierStrip && (
                       <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#0a0a0f]/80 backdrop-blur-xl border border-emerald-500/10 shadow-sm">
                         {activeTab === "text" && (
                           <div className="inline-flex items-center gap-1.5 text-xs">
@@ -4645,16 +4670,11 @@ export const MultiGenChatbot = ({
                 </div>
                 <ChatInputArea
                   {...chatInputAreaProps}
-                  className="flex-none mb-4 pt-2 px-3 md:px-0"
+                  className="flex-none mb-4 md:mb-0 pt-2 px-3 md:px-0"
                 />
                 {/* Desktop Free tier strip — black bar below the input */}
                 <div className="hidden md:block flex-none px-0 mb-0">
-                  {checkUser &&
-                  checkUser?.isVerified &&
-                  ((activeTab === "text" &&
-                    (checkUser?.freeTextTokensUsed || 0) < 100000) ||
-                    (activeTab === "image" &&
-                      (checkUser?.freeImageGenerationsUsed || 0) < 2)) ? (
+                  {showFreeTierStrip ? (
                     <div className="max-w-3xl mx-auto w-full bg-background/95 backdrop-blur-2xl border-x border-b border-white/[0.05] flex items-center justify-center gap-4 py-1 rounded-b-xl min-h-[24px]">
                       {activeTab === "text" && (
                         <div className="inline-flex items-center gap-1.5 text-xs">

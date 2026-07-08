@@ -680,12 +680,12 @@ body {
 
 /* width */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 4px;
 }
 
 /* Track */
 ::-webkit-scrollbar-track {
-  background: #ccc;
+  background: transparent;
   border-radius: 5px;
 }
 
