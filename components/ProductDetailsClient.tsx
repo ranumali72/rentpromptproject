@@ -5,18 +5,11 @@ import { Check, ChevronLeft, ChevronRight, X, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { calculateRating } from "@/lib/utils";
-// import ProductLikeButton from "./ProductLikeButton";
-// import ProductShareButton from "./ProductShareButton";
-// import ProductWishlistButton from "./ProductWishlistButton";
-// import ProductTotalRating from "./ProductTotalRating";
-// import ProductCommentsSection from "./ProductCommentsSection";
+
 import StickyHeader from "./StickyHeader";
 import { Product, User } from "@/server/payload-types";
-// import BuyNowProductWrapper from "./BuyNowProductWrapper";
-// import DescriptionToggle from "./DescriptionToggle";
-// import StarRating from "./RatingStar";
-// import ImageSlider from "./ImageSlider";
-// import ScrollAnimations from "./ScrollAnimations";
+
+import ScrollAnimations from "./ScrollAnimations";
 import { getRelativeTime } from "@/lib/getRelativeTime";
 import { CheckCircleIcon } from "@heroicons/react/outline";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
@@ -30,9 +23,6 @@ import {
   guestCurrencyForCountry,
 } from "@/lib/utils/guestCurrency";
 const ProductShareButton = dynamic(() => import("./ProductShareButton"), {
-  ssr: false,
-});
-const ScrollAnimations = dynamic(() => import("./ScrollAnimations"), {
   ssr: false,
 });
 const ProductTotalRating = dynamic(() => import("./ProductTotalRating"), {
@@ -154,10 +144,7 @@ const ProductDetailsClient = ({
     enabled: !isOwner, // Don't track owner's own views
   });
 
-  // Meta catalogue ViewContent — feeds the Commerce-Manager catalogue match rate.
-  // content_ids = the permanent Payload product.id, which is also set as this
-  // item's Content ID (retailer_id) in the Meta catalogue. product.id never
-  // changes, so the two can't drift.
+
   useEffect(() => {
     if (!product.id) return;
     metaViewContent({
@@ -305,9 +292,8 @@ const ProductDetailsClient = ({
           <div className="bg-card border-b border-border w-full">
             <div className="mx-auto max-w-7xl px-4 sm:px-4 pb-10 ">
               {/* Combined Hero Section: image + product info inside a single wrapper */}
-              <ScrollAnimations animation="slideUp" delay={100}>
-                <div className="flex flex-col lg:flex-row items-start gap-6 sm:gap-8 px-0 sm:px-4">
-                  <div className="w-full lg:w-1/2">
+              <div className="flex flex-col lg:flex-row items-start gap-6 sm:gap-8 px-0 sm:px-4">
+                <div className="w-full lg:w-1/2">
                     <div className="bg-accent rounded-sm overflow-hidden shadow-lg">
                       <div className="w-full max-w-full mx-auto h-[280px] sm:h-[380px] md:h-[440px] rounded-lg overflow-hidden bg-accent shadow-lg">
                         <ImageSlider
@@ -568,7 +554,6 @@ const ProductDetailsClient = ({
                     </div>
                   </div>
                 </div>
-              </ScrollAnimations>
             </div>
           </div>
 
@@ -578,16 +563,14 @@ const ProductDetailsClient = ({
               {/* Left Column - Main Content */}
               <div className="lg:col-span-2 space-y-8 order-2 lg:order-1">
                 {/* Description */}
-                <ScrollAnimations animation="fadeIn" delay={300}>
-                  <div className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow">
-                    <h2 className="text-xl font-semibold text-foreground mb-4">
-                      Description
-                    </h2>
-                    <div className="prose prose-invert max-w-none">
-                      <DescriptionToggle description={product?.description} />
-                    </div>
+                <div className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow">
+                  <h2 className="text-xl font-semibold text-foreground mb-4">
+                    Description
+                  </h2>
+                  <div className="prose prose-invert max-w-none">
+                    <DescriptionToggle description={product?.description} />
                   </div>
-                </ScrollAnimations>
+                </div>
 
                 {/* Comments Section */}
                 <ScrollAnimations animation="slideUp" delay={450}>
@@ -608,14 +591,9 @@ const ProductDetailsClient = ({
               {/* Right Column - Sidebar */}
               <div className="order-1 lg:order-2 space-y-0 sm:space-y-6">
                 {/* Purchase Card */}
-                <ScrollAnimations
-                  animation="slideLeft"
-                  delay={200}
-                  className="hidden lg:block"
-                >
-                  <div className=" bg-card rounded-lg border border-border p-6 sticky top-6 shadow-lg hover:shadow-xl transition-shadow">
-                    <div className="text-center space-y-4">
-                      <div className="text-2xl sm:text-3xl font-bold text-white">
+                <div className="hidden lg:block bg-card rounded-lg border border-border p-6 sticky top-6 shadow-lg hover:shadow-xl transition-shadow">
+                  <div className="text-center space-y-4">
+                    <div className="text-2xl sm:text-3xl font-bold text-white">
                         {typeof product?.discountedPrice === 'number' && product.discountedPrice >= 0 && product.discountedPrice < (product.price || 0) ? (
                           <div className="flex items-center justify-center gap-3">
                             {product.discountedPrice === 0 ? (
@@ -686,54 +664,51 @@ const ProductDetailsClient = ({
                       </div>
                     </div>
                   </div>
-                </ScrollAnimations>
                 {/* Product Info */}
-                <ScrollAnimations animation="slideLeft" delay={300}>
-                  <div className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow">
-                    <h3 className="text-xl font-semibold text-foreground">
-                      Product Details
-                    </h3>
-                    <dl className="mt-4 space-y-3 text-sm text-muted-foreground">
+                <div className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow">
+                  <h3 className="text-xl font-semibold text-foreground">
+                    Product Details
+                  </h3>
+                  <dl className="mt-4 space-y-3 text-sm text-muted-foreground">
+                    <div className="flex justify-between">
+                      <dt>Category:</dt>
+                      <dd className="text-foreground font-medium uppercase ml-1">
+                        {categoryDisplay}
+                      </dd>
+                    </div>
+                    {productAny?.bundleType && (
                       <div className="flex justify-between">
-                        <dt>Category:</dt>
+                        <dt>Bundle Type:</dt>
                         <dd className="text-foreground font-medium uppercase ml-1">
-                          {categoryDisplay}
+                          {String(productAny.bundleType)}
                         </dd>
                       </div>
-                      {productAny?.bundleType && (
-                        <div className="flex justify-between">
-                          <dt>Bundle Type:</dt>
-                          <dd className="text-foreground font-medium uppercase ml-1">
-                            {String(productAny.bundleType)}
-                          </dd>
-                        </div>
-                      )}
+                    )}
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Created:</span>
+                      <span className="text-foreground">
+                        {getRelativeTime(createdAt)}
+                      </span>
+                    </div>
+                    {product?.affiliated_with && (
                       <div className="flex justify-between">
-                        <span className="text-muted-foreground">Created:</span>
-                        <span className="text-foreground">
-                          {getRelativeTime(createdAt)}
-                        </span>
+                        <dt className="font-medium text-foreground">
+                          Affiliated:
+                        </dt>
+                        <dd>
+                          <Link
+                            href={product?.affiliated_with}
+                            className="text-primary hover:underline"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            View
+                          </Link>
+                        </dd>
                       </div>
-                      {product?.affiliated_with && (
-                        <div className="flex justify-between">
-                          <dt className="font-medium text-foreground">
-                            Affiliated:
-                          </dt>
-                          <dd>
-                            <Link
-                              href={product?.affiliated_with}
-                              className="text-primary hover:underline"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              View
-                            </Link>
-                          </dd>
-                        </div>
-                      )}
-                    </dl>
-                  </div>
-                </ScrollAnimations>
+                    )}
+                  </dl>
+                </div>
                 {/* <ScrollAnimations animation="slideLeft" delay={200}>
                   <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg space-y-4 md:mx-0 md:border md:border-border/60">
                     <div className="flex items-start gap-3">
