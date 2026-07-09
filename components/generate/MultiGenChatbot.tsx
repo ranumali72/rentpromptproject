@@ -130,6 +130,7 @@ interface Model {
   id: string;
   name: string;
   description: string;
+  modelInfo?: string | null;
   type: string;
   cost: number;
   commission: number;

@@ -22,10 +22,12 @@ import {
   Maximize2,
   Minimize2,
   Info,
+  ExternalLink,
   FileText,
   Music,
   RefreshCw,
   CheckCircle2,
+  ArrowRight,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -36,6 +38,7 @@ import {
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 import Image from "next/image";
+import Link from "next/link";
 import { GenerationType } from "./MultiGenChatbot";
 import ModelSettings from "../ModelSettings";
 import {
@@ -133,6 +136,107 @@ function getPriceUnit(m: any): string {
   return "";
 }
 
+// Dismissible card used to surface a model's `modelInfo` on touch devices,
+// where Radix Tooltip (hover-based) never opens on tap.
+function ModelModalities({ model }: { model: any }) {
+  if (!model) return null;
+
+  const inputs = [];
+  // Most models take Text input
+  inputs.push({ icon: Type, bg: "bg-blue-500/20", color: "text-blue-500", label: "Text" });
+
+  if (model?.mediaCapabilities?.image?.acceptsInput || model?.mediaCapabilities?.image?.optional) {
+    inputs.push({ icon: ImageIcon, bg: "bg-emerald-500/20", color: "text-emerald-500", label: "Image" });
+  }
+  if (model?.mediaCapabilities?.video?.acceptsInput || model?.mediaCapabilities?.video?.optional) {
+    inputs.push({ icon: Video, bg: "bg-amber-500/20", color: "text-amber-500", label: "Video" });
+  }
+  if (model?.mediaCapabilities?.audio?.acceptsInput || model?.mediaCapabilities?.audio?.optional) {
+    inputs.push({ icon: Music, bg: "bg-purple-500/20", color: "text-purple-500", label: "Audio" });
+  }
+  if (model?.mediaCapabilities?.file?.acceptsInput || model?.mediaCapabilities?.file?.optional) {
+    inputs.push({ icon: FileText, bg: "bg-orange-500/20", color: "text-orange-500", label: "Document" });
+  }
+
+  const output = (() => {
+    switch (model?.type) {
+      case "image": return { icon: ImageIcon, bg: "bg-emerald-500/20", color: "text-emerald-500", label: "Image" };
+      case "video": return { icon: Video, bg: "bg-amber-500/20", color: "text-amber-500", label: "Video" };
+      case "audio": return { icon: Music, bg: "bg-purple-500/20", color: "text-purple-500", label: "Audio" };
+      case "text": default: return { icon: Type, bg: "bg-blue-500/20", color: "text-blue-500", label: "Text" };
+    }
+  })();
+
+  return (
+    <div className="flex flex-col gap-2.5">
+      <span className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider">Modalities</span>
+      <div className="flex items-center gap-2.5 w-fit">
+        <div className="flex items-center gap-1.5">
+          {inputs.map((input, i) => (
+            <div key={i} className={cn("w-7 h-7 flex items-center justify-center rounded-[8px]", input.bg, input.color)} title={input.label}>
+              <input.icon className="w-3.5 h-3.5" />
+            </div>
+          ))}
+        </div>
+        <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/40 mx-0.5" />
+        <div className="flex items-center gap-1.5">
+          <div className={cn("w-7 h-7 flex items-center justify-center rounded-[8px]", output.bg, output.color)} title={output.label}>
+            <output.icon className="w-3.5 h-3.5" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ModelInfoCard({
+  info,
+  model,
+  onClose,
+  className,
+  title = "Model Information",
+}: {
+  info?: string | null;
+  model?: any;
+  onClose?: () => void;
+  className?: string;
+  title?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "relative rounded-[20px] border border-white/5 bg-[#09090b]/80 backdrop-blur-xl shadow-2xl p-5 text-left flex flex-col gap-4",
+        className,
+      )}
+    >
+      {title && (
+        <div className="flex items-center justify-between">
+          <p className="font-bold text-foreground text-[14px]">{title}</p>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close model information"
+              className="p-1 rounded-full text-muted-foreground/60 hover:text-foreground hover:bg-white/[0.06] transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      )}
+      {model && <ModelModalities model={model} />}
+      {info && (
+        <>
+          <div className="w-full h-px bg-white/5" />
+          <div className="text-[12px] text-muted-foreground/80 leading-relaxed whitespace-pre-wrap max-h-40 overflow-y-auto no-scrollbar">
+            {info}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   prompt,
   setPrompt,
@@ -213,6 +317,18 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   const [isExpanded, setIsExpanded] = useState(false);
   const [isOverflowing, setIsOverflowing] = useState(false);
   const [showWarning, setShowWarning] = useState(true);
+  // ── modelInfo badges (mobile tap-toggle, since Tooltip never opens on touch) ──
+  const [mobileModelInfoOpenId, setMobileModelInfoOpenId] = useState<
+    string | null
+  >(null);
+  const [showMobilePlusInfo, setShowMobilePlusInfo] = useState(true);
+  // Shared tap-toggle info popover for the per-item (i) icons inside the mobile
+  // "+" action sheet (First Frame / Last Frame / Ref Image) — Tooltip never
+  // opens on touch, so these need the same toggle-card treatment as modelInfo.
+  const [mobileItemInfo, setMobileItemInfo] = useState<{
+    key: string;
+    text: string;
+  } | null>(null);
   const pathname = usePathname();
   const showShinyBorder = pathname === "/generate";
 
@@ -369,6 +485,43 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                   />
                 )}
                 <span className="font-medium text-sm truncate">{m.name}</span>
+                <div className="flex items-center gap-1">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span
+                        onClick={(e) => e.stopPropagation()}
+                        className="shrink-0 flex items-center justify-center w-4 h-4 rounded-full text-muted-foreground/50 hover:text-primary hover:bg-primary/10 transition-colors cursor-help"
+                      >
+                        <Info className="w-3 h-3" />
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent
+                      side="right"
+                      sideOffset={10}
+                      className="max-w-[280px] text-[12px] leading-relaxed whitespace-pre-wrap bg-[#09090b] border-white/10 text-muted-foreground shadow-2xl z-50 flex flex-col gap-3.5 p-4 rounded-xl"
+                    >
+                      <ModelModalities model={m} />
+                      {m.modelInfo && (
+                        <>
+                          <div className="w-full h-px bg-white/10" />
+                          <div className="text-muted-foreground/80">
+                            {m.modelInfo}
+                          </div>
+                        </>
+                      )}
+                    </TooltipContent>
+                  </Tooltip>
+                  {m.slug && (
+                    <Link
+                      href={`/generate/${activeTab}/${m.slug}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="shrink-0 flex items-center justify-center w-4 h-4 rounded-full text-muted-foreground/50 hover:text-primary hover:bg-primary/10 transition-colors"
+                      title="View model details"
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                    </Link>
+                  )}
+                </div>
               </div>
               {m.cost === 0 ? (
                 <span className="shrink-0 text-[10px] bg-emerald-500/10 text-emerald-600 px-1.5 py-0.5 rounded-full">
@@ -544,60 +697,93 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 </div>
               ) : (
                 filteredModels.map((m) => (
-                  <button
-                    key={m.id}
-                    onClick={() => {
-                      handleModelSelect(m);
-                      setShowMobileModelSelector(false);
-                    }}
-                    className={cn(
-                      "w-full flex items-center justify-between p-3 rounded-xl transition-colors",
-                      selectedModel?.id === m.id
-                        ? "bg-primary/10 border border-primary/30"
-                        : "hover:bg-secondary/50",
-                    )}
-                  >
-                    <div className="flex items-center gap-2 min-w-0 flex-1">
-                      {m.organizationImage && (
-                        <img
-                          src={m.organizationImage}
-                          alt={m.provider}
-                          className="w-6 h-6 rounded object-cover flex-shrink-0"
-                        />
+                  <React.Fragment key={m.id}>
+                    <button
+                      onClick={() => {
+                        handleModelSelect(m);
+                        setShowMobileModelSelector(false);
+                      }}
+                      className={cn(
+                        "w-full flex items-center justify-between p-3 rounded-xl transition-colors",
+                        selectedModel?.id === m.id
+                          ? "bg-primary/10 border border-primary/30"
+                          : "hover:bg-secondary/50",
                       )}
-                      <span className="font-medium truncate">{m.name}</span>
-                    </div>
-                    {m.cost === 0 ? (
-                      <span className="text-xs bg-emerald-500/10 text-emerald-600 px-2 py-1 rounded-full">
-                        Free
-                      </span>
-                    ) : (
-                      <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-2 py-1 rounded-full">
-                        <Image
-                          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                          alt="J"
-                          width={12}
-                          height={12}
-                          className="object-contain"
-                        />
-                        <span className="text-xs font-medium text-amber-600">
-                          {parseFloat(
-                            (
-                              m.outputTokenRate ||
-                              m.inputTokenRate ||
-                              m.baseImageRate ||
-                              m.costPerSecond ||
-                              m.cost ||
-                              0
-                            ).toFixed(2),
-                          )}
-                          <span className="text-amber-500/70 ml-0.5">
-                            {getPriceUnit(m)}
+                    >
+                      <div className="flex items-center gap-2 min-w-0 flex-1">
+                        {m.organizationImage && (
+                          <img
+                            src={m.organizationImage}
+                            alt={m.provider}
+                            className="w-6 h-6 rounded object-cover flex-shrink-0"
+                          />
+                        )}
+                        <span className="font-medium truncate">{m.name}</span>
+                        <div className="flex items-center gap-1">
+                          <span
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              e.preventDefault();
+                              setMobileModelInfoOpenId((id) =>
+                                id === m.id ? null : m.id,
+                              );
+                            }}
+                            className="shrink-0 flex items-center justify-center w-5 h-5 rounded-full text-muted-foreground/50 hover:text-primary hover:bg-primary/10 transition-colors"
+                          >
+                            <Info className="w-3.5 h-3.5" />
                           </span>
+                          {m.slug && (
+                            <Link
+                              href={`/generate/${activeTab}/${m.slug}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="shrink-0 flex items-center justify-center w-5 h-5 rounded-full text-muted-foreground/50 hover:text-primary hover:bg-primary/10 transition-colors"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                      {m.cost === 0 ? (
+                        <span className="text-xs bg-emerald-500/10 text-emerald-600 px-2 py-1 rounded-full">
+                          Free
                         </span>
+                      ) : (
+                        <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-2 py-1 rounded-full">
+                          <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                            alt="J"
+                            width={12}
+                            height={12}
+                            className="object-contain"
+                          />
+                          <span className="text-xs font-medium text-amber-600">
+                            {parseFloat(
+                              (
+                                m.outputTokenRate ||
+                                m.inputTokenRate ||
+                                m.baseImageRate ||
+                                m.costPerSecond ||
+                                m.cost ||
+                                0
+                              ).toFixed(2),
+                            )}
+                            <span className="text-amber-500/70 ml-0.5">
+                              {getPriceUnit(m)}
+                            </span>
+                          </span>
+                        </div>
+                      )}
+                    </button>
+                    {mobileModelInfoOpenId === m.id && (
+                      <div className="px-1 pb-1 -mt-1">
+                        <ModelInfoCard
+                          info={m.modelInfo}
+                          model={m}
+                          onClose={() => setMobileModelInfoOpenId(null)}
+                        />
                       </div>
                     )}
-                  </button>
+                  </React.Fragment>
                 ))
               )}
             </div>
@@ -682,6 +868,24 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 <X size={20} color="#a1a1aa" strokeWidth={2} />
               </button>
             </div>
+            {showMobilePlusInfo && (
+              <div className="px-4 pb-3">
+                <ModelInfoCard
+                  info={selectedModel?.modelInfo}
+                  model={selectedModel}
+                  onClose={() => setShowMobilePlusInfo(false)}
+                />
+              </div>
+            )}
+            {mobileItemInfo && (
+              <div className="px-4 pb-3">
+                <ModelInfoCard
+                  info={mobileItemInfo.text}
+                  onClose={() => setMobileItemInfo(null)}
+                  title="Input Info"
+                />
+              </div>
+            )}
             <div
               className="px-4 pb-10"
               style={{
@@ -692,33 +896,35 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
             >
               {selectedModel?.mediaCapabilities?.image?.startFrame && (
                 <button
+                  disabled={attachedImages.length > 0}
                   onClick={() => {
                     handleStartFrameUpload();
                     setShowMobilePlusMenu(false);
                   }}
-                  className="relative flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06] group/mitem"
+                  className={cn(
+                    "relative flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border group/mitem",
+                    attachedImages.length > 0
+                      ? "bg-white/[0.03] opacity-40 border-transparent cursor-not-allowed"
+                      : "bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]",
+                  )}
                 >
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span
-                        className="absolute top-2 right-2 p-1 text-white/30 group-hover/mitem:text-primary transition-colors"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                        }}
-                      >
-                        <Info className="w-3.5 h-3.5" />
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent
-                      side="bottom"
-                      sideOffset={5}
-                      className="max-w-[200px] text-[11px] leading-tight bg-popover/95 backdrop-blur-md border-border/50 text-muted-foreground shadow-xl z-50"
-                    >
-                      Input image for image-to-video generation (first frame).
-                      Cannot be combined with reference images.
-                    </TooltipContent>
-                  </Tooltip>
+                  <span
+                    className="absolute top-2 right-2 p-1 text-white/30 group-hover/mitem:text-primary transition-colors"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      setMobileItemInfo((cur) =>
+                        cur?.key === "startFrame"
+                          ? null
+                          : {
+                              key: "startFrame",
+                              text: "Input image for image-to-video generation (first frame). Cannot be combined with reference images.",
+                            },
+                      );
+                    }}
+                  >
+                    <Info className="w-3.5 h-3.5" />
+                  </span>
                   <div className="w-12 h-12 rounded-full bg-emerald-500/15 flex items-center justify-center mt-2">
                     <ImageIcon className="w-5 h-5 text-emerald-400" />
                   </div>
@@ -729,33 +935,35 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
               )}
               {selectedModel?.mediaCapabilities?.image?.endFrame && (
                 <button
+                  disabled={attachedImages.length > 0}
                   onClick={() => {
                     handleEndFrameUpload();
                     setShowMobilePlusMenu(false);
                   }}
-                  className="relative flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06] group/mitem"
+                  className={cn(
+                    "relative flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border group/mitem",
+                    attachedImages.length > 0
+                      ? "bg-white/[0.03] opacity-40 border-transparent cursor-not-allowed"
+                      : "bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]",
+                  )}
                 >
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span
-                        className="absolute top-2 right-2 p-1 text-white/30 group-hover/mitem:text-primary transition-colors"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                        }}
-                      >
-                        <Info className="w-3.5 h-3.5" />
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent
-                      side="bottom"
-                      sideOffset={5}
-                      className="max-w-[200px] text-[11px] leading-tight bg-popover/95 backdrop-blur-md border-border/50 text-muted-foreground shadow-xl z-50"
-                    >
-                      Input image for last frame generation. Only works if a
-                      first frame image is also provided.
-                    </TooltipContent>
-                  </Tooltip>
+                  <span
+                    className="absolute top-2 right-2 p-1 text-white/30 group-hover/mitem:text-primary transition-colors"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      setMobileItemInfo((cur) =>
+                        cur?.key === "endFrame"
+                          ? null
+                          : {
+                              key: "endFrame",
+                              text: "Input image for last frame generation. Only works if a first frame image is also provided.",
+                            },
+                      );
+                    }}
+                  >
+                    <Info className="w-3.5 h-3.5" />
+                  </span>
                   <div className="w-12 h-12 rounded-full bg-emerald-500/15 flex items-center justify-center mt-2">
                     <ImageIcon className="w-5 h-5 text-emerald-400" />
                   </div>
@@ -768,37 +976,37 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 selectedModel?.mediaCapabilities?.image?.optional ||
                 selectedModel?.mediaCapabilities?.image?.multipleImages) && (
                 <button
+                  disabled={!!startFrame || !!endFrame}
                   onClick={() => {
                     handleDirectUpload();
                     setShowMobilePlusMenu(false);
                   }}
-                  className="relative flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06] group/mitem"
+                  className={cn(
+                    "relative flex flex-col items-center justify-center gap-3 aspect-square rounded-2xl transition-all active:scale-95 border group/mitem",
+                    !!startFrame || !!endFrame
+                      ? "bg-white/[0.03] opacity-40 border-transparent cursor-not-allowed"
+                      : "bg-[#1a1a24] hover:bg-[#22222f] border-white/[0.06]",
+                  )}
                 >
                   {(selectedModel?.mediaCapabilities?.image?.startFrame ||
                     selectedModel?.mediaCapabilities?.image?.endFrame) && (
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span
-                          className="absolute top-2 right-2 p-1 text-white/30 group-hover/mitem:text-primary transition-colors"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                          }}
-                        >
-                          <Info className="w-3.5 h-3.5" />
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent
-                        side="bottom"
-                        sideOffset={5}
-                        className="max-w-[200px] text-[11px] leading-tight bg-popover/95 backdrop-blur-md border-border/50 text-muted-foreground shadow-xl z-50"
-                      >
-                        Reference images for character consistency, style
-                        guidance, and scene composition. Cannot be used together
-                        with first/last frame images. You can reference them in
-                        your prompt as [Image1], [Image2], etc.
-                      </TooltipContent>
-                    </Tooltip>
+                    <span
+                      className="absolute top-2 right-2 p-1 text-white/30 group-hover/mitem:text-primary transition-colors"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        setMobileItemInfo((cur) =>
+                          cur?.key === "refImage"
+                            ? null
+                            : {
+                                key: "refImage",
+                                text: "Reference images for character consistency, style guidance, and scene composition. Cannot be used together with first/last frame images. You can reference them in your prompt as [Image1], [Image2], etc.",
+                              },
+                        );
+                      }}
+                    >
+                      <Info className="w-3.5 h-3.5" />
+                    </span>
                   )}
                   <div className="w-12 h-12 rounded-full bg-emerald-500/15 flex items-center justify-center mt-2">
                     <ImageIcon className="w-5 h-5 text-emerald-400" />
@@ -1537,43 +1745,6 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
             <div className="flex items-center justify-between px-3 pt-1 pb-2 border-t border-white/[0.04]">
               {/* Left zone */}
               <div className="flex items-center gap-1.5">
-                {/* Image Input Modes Guide Badge */}
-                {(selectedModel?.mediaCapabilities?.image?.startFrame ||
-                  selectedModel?.mediaCapabilities?.image?.endFrame) &&
-                  selectedModel?.mediaCapabilities?.image?.multipleImages && (
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <button type="button" className="relative flex items-center gap-1.5 cursor-help mr-1 focus:outline-none">
-                          <div className="flex items-center justify-center w-5 h-5 rounded-full bg-primary/10 transition-colors hover:bg-primary/20">
-                            <Info className="h-3 w-3 text-primary" />
-                          </div>
-                          <span className="text-[11px] font-semibold text-primary transition-colors">
-                            Guide
-                          </span>
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent side="top" align="start" className="w-[280px] p-4 z-50">
-                        <p className="font-bold mb-3 text-foreground text-[13px]">
-                          Image Input Modes
-                        </p>
-                        <div className="space-y-3 text-[11px] text-left">
-                          <p className="text-muted-foreground leading-relaxed">
-                            <span className="font-semibold text-foreground block mb-1">
-                              🎯 Start + End Frame
-                            </span>
-                            Anchors the video to your exact images. Best for preserving identity.
-                          </p>
-                          <p className="text-muted-foreground leading-relaxed">
-                            <span className="font-semibold text-foreground block mb-1">
-                              🖼 Reference Images
-                            </span>
-                            Loose visual guidance for style or character. Cannot be combined with frames.
-                          </p>
-                        </div>
-                      </TooltipContent>
-                    </Tooltip>
-                  )}
-
                 {/* + icon (Upload Image directly) */}
                 <div className="flex items-center gap-1">
                   <DropdownMenu>
@@ -1603,8 +1774,20 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                           </button>
                         </DropdownMenuTrigger>
                       </TooltipTrigger>
-                      <TooltipContent side="top" sideOffset={8}>
-                        Add Media
+                      <TooltipContent
+                        side="top"
+                        sideOffset={8}
+                        className="max-w-[280px] p-4 text-left bg-[#09090b] shadow-2xl border-white/10 z-50 flex flex-col gap-3.5 rounded-xl"
+                      >
+                        <ModelModalities model={selectedModel} />
+                        {selectedModel?.modelInfo && (
+                          <>
+                            <div className="w-full h-px bg-white/10" />
+                            <div className="text-[12px] text-muted-foreground/80 leading-relaxed whitespace-pre-wrap max-h-40 overflow-y-auto no-scrollbar">
+                              {selectedModel.modelInfo}
+                            </div>
+                          </>
+                        )}
                       </TooltipContent>
                     </Tooltip>
 
@@ -2223,45 +2406,6 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
               </div>
             )}
 
-            {/* Image Input Modes Guide Badge (Mobile) */}
-            {(selectedModel?.mediaCapabilities?.image?.startFrame ||
-              selectedModel?.mediaCapabilities?.image?.endFrame) &&
-              selectedModel?.mediaCapabilities?.image?.multipleImages && (
-                <div className="px-3 pb-2 pt-1 flex justify-center w-full">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <div className="relative flex items-center gap-1.5 w-max">
-                        <div className="flex items-center justify-center w-5 h-5 rounded-full bg-primary/10 transition-colors hover:bg-primary/20">
-                          <Info className="h-3 w-3 text-primary" />
-                        </div>
-                        <span className="text-[11px] font-semibold text-primary transition-colors">
-                          Image Input Modes Guide
-                        </span>
-                      </div>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" align="center" className="w-[280px] p-4 z-50">
-                      <p className="font-bold mb-3 text-foreground text-[13px]">
-                        Image Input Modes
-                      </p>
-                      <div className="space-y-3 text-[11px] text-left">
-                        <p className="text-muted-foreground leading-relaxed">
-                          <span className="font-semibold text-foreground block mb-1">
-                            🎯 Start + End Frame
-                          </span>
-                          Anchors the video to your exact images. Best for preserving identity.
-                        </p>
-                        <p className="text-muted-foreground leading-relaxed">
-                          <span className="font-semibold text-foreground block mb-1">
-                            🖼 Reference Images
-                          </span>
-                          Loose visual guidance for style or character. Cannot be combined with frames.
-                        </p>
-                      </div>
-                    </TooltipContent>
-                  </Tooltip>
-                </div>
-              )}
-
             {/* ── V4 main input row: Single Pill [+, textarea, mic/send] ─────── */}
             <div className="px-2 pb-2 pt-1">
               <div
@@ -2316,17 +2460,19 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 {/* + button — opens action sheet */}
                 <div className="flex flex-col items-center justify-center shrink-0 mb-0.5 ml-0.5 relative">
                   <button
-                    disabled={!selectedModel || !hasAnyMediaCapability}
+                    disabled={!selectedModel}
                     onClick={(e) => {
-                      if (!selectedModel || !hasAnyMediaCapability) {
+                      if (!selectedModel) {
                         e.preventDefault();
                         return;
                       }
+                      setShowMobilePlusInfo(true);
+                      setMobileItemInfo(null);
                       setShowMobilePlusMenu(true);
                     }}
                     className={cn(
                       "flex items-center justify-center w-12 h-12 rounded-full transition-all",
-                      !selectedModel || !hasAnyMediaCapability
+                      !selectedModel
                         ? "text-muted-foreground/40 cursor-not-allowed bg-transparent"
                         : "text-foreground hover:text-foreground hover:bg-white/[0.05] active:scale-95"
                     )}
