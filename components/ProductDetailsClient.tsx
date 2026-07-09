@@ -14,6 +14,7 @@ import { getRelativeTime } from "@/lib/getRelativeTime";
 import { CheckCircleIcon } from "@heroicons/react/outline";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { BackButton } from "./ui/helper/backbutton";
+import DescriptionToggle from "./DescriptionToggle";
 import dynamic from "next/dynamic";
 import { useTrackView } from "@/app/hooks/use-track-view";
 import { metaViewContent } from "@/lib/analytics";
@@ -60,9 +61,6 @@ const BuyNowProductWrapper = dynamic(
     ),
   },
 );
-const DescriptionToggle = dynamic(() => import("./DescriptionToggle"), {
-  ssr: false,
-});
 interface ProductDetailsClientProps {
   product: Product;
   user: User | null;
