@@ -21,6 +21,7 @@ const ProductCheckout = () => {
     const userName = searchParams.get("userName");
     const userEmail = searchParams.get("userEmail");
     const userPhone = searchParams.get("userPhone");
+    const orderIdParam = searchParams.get("orderId");
 
     const finalAmount = parseFloat(productPrice || "0");
 
@@ -54,38 +55,43 @@ const ProductCheckout = () => {
         try {
             await loadRazorpayScript();
 
-            // Create product order first
-            const orderRes = await fetch(
-                `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/create-product-order/${productId}`,
-                {
-                    method: "POST",
-                    credentials: "include",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        name: userName,
-                        email: userEmail,
-                        phone: userPhone,
-                    }),
+            let orderId = orderIdParam;
+
+            if (!orderId) {
+                // Fallback: Create product order if accessed directly without an orderId
+                const orderRes = await fetch(
+                    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/create-product-order/${productId}`,
+                    {
+                        method: "POST",
+                        credentials: "include",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            name: userName,
+                            email: userEmail,
+                            phone: userPhone,
+                        }),
+                    }
+                );
+
+                const orderData = await orderRes.json();
+
+                if (!orderData.success) {
+                    toast.error(orderData.error || "Failed to create order");
+                    return;
                 }
-            );
 
-            const orderData = await orderRes.json();
-
-            if (!orderData.success) {
-                toast.error(orderData.error || "Failed to create order");
-                return;
-            }
-
-            // If free product, redirect to success page
-            if (!orderData.paymentDetails?.requiresPayment) {
-                toast.success("Product purchased successfully!");
-                const titleParam = encodeURIComponent(productName || 'Product');
-                const nextUrl = `/thank-you/product-success?orderId=${orderData.order?.id}&productId=${productId}&title=${titleParam}${userEmail ? `&email=${encodeURIComponent(userEmail)}` : ''}`;
-                return router.push(nextUrl);
+                // If free product, redirect to success page
+                if (!orderData.paymentDetails?.requiresPayment) {
+                    toast.success("Product purchased successfully!");
+                    const titleParam = encodeURIComponent(productName || 'Product');
+                    const nextUrl = `/thank-you/product-success?orderId=${orderData.order?.id}&productId=${productId}&title=${titleParam}${userEmail ? `&email=${encodeURIComponent(userEmail)}` : ''}`;
+                    return router.push(nextUrl);
+                }
+                
+                orderId = orderData.order.id;
             }
 
             // Initialize Razorpay payment for paid product
-            const orderId = orderData.order.id;
             const initRes = await fetch(
                 `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/init-product-razorpay/${orderId}`,
                 {

@@ -108,29 +108,8 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
 
         const cleanPhone = formData.phone.replace(/\D/g, "");
 
-        const isFree = (product.price ?? 0) === 0;
-
-        if (!isFree) {
-            // Redirect to checkout page for paid products
-            const params = new URLSearchParams({
-                productId: product.id,
-                productName: product.name ?? "Product",
-                productPrice: String(product.price ?? 0),
-                productImage: product.image || "",
-                productSlug: product.slug || "",
-                userName: "",
-                userEmail: formData.email,
-                userPhone: cleanPhone,
-            });
-
-            onClose();
-            router.push(`/checkout/product?${params.toString()}`);
-            setLoading(false);
-            return;
-        }
-
         try {
-            // Create product order for free product
+            // Create product order for ALL products (Lead capture)
             const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/create-product-order/${product.id}`, {
                 method: "POST",
                 credentials: "include",
@@ -152,6 +131,26 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
                     : data.message || "Failed to create order";
                 toast.error(errorMsg);
                 throw new Error(errorMsg);
+            }
+
+            if (data.paymentDetails?.requiresPayment) {
+                // Paid product - redirect to checkout page with generated orderId
+                const params = new URLSearchParams({
+                    orderId: data.order?.id,
+                    productId: product.id,
+                    productName: product.name ?? "Product",
+                    productPrice: String(product.price ?? 0),
+                    productImage: product.image || "",
+                    productSlug: product.slug || "",
+                    userName: "",
+                    userEmail: formData.email,
+                    userPhone: cleanPhone,
+                });
+
+                onClose();
+                router.push(`/checkout/product?${params.toString()}`);
+                setLoading(false);
+                return;
             }
 
             // Free product - redirect to success page
@@ -221,6 +220,9 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
                             type="tel"
                             placeholder="Enter 10-digit phone number"
                             {...register("phone")}
+                            onInput={(e) => {
+                                e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "");
+                            }}
                             disabled={loading}
                             maxLength={10}
                         />
