@@ -21,6 +21,7 @@ const ProductCheckout = () => {
     const userName = searchParams.get("userName");
     const userEmail = searchParams.get("userEmail");
     const userPhone = searchParams.get("userPhone");
+    const enrollmentIdParam = searchParams.get("enrollmentId");
     const orderIdParam = searchParams.get("orderId");
 
     const finalAmount = parseFloat(productPrice || "0");
@@ -58,7 +59,7 @@ const ProductCheckout = () => {
             let orderId = orderIdParam;
 
             if (!orderId) {
-                // Fallback: Create product order if accessed directly without an orderId
+                // Create product order when user clicks "Pay with Razorpay"
                 const orderRes = await fetch(
                     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/create-product-order/${productId}`,
                     {
@@ -69,6 +70,7 @@ const ProductCheckout = () => {
                             name: userName,
                             email: userEmail,
                             phone: userPhone,
+                            enrollmentId: enrollmentIdParam,
                         }),
                     }
                 );
