@@ -130,6 +130,7 @@ interface Model {
   id: string;
   name: string;
   description: string;
+  modelInfo?: string | null;
   type: string;
   cost: number;
   commission: number;
@@ -283,6 +284,7 @@ export const MultiGenChatbot = ({
     addImages, addVideo, addAudio, addFiles, addStartFrame, addEndFrame,
     removeImage, removeVideo, removeAudio, removeFile, removeStartFrame, removeEndFrame,
     retryImage, retryVideo, retryAudio, retryStartFrame, retryEndFrame,
+    disableImages, disableFiles, disableVideo, disableAudio,
     clearAll: clearAllMedia,
   } = mediaState;
 
@@ -984,7 +986,10 @@ export const MultiGenChatbot = ({
       setSelectedModel(null);
       // setMessages([]); // PERSIST HISTORY: Don't clear messages on tab change
       // if (!urlPrompt) setPrompt(""); // Don't clear to preserve suggested prompts or tab switching
-      clearAllMedia();
+      // NOTE: Do NOT call clearAllMedia() here. Media compatibility is handled
+      // by disableImages() in handleModelSelect / fetchFullModelDetails once the
+      // new model is known. Clearing here would discard images even when the
+      // new model supports them (e.g. switching Image → Video → Image).
       setModelSettings({});
       // Reset intended slug only when there's no URL-requested model, so a normal
       // tab switch still auto-selects the first model in the new tab.
@@ -1034,6 +1039,10 @@ export const MultiGenChatbot = ({
       if (data?.data && intendedModelSlugRef.current === slug) {
         setSelectedModel(data.data);
         applyModelDefaults(data.data);
+
+        // Disable/re-enable ALL media types based on the newly loaded model's
+        // capabilities (covers images, files, video, audio consistently).
+        applyMediaDisability(data.data);
       }
     } catch (error) {
       console.error("Failed to fetch full model details", error);
@@ -1111,11 +1120,57 @@ export const MultiGenChatbot = ({
     );
   }, [chats, searchQuery]);
 
+  /**
+   * Apply disable/re-enable state to ALL media types based on the given model's
+   * capabilities. Called whenever the active model changes (manual selection or
+   * auto-selection after a tab switch).
+   */
+  const applyMediaDisability = useCallback(
+    (model: any) => {
+      const caps = model?.mediaCapabilities;
+
+      // ── Images ──────────────────────────────────────────────────────────────
+      const imgCaps = caps?.image;
+      const modelAcceptsImages =
+        imgCaps?.acceptsInput || imgCaps?.optional || imgCaps?.multipleImages;
+      const maxImages = modelAcceptsImages
+        ? imgCaps?.multipleImages
+          ? (imgCaps?.maxInputImages ?? 1)
+          : 1
+        : 0;
+      disableImages(maxImages);
+
+      // ── Files ───────────────────────────────────────────────────────────────
+      const fileCaps = caps?.file;
+      const modelAcceptsFiles = fileCaps?.acceptsInput || fileCaps?.optional;
+      const maxFiles = modelAcceptsFiles
+        ? fileCaps?.multipleFiles
+          ? (fileCaps?.maxInputFiles ?? 1)
+          : 1
+        : 0;
+      disableFiles(maxFiles);
+
+      // ── Video ───────────────────────────────────────────────────────────────
+      const videoCaps = caps?.video;
+      const modelAcceptsVideo = !!(videoCaps?.acceptsInput || videoCaps?.optional);
+      disableVideo(!modelAcceptsVideo);
+
+      // ── Audio ───────────────────────────────────────────────────────────────
+      const audioCaps = caps?.audio;
+      const modelAcceptsAudio = !!(audioCaps?.acceptsInput || audioCaps?.optional);
+      disableAudio(!modelAcceptsAudio);
+    },
+    [disableImages, disableFiles, disableVideo, disableAudio],
+  );
+
   const handleModelSelect = (model: any) => {
     // Apply the model from the already-loaded list immediately so selection
     // doesn't depend entirely on the follow-up slug fetch succeeding.
     setSelectedModel(model);
     applyModelDefaults(model);
+
+    // Disable/re-enable all media types based on the new model's capabilities.
+    applyMediaDisability(model);
 
     if (model?.slug) {
       fetchFullModelDetails(model.slug);
@@ -1419,7 +1474,13 @@ export const MultiGenChatbot = ({
     const effectivePrompt = pinnedText
       ? `[Context]:\n${pinnedText}\n\n[User]:\n${currentPrompt}`
       : currentPrompt;
-    const allImages = [...(overrideImages || attachedImages), ...pinnedImages];
+    // Images disabled by disableImages() (e.g. after switching to a model with a
+    // lower maxInputImages) are excluded, mirroring uploadedImageUrls so the
+    // validation/display below matches what's actually sent.
+    const activeAttachedImages = attachedImages.filter(
+      (_, idx) => !imageUploadEntries[idx]?.disabled,
+    );
+    const allImages = [...(overrideImages || activeAttachedImages), ...pinnedImages];
 
     // Explicit Prompt Validation
     const isPromptRequired = selectedModel.enablePrompt !== false; // defaults to true
@@ -1702,7 +1763,7 @@ export const MultiGenChatbot = ({
 
     // Add User Message IMMEDIATELY with base64 images for instant display
     // NO attachments here - they're only for DB storage to avoid duplicate display
-    const filesToUse = overrideFiles || attachedFiles;
+    const filesToUse = (overrideFiles || attachedFiles).filter((f) => !(f as any).disabled);
     const userMessage: Message = {
       role: "user",
       content:
@@ -3618,24 +3679,27 @@ export const MultiGenChatbot = ({
                         attachedFiles.length > 0 ||
                         isUploadingFile) && (
                         <div className="flex gap-2 overflow-x-auto p-1 mb-2 custom-scrollbar">
-                          {attachedImages.map((img, idx) => (
-                            <div
-                              key={idx}
-                              className="relative inline-block group/image flex-shrink-0"
-                            >
-                              <img
-                                src={img}
-                                alt="Reference"
-                                className="h-16 w-16 object-cover rounded-lg border border-border shadow-sm"
-                              />
-                              <button
-                                onClick={() => removeImage(idx)}
-                                className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 shadow-md opacity-0 group-hover/image:opacity-100 transition-opacity duration-200"
+                          {attachedImages.map((img, idx) => {
+                            const heroImgEntry = imageUploadEntries[idx];
+                            return (
+                              <div
+                                key={idx}
+                                className="relative inline-block group/image flex-shrink-0"
                               >
-                                <X className="w-3 h-3" />
-                              </button>
-                            </div>
-                          ))}
+                                <img
+                                  src={img}
+                                  alt="Reference"
+                                  className="h-16 w-16 object-cover rounded-lg border border-border shadow-sm"
+                                />
+                                <button
+                                  onClick={() => heroImgEntry && removeImage(heroImgEntry._abortKey)}
+                                  className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 shadow-md opacity-0 group-hover/image:opacity-100 transition-opacity duration-200"
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                              </div>
+                            );
+                          })}
 
                           {/* Uploaded Video Thumbnail */}
                           {attachedVideo && (
@@ -3662,6 +3726,7 @@ export const MultiGenChatbot = ({
                           {/* Uploaded Files */}
                           {attachedFiles.map((file, idx) => {
                             const status = (file as any).status || "uploaded";
+                            const heroFileEntry = fileUploadEntries[idx];
                             return (
                               <div
                                 key={`file-${idx}`}
@@ -3691,7 +3756,7 @@ export const MultiGenChatbot = ({
                                   )}
                                 </div>
                                 <button
-                                  onClick={() => removeFile(idx)}
+                                  onClick={() => heroFileEntry && removeFile(heroFileEntry._abortKey)}
                                   className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 shadow-md opacity-0 group-hover/file:opacity-100 transition-opacity duration-200"
                                 >
                                   <X className="w-3 h-3" />

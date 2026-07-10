@@ -20,6 +20,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: [
         '/api/',            // Next.js API routes
+        '/catalog',         // Meta ads-only dark landing page (not linked on site)
         '/ingest/',         // PostHog analytics reverse-proxy (see next.config.js)
         '/private',         // Private areas
         '/profile',         // User profile

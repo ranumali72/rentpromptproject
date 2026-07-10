@@ -217,6 +217,9 @@ const RappEnrollmentModal: React.FC<RappEnrollmentModalProps> = ({
                             type="tel"
                             placeholder="Enter 10-digit phone number"
                             {...register("phone")}
+                            onInput={(e) => {
+                                e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "");
+                            }}
                             disabled={loading}
                             maxLength={10}
                         />

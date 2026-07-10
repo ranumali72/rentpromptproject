@@ -31,6 +31,13 @@ export interface MediaUploadEntry {
   error?: string;
   /** internal key used to abort an in-flight upload */
   _abortKey: string;
+  /**
+   * When true the image is kept in the UI but greyed-out/blacked-out because
+   * the currently selected model cannot accept it (e.g. it only supports fewer
+   * images). Disabled images are excluded from the generation payload.
+   * Switching to a model with a higher limit automatically re-enables them.
+   */
+  disabled?: boolean;
 }
 
 /** Shape for document attachments */
@@ -42,6 +49,11 @@ export interface AttachedFileEntry {
   status: UploadStatus;
   error?: string;
   _abortKey: string;
+  /**
+   * When true the file is kept in the UI but greyed-out because the current
+   * model cannot accept file inputs. Excluded from the generation payload.
+   */
+  disabled?: boolean;
 }
 
 // ─── Helper: generate a stable key per upload attempt ─────────────────────────
@@ -307,11 +319,21 @@ export function useMediaUploadState() {
     [images.length, _uploadBase64],
   );
 
-  const removeImage = useCallback((idx: number) => {
+  /**
+   * Remove an image by its stable `_abortKey` (preferred) or, for legacy callers,
+   * by array position. Positional indices shift or get reused as the list is
+   * filtered/reordered by model-compatibility state, so callers that render
+   * disabled/incompatible items alongside active ones must pass the entry's own
+   * `_abortKey` rather than its position to guarantee the right item is removed.
+   */
+  const removeImage = useCallback((keyOrIdx: string | number) => {
     setImages((prev) => {
-      const entry = prev[idx];
+      const entry =
+        typeof keyOrIdx === "string"
+          ? prev.find((e) => e._abortKey === keyOrIdx)
+          : prev[keyOrIdx];
       if (entry) activeKeysRef.current.delete(entry._abortKey);
-      return prev.filter((_, i) => i !== idx);
+      return prev.filter((e) => e !== entry);
     });
   }, []);
 
@@ -330,12 +352,52 @@ export function useMediaUploadState() {
     });
   }, []);
 
+  /**
+   * Mark images at index >= keepCount as disabled (greyed-out in UI, excluded
+   * from generation payload) without removing them from state. Images within
+   * the new limit are re-enabled so switching back to a wider model restores
+   * them automatically.
+   *
+   * Pass keepCount = 0 to disable ALL images (e.g. model doesn't accept images).
+   */
+  const disableImages = useCallback((keepCount: number) => {
+    setImages((prev) =>
+      prev.map((e, i) => (i < keepCount ? { ...e, disabled: false } : { ...e, disabled: true }))
+    );
+  }, []);
+
   const trimFiles = useCallback((keepCount: number) => {
     setFiles((prev) => {
       const removed = prev.slice(keepCount);
       removed.forEach((e) => activeKeysRef.current.delete(e._abortKey));
       return prev.slice(0, keepCount);
     });
+  }, []);
+
+  /**
+   * Mark files at index >= keepCount as disabled without removing them.
+   * Pass keepCount = 0 to disable all files.
+   */
+  const disableFiles = useCallback((keepCount: number) => {
+    setFiles((prev) =>
+      prev.map((e, i) => (i < keepCount ? { ...e, disabled: false } : { ...e, disabled: true }))
+    );
+  }, []);
+
+  /**
+   * Mark the attached video as disabled (true) or re-enable it (false).
+   * Disabled video is excluded from the generation payload.
+   */
+  const disableVideo = useCallback((disabled: boolean) => {
+    setVideo((prev) => (prev ? { ...prev, disabled } : prev));
+  }, []);
+
+  /**
+   * Mark the attached audio as disabled (true) or re-enable it (false).
+   * Disabled audio is excluded from the generation payload.
+   */
+  const disableAudio = useCallback((disabled: boolean) => {
+    setAudio((prev) => (prev ? { ...prev, disabled } : prev));
   }, []);
 
   const retryImage = useCallback(
@@ -587,11 +649,15 @@ export function useMediaUploadState() {
     [files.length, _uploadBinary],
   );
 
-  const removeFile = useCallback((idx: number) => {
+  /** Remove a file by its stable `_abortKey` (preferred) or legacy index — see removeImage for rationale. */
+  const removeFile = useCallback((keyOrIdx: string | number) => {
     setFiles((prev) => {
-      const entry = prev[idx];
+      const entry =
+        typeof keyOrIdx === "string"
+          ? prev.find((e) => e._abortKey === keyOrIdx)
+          : prev[keyOrIdx];
       if (entry) activeKeysRef.current.delete(entry._abortKey);
-      return prev.filter((_, i) => i !== idx);
+      return prev.filter((e) => e !== entry);
     });
   }, []);
 
@@ -772,17 +838,17 @@ export function useMediaUploadState() {
   const attachedImages = images.map((e) => e.localPreview);
   const attachedVideo = video?.localPreview ?? null;
   const attachedAudio = audio?.localPreview ?? null;
-  const attachedFiles = files.map(({ name, type, data, uploadedUrl, status }) => ({ name, type, data, uploadedUrl, status }));
+  const attachedFiles = files.map(({ name, type, data, uploadedUrl, status, disabled }) => ({ name, type, data, uploadedUrl, status, disabled }));
   const startFramePreview = startFrame?.localPreview ?? null;
   const endFramePreview = endFrame?.localPreview ?? null;
 
   /** Uploaded permanent URLs — use these in the generation API call */
   const uploadedImageUrls = images
-    .filter((e) => e.status === "uploaded" && e.uploadedUrl)
+    .filter((e) => e.status === "uploaded" && e.uploadedUrl && !e.disabled)
     .map((e) => e.uploadedUrl as string);
 
-  const uploadedVideoUrl = video?.status === "uploaded" ? video.uploadedUrl : null;
-  const uploadedAudioUrl = audio?.status === "uploaded" ? audio.uploadedUrl : null;
+  const uploadedVideoUrl = video?.status === "uploaded" && !video.disabled ? video.uploadedUrl : null;
+  const uploadedAudioUrl = audio?.status === "uploaded" && !audio.disabled ? audio.uploadedUrl : null;
   const uploadedStartFrameUrl =
     startFrame?.status === "uploaded" ? startFrame.uploadedUrl : null;
   const uploadedEndFrameUrl =
@@ -833,7 +899,11 @@ export function useMediaUploadState() {
 
     clearImages,
     trimImages,
+    disableImages,
     trimFiles,
+    disableFiles,
+    disableVideo,
+    disableAudio,
 
     retryImage,
     retryVideo,
