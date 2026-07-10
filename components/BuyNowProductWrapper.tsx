@@ -3,7 +3,7 @@
 import { Product, User } from "@/server/payload-types";
 import BuyNowProducts from "./BuyNowProducts";
 
-export type BuyNowButtonSize = "lg" | "md" | "sm" | "fit";
+export type BuyNowButtonSize = "xl" | "lg" | "md" | "sm" | "fit";
 
 interface BuyNowProductWrapperProps {
   product: Partial<Product> | Product;

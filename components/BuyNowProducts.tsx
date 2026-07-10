@@ -19,8 +19,9 @@ import { ShoppingCartIcon } from "@heroicons/react/outline";
 import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
 import ProductEnrollmentModal from "@/components/ProductEnrollmentModal";
 import { useUser } from "@/app/context/UserContext";
+import { metaAddToCart } from "@/lib/analytics";
 
-type BuyNowButtonSize = "lg" | "md" | "sm" | "fit";
+type BuyNowButtonSize = "xl" | "lg" | "md" | "sm" | "fit";
 
 interface BuyNowProductsProps {
   product: Partial<Product> | Product;
@@ -31,6 +32,7 @@ interface BuyNowProductsProps {
 }
 interface Product {
   price?: number;
+  discountedPrice?: number;
   id: string;
   name?: string;
   slug?: string;
@@ -43,8 +45,9 @@ interface User {
 }
 
 const SIZE_CLASS_MAP: Record<BuyNowButtonSize, string> = {
+  xl: "w-full sm:w-auto sm:min-w-[240px] px-6 py-3 text-base font-semibold",
   lg: "min-w-[270px] px-4.5 py-2.5 text-xs sm:text-sm",
-  md: "min-w-[125px] px-4 py-2 text-[11px] sm:text-xs",
+  md: "min-w-[120px] px-4 py-2.5 text-xs sm:text-sm",
   sm: "min-w-[110px] px-3 sm:px-4 sm:py-1.5 text-sm",
   fit: "w-full px-3 sm:py-1 text-[10px] sm:text-sm h-[35px]",
 };
@@ -73,10 +76,27 @@ const BuyNowProducts = ({
   const handleBuyNow = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    const productPrice =
+      typeof (product as any).discountedPrice === "number"
+        ? (product as any).discountedPrice
+        : (product.price ?? 0);
+
+    // Meta catalogue AddToCart — buy-intent signal for the catalogue match rate.
+    // content_ids = the Payload product.id, which is also this item's Content ID
+    // (retailer_id) in the Meta catalogue.
+    if (product.id) {
+      metaAddToCart({
+        contentIds: [String(product.id)],
+        contentName: product.name,
+        value: productPrice,
+        currency: "INR",
+      });
+    }
+
     if (activeUser) {
       // Logged-in user: existing credit-based flow
       const availableCredits = (activeUser as any).coinBalance ?? 0;
-      if (availableCredits >= (product.price ?? 0)) {
+      if (availableCredits >= productPrice) {
         setIsModalOpen(true);
       } else {
         toast.error("Insufficient Credits to buy the product");
@@ -176,26 +196,32 @@ const BuyNowProducts = ({
         >
           <div className="space-y-3 py-2 pb-2">
             <p className="text-2xl font-bold">
-              {product?.price === 0 ? (
-                "This asset is free and No credits will be deducted for this asset. Confirm your purchase"
-              ) : (
-                <div>
-                  The Assets Price of {product?.price}
-                  <Image
-                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                    alt="Coin"
-                    style={{
-                      width: "25px",
-                      height: "27px",
-                      display: "inline",
-                      margin: "0px 4px 4px 2px",
-                    }}
-                    width={25}
-                    height={27}
-                  />
-                  Credits will be deducted from your account for this purchase.
-                </div>
-              )}
+              {(() => {
+                const effectivePrice = typeof (product as any).discountedPrice === 'number' && (product as any).discountedPrice >= 0 && (product as any).discountedPrice < (product.price || 0) 
+                  ? (product as any).discountedPrice 
+                  : (product.price ?? 0);
+                
+                return effectivePrice === 0 ? (
+                  "This asset is free and No credits will be deducted for this asset. Confirm your purchase"
+                ) : (
+                  <div>
+                    The Assets Price of {effectivePrice}
+                    <Image
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                      alt="Coin"
+                      style={{
+                        width: "25px",
+                        height: "27px",
+                        display: "inline",
+                        margin: "0px 4px 4px 2px",
+                      }}
+                      width={25}
+                      height={27}
+                    />
+                    Credits will be deducted from your account for this purchase.
+                  </div>
+                );
+              })()}
             </p>
             {errorMessage && <p className="text-red-500">{errorMessage}</p>}
             <div className="pt-6 space-x-2 flex items-center justify-end">
@@ -232,7 +258,9 @@ const BuyNowProducts = ({
         product={{
           id: product.id,
           name: (product as any)?.name || "Product",
-          price: product.price ?? 0,
+          price: typeof (product as any).discountedPrice === 'number' && (product as any).discountedPrice >= 0 && (product as any).discountedPrice < (product.price || 0) 
+            ? (product as any).discountedPrice 
+            : (product.price ?? 0),
           slug: (product as any)?.slug,
           image: productImage,
         }}

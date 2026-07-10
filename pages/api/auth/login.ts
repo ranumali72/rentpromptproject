@@ -48,7 +48,12 @@ export default async function handler(
         if (email) {
             const userCheckResponse = await fetch(`${PAYLOAD_URL}/api/users/get-by-email?email=${encodeURIComponent(email)}`, {
                 method: "GET",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    // Trusted server-to-server call — bypasses the backend's per-IP
+                    // lookup limit so the login provider-hint lookup isn't 429'd.
+                    "x-internal-secret": process.env.INTERNAL_API_SECRET || "",
+                },
             });
             
             if (userCheckResponse.status === 404) {

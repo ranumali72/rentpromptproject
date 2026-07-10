@@ -360,7 +360,8 @@ const WorkshopCheckout = () => {
                       type="text"
                       placeholder="Enter coupon code"
                       value={couponCode}
-                      onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                      maxLength={20}
+                      onChange={(e) => setCouponCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
                       className="flex-1 px-3 sm:px-4 py-2 bg-background border border-input rounded-md text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                       disabled={couponLoading}
                     />

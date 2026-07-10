@@ -5,6 +5,8 @@
  * This helps search engines better understand blog content and enables rich snippets in search results.
  */
 
+import { jsonLdHtml } from "@/app/utils/jsonLd";
+
 interface BlogPostSchemaProps {
   /** Blog post title */
   title: string;
@@ -52,7 +54,7 @@ const BlogPostSchema: React.FC<BlogPostSchemaProps> = ({
       "name": "RentPrompts",
       "logo": {
         "@type": "ImageObject",
-        "url": `${baseUrl}/favicon.ico`
+        "url": `${baseUrl}/meta-logo.jpg`
       }
     },
     "datePublished": datePublished,
@@ -64,7 +66,7 @@ const BlogPostSchema: React.FC<BlogPostSchemaProps> = ({
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(schemaData)
+        __html: jsonLdHtml(schemaData)
       }}
     />
   );

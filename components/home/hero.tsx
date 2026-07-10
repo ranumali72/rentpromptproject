@@ -8,12 +8,14 @@ export default function Hero() {
   {/* MAIN CONTENT (in front of coins) */}
   
   <div className="z-10 text-center">
-    <p className="text-[10px] md:text-[70px] font-thin text-primary-foreground leading-[1.1] max-md:leading-[1.03]">
-      <span className="text-white max-md:block max-md:text-[clamp(2.78rem,9.2vw,3.8rem)] max-md:leading-[1.02]">Turn AI From 
+    {/* Single, page-defining H1 (was a styled <p> — promoted for SEO so the
+        homepage has exactly one keyword-relevant top heading in the server HTML). */}
+    <h1 className="text-[10px] md:text-[70px] font-thin text-primary-foreground leading-[1.1] max-md:leading-[1.03]">
+      <span className="text-white max-md:block max-md:text-[clamp(2.78rem,9.2vw,3.8rem)] max-md:leading-[1.02]">Turn AI From
         {/* <span className="text-secondary-foreground font-bold">Expense</span>  */}
         </span> <br className="hidden md:block" />
        <span className="max-md:block max-md:whitespace-nowrap max-md:text-[clamp(2.45rem,8vw,3.35rem)] max-md:leading-[1.02]"><span className="text-secondary-foreground font-bold">Expense to Income </span></span>
-    </p>
+    </h1>
     {/* <p className="text-[50px] md:text-[80px]  font-thin text-primary-foreground leading-[1.1]">
       <span className="text-secondary-foreground">Enable AI</span> to add $ in your earning
     </p> */}

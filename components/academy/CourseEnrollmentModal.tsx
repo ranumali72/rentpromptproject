@@ -455,6 +455,9 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
               type="tel"
               placeholder="Enter 10-digit phone number"
               {...register("phone")}
+              onInput={(e) => {
+                e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "");
+              }}
               disabled={loading}
               maxLength={10}
             />
@@ -504,7 +507,8 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
                     type="text"
                     placeholder="Enter coupon code"
                     value={couponCode}
-                    onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                    maxLength={20}
+                    onChange={(e) => setCouponCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
                     disabled={loading || validatingCoupon}
                     className="flex-1"
                   />

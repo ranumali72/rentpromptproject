@@ -139,7 +139,7 @@ const BlogLikeButton = ({
         aria-label={`${likes} likes`}
       >
         <Heart
-          className={`w-3 h-3 ${isLiked ? "fill-red-400 text-red-400" : "text-white"}`}
+          className={`w-3 h-3 ${isLiked ? "fill-red-500 text-red-500" : "text-white"}`}
         />
         <span>{likes}</span>
       </div>

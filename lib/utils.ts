@@ -72,3 +72,46 @@ export const getProfileImageUrl = (profileImage: any): string => {
   
   return defaultImage;
 };
+
+export interface RatingInfo {
+  rating: number | undefined;
+  count: number;
+}
+
+export function calculateRating(item: any): RatingInfo {
+  if (!item) return { rating: undefined, count: 0 };
+
+  const ratingsArray = Array.isArray(item.userRatings)
+    ? item.userRatings.filter(Boolean)
+    : [];
+
+  const derivedRating = (() => {
+    if (typeof item.rating === "number" && item.rating > 0) {
+      return item.rating;
+    }
+    if (typeof item.rating === "string") {
+      const parsed = Number(item.rating);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        return parsed;
+      }
+    }
+    if (!ratingsArray.length) return undefined;
+    const total = ratingsArray.reduce((sum: number, entry: any) => {
+      if (!entry) return sum;
+      const ratingValue =
+        typeof entry === "number"
+          ? entry
+          : typeof entry === "object" && entry !== null
+          ? Number(entry.rating ?? 0)
+          : 0;
+      return sum + (Number.isFinite(ratingValue) ? ratingValue : 0);
+    }, 0);
+    const average = total / ratingsArray.length;
+    return average > 0 ? average : undefined;
+  })();
+
+  return {
+    rating: derivedRating,
+    count: ratingsArray.length,
+  };
+}

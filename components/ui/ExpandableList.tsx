@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import GlobalCard from "@/app/card";
 import { Loader2, Rocket } from "lucide-react";
-import { useMyLikes } from "@/hooks/useMyLikes";
+import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
 
 const ExpandableList = ({ initialItems, user, totalDocs, userId, apiEndpoint }) => {
   const [items, setItems] = useState(initialItems || []);
@@ -112,7 +112,7 @@ const ExpandableList = ({ initialItems, user, totalDocs, userId, apiEndpoint }) 
               modelType={item.modelType}
               modelName={modelNameValue}
               isFeatured={item.isFeatured}
-              likes={item.likesCount || 0}
+              likes={getCachedLikeCount("rapps", item.id) ?? (item.likesCount || 0)}
               likes_length= {item.likes_length}
               rating={item.rating}
               href={`/ai-apps/${item.slug}`}
