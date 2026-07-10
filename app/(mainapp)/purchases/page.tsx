@@ -5,6 +5,8 @@ import Loader from "@/components/Loader";
 import PurchaseProduct from "@/components/PurchaseProduct";
 import PurchaseCourse from "@/components/PurchaseCourse";
 import { OrderHistoryTable } from "@/components/dashboard/analytics/OrderHistoryTable";
+import { Package, GraduationCap, Coins, Sparkles } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface PageProps {
   searchParams: {
@@ -79,54 +81,66 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
     }
   }
 
+  const tabs = [
+    { type: "assets", label: "Products", href: "/purchases?type=assets", Icon: Package },
+    { type: "course", label: "Courses", href: "/purchases?type=course", Icon: GraduationCap },
+    { type: "joules", label: "Joules", href: "/purchases?type=joules", Icon: Coins },
+  ];
+
   return (
     <>
       <Loader />
-      <div className="md:container pt-12 mt-10">
-        {/* Toggle Buttons */}
-        <div className="flex space-x-4 mb-6 border-b pb-4">
-          <a
-            href="/purchases?type=assets"
-            className={`px-6 py-2 rounded-lg font-medium transition-colors ${
-              purchaseType === "assets" 
-                ? "bg-blue-600 text-white" 
-                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-            }`}
-          >
-            Product Purchases
-          </a>
-          <a
-            href="/purchases?type=course"
-            className={`px-6 py-2 rounded-lg font-medium transition-colors ${
-              purchaseType === "course" 
-                ? "bg-blue-600 text-white" 
-                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-            }`}
-          >
-            Course Purchases
-          </a>
-          <a
-            href="/purchases?type=joules"
-            className={`px-6 py-2 rounded-lg font-medium transition-colors ${
-              purchaseType === "joules" 
-                ? "bg-blue-600 text-white" 
-                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-            }`}
-          >
-            Joule Purchases
-          </a>
-        </div>
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 mt-10 pb-16">
+        {/* Hero header */}
+        <header className="mb-8">
+          <span className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-secondary/40 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            Your Library
+          </span>
+          <h1 className="mt-4 bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent">
+            My Purchases
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm sm:text-base text-muted-foreground">
+            Everything you&apos;ve unlocked, all in one place — download your products,
+            revisit your courses, and track your Joule top-ups.
+          </p>
+        </header>
+
+        {/* Segmented tab nav (scrolls horizontally on small screens) */}
+        <nav className="mb-8 -mx-4 overflow-x-auto scrollbar-hide px-4 sm:mx-0 sm:px-0">
+          <div className="inline-flex min-w-max items-center gap-1 rounded-full border border-border/70 bg-secondary/30 p-1.5 backdrop-blur-sm">
+            {tabs.map(({ type, label, href, Icon }) => {
+              const active = purchaseType === type;
+              return (
+                <a
+                  key={type}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-medium transition-all duration-200 sm:px-5",
+                    active
+                      ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
+                      : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
+                  )}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span>{label}</span>
+                </a>
+              );
+            })}
+          </div>
+        </nav>
 
         {/* Conditional Rendering based on purchase type */}
         {purchaseType === "assets" ? (
-          <PurchaseProduct 
-            user={user} 
+          <PurchaseProduct
+            user={user}
             initialPurchases={purchasesData.data}
             initialPagination={purchasesData}
           />
         ) : purchaseType === "course" ? (
-          <PurchaseCourse 
-            user={user} 
+          <PurchaseCourse
+            user={user}
             initialPurchases={purchasesCourse.data}
             initialPagination={purchasesCourse}
           />

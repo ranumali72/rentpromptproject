@@ -157,7 +157,8 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
             // Free product - redirect to success page
             toast.success('Purchase successful! You will receive access via email.');
             const titleParam = encodeURIComponent(product.name || 'Product');
-            const nextUrl = `/thank-you/product-success?orderId=${data.order?.id}&productId=${product.id}&title=${titleParam}${formData.email ? `&email=${encodeURIComponent(formData.email)}` : ''}`;
+            const dtParam = data.dt ? `&dt=${encodeURIComponent(data.dt)}` : '';
+            const nextUrl = `/thank-you/product-success?orderId=${data.order?.id}&productId=${product.id}&title=${titleParam}${formData.email ? `&email=${encodeURIComponent(formData.email)}` : ''}${dtParam}`;
 
             // Close modal before redirect
             onClose();

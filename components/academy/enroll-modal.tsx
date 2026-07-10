@@ -193,7 +193,7 @@ const EnrollModal = ({ workshop, isOpen, onClose, showCancelButton = true }: Enr
       if (price === 0 || orderResult.isFree) {
         toast.success('Enrollment confirmed! Check your email for details.');
         router.push(
-          `/thank-you/workshop-success?orderId=${orderResult.order?.id}&enrollmentId=${orderResult.enrollmentId}`
+          `/thank-you/workshop-success?orderId=${orderResult.order?.id}&workshopId=${workshop.id}&enrollmentId=${orderResult.enrollmentId}`
         );
         onClose(); return;
       }

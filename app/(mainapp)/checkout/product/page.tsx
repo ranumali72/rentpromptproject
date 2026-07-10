@@ -80,7 +80,8 @@ const ProductCheckout = () => {
             if (!orderData.paymentDetails?.requiresPayment) {
                 toast.success("Product purchased successfully!");
                 const titleParam = encodeURIComponent(productName || 'Product');
-                const nextUrl = `/thank-you/product-success?orderId=${orderData.order?.id}&productId=${productId}&title=${titleParam}${userEmail ? `&email=${encodeURIComponent(userEmail)}` : ''}`;
+                const dtParam = orderData.dt ? `&dt=${encodeURIComponent(orderData.dt)}` : '';
+                const nextUrl = `/thank-you/product-success?orderId=${orderData.order?.id}&productId=${productId}&title=${titleParam}${userEmail ? `&email=${encodeURIComponent(userEmail)}` : ''}${dtParam}`;
                 return router.push(nextUrl);
             }
 
@@ -145,6 +146,7 @@ const ProductCheckout = () => {
                             // amount is in paise (Razorpay) — pass rupees so the
                             // success page's Meta Purchase carries real value.
                             if (amount) qp.set('amount', String(Number(amount) / 100));
+                            if (verifyData.dt) qp.set('dt', String(verifyData.dt));
                             router.push(`/thank-you/product-success?${qp.toString()}`);
                         } else {
                             toast.error("Payment verification failed");
