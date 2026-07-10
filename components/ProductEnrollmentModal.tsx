@@ -107,36 +107,53 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
         setLoading(true);
 
         const cleanPhone = formData.phone.replace(/\D/g, "");
-
         const isFree = (product.price ?? 0) === 0;
 
-        if (!isFree) {
-            // Redirect to checkout page for paid products
-            const params = new URLSearchParams({
-                productId: product.id,
-                productName: product.name ?? "Product",
-                productPrice: String(product.price ?? 0),
-                productImage: product.image || "",
-                productSlug: product.slug || "",
-                userName: "",
-                userEmail: formData.email,
-                userPhone: cleanPhone,
-            });
-
-            onClose();
-            router.push(`/checkout/product?${params.toString()}`);
-            setLoading(false);
-            return;
-        }
-
         try {
-            // Create product order for free product
+            if (!isFree) {
+                // For paid products: Call the enrollment API to just capture the lead
+                const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/create-product-enrollment/${product.id}`, {
+                    method: "POST",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        name: "",
+                        email: formData.email,
+                        phone: cleanPhone,
+                    }),
+                });
+
+                const data = await response.json();
+                if (!data.success) {
+                    const errorMsg = typeof data.error === 'string' ? data.error : data.message || "Failed to create enrollment";
+                    toast.error(errorMsg);
+                    throw new Error(errorMsg);
+                }
+
+                // Redirect to checkout page with generated enrollmentId
+                const params = new URLSearchParams({
+                    enrollmentId: data.enrollmentId,
+                    productId: product.id,
+                    productName: product.name ?? "Product",
+                    productPrice: String(product.price ?? 0),
+                    productImage: product.image || "",
+                    productSlug: product.slug || "",
+                    userName: "",
+                    userEmail: formData.email,
+                    userPhone: cleanPhone,
+                });
+
+                onClose();
+                router.push(`/checkout/product?${params.toString()}`);
+                setLoading(false);
+                return;
+            }
+
+            // For free products: Bypass checkout, immediately create order
             const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/create-product-order/${product.id}`, {
                 method: "POST",
                 credentials: "include",
-                headers: {
-                    "Content-Type": "application/json",
-                },
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     name: "",
                     email: formData.email,
@@ -221,6 +238,9 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
                             type="tel"
                             placeholder="Enter 10-digit phone number"
                             {...register("phone")}
+                            onInput={(e) => {
+                                e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "");
+                            }}
                             disabled={loading}
                             maxLength={10}
                         />

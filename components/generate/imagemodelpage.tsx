@@ -647,57 +647,10 @@ const ImageModelDetails = () => {
         }
       }
 
-      // Determine purchase endpoint and payload based on model type and pricing config
-      const isTextUsageBased =
-        (model.type === "text" || model.type === "vision") &&
-        (model.inputTokenRate || model.outputTokenRate);
-      const isImageUsageBased =
-        model.type === "image" &&
-        model.baseImageRate &&
-        model.baseImageRate > 0;
-      const isUsageBased = isTextUsageBased || isImageUsageBased;
-
-      const purchaseEndpoint = isUsageBased
-        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateUsageBased`
-        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`;
-
-      let usagePayload: any = { modelId: model?.id };
-      if (isTextUsageBased) {
-        // Use actual token counts from the response; fall back to estimates if not present
-        const inputTokens =
-          responseUsage.inputTokens || Math.ceil(prompt.length / 4);
-        const outputTokens = responseUsage.outputTokens || 0;
-        usagePayload = {
-          modelId: model?.id,
-          usage: { inputTokens, outputTokens },
-        };
-      } else if (isImageUsageBased) {
-        const w =
-          Number(modelSettings?.width) ||
-          Number(modelSettings?.image_width) ||
-          1024;
-        const h =
-          Number(modelSettings?.height) ||
-          Number(modelSettings?.image_height) ||
-          1024;
-        usagePayload = { modelId: model?.id, usage: { width: w, height: h } };
-      }
-
-      const purchaseResponse = await fetch(purchaseEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(usagePayload),
-      });
-      const purchaseData = await purchaseResponse.json();
-      if (
-        purchaseData.status === "success" &&
-        (model.cost > 0 || isUsageBased)
-      ) {
-        toast.success("Joules have been deducted for this run");
-      } else if (purchaseData.status === "success") {
-        toast.success("Model run successfully");
-      }
+      // Paid generations are charged SERVER-SIDE now (runModel on the backend),
+      // in the same request that produced the output, so the client no longer
+      // calls a deduction endpoint (which could be skipped to pay nothing).
+      toast.success("Model run successfully");
 
       try {
         const userRes = await fetch(

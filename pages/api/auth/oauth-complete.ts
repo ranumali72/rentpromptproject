@@ -40,7 +40,22 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     );
 
     // Determine redirect destination
-    const callbackUrl = req.cookies['next-auth.callback-url'] || req.cookies['__Secure-next-auth.callback-url'] || '/';
+    const rawCallbackUrl = req.cookies['next-auth.callback-url'] || req.cookies['__Secure-next-auth.callback-url'] || '/';
+    // SECURITY: only redirect to a same-origin target. A cookie-supplied
+    // absolute/protocol-relative URL would be an open redirect (phishing). Allow
+    // relative paths (single leading "/") and same-site rentprompts/colabro hosts;
+    // anything else falls back to "/".
+    const isSafeCallback = (u: string): boolean => {
+      if (typeof u !== 'string' || !u) return false;
+      if (/^\/(?!\/)/.test(u) && !u.startsWith('/\\')) return true; // relative path
+      try {
+        const host = new URL(u).hostname.toLowerCase();
+        return /(^|\.)(rentprompts\.(ai|com)|colabro\.ai)$/.test(host);
+      } catch {
+        return false;
+      }
+    };
+    const callbackUrl = isSafeCallback(rawCallbackUrl) ? rawCallbackUrl : '/';
     // Prevent redirect loop to sign-in page
     const finalCallbackUrl = (callbackUrl.includes('/sign-in') || callbackUrl.includes('/sign-up')) ? '/' : callbackUrl;
     

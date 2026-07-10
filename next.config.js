@@ -15,6 +15,24 @@ const nextConfig = {
     ],
   },
   webpack: (config, { isServer }) => {
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...(config.resolve.fallback || {}),
+        fs: false,
+        module: false,
+        path: false,
+        os: false,
+        crypto: false,
+      };
+    }
+    
+    // Fixes npm packages that depend on native modules like `canvas` and `undici`
+    if (!config.resolve.alias) {
+      config.resolve.alias = {};
+    }
+    config.resolve.alias.canvas = false;
+    config.resolve.alias.undici = false;
+
     if (isServer) {
       config.externals = [
         ...(Array.isArray(config.externals) ? config.externals : config.externals ? [config.externals] : []),
@@ -22,6 +40,8 @@ const nextConfig = {
         'vectra',
         'onnxruntime-node',
         'onnxruntime-web',
+        'canvas',
+        'undici',
       ];
     }
     return config;

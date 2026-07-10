@@ -646,32 +646,11 @@ const VideoModelDetails = () => {
 
       setOutput(videoUrl);
 
-      let duration = 0;
-      if (model?.costPerSecond && model.costPerSecond > 0) {
-        duration = await getRemoteVideoDuration(videoUrl);
-      }
-
-      const purchaseResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateUsageBased`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ modelId: model?.id, usage: { duration } }),
-        },
-      );
-      const purchaseData = await purchaseResponse.json();
-
-      if (
-        purchaseData.status === "success" &&
-        (model.cost > 0 || (model.costPerSecond && model.costPerSecond > 0))
-      ) {
-        toast.success(
-          `Joules deducted ${duration > 0 ? `for ${duration.toFixed(1)}s of video` : ""}`,
-        );
-      } else if (purchaseData.status === "success") {
-        toast.success("Model run successfully");
-      }
+      // Video generations are charged SERVER-SIDE now: checkPrediction settles
+      // the joules when the async prediction completes. The client no longer
+      // calls a deduction endpoint — doing so would double-charge, and skipping
+      // it previously let a client generate for free.
+      toast.success("Model run successfully");
 
       try {
         const userRes = await fetch(

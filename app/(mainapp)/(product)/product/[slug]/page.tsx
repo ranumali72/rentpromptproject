@@ -5,10 +5,10 @@ import { getServerSideUser } from "../../../../../lib/payload-utils";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Metadata } from "next";
 import Container from "@/components/ui/container";
-import Loader from "@/components/Loader";
 import { PRODUCT_CATEGORIES } from "@/constants";
 import { getProfileImageUrl } from "@/lib/utils";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
+import ProductPageSkeleton from "@/components/ProductPageSkeleton";
 
 const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://assets.rentprompts.com";
 
@@ -29,7 +29,10 @@ const CARD_IMAGES: Record<string, string> = {
 
 const ProductDetailsClient = dynamic(
   () => import("@/components/ProductDetailsClient"),
-  { ssr: false }
+  {
+    ssr: false,
+    loading: () => <ProductPageSkeleton />,
+  }
 );
 
 const ProductReel = dynamic(() => import("@/components/ProductReel"), {
@@ -196,31 +199,65 @@ const Page = async ({ params: { slug } }: PageProps) => {
     permanentRedirect(`/product/${product.canonicalSlug}`);
   }
 
+  // Performance: these two per-user calls only depend on user.id + product.id
+  // (both already known here) and don't depend on each other's results, so they
+  // run concurrently instead of one-after-another — halves this part of the
+  // server-side waterfall for logged-in visitors. Guests skip both entirely.
   let userRating = 0;
-  try {
-    const nextCookies = cookies();
-    const ratingRes = user?.id
-      ? await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/rating/${product.id}`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              Cookie: nextCookies.toString(),
-            },
-            cache: "no-store",
-          }
-        ).catch(() => null)
-      : null;
+  let isInitiallyLiked = false;
+  // Cached fallback count from the (CDN-cached) product payload; refreshed below
+  // from the uncached my-likes endpoint so it stays in sync with the listing.
+  let likes = product?.likesCount || 0;
 
-    if (ratingRes?.ok) {
-      const ratingJson = await ratingRes.json();
-      if (ratingJson?.rating !== undefined) {
-        userRating = ratingJson.rating;
-      }
+  if (user?.id) {
+    const nextCookies = cookies();
+    const [ratingJson, likeJson] = await Promise.all([
+      fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/rating/${product.id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Cookie: nextCookies.toString(),
+          },
+          cache: "no-store",
+        }
+      )
+        .then((res) => (res.ok ? res.json() : null))
+        .catch((error) => {
+          console.error("Error fetching product rating in Page:", error);
+          return null;
+        }),
+      fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-likes`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Cookie: nextCookies.toString(),
+          },
+          body: JSON.stringify({ ids: [product.id] }),
+          cache: "no-store",
+        }
+      )
+        .then((res) => (res.ok ? res.json() : null))
+        .catch((error) => {
+          console.error("Error fetching product like state in Page:", error);
+          return null;
+        }),
+    ]);
+
+    if (ratingJson?.rating !== undefined) {
+      userRating = ratingJson.rating;
     }
-  } catch (error) {
-    console.error("Error fetching product rating in Page:", error);
+
+    if (likeJson) {
+      isInitiallyLiked = Array.isArray(likeJson?.likedIds)
+        ? likeJson.likedIds.map(String).includes(String(product.id))
+        : false;
+      const freshCount = likeJson?.counts?.[String(product.id)];
+      if (typeof freshCount === "number") likes = freshCount;
+    }
   }
 
   // Performance: Cached calculations
@@ -228,9 +265,14 @@ const Page = async ({ params: { slug } }: PageProps) => {
     ({ value }) => value === product.category
   )?.label;
   const overrideImage = CARD_IMAGES[product.slug];
+  // Perf: the hero slider renders at well under the original upload's
+  // resolution — use the pre-generated "card" size (768×1024 webp, already
+  // computed at upload time, zero extra cost) instead of shipping the full-
+  // resolution original. Falls back to the original url for any legacy image
+  // that predates size-variant generation.
   const dbUrls =
     product.images
-      ?.map((img: any) => img?.url)
+      ?.map((img: any) => img?.sizes?.card || img?.url)
       .filter(
         (url: string | null | undefined) => url && !url.includes("null")
       ) || [];
@@ -240,9 +282,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   const userName = (product.user as any)?.user_name;
   const userImage = getProfileImageUrl((product.user as any)?.profileImage);
-  // Cached fallback count from the (CDN-cached) product payload; refreshed below
-  // from the uncached my-likes endpoint so it stays in sync with the listing.
-  let likes = product?.likesCount || 0;
 
   // ── SEO: server-rendered, crawlable content + structured data ───────────────
   // The interactive product UI ships as a client-only island (ssr:false), so we
@@ -305,36 +344,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
     })),
   };
 
-  // Per-user liked state is no longer shipped on the (cached) product payload.
-  // Fetch it separately from the uncached my-likes endpoint with the user cookie.
-  let isInitiallyLiked = false;
-  if (user?.id) {
-    try {
-      const likeRes = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-likes`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Cookie: cookies().toString(),
-          },
-          body: JSON.stringify({ ids: [product.id] }),
-          cache: "no-store",
-        }
-      );
-      if (likeRes.ok) {
-        const likeJson = await likeRes.json();
-        isInitiallyLiked = Array.isArray(likeJson?.likedIds)
-          ? likeJson.likedIds.map(String).includes(String(product.id))
-          : false;
-        const freshCount = likeJson?.counts?.[String(product.id)];
-        if (typeof freshCount === "number") likes = freshCount;
-      }
-    } catch (error) {
-      console.error("Error fetching product like state in Page:", error);
-    }
-  }
-
   return (
     <>
       {/* Structured data — Product + breadcrumb (server-rendered, in initial HTML) */}
@@ -353,7 +362,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
       <h1 className="sr-only">{product.name}</h1>
       <p className="sr-only">{seoDescription}</p>
 
-      <Loader />
       <ProductDetailsClient
         product={product}
         user={user}

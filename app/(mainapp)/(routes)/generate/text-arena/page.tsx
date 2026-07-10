@@ -1878,81 +1878,24 @@ const Chatgpt = () => {
   };
 
   const handlePurchase = async (model: any, usage: any = {}) => {
+    // Billing is fully SERVER-SIDE now: runModelStream charges coins on the paid
+    // tier and advances the free-tier token counter on the free tier, in the same
+    // streaming request — nothing here can be skipped to game it. The client just
+    // refreshes the user; `cost` below is a display-only estimate for the toast.
     try {
-      // Free tier logic for text/vision models
-      const isTextFreeTier = ((user as any)?.freeTextTokensUsed || 0) < FREE_TEXT_TOKEN_LIMIT;
-
-      if (isTextFreeTier && (usage.inputTokens || usage.outputTokens)) {
-        try {
-          await axios.post(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/track-text-usage`, {
-            inputTokens: usage.inputTokens || 0,
-            outputTokens: usage.outputTokens || 0,
-          }, { withCredentials: true });
-
-          const userRes = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { withCredentials: true });
-          if (userRes.data) {
-            setUser(userRes.data.data || userRes.data.user || userRes.data);
-            if (userRes.data.data?.coinBalance !== undefined) {
-              setCoinBalance(userRes.data.data.coinBalance);
-            }
-          }
-
-          const freeTokensUsed = (user as any)?.freeTextTokensUsed || 0;
-          const remaining = Math.max(0, FREE_TEXT_TOKEN_LIMIT - freeTokensUsed);
-
-          if (remaining <= 0) {
-            toast.info('Free token limit reached! Coins will be deducted for next generation.');
-          }
-          return { success: true, cost: 0 };
-        } catch (err) {
-          console.error('Track text usage error:', err);
-        }
-      }
-
-      const hasUsageBasedPricing = Boolean(
-        ((model.type === 'text' || model.type === 'vision') && (model.inputTokenRate || model.outputTokenRate)) ||
-        (model.type === 'image' && model.baseImageRate) ||
-        ((model.type === 'audio' || model.type === 'video') && model.costPerSecond)
-      );
-
-      const endpoint = hasUsageBasedPricing
-        ? '/api/purchaseGenerateUsageBased'
-        : '/api/purchaseGenerateText';
-
-      const requestBody = hasUsageBasedPricing
-        ? { modelId: model.id, usage, source: 'text-arena' }
-        : { modelId: model.id, source: 'text-arena' };
-
-      const purchaseResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}${endpoint}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify(requestBody),
-        }
-      );
-      const purchaseData = await purchaseResponse.json();
-
-      if (purchaseData.status === "success") {
-        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: "include" });
-        if (userRes.ok) {
-          const userData = await userRes.json();
+      const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: "include" });
+      if (userRes.ok) {
+        const userData = await userRes.json();
+        setUser(userData.data || userData.user || userData);
+        if (typeof userData?.data?.coinBalance !== "undefined") {
           setCoinBalance(userData.data.coinBalance);
-          const cost = purchaseData.details?.costBreakdown?.totalCost || model.cost || 0;
-          // Toast handled in handleComparisonSubmit for batch aggregation
-          return { success: true, cost };
-        }
-      } else if (purchaseData.status === "error") {
-        if (purchaseData.message?.includes("Insufficient")) {
-          toast.error(purchaseData.message);
         }
       }
-      return { success: false, cost: 0 };
     } catch (err) {
-      console.error("Purchase error", err);
-      return { success: false, cost: 0 };
+      console.error("Balance refresh error:", err);
     }
+    const onFreeTier = ((user as any)?.freeTextTokensUsed || 0) < FREE_TEXT_TOKEN_LIMIT;
+    return { success: true, cost: onFreeTier ? 0 : (model.cost || 0) };
   };
 
 

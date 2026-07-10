@@ -647,30 +647,13 @@ const MultiModelInterface = () => {
       return userData;
     };
 
-    // ── Frontend-driven deduction on stop ────────────────────────────────────
-    // Call purchaseMultipleModels immediately with exactly the models whose
-    // results the frontend actually received before the user clicked Stop.
-    // This is the only reliable approach on beta (backend can't detect client
-    // disconnection behind the reverse proxy, so backend won't charge correctly).
-    const receivedModels = receivedSuccessfulModelsRef.current;
-    if (receivedModels.length > 0) {
-      try {
-        await axios.post(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseMultipleModels`,
-          { successfulModels: receivedModels },
-          { withCredentials: true },
-        );
-      } catch (purchaseErr) {
-        console.error(
-          "Failed to call purchaseMultipleModels on stop:",
-          purchaseErr,
-        );
-      }
-    }
-    // ─────────────────────────────────────────────────────────────────────────
+    // Deduction is now handled SERVER-SIDE in /api/runMultipleModels — it charges
+    // for exactly the models that produced a result for this client (it already
+    // excludes anything discarded after a stop). The client no longer calls
+    // /api/purchaseMultipleModels, which could be skipped to run for free.
 
-    // Short wait to give the purchaseMultipleModels DB write time to settle
-    // before we fetch the updated balance for the toast comparison.
+    // Short wait to give the server-side deduction time to settle before we
+    // fetch the updated balance for the toast comparison.
     await new Promise((resolve) => setTimeout(resolve, 500));
 
     try {
@@ -689,8 +672,6 @@ const MultiModelInterface = () => {
 
       if (userData.data) {
         const balanceAfter = userData.data.coinBalance;
-
-        setCheckUser(userData.data);
 
         // Always sync freeGenerationsRemaining from the backend
         if (userData.data.freeGenerationsRemaining !== undefined) {
@@ -1120,34 +1101,18 @@ const MultiModelInterface = () => {
                   return currentHistory;
                 });
 
-                // ── Frontend-driven deduction ─────────────────────────────────
-                // Call purchaseMultipleModels with EXACTLY the models we received.
-                // Backend no longer deducts — it only streams results.
-                const receivedModels = receivedSuccessfulModelsRef.current;
-                if (receivedModels.length > 0) {
-                  try {
-                    await axios.post(
-                      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseMultipleModels`,
-                      { successfulModels: receivedModels },
-                      { withCredentials: true },
-                    );
-                  } catch (purchaseErr) {
-                    console.error(
-                      "Failed to call purchaseMultipleModels:",
-                      purchaseErr,
-                    );
-                  }
-                }
-                // ─────────────────────────────────────────────────────────────
+                // Deduction is now handled SERVER-SIDE in /api/runMultipleModels
+                // (it charges for exactly the models that produced a result for
+                // this client), so the client no longer calls
+                // /api/purchaseMultipleModels — which could be skipped to run for free.
 
-                // Update user balance after deduction
+                // Update user balance after the server-side deduction
                 try {
                   const { data: userData } = await axios.get(
                     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
                     { withCredentials: true },
                   );
                   if (userData.data) {
-                    setCheckUser(userData.data);
                     if (userData.data.coinBalance !== undefined) {
                       setCoinBalance(userData.data.coinBalance);
                     }
