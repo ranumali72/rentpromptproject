@@ -47,7 +47,10 @@ import {
   TooltipContent,
 } from "@/components/ui/tooltip";
 import { usePathname } from "next/navigation";
-import type { MediaUploadEntry, AttachedFileEntry } from "@/hooks/useMediaUploadState";
+import type {
+  MediaUploadEntry,
+  AttachedFileEntry,
+} from "@/hooks/useMediaUploadState";
 
 interface ChatInputAreaProps {
   prompt: string;
@@ -79,10 +82,12 @@ interface ChatInputAreaProps {
   isAnyUploading?: boolean;
   hasAnyFailed?: boolean;
   // ── Remove callbacks (from hook) ──
-  onRemoveImage?: (idx: number) => void;
+  // Keyed by the entry's stable `_abortKey`, not its position in the list —
+  // positions shift as disabled/compatible media is filtered by model switches.
+  onRemoveImage?: (key: string) => void;
   onRemoveVideo?: () => void;
   onRemoveAudio?: () => void;
-  onRemoveFile?: (idx: number) => void;
+  onRemoveFile?: (key: string) => void;
   onRemoveStartFrame?: () => void;
   onRemoveEndFrame?: () => void;
   // ── Retry callbacks (from hook) ──
@@ -138,49 +143,169 @@ function getPriceUnit(m: any): string {
 
 // Dismissible card used to surface a model's `modelInfo` on touch devices,
 // where Radix Tooltip (hover-based) never opens on tap.
-function ModelModalities({ model }: { model: any }) {
+function ModelModalities({
+  model,
+  compact = false,
+}: {
+  model: any;
+  compact?: boolean;
+}) {
   if (!model) return null;
 
   const inputs = [];
   // Most models take Text input
-  inputs.push({ icon: Type, bg: "bg-blue-500/20", color: "text-blue-500", label: "Text" });
+  inputs.push({
+    icon: Type,
+    bg: "bg-blue-500/20",
+    color: "text-blue-500",
+    label: "Text",
+  });
 
-  if (model?.mediaCapabilities?.image?.acceptsInput || model?.mediaCapabilities?.image?.optional) {
-    inputs.push({ icon: ImageIcon, bg: "bg-emerald-500/20", color: "text-emerald-500", label: "Image" });
+  if (
+    model?.mediaCapabilities?.image?.acceptsInput ||
+    model?.mediaCapabilities?.image?.optional
+  ) {
+    inputs.push({
+      icon: ImageIcon,
+      bg: "bg-emerald-500/20",
+      color: "text-emerald-500",
+      label: "Image",
+    });
   }
-  if (model?.mediaCapabilities?.video?.acceptsInput || model?.mediaCapabilities?.video?.optional) {
-    inputs.push({ icon: Video, bg: "bg-amber-500/20", color: "text-amber-500", label: "Video" });
+  if (
+    model?.mediaCapabilities?.video?.acceptsInput ||
+    model?.mediaCapabilities?.video?.optional
+  ) {
+    inputs.push({
+      icon: Video,
+      bg: "bg-amber-500/20",
+      color: "text-amber-500",
+      label: "Video",
+    });
   }
-  if (model?.mediaCapabilities?.audio?.acceptsInput || model?.mediaCapabilities?.audio?.optional) {
-    inputs.push({ icon: Music, bg: "bg-purple-500/20", color: "text-purple-500", label: "Audio" });
+  if (
+    model?.mediaCapabilities?.audio?.acceptsInput ||
+    model?.mediaCapabilities?.audio?.optional
+  ) {
+    inputs.push({
+      icon: Music,
+      bg: "bg-purple-500/20",
+      color: "text-purple-500",
+      label: "Audio",
+    });
   }
-  if (model?.mediaCapabilities?.file?.acceptsInput || model?.mediaCapabilities?.file?.optional) {
-    inputs.push({ icon: FileText, bg: "bg-orange-500/20", color: "text-orange-500", label: "Document" });
+  if (
+    model?.mediaCapabilities?.file?.acceptsInput ||
+    model?.mediaCapabilities?.file?.optional
+  ) {
+    inputs.push({
+      icon: FileText,
+      bg: "bg-orange-500/20",
+      color: "text-orange-500",
+      label: "Document",
+    });
   }
 
   const output = (() => {
     switch (model?.type) {
-      case "image": return { icon: ImageIcon, bg: "bg-emerald-500/20", color: "text-emerald-500", label: "Image" };
-      case "video": return { icon: Video, bg: "bg-amber-500/20", color: "text-amber-500", label: "Video" };
-      case "audio": return { icon: Music, bg: "bg-purple-500/20", color: "text-purple-500", label: "Audio" };
-      case "text": default: return { icon: Type, bg: "bg-blue-500/20", color: "text-blue-500", label: "Text" };
+      case "image":
+        return {
+          icon: ImageIcon,
+          bg: "bg-emerald-500/20",
+          color: "text-emerald-500",
+          label: "Image",
+        };
+      case "video":
+        return {
+          icon: Video,
+          bg: "bg-amber-500/20",
+          color: "text-amber-500",
+          label: "Video",
+        };
+      case "audio":
+        return {
+          icon: Music,
+          bg: "bg-purple-500/20",
+          color: "text-purple-500",
+          label: "Audio",
+        };
+      case "text":
+      default:
+        return {
+          icon: Type,
+          bg: "bg-blue-500/20",
+          color: "text-blue-500",
+          label: "Text",
+        };
     }
   })();
 
+  // Compact inline rendering (icons only, no label) — used on mobile in place
+  // of the tap-to-open info popup, so modalities are visible at a glance.
+  if (compact) {
+    return (
+      <div className="flex items-center gap-1 w-fit">
+        <div className="flex items-center gap-1">
+          {inputs.map((input, i) => (
+            <div
+              key={i}
+              className={cn(
+                "w-5 h-5 flex items-center justify-center rounded-[6px]",
+                input.bg,
+                input.color,
+              )}
+              title={input.label}
+            >
+              <input.icon className="w-3 h-3" />
+            </div>
+          ))}
+        </div>
+        <ArrowRight className="w-3 h-3 text-muted-foreground/40 mx-0.5 shrink-0" />
+        <div
+          className={cn(
+            "w-5 h-5 flex items-center justify-center rounded-[6px]",
+            output.bg,
+            output.color,
+          )}
+          title={output.label}
+        >
+          <output.icon className="w-3 h-3" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-2.5">
-      <span className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider">Modalities</span>
+      <span className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider">
+        Modalities
+      </span>
       <div className="flex items-center gap-2.5 w-fit">
         <div className="flex items-center gap-1.5">
           {inputs.map((input, i) => (
-            <div key={i} className={cn("w-7 h-7 flex items-center justify-center rounded-[8px]", input.bg, input.color)} title={input.label}>
+            <div
+              key={i}
+              className={cn(
+                "w-7 h-7 flex items-center justify-center rounded-[8px]",
+                input.bg,
+                input.color,
+              )}
+              title={input.label}
+            >
               <input.icon className="w-3.5 h-3.5" />
             </div>
           ))}
         </div>
         <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/40 mx-0.5" />
         <div className="flex items-center gap-1.5">
-          <div className={cn("w-7 h-7 flex items-center justify-center rounded-[8px]", output.bg, output.color)} title={output.label}>
+          <div
+            className={cn(
+              "w-7 h-7 flex items-center justify-center rounded-[8px]",
+              output.bg,
+              output.color,
+            )}
+            title={output.label}
+          >
             <output.icon className="w-3.5 h-3.5" />
           </div>
         </div>
@@ -318,10 +443,6 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   const [isOverflowing, setIsOverflowing] = useState(false);
   const [showWarning, setShowWarning] = useState(true);
   // ── modelInfo badges (mobile tap-toggle, since Tooltip never opens on touch) ──
-  const [mobileModelInfoOpenId, setMobileModelInfoOpenId] = useState<
-    string | null
-  >(null);
-  const [showMobilePlusInfo, setShowMobilePlusInfo] = useState(true);
   // Shared tap-toggle info popover for the per-item (i) icons inside the mobile
   // "+" action sheet (First Frame / Last Frame / Ref Image) — Tooltip never
   // opens on touch, so these need the same toggle-card treatment as modelInfo.
@@ -346,6 +467,13 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
     selectedModel?.mediaCapabilities?.file?.optional ||
     selectedModel?.mediaCapabilities?.file?.multipleFiles
   );
+
+  // Images disabled by useMediaUploadState().disableImages() (e.g. after switching
+  // to a model with a lower maxInputImages) stay in `attachedImages`/`imageUploadEntries`
+  // for display but must not count toward the model's limit.
+  const activeImageCount = attachedImages.filter(
+    (_, idx) => !imageUploadEntries[idx]?.disabled,
+  ).length;
 
   useEffect(() => {
     setShowWarning(true);
@@ -382,13 +510,17 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   const handleEndFrameUpload = () => endFrameRef.current?.click();
 
   // Frame change handlers — use props if provided (from parent hook), fallback to local
-  const _localStartFrameChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const _localStartFrameChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = e.target.files?.[0];
     if (!file) return;
     // Fallback local handler (should not be reached when props are passed)
     e.target.value = "";
   };
-  const _localEndFrameChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const _localEndFrameChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = e.target.files?.[0];
     if (!file) return;
     e.target.value = "";
@@ -697,41 +829,30 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 </div>
               ) : (
                 filteredModels.map((m) => (
-                  <React.Fragment key={m.id}>
-                    <button
-                      onClick={() => {
-                        handleModelSelect(m);
-                        setShowMobileModelSelector(false);
-                      }}
-                      className={cn(
-                        "w-full flex items-center justify-between p-3 rounded-xl transition-colors",
-                        selectedModel?.id === m.id
-                          ? "bg-primary/10 border border-primary/30"
-                          : "hover:bg-secondary/50",
+                  <button
+                    key={m.id}
+                    onClick={() => {
+                      handleModelSelect(m);
+                      setShowMobileModelSelector(false);
+                    }}
+                    className={cn(
+                      "group w-full flex items-center justify-between p-3 rounded-xl border transition-colors",
+                      selectedModel?.id === m.id
+                        ? "bg-primary/10 border-primary/30"
+                        : "border-transparent hover:bg-primary/10 hover:border-primary/30",
+                    )}
+                  >
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                      {m.organizationImage && (
+                        <img
+                          src={m.organizationImage}
+                          alt={m.provider}
+                          className="w-6 h-6 rounded object-cover flex-shrink-0"
+                        />
                       )}
-                    >
-                      <div className="flex items-center gap-2 min-w-0 flex-1">
-                        {m.organizationImage && (
-                          <img
-                            src={m.organizationImage}
-                            alt={m.provider}
-                            className="w-6 h-6 rounded object-cover flex-shrink-0"
-                          />
-                        )}
-                        <span className="font-medium truncate">{m.name}</span>
-                        <div className="flex items-center gap-1">
-                          <span
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              e.preventDefault();
-                              setMobileModelInfoOpenId((id) =>
-                                id === m.id ? null : m.id,
-                              );
-                            }}
-                            className="shrink-0 flex items-center justify-center w-5 h-5 rounded-full text-muted-foreground/50 hover:text-primary hover:bg-primary/10 transition-colors"
-                          >
-                            <Info className="w-3.5 h-3.5" />
-                          </span>
+                      <div className="flex flex-col items-start gap-1 min-w-0">
+                        <div className="flex items-center gap-1 min-w-0">
+                          <span className="font-medium truncate">{m.name}</span>
                           {m.slug && (
                             <Link
                               href={`/generate/${activeTab}/${m.slug}`}
@@ -742,48 +863,48 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                             </Link>
                           )}
                         </div>
-                      </div>
-                      {m.cost === 0 ? (
-                        <span className="text-xs bg-emerald-500/10 text-emerald-600 px-2 py-1 rounded-full">
-                          Free
-                        </span>
-                      ) : (
-                        <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-2 py-1 rounded-full">
-                          <Image
-                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                            alt="J"
-                            width={12}
-                            height={12}
-                            className="object-contain"
-                          />
-                          <span className="text-xs font-medium text-amber-600">
-                            {parseFloat(
-                              (
-                                m.outputTokenRate ||
-                                m.inputTokenRate ||
-                                m.baseImageRate ||
-                                m.costPerSecond ||
-                                m.cost ||
-                                0
-                              ).toFixed(2),
-                            )}
-                            <span className="text-amber-500/70 ml-0.5">
-                              {getPriceUnit(m)}
-                            </span>
-                          </span>
+                        <div
+                          className={cn(
+                            selectedModel?.id === m.id
+                              ? "block"
+                              : "hidden group-hover:block",
+                          )}
+                        >
+                          <ModelModalities model={m} compact />
                         </div>
-                      )}
-                    </button>
-                    {mobileModelInfoOpenId === m.id && (
-                      <div className="px-1 pb-1 -mt-1">
-                        <ModelInfoCard
-                          info={m.modelInfo}
-                          model={m}
-                          onClose={() => setMobileModelInfoOpenId(null)}
+                      </div>
+                    </div>
+                    {m.cost === 0 ? (
+                      <span className="text-xs bg-emerald-500/10 text-emerald-600 px-2 py-1 rounded-full">
+                        Free
+                      </span>
+                    ) : (
+                      <div className="shrink-0 flex items-center gap-1 bg-amber-500/10 px-2 py-1 rounded-full">
+                        <Image
+                          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                          alt="J"
+                          width={12}
+                          height={12}
+                          className="object-contain"
                         />
+                        <span className="text-xs font-medium text-amber-600">
+                          {parseFloat(
+                            (
+                              m.outputTokenRate ||
+                              m.inputTokenRate ||
+                              m.baseImageRate ||
+                              m.costPerSecond ||
+                              m.cost ||
+                              0
+                            ).toFixed(2),
+                          )}
+                          <span className="text-amber-500/70 ml-0.5">
+                            {getPriceUnit(m)}
+                          </span>
+                        </span>
                       </div>
                     )}
-                  </React.Fragment>
+                  </button>
                 ))
               )}
             </div>
@@ -868,13 +989,9 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 <X size={20} color="#a1a1aa" strokeWidth={2} />
               </button>
             </div>
-            {showMobilePlusInfo && (
+            {selectedModel && (
               <div className="px-4 pb-3">
-                <ModelInfoCard
-                  info={selectedModel?.modelInfo}
-                  model={selectedModel}
-                  onClose={() => setShowMobilePlusInfo(false)}
-                />
+                <ModelModalities model={selectedModel} compact />
               </div>
             )}
             {mobileItemInfo && (
@@ -1015,7 +1132,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     {selectedModel?.mediaCapabilities?.image?.startFrame ||
                     selectedModel?.mediaCapabilities?.image?.endFrame
                       ? "Ref Image"
-                      : "Photo"}
+                      : "Image"}
                   </span>
                 </button>
               )}
@@ -1204,7 +1321,9 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
         ref={documentFileInputRef}
         className="hidden"
         accept=".pdf,.doc,.docx,.txt,application/pdf,text/plain"
-        multiple={Boolean(selectedModel?.mediaCapabilities?.file?.multipleFiles)}
+        multiple={Boolean(
+          selectedModel?.mediaCapabilities?.file?.multipleFiles,
+        )}
         onChange={onDocumentFileChange}
       />
       <input
@@ -1404,7 +1523,12 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();
-                      if (!isGenerating && !isAnyUploading && !hasAnyFailed && prompt.trim())
+                      if (
+                        !isGenerating &&
+                        !isAnyUploading &&
+                        !hasAnyFailed &&
+                        prompt.trim()
+                      )
                         handleGenerateWrapper();
                     }
                   }}
@@ -1534,8 +1658,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     <img
                       src={startFrame}
                       className={cn(
-                        "h-12 w-12 object-cover rounded-lg border",
-                        startFrameEntry?.status === "failed" ? "border-red-500/60" : "border-emerald-500/40",
+                        "h-14 w-14 object-cover rounded-2xl border shadow-sm shadow-black/30",
+                        startFrameEntry?.status === "failed"
+                          ? "border-red-500/60"
+                          : "border-emerald-500/40",
                       )}
                       alt="Start Frame"
                     />
@@ -1545,7 +1671,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                       </div>
                     </div>
                     {startFrameEntry?.status === "uploading" && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-lg pointer-events-none">
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
                         <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
                       </div>
                     )}
@@ -1559,7 +1685,9 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                       </button>
                     )}
                     <button
-                      onClick={() => onRemoveStartFrame ? onRemoveStartFrame() : undefined}
+                      onClick={() =>
+                        onRemoveStartFrame ? onRemoveStartFrame() : undefined
+                      }
                       className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/img:opacity-100 transition-opacity"
                     >
                       <X className="w-2.5 h-2.5" />
@@ -1571,8 +1699,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     <img
                       src={endFrame}
                       className={cn(
-                        "h-12 w-12 object-cover rounded-lg border",
-                        endFrameEntry?.status === "failed" ? "border-red-500/60" : "border-emerald-500/40",
+                        "h-14 w-14 object-cover rounded-2xl border shadow-sm shadow-black/30",
+                        endFrameEntry?.status === "failed"
+                          ? "border-red-500/60"
+                          : "border-emerald-500/40",
                       )}
                       alt="End Frame"
                     />
@@ -1582,7 +1712,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                       </div>
                     </div>
                     {endFrameEntry?.status === "uploading" && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-lg pointer-events-none">
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
                         <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
                       </div>
                     )}
@@ -1596,7 +1726,9 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                       </button>
                     )}
                     <button
-                      onClick={() => onRemoveEndFrame ? onRemoveEndFrame() : undefined}
+                      onClick={() =>
+                        onRemoveEndFrame ? onRemoveEndFrame() : undefined
+                      }
                       className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/img:opacity-100 transition-opacity"
                     >
                       <X className="w-2.5 h-2.5" />
@@ -1606,34 +1738,59 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 {attachedImages.map((img, idx) => {
                   const entry = imageUploadEntries[idx];
                   const status = entry?.status ?? "uploaded";
+                  const isDisabled = entry?.disabled === true;
                   return (
                     <div key={idx} className="relative flex-shrink-0 group/img">
                       <img
                         src={img}
                         className={cn(
-                          "h-12 w-12 object-cover rounded-lg border",
-                          status === "failed"
-                            ? "border-red-500/60"
-                            : status === "uploading"
-                              ? "border-primary/40 opacity-70"
-                              : "border-border",
+                          "h-14 w-14 object-cover rounded-2xl border shadow-sm shadow-black/30",
+                          isDisabled
+                            ? "border-white/10 opacity-40"
+                            : status === "failed"
+                              ? "border-red-500/60"
+                              : status === "uploading"
+                                ? "border-primary/40 opacity-70"
+                                : "border-border",
                         )}
                         alt=""
                       />
+                      {/* Disabled overlay — pointer-events-none so remove button works */}
+                      {isDisabled && (
+                        <Tooltip>
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/70 rounded-2xl pointer-events-none">
+                            <TooltipTrigger asChild>
+                              <span className="cursor-help pointer-events-auto">
+                                <X className="w-4 h-4 text-white/60" />
+                              </span>
+                            </TooltipTrigger>
+                          </div>
+                          <TooltipContent
+                            side="top"
+                            sideOffset={6}
+                            className="text-xs max-w-[180px] text-center"
+                          >
+                            Not supported by this model. Switch to a model that
+                            accepts more images to use it.
+                          </TooltipContent>
+                        </Tooltip>
+                      )}
                       {/* Uploading overlay */}
-                      {status === "uploading" && (
-                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-lg pointer-events-none">
+                      {!isDisabled && status === "uploading" && (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
                           <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
                         </div>
                       )}
                       {/* Uploaded checkmark (brief) */}
-                      {status === "uploaded" && entry?.uploadedUrl && (
-                        <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none">
-                          <CheckCircle2 className="w-2.5 h-2.5 text-white" />
-                        </div>
-                      )}
+                      {!isDisabled &&
+                        status === "uploaded" &&
+                        entry?.uploadedUrl && (
+                          <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none">
+                            <CheckCircle2 className="w-2.5 h-2.5 text-white" />
+                          </div>
+                        )}
                       {/* Failed: retry button */}
-                      {status === "failed" && (
+                      {!isDisabled && status === "failed" && (
                         <button
                           onClick={() => onRetryImage?.(idx)}
                           className="absolute bottom-0.5 right-0.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow-md hover:bg-red-600 transition-colors"
@@ -1642,96 +1799,217 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                           <RefreshCw className="w-3 h-3" />
                         </button>
                       )}
+                      {/* Remove button — always visible on hover, z-10 to stay above overlay */}
                       <button
-                        onClick={() => onRemoveImage ? onRemoveImage(idx) : undefined}
-                        className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/img:opacity-100 transition-opacity"
+                        onClick={() =>
+                          onRemoveImage && entry
+                            ? onRemoveImage(entry._abortKey)
+                            : undefined
+                        }
+                        className="absolute -top-1 -right-1 z-10 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/img:opacity-100 transition-opacity"
                       >
                         <X className="w-2.5 h-2.5" />
                       </button>
                     </div>
                   );
                 })}
-                {attachedVideo && (
-                  <div className="relative flex-shrink-0 group/vid">
-                    <video
-                      src={attachedVideo}
-                      className="h-12 w-16 object-cover rounded-lg border border-violet-500/40 bg-black"
-                      muted
-                    />
-                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                      <div className="w-5 h-5 rounded-full bg-black/50 flex items-center justify-center">
-                        <Video className="w-2.5 h-2.5 text-white" />
+                {attachedVideo &&
+                  (() => {
+                    const isVideoDisabled = videoUploadEntry?.disabled === true;
+                    return (
+                      <div className="relative flex-shrink-0 group/vid">
+                        <video
+                          src={attachedVideo}
+                          className={cn(
+                            "h-14 w-20 object-cover rounded-2xl border shadow-sm shadow-black/30 bg-black",
+                            isVideoDisabled
+                              ? "border-white/10 opacity-40"
+                              : videoUploadEntry?.status === "failed"
+                                ? "border-red-500/60"
+                                : videoUploadEntry?.status === "uploading"
+                                  ? "border-violet-500/40 opacity-70"
+                                  : "border-violet-500/40",
+                          )}
+                          muted
+                        />
+                        {/* Disabled overlay — pointer-events-none so remove button works */}
+                        {isVideoDisabled && (
+                          <Tooltip>
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/70 rounded-2xl pointer-events-none">
+                              <TooltipTrigger asChild>
+                                <span className="cursor-help pointer-events-auto">
+                                  <X className="w-4 h-4 text-white/60" />
+                                </span>
+                              </TooltipTrigger>
+                            </div>
+                            <TooltipContent
+                              side="top"
+                              sideOffset={6}
+                              className="text-xs max-w-[180px] text-center"
+                            >
+                              Not supported by this model.
+                            </TooltipContent>
+                          </Tooltip>
+                        )}
+                        {/* Remove button — always visible on hover, z-10 to stay above overlay */}
+                        <button
+                          onClick={() =>
+                            onRemoveVideo ? onRemoveVideo() : undefined
+                          }
+                          className="absolute -top-1 -right-1 z-10 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/vid:opacity-100 transition-opacity"
+                        >
+                          <X className="w-2.5 h-2.5" />
+                        </button>
+                        {!isVideoDisabled && (
+                          <>
+                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                              <div className="w-5 h-5 rounded-full bg-black/50 flex items-center justify-center">
+                                <Video className="w-2.5 h-2.5 text-white" />
+                              </div>
+                            </div>
+                            {isUploadingVideo && (
+                              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
+                                <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
+                              </div>
+                            )}
+                            {videoUploadEntry?.status === "uploaded" &&
+                              videoUploadEntry?.uploadedUrl && (
+                                <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none">
+                                  <CheckCircle2 className="w-2.5 h-2.5 text-white" />
+                                </div>
+                              )}
+                          </>
+                        )}
                       </div>
-                    </div>
-                    <button
-                      onClick={() => onRemoveVideo ? onRemoveVideo() : undefined}
-                      className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/vid:opacity-100 transition-opacity"
-                    >
-                      <X className="w-2.5 h-2.5" />
-                    </button>
-                  </div>
-                )}
-                {isUploadingVideo && (
-                  <div className="h-12 w-16 rounded-lg border border-violet-500/30 bg-violet-500/10 flex flex-col items-center justify-center gap-1 flex-shrink-0">
-                    <Loader2 className="w-3.5 h-3.5 text-violet-500 animate-spin" />
-                    <span className="text-[9px] text-violet-500">
-                      Uploading…
-                    </span>
-                  </div>
-                )}
-                {attachedAudio && (
-                  <div className="relative flex-shrink-0 group/aud">
-                    <div className="h-12 w-16 rounded-lg border border-orange-500/40 bg-black flex items-center justify-center">
-                      <Music className="w-5 h-5 text-orange-400" />
-                    </div>
-                    <button
-                      onClick={() => onRemoveAudio ? onRemoveAudio() : undefined}
-                      className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/aud:opacity-100 transition-opacity"
-                    >
-                      <X className="w-2.5 h-2.5" />
-                    </button>
-                  </div>
-                )}
-                {isUploadingAudio && (
-                  <div className="h-12 w-16 rounded-lg border border-orange-500/30 bg-orange-500/10 flex flex-col items-center justify-center gap-1 flex-shrink-0">
-                    <Loader2 className="w-3.5 h-3.5 text-orange-500 animate-spin" />
-                    <span className="text-[9px] text-orange-500">
-                      Uploading…
-                    </span>
-                  </div>
-                )}
+                    );
+                  })()}
+                {attachedAudio &&
+                  (() => {
+                    const isAudioDisabled = audioUploadEntry?.disabled === true;
+                    return (
+                      <div className="relative flex-shrink-0 group/aud">
+                        <div
+                          className={cn(
+                            "h-14 w-20 rounded-2xl border flex items-center justify-center shadow-sm shadow-black/30",
+                            isAudioDisabled
+                              ? "border-white/10 bg-black opacity-40"
+                              : "border-orange-500/40 bg-black",
+                          )}
+                        >
+                          <Music className="w-5 h-5 text-orange-400" />
+                        </div>
+                        {/* Disabled overlay — pointer-events-none so remove button works */}
+                        {isAudioDisabled && (
+                          <Tooltip>
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/70 rounded-2xl pointer-events-none">
+                              <TooltipTrigger asChild>
+                                <span className="cursor-help pointer-events-auto">
+                                  <X className="w-4 h-4 text-white/60" />
+                                </span>
+                              </TooltipTrigger>
+                            </div>
+                            <TooltipContent
+                              side="top"
+                              sideOffset={6}
+                              className="text-xs max-w-[180px] text-center"
+                            >
+                              Not supported by this model.
+                            </TooltipContent>
+                          </Tooltip>
+                        )}
+                        {/* Remove button — always visible on hover, z-10 to stay above overlay */}
+                        <button
+                          onClick={() =>
+                            onRemoveAudio ? onRemoveAudio() : undefined
+                          }
+                          className="absolute -top-1 -right-1 z-10 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/aud:opacity-100 transition-opacity"
+                        >
+                          <X className="w-2.5 h-2.5" />
+                        </button>
+                        {!isAudioDisabled && (
+                          <>
+                            {isUploadingAudio && (
+                              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
+                                <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
+                              </div>
+                            )}
+                            {audioUploadEntry?.status === "uploaded" &&
+                              audioUploadEntry?.uploadedUrl && (
+                                <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none">
+                                  <CheckCircle2 className="w-2.5 h-2.5 text-white" />
+                                </div>
+                              )}
+                          </>
+                        )}
+                      </div>
+                    );
+                  })()}
                 {attachedFiles.map((file, idx) => {
                   const fEntry = fileUploadEntries[idx];
                   const fStatus = fEntry?.status ?? "uploaded";
+                  const fDisabled = fEntry?.disabled === true;
                   return (
                     <div key={idx} className="relative flex-shrink-0 group/doc">
-                      <div className={cn(
-                        "h-12 w-16 rounded-lg border flex items-center justify-center",
-                        fStatus === "failed" ? "border-red-500/60 bg-red-900/20" : "border-blue-500/40 bg-black",
-                      )}>
+                      <div
+                        className={cn(
+                          "h-14 w-20 rounded-2xl border flex items-center justify-center shadow-sm shadow-black/30",
+                          fDisabled
+                            ? "border-white/10 bg-black opacity-40"
+                            : fStatus === "failed"
+                              ? "border-red-500/60 bg-red-900/20"
+                              : "border-blue-500/40 bg-black",
+                        )}
+                      >
                         <FileText className="w-5 h-5 text-blue-400" />
                       </div>
-                      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none p-1">
-                        <span className="text-[8px] text-white/80 truncate w-full text-center mt-4">
-                          {file.name}
-                        </span>
-                      </div>
-                        {/* Uploading overlay */}
-                        {fStatus === "uploading" && (
-                          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-lg pointer-events-none">
-                            <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
+                      {/* Disabled overlay — pointer-events-none so remove button works */}
+                      {fDisabled ? (
+                        <Tooltip>
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/70 rounded-2xl pointer-events-none">
+                            <TooltipTrigger asChild>
+                              <span className="cursor-help pointer-events-auto">
+                                <X className="w-4 h-4 text-white/60" />
+                              </span>
+                            </TooltipTrigger>
                           </div>
-                        )}
-                        
-                        {/* Uploaded checkmark */}
-                        {fStatus === "uploaded" && (file as any).uploadedUrl && (
-                          <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none">
-                            <CheckCircle2 className="w-2.5 h-2.5 text-white" />
+                          <TooltipContent
+                            side="top"
+                            sideOffset={6}
+                            className="text-xs max-w-[180px] text-center"
+                          >
+                            Not supported by this model.
+                          </TooltipContent>
+                        </Tooltip>
+                      ) : (
+                        <>
+                          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none p-1">
+                            <span className="text-[8px] text-white/80 truncate w-full text-center mt-4">
+                              {file.name}
+                            </span>
                           </div>
-                        )}
+                          {/* Uploading overlay */}
+                          {fStatus === "uploading" && (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
+                              <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
+                            </div>
+                          )}
+                          {/* Uploaded checkmark */}
+                          {fStatus === "uploaded" &&
+                            (file as any).uploadedUrl && (
+                              <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none">
+                                <CheckCircle2 className="w-2.5 h-2.5 text-white" />
+                              </div>
+                            )}
+                        </>
+                      )}
+                      {/* Remove button — always visible on hover, z-10 to stay above overlay */}
                       <button
-                        onClick={() => onRemoveFile ? onRemoveFile(idx) : undefined}
-                        className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/doc:opacity-100 transition-opacity"
+                        onClick={() =>
+                          onRemoveFile && fEntry
+                            ? onRemoveFile(fEntry._abortKey)
+                            : undefined
+                        }
+                        className="absolute -top-1 -right-1 z-10 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/doc:opacity-100 transition-opacity"
                       >
                         <X className="w-2.5 h-2.5" />
                       </button>
@@ -1803,7 +2081,8 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                             disabled={attachedImages.length > 0}
                             className={cn(
                               "cursor-pointer hover:bg-white/[0.05] flex justify-between items-center group/item",
-                              attachedImages.length > 0 && "opacity-50 pointer-events-none"
+                              attachedImages.length > 0 &&
+                                "opacity-50 pointer-events-none",
                             )}
                           >
                             <span className="flex items-center">
@@ -1837,7 +2116,8 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                             disabled={attachedImages.length > 0}
                             className={cn(
                               "cursor-pointer hover:bg-white/[0.05] flex justify-between items-center group/item",
-                              attachedImages.length > 0 && "opacity-50 pointer-events-none"
+                              attachedImages.length > 0 &&
+                                "opacity-50 pointer-events-none",
                             )}
                           >
                             <span className="flex items-center">
@@ -1874,12 +2154,14 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                             disabled={!!startFrame || !!endFrame}
                             className={cn(
                               "cursor-pointer hover:bg-white/[0.05] flex justify-between items-center group/item",
-                              (!!startFrame || !!endFrame) && "opacity-50 pointer-events-none"
+                              (!!startFrame || !!endFrame) &&
+                                "opacity-50 pointer-events-none",
                             )}
                           >
                             <span className="flex items-center">
                               <ImageIcon className="w-4 h-4 mr-2 opacity-70" />
-                              {selectedModel?.mediaCapabilities?.image?.startFrame ||
+                              {selectedModel?.mediaCapabilities?.image
+                                ?.startFrame ||
                               selectedModel?.mediaCapabilities?.image?.endFrame
                                 ? "Add Reference Image"
                                 : "Add Image"}
@@ -1936,10 +2218,13 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                             Audio
                           </DropdownMenuItem>
                         )}
-                        {(selectedModel?.mediaCapabilities?.file?.acceptsInput ||
+                        {(selectedModel?.mediaCapabilities?.file
+                          ?.acceptsInput ||
                           selectedModel?.mediaCapabilities?.file?.optional) && (
                           <DropdownMenuItem
-                            onClick={() => documentFileInputRef?.current?.click()}
+                            onClick={() =>
+                              documentFileInputRef?.current?.click()
+                            }
                             className="cursor-pointer hover:bg-white/[0.05]"
                           >
                             <FileText className="w-4 h-4 mr-2 opacity-70" /> Add
@@ -1951,18 +2236,23 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                   </DropdownMenu>
                   {(attachedImages.length > 0 || attachedFiles.length > 0) && (
                     <div className="text-[10px] text-muted-foreground px-1 flex gap-1">
-                      {selectedModel?.mediaCapabilities?.image?.multipleImages && attachedImages.length > 0 && (
-                        <span>
-                          {attachedImages.length}/
-                          {selectedModel?.mediaCapabilities?.image?.maxInputImages || 9}
-                        </span>
-                      )}
-                      {selectedModel?.mediaCapabilities?.file?.multipleFiles && attachedFiles.length > 0 && (
-                        <span>
-                          {attachedFiles.length}/
-                          {selectedModel?.mediaCapabilities?.file?.maxInputFiles || 5}
-                        </span>
-                      )}
+                      {selectedModel?.mediaCapabilities?.image
+                        ?.multipleImages &&
+                        attachedImages.length > 0 && (
+                          <span>
+                            {activeImageCount}/
+                            {selectedModel?.mediaCapabilities?.image
+                              ?.maxInputImages || 9}
+                          </span>
+                        )}
+                      {selectedModel?.mediaCapabilities?.file?.multipleFiles &&
+                        attachedFiles.length > 0 && (
+                          <span>
+                            {attachedFiles.length}/
+                            {selectedModel?.mediaCapabilities?.file
+                              ?.maxInputFiles || 5}
+                          </span>
+                        )}
                     </div>
                   )}
                 </div>
@@ -2108,10 +2398,18 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     <TooltipTrigger asChild>
                       <button
                         onClick={handleGenerateWrapper}
-                        disabled={!prompt.trim() || !selectedModel || isAnyUploading || hasAnyFailed}
+                        disabled={
+                          !prompt.trim() ||
+                          !selectedModel ||
+                          isAnyUploading ||
+                          hasAnyFailed
+                        }
                         className={cn(
                           "flex items-center justify-center w-8 h-8 rounded-full transition-all duration-200 shrink-0",
-                          !prompt.trim() || !selectedModel || isAnyUploading || hasAnyFailed
+                          !prompt.trim() ||
+                            !selectedModel ||
+                            isAnyUploading ||
+                            hasAnyFailed
                             ? "bg-white/[0.04] text-white/20 border border-white/5 cursor-not-allowed"
                             : "bg-primary text-primary-foreground shadow-md shadow-primary/30 hover:shadow-primary/50 hover:brightness-110 active:scale-95",
                         )}
@@ -2141,11 +2439,11 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
           ════════════════════════════════════════════════════════════════ */}
           <div className="md:hidden">
             {/* ── V3: Active context chips row ────────────────────────────── */}
-            <div className="flex items-center gap-2 px-2 pt-1.5 pb-1 flex-wrap">
+            <div className="flex items-center gap-1.5 px-3 pt-2.5 pb-1.5 flex-wrap">
               {/* Model chip (Left) */}
               <button
                 onClick={() => setShowMobileModelSelector(true)}
-                className="flex items-center gap-1.5 h-7 pl-2 pr-2.5 rounded-full bg-[#1a1a24] border border-white/[0.08] text-foreground text-xs font-medium shrink-0 active:scale-95 transition-all shadow-sm"
+                className="flex items-center gap-1.5 h-8 pl-2.5 pr-3 rounded-full bg-white/[0.06] border border-white/[0.1] text-foreground text-xs font-medium shrink-0 active:scale-95 transition-all shadow-sm hover:bg-white/[0.09]"
               >
                 {loadingModels ? (
                   <>
@@ -2183,7 +2481,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
               {webSearchEnabled && (
                 <button
                   onClick={() => setWebSearchEnabled(false)}
-                  className="flex items-center gap-1.5 h-7 pl-3 pr-2.5 rounded-full bg-[#1a1a24] border border-white/[0.08] text-cyan-400 text-xs font-medium shrink-0 active:scale-95 transition-all shadow-sm"
+                  className="flex items-center gap-1.5 h-8 pl-3 pr-2.5 rounded-full bg-cyan-500/10 border border-cyan-400/20 text-cyan-400 text-xs font-medium shrink-0 active:scale-95 transition-all shadow-sm"
                 >
                   <Globe className="w-3.5 h-3.5" />
                   {/* <span>Web search</span> */}
@@ -2194,7 +2492,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
               {/* Mode chip (Right) */}
               <button
                 onClick={() => setShowMobileModeSelector(true)}
-                className="flex items-center gap-1.5 h-7 px-3 rounded-full bg-[#1a1a24] border border-white/[0.08] text-foreground text-xs font-medium shrink-0 active:scale-95 transition-all hover:bg-white/[0.1] ml-auto shadow-sm"
+                className="flex items-center gap-1.5 h-8 px-3 rounded-full bg-white/[0.06] border border-white/[0.1] text-foreground text-xs font-medium shrink-0 active:scale-95 transition-all hover:bg-white/[0.09] ml-auto shadow-sm"
               >
                 {React.createElement(
                   tabs.find((t) => t.id === activeTab)?.icon || Type,
@@ -2216,7 +2514,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
               startFrame ||
               endFrame) && (
               <div
-                className="flex gap-2 overflow-x-auto px-3 pb-2"
+                className="flex gap-2.5 overflow-x-auto px-3 pb-2.5 pt-0.5"
                 style={{ scrollbarWidth: "none" }}
               >
                 {startFrame && (
@@ -2224,34 +2522,38 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     <img
                       src={startFrame}
                       className={cn(
-                        "h-14 w-14 object-cover rounded-xl border",
-                        startFrameEntry?.status === "failed" ? "border-red-500/60" : "border-emerald-500/40",
+                        "h-14 w-14 object-cover rounded-2xl border shadow-sm shadow-black/30",
+                        startFrameEntry?.status === "failed"
+                          ? "border-red-500/60"
+                          : "border-emerald-500/40",
                       )}
                       alt="Start Frame"
                     />
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                      <div className="bg-black/50 px-1.5 py-0.5 rounded text-[9px] text-white font-medium">
+                      <div className="bg-black/50 px-1.5 py-0.5 rounded-full text-[9px] text-white font-medium">
                         First
                       </div>
                     </div>
                     {startFrameEntry?.status === "uploading" && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-xl pointer-events-none">
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
                         <Loader2 className="w-4 h-4 text-white animate-spin" />
                       </div>
                     )}
                     {startFrameEntry?.status === "failed" && (
                       <button
                         onClick={() => onRetryStartFrame?.()}
-                        className="absolute bottom-1 right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center"
+                        className="absolute bottom-1 right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow-md"
                       >
                         <RefreshCw className="w-3 h-3" />
                       </button>
                     )}
                     <button
-                      onClick={() => onRemoveStartFrame ? onRemoveStartFrame() : undefined}
-                      className="absolute -top-2 -right-2 bg-destructive text-white rounded-full p-0.5 shadow-md"
+                      onClick={() =>
+                        onRemoveStartFrame ? onRemoveStartFrame() : undefined
+                      }
+                      className="absolute -top-1.5 -right-1.5 bg-destructive text-white rounded-full p-1 shadow-lg ring-2 ring-background active:scale-90 transition-transform"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-3 h-3" />
                     </button>
                   </div>
                 )}
@@ -2260,57 +2562,91 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     <img
                       src={endFrame}
                       className={cn(
-                        "h-14 w-14 object-cover rounded-xl border",
-                        endFrameEntry?.status === "failed" ? "border-red-500/60" : "border-emerald-500/40",
+                        "h-14 w-14 object-cover rounded-2xl border shadow-sm shadow-black/30",
+                        endFrameEntry?.status === "failed"
+                          ? "border-red-500/60"
+                          : "border-emerald-500/40",
                       )}
                       alt="End Frame"
                     />
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                      <div className="bg-black/50 px-1.5 py-0.5 rounded text-[9px] text-white font-medium">
+                      <div className="bg-black/50 px-1.5 py-0.5 rounded-full text-[9px] text-white font-medium">
                         Last
                       </div>
                     </div>
                     {endFrameEntry?.status === "uploading" && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-xl pointer-events-none">
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
                         <Loader2 className="w-4 h-4 text-white animate-spin" />
                       </div>
                     )}
                     {endFrameEntry?.status === "failed" && (
                       <button
                         onClick={() => onRetryEndFrame?.()}
-                        className="absolute bottom-1 right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center"
+                        className="absolute bottom-1 right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow-md"
                       >
                         <RefreshCw className="w-3 h-3" />
                       </button>
                     )}
                     <button
-                      onClick={() => onRemoveEndFrame ? onRemoveEndFrame() : undefined}
-                      className="absolute -top-2 -right-2 bg-destructive text-white rounded-full p-0.5 shadow-md"
+                      onClick={() =>
+                        onRemoveEndFrame ? onRemoveEndFrame() : undefined
+                      }
+                      className="absolute -top-1.5 -right-1.5 bg-destructive text-white rounded-full p-1 shadow-lg ring-2 ring-background active:scale-90 transition-transform"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-3 h-3" />
                     </button>
                   </div>
                 )}
                 {attachedImages.map((img, idx) => {
                   const mEntry = imageUploadEntries[idx];
                   const mStatus = mEntry?.status ?? "uploaded";
+                  const mDisabled = mEntry?.disabled === true;
                   return (
                     <div key={idx} className="relative flex-shrink-0">
                       <img
                         src={img}
                         className={cn(
-                          "h-14 w-14 object-cover rounded-xl border",
-                          mStatus === "failed" ? "border-red-500/60" : "border-border",
-                          mStatus === "uploading" && "opacity-70",
+                          "h-14 w-14 object-cover rounded-2xl border shadow-sm shadow-black/30",
+                          mDisabled
+                            ? "border-white/10 opacity-40"
+                            : mStatus === "failed"
+                              ? "border-red-500/60"
+                              : "border-white/10",
+                          !mDisabled && mStatus === "uploading" && "opacity-70",
                         )}
                         alt=""
                       />
-                      {mStatus === "uploading" && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-xl pointer-events-none">
+                      {/* Disabled overlay */}
+                      {mDisabled && (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/70 rounded-2xl cursor-help">
+                              <X className="w-4 h-4 text-white/60" />
+                            </div>
+                          </TooltipTrigger>
+                          <TooltipContent
+                            side="top"
+                            sideOffset={6}
+                            className="text-xs max-w-[180px] text-center"
+                          >
+                            Not supported by this model. Switch to a model that
+                            accepts more images to use it.
+                          </TooltipContent>
+                        </Tooltip>
+                      )}
+                      {!mDisabled && mStatus === "uploading" && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
                           <Loader2 className="w-4 h-4 text-white animate-spin" />
                         </div>
                       )}
-                      {mStatus === "failed" && (
+                      {!mDisabled &&
+                        mStatus === "uploaded" &&
+                        mEntry?.uploadedUrl && (
+                          <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none shadow-sm shadow-black/40 border-[0.5px] border-white/20">
+                            <CheckCircle2 className="w-3 h-3 text-white" />
+                          </div>
+                        )}
+                      {!mDisabled && mStatus === "failed" && (
                         <button
                           onClick={() => onRetryImage?.(idx)}
                           className="absolute bottom-1 right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow-md"
@@ -2319,99 +2655,221 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                           <RefreshCw className="w-3 h-3" />
                         </button>
                       )}
+                      {/* Remove button — always rendered, z-10 to stay above overlay */}
                       <button
-                        onClick={() => onRemoveImage ? onRemoveImage(idx) : undefined}
-                        className="absolute -top-2 -right-2 bg-destructive text-white rounded-full p-0.5 shadow-md text-bold"
+                        onClick={() =>
+                          onRemoveImage && mEntry
+                            ? onRemoveImage(mEntry._abortKey)
+                            : undefined
+                        }
+                        className="absolute -top-1.5 -right-1.5 z-10 bg-destructive text-white rounded-full p-1 shadow-lg ring-2 ring-background active:scale-90 transition-transform"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X className="w-3 h-3" />
                       </button>
                     </div>
                   );
                 })}
-                {attachedVideo && (
-                  <div className="relative flex-shrink-0">
-                    <video
-                      src={attachedVideo}
-                      className="h-14 w-20 object-cover rounded-xl border border-violet-500/40 bg-black"
-                      muted
-                    />
-                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                      <div className="w-6 h-6 rounded-full bg-black/50 flex items-center justify-center">
-                        <Video className="w-3 h-3 text-white" />
+                {attachedVideo &&
+                  (() => {
+                    const isMVideoDisabled =
+                      videoUploadEntry?.disabled === true;
+                    return (
+                      <div className="relative flex-shrink-0">
+                        <video
+                          src={attachedVideo}
+                          className={cn(
+                            "h-14 w-20 object-cover rounded-2xl border bg-black shadow-sm shadow-black/30",
+                            isMVideoDisabled
+                              ? "border-white/10 opacity-40"
+                              : "border-violet-500/40",
+                          )}
+                          muted
+                        />
+                        {isMVideoDisabled ? (
+                          <Tooltip>
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/70 rounded-2xl pointer-events-none">
+                              <TooltipTrigger asChild>
+                                <span className="cursor-help pointer-events-auto">
+                                  <X className="w-4 h-4 text-white/60" />
+                                </span>
+                              </TooltipTrigger>
+                            </div>
+                            <TooltipContent
+                              side="top"
+                              sideOffset={6}
+                              className="text-xs max-w-[180px] text-center"
+                            >
+                              Not supported by this model.
+                            </TooltipContent>
+                          </Tooltip>
+                        ) : (
+                          <>
+                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                              <div className="w-6 h-6 rounded-full bg-black/50 flex items-center justify-center">
+                                <Video className="w-3 h-3 text-white" />
+                              </div>
+                            </div>
+                            {isUploadingVideo && (
+                              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
+                                <Loader2 className="w-4 h-4 text-white animate-spin" />
+                              </div>
+                            )}
+                            {videoUploadEntry?.status === "uploaded" &&
+                              videoUploadEntry?.uploadedUrl && (
+                                <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none shadow-sm shadow-black/40 border-[0.5px] border-white/20">
+                                  <CheckCircle2 className="w-3 h-3 text-white" />
+                                </div>
+                              )}
+                          </>
+                        )}
+                        {/* Remove button — always rendered, z-10 to stay above overlay */}
+                        <button
+                          onClick={() =>
+                            onRemoveVideo ? onRemoveVideo() : undefined
+                          }
+                          className="absolute -top-1.5 -right-1.5 z-10 bg-destructive text-white rounded-full p-1 shadow-lg ring-2 ring-background active:scale-90 transition-transform"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
                       </div>
+                    );
+                  })()}
+                {attachedAudio &&
+                  (() => {
+                    const isMAutdioDisabled =
+                      audioUploadEntry?.disabled === true;
+                    return (
+                      <div className="relative flex-shrink-0">
+                        <div
+                          className={cn(
+                            "h-14 w-20 rounded-2xl border flex items-center justify-center shadow-sm shadow-black/30",
+                            isMAutdioDisabled
+                              ? "border-white/10 bg-black opacity-40"
+                              : "border-orange-500/40 bg-black",
+                          )}
+                        >
+                          <Music className="w-6 h-6 text-orange-400" />
+                        </div>
+                        {isMAutdioDisabled ? (
+                          <Tooltip>
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/70 rounded-2xl pointer-events-none">
+                              <TooltipTrigger asChild>
+                                <span className="cursor-help pointer-events-auto">
+                                  <X className="w-4 h-4 text-white/60" />
+                                </span>
+                              </TooltipTrigger>
+                            </div>
+                            <TooltipContent
+                              side="top"
+                              sideOffset={6}
+                              className="text-xs max-w-[180px] text-center"
+                            >
+                              Not supported by this model.
+                            </TooltipContent>
+                          </Tooltip>
+                        ) : (
+                          <>
+                            {isUploadingAudio && (
+                              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
+                                <Loader2 className="w-4 h-4 text-white animate-spin" />
+                              </div>
+                            )}
+                            {audioUploadEntry?.status === "uploaded" &&
+                              audioUploadEntry?.uploadedUrl && (
+                                <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none shadow-sm shadow-black/40 border-[0.5px] border-white/20">
+                                  <CheckCircle2 className="w-3 h-3 text-white" />
+                                </div>
+                              )}
+                          </>
+                        )}
+                        {/* Remove button — always rendered, z-10 to stay above overlay */}
+                        <button
+                          onClick={() =>
+                            onRemoveAudio ? onRemoveAudio() : undefined
+                          }
+                          className="absolute -top-1.5 -right-1.5 z-10 bg-destructive text-white rounded-full p-1 shadow-lg ring-2 ring-background active:scale-90 transition-transform"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    );
+                  })()}
+                {attachedFiles.map((file, idx) => {
+                  const mfEntry = fileUploadEntries[idx];
+                  const mfDisabled = mfEntry?.disabled === true;
+                  const isUploading = mfEntry?.status === "uploading";
+                  return (
+                    <div key={idx} className="relative flex-shrink-0 group/doc">
+                      <div
+                        className={cn(
+                          "h-14 w-20 rounded-2xl border flex items-center justify-center shadow-sm shadow-black/30",
+                          mfDisabled
+                            ? "border-white/10 bg-black opacity-40"
+                            : "border-blue-500/40 bg-black",
+                        )}
+                      >
+                        <FileText className="w-6 h-6 text-blue-400" />
+                      </div>
+                      {mfDisabled ? (
+                        <Tooltip>
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/70 rounded-2xl pointer-events-none">
+                            <TooltipTrigger asChild>
+                              <span className="cursor-help pointer-events-auto">
+                                <X className="w-4 h-4 text-white/60" />
+                              </span>
+                            </TooltipTrigger>
+                          </div>
+                          <TooltipContent
+                            side="top"
+                            sideOffset={6}
+                            className="text-xs max-w-[180px] text-center"
+                          >
+                            Not supported by this model.
+                          </TooltipContent>
+                        </Tooltip>
+                      ) : (
+                        <>
+                          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none p-1">
+                            <span className="text-[9px] text-white/80 truncate w-full text-center mt-5">
+                              {file.name}
+                            </span>
+                          </div>
+                          {isUploading && (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
+                              <Loader2 className="w-4 h-4 text-white animate-spin" />
+                            </div>
+                          )}
+                          {mfEntry?.status === "uploaded" &&
+                            (file as any).uploadedUrl && (
+                              <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none shadow-sm shadow-black/40 border-[0.5px] border-white/20">
+                                <CheckCircle2 className="w-3 h-3 text-white" />
+                              </div>
+                            )}
+                        </>
+                      )}
+                      {/* Remove button — always rendered, z-10 to stay above overlay */}
+                      <button
+                        onClick={() =>
+                          onRemoveFile && mfEntry
+                            ? onRemoveFile(mfEntry._abortKey)
+                            : undefined
+                        }
+                        className="absolute -top-1.5 -right-1.5 z-10 bg-destructive text-white rounded-full p-1 shadow-lg ring-2 ring-background active:scale-90 transition-transform"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
                     </div>
-                    <button
-                      onClick={() => onRemoveVideo ? onRemoveVideo() : undefined}
-                      className="absolute -top-1.5 -right-1.5 bg-destructive text-white rounded-full p-0.5 shadow-md"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
-                )}
-                {isUploadingVideo && (
-                  <div className="h-14 w-20 rounded-xl border border-violet-500/30 bg-violet-500/10 flex flex-col items-center justify-center gap-1 flex-shrink-0">
-                    <Loader2 className="w-3.5 h-3.5 text-violet-500 animate-spin" />
-                    <span className="text-[9px] text-violet-500">
-                      Uploading…
-                    </span>
-                  </div>
-                )}
-                {attachedAudio && (
-                  <div className="relative flex-shrink-0">
-                    <div className="h-14 w-20 rounded-xl border border-orange-500/40 bg-black flex items-center justify-center">
-                      <Music className="w-6 h-6 text-orange-400" />
-                    </div>
-                    <button
-                      onClick={() => onRemoveAudio ? onRemoveAudio() : undefined}
-                      className="absolute -top-1.5 -right-1.5 bg-destructive text-white rounded-full p-0.5 shadow-md"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
-                )}
-                {isUploadingAudio && (
-                  <div className="h-14 w-20 rounded-xl border border-orange-500/30 bg-orange-500/10 flex flex-col items-center justify-center gap-1 flex-shrink-0">
-                    <Loader2 className="w-3.5 h-3.5 text-orange-500 animate-spin" />
-                    <span className="text-[9px] text-orange-500">
-                      Uploading…
-                    </span>
-                  </div>
-                )}
-                {attachedFiles.map((file, idx) => (
-                  <div key={idx} className="relative flex-shrink-0 group/doc">
-                    <div className="h-14 w-20 rounded-xl border border-blue-500/40 bg-black flex items-center justify-center">
-                      <FileText className="w-6 h-6 text-blue-400" />
-                    </div>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none p-1">
-                      <span className="text-[9px] text-white/80 truncate w-full text-center mt-5">
-                        {file.name}
-                      </span>
-                    </div>
-                    <button
-                      onClick={() => onRemoveFile ? onRemoveFile(idx) : undefined}
-                      className="absolute -top-1.5 -right-1.5 bg-destructive text-white rounded-full p-0.5 shadow-md"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
-                ))}
-                {isUploadingFile && (
-                  <div className="h-14 w-20 rounded-xl border border-blue-500/30 bg-blue-500/10 flex flex-col items-center justify-center gap-1 flex-shrink-0">
-                    <Loader2 className="w-3.5 h-3.5 text-blue-500 animate-spin" />
-                    <span className="text-[9px] text-blue-500">
-                      Uploading…
-                    </span>
-                  </div>
-                )}
+                  );
+                })}
               </div>
             )}
 
             {/* ── V4 main input row: Single Pill [+, textarea, mic/send] ─────── */}
-            <div className="px-2 pb-2 pt-1">
+            <div className="px-3 pb-3 pt-1.5">
               <div
                 className={cn(
-                  "relative flex items-end gap-1 bg-[#1a1a24] border border-white/[0.08] p-1 shadow-sm min-h-[56px] transition-all duration-300",
-                  isExpanded ? "rounded-2xl" : "rounded-[28px]",
+                  "relative flex items-end gap-1.5 bg-gradient-to-b from-white/[0.07] to-white/[0.04] border border-white/[0.1] p-1.5 shadow-lg shadow-black/30 min-h-[58px] transition-all duration-300",
+                  isExpanded ? "rounded-[26px]" : "rounded-[30px]",
                 )}
               >
                 {/* Expand / Collapse — top-right corner of the pill */}
@@ -2447,7 +2905,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                         setIsExpanded(true);
                       }
                     }}
-                    className="absolute top-2 right-2 z-10 p-2 rounded-full bg-black/40 border border-white/10 text-muted-foreground/60 hover:text-foreground transition-all"
+                    className="absolute top-2 right-2 z-10 p-2 rounded-full bg-black/50 backdrop-blur-md border border-white/10 text-muted-foreground/60 hover:text-foreground shadow-md transition-all"
                   >
                     {isExpanded ? (
                       <Minimize2 className="w-5 h-5" />
@@ -2466,33 +2924,37 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                         e.preventDefault();
                         return;
                       }
-                      setShowMobilePlusInfo(true);
                       setMobileItemInfo(null);
                       setShowMobilePlusMenu(true);
                     }}
                     className={cn(
-                      "flex items-center justify-center w-12 h-12 rounded-full transition-all",
+                      "flex items-center justify-center w-11 h-11 rounded-full transition-all",
                       !selectedModel
                         ? "text-muted-foreground/40 cursor-not-allowed bg-transparent"
-                        : "text-foreground hover:text-foreground hover:bg-white/[0.05] active:scale-95"
+                        : "text-foreground bg-white/[0.06] hover:bg-white/[0.11] active:scale-90 shadow-sm",
                     )}
                   >
-                    <Plus className="w-8 h-8" />
+                    <Plus className="w-6 h-6" />
                   </button>
                   {(attachedImages.length > 0 || attachedFiles.length > 0) && (
-                    <span className="text-[9px] text-muted-foreground absolute -bottom-3 text-center whitespace-nowrap flex gap-1">
-                      {selectedModel?.mediaCapabilities?.image?.multipleImages && attachedImages.length > 0 && (
-                        <span>
-                          {attachedImages.length}/
-                          {selectedModel?.mediaCapabilities?.image?.maxInputImages || 9}
-                        </span>
-                      )}
-                      {selectedModel?.mediaCapabilities?.file?.multipleFiles && attachedFiles.length > 0 && (
-                        <span>
-                          {attachedFiles.length}/
-                          {selectedModel?.mediaCapabilities?.file?.maxInputFiles || 5}
-                        </span>
-                      )}
+                    <span className="text-[9px] font-medium text-muted-foreground absolute -bottom-2.5 text-center whitespace-nowrap flex gap-1 bg-white/[0.08] border border-white/10 rounded-full px-1.5 py-[1px] shadow-sm backdrop-blur-sm">
+                      {selectedModel?.mediaCapabilities?.image
+                        ?.multipleImages &&
+                        attachedImages.length > 0 && (
+                          <span>
+                            {activeImageCount}/
+                            {selectedModel?.mediaCapabilities?.image
+                              ?.maxInputImages || 9}
+                          </span>
+                        )}
+                      {selectedModel?.mediaCapabilities?.file?.multipleFiles &&
+                        attachedFiles.length > 0 && (
+                          <span>
+                            {attachedFiles.length}/
+                            {selectedModel?.mediaCapabilities?.file
+                              ?.maxInputFiles || 5}
+                          </span>
+                        )}
                     </span>
                   )}
                 </div>
@@ -2523,7 +2985,12 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && !e.shiftKey) {
                         e.preventDefault();
-                        if (!isGenerating && !isAnyUploading && !hasAnyFailed && prompt.trim())
+                        if (
+                          !isGenerating &&
+                          !isAnyUploading &&
+                          !hasAnyFailed &&
+                          prompt.trim()
+                        )
                           handleGenerateWrapper();
                       }
                     }}
@@ -2552,7 +3019,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 {isGenerating ? (
                   <button
                     onClick={handleStopGeneration}
-                    className="flex items-center justify-center w-12 h-12 rounded-full bg-red-500 text-white active:scale-95 transition-all shrink-0 mb-0.5 mr-0.5 shadow-md shadow-red-500/20"
+                    className="flex items-center justify-center w-12 h-12 rounded-full bg-red-500 hover:bg-red-600 text-white active:scale-90 transition-all shrink-0 mb-0.5 mr-0.5 shadow-lg shadow-red-500/25"
                   >
                     <Square className="w-6 h-6 fill-current" />
                   </button>
@@ -2561,10 +3028,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     onClick={handleGenerateWrapper}
                     disabled={isAnyUploading || hasAnyFailed}
                     className={cn(
-                      "flex items-center justify-center w-12 h-12 rounded-full active:scale-95 transition-all shrink-0 mb-0.5 mr-0.5 shadow-md shadow-primary/20",
+                      "flex items-center justify-center w-12 h-12 rounded-full active:scale-90 transition-all shrink-0 mb-0.5 mr-0.5 shadow-lg shadow-primary/25",
                       isAnyUploading || hasAnyFailed
-                        ? "bg-white/10 text-white/30 cursor-not-allowed"
-                        : "bg-primary text-primary-foreground",
+                        ? "bg-white/10 text-white/30 cursor-not-allowed shadow-none"
+                        : "bg-primary text-primary-foreground hover:brightness-110",
                     )}
                   >
                     <ArrowUp className="w-7 h-7" />
@@ -2573,10 +3040,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                   <button
                     onClick={handleVoiceInput}
                     className={cn(
-                      "flex items-center justify-center w-12 h-12 rounded-full active:scale-95 transition-all shrink-0 mb-0.5 mr-0.5",
+                      "flex items-center justify-center w-12 h-12 rounded-full active:scale-90 transition-all shrink-0 mb-0.5 mr-0.5 border",
                       isListening
-                        ? "bg-red-500 text-white animate-pulse shadow-md shadow-red-500/20"
-                        : "bg-white/10 text-foreground hover:bg-white/20",
+                        ? "bg-red-500 border-red-400/40 text-white animate-pulse shadow-lg shadow-red-500/25"
+                        : "bg-white/[0.07] border-white/10 text-foreground hover:bg-white/[0.14]",
                     )}
                   >
                     {isListening ? (
