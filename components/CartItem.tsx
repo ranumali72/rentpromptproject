@@ -24,6 +24,7 @@ const CartItem = ({ product }: { product: Product }) => {
                 src={image.url}
                 alt={product.name}
                 fill
+                sizes="64px"
                 className='absolute object-cover'
               />
             ) : (
