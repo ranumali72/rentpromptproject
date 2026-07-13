@@ -24,6 +24,9 @@ const ProductCheckout = () => {
     const enrollmentIdParam = searchParams.get("enrollmentId");
     const orderIdParam = searchParams.get("orderId");
 
+    const [loading, setLoading] = useState(false);
+    const [currentOrderId, setCurrentOrderId] = useState<string | null>(orderIdParam);
+
     const finalAmount = parseFloat(productPrice || "0");
 
     const formatIndianNumber = (number: number | string) => {
@@ -53,10 +56,13 @@ const ProductCheckout = () => {
     };
 
     const displayRazorpay = async () => {
+        if (loading) return; // guard against double-click / double-tap re-entrancy
+        setLoading(true);
+
         try {
             await loadRazorpayScript();
 
-            let orderId = orderIdParam;
+            let orderId = currentOrderId;
 
             if (!orderId) {
                 // Create product order when user clicks "Pay with Razorpay"
@@ -79,6 +85,7 @@ const ProductCheckout = () => {
 
                 if (!orderData.success) {
                     toast.error(orderData.error || "Failed to create order");
+                    setLoading(false);
                     return;
                 }
 
@@ -86,11 +93,20 @@ const ProductCheckout = () => {
                 if (!orderData.paymentDetails?.requiresPayment) {
                     toast.success("Product purchased successfully!");
                     const titleParam = encodeURIComponent(productName || 'Product');
-                    const nextUrl = `/thank-you/product-success?orderId=${orderData.order?.id}&productId=${productId}&title=${titleParam}${userEmail ? `&email=${encodeURIComponent(userEmail)}` : ''}`;
+                    const dtParam = orderData.dt ? `&dt=${encodeURIComponent(orderData.dt)}` : '';
+                    const nextUrl = `/thank-you/product-success?orderId=${orderData.order?.id}&productId=${productId}&title=${titleParam}${userEmail ? `&email=${encodeURIComponent(userEmail)}` : ''}${dtParam}`;
                     return router.push(nextUrl);
                 }
-                
+
                 orderId = orderData.order.id;
+                setCurrentOrderId(orderId);
+
+                // Persist the order id in the URL so a page reload, or a retry
+                // after the Razorpay popup is dismissed, reuses this same order
+                // instead of creating a new one.
+                const nextParams = new URLSearchParams(searchParams.toString());
+                nextParams.set("orderId", orderId as string);
+                router.replace(`/checkout/product?${nextParams.toString()}`);
             }
 
             // Initialize Razorpay payment for paid product
@@ -106,6 +122,7 @@ const ProductCheckout = () => {
 
             if (!initRes.ok || !initData.success) {
                 toast.error("Failed to initialize payment");
+                setLoading(false);
                 return;
             }
 
@@ -122,6 +139,14 @@ const ProductCheckout = () => {
                     name: userName,
                     email: userEmail,
                     contact: userPhone,
+                },
+                modal: {
+                    // Popup closed without paying — re-enable the button so a retry
+                    // reuses this same order (via currentOrderId) instead of
+                    // creating a duplicate.
+                    ondismiss: () => {
+                        setLoading(false);
+                    },
                 },
                 handler: async function (response: any) {
                     try {
@@ -153,13 +178,16 @@ const ProductCheckout = () => {
                             // amount is in paise (Razorpay) — pass rupees so the
                             // success page's Meta Purchase carries real value.
                             if (amount) qp.set('amount', String(Number(amount) / 100));
+                            if (verifyData.dt) qp.set('dt', String(verifyData.dt));
                             router.push(`/thank-you/product-success?${qp.toString()}`);
                         } else {
                             toast.error("Payment verification failed");
+                            setLoading(false);
                         }
                     } catch (error) {
                         toast.dismiss();
                         toast.error("Payment verification failed");
+                        setLoading(false);
                     }
                 },
                 theme: {
@@ -172,6 +200,7 @@ const ProductCheckout = () => {
         } catch (error) {
             console.error("Razorpay error:", error);
             toast.error("Failed to initialize payment");
+            setLoading(false);
         }
     };
 
@@ -220,8 +249,9 @@ const ProductCheckout = () => {
 
                 <div className="space-y-4">
                     <button
-                        className="w-full bg-blue-600 text-white py-3 rounded-lg flex items-center justify-center space-x-2 hover:bg-blue-700 transition"
+                        className="w-full bg-blue-600 text-white py-3 rounded-lg flex items-center justify-center space-x-2 hover:bg-blue-700 transition disabled:opacity-60 disabled:cursor-not-allowed"
                         onClick={displayRazorpay}
+                        disabled={loading}
                     >
                         <Image
                             src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/razorpay logo.png`}
@@ -230,7 +260,7 @@ const ProductCheckout = () => {
                             height={24}
                             className="w-6 h-6"
                         />
-                        <span>Pay with Razorpay</span>
+                        <span>{loading ? "Processing..." : "Pay with Razorpay"}</span>
                     </button>
                 </div>
 

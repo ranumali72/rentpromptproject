@@ -666,19 +666,23 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               </Tooltip>
               {imageFillMode === "blur" ? (
                 <>
-                  {/* Blurred Background */}
+                  {/* Blurred Background — fills the tile edge-to-edge behind the real image */}
                   <Image
                     src={currentImage || "./placeholder.svg"}
                     alt={name}
                     fill
                     className="object-cover blur-xl scale-110 opacity-60"
                   />
-                  {/* Main Image */}
+                  {/* Main Image — products: shown whole (no crop) on top of the
+                      blurred backdrop. Every other content type (workshops, AI
+                      apps, models, blogs, ...) keeps its original behavior
+                      untouched, scoped via the same isProduct signal this file
+                      already uses elsewhere (e.g. like-collection routing). */}
                   <Image
                     src={currentImage || "./placeholder.svg"}
                     alt={name}
                     fill
-                    className="z-10 aaabbcc"
+                    className={cn("z-10", isProduct ? "object-contain" : "object-fill")}
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   />
                 </>
@@ -688,8 +692,11 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   alt={name}
                   fill
                   className={cn(
-                    "object-fill",
-                    !fullHeightImage && "rounded-3xl ddddff",
+                    // Products: crop-to-fill (no stretch). Everything else:
+                    // unchanged from its original stretch-to-fill behavior —
+                    // this fix is scoped to products only.
+                    isProduct ? "object-cover" : "object-fill",
+                    !fullHeightImage && "rounded-3xl",
                   )}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />

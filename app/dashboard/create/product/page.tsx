@@ -94,6 +94,7 @@ const LivePreviewCard = ({
                 }
                 alt="Preview"
                 fill
+                sizes="(min-width: 1024px) 40vw, 100vw"
                 className="object-cover w-full h-full relative z-10"
               />
               {formData.images.length > 1 && (

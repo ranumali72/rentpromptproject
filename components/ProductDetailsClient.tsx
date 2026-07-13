@@ -245,7 +245,7 @@ const ProductDetailsClient = ({
               src={validUrls[selectedImageIndex]}
               className="object-contain"
               fill
-              unoptimized
+              sizes="100vw"
               alt="Full image"
             />
           </div>
@@ -292,8 +292,8 @@ const ProductDetailsClient = ({
               {/* Combined Hero Section: image + product info inside a single wrapper */}
               <div className="flex flex-col lg:flex-row items-start gap-6 sm:gap-8 px-0 sm:px-4">
                 <div className="w-full lg:w-1/2">
-                    <div className="bg-accent rounded-sm overflow-hidden shadow-lg">
-                      <div className="w-full max-w-full mx-auto h-[280px] sm:h-[380px] md:h-[440px] rounded-lg overflow-hidden bg-accent shadow-lg">
+                    <div className="bg-background rounded-sm overflow-hidden shadow-lg">
+                      <div className="w-full max-w-full mx-auto aspect-square sm:max-w-[380px] sm:max-h-[380px] md:max-w-[440px] md:max-h-[440px] rounded-lg overflow-hidden bg-background shadow-lg">
                         <ImageSlider
                           urls={validUrls}
                           label={label}
@@ -312,7 +312,7 @@ const ProductDetailsClient = ({
                           <div
                             key={i}
                             // type="button"
-                            onClick={() => { setSelectedImageIndex(i); setIsFullImageOpen(true); }}
+                            onClick={() => setSelectedImageIndex(i)}
                             className={`w-16 h-16 bg-accent rounded overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 ${
                               selectedImageIndex === i
                                 ? "ring-2 ring-primary/20"
@@ -321,8 +321,8 @@ const ProductDetailsClient = ({
                           >
                             <Image
                               src={url}
-                              width={30}
-                              height={30}
+                              width={64}
+                              height={64}
                               alt={`Product image ${i + 1}`}
                               className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                             />
