@@ -16,6 +16,7 @@ const ProductSuccessPage = () => {
     const email = searchParams.get("email");
     const productId = searchParams.get("productId");
     const amount = searchParams.get("amount");
+    const dt = searchParams.get("dt");
 
     const [downloading, setDownloading] = useState(false);
 
@@ -50,7 +51,8 @@ const ProductSuccessPage = () => {
 
         setDownloading(true);
         try {
-            const downloadUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/download-guest-product/${orderId}/${productId}`;
+            const dtParam = dt ? `?dt=${encodeURIComponent(dt)}` : '';
+            const downloadUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/download-guest-product/${orderId}/${productId}${dtParam}`;
 
             const link = document.createElement('a');
             link.href = downloadUrl;

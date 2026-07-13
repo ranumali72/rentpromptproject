@@ -259,6 +259,7 @@ const productIcon = {
   margin: "0 0 0 20px",
   borderRadius: "14px",
   border: "1px solid rgba(128,128,128,0.2)",
+  objectFit: "cover" as const,
 };
 
 const productTitle = {

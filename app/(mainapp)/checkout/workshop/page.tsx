@@ -219,7 +219,9 @@ const WorkshopCheckout = () => {
               toast.success("Enrollment successful!");
               // Use orderId from response or fallback to our orderId
               const successOrderId = verifyData.data.OrderId || orderId;
-              router.push(`/thank-you/workshop-success?orderId=${successOrderId}&title=${encodeURIComponent(packageName || '')}`);
+              // Pass workshopId so the success page renders workshop details
+              // without fetching the now owner-scoped /api/workshop-orders record.
+              router.push(`/thank-you/workshop-success?orderId=${successOrderId}&workshopId=${packageId}&title=${encodeURIComponent(packageName || '')}`);
             } else {
               toast.error("Payment verification failed");
               console.error("Verification failed:", verifyData);
