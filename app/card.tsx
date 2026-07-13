@@ -22,7 +22,7 @@ import {
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import { useRedirectToSignIn } from "./utils/redirectToSignIn";
 import { useUser } from "@/app/context/UserContext";
-import { setCachedLike } from "@/hooks/useMyLikes";
+import { setCachedLike, setCachedLikeCount } from "@/hooks/useMyLikes";
 
 interface GlobalCardProps {
   // Common fields
@@ -45,6 +45,7 @@ interface GlobalCardProps {
 
   // Product-specific fields
   price?: number;
+  discountedPrice?: number;
   category?: any;
   listingCategory?: string;
   productCategory?: any;
@@ -163,6 +164,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   isAiApp = false,
   showCostInfo = true,
   price = 0,
+  discountedPrice,
   category,
   listingCategory,
   productCategory,
@@ -233,10 +235,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   };
 
   const resolvedPrice = sanitizeNumeric(price);
+  const resolvedDiscountedPrice = sanitizeNumeric(discountedPrice);
+  const effectivePrice = resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice ? resolvedDiscountedPrice : resolvedPrice;
   const resolvedTotalCost = sanitizeNumeric(totalCost);
   const finalPrice = isAIApp
-    ? resolvedTotalCost + resolvedPrice
-    : resolvedPrice;
+    ? resolvedTotalCost + effectivePrice
+    : effectivePrice;
 
   const toPlainText = (value: string | null | undefined) =>
     (value || "")
@@ -286,6 +290,14 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   useEffect(() => {
     setIsLiked(initialIsLiked);
   }, [initialIsLiked]);
+
+  // Keep the displayed count in sync when the parent passes a new value (fresh
+  // fetch or a cached like-count override). Without this, likeCount stays frozen
+  // at its initial useState value, so the heart can flip via `initialIsLiked`
+  // while the number lags behind on back-navigation.
+  useEffect(() => {
+    setLikeCount(likes ?? likes_length ?? 0);
+  }, [likes, likes_length]);
 
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -351,7 +363,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
       // Keep the my-likes cache in sync so other lists reflect the new state.
       if (!isBlog && activeUser?.id) {
-        setCachedLike(isProduct ? "products" : "rapps", activeUser.id, id, body.isLikeUpdated);
+        const likeCollection = isProduct ? "products" : "rapps";
+        setCachedLike(likeCollection, activeUser.id, id, body.isLikeUpdated);
+        setCachedLikeCount(likeCollection, id, body.likeCount);
       }
 
       if (onLikeChange && activeUser?.id) {
@@ -535,7 +549,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             <div
               className={cn(
                 "relative overflow-hidden",
-                fullHeightImage ? "h-full min-h-[396px]" : "h-48 sm:h-60",
+                fullHeightImage
+                  ? "h-full min-h-[396px] rounded-[inherit]"
+                  : "h-48 sm:h-60",
               )}
             >
               <Tooltip>
@@ -650,19 +666,23 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               </Tooltip>
               {imageFillMode === "blur" ? (
                 <>
-                  {/* Blurred Background */}
+                  {/* Blurred Background — fills the tile edge-to-edge behind the real image */}
                   <Image
                     src={currentImage || "./placeholder.svg"}
                     alt={name}
                     fill
                     className="object-cover blur-xl scale-110 opacity-60"
                   />
-                  {/* Main Image */}
+                  {/* Main Image — products: shown whole (no crop) on top of the
+                      blurred backdrop. Every other content type (workshops, AI
+                      apps, models, blogs, ...) keeps its original behavior
+                      untouched, scoped via the same isProduct signal this file
+                      already uses elsewhere (e.g. like-collection routing). */}
                   <Image
                     src={currentImage || "./placeholder.svg"}
                     alt={name}
                     fill
-                    className="z-10 aaabbcc"
+                    className={cn("z-10", isProduct ? "object-contain" : "object-fill")}
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   />
                 </>
@@ -672,8 +692,11 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   alt={name}
                   fill
                   className={cn(
-                    "object-fill",
-                    !fullHeightImage && "rounded-3xl ddddff",
+                    // Products: crop-to-fill (no stretch). Everything else:
+                    // unchanged from its original stretch-to-fill behavior —
+                    // this fix is scoped to products only.
+                    isProduct ? "object-cover" : "object-fill",
+                    !fullHeightImage && "rounded-3xl",
                   )}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />
@@ -708,13 +731,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       className={cn(
                         "z-10 flex items-center bg-transparent rounded-full text-xs font-medium transition-all duration-200",
                         "backdrop-blur-sm hover:bg-black/80",
-                        isLiked ? "text-red-400" : "text-white",
+                        isLiked ? "text-red-500" : "text-white",
                         loading && "opacity-50 cursor-not-allowed",
                         likeCount === 0 ? "p-1 gap-0 ml-1" : "gap-1 px-2 py-1"
                       )}
                     >
                       <Heart
-                        className={cn("w-3 h-3", isLiked && "fill-red-400")}
+                        className={cn("w-3 h-3", isLiked && "fill-red-500 text-red-500")}
                       />
                       {likeCount > 0 && (
                         <span className="font-medium text-white text-xs">
@@ -734,7 +757,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     className={cn(
                       "absolute bottom-1 right-2 z-10 flex items-center rounded-full text-xs font-semibold transition-all duration-200",
                       "backdrop-blur-sm hover:bg-black/80 bg-black/60 border border-white/10 shadow-sm",
-                      isLiked ? "text-red-400" : "text-white",
+                      isLiked ? "text-red-500" : "text-white",
                       loading && "opacity-50 cursor-not-allowed",
                       (likeCount === 0) ? "p-1.5 gap-0" : "gap-1.5 px-2.5 py-1"
                     )}
@@ -859,19 +882,40 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                           ) : isWorkshop || rupee ? (
                             <span className="inline-flex items-center gap-1 rounded text-sm font-bold">
                               ₹{finalPrice}
+                              {resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice && (
+                                <span className="line-through text-white font-semibold ml-1 text-xs opacity-90">₹{resolvedPrice}</span>
+                              )}
                             </span>
                           ) : (
-                            <span className="inline-flex justify-center items-center gap-2 rounded text-sm font-bold ">
-                              <Image
-                                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                alt="Coin"
-                                width={14}
-                                height={14}
-                              />
-                              {finalPrice % 1 !== 0 &&
-                              finalPrice.toString().split(".")[1]?.length > 5
-                                ? finalPrice.toFixed(5)
-                                : finalPrice}
+                            <span className="inline-flex justify-center items-center gap-1.5 rounded text-sm font-bold ">
+                              <span className="inline-flex items-center gap-1">
+                                <span>
+                                  {finalPrice % 1 !== 0 &&
+                                  finalPrice.toString().split(".")[1]?.length > 5
+                                    ? finalPrice.toFixed(5)
+                                    : finalPrice}
+                                </span>
+                                <Image
+                                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                  alt="Coin"
+                                  width={14}
+                                  height={14}
+                                />
+                              </span>
+                              {resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice && (
+                                <span className="inline-flex items-center gap-1">
+                                  <span className="line-through text-white font-semibold text-xs opacity-90">
+                                    {resolvedPrice}
+                                  </span>
+                                  <Image
+                                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                    alt="Coin"
+                                    width={12}
+                                    height={12}
+                                    className="opacity-80"
+                                  />
+                                </span>
+                              )}
                             </span>
                           )}
                       </Badge>

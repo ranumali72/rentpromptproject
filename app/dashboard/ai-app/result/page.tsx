@@ -97,8 +97,8 @@ function AiAppResultClient() {
                 </p>
               </div>
 
-              <div className="mb-6 rounded-xl bg-indigo-500/5 border border-indigo-500/15 p-4 text-center">
-                <p className="text-white/60 text-sm leading-relaxed">
+              <div className="mb-6 rounded-xl bg-indigo-500/5 border border-indigo-500/15 p-4 text-center overflow-hidden">
+                <p className="text-white/60 text-sm leading-relaxed whitespace-normal break-words">
                   Private apps are only accessible to you and don&apos;t require marketplace review — you can run it right away.
                 </p>
               </div>

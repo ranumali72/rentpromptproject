@@ -19,8 +19,9 @@ import { ShoppingCartIcon } from "@heroicons/react/outline";
 import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
 import ProductEnrollmentModal from "@/components/ProductEnrollmentModal";
 import { useUser } from "@/app/context/UserContext";
+import { metaAddToCart } from "@/lib/analytics";
 
-type BuyNowButtonSize = "lg" | "md" | "sm" | "fit";
+type BuyNowButtonSize = "xl" | "lg" | "md" | "sm" | "fit";
 
 interface BuyNowProductsProps {
   product: Partial<Product> | Product;
@@ -31,6 +32,7 @@ interface BuyNowProductsProps {
 }
 interface Product {
   price?: number;
+  discountedPrice?: number;
   id: string;
   name?: string;
   slug?: string;
@@ -43,8 +45,9 @@ interface User {
 }
 
 const SIZE_CLASS_MAP: Record<BuyNowButtonSize, string> = {
+  xl: "w-full sm:w-auto sm:min-w-[240px] px-6 py-3 text-base font-semibold",
   lg: "min-w-[270px] px-4.5 py-2.5 text-xs sm:text-sm",
-  md: "min-w-[125px] px-4 py-2 text-[11px] sm:text-xs",
+  md: "min-w-[120px] px-4 py-2.5 text-xs sm:text-sm",
   sm: "min-w-[110px] px-3 sm:px-4 sm:py-1.5 text-sm",
   fit: "w-full px-3 sm:py-1 text-[10px] sm:text-sm h-[35px]",
 };
@@ -69,14 +72,62 @@ const BuyNowProducts = ({
 
   // Get product image for modal
   const productImage = (product as any)?.images?.[0]?.image?.url || "";
+  const productName = (product as any)?.name || "This asset";
+
+  // Purchase summary values
+  const price = product?.price ?? 0;
+
+  // Honour a product-level discount for DISPLAY so the modal shows the same
+  // amount that is actually deducted on purchase (the discounted price is used
+  // in both the credit purchase and the guest Razorpay flow below).
+  const effectivePrice =
+    typeof (product as any).discountedPrice === "number" &&
+    (product as any).discountedPrice >= 0 &&
+    (product as any).discountedPrice < price
+      ? (product as any).discountedPrice
+      : price;
+  const effectiveIsFree = effectivePrice === 0;
+
+  // Trim floating-point noise (e.g. 1.20 -> 1.2)
+  const formatCredits = (value: number) =>
+    Number.isInteger(value) ? value : parseFloat(value.toFixed(2));
+
+  // Reusable inline credit coin icon
+  const CoinIcon = ({ size = 16 }: { size?: number }) => (
+    <Image
+      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+      alt="Credit"
+      width={size}
+      height={size}
+      className="inline-block shrink-0"
+      style={{ width: size, height: size }}
+    />
+  );
 
   const handleBuyNow = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    const productPrice =
+      typeof (product as any).discountedPrice === "number"
+        ? (product as any).discountedPrice
+        : (product.price ?? 0);
+
+    // Meta catalogue AddToCart — buy-intent signal for the catalogue match rate.
+    // content_ids = the Payload product.id, which is also this item's Content ID
+    // (retailer_id) in the Meta catalogue.
+    if (product.id) {
+      metaAddToCart({
+        contentIds: [String(product.id)],
+        contentName: product.name,
+        value: productPrice,
+        currency: "INR",
+      });
+    }
+
     if (activeUser) {
       // Logged-in user: existing credit-based flow
       const availableCredits = (activeUser as any).coinBalance ?? 0;
-      if (availableCredits >= (product.price ?? 0)) {
+      if (availableCredits >= productPrice) {
         setIsModalOpen(true);
       } else {
         toast.error("Insufficient Credits to buy the product");
@@ -174,53 +225,104 @@ const BuyNowProducts = ({
             setErrorMessage(null); // Reset error message on close
           }}
         >
-          <div className="space-y-3 py-2 pb-2">
-            <p className="text-2xl font-bold">
-              {product?.price === 0 ? (
-                "This asset is free and No credits will be deducted for this asset. Confirm your purchase"
-              ) : (
-                <div>
-                  The Assets Price of {product?.price}
+          <div className="space-y-5 pb-1 pt-1">
+            {/* Header */}
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <ShoppingCart className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold leading-tight">
+                  Confirm your purchase
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Review your order before you confirm
+                </p>
+              </div>
+            </div>
+
+            {/* Product preview */}
+            <div className="flex items-center gap-3 rounded-xl border border-border bg-card/50 p-3">
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-muted">
+                {productImage ? (
                   <Image
-                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                    alt="Coin"
-                    style={{
-                      width: "25px",
-                      height: "27px",
-                      display: "inline",
-                      margin: "0px 4px 4px 2px",
-                    }}
-                    width={25}
-                    height={27}
+                    src={productImage}
+                    alt={productName}
+                    fill
+                    sizes="56px"
+                    className="object-cover"
                   />
-                  Credits will be deducted from your account for this purchase.
-                </div>
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                    <ShoppingBasketIcon className="h-6 w-6" />
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 break-words text-sm font-medium normal-case">
+                  {productName}
+                </p>
+                <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                  <Zap className="h-3 w-3 shrink-0" /> Instant access after
+                  purchase
+                </p>
+              </div>
+              {effectiveIsFree ? (
+                <span className="shrink-0 rounded-full bg-green-500/15 px-2.5 py-1 text-xs font-semibold text-green-500">
+                  Free
+                </span>
+              ) : (
+                <span className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold">
+                  {formatCredits(effectivePrice)}
+                  <CoinIcon />
+                </span>
               )}
-            </p>
-            {errorMessage && <p className="text-red-500">{errorMessage}</p>}
-            <div className="pt-6 space-x-2 flex items-center justify-end">
+            </div>
+
+            {effectiveIsFree && (
+              <p className="text-sm text-muted-foreground">
+                This asset is free — no credits will be deducted.
+              </p>
+            )}
+
+            {errorMessage && (
+              <p className="text-sm text-red-500">{errorMessage}</p>
+            )}
+
+            {/* Actions */}
+            <div className="flex items-center gap-2 pt-1">
               <Button
                 variant="outline"
+                className="flex-1"
                 onClick={() => setIsModalOpen(false)}
                 disabled={loading}
               >
-                Close
+                Cancel
               </Button>
               <Button
-                variant="outline"
+                className="flex-1"
                 onClick={handleConfirmPurchase}
                 disabled={loading}
               >
                 {loading ? (
                   <span className="flex items-center">
-                    Purchasing{" "}
-                    <Loader2 className="w-5 h-5 ml-2 spin-animation" />
+                    Processing
+                    <Loader2 className="ml-2 h-4 w-4 animate-spin" />
                   </span>
+                ) : effectiveIsFree ? (
+                  "Get it now"
                 ) : (
-                  "Confirm"
+                  <span className="flex items-center gap-1">
+                    Confirm &amp; Pay {formatCredits(effectivePrice)}
+                    <CoinIcon size={14} />
+                  </span>
                 )}
               </Button>
             </div>
+
+            <p className="text-center text-xs text-muted-foreground">
+              Secure checkout · Credits are non-refundable
+            </p>
           </div>
         </SpaceModal>
       )}
@@ -232,7 +334,9 @@ const BuyNowProducts = ({
         product={{
           id: product.id,
           name: (product as any)?.name || "Product",
-          price: product.price ?? 0,
+          price: typeof (product as any).discountedPrice === 'number' && (product as any).discountedPrice >= 0 && (product as any).discountedPrice < (product.price || 0) 
+            ? (product as any).discountedPrice 
+            : (product.price ?? 0),
           slug: (product as any)?.slug,
           image: productImage,
         }}

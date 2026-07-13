@@ -26,11 +26,11 @@
                 className={cn(
                   "absolute bottom-3 left-3 z-10 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
                   "bg-black/70 backdrop-blur-sm hover:bg-black/80",
-                  isLiked ? "text-red-400" : "text-white",
+                  isLiked ? "text-red-500" : "text-white",
                   loading && "opacity-50 cursor-not-allowed"
                 )}
               >
-                <Heart className={cn("w-3 h-3", isLiked && "fill-red-400")} />
+                <Heart className={cn("w-3 h-3", isLiked && "fill-red-500 text-red-500")} />
                 <span className="font-medium">{likeCount}</span>
               </button>
             )}

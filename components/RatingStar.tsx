@@ -12,9 +12,10 @@ interface StarRatingProps {
   initialRating?: number; // Pre-fetched rating from server
   asOutputComp?: boolean;
   outRating?: React.Dispatch<React.SetStateAction<number>>;
+  onRatingSubmit?: () => void; // Called after a successful rating to refresh the displayed average
 }
 
-const StarRating = ({ rappId, productId, user, initialRating = 0, asOutputComp, outRating }: StarRatingProps) => {
+const StarRating = ({ rappId, productId, user, initialRating = 0, asOutputComp, outRating, onRatingSubmit }: StarRatingProps) => {
   const [rating, setRating] = useState(initialRating); // Current rating for the entity (rapp/product)
   const [hover, setHover] = useState(0); // Hover state for stars
   const redirectToSignIn = useRedirectToSignIn();
@@ -62,6 +63,7 @@ const StarRating = ({ rappId, productId, user, initialRating = 0, asOutputComp, 
         toast.error("Failed to submit rating.");
       } else {
         toast.success("Rating submitted!");
+        onRatingSubmit?.(); // Refresh the average-rating badge in the parent
       }
     } catch (error) {
       console.error("Error submitting rating:", error);

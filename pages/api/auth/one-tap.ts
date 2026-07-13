@@ -67,7 +67,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   try {
     const checkRes = await fetch(
       `${PAYLOAD_URL}/api/users/get-by-email?email=${encodeURIComponent(email)}`,
-      { headers: { 'Content-Type': 'application/json' } },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          // Trusted server-to-server call — bypasses the backend's per-IP
+          // lookup limit so high login volume isn't 429'd into duplicate accounts.
+          'x-internal-secret': process.env.INTERNAL_API_SECRET || '',
+        },
+      },
     );
 
     if (checkRes.ok) {

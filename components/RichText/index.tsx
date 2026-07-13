@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { sanitizeRichText } from "@/lib/sanitizeHtml";
 
 const parseInlineStyle = (styleStr: string): React.CSSProperties => {
   const styleObj: Record<string, string> = {};
@@ -86,7 +87,7 @@ const RichText: React.FC<RichTextProps> = ({ className, content }) => {
           <div
             key={index}
             className="rich-text-raw-html"
-            dangerouslySetInnerHTML={{ __html: node.fields.html || "" }}
+            dangerouslySetInnerHTML={{ __html: sanitizeRichText(node.fields.html) }}
           />
         );
       }

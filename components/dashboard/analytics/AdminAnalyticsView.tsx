@@ -6,7 +6,7 @@ import { AdminOrdersTable } from './AdminOrdersTable'
 import { AdminPayoutsTable } from './AdminPayoutsTable'
 import { useAdminStats } from '@/app/hooks/use-analytics'
 import { motion } from 'framer-motion'
-import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image, ArrowRight, Swords, Podcast, Wallet, Landmark, Video, GraduationCap, Box, MessageSquare, Gamepad2, Gift, Trophy } from 'lucide-react'
+import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, BookOpen, Layers, Zap, Award, Cpu, GitFork, Crown, Image, ArrowRight, Swords, Podcast, Wallet, Landmark, Video, GraduationCap, Box, MessageSquare, Gamepad2, Gift, Trophy, Ticket, CheckCircle2 } from 'lucide-react'
 import Link from 'next/link'
 
 import { AdminContentPerformance } from './AdminContentPerformance'
@@ -42,6 +42,22 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
     return () => { cancelled = true }
   }, [dateRange])
   
+  // Coupons preview — last 7 coupons (date-filtered usage), sourced from coupon analytics
+  const [couponPreview, setCouponPreview] = useState<any[]>([])
+  const [couponSummary, setCouponSummary] = useState<any>(null)
+  useEffect(() => {
+    let cancelled = false
+    fetch(`${BACKEND_URL}/api/analytics/coupons?range=${dateRange || 'all'}&page=1&limit=7&sort=recent`, { credentials: 'include' })
+      .then(r => r.ok ? r.json() : {})
+      .then((d: any) => {
+        if (cancelled) return
+        setCouponPreview(Array.isArray(d?.docs) ? d.docs : [])
+        setCouponSummary(d?.summary || null)
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [dateRange])
+
   // Reply Modal State
   const [replyModalOpen, setReplyModalOpen] = useState(false)
   const [selectedContact, setSelectedContact] = useState<any>(null)
@@ -795,6 +811,69 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                         </Card>
                     </div>
                 )}
+            </div>
+
+            {/* SECTION 5.5: COUPONS & DISCOUNTS */}
+            <div className="mt-8">
+                <Card className="border-pink-500/20 overflow-hidden flex flex-col">
+                    <CardHeader className="pb-3 flex flex-row items-center justify-between">
+                        <div>
+                            <CardTitle className="flex items-center gap-2 text-base text-pink-600 dark:text-pink-400">
+                                <Ticket className="w-4 h-4" />
+                                Coupons & Discounts
+                            </CardTitle>
+                            <CardDescription>
+                                {couponSummary
+                                    ? `${couponSummary.activeCoupons} active · ${couponSummary.totalRedemptions} redemptions · ₹${(couponSummary.totalDiscountGiven || 0).toLocaleString()} given`
+                                    : 'Recent coupons and their usage.'}
+                            </CardDescription>
+                        </div>
+                        <Link href={`/dashboard/analytics/admin/view/coupons?range=${dateRange || 'all'}`} className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center gap-1 whitespace-nowrap">
+                            See Full List <ArrowRight className="w-3 h-3" />
+                        </Link>
+                    </CardHeader>
+                    <CardContent className="p-0 overflow-x-auto no-scrollbar">
+                        {(!couponPreview || couponPreview.length === 0) ? (
+                            <div className="p-8 text-center text-muted-foreground text-sm">
+                                <p>No coupons created yet.</p>
+                            </div>
+                        ) : (
+                            <table className="w-full text-sm min-w-[640px]">
+                                <thead className="bg-muted/40 text-[10px] uppercase text-muted-foreground tracking-wide">
+                                    <tr>
+                                        <th className="px-4 py-2 text-left font-medium">Code</th>
+                                        <th className="px-4 py-2 text-left font-medium">Category</th>
+                                        <th className="px-4 py-2 text-center font-medium">Status</th>
+                                        <th className="px-4 py-2 text-center font-medium">Discount</th>
+                                        <th className="px-4 py-2 text-center font-medium">Redemptions</th>
+                                        <th className="px-4 py-2 text-right font-medium">Discount Given</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y">
+                                    {couponPreview.map((c: any) => (
+                                        <tr key={c.id} className="hover:bg-muted/40 transition-colors">
+                                            <td className="px-4 py-2.5 font-mono font-semibold">{c.code}</td>
+                                            <td className="px-4 py-2.5 text-muted-foreground capitalize">
+                                                {c.appliesTo === 'joules' ? 'Joule Purchase' : (c.appliesTo || 'Legacy')}
+                                            </td>
+                                            <td className="px-4 py-2.5 text-center">
+                                                <span className={`inline-flex items-center gap-1 text-[10px] font-semibold ${c.status === 'active' ? 'text-emerald-600' : c.status === 'expired' ? 'text-muted-foreground' : c.status === 'scheduled' ? 'text-blue-600' : 'text-red-500'}`}>
+                                                    {c.status === 'active' && <CheckCircle2 className="w-3 h-3" />}
+                                                    <span className="capitalize">{c.status}</span>
+                                                </span>
+                                            </td>
+                                            <td className="px-4 py-2.5 text-center">
+                                                {c.discountType === 'percentage' ? `${c.discountValue}%` : `₹${c.discountValue}`}
+                                            </td>
+                                            <td className="px-4 py-2.5 text-center font-semibold text-blue-600">{(c.redemptions || 0).toLocaleString()}</td>
+                                            <td className="px-4 py-2.5 text-right font-semibold text-green-600">₹{(c.discountGiven || 0).toLocaleString()}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
+                    </CardContent>
+                </Card>
             </div>
 
             {/* SECTION 6: Order table */}

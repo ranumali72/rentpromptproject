@@ -5,6 +5,7 @@ import { Heart } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { useUser } from "@/app/context/UserContext";
+import { setCachedLike, setCachedLikeCount } from "@/hooks/useMyLikes";
 import { track } from "@/lib/analytics";
 
 interface LikeButtonProps {
@@ -55,6 +56,10 @@ const LikeButton = ({
     setIsLike(optimisticIsLike);
     setLikes(optimisticLikes);
     onLikeChange?.(optimisticLikes, optimisticIsLike);
+    // Keep the shared my-likes cache in sync so lists reflect the new state
+    // on client-side back-navigation without a hard refresh.
+    setCachedLike("products", activeUserId, productId, optimisticIsLike);
+    setCachedLikeCount("products", productId, optimisticLikes);
 
     try {
       const result = await fetch(
@@ -76,6 +81,8 @@ const LikeButton = ({
       setLikes(body.likeCount);
       setIsLike(body.isLikeUpdated);
       onLikeChange?.(body.likeCount, body.isLikeUpdated);
+      setCachedLike("products", activeUserId, productId, body.isLikeUpdated);
+      setCachedLikeCount("products", productId, body.likeCount);
       track('CONTENT_LIKED', { content_type: 'product', content_id: productId, liked: !!body.isLikeUpdated });
     } catch (error) {
       console.error("Error during the like request:", error);
@@ -83,6 +90,8 @@ const LikeButton = ({
       setIsLike(previousIsLike);
       setLikes(previousLikes);
       onLikeChange?.(previousLikes, previousIsLike);
+      setCachedLike("products", activeUserId, productId, previousIsLike);
+      setCachedLikeCount("products", productId, previousLikes);
       toast.error("Something went wrong. Please retry.");
     }
   };
@@ -90,7 +99,7 @@ const LikeButton = ({
   return (
     <div
       data-nprogress-disable
-      className="inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-3 py-2 sm:px-3 sm:py-1.5 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 cursor-pointer "
+      className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border bg-transparent px-4 sm:h-9 sm:px-3 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 cursor-pointer"
       onClick={handleLikeClick}
     >
       <Heart

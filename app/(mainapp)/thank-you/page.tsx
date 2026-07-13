@@ -3,7 +3,9 @@ import Image from "next/image";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
+import { CheckCircle2, Sparkles, ShieldCheck, ArrowRight } from "lucide-react";
 import DownloadButton from "./DownloadButton"; // Adjust the import path
+import CopyButton from "./CopyButton";
 import Loader from "@/components/Loader";
 
 interface PageProps {
@@ -39,6 +41,10 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
+        // Server component fetch: the browser cookie is NOT auto-forwarded, so we
+        // must pass the token explicitly (same as the getPurchaseById call above).
+        // productfile is now purchase-gated on the backend and 401s without this.
+        Authorization: `Bearer ${token?.value}`,
       },
       credentials: "include",
     }
@@ -51,67 +57,156 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
     return redirect(`/sign-in?origin=thank-you?productId=${product.id}`);
   }
 
+  const productImageUrl = (purchase as any)?.product?.images?.[0]?.image?.url;
+  const rawBalance = purchase.user?.coinBalance ?? 0;
+  const remainingCredits = Number.isInteger(rawBalance)
+    ? rawBalance
+    : Number(rawBalance).toFixed(1);
+  const purchaseDate = purchase.createdAt
+    ? new Date(purchase.createdAt).toLocaleDateString("en-US", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : null;
+
+  // `product_files` is a single relationship, but the API may return it as an
+  // object, an array (populated), a bare id, or empty. Normalize to one file
+  // object and only offer a download when there is a real file to fetch.
+  const rawProductFiles = (product as any)?.product_files;
+  const productFile = Array.isArray(rawProductFiles)
+    ? rawProductFiles[0]
+    : rawProductFiles;
+  const hasDownloadableFile = !!(
+    productFile &&
+    typeof productFile === "object" &&
+    (productFile.filename || productFile.url)
+  );
+
   return (
     <>
       <Loader />
-      <main className="relative lg:min-h-full  text-white pt-16 mt-4 md:mt-10">
-        <div className="container mx-auto px-6">
-          <div className="text-center">
-            <p className="text-lg font-medium text-green-400 animate-pulse">
-              Purchase Successful
-            </p>
-            <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-4xl">
-              Thank You for Your Purchase!
-            </h1>
-            <p className="mt-2 text-base text-gray-400">
-              Your purchase was successful and your assets are ready for
-              download.
-            </p>
+      <main className="relative min-h-[calc(100vh-4rem)] overflow-hidden text-white">
+        {/* Ambient background glow */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute left-1/2 top-16 h-72 w-72 -translate-x-1/2 rounded-full bg-primary/20 blur-3xl" />
+          <div className="absolute left-1/2 top-36 h-56 w-56 -translate-x-1/2 rounded-full bg-emerald-500/10 blur-3xl" />
+        </div>
+
+        <div className="mx-auto flex max-w-2xl flex-col items-center px-6 pb-24 pt-16">
+          {/* Success icon */}
+          <div className="relative mb-6 flex items-center justify-center">
+            <span className="absolute inline-flex h-16 w-16 animate-ping rounded-full bg-emerald-500/20" />
+            <span className="relative inline-flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 ring-1 ring-emerald-400/40">
+              <CheckCircle2 className="h-8 w-8 text-emerald-400" />
+            </span>
           </div>
 
-          <div className="mt-6 md:mt-10 text-lg font-medium">
-            <div className="card-border p-6 rounded-lg shadow-lg w-full md:w-[70%] lg:w-[50%] mx-auto">
-              <div className="space-y-2">
-                <p>
-                  Purchase ID:{" "}
-                  <span className="text-gray-300">{purchase.id}</span>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
+            Purchase Successful
+          </p>
+          <h1 className="mt-3 text-center text-3xl font-bold tracking-tight sm:text-4xl">
+            Thank you for your purchase!
+          </h1>
+          <p className="mt-3 max-w-md text-center text-sm text-gray-400 sm:text-base">
+            Your order is confirmed and your asset is ready to download.
+          </p>
+
+          {/* Order card */}
+          <div className="mt-10 w-full max-w-lg rounded-2xl border border-border bg-card/80 p-6 shadow-2xl backdrop-blur-sm sm:p-7">
+            {/* Product */}
+            <div className="flex items-center gap-4">
+              <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-primary/20 to-violet-600/20 ring-1 ring-border">
+                {typeof productImageUrl === "string" && productImageUrl ? (
+                  <Image
+                    src={productImageUrl}
+                    alt={purchase.product.name}
+                    fill
+                    sizes="64px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <Sparkles className="h-7 w-7 text-primary" />
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-base font-semibold text-gray-100">
+                  {purchase.product.name}
                 </p>
-                <p>
-                  Product Name:{" "}
-                  <span className="text-gray-300">{purchase.product.name}</span>
+                <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Sparkles className="h-3.5 w-3.5 shrink-0" /> Digital asset
+                  {hasDownloadableFile ? " · Ready to download" : ""}
                 </p>
-                <p className="flex items-center gap-1">
-                  Remaining Credits:{" "}
-                  <span className="text-gray-300">
-                    {purchase.user?.coinBalance?.toFixed(1)}
+              </div>
+              <span className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-400">
+                Paid
+              </span>
+            </div>
+
+            <div className="my-5 border-t border-dashed border-border" />
+
+            {/* Order details */}
+            <dl className="space-y-3 text-sm">
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-muted-foreground">Order ID</dt>
+                <dd className="flex min-w-0 items-center gap-1.5">
+                  <span className="truncate font-mono text-xs text-gray-300">
+                    {purchase.id}
                   </span>
+                  <CopyButton value={purchase.id} />
+                </dd>
+              </div>
+              {purchaseDate && (
+                <div className="flex items-center justify-between">
+                  <dt className="text-muted-foreground">Date</dt>
+                  <dd className="font-medium text-gray-200">{purchaseDate}</dd>
+                </div>
+              )}
+              <div className="flex items-center justify-between">
+                <dt className="text-muted-foreground">Remaining credits</dt>
+                <dd className="flex items-center gap-1.5 font-medium text-gray-200">
+                  {remainingCredits}
                   <Image
                     src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                    alt="Coin"
-                    width={23}
-                    height={23}
+                    alt="Credits"
+                    width={18}
+                    height={18}
                   />
-                </p>
-                <div className="flex flex-col md:flex-row justify-between items-center">
-                  <DownloadButton
-                    productFiles={product.product_files}
-                    product={product}
-                    userId={user.id}
-                    type="product"
-                  />
-
-                  <div className="text-right">
-                    <Link
-                      href="/"
-                      className="text-sm font-medium text-blue-400 hover:text-blue-500 transition"
-                    >
-                      Continue Shopping →
-                    </Link>
-                  </div>
-                </div>
+                </dd>
               </div>
-            </div>
+            </dl>
+
+            <div className="my-5 border-t border-dashed border-border" />
+
+            {/* Actions */}
+            {hasDownloadableFile ? (
+              <DownloadButton
+                productFiles={productFile}
+                product={product}
+                userId={user.id}
+                type="product"
+              />
+            ) : (
+              <div className="rounded-xl border border-border bg-card/40 px-4 py-3 text-center text-sm text-muted-foreground">
+                No downloadable file is attached to this asset. If you expected
+                one, contact support with your Order ID.
+              </div>
+            )}
+
+            <Link
+              href="/marketplace"
+              className="mt-3 flex items-center justify-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Continue shopping
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
+
+          {/* Reassurance */}
+          <p className="mt-6 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+            A copy of this order is saved to your account.
+          </p>
         </div>
       </main>
     </>

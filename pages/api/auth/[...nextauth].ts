@@ -33,8 +33,14 @@ export default async function auth(req: any, res: any) {
           const oauthPassword = account?.providerAccountId || 'R8f$2nZx&9pQ@6jT!mD';
           
           // Check if user exists in Payload CMS
-          const response = await fetch(`${payloadApiUrl}/api/users/get-by-email?email=${encodeURIComponent(user.email)}`,{ 
-            headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+          const response = await fetch(`${payloadApiUrl}/api/users/get-by-email?email=${encodeURIComponent(user.email)}`,{
+            headers: {
+              'Content-Type': 'application/json',
+              // Trusted server-to-server call — bypasses the backend's per-IP
+              // lookup limit so OAuth logins aren't 429'd into duplicate accounts.
+              'x-internal-secret': process.env.INTERNAL_API_SECRET || '',
+            },
+            credentials: 'include',
           });
   
           const data = await response.json();

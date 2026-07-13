@@ -9,15 +9,40 @@ import { Btn, Eyebrow, LongArrowRight } from "./_components/ui";
 import CtaButton from "./_components/CtaButton";
 
 import { getPageMetadata } from "@/app/utils/getPageMetadata";
+import { jsonLdHtml } from "@/app/utils/jsonLd";
 
 export async function generateMetadata(): Promise<Metadata> {
+  // NOTE: no "| RentPrompts" suffix here — getPageMetadata returns a plain title
+  // that the root layout's "%s | RentPrompts" template appends the brand to.
+  // Including the brand here would double it ("… | RentPrompts | RentPrompts").
   return await getPageMetadata(
     "business",
-    "Enterprise AI Solutions | RentPrompts",
+    "Enterprise AI Solutions",
     "Build and deploy secure, self-hostable AI solutions on-prem or in your cloud. Explore RentPrompts' finished products and custom services for infrastructure, agentic AI, and automations.",
     "/business"
   );
 }
+
+const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com";
+
+// Invisible structured data: the enterprise offering as a Service. Server-rendered,
+// produces no UI.
+const businessJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "Enterprise AI Solutions",
+  serviceType:
+    "Enterprise AI products, infrastructure, agentic AI and automation",
+  url: `${SITE_URL}/business`,
+  description:
+    "Buy finished, self-hostable AI products or hire RentPrompts as an execution partner across AI infrastructure, agentic AI, core ML, content and automations — deployed in your cloud or on-prem.",
+  provider: {
+    "@type": "Organization",
+    name: "RentPrompts",
+    url: "https://rentprompts.com/",
+  },
+  areaServed: "Worldwide",
+};
 
 const STATS = [
   { to: 40, prefix: "", suffix: "K+", label: "Individuals & businesses trust RentPrompts" },
@@ -47,6 +72,10 @@ const SECTION_HEAD = "font-display font-normal text-[clamp(34px,4.6vw,56px)] lea
 export default function BusinessPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(businessJsonLd) }}
+      />
       {/* ============================== HERO ============================== */}
       <section className="relative pb-16 pt-16 max-[720px]:pt-8 max-[720px]:pb-10">
         {/* Faint dotted grid background for developer aesthetic */}

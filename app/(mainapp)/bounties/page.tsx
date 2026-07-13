@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic'
 import { Metadata } from 'next'
 import { getServerSideUser } from '@/lib/payload-utils'
 import { fetchSeoData } from '@/services/seo/fetchSeoData'
+import { jsonLdHtml } from '@/app/utils/jsonLd'
 
 const CreateBountyForm = dynamic(
   () => import('@/components/bountysteps/CreateBountyForm'),
@@ -18,8 +19,7 @@ const BountyFiltersCards = dynamic(
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await fetchSeoData('bounties')
 
-  const fallbackTitle =
-    'Accelerate AI Innovation: Post Bounties & Collaborate with Top AI Engineers | RentPrompts'
+  const fallbackTitle = 'Post AI Bounties & Hire Top AI Engineers | RentPrompts'
   const fallbackDescription =
     "Unlock AI-driven innovation with RentPrompts' Bounty Platform. Post challenges, set rewards, and crowdsource solutions from a global community of top AI engineers."
   const fallbackImage = 'https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp'
@@ -89,7 +89,7 @@ const Page = async () => {
       {/* JSON-LD structured data for SEO */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
       />
 
       {/* Hero / CTA banner */}
