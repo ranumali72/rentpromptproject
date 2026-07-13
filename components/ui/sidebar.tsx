@@ -5,7 +5,6 @@ import { LogOut, PanelLeftClose, PanelLeftOpen, Trophy, Zap, ShoppingCart, Spark
 import { toast } from "sonner";
 
 import { Sidebar, SidebarBody, SidebarLink } from "../siderbar";
-import { useUser } from "@/provider/User";
 import { useAuth } from "@/app/hooks/use-auth";
 import { useRouter, usePathname } from "next/navigation";
 
@@ -14,7 +13,6 @@ export function SidebarComponent() {
   const [getStartedOpen, setGetStartedOpen] = useState(true);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const sidebarRef = useRef<HTMLDivElement>(null);
-  const user = useUser();
   const { signOut } = useAuth();
   const router = useRouter();
   const pathname = usePathname();

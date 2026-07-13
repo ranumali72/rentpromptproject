@@ -16,11 +16,15 @@ interface PageProps {
   };
 }
 
-// Helper function to fetch data from API
+// Helper function to fetch data from API. Defaults to a short cache window —
+// safe because every current caller except the blogs one passes no cookie/auth
+// header, so the response can't vary by requester. The blogs call explicitly
+// overrides back to `next: { revalidate: 0 }` (see below) since it passes the
+// visitor's cookie and its response IS requester-specific.
 async function fetchData(url: string, options?: RequestInit) {
   try {
     const response = await fetch(url, {
-      cache: "no-store",
+      next: { revalidate: 60 },
       headers: {
         "Content-Type": "application/json",
         ...options?.headers,
@@ -84,6 +88,7 @@ const page = async ({ params }: PageProps) => {
     fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-user-approved-products/${userId}?limit=12`),
     fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/get-user-approved-blogs/${userId}?limit=12`, {
       headers: { Cookie: cookieHeader },
+      next: { revalidate: 0 },
     }),
     fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/get-user-approved-courses/${userId}?limit=12`),
     fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/get-user-approved-bounties/${userId}?limit=12`),
