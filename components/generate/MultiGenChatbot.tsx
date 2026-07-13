@@ -1767,19 +1767,32 @@ export const MultiGenChatbot = ({
 
     // ── All media is already uploaded (pre-upload on selection) ──────────────
     // Read the pre-uploaded permanent URLs from the hook. No upload happens here.
-    // Prefer `overrideImages` when the caller passed it (the /generate → /generate/ai-chat
+    // Prefer override* when the caller passed it (the /generate → /generate/ai-chat
     // redirect restore path): those are already-uploaded URLs pulled from sessionStorage
-    // into a fresh mount, and mediaState's own `images`/`uploadedImageUrls` never actually
-    // reflects them (the restore code mutates the hook's array directly instead of calling
-    // its setter, so React never re-renders with it) — without this, the redirect path
-    // silently sends zero images to the model even though they were "attached" in the UI.
+    // into a FRESH mount. restoreImages()/restoreStartFrame()/restoreEndFrame() do update
+    // real hook state, but React state updates are async — by the time this synchronous
+    // call runs, uploadedImageUrls/uploadedStartFrameUrl/uploadedEndFrameUrl still reflect
+    // the PREVIOUS (empty) render, not the just-restored media. Falling back to the raw
+    // override silently sends zero media to the model even though it's visibly "attached".
     const uploadedImageUrlsRef = {
       current: (
         overrideImages && overrideImages.length > 0 ? overrideImages : uploadedImageUrls
       ) as string[],
     };
-    const uploadedStartFrameRef = { current: uploadedStartFrameUrl as string | null };
-    const uploadedEndFrameRef = { current: uploadedEndFrameUrl as string | null };
+    const uploadedStartFrameRef = {
+      current: (
+        overrideStartFrame !== undefined && overrideStartFrame !== null
+          ? overrideStartFrame
+          : uploadedStartFrameUrl
+      ) as string | null,
+    };
+    const uploadedEndFrameRef = {
+      current: (
+        overrideEndFrame !== undefined && overrideEndFrame !== null
+          ? overrideEndFrame
+          : uploadedEndFrameUrl
+      ) as string | null,
+    };
 
     // Fallback: if any image is still base64 (e.g. upload failed silently), upload now
     if (checkUser) {
