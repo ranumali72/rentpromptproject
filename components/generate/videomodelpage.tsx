@@ -254,23 +254,32 @@ const VideoModelDetails = () => {
 
   // Tab bar active state
   useEffect(() => {
+    // Throttle to at most one update per animation frame — without this, a
+    // scroll/resize handler that calls setState can, on some layouts, retrigger
+    // itself (e.g. via scroll-anchoring when section heights shift) faster than
+    // React can settle, tripping "Maximum update depth exceeded".
+    let rafId: number | null = null;
     const handleScroll = () => {
-      setActiveTab((prev) => {
-        if (prev === "api") return prev;
-        let currentSection = prev;
-        const scrollPosition = window.scrollY + 250;
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        setActiveTab((prev) => {
+          if (prev === "api") return prev;
+          let currentSection = prev;
+          const scrollPosition = window.scrollY + 250;
 
-        TABS.forEach((tab) => {
-          if (tab.id === "api") return;
-          const element = document.getElementById(tab.id);
-          if (element) {
-            const top = element.getBoundingClientRect().top + window.scrollY;
-            if (top <= scrollPosition) {
-              currentSection = tab.id;
+          TABS.forEach((tab) => {
+            if (tab.id === "api") return;
+            const element = document.getElementById(tab.id);
+            if (element) {
+              const top = element.getBoundingClientRect().top + window.scrollY;
+              if (top <= scrollPosition) {
+                currentSection = tab.id;
+              }
             }
-          }
+          });
+          return currentSection;
         });
-        return currentSection;
       });
     };
     window.addEventListener("scroll", handleScroll);
@@ -279,6 +288,7 @@ const VideoModelDetails = () => {
     return () => {
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, []);
 
