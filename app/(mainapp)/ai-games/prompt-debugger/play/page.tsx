@@ -68,6 +68,7 @@ export default function PromptDebuggerPlayPage() {
 
   const handleRewriteContinue = (result: RunResult, selectedTags: string[]) => {
     finish({
+      roundScore: result.totalScore,
       scores: result.scores,
       feedback: result.feedback,
       improvedOutput: result.improvedOutput,
@@ -78,7 +79,7 @@ export default function PromptDebuggerPlayPage() {
   }
 
   const handleAnswerContinue = (result: AnswerResult) => {
-    finish({ correct: result.correct, explanation: result.explanation })
+    finish({ roundScore: result.totalScore, correct: result.correct, explanation: result.explanation })
   }
 
   if (!session) {
@@ -143,6 +144,7 @@ export default function PromptDebuggerPlayPage() {
             roundId={session.roundId}
             options={content.options || []}
             guestToken={session.guestToken}
+            challengeType={content.challengeType}
             onContinue={handleAnswerContinue}
           />
         ) : content.challengeType === "arrange-sequence" ? (

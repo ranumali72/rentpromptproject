@@ -57,7 +57,7 @@ export const detectPromptDebuggerBugs = async (
   selectedIndices: number[],
   guestToken?: string | null,
 ) => {
-  const res = await fetchWithAuth(`${BACKEND_URL}/api/game/prompt-debugger/detect-bugs`, {
+const res = await fetchWithAuth(`${BACKEND_URL}/api/game/prompt-debugger/detect-bugs`, {
     method: "POST",
     body: JSON.stringify({ roundId, selectedIndices, guestToken: guestToken || undefined }),
   })

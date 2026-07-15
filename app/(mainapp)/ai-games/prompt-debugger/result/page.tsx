@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Lightbulb } from "lucide-react"
+import { motion } from "framer-motion"
+import { ArrowRight, Brain, CheckCircle2, Lightbulb, RotateCcw, Sparkles, Target } from "lucide-react"
 
 import ScoreReveal from "@/components/game/ScoreReveal"
 import CoinRain from "@/components/game/CoinRain"
 import RankBadge from "@/components/game/RankBadge"
-import { getLevelLabel, MAX_DESIGNED_LEVEL } from "@/types/promptDebugger"
+import { BackButton } from "@/components/ui/helper/backbutton"
+import { getLevelLabel, MAX_DESIGNED_LEVEL, type RubricScores } from "@/types/promptDebugger"
 
 interface PdResult {
   level: number
@@ -16,6 +18,7 @@ interface PdResult {
   lesson: string
   badOutputExample?: string
   totalScore: number
+  roundScore?: number
   coinsEarned: number
   newStreak: number
   newRank: string
@@ -28,9 +31,18 @@ interface PdResult {
   selfTags?: string[]
   detectedTags?: string[]
   selfAwarenessScore?: number
+  scores?: RubricScores
   correct?: boolean
   explanation?: string
 }
+
+const SCORE_LABELS: { key: keyof RubricScores; label: string }[] = [
+  { key: "clarity", label: "Clarity" },
+  { key: "context", label: "Context" },
+  { key: "specificity", label: "Specificity" },
+  { key: "constraints", label: "Constraints" },
+  { key: "outputFormat", label: "Output Format" },
+]
 
 function gradeFromScore(score: number): string {
   if (score >= 90) return "perfect"
@@ -38,6 +50,61 @@ function gradeFromScore(score: number): string {
   if (score >= 60) return "good"
   if (score >= 40) return "try_harder"
   return "no_match"
+}
+
+function getScoreTone(score: number) {
+  if (score >= 80) {
+    return {
+      badge: "Excellent repair",
+      border: "border-emerald-500/30",
+      glow: "from-emerald-500/18 via-teal-500/10 to-transparent",
+      text: "text-emerald-300",
+    }
+  }
+  if (score >= 60) {
+    return {
+      badge: "Strong attempt",
+      border: "border-cyan-500/30",
+      glow: "from-cyan-500/16 via-blue-500/10 to-transparent",
+      text: "text-cyan-300",
+    }
+  }
+  if (score >= 40) {
+    return {
+      badge: "Partial fix",
+      border: "border-amber-500/30",
+      glow: "from-amber-500/16 via-orange-500/10 to-transparent",
+      text: "text-amber-300",
+    }
+  }
+  return {
+    badge: "Needs another pass",
+    border: "border-rose-500/30",
+    glow: "from-rose-500/16 via-red-500/10 to-transparent",
+    text: "text-rose-300",
+  }
+}
+
+function SectionCard({
+  title,
+  icon,
+  children,
+  className = "",
+}: {
+  title: string
+  icon: React.ReactNode
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <div className={`rounded-3xl border border-white/10 bg-[#0f0a1a]/95 p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.02)] ${className}`}>
+      <div className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-violet-300/90">
+        {icon}
+        <span>{title}</span>
+      </div>
+      {children}
+    </div>
+  )
 }
 
 export default function PromptDebuggerResultPage() {
@@ -57,135 +124,237 @@ export default function PromptDebuggerResultPage() {
   if (!result) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="w-10 h-10 border-4 border-violet-500 border-t-transparent rounded-full animate-spin" />
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-violet-500 border-t-transparent" />
       </div>
     )
   }
 
   const leveledUp = result.unlockedLevel > result.level
+  const displayedScore = result.roundScore ?? result.totalScore
+  const tone = getScoreTone(displayedScore)
+  const hasTechniqueData = Boolean(result.selfTags || result.detectedTags || result.selfAwarenessScore !== undefined)
 
   return (
-    <div className="min-h-screen bg-background px-4 pb-20 pt-24 text-foreground">
+    <div className="min-h-screen overflow-hidden bg-background px-4 pb-20 pt-24 text-foreground">
       <CoinRain active={showCoinRain} coins={result.coinsEarned} />
-      <div className="mx-auto max-w-2xl">
-        <div className="mb-4 text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-indigo-400">
-            Level {result.level} ? {getLevelLabel(result.level)}
-          </p>
+
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute left-1/2 top-24 h-64 w-64 -translate-x-1/2 rounded-full bg-violet-600/14 blur-3xl" />
+        <div className="absolute right-0 top-1/3 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl" />
+      </div>
+
+      <div className="relative mx-auto max-w-6xl">
+        <div className="mb-6">
+          <BackButton fallbackUrl="/ai-games/prompt-debugger" />
         </div>
 
-        <div className="flex flex-col items-center gap-6 rounded-3xl border border-white/10 bg-[#0a0515] p-8">
-          <ScoreReveal
-            score={result.totalScore}
-            grade={gradeFromScore(result.totalScore)}
-            onComplete={() => setShowCoinRain(true)}
-          />
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="rounded-[32px] border border-white/10 bg-[#0a0613]/95 p-5 shadow-[0_30px_80px_rgba(0,0,0,0.35)] md:p-7"
+        >
+          <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
+            <div className="space-y-4">
+              <div className={`relative overflow-hidden rounded-[28px] border ${tone.border} bg-[#120b21] p-5`}>
+                <div className={`absolute inset-0 bg-gradient-to-br ${tone.glow}`} />
+                <div className="relative">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-violet-300/80">
+                        Prompt Debugger Result
+                      </p>
+                      <h1 className="mt-2 text-2xl font-black text-white">Level {result.level} cleared review</h1>
+                    </div>
+                    <span className={`rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold ${tone.text}`}>
+                      {tone.badge}
+                    </span>
+                  </div>
 
-          <div className="flex items-center gap-4">
-            <div className="text-center">
-              <p className="text-[10px] uppercase tracking-wider text-white/40">Joules earned</p>
-              <p className="text-xl font-black text-amber-400">+{result.coinsEarned}</p>
+                  <div className="mt-4 rounded-2xl border border-white/10 bg-black/15 px-4 py-3">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-white/45">Mission</p>
+                    <p className="mt-2 text-sm leading-6 text-white/85">{result.task}</p>
+                  </div>
+
+                  <div className="mt-5 flex justify-center">
+                    <ScoreReveal
+                      score={displayedScore}
+                      grade={gradeFromScore(displayedScore)}
+                      onComplete={() => setShowCoinRain(true)}
+                    />
+                  </div>
+
+                  <div className="mt-5 grid grid-cols-3 gap-3 text-center">
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-3">
+                      <p className="text-[10px] uppercase tracking-[0.24em] text-white/40">Joules</p>
+                      <p className="mt-2 text-2xl font-black text-amber-300">+{result.coinsEarned}</p>
+                    </div>
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-3">
+                      <p className="text-[10px] uppercase tracking-[0.24em] text-white/40">Streak</p>
+                      <p className="mt-2 text-2xl font-black text-orange-300">{result.newStreak}</p>
+                    </div>
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-3">
+                      <p className="text-[10px] uppercase tracking-[0.24em] text-white/40">Rank</p>
+                      <div className="mt-2 flex justify-center">
+                        <RankBadge rank={result.newRank as any} size="sm" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {result.gameCompleted ? (
+                    <div className="mt-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100/90">
+                      All {MAX_DESIGNED_LEVEL} levels completed. You can replay any mission to sharpen the skill again.
+                    </div>
+                  ) : leveledUp ? (
+                    <div className="mt-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100/90">
+                      Level {result.unlockedLevel} unlocked. You are ready for the next challenge.
+                    </div>
+                  ) : (
+                    <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white/70">
+                      This level stays available, so you can replay it and tighten the same skill.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {result.scores && (
+                <SectionCard title="Score Breakdown" icon={<Target className="h-4 w-4" />}>
+                  <div className="grid gap-3">
+                    {SCORE_LABELS.map(({ key, label }) => (
+                      <div key={key} className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
+                        <div className="mb-2 flex items-center justify-between text-sm">
+                          <span className="text-white/75">{label}</span>
+                          <span className="font-bold text-white">{result.scores?.[key] ?? 0}/20</span>
+                        </div>
+                        <div className="h-2 overflow-hidden rounded-full bg-white/8">
+                          <motion.div
+                            initial={{ width: 0 }}
+                            animate={{ width: `${((result.scores?.[key] ?? 0) / 20) * 100}%` }}
+                            transition={{ duration: 0.45, delay: 0.08 }}
+                            className="h-full rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </SectionCard>
+              )}
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => router.push("/ai-games/prompt-debugger")}
+                  className="flex-1 rounded-2xl border border-white/15 bg-white/[0.03] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/[0.06]"
+                >
+                  Back to Levels
+                </button>
+                <button
+                  onClick={() => {
+                    sessionStorage.removeItem("pdResult")
+                    router.push("/ai-games/prompt-debugger")
+                  }}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-violet-900/25 transition-opacity hover:opacity-90"
+                >
+                  {result.gameCompleted ? (
+                    <>
+                      <RotateCcw className="h-4 w-4" />
+                      Replay a Level
+                    </>
+                  ) : leveledUp ? (
+                    <>
+                      <ArrowRight className="h-4 w-4" />
+                      Next Challenge
+                    </>
+                  ) : (
+                    <>
+                      <RotateCcw className="h-4 w-4" />
+                      Play Again
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
-            <div className="h-8 w-px bg-white/10" />
-            <div className="text-center">
-              <p className="text-[10px] uppercase tracking-wider text-white/40">Streak</p>
-              <p className="text-xl font-black text-orange-400">{result.newStreak} ??</p>
+
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="rounded-full border border-violet-500/20 bg-violet-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-violet-300">
+                  Level {result.level}
+                </span>
+                <span className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white/65">
+                  {getLevelLabel(result.level)}
+                </span>
+              </div>
+
+              <SectionCard title="Coach Feedback" icon={<Sparkles className="h-4 w-4" />}>
+                <p className="text-base leading-7 text-white/88">{result.feedback || result.explanation || "No feedback available for this round."}</p>
+              </SectionCard>
+
+              {hasTechniqueData && (
+                <SectionCard title="Technique Check" icon={<Brain className="h-4 w-4" />}>
+                  <div className="grid gap-4 lg:grid-cols-[1fr_1fr_140px]">
+                    <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/45">You selected</p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {result.selfTags?.length ? (
+                          result.selfTags.map((tag) => (
+                            <span key={tag} className="rounded-full border border-violet-500/25 bg-violet-500/12 px-3 py-1 text-xs font-medium text-violet-200">
+                              {tag}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-sm text-white/55">No techniques selected</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/45">AI detected</p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {result.detectedTags?.length ? (
+                          result.detectedTags.map((tag) => (
+                            <span key={tag} className="rounded-full border border-cyan-500/25 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-200">
+                              {tag}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-sm text-white/55">No clear techniques detected</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="rounded-2xl border border-white/8 bg-gradient-to-b from-violet-500/10 to-transparent p-4 text-center">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/45">Match</p>
+                      <p className="mt-4 text-3xl font-black text-white">{result.selfAwarenessScore ?? 0}%</p>
+                      <p className="mt-1 text-xs text-white/50">self-awareness</p>
+                    </div>
+                  </div>
+                </SectionCard>
+              )}
+
+              {result.improvedOutput && result.badOutputExample && (
+                <SectionCard title="Before And After" icon={<CheckCircle2 className="h-4 w-4" />}>
+                  <div className="grid gap-4 xl:grid-cols-2">
+                    <div className="rounded-[24px] border border-rose-500/18 bg-rose-500/[0.05] p-5">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-rose-300">Before</p>
+                      <p className="mt-3 text-[15px] leading-7 text-white/72">{result.badOutputExample}</p>
+                    </div>
+                    <div className="rounded-[24px] border border-emerald-500/18 bg-emerald-500/[0.05] p-5">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-emerald-300">After</p>
+                      <p className="mt-3 text-[15px] leading-7 text-white/92">{result.improvedOutput}</p>
+                    </div>
+                  </div>
+                </SectionCard>
+              )}
+
+              <SectionCard title="Lesson To Keep" icon={<Lightbulb className="h-4 w-4" />}>
+                <p className="text-base leading-7 text-white/80">{result.lesson}</p>
+              </SectionCard>
+
+              {result.isGuestRound && (
+                <div className="rounded-3xl border border-white/10 bg-white/[0.03] px-5 py-4 text-sm text-white/60">
+                  Playing as a guest. Sign up if you want this progress, streak, and rewards to stay attached to your account.
+                </div>
+              )}
             </div>
-            <div className="h-8 w-px bg-white/10" />
-            <RankBadge rank={result.newRank as any} size="sm" />
           </div>
-
-          {result.feedback && (
-            <div className="w-full rounded-xl border-l-4 border-violet-500 bg-white/[0.03] p-4 text-sm text-white/80">
-              {result.feedback}
-            </div>
-          )}
-
-          {result.improvedOutput && result.badOutputExample && (
-            <div className="grid w-full gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-red-500/25 bg-red-500/[0.06] p-4">
-                <h3 className="mb-2 text-xs font-bold uppercase text-red-300">Before</h3>
-                <p className="text-sm text-white/60">{result.badOutputExample}</p>
-              </div>
-              <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.06] p-4">
-                <h3 className="mb-2 text-xs font-bold uppercase text-emerald-300">After</h3>
-                <p className="text-sm text-white/90">{result.improvedOutput}</p>
-              </div>
-            </div>
-          )}
-
-          {(result.selfTags || result.detectedTags || result.selfAwarenessScore !== undefined) && (
-            <div className="w-full rounded-2xl border border-violet-500/25 bg-violet-500/[0.08] p-4">
-              <h3 className="text-xs font-bold uppercase tracking-wide text-violet-300">What happened in your fix</h3>
-              <div className="mt-3 space-y-2 text-sm text-white/75">
-                <p>
-                  <span className="font-semibold text-white">You selected:</span>{" "}
-                  {result.selfTags?.length ? result.selfTags.join(", ") : "No techniques selected"}
-                </p>
-                <p>
-                  <span className="font-semibold text-white">AI detected:</span>{" "}
-                  {result.detectedTags?.length ? result.detectedTags.join(", ") : "No clear techniques detected"}
-                </p>
-                {result.selfAwarenessScore !== undefined && (
-                  <p>
-                    <span className="font-semibold text-white">Match score:</span> {result.selfAwarenessScore}%
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-
-          <div className="w-full rounded-2xl border border-indigo-500/25 bg-indigo-950/30 p-4">
-            <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-indigo-300">
-              <Lightbulb className="h-3.5 w-3.5" />
-              Lesson
-            </h3>
-            <p className="text-sm text-white/70">{result.lesson}</p>
-          </div>
-
-          {result.gameCompleted ? (
-            <div className="w-full rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-500/15 to-orange-500/15 p-5 text-center">
-              <p className="text-lg font-black text-amber-300">Prompt Debugger completed!</p>
-              <p className="mt-1 text-sm text-amber-200/80">
-                All {MAX_DESIGNED_LEVEL} levels cleared, from your first prompt to advanced prompt
-                engineering. Replay any level anytime to sharpen your skills further.
-              </p>
-            </div>
-          ) : (
-            leveledUp && (
-              <div className="w-full rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-center text-sm font-bold text-amber-300">
-                ?? Level {result.unlockedLevel} unlocked!
-              </div>
-            )
-          )}
-
-          {result.isGuestRound && (
-            <p className="text-center text-xs text-white/40">
-              Playing as a guest - sign up to save your progress and claim your Joules.
-            </p>
-          )}
-
-          <div className="flex w-full gap-3">
-            <button
-              onClick={() => router.push("/ai-games/prompt-debugger")}
-              className="flex-1 rounded-xl border border-white/15 bg-white/5 py-3 text-sm font-semibold text-white hover:bg-white/10"
-            >
-              Back to Levels
-            </button>
-            <button
-              onClick={() => {
-                sessionStorage.removeItem("pdResult")
-                router.push("/ai-games/prompt-debugger")
-              }}
-              className="flex-1 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 py-3 text-sm font-bold text-white hover:opacity-90"
-            >
-              {result.gameCompleted ? "Replay a Level ?" : leveledUp ? "Next Challenge ?" : "Play Again ?"}
-            </button>
-          </div>
-        </div>
+        </motion.div>
       </div>
     </div>
   )
 }
-
-
