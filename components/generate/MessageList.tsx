@@ -419,30 +419,36 @@ export const MessageList = memo(function MessageList({
                   : "bg-transparent border-0 shadow-none p-0", // Removed card style for Assistant Text
             )}
           >
-            {/* User Content Check (Image + Video + Text + File) */}
+            {/* User Content Check (Image + Video + Audio + Text + File) */}
             {msg.role === "user" &&
-            // Check for images/video/files in content (current session) OR in attachments (loaded history)
+            // Check for images/video/audio/files in content (current session) OR in attachments (loaded history)
             ((typeof msg.content === "object" &&
               (msg.content.image ||
                 msg.content.images?.length > 0 ||
                 msg.content.video ||
+                msg.content.videos?.length > 0 ||
+                msg.content.audio ||
+                msg.content.audios?.length > 0 ||
                 msg.content.files?.length > 0)) ||
               (msg.attachments &&
                 msg.attachments.some(
                   (a: any) =>
-                    (a.type === "image" || a.type === "video" || a.type === "file") && (a.url || a.data),
+                    (a.type === "image" || a.type === "video" || a.type === "audio" || a.type === "file") && (a.url || a.data),
                 ))) ? (
               <div className="flex flex-col gap-2 items-end w-full">
-                {/* Media row: images + video + files side by side on md+, stacked on mobile */}
+                {/* Media row: images + video + audio + files side by side on md+, stacked on mobile */}
                 {((typeof msg.content === "object" &&
                   (msg.content.images?.length > 0 ||
                     msg.content.image ||
                     msg.content.video ||
+                    msg.content.videos?.length > 0 ||
+                    msg.content.audio ||
+                    msg.content.audios?.length > 0 ||
                     msg.content.files?.length > 0)) ||
                   (msg.attachments &&
                     msg.attachments.some(
                       (a: any) =>
-                        (a.type === "image" || a.type === "video" || a.type === "file") && (a.url || a.data),
+                        (a.type === "image" || a.type === "video" || a.type === "audio" || a.type === "file") && (a.url || a.data),
                     ))) && (
                   <div className="flex flex-col md:flex-row flex-wrap gap-2 justify-end items-end w-full">
                     {/* Images from content (current session: base64) */}
@@ -483,23 +489,37 @@ export const MessageList = memo(function MessageList({
                           />
                         ))}
 
-                    {/* Video from content (current session) */}
-                    {typeof msg.content === "object" && msg.content.video && (
-                      <div className="relative rounded-lg overflow-hidden border border-violet-500/30 bg-black/40 w-[120px] md:w-[200px] flex-shrink-0">
-                        <video
-                          src={msg.content.video}
-                          className="w-full max-h-[120px] md:max-h-[200px] object-cover rounded-lg"
-                          controls
-                          muted
-                        />
-                        <div className="absolute top-1.5 left-1.5 bg-black/60 rounded px-1.5 py-0.5 text-[10px] text-violet-300 font-medium uppercase tracking-wide">
-                          Video Input
-                        </div>
-                      </div>
-                    )}
+                    {/* Video(s) from content (current session) */}
+                    {typeof msg.content === "object" &&
+                      (msg.content.videos?.length > 0 || msg.content.video) && (
+                        <>
+                          {(msg.content.videos && msg.content.videos.length > 0
+                            ? msg.content.videos
+                            : [msg.content.video].filter(Boolean)
+                          ).map((vidUrl: string, vidIdx: number) => (
+                            <div
+                              key={vidIdx}
+                              className="relative rounded-lg overflow-hidden border border-violet-500/30 bg-black/40 w-[120px] md:w-[200px] flex-shrink-0"
+                            >
+                              <video
+                                src={vidUrl}
+                                className="w-full max-h-[120px] md:max-h-[200px] object-cover rounded-lg"
+                                controls
+                                muted
+                              />
+                              <div className="absolute top-1.5 left-1.5 bg-black/60 rounded px-1.5 py-0.5 text-[10px] text-violet-300 font-medium uppercase tracking-wide">
+                                Video Input
+                              </div>
+                            </div>
+                          ))}
+                        </>
+                      )}
 
-                    {/* Video from attachments (chat reload) */}
-                    {!(typeof msg.content === "object" && msg.content.video) &&
+                    {/* Video(s) from attachments (chat reload: no content videos) */}
+                    {!(
+                      typeof msg.content === "object" &&
+                      (msg.content.videos?.length > 0 || msg.content.video)
+                    ) &&
                       msg.attachments
                         ?.filter((a: any) => a.type === "video" && a.url)
                         .map((attachment: any, vidIdx: number) => (
@@ -516,6 +536,46 @@ export const MessageList = memo(function MessageList({
                             <div className="absolute top-1.5 left-1.5 bg-black/60 rounded px-1.5 py-0.5 text-[10px] text-violet-300 font-medium uppercase tracking-wide">
                               Video Input
                             </div>
+                          </div>
+                        ))}
+
+                    {/* Audio(s) from content (current session) */}
+                    {typeof msg.content === "object" &&
+                      (msg.content.audios?.length > 0 || msg.content.audio) && (
+                        <>
+                          {(msg.content.audios && msg.content.audios.length > 0
+                            ? msg.content.audios
+                            : [msg.content.audio].filter(Boolean)
+                          ).map((audUrl: string, audIdx: number) => (
+                            <div
+                              key={audIdx}
+                              className="relative rounded-lg overflow-hidden border border-emerald-500/30 bg-black/40 w-[200px] md:w-[240px] flex-shrink-0 p-2 pt-6"
+                            >
+                              <div className="absolute top-1.5 left-1.5 bg-black/60 rounded px-1.5 py-0.5 text-[10px] text-emerald-300 font-medium uppercase tracking-wide">
+                                Audio Input
+                              </div>
+                              <audio src={audUrl} controls className="w-full h-9" />
+                            </div>
+                          ))}
+                        </>
+                      )}
+
+                    {/* Audio(s) from attachments (chat reload: no content audios) */}
+                    {!(
+                      typeof msg.content === "object" &&
+                      (msg.content.audios?.length > 0 || msg.content.audio)
+                    ) &&
+                      msg.attachments
+                        ?.filter((a: any) => a.type === "audio" && a.url)
+                        .map((attachment: any, audIdx: number) => (
+                          <div
+                            key={`att-aud-${audIdx}`}
+                            className="relative rounded-lg overflow-hidden border border-emerald-500/30 bg-black/40 w-[200px] md:w-[240px] flex-shrink-0 p-2 pt-6"
+                          >
+                            <div className="absolute top-1.5 left-1.5 bg-black/60 rounded px-1.5 py-0.5 text-[10px] text-emerald-300 font-medium uppercase tracking-wide">
+                              Audio Input
+                            </div>
+                            <audio src={attachment.url} controls className="w-full h-9" />
                           </div>
                         ))}
 
