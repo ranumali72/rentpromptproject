@@ -66,12 +66,13 @@ export default function PromptDebuggerPlayPage() {
     }
   }
 
-  const handleRewriteContinue = (result: RunResult) => {
+  const handleRewriteContinue = (result: RunResult, selectedTags: string[]) => {
     finish({
       scores: result.scores,
       feedback: result.feedback,
       improvedOutput: result.improvedOutput,
       selfAwarenessScore: result.selfAwarenessScore,
+      selfTags: selectedTags,
       detectedTags: result.detectedTags,
     })
   }
@@ -97,7 +98,7 @@ export default function PromptDebuggerPlayPage() {
         <div className="mb-5 rounded-2xl border border-white/10 bg-[#111827] p-5">
           <div className="mb-1.5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-indigo-400">
             <Target className="h-3.5 w-3.5" />
-            Level {content.level} · {getLevelLabel(content.level)}
+            Level {content.level} ? {getLevelLabel(content.level)}
           </div>
           <p className="text-lg font-bold leading-snug text-white">{content.task}</p>
         </div>

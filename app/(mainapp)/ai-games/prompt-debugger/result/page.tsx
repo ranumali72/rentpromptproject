@@ -25,6 +25,9 @@ interface PdResult {
   isGuestRound: boolean
   feedback?: string
   improvedOutput?: string
+  selfTags?: string[]
+  detectedTags?: string[]
+  selfAwarenessScore?: number
   correct?: boolean
   explanation?: string
 }
@@ -67,7 +70,7 @@ export default function PromptDebuggerResultPage() {
       <div className="mx-auto max-w-2xl">
         <div className="mb-4 text-center">
           <p className="text-xs font-bold uppercase tracking-widest text-indigo-400">
-            Level {result.level} · {getLevelLabel(result.level)}
+            Level {result.level} ? {getLevelLabel(result.level)}
           </p>
         </div>
 
@@ -86,7 +89,7 @@ export default function PromptDebuggerResultPage() {
             <div className="h-8 w-px bg-white/10" />
             <div className="text-center">
               <p className="text-[10px] uppercase tracking-wider text-white/40">Streak</p>
-              <p className="text-xl font-black text-orange-400">{result.newStreak} 🔥</p>
+              <p className="text-xl font-black text-orange-400">{result.newStreak} ??</p>
             </div>
             <div className="h-8 w-px bg-white/10" />
             <RankBadge rank={result.newRank as any} size="sm" />
@@ -111,6 +114,27 @@ export default function PromptDebuggerResultPage() {
             </div>
           )}
 
+          {(result.selfTags || result.detectedTags || result.selfAwarenessScore !== undefined) && (
+            <div className="w-full rounded-2xl border border-violet-500/25 bg-violet-500/[0.08] p-4">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-violet-300">What happened in your fix</h3>
+              <div className="mt-3 space-y-2 text-sm text-white/75">
+                <p>
+                  <span className="font-semibold text-white">You selected:</span>{" "}
+                  {result.selfTags?.length ? result.selfTags.join(", ") : "No techniques selected"}
+                </p>
+                <p>
+                  <span className="font-semibold text-white">AI detected:</span>{" "}
+                  {result.detectedTags?.length ? result.detectedTags.join(", ") : "No clear techniques detected"}
+                </p>
+                {result.selfAwarenessScore !== undefined && (
+                  <p>
+                    <span className="font-semibold text-white">Match score:</span> {result.selfAwarenessScore}%
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="w-full rounded-2xl border border-indigo-500/25 bg-indigo-950/30 p-4">
             <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-indigo-300">
               <Lightbulb className="h-3.5 w-3.5" />
@@ -121,7 +145,7 @@ export default function PromptDebuggerResultPage() {
 
           {result.gameCompleted ? (
             <div className="w-full rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-500/15 to-orange-500/15 p-5 text-center">
-              <p className="text-lg font-black text-amber-300">🏆 You've completed Prompt Debugger!</p>
+              <p className="text-lg font-black text-amber-300">Prompt Debugger completed!</p>
               <p className="mt-1 text-sm text-amber-200/80">
                 All {MAX_DESIGNED_LEVEL} levels cleared, from your first prompt to advanced prompt
                 engineering. Replay any level anytime to sharpen your skills further.
@@ -130,14 +154,14 @@ export default function PromptDebuggerResultPage() {
           ) : (
             leveledUp && (
               <div className="w-full rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-center text-sm font-bold text-amber-300">
-                🎉 Level {result.unlockedLevel} unlocked!
+                ?? Level {result.unlockedLevel} unlocked!
               </div>
             )
           )}
 
           {result.isGuestRound && (
             <p className="text-center text-xs text-white/40">
-              Playing as a guest — sign up to save your progress and claim your Joules.
+              Playing as a guest - sign up to save your progress and claim your Joules.
             </p>
           )}
 
@@ -155,7 +179,7 @@ export default function PromptDebuggerResultPage() {
               }}
               className="flex-1 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 py-3 text-sm font-bold text-white hover:opacity-90"
             >
-              {result.gameCompleted ? "Replay a Level ↻" : "Next Challenge →"}
+              {result.gameCompleted ? "Replay a Level ?" : leveledUp ? "Next Challenge ?" : "Play Again ?"}
             </button>
           </div>
         </div>
@@ -163,3 +187,5 @@ export default function PromptDebuggerResultPage() {
     </div>
   )
 }
+
+
