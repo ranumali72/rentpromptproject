@@ -1295,7 +1295,14 @@ const Step2PromptConfig: React.FC<Props> = ({
                   video: {
                     ...p.mediaCapabilities?.video,
                     optional: newVal,
-                    ...(!hasAlts ? { acceptsInput: newVal } : {}),
+                    // When disabling, always clear all flags to prevent stale acceptsInput from
+                    // making the disabled input appear as required on the published app page.
+                    // When enabling with no alternatives, auto-select single video input.
+                    ...(!newVal
+                      ? { acceptsInput: false, multipleVideos: false }
+                      : !hasAlts
+                        ? { acceptsInput: true }
+                        : {}),
                   },
                 },
               };
@@ -1317,7 +1324,11 @@ const Step2PromptConfig: React.FC<Props> = ({
                     video: {
                       ...p.mediaCapabilities?.video,
                       optional: newVal,
-                      ...(!hasAlts ? { acceptsInput: newVal } : {}),
+                      ...(!newVal
+                        ? { acceptsInput: false, multipleVideos: false }
+                        : !hasAlts
+                          ? { acceptsInput: true }
+                          : {}),
                     },
                   },
                 };
@@ -1342,29 +1353,66 @@ const Step2PromptConfig: React.FC<Props> = ({
                   className="mt-3 pt-3 border-t border-border space-y-2"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <label className="flex items-center gap-2 cursor-pointer w-max">
-                    <Checkbox
-                      checked={
-                        !!formData.mediaCapabilities?.video?.multipleVideos
-                      }
-                      onCheckedChange={(v) =>
-                        setFormData((p: any) => ({
-                          ...p,
-                          mediaCapabilities: {
-                            ...p.mediaCapabilities,
-                            video: {
-                              ...p.mediaCapabilities?.video,
-                              multipleVideos: !!v,
-                              acceptsInput: !v,
+                  <div className="space-y-2">
+                    <label className="flex items-center gap-2 cursor-pointer w-max">
+                      <Checkbox
+                        checked={
+                          !!formData.mediaCapabilities?.video?.multipleVideos
+                        }
+                        onCheckedChange={(v) =>
+                          setFormData((p: any) => ({
+                            ...p,
+                            mediaCapabilities: {
+                              ...p.mediaCapabilities,
+                              video: {
+                                ...p.mediaCapabilities?.video,
+                                multipleVideos: !!v,
+                                acceptsInput: !v,
+                              },
                             },
-                          },
-                        }))
-                      }
-                    />
-                    <span className="text-sm text-foreground">
-                      Multi Video Input
-                    </span>
-                  </label>
+                          }))
+                        }
+                      />
+                      <span className="text-sm text-foreground">
+                        Multi Video Input
+                      </span>
+                    </label>
+                    {formData.mediaCapabilities?.video?.multipleVideos && (
+                      <div className="ml-6 flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground whitespace-nowrap">
+                          Max videos user can upload:
+                        </span>
+                        <input
+                          type="number"
+                          min={1}
+                          max={
+                            selectedModel.mediaCapabilities.video
+                              .maxInputVideos || 10
+                          }
+                          value={
+                            formData.mediaCapabilities?.video
+                              ?.maxInputVideos ||
+                            selectedModel.mediaCapabilities.video
+                              .maxInputVideos ||
+                            2
+                          }
+                          onChange={(e) =>
+                            setFormData((p: any) => ({
+                              ...p,
+                              mediaCapabilities: {
+                                ...p.mediaCapabilities,
+                                video: {
+                                  ...p.mediaCapabilities?.video,
+                                  maxInputVideos: Number(e.target.value),
+                                },
+                              },
+                            }))
+                          }
+                          className="w-16 h-7 px-2 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:border-primary/50 text-center"
+                        />
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
           </div>
@@ -1470,7 +1518,14 @@ const Step2PromptConfig: React.FC<Props> = ({
                   audio: {
                     ...p.mediaCapabilities?.audio,
                     optional: newVal,
-                    ...(!hasAlts ? { acceptsInput: newVal } : {}),
+                    // When disabling, always clear all flags to prevent stale acceptsInput from
+                    // making the disabled input appear as required on the published app page.
+                    // When enabling with no alternatives, auto-select single audio input.
+                    ...(!newVal
+                      ? { acceptsInput: false, multipleAudios: false }
+                      : !hasAlts
+                        ? { acceptsInput: true }
+                        : {}),
                   },
                 },
               };
@@ -1492,7 +1547,11 @@ const Step2PromptConfig: React.FC<Props> = ({
                     audio: {
                       ...p.mediaCapabilities?.audio,
                       optional: newVal,
-                      ...(!hasAlts ? { acceptsInput: newVal } : {}),
+                      ...(!newVal
+                        ? { acceptsInput: false, multipleAudios: false }
+                        : !hasAlts
+                          ? { acceptsInput: true }
+                          : {}),
                     },
                   },
                 };

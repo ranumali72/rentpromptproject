@@ -133,7 +133,7 @@ function VideoUploader({
   if (variant === "RentForm") {
     return (
       <div className="space-y-2">
-        <Label className="block text-sm font-semibold text-foreground">
+        <Label className="card-title text-card-foreground font-bold mb-2 block">
           Video{" "}
           {model?.mediaCapabilities?.video?.acceptsInput &&
             !model?.mediaCapabilities?.video?.optional && (

@@ -17,6 +17,9 @@ import { useParams, useRouter } from "next/navigation";
 import ModelSettings from "@/components/ModelSettings";
 import ImageUploader from "@/components/ui/ImageUploader";
 import VideoUploader from "@/components/ui/VideoUploader";
+import AudioUploader from "@/components/ui/AudioUploader";
+import MultiVideoUploader from "@/components/ui/MultiVideoUploader";
+import MultiAudioUploader from "@/components/ui/MultiAudioUploader";
 import {
   SingleFrameUploader,
   MultiImageUploader,
@@ -59,8 +62,18 @@ export interface Model {
   enablePrompt: boolean;
   mediaCapabilities?: {
     image?: { acceptsInput?: boolean; optional?: boolean };
-    video?: { acceptsInput?: boolean; optional?: boolean };
-    audio?: { acceptsInput?: boolean; optional?: boolean };
+    video?: {
+      acceptsInput?: boolean;
+      optional?: boolean;
+      multipleVideos?: boolean;
+      maxInputVideos?: number;
+    };
+    audio?: {
+      acceptsInput?: boolean;
+      optional?: boolean;
+      multipleAudios?: boolean;
+      maxInputAudios?: number;
+    };
     file?: {
       acceptsInput?: boolean;
       optional?: boolean;
@@ -167,26 +180,37 @@ const VideoModelDetails = () => {
   const {
     images,
     video,
+    videos,
+    audio: audioEntry,
+    audios,
     startFrame: startFrameEntry,
     endFrame: endFrameEntry,
     isAnyUploading,
     hasAnyFailed,
     uploadedImageUrls,
     uploadedVideoUrl,
+    uploadedVideoUrls,
     uploadedAudioUrl,
+    uploadedAudioUrls,
     uploadedStartFrameUrl,
     uploadedEndFrameUrl,
     attachedFiles: hookAttachedFiles,
     addImages,
     addVideo,
+    addVideos,
+    addAudio,
+    addAudios,
     addStartFrame,
     addEndFrame,
     addFiles,
     removeImage,
     removeVideo,
+    removeAudio,
     removeStartFrame,
     removeEndFrame,
     removeFile,
+    trimVideos,
+    trimAudios,
     clearAll,
   } = useMediaUploadState();
 
@@ -212,6 +236,7 @@ const VideoModelDetails = () => {
   const [isRefImagesOpen, setIsRefImagesOpen] = useState(false);
   const [isSingleImageOpen, setIsSingleImageOpen] = useState(false);
   const [isVideoOpen, setIsVideoOpen] = useState(false);
+  const [isAudioOpen, setIsAudioOpen] = useState(false);
   const [isDocumentOpen, setIsDocumentOpen] = useState(false);
 
   const outputCardRef = useRef<HTMLDivElement>(null);
@@ -551,22 +576,33 @@ const VideoModelDetails = () => {
           body: JSON.stringify({
             obj: formObject,
             settings: modelSettings,
-            url: images[0]?.remoteUrl || undefined,
-            video: video?.remoteUrl || undefined,
-            ...(images.length > 0 && {
-              images: images.map((i) => i.remoteUrl),
+            // Use the hook's uploaded-URL accessors (they return the permanent R2
+            // URL and exclude entries that are still uploading / failed / disabled).
+            url: uploadedImageUrls[0] || undefined,
+            video: uploadedVideoUrl || undefined,
+            audio: uploadedAudioUrl || undefined,
+            ...(uploadedImageUrls.length > 0 && {
+              images: uploadedImageUrls,
             }),
-            ...(startFrameEntry?.remoteUrl && {
-              startFrame: startFrameEntry.remoteUrl,
+            ...(uploadedVideoUrls.length > 0 && {
+              videos: uploadedVideoUrls,
             }),
-            ...(endFrameEntry?.remoteUrl && {
-              endFrame: endFrameEntry.remoteUrl,
+            ...(uploadedAudioUrls.length > 0 && {
+              audios: uploadedAudioUrls,
+            }),
+            ...(uploadedStartFrameUrl && {
+              startFrame: uploadedStartFrameUrl,
+            }),
+            ...(uploadedEndFrameUrl && {
+              endFrame: uploadedEndFrameUrl,
             }),
             ...(hookAttachedFiles.length > 0 && {
-              files: hookAttachedFiles.map((f) => ({
-                name: f.name,
-                url: f.remoteUrl,
-              })),
+              files: hookAttachedFiles
+                .filter((f) => f.uploadedUrl)
+                .map((f) => ({
+                  name: f.name,
+                  url: f.uploadedUrl,
+                })),
             }),
           }),
           credentials: "include",
@@ -1222,7 +1258,11 @@ const VideoModelDetails = () => {
                       model?.mediaCapabilities?.video?.optional) && (
                       <div className="mt-4">
                         <UploaderAccordion
-                          title="Upload Video"
+                          title={
+                            model?.mediaCapabilities?.video?.multipleVideos
+                              ? "Upload Videos"
+                              : "Upload Video"
+                          }
                           description={
                             model?.mediaCapabilities?.video?.acceptsInput &&
                             !model?.mediaCapabilities?.video?.optional
@@ -1235,14 +1275,88 @@ const VideoModelDetails = () => {
                           }
                           isOpen={isVideoOpen}
                           onToggle={() => setIsVideoOpen(!isVideoOpen)}
-                          hasValue={!!video}
-                          onRemove={() => addVideo(null)}
+                          hasValue={
+                            model?.mediaCapabilities?.video?.multipleVideos
+                              ? videos.length > 0
+                              : !!video
+                          }
+                          onRemove={() =>
+                            model?.mediaCapabilities?.video?.multipleVideos
+                              ? trimVideos(0)
+                              : video && removeVideo(video._abortKey)
+                          }
                         >
-                          <VideoUploader
-                            model={model}
-                            onFileSelect={(file) => addVideo(file)}
-                            uploadEntry={video}
-                          />
+                          {model?.mediaCapabilities?.video?.multipleVideos ? (
+                            <MultiVideoUploader
+                              maxCount={
+                                model?.mediaCapabilities?.video
+                                  ?.maxInputVideos ?? 3
+                              }
+                              onFilesSelect={(files) => addVideos(files, model)}
+                              uploadEntries={videos}
+                              onRemove={(idx) => removeVideo(idx)}
+                            />
+                          ) : (
+                            <VideoUploader
+                              model={model}
+                              onFileSelect={(file) => addVideo(file)}
+                              uploadEntry={video}
+                            />
+                          )}
+                        </UploaderAccordion>
+                      </div>
+                    )}
+
+                    {/* ── AUDIO INPUT ── */}
+                    {(model?.mediaCapabilities?.audio?.acceptsInput ||
+                      model?.mediaCapabilities?.audio?.optional) && (
+                      <div className="mt-4">
+                        <UploaderAccordion
+                          title={
+                            model?.mediaCapabilities?.audio?.multipleAudios
+                              ? "Upload Audio Files"
+                              : "Upload Audio"
+                          }
+                          description={
+                            model?.mediaCapabilities?.audio?.acceptsInput &&
+                            !model?.mediaCapabilities?.audio?.optional
+                              ? "Required audio input for generation."
+                              : "Optional audio input for generation."
+                          }
+                          required={
+                            model?.mediaCapabilities?.audio?.acceptsInput &&
+                            !model?.mediaCapabilities?.audio?.optional
+                          }
+                          isOpen={isAudioOpen}
+                          onToggle={() => setIsAudioOpen(!isAudioOpen)}
+                          hasValue={
+                            model?.mediaCapabilities?.audio?.multipleAudios
+                              ? audios.length > 0
+                              : !!audioEntry
+                          }
+                          onRemove={() =>
+                            model?.mediaCapabilities?.audio?.multipleAudios
+                              ? trimAudios(0)
+                              : audioEntry && removeAudio(audioEntry._abortKey)
+                          }
+                        >
+                          {model?.mediaCapabilities?.audio?.multipleAudios ? (
+                            <MultiAudioUploader
+                              maxCount={
+                                model?.mediaCapabilities?.audio
+                                  ?.maxInputAudios ?? 3
+                              }
+                              onFilesSelect={(files) => addAudios(files, model)}
+                              uploadEntries={audios}
+                              onRemove={(idx) => removeAudio(idx)}
+                            />
+                          ) : (
+                            <AudioUploader
+                              model={model}
+                              onFileSelect={(file) => addAudio(file)}
+                              uploadEntry={audioEntry}
+                            />
+                          )}
                         </UploaderAccordion>
                       </div>
                     )}
