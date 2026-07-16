@@ -20,58 +20,22 @@ interface DisplayOption {
   text: string
 }
 
-function createChooseBetterDisplayOptions(options: McqOption[]): DisplayOption[] {
-  if (options.length !== 2) {
-    return options.map((opt) => ({
-      id: `opt-${opt.index}`,
-      submitIndex: opt.index,
-      text: opt.text,
-    }))
-  }
-
-  const [first, second] = options
-
-  return [
-    {
-      id: `opt-${second.index}-focused`,
-      submitIndex: second.index,
-      text: second.text,
-    },
-    {
-      id: `opt-${first.index}-generic`,
-      submitIndex: first.index,
-      text: `${first.text} Keep it broad and let the AI decide the structure on its own.`,
-    },
-    {
-      id: `opt-${second.index}-variant`,
-      submitIndex: second.index,
-      text: second.text.replace(/\.$/, "") + " Include 2-3 product benefits and keep the copy easy to scan.",
-    },
-    {
-      id: `opt-${first.index}-variant`,
-      submitIndex: first.index,
-      text: `${first.text} Make it catchy, but without specifying length, audience, or key selling points.`,
-    },
-  ]
-}
-
 export default function TechniqueQuizChallenge({ roundId, options, guestToken, challengeType, onContinue }: Props) {
   const [selected, setSelected] = useState<number | null>(null)
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
   const [result, setResult] = useState<AnswerResult | null>(null)
   const [loading, setLoading] = useState(false)
 
-  const displayOptions = useMemo(() => {
-    if (challengeType === "choose-better") {
-      return createChooseBetterDisplayOptions(options)
-    }
-
-    return options.map((opt) => ({
-      id: `opt-${opt.index}`,
-      submitIndex: opt.index,
-      text: opt.text,
-    }))
-  }, [challengeType, options])
+  // Options come straight from the pool/AI-generated content — every type
+  // (identify-technique's 4 answers, choose-better's 4 full candidate
+  // prompts) is rendered as-is. No client-side text mangling: fabricating
+  // extra "variant" options here previously baked in a giveaway wording
+  // pattern (vague-sounding suffix = wrong, specific-sounding suffix =
+  // right) that was identical on every single choose-better question.
+  const displayOptions: DisplayOption[] = useMemo(
+    () => options.map((opt) => ({ id: `opt-${opt.index}`, submitIndex: opt.index, text: opt.text })),
+    [options],
+  )
 
   const handleSubmit = async () => {
     if (selected === null) {
@@ -102,41 +66,64 @@ export default function TechniqueQuizChallenge({ roundId, options, guestToken, c
   }
 
   return (
-    <div className="rounded-3xl border border-white/10 bg-[#111827] p-5">
+    <div className="flex flex-col gap-10 max-w-3xl mx-auto w-full pt-8">
       {challengeType === "choose-better" && displayOptions.length >= 4 && (
-        <div className="mb-4 rounded-2xl border border-violet-500/20 bg-violet-500/[0.06] px-4 py-3 text-sm text-violet-100/85">
-          More than one option may look strong at first glance. Pick the one that gives the AI the clearest, most usable direction.
+        <div className="text-center animate-fadeIn mb-2">
+          <p className="mb-2 text-[10px] font-black uppercase tracking-[0.3em] text-status-warning drop-shadow-[0_0_8px_rgba(var(--status-warning),0.8)]">
+            Strategic Advisory
+          </p>
+          <p className="text-sm font-medium text-foreground/70">
+            MULTIPLE OPTIONS MAY APPEAR VIABLE. SELECT THE MOST PRECISE DIRECTIVE.
+          </p>
         </div>
       )}
 
-      <div className="grid gap-2.5">
-        {displayOptions.map((opt, idx) => (
-          <button
-            key={opt.id}
-            onClick={() => {
-              setSelected(opt.submitIndex)
-              setSelectedCardId(opt.id)
-            }}
-            className={`rounded-xl border px-4 py-3.5 text-left text-sm leading-relaxed transition-all ${
-              selectedCardId === opt.id
-                ? "border-violet-500 bg-violet-900/40 text-white"
-                : "border-white/15 bg-white/[0.03] text-white/75 hover:border-white/30"
-            }`}
-          >
-            <span className="mb-2 inline-flex rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
-              Option {String.fromCharCode(65 + idx)}
-            </span>
-            <div>{opt.text}</div>
-          </button>
-        ))}
+      <div className="flex flex-col gap-2">
+        {displayOptions.map((opt, idx) => {
+          const isSelected = selectedCardId === opt.id;
+          return (
+            <button
+              key={opt.id}
+              onClick={() => {
+                setSelected(opt.submitIndex)
+                setSelectedCardId(opt.id)
+              }}
+              className={`group/opt relative text-left py-4 px-6 transition-all duration-300 ${
+                isSelected
+                  ? "bg-primary/5 text-primary"
+                  : "bg-transparent text-foreground/70 hover:bg-white/[0.02] hover:text-foreground"
+              }`}
+            >
+              {/* Borderless Holographic Indicator */}
+              <div className={`absolute left-0 top-0 bottom-0 w-[2px] transition-colors duration-300 ${isSelected ? "bg-primary shadow-[0_0_10px_rgba(var(--primary),1)]" : "bg-transparent group-hover/opt:bg-primary/30"}`} />
+              
+              <div className="flex items-start gap-4">
+                <span className={`mt-0.5 text-[10px] font-black uppercase tracking-[0.2em] transition-colors ${
+                  isSelected 
+                    ? "text-primary drop-shadow-[0_0_5px_rgba(var(--primary),0.8)]" 
+                    : "text-muted-foreground/50 group-hover/opt:text-primary/50"
+                }`}>
+                  [{String.fromCharCode(65 + idx)}]
+                </span>
+                <span className={`text-base leading-relaxed tracking-wide ${isSelected ? "font-semibold" : "font-normal"}`}>
+                  {opt.text}
+                </span>
+              </div>
+            </button>
+          )
+        })}
       </div>
-      <button
-        onClick={handleSubmit}
-        disabled={loading || selected === null}
-        className="mt-5 w-full rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 py-3 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50"
-      >
-        {loading ? "Checking..." : "Submit Answer"}
-      </button>
+      
+      <div className="mt-12 pt-8 border-t border-primary/20 text-center">
+        <button
+          onClick={handleSubmit}
+          disabled={loading || selected === null}
+          className="group relative inline-flex items-center justify-center gap-3 overflow-hidden px-12 py-4 text-xs font-black uppercase tracking-[0.3em] text-primary transition-all hover:scale-105 hover:text-primary-foreground disabled:pointer-events-none disabled:opacity-50"
+        >
+          <div className="absolute inset-0 border border-primary/50 group-hover:bg-primary transition-colors duration-500" style={{ clipPath: "polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)" }} />
+          <span className="relative z-10">{loading ? "Processing..." : "Confirm Selection"}</span>
+        </button>
+      </div>
     </div>
   )
 }

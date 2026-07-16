@@ -1,7 +1,7 @@
 "use client"
 
 import { Lock, Check } from "lucide-react"
-import { MAX_DESIGNED_LEVEL, getLevelLabel } from "@/types/promptDebugger"
+import { CURRICULUM_LENGTH, getLevelLabel } from "@/types/promptDebugger"
 
 interface Props {
   unlockedLevel: number
@@ -10,12 +10,17 @@ interface Props {
 }
 
 export default function PromptDebuggerLevelBar({ unlockedLevel, selectedLevel, onSelect }: Props) {
+  // Levels never run out — always show at least the core 20, and extend the
+  // strip as the player unlocks further into endless mode (with one extra
+  // locked level visible ahead as the next target).
+  const visibleLevels = Math.max(CURRICULUM_LENGTH, unlockedLevel + 1)
+
   return (
     <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
-      {Array.from({ length: MAX_DESIGNED_LEVEL }, (_, i) => i + 1).map((level) => {
+      {Array.from({ length: visibleLevels }, (_, i) => i + 1).map((level) => {
         const locked = level > unlockedLevel
         const active = level === selectedLevel
-        const cleared = level < unlockedLevel || unlockedLevel > MAX_DESIGNED_LEVEL
+        const cleared = level < unlockedLevel
         return (
           <button
             key={level}

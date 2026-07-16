@@ -9,7 +9,7 @@ import ScoreReveal from "@/components/game/ScoreReveal"
 import CoinRain from "@/components/game/CoinRain"
 import RankBadge from "@/components/game/RankBadge"
 import { BackButton } from "@/components/ui/helper/backbutton"
-import { getLevelLabel, MAX_DESIGNED_LEVEL, type RubricScores } from "@/types/promptDebugger"
+import { getLevelLabel, CURRICULUM_LENGTH, type RubricScores } from "@/types/promptDebugger"
 
 interface PdResult {
   level: number
@@ -202,7 +202,8 @@ export default function PromptDebuggerResultPage() {
 
                   {result.gameCompleted ? (
                     <div className="mt-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100/90">
-                      All {MAX_DESIGNED_LEVEL} levels completed. You can replay any mission to sharpen the skill again.
+                      All {CURRICULUM_LENGTH} core levels completed! Endless mode is now unlocked — new, harder
+                      challenges keep generating as you climb past level {CURRICULUM_LENGTH}.
                     </div>
                   ) : leveledUp ? (
                     <div className="mt-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100/90">
@@ -253,12 +254,7 @@ export default function PromptDebuggerResultPage() {
                   }}
                   className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-violet-900/25 transition-opacity hover:opacity-90"
                 >
-                  {result.gameCompleted ? (
-                    <>
-                      <RotateCcw className="h-4 w-4" />
-                      Replay a Level
-                    </>
-                  ) : leveledUp ? (
+                  {leveledUp ? (
                     <>
                       <ArrowRight className="h-4 w-4" />
                       Next Challenge

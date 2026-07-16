@@ -9,7 +9,7 @@ import { Bug, Sparkles, Flame, Trophy } from "lucide-react"
 import { useUser } from "@/app/context/UserContext"
 import { useAuthModal } from "@/components/Auth/AuthModal"
 import { usePromptDebuggerTrialSession } from "@/hooks/usePromptDebuggerTrialSession"
-import { startPromptDebuggerRound } from "@/services/game/promptDebuggerService"
+import { startPromptDebuggerRound, fetchMyPromptDebuggerStats } from "@/services/game/promptDebuggerService"
 import { getLevelLabel, getLevelSkill } from "@/types/promptDebugger"
 import PromptDebuggerLevelBar from "./PromptDebuggerLevelBar"
 import TrialProgressDots from "@/components/game/TrialProgressDots"
@@ -39,6 +39,7 @@ export default function PromptDebuggerLanding() {
   const [starting, setStarting] = useState(false)
   const [showPaywall, setShowPaywall] = useState(false)
   const [hasAutoSelected, setHasAutoSelected] = useState(false)
+  const [currentStreak, setCurrentStreak] = useState<number | null>(null)
 
   useEffect(() => {
     if (trial.isLoading || hasAutoSelected) return
@@ -47,6 +48,16 @@ export default function PromptDebuggerLanding() {
     setSelectedLevel(trial.unlockedLevel || 1)
     setHasAutoSelected(true)
   }, [trial.isLoading, trial.unlockedLevel, hasAutoSelected])
+
+  useEffect(() => {
+    if (!trial.isLoggedIn) {
+      setCurrentStreak(null)
+      return
+    }
+    fetchMyPromptDebuggerStats()
+      .then((data) => setCurrentStreak(data.stats?.currentStreak ?? 0))
+      .catch(() => setCurrentStreak(null))
+  }, [trial.isLoggedIn])
 
   useEffect(() => {
     if (trial.unlockedLevel && selectedLevel > trial.unlockedLevel) {
@@ -220,25 +231,41 @@ export default function PromptDebuggerLanding() {
         </div>
 
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-600 shadow-lg">
-            <Bug className="h-7 w-7 text-white" />
+          <div className="flex items-center justify-center gap-3">
+            <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 shadow-lg">
+              <Bug className="h-5 w-5 text-white" />
+            </div>
+            <h1 className="text-4xl font-black tracking-tight text-foreground md:text-5xl">Prompt Debugger</h1>
           </div>
-          <h1 className="text-4xl font-black tracking-tight text-foreground md:text-5xl">Prompt Debugger</h1>
           <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-            Learn AI prompting from scratch — 20 levels, each teaching one real skill, from your very first
-            prompt to advanced prompt engineering.
+            Learn AI prompting from scratch — 20 core levels, each teaching one real skill, from your very first
+            prompt to advanced prompt engineering. Clear them all and endless mode keeps the challenges coming.
           </p>
         </div>
 
         {/* Stats row */}
         <div className="mb-6 grid grid-cols-3 gap-3 rounded-2xl border border-white/10 bg-[#0b1121] p-4">
           <div className="text-center">
-            <p className="text-[10px] uppercase tracking-wider text-white/40">Joules</p>
-            <p className="mt-1 text-lg font-black text-white">{trial.coinBalance.toLocaleString()}</p>
+            <p className="text-[10px] uppercase tracking-wider text-white/40">Streak</p>
+            <p className="mt-1 flex items-center justify-center gap-1 text-lg font-black text-white">
+              {trial.isLoggedIn ? (
+                <>
+                  {currentStreak ?? "—"}
+                  {!!currentStreak && <Flame className="h-4 w-4 text-orange-400" />}
+                </>
+              ) : (
+                "—"
+              )}
+            </p>
           </div>
           <div className="text-center border-x border-white/10">
             <p className="text-[10px] uppercase tracking-wider text-white/40">Level</p>
-            <p className="mt-1 text-lg font-black text-white">{Math.min(trial.unlockedLevel, 20)} / 20</p>
+            <p className="mt-1 text-lg font-black text-white">
+              {trial.unlockedLevel <= 20 ? `${trial.unlockedLevel} / 20` : trial.unlockedLevel}
+            </p>
+            {trial.unlockedLevel > 20 && (
+              <p className="text-[9px] font-semibold uppercase tracking-wider text-violet-400">Endless</p>
+            )}
           </div>
           <div className="text-center">
             <p className="text-[10px] uppercase tracking-wider text-white/40">Credits</p>
