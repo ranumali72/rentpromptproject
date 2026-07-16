@@ -18,6 +18,7 @@ import {
   X,
   Loader2,
   FileText,
+  ImageOff,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -114,6 +115,57 @@ const DownloadButton = ({ onDownload }: { onDownload: () => void }) => {
         <Download className="w-4 h-4" />
       )}
     </button>
+  );
+};
+
+// Renders a generated image, falling back to a clean "failed to load" card
+// instead of the browser's native broken-image icon whenever `src` 404s or is
+// otherwise unreachable — e.g. a generation that produced an instant preview
+// but then failed at a later step, or an older chat-history entry whose asset
+// has since expired/been removed. Local state per-instance (not lifted to the
+// message list) since each image fails independently of its siblings.
+const GeneratedImage = ({
+  src,
+  onOpenFullscreen,
+}: {
+  src: string;
+  onOpenFullscreen: () => void;
+}) => {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <div className="rounded-2xl w-full aspect-video flex flex-col items-center justify-center gap-2 border border-white/10 bg-secondary/40 text-muted-foreground">
+        <ImageOff className="w-8 h-8" />
+        <span className="text-sm">Image failed to load</span>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <img
+        src={src}
+        alt="AI Generated"
+        onClick={onOpenFullscreen}
+        className="rounded-2xl w-full h-auto object-contain shadow-2xl border border-white/10 cursor-pointer"
+        onLoad={(e) => {
+          (e.target as HTMLImageElement).classList.add("opacity-100");
+        }}
+        onError={() => setFailed(true)}
+      />
+      {/* Fullscreen button – top-right corner */}
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          onOpenFullscreen();
+        }}
+        className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/50 hover:bg-black/80 text-white/80 hover:text-white transition-all backdrop-blur-sm hidden sm:flex"
+        title="View fullscreen"
+      >
+        <Maximize2 className="w-4 h-4" />
+      </button>
+    </>
   );
 };
 
@@ -726,28 +778,10 @@ export const MessageList = memo(function MessageList({
                             transition={{ duration: 0.8 }}
                             className="relative"
                           >
-                            <img
+                            <GeneratedImage
                               src={msg.content}
-                              alt="AI Generated"
-                              onClick={() => setFullscreenImage(msg.content)}
-                              className="rounded-2xl w-full h-auto object-contain shadow-2xl border border-white/10 cursor-pointer"
-                              onLoad={(e) => {
-                                (e.target as HTMLImageElement).classList.add(
-                                  "opacity-100",
-                                );
-                              }}
+                              onOpenFullscreen={() => setFullscreenImage(msg.content)}
                             />
-                            {/* Fullscreen button – top-right corner */}
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setFullscreenImage(msg.content);
-                              }}
-                              className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/50 hover:bg-black/80 text-white/80 hover:text-white transition-all backdrop-blur-sm hidden sm:flex"
-                              title="View fullscreen"
-                            >
-                              <Maximize2 className="w-4 h-4" />
-                            </button>
                           </motion.div>
                         )}
                       </AnimatePresence>

@@ -65,10 +65,74 @@ const nextConfig = {
         protocol: "https",
         hostname: "dev.rentprompts.com",
       },
+      // ── Google OAuth avatars ─────────────────────────────────────────────
       {
         protocol: "https",
-        hostname: "**",
+        hostname: "lh3.googleusercontent.com",
       },
+      // ── Marketing stock photos (business page testimonials) ──────────────
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
+      // ── AI-provider generation output + storage (mirrors download-proxy) ──
+      {
+        protocol: "https",
+        hostname: "replicate.delivery",
+      },
+      {
+        protocol: "https",
+        hostname: "**.replicate.delivery",
+      },
+      {
+        protocol: "https",
+        hostname: "fal.media",
+      },
+      {
+        protocol: "https",
+        hostname: "**.fal.media",
+      },
+      {
+        protocol: "https",
+        hostname: "fal.run",
+      },
+      {
+        protocol: "https",
+        hostname: "openrouter.ai",
+      },
+      {
+        protocol: "https",
+        hostname: "oaidalleapiprodscus.blob.core.windows.net",
+      },
+      {
+        protocol: "https",
+        hostname: "runway.com",
+      },
+      {
+        protocol: "https",
+        hostname: "runwayml.com",
+      },
+      {
+        protocol: "https",
+        hostname: "imagedelivery.net",
+      },
+      {
+        protocol: "https",
+        hostname: "videodelivery.net",
+      },
+      {
+        protocol: "https",
+        hostname: "**.r2.dev",
+      },
+      {
+        protocol: "https",
+        hostname: "**.r2.cloudflarestorage.com",
+      },
+      {
+        protocol: "https",
+        hostname: "**.amazonaws.com",
+      },
+      // ── Local dev ────────────────────────────────────────────────────────
       {
         protocol: "http",
         hostname: "localhost",

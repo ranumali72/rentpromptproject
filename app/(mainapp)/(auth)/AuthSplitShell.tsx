@@ -7,6 +7,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
+import { safeInternalPath } from "@/lib/safeRedirect";
 
 const SLIDES = [
   {
@@ -72,8 +73,9 @@ export default function AuthSplitShell({
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
+      // Validate to prevent open redirect via ?from= / ?redirect= on the close ("X") link.
       const back = params.get("from") || params.get("redirect");
-      if (back) setCloseHref(back);
+      if (back) setCloseHref(safeInternalPath(back));
     }
   }, []);
 
