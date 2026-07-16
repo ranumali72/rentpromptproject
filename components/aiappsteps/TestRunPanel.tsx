@@ -571,6 +571,19 @@ const TestRunPanel: React.FC<Props> = ({
     const effectiveDocumentFiles = isMultiFileEnabled
       ? documentFiles
       : documentFiles.slice(0, 1);
+    // Image semantic classification — mirrors RentForm.tsx's `imgIsReference`.
+    // When the app exposes image as a plain (non-frame) input AND the underlying
+    // MODEL treats its own `image` param as a first-frame anchor (e.g. Seedance),
+    // even a single uploaded image must go through `images[]` so the backend
+    // routes it to `reference_images` instead of the first-frame `image` field —
+    // otherwise Seedance rejects it when combined with reference video/audio.
+    const testRunModelImgCaps = selectedModel?.mediaCapabilities?.image;
+    const testRunAppImgCaps = formData?.mediaCapabilities?.image;
+    const imgIsReference =
+      !!testRunAppImgCaps?.acceptsInput &&
+      !testRunAppImgCaps?.startFrame &&
+      !testRunAppImgCaps?.endFrame &&
+      !!testRunModelImgCaps?.startFrame;
     const payload = {
       promptRaw: formData.prompt,
       systemPromptRaw: formData.systemprompt,
@@ -588,10 +601,18 @@ const TestRunPanel: React.FC<Props> = ({
       // buildReplicateInput uses `??` (nullish coalescing) which treats "" as a
       // real value, causing empty startFrame/endFrame to silently override the
       // actual uploaded image URL with an empty string (dropping the image).
-      // Always use the singular `image` field for single images so every model
-      // (e.g. p-video) receives its reference via the `image` parameter as expected.
-      ...(effectiveImageUrls.length === 1 ? { image: effectiveImageUrls[0] } : {}),
-      ...(effectiveImageUrls.length > 1 ? { images: effectiveImageUrls } : {}),
+      // Reference images (imgIsReference) always go through `images[]` — even a
+      // single one — so the backend can route them to `reference_images` instead
+      // of the first-frame `image` field. Otherwise, use the singular `image`
+      // field for single images so models like p-video (whose `image` param IS
+      // the reference input) receive it as expected.
+      ...(effectiveImageUrls.length > 0 && imgIsReference
+        ? { images: effectiveImageUrls }
+        : effectiveImageUrls.length === 1
+          ? { image: effectiveImageUrls[0] }
+          : effectiveImageUrls.length > 1
+            ? { images: effectiveImageUrls }
+            : {}),
       // Only include startFrame/endFrame when they carry a real URL — never send
       // empty strings, which would be treated as truthy by `??` in buildReplicateInput.
       ...(startFrame?.uploadedUrl ? { startFrame: startFrame.uploadedUrl } : {}),
