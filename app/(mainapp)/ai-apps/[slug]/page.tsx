@@ -1,7 +1,7 @@
 import { cache } from "react";
 import dynamic from "next/dynamic";
 import { notFound, permanentRedirect } from "next/navigation";
-import Loader from "@/components/Loader";
+import DetailPageSkeleton from "@/components/DetailPageSkeleton";
 import { Metadata } from "next";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
@@ -12,6 +12,11 @@ const AiAppDetailsClient = dynamic(
   () => import("@/components/AiAppDetailsClient"),
   {
     ssr: false,
+    // Shows a layout-matching skeleton while the client-only bundle downloads,
+    // instead of nothing. Previously a `<Loader />` overlay sat here that
+    // disappeared after a fixed 100ms regardless of actual readiness — removed
+    // in favor of this real, load-state-driven fallback.
+    loading: () => <DetailPageSkeleton variant="ai-app" />,
   }
 );
 
@@ -79,99 +84,24 @@ export async function generateMetadata({
 
 const Page = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();
-  const { user } = await getServerSideUser(nextCookies);
-  let rapp = null;
-  let commentsData: any[] = [];
+  // Performance: user + rapp are independent (both only need the request cookies,
+  // not each other's result), so fetch them concurrently instead of sequentially —
+  // same pattern already proven in product/[slug]/page.tsx.
+  const [userResponse, rappResult] = await Promise.all([
+    getServerSideUser(nextCookies),
+    getRappBySlug(slug),
+  ]);
+  const { user } = userResponse;
   let userRating = 0;
-  let creatorAbout: string | null = null;
-  let creatorApps: any[] = [];
 
-  try {
-    const rappResult = await getRappBySlug(slug);
-
-    if (!rappResult.ok) {
-      console.error(
-        `Failed to fetch rapp for page: ${slug}, status: ${rappResult.status}`
-      );
-      return notFound();
-    }
-
-    rapp = rappResult.data;
-
-    // Extract creator info for parallel fetching
-    const resolveCreatorId = (creatorField: any): string | null => {
-      if (!creatorField) return null;
-      if (typeof creatorField === "string") return creatorField;
-      if (typeof creatorField === "object") {
-        return (
-          creatorField.id ??
-          creatorField._id ??
-          creatorField.value ??
-          creatorField.user?.id ??
-          null
-        );
-      }
-      return null;
-    };
-
-    const resolveCreatorSlug = (creatorField: any): string | null => {
-      if (!creatorField) return null;
-      if (typeof creatorField === "string") return creatorField;
-      if (typeof creatorField === "object") {
-        return (
-          creatorField.user_name ??
-          creatorField.slug ??
-          creatorField.name ??
-          creatorField.username ??
-          null
-        );
-      }
-      return null;
-    };
-
-    const primaryCreatorId = resolveCreatorId((rapp as any).creator);
-    const fallbackCreatorId = resolveCreatorId((rapp as any).creatorId);
-    const creatorId = primaryCreatorId ?? fallbackCreatorId;
-    const primaryCreatorSlug = resolveCreatorSlug((rapp as any).creator);
-    const creatorNameSlug =
-      typeof (rapp as any).creatorName === "string"
-        ? (rapp as any).creatorName
-        : null;
-    const creatorSlug = primaryCreatorSlug ?? creatorNameSlug;
-
-    // Fetch ONLY critical data: user rating
-    // Everything else will be lazy-loaded on client-side for fastest initial load
-    const ratingRes = user?.id
-      ? await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rating/${rapp.id}`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              Cookie: nextCookies.toString(),
-            },
-            cache: "no-store",
-          }
-        ).catch(() => null)
-      : null;
-
-    // Comments, creator details, and creator apps will be lazy-loaded on scroll
-
-    // Parse rating if successful
-    if (ratingRes?.ok) {
-      const ratingJson = await ratingRes.json();
-      if (ratingJson?.rating !== undefined) {
-        userRating = ratingJson.rating;
-      }
-    }
-
-    // Creator details and apps will be fetched on client-side (lazy loaded)
-    // This keeps the initial server response super fast!
-  } catch (error) {
-    console.error("Error fetching rapp in Page:", error);
+  if (!rappResult.ok) {
+    console.error(
+      `Failed to fetch rapp for page: ${slug}, status: ${rappResult.status}`
+    );
     return notFound();
   }
 
+  const rapp = rappResult.data;
   if (!rapp) return notFound();
 
   // Redirect old slugs to new canonical slug
@@ -232,9 +162,26 @@ const Page = async ({ params: { slug } }: PageProps) => {
   // rapp payload. Fetch both from the uncached my-likes endpoint with the user
   // cookie so the heart and number stay in sync with the listing (blog-style).
   let isInitiallyLiked = false;
+
+  // Performance: rating + my-likes both depend only on user.id + rapp.id and not on
+  // each other, so run them concurrently instead of sequentially. Each degrades
+  // gracefully on failure so a flaky endpoint never breaks an otherwise-fine load.
   if (userId) {
-    try {
-      const likeRes = await fetch(
+    const [ratingJson, likeJson] = await Promise.all([
+      fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rating/${rapp.id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Cookie: nextCookies.toString(),
+          },
+          cache: "no-store",
+        }
+      )
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null),
+      fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/my-likes`,
         {
           method: "POST",
@@ -245,17 +192,23 @@ const Page = async ({ params: { slug } }: PageProps) => {
           body: JSON.stringify({ ids: [rapp.id] }),
           cache: "no-store",
         }
-      );
-      if (likeRes.ok) {
-        const likeJson = await likeRes.json();
-        isInitiallyLiked = Array.isArray(likeJson?.likedIds)
-          ? likeJson.likedIds.map(String).includes(String(rapp.id))
-          : false;
-        const freshCount = likeJson?.counts?.[String(rapp.id)];
-        if (typeof freshCount === "number") likes = freshCount;
-      }
-    } catch (error) {
-      console.error("Error fetching rapp like state in Page:", error);
+      )
+        .then((res) => (res.ok ? res.json() : null))
+        .catch((error) => {
+          console.error("Error fetching rapp like state in Page:", error);
+          return null;
+        }),
+    ]);
+
+    if (ratingJson?.rating !== undefined) {
+      userRating = ratingJson.rating;
+    }
+    if (likeJson) {
+      isInitiallyLiked = Array.isArray(likeJson?.likedIds)
+        ? likeJson.likedIds.map(String).includes(String(rapp.id))
+        : false;
+      const freshCount = likeJson?.counts?.[String(rapp.id)];
+      if (typeof freshCount === "number") likes = freshCount;
     }
   }
 
@@ -332,7 +285,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
       <h1 className="sr-only">{appName}</h1>
       <p className="sr-only">{seoDescription}</p>
 
-      <Loader />
       <AiAppDetailsClient
         rapp={rappWithCreatorApps}
         user={user}

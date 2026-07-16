@@ -36,8 +36,6 @@ const nextConfig = {
     if (isServer) {
       config.externals = [
         ...(Array.isArray(config.externals) ? config.externals : config.externals ? [config.externals] : []),
-        '@xenova/transformers',
-        'vectra',
         'onnxruntime-node',
         'onnxruntime-web',
         'canvas',

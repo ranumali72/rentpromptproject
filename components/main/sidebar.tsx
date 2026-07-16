@@ -19,14 +19,12 @@ import {
 } from "lucide-react";
 
 import { Sidebar, SidebarBody, SidebarLink } from "../ui/siderbar";
-import { useUser } from "@/provider/User";
 import { useAuth } from "@/app/hooks/use-auth";
 import { useRouter, usePathname } from "next/navigation";
 
 export function SidebarComponent() {
   const [open, setOpen] = useState(true);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const user = useUser();
   const { signOut } = useAuth();
   const router = useRouter();
   const pathname = usePathname();

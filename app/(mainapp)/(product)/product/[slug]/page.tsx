@@ -1,4 +1,4 @@
-import React, { Suspense } from "react";
+import React, { Suspense, cache } from "react";
 import dynamic from "next/dynamic";
 import { cookies, headers } from "next/headers";
 import { getServerSideUser } from "../../../../../lib/payload-utils";
@@ -8,7 +8,7 @@ import Container from "@/components/ui/container";
 import { PRODUCT_CATEGORIES } from "@/constants";
 import { getProfileImageUrl } from "@/lib/utils";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
-import ProductPageSkeleton from "@/components/ProductPageSkeleton";
+import DetailPageSkeleton from "@/components/DetailPageSkeleton";
 
 const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://assets.rentprompts.com";
 
@@ -31,7 +31,7 @@ const ProductDetailsClient = dynamic(
   () => import("@/components/ProductDetailsClient"),
   {
     ssr: false,
-    loading: () => <ProductPageSkeleton />,
+    loading: () => <DetailPageSkeleton variant="product" />,
   }
 );
 
@@ -39,8 +39,12 @@ const ProductReel = dynamic(() => import("@/components/ProductReel"), {
   ssr: false,
 });
 
-// Fetch product data from external API
-async function fetchProductData(slug: string) {
+// Fetch product data from external API. Wrapped in React's cache() so the
+// two callers below (generateMetadata + the page body) share ONE network
+// request per page render instead of two — the response is cookie-scoped
+// (draft/pending products are only visible to their owner) so it is NOT
+// safe to cache across requests/users, only deduped within this one request.
+const fetchProductData = cache(async (slug: string) => {
   // Pass the auth cookie so the backend can identify the owner. Non-approved
   // products (draft/pending/denied) are only returned to their owner/admin —
   // everyone else gets a 404 — matching the AI App slug behavior.
@@ -60,7 +64,7 @@ async function fetchProductData(slug: string) {
   const data = await response.json();
   const product = data?.data;
   return product;
-}
+});
 
 interface PageProps {
   params: { slug: string };
