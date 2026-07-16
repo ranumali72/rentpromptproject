@@ -582,17 +582,24 @@ const TestRunPanel: React.FC<Props> = ({
       modelId: formData.model,
       keyRaw: formData.key || "test",
       // Only pass exactly the requested media once to prevent backend duplication.
-      // Field names here must match runRapp.ts's ReqData interface exactly
-      // (startFrame/endFrame, not startFrameImage/endFrameImage — those were
-      // silently dropped server-side since the backend never read that name).
-      image: effectiveImageUrls.length === 1 ? effectiveImageUrls[0] : "",
-      images: effectiveImageUrls.length > 1 ? effectiveImageUrls : [],
-      startFrame: startFrame?.uploadedUrl || "",
-      endFrame: endFrame?.uploadedUrl || "",
-      video: effectiveVideoUrls.length === 1 ? effectiveVideoUrls[0] : "",
-      videos: effectiveVideoUrls.length > 1 ? effectiveVideoUrls : [],
-      audio: effectiveAudioUrls.length === 1 ? effectiveAudioUrls[0] : "",
-      audios: effectiveAudioUrls.length > 1 ? effectiveAudioUrls : [],
+      // Field names here must match runRapp.ts's ReqData interface exactly.
+      //
+      // IMPORTANT: never send empty strings for optional fields — the backend's
+      // buildReplicateInput uses `??` (nullish coalescing) which treats "" as a
+      // real value, causing empty startFrame/endFrame to silently override the
+      // actual uploaded image URL with an empty string (dropping the image).
+      // Always use the singular `image` field for single images so every model
+      // (e.g. p-video) receives its reference via the `image` parameter as expected.
+      ...(effectiveImageUrls.length === 1 ? { image: effectiveImageUrls[0] } : {}),
+      ...(effectiveImageUrls.length > 1 ? { images: effectiveImageUrls } : {}),
+      // Only include startFrame/endFrame when they carry a real URL — never send
+      // empty strings, which would be treated as truthy by `??` in buildReplicateInput.
+      ...(startFrame?.uploadedUrl ? { startFrame: startFrame.uploadedUrl } : {}),
+      ...(endFrame?.uploadedUrl ? { endFrame: endFrame.uploadedUrl } : {}),
+      ...(effectiveVideoUrls.length === 1 ? { video: effectiveVideoUrls[0] } : {}),
+      ...(effectiveVideoUrls.length > 1 ? { videos: effectiveVideoUrls } : {}),
+      ...(effectiveAudioUrls.length === 1 ? { audio: effectiveAudioUrls[0] } : {}),
+      ...(effectiveAudioUrls.length > 1 ? { audios: effectiveAudioUrls } : {}),
 
       // Pass the complete AttachedFileEntry object array, exactly matching /generate/ai-chat
       files: effectiveDocumentFiles,
