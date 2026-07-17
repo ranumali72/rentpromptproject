@@ -2025,10 +2025,18 @@ const TestRunPanel: React.FC<Props> = ({
                     <input
                       ref={audioRef}
                       type="file"
-                      accept="audio/*"
+                      accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/x-m4a"
                       onChange={(e) => {
-                        if (e.target.files?.[0]) {
-                          setAudioFileInput(e.target.files[0]);
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          // The native file picker's `accept` filter is unreliable
+                          // across browsers/OSes (e.g. can surface video files) —
+                          // re-validate here.
+                          if (!file.type.startsWith("audio/")) {
+                            toast.error(`"${file.name}" is not an audio file.`);
+                          } else {
+                            setAudioFileInput(file);
+                          }
                         }
                         if (audioRef.current) audioRef.current.value = "";
                       }}
@@ -2077,7 +2085,7 @@ const TestRunPanel: React.FC<Props> = ({
                     <input
                       ref={multiAudRef}
                       type="file"
-                      accept="audio/*"
+                      accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/x-m4a"
                       multiple
                       onChange={(e) => {
                         const files = Array.from(e.target.files || []);

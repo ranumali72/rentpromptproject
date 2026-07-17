@@ -423,6 +423,13 @@ const RentForm = ({
   ) => {
     const file = e.target.files?.[0] || null;
     if (file) {
+      // The native file picker's `accept="audio/*"` filter is unreliable across
+      // browsers/OSes (e.g. can surface video files) — re-validate here.
+      if (!file.type.startsWith("audio/")) {
+        toast.error(`"${file.name}" is not an audio file.`);
+        e.target.value = "";
+        return;
+      }
       const maxSize = 50 * 1024 * 1024; // 50MB
       if (file.size > maxSize) {
         toast.error("Audio file size must be less than 50MB.");
@@ -1800,12 +1807,12 @@ const RentForm = ({
 
                 {showSingle && (
                   <div className="space-y-2">
-                    <Label className="card-title text-card-foreground font-bold mb-2 block">
+                    <label className="card-title text-card-foreground font-bold mb-2 block">
                       Image{" "}
                       {isRequiredUI && (
                         <span className="text-red-500">*</span>
                       )}
-                    </Label>
+                    </label>
                     {/* Show upload status or preview if already uploaded */}
                     {hookImages.length > 0 ? (
                       <div className="flex flex-col gap-2">
@@ -1997,16 +2004,16 @@ const RentForm = ({
               <div className="space-y-2">
                 {showSingleAud && (
                   <>
-                    <Label className="card-title text-card-foreground font-bold mb-2 block">
+                    <label className="card-title text-card-foreground font-bold mb-2 block">
                       Audio{" "}
                       {isAudRequiredUI && (
                         <span className="text-red-500">*</span>
                       )}
-                    </Label>
+                    </label>
                     <Input
                       type="file"
                       name="audio"
-                      accept="audio/*"
+                      accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/x-m4a"
                       onChange={handleAudioFileChange}
                       className={cn(
                         "w-full rounded-lg border px-3 py-2 text-sm text-foreground bg-background/40",
@@ -2066,7 +2073,7 @@ const RentForm = ({
 
             return (
               <div className="space-y-2">
-                <Label className="card-title text-card-foreground font-bold mb-2 block">
+                <label className="card-title text-card-foreground font-bold mb-2 block">
                   Document(s){" "}
                   {((fileCaps?.acceptsInput || fileCaps?.multipleFiles) && !fileCaps?.optional) && (
                     <span className="text-red-500">*</span>
@@ -2076,7 +2083,7 @@ const RentForm = ({
                       ({documentFiles.length}/{maxLimit} uploaded)
                     </span>
                   )}
-                </Label>
+                </label>
                 <input
                   ref={documentFileInputRef}
                   type="file"

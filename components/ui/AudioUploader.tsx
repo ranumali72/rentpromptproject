@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import { MediaUploadEntry } from "@/hooks/useMediaUploadState";
 
 interface AudioUploaderProps {
@@ -24,6 +25,13 @@ function AudioUploader({ model, onFileSelect, uploadEntry }: AudioUploaderProps)
 
   const handleFile = (file?: File | null) => {
     if (!file) return;
+    // The native file picker's `accept="audio/*"` filter is unreliable across
+    // browsers/OSes (e.g. can surface video files), so re-validate here — the
+    // one place both the click-to-browse and drag-and-drop paths funnel through.
+    if (!file.type.startsWith("audio/")) {
+      toast.error(`"${file.name}" is not an audio file.`);
+      return;
+    }
     onFileSelect(file);
   };
 
@@ -169,7 +177,7 @@ function AudioUploader({ model, onFileSelect, uploadEntry }: AudioUploaderProps)
             id="audio"
             type="file"
             name="audio"
-            accept="audio/*"
+            accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/x-m4a"
             onChange={handleChange}
             className="hidden"
           />

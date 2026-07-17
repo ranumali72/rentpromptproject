@@ -253,9 +253,7 @@ export function MultiImageUploader({
 
   return (
     <div className="mb-4">
-      <label
-        className={`${file === "Rentform" ? "text-sm font-semibold text-foreground" : "text-card-foreground font-bold"} card-title mb-2 block`}
-      >
+      <label className="card-title text-card-foreground font-bold mb-2 block">
         Upload Images
         {required && (
           <span className="text-red-500 ml-1">*</span>
