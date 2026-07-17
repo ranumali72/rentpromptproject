@@ -109,7 +109,6 @@ export default function RewritePromptChallenge({
         </div>
 
         <div className="relative mt-8 group">
-          <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/50 to-purple-500/50 rounded-2xl blur opacity-0 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 pointer-events-none" />
           <textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}

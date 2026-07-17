@@ -31,9 +31,16 @@ function loadRazorpayScript(): Promise<boolean> {
 
 export default function PromptDebuggerLanding() {
   const router = useRouter()
-  const { user } = useUser()
+  const { user, isLoadingUser } = useUser()
   const { openModal } = useAuthModal()
   const { trial, ensureGuestToken, refetch } = usePromptDebuggerTrialSession(user)
+  // Until BOTH the session (isLoadingUser) and the trial-status fetch
+  // (trial.isLoading) resolve, `trial` is still the anonymous DEFAULT_STATE
+  // (3 credits, level 1, nothing cleared) — real for a fresh guest, WRONG for
+  // a logged-in player whose actual progress hasn't loaded yet. Gate the
+  // stats/level UI on this so that placeholder state never flashes as if it
+  // were real data.
+  const isTrialLoading = isLoadingUser || trial.isLoading
 
   const [selectedLevel, setSelectedLevel] = useState(1)
   const [starting, setStarting] = useState(false)
@@ -243,95 +250,132 @@ export default function PromptDebuggerLanding() {
           </p>
         </div>
 
-        {/* Stats row */}
-        <div className="mb-6 grid grid-cols-3 gap-3 rounded-2xl border border-white/10 bg-[#0b1121] p-4">
-          <div className="text-center">
-            <p className="text-[10px] uppercase tracking-wider text-white/40">Streak</p>
-            <p className="mt-1 flex items-center justify-center gap-1 text-lg font-black text-white">
-              {trial.isLoggedIn ? (
-                <>
-                  {currentStreak ?? "—"}
-                  {!!currentStreak && <Flame className="h-4 w-4 text-orange-400" />}
-                </>
-              ) : (
-                "—"
-              )}
-            </p>
-          </div>
-          <div className="text-center border-x border-white/10">
-            <p className="text-[10px] uppercase tracking-wider text-white/40">Level</p>
-            <p className="mt-1 text-lg font-black text-white">
-              {trial.unlockedLevel <= 20 ? `${trial.unlockedLevel} / 20` : trial.unlockedLevel}
-            </p>
-            {trial.unlockedLevel > 20 && (
-              <p className="text-[9px] font-semibold uppercase tracking-wider text-violet-400">Endless</p>
-            )}
-          </div>
-          <div className="text-center">
-            <p className="text-[10px] uppercase tracking-wider text-white/40">Credits</p>
-            <p className="mt-1 text-lg font-black text-white">{trial.gameCredits}</p>
-          </div>
-        </div>
+        {isTrialLoading ? (
+          <>
+            {/* Stats row skeleton */}
+            <div className="mb-6 grid grid-cols-3 gap-3 rounded-2xl border border-white/10 bg-[#0b1121] p-4">
+              {["Streak", "Level", "Credits"].map((label, i) => (
+                <div
+                  key={label}
+                  className={`text-center ${i === 1 ? "border-x border-white/10" : ""}`}
+                >
+                  <p className="text-[10px] uppercase tracking-wider text-white/40">{label}</p>
+                  <div className="mx-auto mt-2 h-5 w-10 animate-pulse rounded bg-white/10" />
+                </div>
+              ))}
+            </div>
 
-        {/* Level bar */}
-        <PromptDebuggerLevelBar
-          unlockedLevel={trial.unlockedLevel}
-          selectedLevel={selectedLevel}
-          onSelect={setSelectedLevel}
-        />
+            {/* Level bar skeleton */}
+            <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+              {Array.from({ length: 8 }, (_, i) => (
+                <div
+                  key={i}
+                  className="h-[64px] min-w-[92px] flex-shrink-0 animate-pulse rounded-2xl border border-white/5 bg-white/[0.03]"
+                />
+              ))}
+            </div>
 
-        {/* Selected level card */}
-        <motion.div
-          key={selectedLevel}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mt-6 rounded-3xl border border-white/10 bg-[#0a0515] p-6 md:p-8"
-        >
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-violet-400">
-            <Sparkles className="h-3.5 w-3.5" />
-            Level {selectedLevel} · {getLevelLabel(selectedLevel)}
-          </div>
-          <p className="mt-2 text-lg text-white/90">{getLevelSkill(selectedLevel)}</p>
+            {/* Selected level card skeleton */}
+            <div className="mt-6 rounded-3xl border border-white/10 bg-[#0a0515] p-6 md:p-8">
+              <div className="h-3 w-40 animate-pulse rounded bg-white/10" />
+              <div className="mt-3 h-5 w-64 max-w-full animate-pulse rounded bg-white/10" />
+              <div className="mt-8 h-2 w-full animate-pulse rounded bg-white/10" />
+              <div className="mt-6 h-14 w-full animate-pulse rounded-2xl bg-white/10" />
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Stats row */}
+            <div className="mb-6 grid grid-cols-3 gap-3 rounded-2xl border border-white/10 bg-[#0b1121] p-4">
+              <div className="text-center">
+                <p className="text-[10px] uppercase tracking-wider text-white/40">Streak</p>
+                <p className="mt-1 flex items-center justify-center gap-1 text-lg font-black text-white">
+                  {trial.isLoggedIn ? (
+                    <>
+                      {currentStreak ?? "—"}
+                      {!!currentStreak && <Flame className="h-4 w-4 text-orange-400" />}
+                    </>
+                  ) : (
+                    "—"
+                  )}
+                </p>
+              </div>
+              <div className="text-center border-x border-white/10">
+                <p className="text-[10px] uppercase tracking-wider text-white/40">Level</p>
+                <p className="mt-1 text-lg font-black text-white">
+                  {trial.unlockedLevel <= 20 ? `${trial.unlockedLevel} / 20` : trial.unlockedLevel}
+                </p>
+                {trial.unlockedLevel > 20 && (
+                  <p className="text-[9px] font-semibold uppercase tracking-wider text-violet-400">Endless</p>
+                )}
+              </div>
+              <div className="text-center">
+                <p className="text-[10px] uppercase tracking-wider text-white/40">Credits</p>
+                <p className="mt-1 text-lg font-black text-white">{trial.gameCredits}</p>
+              </div>
+            </div>
 
-          <div className="mt-6">
-            <TrialProgressDots
-              gameCredits={trial.gameCredits}
-              creditCosts={trial.creditCosts}
-              initialFreeGames={5}
-              isLoggedIn={trial.isLoggedIn}
-              isPremium={trial.isPremium}
-              onGetMore={() => setShowPaywall(true)}
-              flatCreditCost={creditCost}
+            {/* Level bar */}
+            <PromptDebuggerLevelBar
+              unlockedLevel={trial.unlockedLevel}
+              selectedLevel={selectedLevel}
+              onSelect={setSelectedLevel}
             />
-          </div>
 
-          <button
-            onClick={handleStart}
-            disabled={starting}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 py-4 font-bold text-white shadow-lg shadow-violet-900/30 transition-all hover:opacity-90 disabled:opacity-60"
-          >
-            {starting ? (
-              <>
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                Starting...
-              </>
-            ) : (
-              <>
-                Start Level {selectedLevel} · {creditCost} {creditCost === 1 ? "credit" : "credits"}
-              </>
-            )}
-          </button>
-
-          {!trial.isLoggedIn && (
-            <button
-              onClick={() => openModal("signup")}
-              className="mt-3 flex w-full items-center justify-center gap-1.5 text-xs text-white/50 hover:text-white/80 transition-colors"
+            {/* Selected level card */}
+            <motion.div
+              key={selectedLevel}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-6 rounded-3xl border border-white/10 bg-[#0a0515] p-6 md:p-8"
             >
-              <Flame className="h-3 w-3" />
-              Sign up to save your progress and climb the leaderboard
-            </button>
-          )}
-        </motion.div>
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-violet-400">
+                <Sparkles className="h-3.5 w-3.5" />
+                Level {selectedLevel} · {getLevelLabel(selectedLevel)}
+              </div>
+              <p className="mt-2 text-lg text-white/90">{getLevelSkill(selectedLevel)}</p>
+
+              <div className="mt-6">
+                <TrialProgressDots
+                  gameCredits={trial.gameCredits}
+                  creditCosts={trial.creditCosts}
+                  initialFreeGames={5}
+                  isLoggedIn={trial.isLoggedIn}
+                  isPremium={trial.isPremium}
+                  onGetMore={() => setShowPaywall(true)}
+                  flatCreditCost={creditCost}
+                />
+              </div>
+
+              <button
+                onClick={handleStart}
+                disabled={starting}
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 py-4 font-bold text-white shadow-lg shadow-violet-900/30 transition-all hover:opacity-90 disabled:opacity-60"
+              >
+                {starting ? (
+                  <>
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                    Starting...
+                  </>
+                ) : (
+                  <>
+                    Start Level {selectedLevel} · {creditCost} {creditCost === 1 ? "credit" : "credits"}
+                  </>
+                )}
+              </button>
+
+              {!trial.isLoggedIn && (
+                <button
+                  onClick={() => openModal("signup")}
+                  className="mt-3 flex w-full items-center justify-center gap-1.5 text-xs text-white/50 hover:text-white/80 transition-colors"
+                >
+                  <Flame className="h-3 w-3" />
+                  Sign up to save your progress and climb the leaderboard
+                </button>
+              )}
+            </motion.div>
+          </>
+        )}
 
         <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.02] p-5">
           <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-white">

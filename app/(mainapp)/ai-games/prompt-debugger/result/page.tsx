@@ -3,13 +3,20 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
+import { toast } from "sonner"
 import { ArrowRight, Brain, CheckCircle2, Lightbulb, RotateCcw, Sparkles, Target } from "lucide-react"
 
+import { useUser } from "@/app/context/UserContext"
 import ScoreReveal from "@/components/game/ScoreReveal"
 import CoinRain from "@/components/game/CoinRain"
 import RankBadge from "@/components/game/RankBadge"
 import { BackButton } from "@/components/ui/helper/backbutton"
+import { startPromptDebuggerRound } from "@/services/game/promptDebuggerService"
 import { getLevelLabel, CURRICULUM_LENGTH, type RubricScores } from "@/types/promptDebugger"
+
+// Same guest-identity key usePromptDebuggerTrialSession uses — read directly
+// here since the result page doesn't otherwise need the full trial hook.
+const LS_TOKEN_KEY = "rp_guest_token"
 
 interface PdResult {
   level: number
@@ -107,10 +114,53 @@ function SectionCard({
   )
 }
 
+// Mirrors SayWhatYouSee's AutoStartCountdown — a brief "Get Ready!" 3-2-1
+// beat while the next round is fetched in the background, instead of a bare
+// spinner. Purely cosmetic timing: navigation fires as soon as the round is
+// ready, whichever count it lands on.
+function NextChallengeCountdown() {
+  const [count, setCount] = useState(3)
+
+  useEffect(() => {
+    if (count <= 0) return
+    const t = setTimeout(() => setCount((c) => c - 1), 1000)
+    return () => clearTimeout(t)
+  }, [count])
+
+  const label = count === 0 ? "GO!" : String(count)
+  const color =
+    count === 3 ? "#a78bfa" :
+    count === 2 ? "#818cf8" :
+    count === 1 ? "#f472b6" :
+    "#34d399"
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-6 text-foreground">
+      <p className="text-sm font-semibold uppercase tracking-widest text-violet-400 animate-pulse">Get Ready!</p>
+      <motion.div
+        key={label}
+        initial={{ scale: 1.8, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.5, opacity: 0 }}
+        transition={{ type: "spring", stiffness: 300, damping: 20 }}
+        className="relative flex items-center justify-center"
+      >
+        <div className="absolute w-40 h-40 rounded-full blur-2xl opacity-30" style={{ background: color }} />
+        <div className="w-36 h-36 rounded-full border-4 flex items-center justify-center shadow-2xl" style={{ borderColor: color }}>
+          <span className="text-7xl font-black" style={{ color }}>{label}</span>
+        </div>
+      </motion.div>
+      <p className="text-xs text-white/40 mt-2">Loading your next challenge...</p>
+    </div>
+  )
+}
+
 export default function PromptDebuggerResultPage() {
   const router = useRouter()
+  const { user } = useUser()
   const [result, setResult] = useState<PdResult | null>(null)
   const [showCoinRain, setShowCoinRain] = useState(false)
+  const [startingNext, setStartingNext] = useState(false)
 
   useEffect(() => {
     const raw = sessionStorage.getItem("pdResult")
@@ -121,10 +171,67 @@ export default function PromptDebuggerResultPage() {
     setResult(JSON.parse(raw))
   }, [router])
 
+  // "Next Challenge" / "Play Again" used to just drop the player back on the
+  // landing page, forcing an extra click to start the round they clearly
+  // already want — start it directly and jump straight into /play instead.
+  const handleContinue = async () => {
+    if (!result || startingNext) return
+    const targetLevel = result.unlockedLevel > result.level ? result.unlockedLevel : result.level
+    setStartingNext(true)
+    try {
+      const guestToken = user ? null : typeof window !== "undefined" ? localStorage.getItem(LS_TOKEN_KEY) : null
+      const data = await startPromptDebuggerRound(targetLevel, guestToken)
+      sessionStorage.removeItem("pdResult")
+      sessionStorage.setItem(
+        "pdRound",
+        JSON.stringify({ roundId: data.roundId, content: data.content, maxAttempts: data.maxAttempts, guestToken }),
+      )
+      router.push("/ai-games/prompt-debugger/play")
+    } catch (err: any) {
+      sessionStorage.removeItem("pdResult")
+      if (err.message === "TRIAL_EXHAUSTED") {
+        toast.error("You're out of credits.")
+      } else if (err.message === "LEVEL_LOCKED") {
+        toast.error("That level is still locked.")
+      } else {
+        toast.error(err.message || "Failed to start next round")
+      }
+      router.push("/ai-games/prompt-debugger")
+      setStartingNext(false)
+    }
+    // No reset on the success path — we navigate away entirely, so the
+    // countdown should stay up until the route change actually happens
+    // instead of snapping back to the result page for one frame.
+  }
+
+  if (startingNext) {
+    return <NextChallengeCountdown />
+  }
+
   if (!result) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-violet-500 border-t-transparent" />
+      <div className="min-h-screen overflow-hidden bg-background px-4 pb-20 pt-24 text-foreground">
+        <div className="relative mx-auto max-w-6xl">
+          <div className="mb-6 h-8 w-24 animate-pulse rounded bg-white/10" />
+          <div className="rounded-[32px] border border-white/10 bg-[#0a0613]/95 p-5 md:p-7">
+            <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
+              <div className="space-y-4">
+                <div className="h-72 w-full animate-pulse rounded-[28px] border border-white/10 bg-[#120b21]" />
+                <div className="h-40 w-full animate-pulse rounded-3xl border border-white/10 bg-[#0f0a1a]/95" />
+                <div className="flex gap-3">
+                  <div className="h-12 flex-1 animate-pulse rounded-2xl bg-white/10" />
+                  <div className="h-12 flex-1 animate-pulse rounded-2xl bg-white/10" />
+                </div>
+              </div>
+              <div className="space-y-5">
+                <div className="h-6 w-40 animate-pulse rounded-full bg-white/10" />
+                <div className="h-28 w-full animate-pulse rounded-3xl border border-white/10 bg-[#0f0a1a]/95" />
+                <div className="h-32 w-full animate-pulse rounded-3xl border border-white/10 bg-[#0f0a1a]/95" />
+                <div className="h-24 w-full animate-pulse rounded-3xl border border-white/10 bg-[#0f0a1a]/95" />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     )
   }
@@ -248,10 +355,7 @@ export default function PromptDebuggerResultPage() {
                   Back to Levels
                 </button>
                 <button
-                  onClick={() => {
-                    sessionStorage.removeItem("pdResult")
-                    router.push("/ai-games/prompt-debugger")
-                  }}
+                  onClick={handleContinue}
                   className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-violet-900/25 transition-opacity hover:opacity-90"
                 >
                   {leveledUp ? (

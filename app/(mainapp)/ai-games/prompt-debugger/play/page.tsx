@@ -85,8 +85,22 @@ export default function PromptDebuggerPlayPage() {
 
   if (!session) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+      <div className="relative min-h-screen bg-background px-4 pb-20 pt-24 text-foreground">
+        <div className="relative z-10 mx-auto max-w-4xl">
+          <div className="mb-10 text-center">
+            <div className="mx-auto h-4 w-48 animate-pulse rounded bg-white/10" />
+            <div className="mx-auto mt-4 h-10 w-2/3 animate-pulse rounded bg-white/10" />
+          </div>
+          <div className="mb-12 flex flex-col items-center gap-2">
+            <div className="h-3 w-40 animate-pulse rounded bg-white/10" />
+            <div className="h-5 w-3/4 animate-pulse rounded bg-white/10" />
+          </div>
+          <div className="rounded-3xl border border-white/10 bg-[#0a0515] p-6 md:p-8">
+            <div className="h-24 w-full animate-pulse rounded-2xl bg-white/10" />
+            <div className="mt-4 h-40 w-full animate-pulse rounded-2xl bg-white/10" />
+            <div className="mt-4 h-14 w-full animate-pulse rounded-2xl bg-white/10" />
+          </div>
+        </div>
       </div>
     )
   }
@@ -133,12 +147,14 @@ export default function PromptDebuggerPlayPage() {
         </div>
 
         {submitting ? (
-          <div className="flex flex-col items-center justify-center gap-6 py-20">
-            <div className="relative">
-              <div className="h-16 w-16 animate-spin rounded-full border-y-4 border-primary shadow-[0_0_30px_rgba(var(--primary),0.8)]" />
-              <div className="absolute inset-0 h-16 w-16 animate-ping rounded-full border-2 border-primary/50" />
+          <div className="rounded-3xl border border-white/10 bg-[#0a0515] p-6 md:p-8">
+            <div className="flex items-center justify-center gap-2 pb-4 text-sm font-black uppercase tracking-[0.3em] text-primary">
+              <div className="h-3 w-3 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+              Calculating Score...
             </div>
-            <span className="text-lg font-black tracking-[0.3em] text-primary uppercase animate-pulse">Calculating Score...</span>
+            <div className="h-24 w-full animate-pulse rounded-2xl bg-white/10" />
+            <div className="mt-4 h-40 w-full animate-pulse rounded-2xl bg-white/10" />
+            <div className="mt-4 h-14 w-full animate-pulse rounded-2xl bg-white/10" />
           </div>
         ) : content.challengeType === "bug-hunt" ? (
           <BugHunterChallenge
