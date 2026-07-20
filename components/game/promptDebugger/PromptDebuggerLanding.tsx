@@ -15,6 +15,7 @@ import PromptDebuggerLevelBar from "./PromptDebuggerLevelBar"
 import TrialProgressDots from "@/components/game/TrialProgressDots"
 import GamePaywallModal, { type DynamicPlan } from "@/components/game/GamePaywallModal"
 import { BackButton } from "@/components/ui/helper/backbutton"
+import { Button } from "@/components/ui/button"
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || "http://localhost:3001"
 
@@ -239,13 +240,13 @@ export default function PromptDebuggerLanding() {
 
         <div className="mb-8 text-center">
           <div className="flex items-center justify-center gap-3">
-            <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 shadow-lg">
-              <Bug className="h-5 w-5 text-white" />
+            <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary/70 shadow-lg shadow-primary/30">
+              <Bug className="h-5 w-5 text-primary-foreground" />
             </div>
             <h1 className="text-4xl font-black tracking-tight text-foreground md:text-5xl">Prompt Debugger</h1>
           </div>
           <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-            Learn AI prompting from scratch — 20 core levels, each teaching one real skill, from your very first
+            Learn AI prompting from scratch — 23 core levels, each teaching one real skill, from your very first
             prompt to advanced prompt engineering. Clear them all and endless mode keeps the challenges coming.
           </p>
         </div>
@@ -253,65 +254,58 @@ export default function PromptDebuggerLanding() {
         {isTrialLoading ? (
           <>
             {/* Stats row skeleton */}
-            <div className="mb-6 grid grid-cols-3 gap-3 rounded-2xl border border-white/10 bg-[#0b1121] p-4">
+            <div className="mb-6 grid grid-cols-3 gap-3 rounded-2xl border border-border bg-card p-4">
               {["Streak", "Level", "Credits"].map((label, i) => (
-                <div
-                  key={label}
-                  className={`text-center ${i === 1 ? "border-x border-white/10" : ""}`}
-                >
-                  <p className="text-[10px] uppercase tracking-wider text-white/40">{label}</p>
-                  <div className="mx-auto mt-2 h-5 w-10 animate-pulse rounded bg-white/10" />
+                <div key={label} className={`text-center ${i === 1 ? "border-x border-border" : ""}`}>
+                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</p>
+                  <div className="mx-auto mt-2 h-5 w-10 animate-pulse rounded bg-secondary" />
                 </div>
               ))}
             </div>
 
             {/* Level bar skeleton */}
-            <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+            <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
               {Array.from({ length: 8 }, (_, i) => (
-                <div
-                  key={i}
-                  className="h-[64px] min-w-[92px] flex-shrink-0 animate-pulse rounded-2xl border border-white/5 bg-white/[0.03]"
-                />
+                <div key={i} className="h-16 w-16 flex-shrink-0 animate-pulse rounded-full border border-border bg-secondary" />
               ))}
             </div>
 
             {/* Selected level card skeleton */}
-            <div className="mt-6 rounded-3xl border border-white/10 bg-[#0a0515] p-6 md:p-8">
-              <div className="h-3 w-40 animate-pulse rounded bg-white/10" />
-              <div className="mt-3 h-5 w-64 max-w-full animate-pulse rounded bg-white/10" />
-              <div className="mt-8 h-2 w-full animate-pulse rounded bg-white/10" />
-              <div className="mt-6 h-14 w-full animate-pulse rounded-2xl bg-white/10" />
+            <div className="mt-6 rounded-3xl border border-border bg-card p-6 md:p-8">
+              <div className="h-3 w-40 animate-pulse rounded bg-secondary" />
+              <div className="mt-3 h-5 w-64 max-w-full animate-pulse rounded bg-secondary" />
+              <div className="mt-8 h-14 w-full animate-pulse rounded-2xl bg-secondary" />
             </div>
           </>
         ) : (
           <>
             {/* Stats row */}
-            <div className="mb-6 grid grid-cols-3 gap-3 rounded-2xl border border-white/10 bg-[#0b1121] p-4">
+            <div className="mb-6 grid grid-cols-3 gap-3 rounded-2xl border border-border bg-card p-4">
               <div className="text-center">
-                <p className="text-[10px] uppercase tracking-wider text-white/40">Streak</p>
-                <p className="mt-1 flex items-center justify-center gap-1 text-lg font-black text-white">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Streak</p>
+                <p className="mt-1 flex items-center justify-center gap-1 text-xl font-black text-foreground">
                   {trial.isLoggedIn ? (
                     <>
                       {currentStreak ?? "—"}
-                      {!!currentStreak && <Flame className="h-4 w-4 text-orange-400" />}
+                      {!!currentStreak && <Flame className="h-4 w-4 text-status-warning" />}
                     </>
                   ) : (
                     "—"
                   )}
                 </p>
               </div>
-              <div className="text-center border-x border-white/10">
-                <p className="text-[10px] uppercase tracking-wider text-white/40">Level</p>
-                <p className="mt-1 text-lg font-black text-white">
-                  {trial.unlockedLevel <= 20 ? `${trial.unlockedLevel} / 20` : trial.unlockedLevel}
+              <div className="text-center border-x border-border">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Level</p>
+                <p className="mt-1 text-xl font-black text-foreground">
+                  {trial.unlockedLevel <= 23 ? `${trial.unlockedLevel} / 23` : trial.unlockedLevel}
                 </p>
-                {trial.unlockedLevel > 20 && (
-                  <p className="text-[9px] font-semibold uppercase tracking-wider text-violet-400">Endless</p>
+                {trial.unlockedLevel > 23 && (
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">Endless</p>
                 )}
               </div>
               <div className="text-center">
-                <p className="text-[10px] uppercase tracking-wider text-white/40">Credits</p>
-                <p className="mt-1 text-lg font-black text-white">{trial.gameCredits}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Credits</p>
+                <p className="mt-1 text-xl font-black text-foreground">{trial.gameCredits}</p>
               </div>
             </div>
 
@@ -327,13 +321,18 @@ export default function PromptDebuggerLanding() {
               key={selectedLevel}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-6 rounded-3xl border border-white/10 bg-[#0a0515] p-6 md:p-8"
+              className="mt-6 rounded-3xl border border-border bg-card p-6 md:p-8"
             >
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-violet-400">
-                <Sparkles className="h-3.5 w-3.5" />
-                Level {selectedLevel} · {getLevelLabel(selectedLevel)}
+              <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Level {selectedLevel} · {getLevelLabel(selectedLevel)}
+                </div>
+                <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                  {tierForLevel(selectedLevel) === "easy" ? "Easy" : tierForLevel(selectedLevel) === "medium" ? "Medium" : "Hard"} · {creditCost} credit{creditCost === 1 ? "" : "s"}
+                </span>
               </div>
-              <p className="mt-2 text-lg text-white/90">{getLevelSkill(selectedLevel)}</p>
+              <p className="text-lg text-foreground/90">{getLevelSkill(selectedLevel)}</p>
 
               <div className="mt-6">
                 <TrialProgressDots
@@ -347,27 +346,26 @@ export default function PromptDebuggerLanding() {
                 />
               </div>
 
-              <button
+              <Button
                 onClick={handleStart}
                 disabled={starting}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 py-4 font-bold text-white shadow-lg shadow-violet-900/30 transition-all hover:opacity-90 disabled:opacity-60"
+                size="lg"
+                className="mt-6 w-full rounded-2xl text-base font-bold shadow-lg shadow-primary/25"
               >
                 {starting ? (
                   <>
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
                     Starting...
                   </>
                 ) : (
-                  <>
-                    Start Level {selectedLevel} · {creditCost} {creditCost === 1 ? "credit" : "credits"}
-                  </>
+                  `Start Level ${selectedLevel} · ${creditCost} ${creditCost === 1 ? "credit" : "credits"}`
                 )}
-              </button>
+              </Button>
 
               {!trial.isLoggedIn && (
                 <button
                   onClick={() => openModal("signup")}
-                  className="mt-3 flex w-full items-center justify-center gap-1.5 text-xs text-white/50 hover:text-white/80 transition-colors"
+                  className="mt-3 flex w-full items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <Flame className="h-3 w-3" />
                   Sign up to save your progress and climb the leaderboard
@@ -377,18 +375,18 @@ export default function PromptDebuggerLanding() {
           </>
         )}
 
-        <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-white">
-            <Trophy className="h-4 w-4 text-amber-400" />
+        <details className="mt-6 rounded-2xl border border-border bg-card/50 p-5">
+          <summary className="cursor-pointer flex items-center gap-2 text-sm font-bold text-foreground">
+            <Trophy className="h-4 w-4 text-status-warning" />
             How to play
-          </h3>
-          <ul className="space-y-1.5 text-sm text-white/60">
+          </summary>
+          <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
             <li>1. Read the mission and inspect the broken prompt or challenge.</li>
             <li>2. Fix it, answer it, or arrange it — depending on the challenge type.</li>
             <li>3. Get scored instantly, or by AI for rewrite challenges.</li>
-            <li>4. Earn Joules and score 75+ once to unlock the next level.</li>
+            <li>4. Score 75+ once to unlock the next level.</li>
           </ul>
-        </div>
+        </details>
       </div>
 
       <GamePaywallModal

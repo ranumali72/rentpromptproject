@@ -2,10 +2,11 @@
 
 import { useState } from "react"
 import { toast } from "sonner"
-import { X } from "lucide-react"
+import { X, ListOrdered } from "lucide-react"
 import { answerPromptDebuggerRound } from "@/services/game/promptDebuggerService"
 import type { AnswerResult, SequenceItem } from "@/types/promptDebugger"
 import ChallengeResultCard from "../ChallengeResultCard"
+import { Button } from "@/components/ui/button"
 
 interface Props {
   roundId: string
@@ -54,50 +55,30 @@ export default function SequenceArrangeChallenge({ roundId, items, guestToken, o
   }
 
   return (
-    <div className="flex flex-col gap-10 max-w-3xl mx-auto w-full pt-8">
-      <div className="text-center mb-6">
-        <div className="inline-flex items-center justify-center gap-3">
-          <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary" />
-          <span className="flex items-center gap-2 text-[12px] font-black uppercase tracking-[0.4em] text-primary drop-shadow-[0_0_8px_rgba(var(--primary),0.8)]">
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            Sequence Reconstruction
-          </span>
-          <div className="h-px w-8 bg-gradient-to-l from-transparent to-primary" />
+    <div className="flex flex-col gap-8 max-w-3xl mx-auto w-full">
+      <div className="text-center">
+        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary">
+          <ListOrdered className="h-4 w-4" />
+          Sequence reconstruction
         </div>
       </div>
 
-      <div className="relative min-h-[120px] p-6 text-center group/dropzone">
-        {/* Holographic Drop Zone Brackets */}
-        <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-primary/30 group-hover/dropzone:border-primary/60 transition-colors" />
-        <div className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-primary/30 group-hover/dropzone:border-primary/60 transition-colors" />
-        <div className="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-primary/30 group-hover/dropzone:border-primary/60 transition-colors" />
-        <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-primary/30 group-hover/dropzone:border-primary/60 transition-colors" />
-        
+      <div className="min-h-[120px] rounded-2xl border border-border bg-card p-6">
         {arranged.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center p-8 opacity-50">
-            <p className="text-sm font-mono tracking-[0.2em] uppercase text-muted-foreground">Awaiting Input Sequence...</p>
-            <div className="mt-4 flex gap-2">
-              <span className="w-1 h-1 rounded-full bg-primary animate-ping" style={{ animationDelay: "0ms" }} />
-              <span className="w-1 h-1 rounded-full bg-primary animate-ping" style={{ animationDelay: "200ms" }} />
-              <span className="w-1 h-1 rounded-full bg-primary animate-ping" style={{ animationDelay: "400ms" }} />
-            </div>
+          <div className="flex h-full flex-col items-center justify-center py-8 text-center">
+            <p className="text-sm text-muted-foreground">Tap segments below to build the sequence.</p>
           </div>
         ) : (
-          <ol className="flex flex-col gap-4 text-left">
+          <ol className="flex flex-col gap-3 text-left">
             {arranged.map((item, i) => (
-              <li
-                key={item.id}
-                className="group/item relative flex items-center justify-between gap-4 py-2 border-b border-primary/20 hover:border-primary/60 transition-colors"
-              >
+              <li key={item.id} className="flex items-center justify-between gap-4 py-2 border-b border-border last:border-b-0">
                 <span className="flex items-center gap-4">
-                  <strong className="text-primary font-mono text-lg drop-shadow-[0_0_8px_rgba(var(--primary),0.8)]">
-                    0{i + 1}
-                  </strong>
-                  <span className="text-base text-foreground/90 tracking-wide">{item.text}</span>
+                  <strong className="text-primary text-lg">{i + 1}</strong>
+                  <span className="text-base text-foreground/90">{item.text}</span>
                 </span>
                 <button
                   onClick={() => removeItem(item.id)}
-                  className="text-muted-foreground/50 hover:text-status-danger transition-colors"
+                  className="text-muted-foreground hover:text-status-danger transition-colors"
                   aria-label="Remove item"
                 >
                   <X className="h-5 w-5" />
@@ -108,35 +89,25 @@ export default function SequenceArrangeChallenge({ roundId, items, guestToken, o
         )}
       </div>
 
-      <div className="mt-8">
-        <p className="mb-4 text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/60 flex items-center gap-2">
-          <span className="w-1.5 h-1.5 bg-muted-foreground/40" /> Available Segments
-        </p>
-        <div className="grid gap-3">
+      <div>
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Available segments</p>
+        <div className="grid gap-2">
           {available.map((item) => (
             <button
               key={item.id}
               onClick={() => addItem(item)}
-              className="group/btn relative text-left py-3 px-2 transition-all duration-300 hover:pl-6"
+              className="rounded-xl border border-border bg-card text-left py-3 px-4 text-sm text-foreground/80 transition-colors hover:border-primary/40 hover:text-foreground"
             >
-              <div className="absolute left-0 top-1/2 -translate-y-1/2 w-0 h-px bg-primary transition-all duration-300 group-hover/btn:w-4 opacity-0 group-hover/btn:opacity-100" />
-              <span className="text-sm font-medium tracking-wide text-foreground/70 group-hover/btn:text-primary transition-colors">
-                {item.text}
-              </span>
+              {item.text}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="mt-12 pt-8 border-t border-primary/20 text-center">
-        <button
-          onClick={handleSubmit}
-          disabled={loading || arranged.length !== items.length}
-          className="group relative inline-flex items-center justify-center gap-3 overflow-hidden px-12 py-4 text-xs font-black uppercase tracking-[0.3em] text-primary transition-all hover:scale-105 hover:text-primary-foreground disabled:pointer-events-none disabled:opacity-50"
-        >
-          <div className="absolute inset-0 border border-primary/50 group-hover:bg-primary transition-colors duration-500" style={{ clipPath: "polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)" }} />
-          <span className="relative z-10">{loading ? "Processing..." : "Submit Sequence"}</span>
-        </button>
+      <div className="border-t border-border pt-6 text-center">
+        <Button onClick={handleSubmit} disabled={loading || arranged.length !== items.length} size="lg" className="rounded-xl font-bold">
+          {loading ? "Processing…" : "Submit sequence"}
+        </Button>
       </div>
     </div>
   )

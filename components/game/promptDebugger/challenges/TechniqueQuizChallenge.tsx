@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import { answerPromptDebuggerRound } from "@/services/game/promptDebuggerService"
 import type { AnswerResult, McqOption } from "@/types/promptDebugger"
 import ChallengeResultCard from "../ChallengeResultCard"
+import { Button } from "@/components/ui/button"
 
 interface Props {
   roundId: string
@@ -66,21 +67,17 @@ export default function TechniqueQuizChallenge({ roundId, options, guestToken, c
   }
 
   return (
-    <div className="flex flex-col gap-10 max-w-3xl mx-auto w-full pt-8">
+    <div className="flex flex-col gap-8 max-w-3xl mx-auto w-full">
       {challengeType === "choose-better" && displayOptions.length >= 4 && (
-        <div className="text-center animate-fadeIn mb-2">
-          <p className="mb-2 text-[10px] font-black uppercase tracking-[0.3em] text-status-warning drop-shadow-[0_0_8px_rgba(var(--status-warning),0.8)]">
-            Strategic Advisory
-          </p>
-          <p className="text-sm font-medium text-foreground/70">
-            MULTIPLE OPTIONS MAY APPEAR VIABLE. SELECT THE MOST PRECISE DIRECTIVE.
-          </p>
+        <div className="rounded-2xl border border-status-warning/30 bg-status-warning/5 p-4 text-center">
+          <p className="text-xs font-bold uppercase tracking-wider text-status-warning">Heads up</p>
+          <p className="mt-1 text-sm text-foreground/70">Multiple options may look viable — pick the most precise one.</p>
         </div>
       )}
 
       <div className="flex flex-col gap-2">
         {displayOptions.map((opt, idx) => {
-          const isSelected = selectedCardId === opt.id;
+          const isSelected = selectedCardId === opt.id
           return (
             <button
               key={opt.id}
@@ -88,41 +85,25 @@ export default function TechniqueQuizChallenge({ roundId, options, guestToken, c
                 setSelected(opt.submitIndex)
                 setSelectedCardId(opt.id)
               }}
-              className={`group/opt relative text-left py-4 px-6 transition-all duration-300 ${
-                isSelected
-                  ? "bg-primary/5 text-primary"
-                  : "bg-transparent text-foreground/70 hover:bg-white/[0.02] hover:text-foreground"
+              className={`rounded-xl border text-left py-4 px-5 transition-colors ${
+                isSelected ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground/80 hover:border-primary/40 hover:text-foreground"
               }`}
             >
-              {/* Borderless Holographic Indicator */}
-              <div className={`absolute left-0 top-0 bottom-0 w-[2px] transition-colors duration-300 ${isSelected ? "bg-primary shadow-[0_0_10px_rgba(var(--primary),1)]" : "bg-transparent group-hover/opt:bg-primary/30"}`} />
-              
-              <div className="flex items-start gap-4">
-                <span className={`mt-0.5 text-[10px] font-black uppercase tracking-[0.2em] transition-colors ${
-                  isSelected 
-                    ? "text-primary drop-shadow-[0_0_5px_rgba(var(--primary),0.8)]" 
-                    : "text-muted-foreground/50 group-hover/opt:text-primary/50"
-                }`}>
-                  [{String.fromCharCode(65 + idx)}]
+              <div className="flex items-start gap-3">
+                <span className={`mt-0.5 text-xs font-bold uppercase tracking-wider ${isSelected ? "text-primary" : "text-muted-foreground"}`}>
+                  {String.fromCharCode(65 + idx)}
                 </span>
-                <span className={`text-base leading-relaxed tracking-wide ${isSelected ? "font-semibold" : "font-normal"}`}>
-                  {opt.text}
-                </span>
+                <span className="text-base leading-relaxed">{opt.text}</span>
               </div>
             </button>
           )
         })}
       </div>
-      
-      <div className="mt-12 pt-8 border-t border-primary/20 text-center">
-        <button
-          onClick={handleSubmit}
-          disabled={loading || selected === null}
-          className="group relative inline-flex items-center justify-center gap-3 overflow-hidden px-12 py-4 text-xs font-black uppercase tracking-[0.3em] text-primary transition-all hover:scale-105 hover:text-primary-foreground disabled:pointer-events-none disabled:opacity-50"
-        >
-          <div className="absolute inset-0 border border-primary/50 group-hover:bg-primary transition-colors duration-500" style={{ clipPath: "polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)" }} />
-          <span className="relative z-10">{loading ? "Processing..." : "Confirm Selection"}</span>
-        </button>
+
+      <div className="border-t border-border pt-6 text-center">
+        <Button onClick={handleSubmit} disabled={loading || selected === null} size="lg" className="rounded-xl font-bold">
+          {loading ? "Processing…" : "Confirm selection"}
+        </Button>
       </div>
     </div>
   )

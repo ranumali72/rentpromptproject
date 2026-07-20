@@ -2,9 +2,10 @@
 
 import { useState } from "react"
 import { toast } from "sonner"
-import { Zap, Lightbulb, ChevronDown } from "lucide-react"
+import { Lightbulb } from "lucide-react"
 import { runPromptDebuggerRound } from "@/services/game/promptDebuggerService"
 import { TAG_OPTIONS, type RunResult } from "@/types/promptDebugger"
+import { Button } from "@/components/ui/button"
 
 interface Props {
   roundId: string
@@ -51,129 +52,74 @@ export default function RewritePromptChallenge({
   }
 
   return (
-    <div className="flex flex-col gap-12 max-w-3xl mx-auto w-full">
-      <div className="flex flex-col md:flex-row gap-8 items-start">
+    <div className="flex flex-col gap-8 max-w-3xl mx-auto w-full">
+      <div className="grid gap-5 sm:grid-cols-2">
         {brokenPrompt && (
-          <div className="flex-1 relative animate-fadeIn group">
-            <div className="absolute -inset-4 bg-status-danger/5 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
-            <p className="mb-3 text-[10px] font-black uppercase tracking-[0.3em] text-status-danger flex items-center gap-3">
-              <span className="w-1 h-1 rounded-full bg-status-danger animate-pulse shadow-[0_0_8px_rgba(var(--status-danger),1)]" /> 
-              Intercepted Prompt
-            </p>
-            <div className="relative pl-6 border-l-2 border-status-danger/40">
-              <p className="text-xl md:text-2xl font-light leading-relaxed text-foreground drop-shadow-md">&ldquo;{brokenPrompt}&rdquo;</p>
-            </div>
+          <div className="rounded-2xl border border-destructive/25 bg-destructive/5 p-5">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-destructive">Broken prompt</p>
+            <p className="text-base leading-relaxed text-foreground">&ldquo;{brokenPrompt}&rdquo;</p>
           </div>
         )}
         {badOutputExample && (
-          <div className="flex-1 relative animate-fadeIn group">
-             <p className="mb-3 text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground flex items-center gap-3">
-               <span className="w-1 h-1 rounded-full bg-muted-foreground" />
-               Resulting Anomaly
-             </p>
-            <div className="relative pl-6 border-l-2 border-border/50">
-              <p className="text-lg text-foreground/50 leading-relaxed italic font-mono tracking-tight">{badOutputExample}</p>
-            </div>
+          <div className="rounded-2xl border border-border bg-card p-5">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Resulting output</p>
+            <p className="text-sm leading-relaxed text-muted-foreground">{badOutputExample}</p>
           </div>
         )}
       </div>
 
       {hint && (
-        <div className="relative -mx-4 px-4 py-1">
-          <button
-            onClick={() => setShowHint((v) => !v)}
-            className="group flex items-center gap-4 text-left transition-colors"
-          >
-            <span className="flex items-center justify-center w-8 h-8 rounded-full border border-status-warning/30 bg-status-warning/5 text-status-warning group-hover:bg-status-warning/10 transition-colors">
-              <Lightbulb className={`h-4 w-4 ${showHint ? "" : "animate-pulse"}`} />
-            </span>
-            <span className="text-xs font-black uppercase tracking-[0.2em] text-status-warning/70 group-hover:text-status-warning transition-colors">
-              {showHint ? "Hide Intel" : "Request Intel"}
-            </span>
+        <div>
+          <button onClick={() => setShowHint((v) => !v)} className="flex items-center gap-2 text-sm font-semibold text-status-warning">
+            <Lightbulb className="h-4 w-4" />
+            {showHint ? "Hide hint" : "Show hint"}
           </button>
-          {showHint && (
-            <div className="mt-4 pl-12 animate-fadeIn">
-              <p className="text-sm font-mono text-status-warning/90 leading-relaxed border-l border-status-warning/20 pl-4">{hint}</p>
-            </div>
-          )}
+          {showHint && <p className="mt-2 text-sm text-status-warning/90 leading-relaxed">{hint}</p>}
         </div>
       )}
 
-      <div className="relative pt-8">
-        <div className="absolute top-0 left-0 w-full flex items-center gap-4">
-          <div className="h-px w-12 bg-gradient-to-r from-transparent to-primary/50" />
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary flex items-center gap-2 drop-shadow-[0_0_8px_rgba(var(--primary),0.8)]">
-            <Zap className="h-3.5 w-3.5" /> Initialize Override
-          </p>
-          <div className="h-px flex-1 bg-gradient-to-l from-transparent to-primary/50" />
-        </div>
+      <textarea
+        value={prompt}
+        onChange={(e) => setPrompt(e.target.value)}
+        disabled={loading}
+        placeholder="Type your improved prompt here…"
+        rows={5}
+        className="w-full resize-y rounded-2xl border-2 border-border bg-background p-4 text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none disabled:opacity-60"
+      />
 
-        <div className="relative mt-8 group">
-          <textarea
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            disabled={loading}
-            placeholder="Type your optimized prompt command here..."
-            rows={5}
-            className="relative w-full resize-y rounded-2xl border-2 border-primary/20 bg-background/80 p-5 text-[15px] font-mono text-foreground shadow-inner placeholder:text-muted-foreground/50 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none disabled:opacity-60 transition-colors"
-          />
+      <div>
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Techniques applied</p>
+        <div className="flex flex-wrap gap-2">
+          {TAG_OPTIONS.map((tag) => {
+            const isSelected = selectedTags.includes(tag)
+            return (
+              <button
+                key={tag}
+                onClick={() => toggleTag(tag)}
+                disabled={loading}
+                className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+                  isSelected ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                }`}
+              >
+                {tag}
+              </button>
+            )
+          })}
         </div>
+      </div>
 
-        <div className="mt-8">
-          <div className="mb-4 flex items-center gap-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/50" />
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">
-              Applied Parameters
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            {TAG_OPTIONS.map((tag) => {
-              const isSelected = selectedTags.includes(tag);
-              return (
-                <button
-                  key={tag}
-                  onClick={() => toggleTag(tag)}
-                  disabled={loading}
-                  className={`relative overflow-hidden border px-5 py-2 text-[11px] font-bold uppercase tracking-[0.1em] transition-all duration-300 disabled:cursor-not-allowed ${
-                    isSelected
-                      ? "border-primary bg-primary/10 text-primary shadow-[0_0_15px_rgba(var(--primary),0.3)]"
-                      : "border-border/50 bg-transparent text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                  }`}
-                  style={{ clipPath: "polygon(10px 0, 10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)" }}
-                >
-                  {isSelected && <div className="absolute inset-0 bg-primary/20 animate-pulse pointer-events-none" />}
-                  <span className="relative z-10">{tag}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="mt-12 flex flex-col md:flex-row md:items-center justify-between gap-6 pt-8 border-t border-border/30">
-          <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-bold flex items-center gap-2">
-            <span className="w-2 h-2 bg-status-danger animate-pulse rounded-sm" /> 1 ATTEMPT REMAINING
-          </span>
-          <button
-            onClick={handleRun}
-            disabled={loading}
-            className="group relative flex items-center gap-2 overflow-hidden rounded-xl bg-primary px-6 py-3 text-sm font-black uppercase tracking-wider text-primary-foreground shadow-[0_0_20px_rgba(var(--primary),0.4)] transition-all hover:scale-105 hover:shadow-[0_0_30px_rgba(var(--primary),0.6)] disabled:pointer-events-none disabled:opacity-50"
-          >
-            <div className="absolute inset-0 flex h-full w-full justify-center [transform:skew(-12deg)_translateX(-100%)] group-hover:duration-1000 group-hover:[transform:skew(-12deg)_translateX(100%)]">
-              <div className="relative h-full w-8 bg-white/20" />
-            </div>
-            {loading ? (
-              <>
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
-                Executing...
-              </>
-            ) : (
-              <>
-                <Zap className="h-4 w-4" />
-                Run Code
-              </>
-            )}
-          </button>
-        </div>
+      <div className="flex items-center justify-between gap-4 border-t border-border pt-6">
+        <span className="text-xs font-medium text-muted-foreground">1 attempt remaining</span>
+        <Button onClick={handleRun} disabled={loading} size="lg" className="rounded-xl font-bold">
+          {loading ? (
+            <>
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
+              Scoring…
+            </>
+          ) : (
+            "Submit fix"
+          )}
+        </Button>
       </div>
     </div>
   )

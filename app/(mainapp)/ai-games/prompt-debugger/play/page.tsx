@@ -88,17 +88,17 @@ export default function PromptDebuggerPlayPage() {
       <div className="relative min-h-screen bg-background px-4 pb-20 pt-24 text-foreground">
         <div className="relative z-10 mx-auto max-w-4xl">
           <div className="mb-10 text-center">
-            <div className="mx-auto h-4 w-48 animate-pulse rounded bg-white/10" />
-            <div className="mx-auto mt-4 h-10 w-2/3 animate-pulse rounded bg-white/10" />
+            <div className="mx-auto h-4 w-48 animate-pulse rounded bg-secondary" />
+            <div className="mx-auto mt-4 h-10 w-2/3 animate-pulse rounded bg-secondary" />
           </div>
           <div className="mb-12 flex flex-col items-center gap-2">
-            <div className="h-3 w-40 animate-pulse rounded bg-white/10" />
-            <div className="h-5 w-3/4 animate-pulse rounded bg-white/10" />
+            <div className="h-3 w-40 animate-pulse rounded bg-secondary" />
+            <div className="h-5 w-3/4 animate-pulse rounded bg-secondary" />
           </div>
-          <div className="rounded-3xl border border-white/10 bg-[#0a0515] p-6 md:p-8">
-            <div className="h-24 w-full animate-pulse rounded-2xl bg-white/10" />
-            <div className="mt-4 h-40 w-full animate-pulse rounded-2xl bg-white/10" />
-            <div className="mt-4 h-14 w-full animate-pulse rounded-2xl bg-white/10" />
+          <div className="rounded-3xl border border-border bg-card p-6 md:p-8">
+            <div className="h-24 w-full animate-pulse rounded-2xl bg-secondary" />
+            <div className="mt-4 h-40 w-full animate-pulse rounded-2xl bg-secondary" />
+            <div className="mt-4 h-14 w-full animate-pulse rounded-2xl bg-secondary" />
           </div>
         </div>
       </div>
@@ -109,52 +109,30 @@ export default function PromptDebuggerPlayPage() {
   const isRewriteType = REWRITE_TYPES.includes(content.challengeType)
 
   return (
-    <div className="relative min-h-screen bg-background px-4 pb-20 pt-24 text-foreground overflow-hidden">
-      {/* Massive Background Watermark */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.02]">
-        <span className="text-[20vw] font-black uppercase tracking-tighter text-primary whitespace-nowrap">
-          LEVEL {content.level}
-        </span>
-      </div>
-
+    <div className="relative min-h-screen bg-background px-4 pb-20 pt-24 text-foreground">
       <div className="relative z-10 mx-auto max-w-4xl">
-        <div className="mb-10 text-center">
-          <div className="mb-4 inline-flex items-center justify-center gap-3">
-            <span className="flex items-center gap-2 text-sm font-black uppercase tracking-[0.3em] text-primary">
-              <Target className="h-5 w-5 animate-pulse" />
-              Level {content.level}
-            </span>
-            <span className="h-4 w-px bg-primary/30" />
-            <span className="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground">
-              {getLevelLabel(content.level)}
-            </span>
-          </div>
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-black leading-tight tracking-tight text-foreground drop-shadow-lg">
-            {content.task}
-          </h1>
+        <div className="mb-6 flex items-center justify-between">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-primary">
+            <Target className="h-3.5 w-3.5" />
+            Level {content.level} · {getLevelLabel(content.level)}
+          </span>
         </div>
 
-        <div className="mb-12 flex flex-col items-center justify-center text-center animate-fadeIn">
-          <div className="flex items-center gap-2 mb-2">
-            <Lightbulb className="h-5 w-5 text-status-warning animate-pulse" />
-            <span className="text-xs font-black uppercase tracking-[0.3em] text-status-warning shadow-status-warning">
-              MISSION OBJECTIVE
-            </span>
+        <h1 className="mb-3 text-center text-3xl md:text-4xl font-black leading-tight tracking-tight text-foreground">
+          {content.task}
+        </h1>
+        <div className="mb-10 flex flex-col items-center text-center">
+          <div className="mb-1.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-status-warning">
+            <Lightbulb className="h-4 w-4" />
+            Mission objective
           </div>
-          <p className="max-w-2xl text-lg md:text-xl text-foreground/80 font-medium leading-relaxed">
-            {getLevelSkill(content.level)}
-          </p>
+          <p className="max-w-2xl text-base md:text-lg text-foreground/80">{getLevelSkill(content.level)}</p>
         </div>
 
         {submitting ? (
-          <div className="rounded-3xl border border-white/10 bg-[#0a0515] p-6 md:p-8">
-            <div className="flex items-center justify-center gap-2 pb-4 text-sm font-black uppercase tracking-[0.3em] text-primary">
-              <div className="h-3 w-3 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-              Calculating Score...
-            </div>
-            <div className="h-24 w-full animate-pulse rounded-2xl bg-white/10" />
-            <div className="mt-4 h-40 w-full animate-pulse rounded-2xl bg-white/10" />
-            <div className="mt-4 h-14 w-full animate-pulse rounded-2xl bg-white/10" />
+          <div className="rounded-3xl border border-border bg-card p-6 md:p-8 text-center">
+            <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+            <p className="text-sm font-semibold text-muted-foreground">Scoring your fix…</p>
           </div>
         ) : content.challengeType === "bug-hunt" ? (
           <BugHunterChallenge

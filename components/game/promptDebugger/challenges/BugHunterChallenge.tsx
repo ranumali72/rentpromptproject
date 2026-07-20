@@ -6,6 +6,7 @@ import { Bug, ArrowRight } from "lucide-react"
 import { detectPromptDebuggerBugs } from "@/services/game/promptDebuggerService"
 import type { BugOption, DetectBugsResult, RunResult } from "@/types/promptDebugger"
 import RewritePromptChallenge from "./RewritePromptChallenge"
+import { Button } from "@/components/ui/button"
 
 interface Props {
   roundId: string
@@ -70,99 +71,66 @@ export default function BugHunterChallenge({
   }
 
   return (
-    <div className="flex flex-col gap-10 max-w-3xl mx-auto w-full pt-8">
-      <div className="text-center mb-4">
-        <div className="inline-flex items-center justify-center gap-3">
-          <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary" />
-          <span className="flex items-center gap-2 text-[12px] font-black uppercase tracking-[0.4em] text-primary drop-shadow-[0_0_8px_rgba(var(--primary),0.8)]">
-            <Bug className="h-4 w-4 animate-bounce" />
-            Vulnerability Scan
-          </span>
-          <div className="h-px w-8 bg-gradient-to-l from-transparent to-primary" />
+    <div className="flex flex-col gap-8 max-w-3xl mx-auto w-full">
+      <div className="text-center">
+        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary">
+          <Bug className="h-4 w-4" />
+          Vulnerability scan
         </div>
-        <p className="mt-4 text-sm font-medium tracking-wide text-foreground/60">
-          IDENTIFY ANOMALIES BEFORE INITIATING REPAIR SEQUENCE.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">Identify anomalies before initiating the repair sequence.</p>
       </div>
 
       {brokenPrompt && (
-        <div className="relative animate-fadeIn text-center mb-8">
-          <div className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 w-full max-w-lg h-32 bg-status-danger/5 rounded-full blur-3xl pointer-events-none" />
-          <p className="mb-4 text-[10px] font-black uppercase tracking-[0.3em] text-status-danger/80">Target Signature</p>
-          <p className="text-xl md:text-2xl font-light leading-relaxed text-foreground drop-shadow-md">&ldquo;{brokenPrompt}&rdquo;</p>
+        <div className="rounded-2xl border border-destructive/25 bg-destructive/5 p-5 text-center">
+          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-destructive">Target prompt</p>
+          <p className="text-lg leading-relaxed text-foreground">&ldquo;{brokenPrompt}&rdquo;</p>
         </div>
       )}
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
         {bugBank.map((bug) => {
-          const isSelected = selected.includes(bug.index);
+          const isSelected = selected.includes(bug.index)
           return (
             <button
               key={bug.index}
               onClick={() => toggle(bug.index)}
               disabled={!!detectResult}
-              className={`group relative flex items-center gap-4 text-left py-3 px-4 transition-all duration-300 disabled:cursor-not-allowed ${
-                isSelected
-                  ? "text-primary scale-[1.02]"
-                  : "text-foreground/70 hover:text-foreground"
+              className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors disabled:cursor-not-allowed ${
+                isSelected ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground/80 hover:border-primary/40 hover:text-foreground"
               }`}
             >
-              <span className={`font-mono text-sm font-black transition-colors ${isSelected ? "text-primary" : "text-muted-foreground/30 group-hover:text-primary/50"}`}>[</span>
-              <span className="flex-1 text-base tracking-wide flex items-center gap-3">
-                <span className={`transition-opacity ${isSelected ? "opacity-100" : "opacity-30 group-hover:opacity-70"}`}>🐛</span> 
-                {bug.text}
-              </span>
-              <span className={`font-mono text-sm font-black transition-colors ${isSelected ? "text-primary" : "text-muted-foreground/30 group-hover:text-primary/50"}`}>]</span>
-              
-              {/* Subtle hover/active line */}
-              {isSelected && <div className="absolute bottom-0 left-4 right-4 h-px bg-primary/50 shadow-[0_0_10px_rgba(var(--primary),0.8)] animate-pulse" />}
+              <span>🐛</span>
+              <span className="flex-1 text-sm">{bug.text}</span>
             </button>
-          );
+          )
         })}
       </div>
 
       {!detectResult ? (
-        <div className="mt-8 pt-6 border-t border-primary/20 text-center">
-          <button
-            onClick={handleSubmit}
-            disabled={loading}
-            className="group relative inline-flex items-center justify-center gap-3 overflow-hidden px-12 py-4 text-xs font-black uppercase tracking-[0.3em] text-primary transition-all hover:scale-105 hover:text-primary-foreground disabled:pointer-events-none disabled:opacity-50"
-          >
-            {/* Holographic Button Effects */}
-            <div className="absolute inset-0 border border-primary/50 group-hover:bg-primary transition-colors duration-500" style={{ clipPath: "polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)" }} />
-            <span className="relative z-10">{loading ? "Analyzing..." : "Lock In Anomalies"}</span>
-          </button>
+        <div className="border-t border-border pt-6 text-center">
+          <Button onClick={handleSubmit} disabled={loading} size="lg" className="rounded-xl font-bold">
+            {loading ? "Analyzing…" : "Lock in bugs"}
+          </Button>
         </div>
       ) : (
-        <div className="mt-12 space-y-8 animate-fadeIn text-center">
-          <div className="relative inline-block px-8 py-6">
-            <div className="absolute top-0 left-0 w-4 h-4 border-t border-l border-primary/50" />
-            <div className="absolute top-0 right-0 w-4 h-4 border-t border-r border-primary/50" />
-            <div className="absolute bottom-0 left-0 w-4 h-4 border-b border-l border-primary/50" />
-            <div className="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-primary/50" />
-            
-            <p className="text-sm font-mono tracking-wide text-muted-foreground mb-6">
-              DIAGNOSTIC COMPLETE. FOUND <strong className="text-primary text-base font-black">{detectResult.correct}</strong> / {detectResult.totalReal} THREATS.
-              {detectResult.wrong > 0 && <span className="block mt-2 text-status-warning">WARNING: {detectResult.wrong} FALSE POSITIVE(S) DETECTED.</span>}
+        <div className="space-y-6 text-center">
+          <div className="rounded-2xl border border-border bg-card p-6">
+            <p className="text-sm text-muted-foreground mb-4">
+              Found <strong className="text-primary text-base font-black">{detectResult.correct}</strong> / {detectResult.totalReal} bugs.
+              {detectResult.wrong > 0 && <span className="block mt-2 text-status-warning">{detectResult.wrong} false positive{detectResult.wrong === 1 ? "" : "s"} selected.</span>}
             </p>
-            <div className="inline-flex flex-col gap-3 text-left">
-              <strong className="text-[10px] font-black uppercase tracking-[0.3em] text-status-success mb-2">Verified Threats:</strong>
+            <div className="inline-flex flex-col gap-2 text-left">
+              <strong className="text-xs font-bold uppercase tracking-wider text-status-success mb-1">Verified bugs</strong>
               {detectResult.realBugs.map((b) => (
-                <p key={b.index} className="text-sm font-mono text-foreground/80 flex items-center gap-3">
-                  <span className="text-status-success drop-shadow-[0_0_5px_rgba(var(--status-success),0.8)]">[OK]</span> {b.text}
+                <p key={b.index} className="text-sm text-foreground/80 flex items-center gap-2">
+                  <span className="text-status-success">✓</span> {b.text}
                 </p>
               ))}
             </div>
           </div>
-          <div>
-            <button
-              onClick={() => setPhase("repair")}
-              className="group relative inline-flex items-center justify-center gap-3 overflow-hidden px-12 py-4 text-xs font-black uppercase tracking-[0.3em] text-primary transition-all hover:scale-105 hover:text-primary-foreground"
-            >
-              <div className="absolute inset-0 border border-primary/50 group-hover:bg-primary transition-colors duration-500" style={{ clipPath: "polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)" }} />
-              <span className="relative z-10 flex items-center gap-3">Initiate Repair <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-2" /></span>
-            </button>
-          </div>
+          <Button onClick={() => setPhase("repair")} size="lg" className="rounded-xl font-bold">
+            Start repair <ArrowRight className="h-4 w-4" />
+          </Button>
         </div>
       )}
     </div>
