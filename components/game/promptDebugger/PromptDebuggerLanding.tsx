@@ -12,7 +12,6 @@ import { usePromptDebuggerTrialSession } from "@/hooks/usePromptDebuggerTrialSes
 import { startPromptDebuggerRound, fetchMyPromptDebuggerStats } from "@/services/game/promptDebuggerService"
 import { getLevelLabel, getLevelSkill } from "@/types/promptDebugger"
 import PromptDebuggerLevelBar from "./PromptDebuggerLevelBar"
-import TrialProgressDots from "@/components/game/TrialProgressDots"
 import GamePaywallModal, { type DynamicPlan } from "@/components/game/GamePaywallModal"
 import { BackButton } from "@/components/ui/helper/backbutton"
 import { Button } from "@/components/ui/button"
@@ -234,159 +233,138 @@ export default function PromptDebuggerLanding() {
   return (
     <div className="min-h-screen bg-background px-4 pb-20 pt-24 text-foreground">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-4">
-          <BackButton fallbackUrl="/ai-games" />
+        {/* Header: back link + compact stat pills */}
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <BackButton label="Games" fallbackUrl="/ai-games" file="ai-games" />
+          <div className="flex items-center gap-2">
+            {isTrialLoading ? (
+              <div className="h-8 w-40 animate-pulse rounded-full bg-secondary" />
+            ) : (
+              <>
+                {trial.isLoggedIn && !!currentStreak && (
+                  <div className="flex items-center gap-1.5 rounded-full border border-status-warning/30 bg-status-warning/10 px-3 py-1.5 text-xs font-bold text-status-warning">
+                    <Flame className="h-3.5 w-3.5" />
+                    {currentStreak}-day streak
+                  </div>
+                )}
+                <div className="flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {trial.gameCredits} credits
+                </div>
+              </>
+            )}
+          </div>
         </div>
 
-        <div className="mb-8 text-center">
+        {/* Title */}
+        <div className="mb-6 text-center">
           <div className="flex items-center justify-center gap-3">
             <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary/70 shadow-lg shadow-primary/30">
               <Bug className="h-5 w-5 text-primary-foreground" />
             </div>
             <h1 className="text-4xl font-black tracking-tight text-foreground md:text-5xl">Prompt Debugger</h1>
           </div>
-          <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-            Learn AI prompting from scratch — 23 core levels, each teaching one real skill, from your very first
-            prompt to advanced prompt engineering. Clear them all and endless mode keeps the challenges coming.
-          </p>
+          {!isTrialLoading && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Level {trial.unlockedLevel <= 23 ? `${trial.unlockedLevel} / 23` : trial.unlockedLevel}
+              {trial.unlockedLevel > 23 && <span className="ml-1 font-semibold text-primary">· Endless</span>}
+            </p>
+          )}
         </div>
 
         {isTrialLoading ? (
-          <>
-            {/* Stats row skeleton */}
-            <div className="mb-6 grid grid-cols-3 gap-3 rounded-2xl border border-border bg-card p-4">
-              {["Streak", "Level", "Credits"].map((label, i) => (
-                <div key={label} className={`text-center ${i === 1 ? "border-x border-border" : ""}`}>
-                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</p>
-                  <div className="mx-auto mt-2 h-5 w-10 animate-pulse rounded bg-secondary" />
+          <div className="rounded-3xl border border-border bg-card p-4 md:p-6">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[3fr_2fr] lg:items-center">
+              {/* Path skeleton */}
+              <div className="min-w-0">
+                <div className="h-3 w-20 animate-pulse rounded bg-secondary" />
+                <div className="mt-4 flex gap-3 overflow-hidden">
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <div key={i} className="h-13 w-13 flex-shrink-0 animate-pulse rounded-full border border-border bg-secondary" style={{ width: 52, height: 52 }} />
+                  ))}
                 </div>
-              ))}
-            </div>
+              </div>
 
-            {/* Level bar skeleton */}
-            <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
-              {Array.from({ length: 8 }, (_, i) => (
-                <div key={i} className="h-16 w-16 flex-shrink-0 animate-pulse rounded-full border border-border bg-secondary" />
-              ))}
+              {/* Selected level card skeleton */}
+              <div className="rounded-2xl border border-border/60 bg-secondary/30 p-6">
+                <div className="h-3 w-40 animate-pulse rounded bg-secondary" />
+                <div className="mt-3 h-5 w-64 max-w-full animate-pulse rounded bg-secondary" />
+                <div className="mt-8 h-14 w-full animate-pulse rounded-2xl bg-secondary" />
+              </div>
             </div>
-
-            {/* Selected level card skeleton */}
-            <div className="mt-6 rounded-3xl border border-border bg-card p-6 md:p-8">
-              <div className="h-3 w-40 animate-pulse rounded bg-secondary" />
-              <div className="mt-3 h-5 w-64 max-w-full animate-pulse rounded bg-secondary" />
-              <div className="mt-8 h-14 w-full animate-pulse rounded-2xl bg-secondary" />
-            </div>
-          </>
+          </div>
         ) : (
-          <>
-            {/* Stats row */}
-            <div className="mb-6 grid grid-cols-3 gap-3 rounded-2xl border border-border bg-card p-4">
-              <div className="text-center">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Streak</p>
-                <p className="mt-1 flex items-center justify-center gap-1 text-xl font-black text-foreground">
-                  {trial.isLoggedIn ? (
-                    <>
-                      {currentStreak ?? "—"}
-                      {!!currentStreak && <Flame className="h-4 w-4 text-status-warning" />}
-                    </>
-                  ) : (
-                    "—"
-                  )}
-                </p>
-              </div>
-              <div className="text-center border-x border-border">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Level</p>
-                <p className="mt-1 text-xl font-black text-foreground">
-                  {trial.unlockedLevel <= 23 ? `${trial.unlockedLevel} / 23` : trial.unlockedLevel}
-                </p>
-                {trial.unlockedLevel > 23 && (
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">Endless</p>
-                )}
-              </div>
-              <div className="text-center">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Credits</p>
-                <p className="mt-1 text-xl font-black text-foreground">{trial.gameCredits}</p>
-              </div>
-            </div>
-
-            {/* Level bar */}
-            <PromptDebuggerLevelBar
-              unlockedLevel={trial.unlockedLevel}
-              selectedLevel={selectedLevel}
-              onSelect={setSelectedLevel}
-            />
-
-            {/* Selected level card */}
-            <motion.div
-              key={selectedLevel}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mt-6 rounded-3xl border border-border bg-card p-6 md:p-8"
-            >
-              <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Level {selectedLevel} · {getLevelLabel(selectedLevel)}
-                </div>
-                <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                  {tierForLevel(selectedLevel) === "easy" ? "Easy" : tierForLevel(selectedLevel) === "medium" ? "Medium" : "Hard"} · {creditCost} credit{creditCost === 1 ? "" : "s"}
-                </span>
-              </div>
-              <p className="text-lg text-foreground/90">{getLevelSkill(selectedLevel)}</p>
-
-              <div className="mt-6">
-                <TrialProgressDots
-                  gameCredits={trial.gameCredits}
-                  creditCosts={trial.creditCosts}
-                  initialFreeGames={5}
-                  isLoggedIn={trial.isLoggedIn}
-                  isPremium={trial.isPremium}
-                  onGetMore={() => setShowPaywall(true)}
-                  flatCreditCost={creditCost}
+          <div className="rounded-3xl border border-border bg-card p-4 md:p-6">
+            <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[3fr_2fr]">
+              {/* Path */}
+              <div className="min-w-0">
+                <PromptDebuggerLevelBar
+                  unlockedLevel={trial.unlockedLevel}
+                  selectedLevel={selectedLevel}
+                  onSelect={setSelectedLevel}
                 />
               </div>
 
-              <Button
-                onClick={handleStart}
-                disabled={starting}
-                size="lg"
-                className="mt-6 w-full rounded-2xl text-base font-bold shadow-lg shadow-primary/25"
+              {/* Selected level card */}
+              <motion.div
+                key={selectedLevel}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="rounded-2xl border border-border/60 bg-secondary/30 p-6"
               >
-                {starting ? (
-                  <>
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
-                    Starting...
-                  </>
-                ) : (
-                  `Start Level ${selectedLevel} · ${creditCost} ${creditCost === 1 ? "credit" : "credits"}`
-                )}
-              </Button>
+                <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Level {selectedLevel} · {getLevelLabel(selectedLevel)}
+                  </div>
+                  <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                    {tierForLevel(selectedLevel) === "easy" ? "Easy" : tierForLevel(selectedLevel) === "medium" ? "Medium" : "Hard"} · {creditCost} credit{creditCost === 1 ? "" : "s"}
+                  </span>
+                </div>
+                <p className="text-lg text-foreground/90">{getLevelSkill(selectedLevel)}</p>
 
-              {!trial.isLoggedIn && (
-                <button
-                  onClick={() => openModal("signup")}
-                  className="mt-3 flex w-full items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                <Button
+                  onClick={handleStart}
+                  disabled={starting}
+                  size="lg"
+                  className="mt-6 w-full rounded-2xl text-base font-bold shadow-lg shadow-primary/25"
                 >
-                  <Flame className="h-3 w-3" />
-                  Sign up to save your progress and climb the leaderboard
-                </button>
-              )}
-            </motion.div>
-          </>
+                  {starting ? (
+                    <>
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
+                      Starting...
+                    </>
+                  ) : (
+                    `Start Level ${selectedLevel}`
+                  )}
+                </Button>
+
+                {!trial.isLoggedIn && (
+                  <button
+                    onClick={() => openModal("signup")}
+                    className="mt-3 flex w-full items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <Flame className="h-3 w-3" />
+                    Sign up to save your progress and climb the leaderboard
+                  </button>
+                )}
+              </motion.div>
+            </div>
+          </div>
         )}
 
-        <details className="mt-6 rounded-2xl border border-border bg-card/50 p-5">
-          <summary className="cursor-pointer flex items-center gap-2 text-sm font-bold text-foreground">
+        <div className="mt-6 rounded-2xl border border-border bg-card/50 p-5">
+          <div className="flex items-center gap-2 text-sm font-bold text-foreground">
             <Trophy className="h-4 w-4 text-status-warning" />
             How to play
-          </summary>
+          </div>
           <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
             <li>1. Read the mission and inspect the broken prompt or challenge.</li>
             <li>2. Fix it, answer it, or arrange it — depending on the challenge type.</li>
             <li>3. Get scored instantly, or by AI for rewrite challenges.</li>
             <li>4. Score 75+ once to unlock the next level.</li>
           </ul>
-        </details>
+        </div>
       </div>
 
       <GamePaywallModal
