@@ -4,7 +4,6 @@ import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { answerPromptDebuggerRound } from "@/services/game/promptDebuggerService"
 import type { AnswerResult, McqOption } from "@/types/promptDebugger"
-import ChallengeResultCard from "../ChallengeResultCard"
 import { Button } from "@/components/ui/button"
 
 interface Props {
@@ -24,7 +23,6 @@ interface DisplayOption {
 export default function TechniqueQuizChallenge({ roundId, options, guestToken, challengeType, onContinue }: Props) {
   const [selected, setSelected] = useState<number | null>(null)
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
-  const [result, setResult] = useState<AnswerResult | null>(null)
   const [loading, setLoading] = useState(false)
 
   // Options come straight from the pool/AI-generated content — every type
@@ -46,24 +44,11 @@ export default function TechniqueQuizChallenge({ roundId, options, guestToken, c
     setLoading(true)
     try {
       const data: AnswerResult = await answerPromptDebuggerRound(roundId, { selectedIndex: selected }, guestToken)
-      setResult(data)
+      onContinue(data)
     } catch (err: any) {
       toast.error(err.message || "Failed to grade your answer")
-    } finally {
       setLoading(false)
     }
-  }
-
-  if (result) {
-    return (
-      <ChallengeResultCard
-        correct={result.correct}
-        totalScore={result.totalScore}
-        explanation={result.explanation}
-        lesson={result.lesson}
-        onContinue={() => onContinue(result)}
-      />
-    )
   }
 
   return (

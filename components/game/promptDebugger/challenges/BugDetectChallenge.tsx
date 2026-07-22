@@ -5,7 +5,6 @@ import { toast } from "sonner"
 import { Bug } from "lucide-react"
 import { detectPromptDebuggerBugs } from "@/services/game/promptDebuggerService"
 import type { AnswerResult, BugDetectApiResult, BugOption } from "@/types/promptDebugger"
-import ChallengeResultCard from "../ChallengeResultCard"
 import { Button } from "@/components/ui/button"
 
 interface Props {
@@ -21,11 +20,9 @@ interface Props {
 // here: fixing a diagnosed bug is a separate later level (bug-repair).
 export default function BugDetectChallenge({ roundId, brokenPrompt, bugBank, guestToken, onContinue }: Props) {
   const [selected, setSelected] = useState<number[]>([])
-  const [result, setResult] = useState<BugDetectApiResult | null>(null)
   const [loading, setLoading] = useState(false)
 
   const toggle = (index: number) => {
-    if (result) return
     setSelected((prev) => (prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]))
   }
 
@@ -36,37 +33,22 @@ export default function BugDetectChallenge({ roundId, brokenPrompt, bugBank, gue
     }
     setLoading(true)
     try {
-      const data: BugDetectApiResult = await detectPromptDebuggerBugs(roundId, selected, guestToken)
-      setResult(data)
+      const result: BugDetectApiResult = await detectPromptDebuggerBugs(roundId, selected, guestToken)
+      const explanation =
+        result.wrong > 0
+          ? `You found ${result.correct}/${result.totalReal} real bugs, with ${result.wrong} false positive${result.wrong === 1 ? "" : "s"}.`
+          : `You found ${result.correct}/${result.totalReal} real bugs.`
+      onContinue({
+        success: true,
+        correct: result.passed,
+        totalScore: result.totalScore,
+        explanation,
+        lesson: result.lesson,
+      })
     } catch (err: any) {
       toast.error(err.message || "Failed to grade bug detection")
-    } finally {
       setLoading(false)
     }
-  }
-
-  if (result) {
-    const explanation =
-      result.wrong > 0
-        ? `You found ${result.correct}/${result.totalReal} real bugs, with ${result.wrong} false positive${result.wrong === 1 ? "" : "s"}.`
-        : `You found ${result.correct}/${result.totalReal} real bugs.`
-    return (
-      <ChallengeResultCard
-        correct={result.passed}
-        totalScore={result.totalScore}
-        explanation={explanation}
-        lesson={result.lesson}
-        onContinue={() =>
-          onContinue({
-            success: true,
-            correct: result.passed,
-            totalScore: result.totalScore,
-            explanation,
-            lesson: result.lesson,
-          })
-        }
-      />
-    )
   }
 
   return (

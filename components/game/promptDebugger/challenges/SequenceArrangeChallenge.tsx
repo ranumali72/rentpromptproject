@@ -5,7 +5,6 @@ import { toast } from "sonner"
 import { X, ListOrdered } from "lucide-react"
 import { answerPromptDebuggerRound } from "@/services/game/promptDebuggerService"
 import type { AnswerResult, SequenceItem } from "@/types/promptDebugger"
-import ChallengeResultCard from "../ChallengeResultCard"
 import { Button } from "@/components/ui/button"
 
 interface Props {
@@ -17,7 +16,6 @@ interface Props {
 
 export default function SequenceArrangeChallenge({ roundId, items, guestToken, onContinue }: Props) {
   const [arranged, setArranged] = useState<SequenceItem[]>([])
-  const [result, setResult] = useState<AnswerResult | null>(null)
   const [loading, setLoading] = useState(false)
 
   const available = items.filter((it) => !arranged.some((a) => a.id === it.id))
@@ -34,24 +32,11 @@ export default function SequenceArrangeChallenge({ roundId, items, guestToken, o
     try {
       const order = arranged.map((i) => i.id)
       const data: AnswerResult = await answerPromptDebuggerRound(roundId, { order }, guestToken)
-      setResult(data)
+      onContinue(data)
     } catch (err: any) {
       toast.error(err.message || "Failed to grade your sequence")
-    } finally {
       setLoading(false)
     }
-  }
-
-  if (result) {
-    return (
-      <ChallengeResultCard
-        correct={result.correct}
-        totalScore={result.totalScore}
-        explanation={result.explanation}
-        lesson={result.lesson}
-        onContinue={() => onContinue(result)}
-      />
-    )
   }
 
   return (

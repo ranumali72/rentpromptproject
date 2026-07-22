@@ -1,11 +1,12 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { toast } from "sonner"
-import { Lightbulb } from "lucide-react"
+import { Lightbulb, Mic, MicOff } from "lucide-react"
 import { runPromptDebuggerRound } from "@/services/game/promptDebuggerService"
 import { TAG_OPTIONS, type RunResult } from "@/types/promptDebugger"
 import { Button } from "@/components/ui/button"
+import { useVoiceInput } from "@/hooks/useVoiceInput"
 
 interface Props {
   roundId: string
@@ -29,6 +30,26 @@ export default function RewritePromptChallenge({
   const [selectedTags, setSelectedTags] = useState<string[]>([])
   const [loading, setLoading] = useState(false)
   const [showHint, setShowHint] = useState(false)
+  const baseTextRef = useRef("")
+
+  const {
+    isListening,
+    startListening,
+    stopListening,
+    isSupported: voiceSupported,
+  } = useVoiceInput({
+    onTranscript: (text) => setPrompt(baseTextRef.current ? `${baseTextRef.current} ${text}` : text),
+    onError: (err) => toast.error(err),
+  })
+
+  const handleMicClick = () => {
+    if (isListening) {
+      stopListening()
+      return
+    }
+    baseTextRef.current = prompt.trim()
+    startListening()
+  }
 
   const toggleTag = (tag: string) => {
     setSelectedTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]))
@@ -78,14 +99,30 @@ export default function RewritePromptChallenge({
         </div>
       )}
 
-      <textarea
-        value={prompt}
-        onChange={(e) => setPrompt(e.target.value)}
-        disabled={loading}
-        placeholder="Type your improved prompt here…"
-        rows={5}
-        className="w-full resize-y rounded-2xl border-2 border-border bg-background p-4 text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none disabled:opacity-60"
-      />
+      <div className="relative">
+        <textarea
+          value={prompt}
+          onChange={(e) => setPrompt(e.target.value)}
+          disabled={loading}
+          placeholder={isListening ? "🎤 Listening… speak now" : "Type your improved prompt here…"}
+          rows={5}
+          className="w-full resize-y rounded-2xl border-2 border-border bg-background p-4 pr-14 text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none disabled:opacity-60"
+        />
+        {voiceSupported && (
+          <button
+            type="button"
+            onClick={handleMicClick}
+            disabled={loading}
+            title={isListening ? "Stop listening" : "Voice input"}
+            aria-label={isListening ? "Stop listening" : "Voice input"}
+            className={`absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full transition-colors disabled:opacity-40 ${
+              isListening ? "animate-pulse bg-status-danger/10 text-status-danger" : "bg-secondary/60 text-muted-foreground hover:bg-secondary hover:text-foreground"
+            }`}
+          >
+            {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+          </button>
+        )}
+      </div>
 
       <div>
         <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Techniques applied</p>

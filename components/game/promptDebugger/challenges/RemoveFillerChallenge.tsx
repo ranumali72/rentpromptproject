@@ -5,7 +5,6 @@ import { toast } from "sonner"
 import { Eraser } from "lucide-react"
 import { answerPromptDebuggerRound } from "@/services/game/promptDebuggerService"
 import type { AnswerResult, FillerSegment } from "@/types/promptDebugger"
-import ChallengeResultCard from "../ChallengeResultCard"
 import { Button } from "@/components/ui/button"
 
 interface Props {
@@ -17,7 +16,6 @@ interface Props {
 
 export default function RemoveFillerChallenge({ roundId, segments, guestToken, onContinue }: Props) {
   const [selected, setSelected] = useState<number[]>([])
-  const [result, setResult] = useState<AnswerResult | null>(null)
   const [loading, setLoading] = useState(false)
 
   const toggle = (index: number) => {
@@ -36,24 +34,11 @@ export default function RemoveFillerChallenge({ roundId, segments, guestToken, o
         { selectedFillerIndices: selected },
         guestToken,
       )
-      setResult(data)
+      onContinue(data)
     } catch (err: any) {
       toast.error(err.message || "Failed to grade your selection")
-    } finally {
       setLoading(false)
     }
-  }
-
-  if (result) {
-    return (
-      <ChallengeResultCard
-        correct={result.correct}
-        totalScore={result.totalScore}
-        explanation={result.explanation}
-        lesson={result.lesson}
-        onContinue={() => onContinue(result)}
-      />
-    )
   }
 
   return (
@@ -67,17 +52,18 @@ export default function RemoveFillerChallenge({ roundId, segments, guestToken, o
       </div>
 
       <div className="rounded-2xl border border-border bg-card p-6">
-        <div className="leading-loose md:leading-[2.5] text-lg">
+        <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-2 text-lg">
           {segments.map((seg) => {
             const isSelected = selected.includes(seg.index)
             return (
               <button
                 key={seg.index}
+                type="button"
                 onClick={() => toggle(seg.index)}
-                className={`inline-block px-1 mx-0.5 rounded transition-colors ${
+                className={`appearance-none rounded-md border-0 bg-transparent px-1.5 py-0.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/50 ${
                   isSelected
-                    ? "text-status-danger bg-status-danger/10 line-through decoration-status-danger/70 decoration-2 font-semibold"
-                    : "text-foreground/90 hover:text-primary hover:bg-primary/10"
+                    ? "bg-status-danger/10 font-semibold text-status-danger line-through decoration-status-danger/70 decoration-2"
+                    : "text-foreground/90 hover:bg-primary/10 hover:text-primary"
                 }`}
               >
                 {seg.text}
