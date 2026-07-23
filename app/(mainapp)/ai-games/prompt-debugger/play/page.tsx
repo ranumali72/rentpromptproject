@@ -32,6 +32,7 @@ export default function PromptDebuggerPlayPage() {
   const router = useRouter()
   const [session, setSession] = useState<PdRoundSession | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [showQuitConfirm, setShowQuitConfirm] = useState(false)
 
   useEffect(() => {
     const raw = sessionStorage.getItem("pdRound")
@@ -108,6 +109,11 @@ export default function PromptDebuggerPlayPage() {
   const { content } = session
   const isRewriteType = REWRITE_TYPES.includes(content.challengeType)
 
+  const handleQuit = () => {
+    sessionStorage.removeItem("pdRound")
+    router.replace("/ai-games/prompt-debugger")
+  }
+
   return (
     <div className="relative min-h-screen bg-background px-4 pb-20 pt-24 text-foreground">
       <div className="relative z-10 mx-auto max-w-4xl">
@@ -116,6 +122,12 @@ export default function PromptDebuggerPlayPage() {
             <Target className="h-3.5 w-3.5" />
             Level {content.level} · {getLevelLabel(content.level)}
           </span>
+          <button
+            onClick={() => setShowQuitConfirm(true)}
+            className="rounded-lg border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-foreground transition-all hover:bg-primary/20"
+          >
+            Quit
+          </button>
         </div>
 
         <h1 className="mb-3 text-center text-3xl md:text-4xl font-black leading-tight tracking-tight text-foreground">
@@ -188,6 +200,37 @@ export default function PromptDebuggerPlayPage() {
           />
         ) : null}
       </div>
+
+      {showQuitConfirm && (
+        <div
+          className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/70 backdrop-blur-sm px-4"
+          onClick={() => setShowQuitConfirm(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="mb-1 text-lg font-bold text-foreground">Quit this round?</h2>
+            <p className="mb-5 text-sm text-muted-foreground">
+              If you quit now, the credit used for this round will not be refunded — it has already been deducted.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowQuitConfirm(false)}
+                className="flex-1 rounded-xl border border-border bg-secondary/60 py-2.5 text-sm font-semibold text-foreground transition-all hover:bg-secondary"
+              >
+                Continue playing
+              </button>
+              <button
+                onClick={handleQuit}
+                className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-bold text-primary-foreground transition-all hover:opacity-90"
+              >
+                Yes, quit
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

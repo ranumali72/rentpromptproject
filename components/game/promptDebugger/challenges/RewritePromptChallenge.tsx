@@ -90,12 +90,16 @@ export default function RewritePromptChallenge({
       </div>
 
       {hint && (
-        <div>
+        <div className="relative">
           <button onClick={() => setShowHint((v) => !v)} className="flex items-center gap-2 text-sm font-semibold text-status-warning">
             <Lightbulb className="h-4 w-4" />
             {showHint ? "Hide hint" : "Show hint"}
           </button>
-          {showHint && <p className="mt-2 text-sm text-status-warning/90 leading-relaxed">{hint}</p>}
+          {showHint && (
+            <div className="absolute left-0 right-0 top-full z-10 mt-2 rounded-xl border border-status-warning/30 bg-background p-3 shadow-lg sm:right-auto sm:w-96 sm:max-w-[calc(100vw-2.5rem)]">
+              <p className="text-sm text-status-warning/90 leading-relaxed">{hint}</p>
+            </div>
+          )}
         </div>
       )}
 
@@ -145,9 +149,8 @@ export default function RewritePromptChallenge({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-4 border-t border-border pt-6">
-        <span className="text-xs font-medium text-muted-foreground">1 attempt remaining</span>
-        <Button onClick={handleRun} disabled={loading} size="lg" className="rounded-xl font-bold">
+      <div className="flex items-center justify-end gap-4 border-t border-border pt-6">
+        <Button onClick={handleRun} disabled={loading} size="lg" className="gap-2 rounded-xl font-bold">
           {loading ? (
             <>
               <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />

@@ -60,7 +60,7 @@ export const LEVEL_SKILLS: Record<number, string> = {
   5: "Add the missing audience or context.",
   6: "Arrange prompt elements in the correct order.",
   7: "Trim filler while keeping the useful instruction.",
-  8: "Judge which of two prompts is actually better.",
+  8: "Judge which of several prompts is actually the best.",
   9: "Turn a basic prompt into a premium, ready-to-use one.",
   10: "Find every hidden bug in a prompt before moving on to fix it.",
   11: "Repair a prompt once you know exactly what its hidden bug is.",

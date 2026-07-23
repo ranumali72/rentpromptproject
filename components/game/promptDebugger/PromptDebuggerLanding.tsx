@@ -327,7 +327,7 @@ export default function PromptDebuggerLanding() {
                   onClick={handleStart}
                   disabled={starting}
                   size="lg"
-                  className="mt-6 w-full rounded-2xl text-base font-bold shadow-lg shadow-primary/25"
+                  className="mt-6 w-full gap-2 rounded-2xl text-base font-bold shadow-lg shadow-primary/25"
                 >
                   {starting ? (
                     <>

@@ -52,22 +52,23 @@ export default function RemoveFillerChallenge({ roundId, segments, guestToken, o
       </div>
 
       <div className="rounded-2xl border border-border bg-card p-6">
-        <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-2 text-lg">
+        <div className="flex flex-col gap-3 text-lg">
           {segments.map((seg) => {
             const isSelected = selected.includes(seg.index)
             return (
-              <button
-                key={seg.index}
-                type="button"
-                onClick={() => toggle(seg.index)}
-                className={`appearance-none rounded-md border-0 bg-transparent px-1.5 py-0.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/50 ${
-                  isSelected
-                    ? "bg-status-danger/10 font-semibold text-status-danger line-through decoration-status-danger/70 decoration-2"
-                    : "text-foreground/90 hover:bg-primary/10 hover:text-primary"
-                }`}
-              >
-                {seg.text}
-              </button>
+              <div key={seg.index}>
+                <button
+                  type="button"
+                  onClick={() => toggle(seg.index)}
+                  className={`inline appearance-none rounded-md border-0 bg-transparent px-1.5 py-0.5 leading-loose outline-none transition-colors [box-decoration-break:clone] [-webkit-box-decoration-break:clone] focus-visible:ring-2 focus-visible:ring-primary/50 ${
+                    isSelected
+                      ? "bg-status-danger/10 font-semibold text-status-danger line-through decoration-status-danger/70 decoration-2"
+                      : "text-foreground/90 hover:bg-primary/10 hover:text-primary"
+                  }`}
+                >
+                  {seg.text}
+                </button>
+              </div>
             )
           })}
         </div>

@@ -252,14 +252,35 @@ export default function PromptDebuggerResultPage() {
       </div>
 
       <div className="relative mx-auto max-w-6xl">
-        <div className="mb-6">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <BackButton fallbackUrl="/ai-games/prompt-debugger" />
+          <div className="flex gap-3">
+            <button
+              onClick={() => router.push("/ai-games/prompt-debugger")}
+              className="rounded-2xl border border-border bg-secondary/60 px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+            >
+              Back to Levels
+            </button>
+            <Button onClick={handleContinue} className="gap-2 rounded-2xl font-bold">
+              {leveledUp ? (
+                <>
+                  <ArrowRight className="h-4 w-4" />
+                  Next Challenge
+                </>
+              ) : (
+                <>
+                  <RotateCcw className="h-4 w-4" />
+                  Play Again
+                </>
+              )}
+            </Button>
+          </div>
         </div>
 
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-[32px] border border-border bg-card p-5 shadow-lg md:p-7"
+          className="rounded-[32px] bg-card p-5 shadow-lg md:p-7"
         >
           <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
             <div className="space-y-4">
@@ -348,27 +369,6 @@ export default function PromptDebuggerResultPage() {
                 </SectionCard>
               )}
 
-              <div className="flex gap-3">
-                <button
-                  onClick={() => router.push("/ai-games/prompt-debugger")}
-                  className="flex-1 rounded-2xl border border-border bg-secondary/60 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
-                >
-                  Back to Levels
-                </button>
-                <Button onClick={handleContinue} size="lg" className="flex-1 rounded-2xl font-bold">
-                  {leveledUp ? (
-                    <>
-                      <ArrowRight className="h-4 w-4" />
-                      Next Challenge
-                    </>
-                  ) : (
-                    <>
-                      <RotateCcw className="h-4 w-4" />
-                      Play Again
-                    </>
-                  )}
-                </Button>
-              </div>
             </div>
 
             <div className="space-y-5">
