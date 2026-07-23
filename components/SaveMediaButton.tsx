@@ -157,12 +157,6 @@ export const SaveMediaButton = ({
       }
       // Update user data globally
       await refreshUser();
-      
-      if (user && setUser) {
-        // Fallback for backwards compatibility
-        const updatedUser = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`).then(res => res.json());
-        setUser(updatedUser.user || updatedUser.data);
-      }
 
     } catch (error) {
       console.error(`Error saving ${mediaType}:`, error);

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { track } from "@/lib/analytics";
+import PaymentVerifyingOverlay from "@/components/PaymentVerifyingOverlay";
 
 const ProductCheckout = () => {
     const searchParams = useSearchParams();
@@ -25,6 +26,13 @@ const ProductCheckout = () => {
     const orderIdParam = searchParams.get("orderId");
 
     const [loading, setLoading] = useState(false);
+    // Separate from `loading` (which only disables the Razorpay button): this
+    // drives a full-page overlay for the window between "payment captured" and
+    // "redirected to the success page" — verification does a signature check,
+    // a live Razorpay status call, and several DB writes server-side, so it can
+    // take a couple of seconds. Without this the user is just staring at an
+    // unchanged checkout card with no indication anything is happening.
+    const [verifying, setVerifying] = useState(false);
     const [currentOrderId, setCurrentOrderId] = useState<string | null>(orderIdParam);
 
     const finalAmount = parseFloat(productPrice || "0");
@@ -149,6 +157,7 @@ const ProductCheckout = () => {
                     },
                 },
                 handler: async function (response: any) {
+                    setVerifying(true);
                     try {
                         const data = {
                             orderId,
@@ -156,7 +165,9 @@ const ProductCheckout = () => {
                             razorpay_payment_id: response.razorpay_payment_id,
                             razorpay_signature: response.razorpay_signature,
                         };
-                        toast.loading("Verifying Your Payment...");
+                        // No toast.loading here — the full-page "Verifying your
+                        // payment..." overlay (driven by `verifying`) already covers
+                        // this wait, so a second stacked toast was redundant.
                         const verifyRes = await fetch(
                             `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/verify-product-razorpay`,
                             {
@@ -167,7 +178,6 @@ const ProductCheckout = () => {
                         );
 
                         const verifyData = await verifyRes.json();
-                        toast.dismiss();
 
                         if (verifyRes.ok && verifyData.success) {
                             toast.success("Purchase successful!");
@@ -180,14 +190,19 @@ const ProductCheckout = () => {
                             if (amount) qp.set('amount', String(Number(amount) / 100));
                             if (verifyData.dt) qp.set('dt', String(verifyData.dt));
                             router.push(`/thank-you/product-success?${qp.toString()}`);
+                            // Deliberately leave `verifying` true — the overlay stays up
+                            // until this page unmounts on navigation, instead of
+                            // flashing back to the checkout card for one frame first.
                         } else {
                             toast.error("Payment verification failed");
                             setLoading(false);
+                            setVerifying(false);
                         }
                     } catch (error) {
                         toast.dismiss();
                         toast.error("Payment verification failed");
                         setLoading(false);
+                        setVerifying(false);
                     }
                 },
                 theme: {
@@ -206,6 +221,7 @@ const ProductCheckout = () => {
 
     return (
         <div className="min-h-screen flex items-center justify-center p-4">
+            {verifying && <PaymentVerifyingOverlay />}
             <div className="bg-card border border-border shadow-lg rounded-lg max-w-md w-full p-6 space-y-6">
                 <h1 className="text-2xl font-bold text-secondary-foreground text-center">
                     Product Checkout

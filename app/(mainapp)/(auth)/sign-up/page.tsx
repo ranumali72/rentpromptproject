@@ -20,6 +20,7 @@ import { signIn } from "next-auth/react";
 import { track } from "@/lib/analytics";
 import Image from "next/image";
 import AuthSplitShell from "../AuthSplitShell";
+import { safeInternalPath } from "@/lib/safeRedirect";
 
 type SignUpView = "oauth" | "email-form";
 
@@ -77,7 +78,8 @@ const Page = () => {
   const getRedirectUrl = () => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      return params.get("from") || params.get("redirect") || "/";
+      // Validate to prevent open redirect via ?from= / ?redirect=.
+      return safeInternalPath(params.get("from") || params.get("redirect"));
     }
     return "/";
   };
@@ -169,7 +171,8 @@ const Page = () => {
       if (loginResponse.data.success) {
         toast.success('Account created! Verify your email to receive 10 credits.', { duration: 5000 });
         const params = new URLSearchParams(window.location.search);
-        const redirectUrl = params.get("from") || params.get("redirect") || "/";
+        // Validate to prevent open redirect via ?from= / ?redirect=.
+        const redirectUrl = safeInternalPath(params.get("from") || params.get("redirect"));
         window.location.replace(`/onboarding/welcome?from=${encodeURIComponent(redirectUrl)}`);
       } else {
         toast.success(`Verification email sent to ${email}.`);

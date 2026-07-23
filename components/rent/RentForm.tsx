@@ -46,6 +46,8 @@ import {
   MultiImageUploader,
   SingleFrameUploader,
 } from "@/components/ui/FrameImageUploader";
+import MultiVideoUploader from "@/components/ui/MultiVideoUploader";
+import MultiAudioUploader from "@/components/ui/MultiAudioUploader";
 
 interface RentFormProps {
   rapp: any;
@@ -108,12 +110,13 @@ const RentForm = ({
   const [base64StartFrame, setBase64StartFrame] = useState<string | null>(null);
   const [base64EndFrame, setBase64EndFrame] = useState<string | null>(null);
   const [base64Audio, setBase64Audio] = useState<string | null>(null);
+  const [uploadedAudioFileName, setUploadedAudioFileName] = useState<string | null>(null);
   const [isAudioUploading, setIsAudioUploading] = useState(false);
   const [audioError, setAudioError] = useState<string | null>(null);
   const documentFileInputRef = useRef<HTMLInputElement>(null);
   const [showWarning, setShowWarning] = useState(true);
 
-  // ── Pre-upload image state (images upload immediately on selection) ──
+  // ── Pre-upload image/video/audio state (uploads immediately on selection) ──
   const {
     images: hookImages,
     uploadedImageUrls,
@@ -124,6 +127,16 @@ const RentForm = ({
     files: documentFiles,
     addFiles,
     removeFile,
+    videos: hookVideos,
+    uploadedVideoUrls,
+    addVideos,
+    removeVideo,
+    trimVideos,
+    audios: hookAudios,
+    uploadedAudioUrls,
+    addAudios,
+    removeAudio,
+    trimAudios,
   } = useMediaUploadState();
 
   const isFileUploading = documentFiles.some((f) => f.status === "uploading");
@@ -390,6 +403,7 @@ const RentForm = ({
 
       if (data.success && data.url) {
         setBase64Audio(data.url);
+        setUploadedAudioFileName(file.name);
         toast.success("Audio uploaded successfully.");
       } else {
         throw new Error("Upload failed");
@@ -398,6 +412,7 @@ const RentForm = ({
       console.error("Audio upload error:", error);
       toast.error(`Audio upload failed: ${error.message}`);
       setBase64Audio(null);
+      setUploadedAudioFileName(null);
     } finally {
       setIsAudioUploading(false);
     }
@@ -408,6 +423,13 @@ const RentForm = ({
   ) => {
     const file = e.target.files?.[0] || null;
     if (file) {
+      // The native file picker's `accept="audio/*"` filter is unreliable across
+      // browsers/OSes (e.g. can surface video files) — re-validate here.
+      if (!file.type.startsWith("audio/")) {
+        toast.error(`"${file.name}" is not an audio file.`);
+        e.target.value = "";
+        return;
+      }
       const maxSize = 50 * 1024 * 1024; // 50MB
       if (file.size > maxSize) {
         toast.error("Audio file size must be less than 50MB.");
@@ -417,6 +439,7 @@ const RentForm = ({
       await uploadAudioToR2(file);
     } else {
       setBase64Audio(null);
+      setUploadedAudioFileName(null);
     }
   };
 
@@ -532,17 +555,17 @@ const RentForm = ({
       vidCaps && !vidCaps.optional && (vidCaps.acceptsInput || vidCaps.multipleVideos)
     );
 
-    if (isVidRequired && !base64Video) {
+    if (isVidRequired && !base64Video && uploadedVideoUrls.length === 0) {
       missingInputs.push("at least one video");
     }
 
     // Audio Validation
     const audCaps = rapp?.mediaCapabilities?.audio;
     const isAudRequired = Boolean(
-      audCaps && !audCaps.optional && (audCaps.acceptsInput || audCaps.multipleAudio)
+      audCaps && !audCaps.optional && (audCaps.acceptsInput || audCaps.multipleAudios)
     );
 
-    if (isAudRequired && !base64Audio) {
+    if (isAudRequired && !base64Audio && uploadedAudioUrls.length === 0) {
       missingInputs.push("at least one audio file");
     }
 
@@ -597,18 +620,56 @@ const RentForm = ({
       }
 
       // Build image payload from pre-uploaded CDN URLs (via useMediaUploadState hook)
+      //
+      // Image semantic classification:
+      // - acceptsInput=true (no startFrame/endFrame) on the APP, AND the underlying MODEL
+      //   itself treats `image` as a first-frame anchor (model.mediaCapabilities.image.startFrame=true):
+      //   → reference image, send as `images[]` so the backend routes it to `reference_images`
+      //     in buildReplicateInput (not the `image`/first-frame field).
+      //   Example: Seedance — its `image` param = first-frame, so reference images must go
+      //   to `reference_images` to avoid the "can't combine first-frame with references" error.
+      //
+      // - acceptsInput=true but the MODEL's own `image` IS the reference input (startFrame=false):
+      //   → send as plain `url` so the backend maps url → image (the model's reference param).
+      //   Example: p-video — its `image` param = the reference image, not a first-frame anchor.
+      //
+      // - startFrame=true / endFrame=true on the app → explicit first/last frame, sent via
+      //   `startFrame` / `endFrame` fields (handled by base64StartFrame / base64EndFrame state).
+      const modelImgCaps = (rapp?.model as any)?.mediaCapabilities?.image;
+      const imgIsReference =
+        !!rapp?.mediaCapabilities?.image?.acceptsInput &&
+        !rapp?.mediaCapabilities?.image?.startFrame &&
+        !rapp?.mediaCapabilities?.image?.endFrame &&
+        !!modelImgCaps?.startFrame; // Only if the MODEL's own `image` param = first-frame anchor
+
       const payload = {
         credentials: "include",
         obj: formObject,
-        // Single image: first uploaded CDN URL; multi-image: all URLs
-        ...(uploadedImageUrls.length === 1
-          ? { url: uploadedImageUrls[0] }
-          : {}),
-        ...(uploadedImageUrls.length > 1 ? { images: uploadedImageUrls } : {}),
+        // Image: send as reference (images[]) or as first-frame (url) depending on
+        // the app's mediaCapabilities configuration.
+        ...(uploadedImageUrls.length > 0 && imgIsReference
+          ? { images: uploadedImageUrls }  // reference → `reference_images` in Replicate
+          : uploadedImageUrls.length === 1
+            ? { url: uploadedImageUrls[0] }  // first-frame / single-mode
+            : uploadedImageUrls.length > 1
+              ? { images: uploadedImageUrls }  // multi-image (non-reference path also uses array)
+              : {}),
         ...(base64StartFrame ? { startFrame: base64StartFrame } : {}),
         ...(base64EndFrame ? { endFrame: base64EndFrame } : {}),
-        ...(base64Video ? { video: base64Video } : {}),
-        ...(base64Audio ? { audio: base64Audio } : {}),
+        // Single video: legacy base64Video (single-mode uploader) or the first
+        // hook-uploaded URL; multi-video: all hook-uploaded URLs.
+        ...(uploadedVideoUrls.length === 1
+          ? { video: uploadedVideoUrls[0] }
+          : base64Video
+            ? { video: base64Video }
+            : {}),
+        ...(uploadedVideoUrls.length > 1 ? { videos: uploadedVideoUrls } : {}),
+        ...(uploadedAudioUrls.length === 1
+          ? { audio: uploadedAudioUrls[0] }
+          : base64Audio
+            ? { audio: base64Audio }
+            : {}),
+        ...(uploadedAudioUrls.length > 1 ? { audios: uploadedAudioUrls } : {}),
         // Files: kept as base64 (matching behavior in /generate/ai-chat and model detail pages)
         ...(documentFiles.length > 0 ? { files: documentFiles } : {}),
       };
@@ -1746,12 +1807,12 @@ const RentForm = ({
 
                 {showSingle && (
                   <div className="space-y-2">
-                    <Label className="block text-sm font-semibold text-foreground">
+                    <label className="card-title text-card-foreground font-bold mb-2 block">
                       Image{" "}
                       {isRequiredUI && (
                         <span className="text-red-500">*</span>
                       )}
-                    </Label>
+                    </label>
                     {/* Show upload status or preview if already uploaded */}
                     {hookImages.length > 0 ? (
                       <div className="flex flex-col gap-2">
@@ -1886,17 +1947,42 @@ const RentForm = ({
             const vidCaps = rapp?.mediaCapabilities?.video;
             const isVidEnabled = vidCaps?.acceptsInput || vidCaps?.multipleVideos || vidCaps?.optional;
             if (!isVidEnabled) return null;
+
+            const isVidRequiredUI = Boolean(
+              (vidCaps?.acceptsInput || vidCaps?.multipleVideos) && !vidCaps?.optional,
+            );
+            const showMultiVid = !!vidCaps?.multipleVideos;
+            const showSingleVid = !showMultiVid;
+
             return (
               <div className="space-y-1">
-                <VideoUploader
-                  model={rapp}
-                  base64Video={base64Video}
-                  setBase64Video={(val) => {
-                    setBase64Video(val);
-                    setVideoError(null);
-                  }}
-                  variant="RentForm"
-                />
+                {showSingleVid && (
+                  <VideoUploader
+                    model={rapp}
+                    base64Video={base64Video}
+                    setBase64Video={(val) => {
+                      setBase64Video(val);
+                      setVideoError(null);
+                    }}
+                    variant="RentForm"
+                  />
+                )}
+                {showMultiVid && (
+                  <MultiVideoUploader
+                    maxCount={
+                      vidCaps?.maxInputVideos ||
+                      rapp?.model?.mediaCapabilities?.video?.maxInputVideos ||
+                      3
+                    }
+                    uploadEntries={hookVideos}
+                    onFilesSelect={(files) => {
+                      addVideos(files, rapp);
+                      setVideoError(null);
+                    }}
+                    onRemove={(idx) => removeVideo(idx)}
+                    required={isVidRequiredUI}
+                  />
+                )}
                 {videoError && (
                   <p className="text-xs text-red-500 mt-1">{videoError}</p>
                 )}
@@ -1906,31 +1992,59 @@ const RentForm = ({
 
           {(() => {
             const audCaps = rapp?.mediaCapabilities?.audio;
-            const isAudEnabled = audCaps?.acceptsInput || audCaps?.multipleAudio || audCaps?.optional;
-            const isAudRequiredUI = Boolean((audCaps?.acceptsInput || audCaps?.multipleAudio) && !audCaps?.optional);
+            const isAudEnabled = audCaps?.acceptsInput || audCaps?.multipleAudios || audCaps?.optional;
+            const isAudRequiredUI = Boolean((audCaps?.acceptsInput || audCaps?.multipleAudios) && !audCaps?.optional);
 
             if (!isAudEnabled) return null;
+
+            const showMultiAud = !!audCaps?.multipleAudios;
+            const showSingleAud = !showMultiAud;
+
             return (
               <div className="space-y-2">
-                <Label className="block text-sm font-semibold text-foreground">
-                  Audio{" "}
-                  {isAudRequiredUI && (
-                    <span className="text-red-500">*</span>
-                  )}
-                </Label>
-                <Input
-                  type="file"
-                  name="audio"
-                  accept="audio/*"
-                  onChange={handleAudioFileChange}
-                  className={cn(
-                    "w-full rounded-lg border px-3 py-2 text-sm text-foreground bg-background/40",
-                    audioError ? "border-red-500" : "border-border/60"
-                  )}
-                  placeholder="Add audio"
-                />
-                {isAudioUploading && (
-                  <p className="text-xs text-muted-foreground mt-1">Uploading audio...</p>
+                {showSingleAud && (
+                  <>
+                    <label className="card-title text-card-foreground font-bold mb-2 block">
+                      Audio{" "}
+                      {isAudRequiredUI && (
+                        <span className="text-red-500">*</span>
+                      )}
+                    </label>
+                    <Input
+                      type="file"
+                      name="audio"
+                      accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/x-m4a"
+                      onChange={handleAudioFileChange}
+                      className={cn(
+                        "w-full rounded-lg border px-3 py-2 text-sm text-foreground bg-background/40",
+                        audioError ? "border-red-500" : "border-border/60"
+                      )}
+                      placeholder="Add audio"
+                    />
+                    {isAudioUploading ? (
+                      <p className="text-xs text-muted-foreground mt-1">Uploading audio...</p>
+                    ) : uploadedAudioFileName ? (
+                      <p className="text-xs text-green-500 mt-1">
+                        Uploaded: {uploadedAudioFileName}
+                      </p>
+                    ) : null}
+                  </>
+                )}
+                {showMultiAud && (
+                  <MultiAudioUploader
+                    maxCount={
+                      audCaps?.maxInputAudios ||
+                      rapp?.model?.mediaCapabilities?.audio?.maxInputAudios ||
+                      3
+                    }
+                    uploadEntries={hookAudios}
+                    onFilesSelect={(files) => {
+                      addAudios(files, rapp);
+                      setAudioError(null);
+                    }}
+                    onRemove={(idx) => removeAudio(idx)}
+                    required={isAudRequiredUI}
+                  />
                 )}
                 {audioError && (
                   <p className="text-xs text-red-500 mt-1">{audioError}</p>
@@ -1959,7 +2073,7 @@ const RentForm = ({
 
             return (
               <div className="space-y-2">
-                <Label className="block text-sm font-semibold text-foreground">
+                <label className="card-title text-card-foreground font-bold mb-2 block">
                   Document(s){" "}
                   {((fileCaps?.acceptsInput || fileCaps?.multipleFiles) && !fileCaps?.optional) && (
                     <span className="text-red-500">*</span>
@@ -1969,7 +2083,7 @@ const RentForm = ({
                       ({documentFiles.length}/{maxLimit} uploaded)
                     </span>
                   )}
-                </Label>
+                </label>
                 <input
                   ref={documentFileInputRef}
                   type="file"

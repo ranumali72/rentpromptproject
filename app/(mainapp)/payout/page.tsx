@@ -671,14 +671,21 @@ function PayoutHistoryTab() {
                   <span className="font-semibold text-white">{getAmount(req)}</span> Joules
                 </td>
                 <td className="px-6 py-4 text-right">
-                  <span className={cn(
-                    "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium capitalize",
-                    req.status === 'completed' || req.status === 'processed' ? "bg-green-500/10 text-green-400 border border-green-500/20" :
-                    req.status === 'rejected' || req.status === 'denied' ? "bg-red-500/10 text-red-400 border border-red-500/20" :
-                    "bg-yellow-500/10 text-yellow-400 border border-yellow-500/20"
-                  )}>
-                    {req.status || 'Pending'}
-                  </span>
+                  <div className="flex flex-col items-end gap-1">
+                    <span className={cn(
+                      "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium capitalize",
+                      req.status === 'completed' || req.status === 'processed' ? "bg-green-500/10 text-green-400 border border-green-500/20" :
+                      req.status === 'rejected' || req.status === 'denied' ? "bg-red-500/10 text-red-400 border border-red-500/20" :
+                      "bg-yellow-500/10 text-yellow-400 border border-yellow-500/20"
+                    )}>
+                      {req.status || 'Pending'}
+                    </span>
+                    {req.status === 'denied' && req.denialReason && (
+                      <span className="text-xs text-slate-400 whitespace-normal text-right max-w-[220px]">
+                        Reason: {req.denialReason}
+                      </span>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}

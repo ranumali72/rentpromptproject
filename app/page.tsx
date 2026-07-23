@@ -255,8 +255,7 @@ const Home = () => {
 
 
  {/* <HowSection /> */}
-     
- {/* <Why /> */}
+
       <ProblemSection />
       {/* <Testimonials /> */}
       <FloatingIconsSection />

@@ -66,15 +66,15 @@ interface ChatInputAreaProps {
   setPinnedContexts: React.Dispatch<React.SetStateAction<any[]>>;
   // ── Media (legacy flat arrays for display) ──
   attachedImages: string[];
-  attachedVideo: string | null;
-  attachedAudio: string | null;
+  attachedVideos: string[];
+  attachedAudios: string[];
   attachedFiles: { name: string; type: string; data: string }[];
   startFrame: string | null;
   endFrame: string | null;
   // ── Rich upload entry state ──
   imageUploadEntries?: MediaUploadEntry[];
-  videoUploadEntry?: MediaUploadEntry | null;
-  audioUploadEntry?: MediaUploadEntry | null;
+  videoUploadEntries?: MediaUploadEntry[];
+  audioUploadEntries?: MediaUploadEntry[];
   fileUploadEntries?: AttachedFileEntry[];
   startFrameEntry?: MediaUploadEntry | null;
   endFrameEntry?: MediaUploadEntry | null;
@@ -85,15 +85,15 @@ interface ChatInputAreaProps {
   // Keyed by the entry's stable `_abortKey`, not its position in the list —
   // positions shift as disabled/compatible media is filtered by model switches.
   onRemoveImage?: (key: string) => void;
-  onRemoveVideo?: () => void;
-  onRemoveAudio?: () => void;
+  onRemoveVideo?: (key: string) => void;
+  onRemoveAudio?: (key: string) => void;
   onRemoveFile?: (key: string) => void;
   onRemoveStartFrame?: () => void;
   onRemoveEndFrame?: () => void;
   // ── Retry callbacks (from hook) ──
   onRetryImage?: (idx: number) => void;
-  onRetryVideo?: () => void;
-  onRetryAudio?: () => void;
+  onRetryVideo?: (idx: number) => void;
+  onRetryAudio?: (idx: number) => void;
   onRetryStartFrame?: () => void;
   onRetryEndFrame?: () => void;
   selectedModel: any;
@@ -375,14 +375,14 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   pinnedContexts,
   setPinnedContexts,
   attachedImages,
-  attachedVideo,
-  attachedAudio,
+  attachedVideos = [],
+  attachedAudios = [],
   attachedFiles = [],
   startFrame,
   endFrame,
   imageUploadEntries = [],
-  videoUploadEntry,
-  audioUploadEntry,
+  videoUploadEntries = [],
+  audioUploadEntries = [],
   fileUploadEntries = [],
   startFrameEntry,
   endFrameEntry,
@@ -1307,6 +1307,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
         ref={videoFileInputRef}
         className="hidden"
         accept="video/mp4,video/quicktime,.mp4,.mov"
+        multiple={selectedModel?.mediaCapabilities?.video?.multipleVideos}
         onChange={onVideoFileChange}
       />
       <input
@@ -1315,6 +1316,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
         ref={audioFileInputRef}
         onChange={onAudioFileChange}
         accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/x-m4a"
+        multiple={selectedModel?.mediaCapabilities?.audio?.multipleAudios}
       />
       <input
         type="file"
@@ -1644,8 +1646,8 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 
             {/* Attached images + video + audio + frames */}
             {(attachedImages.length > 0 ||
-              attachedVideo ||
-              attachedAudio ||
+              attachedVideos.length > 0 ||
+              attachedAudios.length > 0 ||
               isUploadingVideo ||
               isUploadingAudio ||
               attachedFiles.length > 0 ||
@@ -1813,137 +1815,161 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     </div>
                   );
                 })}
-                {attachedVideo &&
-                  (() => {
-                    const isVideoDisabled = videoUploadEntry?.disabled === true;
-                    return (
-                      <div className="relative flex-shrink-0 group/vid">
-                        <video
-                          src={attachedVideo}
-                          className={cn(
-                            "h-14 w-20 object-cover rounded-2xl border shadow-sm shadow-black/30 bg-black",
-                            isVideoDisabled
-                              ? "border-white/10 opacity-40"
-                              : videoUploadEntry?.status === "failed"
-                                ? "border-red-500/60"
-                                : videoUploadEntry?.status === "uploading"
-                                  ? "border-violet-500/40 opacity-70"
-                                  : "border-violet-500/40",
-                          )}
-                          muted
-                        />
-                        {/* Disabled overlay — pointer-events-none so remove button works */}
-                        {isVideoDisabled && (
-                          <Tooltip>
-                            <div className="absolute inset-0 flex items-center justify-center bg-black/70 rounded-2xl pointer-events-none">
-                              <TooltipTrigger asChild>
-                                <span className="cursor-help pointer-events-auto">
-                                  <X className="w-4 h-4 text-white/60" />
-                                </span>
-                              </TooltipTrigger>
-                            </div>
-                            <TooltipContent
-                              side="top"
-                              sideOffset={6}
-                              className="text-xs max-w-[180px] text-center"
-                            >
-                              Not supported by this model.
-                            </TooltipContent>
-                          </Tooltip>
+                {attachedVideos.map((vid, idx) => {
+                  const entry = videoUploadEntries[idx];
+                  const isVideoDisabled = entry?.disabled === true;
+                  return (
+                    <div key={entry?._abortKey ?? idx} className="relative flex-shrink-0 group/vid">
+                      <video
+                        src={vid}
+                        className={cn(
+                          "h-14 w-20 object-cover rounded-2xl border shadow-sm shadow-black/30 bg-black",
+                          isVideoDisabled
+                            ? "border-white/10 opacity-40"
+                            : entry?.status === "failed"
+                              ? "border-red-500/60"
+                              : entry?.status === "uploading"
+                                ? "border-violet-500/40 opacity-70"
+                                : "border-violet-500/40",
                         )}
-                        {/* Remove button — always visible on hover, z-10 to stay above overlay */}
+                        muted
+                      />
+                      {/* Disabled overlay — pointer-events-none so remove button works */}
+                      {isVideoDisabled && (
+                        <Tooltip>
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/70 rounded-2xl pointer-events-none">
+                            <TooltipTrigger asChild>
+                              <span className="cursor-help pointer-events-auto">
+                                <X className="w-4 h-4 text-white/60" />
+                              </span>
+                            </TooltipTrigger>
+                          </div>
+                          <TooltipContent
+                            side="top"
+                            sideOffset={6}
+                            className="text-xs max-w-[180px] text-center"
+                          >
+                            Not supported by this model.
+                          </TooltipContent>
+                        </Tooltip>
+                      )}
+                      {/* Failed: retry button */}
+                      {!isVideoDisabled && entry?.status === "failed" && (
                         <button
-                          onClick={() =>
-                            onRemoveVideo ? onRemoveVideo() : undefined
-                          }
-                          className="absolute -top-1 -right-1 z-10 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/vid:opacity-100 transition-opacity"
+                          onClick={() => onRetryVideo?.(idx)}
+                          className="absolute bottom-0.5 right-0.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow-md hover:bg-red-600 transition-colors"
+                          title="Retry upload"
                         >
-                          <X className="w-2.5 h-2.5" />
+                          <RefreshCw className="w-3 h-3" />
                         </button>
-                        {!isVideoDisabled && (
-                          <>
-                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                              <div className="w-5 h-5 rounded-full bg-black/50 flex items-center justify-center">
-                                <Video className="w-2.5 h-2.5 text-white" />
-                              </div>
+                      )}
+                      {/* Remove button — always visible on hover, z-10 to stay above overlay */}
+                      <button
+                        onClick={() =>
+                          onRemoveVideo && entry
+                            ? onRemoveVideo(entry._abortKey)
+                            : undefined
+                        }
+                        className="absolute -top-1 -right-1 z-10 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/vid:opacity-100 transition-opacity"
+                      >
+                        <X className="w-2.5 h-2.5" />
+                      </button>
+                      {!isVideoDisabled && (
+                        <>
+                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <div className="w-5 h-5 rounded-full bg-black/50 flex items-center justify-center">
+                              <Video className="w-2.5 h-2.5 text-white" />
                             </div>
-                            {isUploadingVideo && (
-                              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
-                                <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
-                              </div>
-                            )}
-                            {videoUploadEntry?.status === "uploaded" &&
-                              videoUploadEntry?.uploadedUrl && (
-                                <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none">
-                                  <CheckCircle2 className="w-2.5 h-2.5 text-white" />
-                                </div>
-                              )}
-                          </>
-                        )}
-                      </div>
-                    );
-                  })()}
-                {attachedAudio &&
-                  (() => {
-                    const isAudioDisabled = audioUploadEntry?.disabled === true;
-                    return (
-                      <div className="relative flex-shrink-0 group/aud">
-                        <div
-                          className={cn(
-                            "h-14 w-20 rounded-2xl border flex items-center justify-center shadow-sm shadow-black/30",
-                            isAudioDisabled
-                              ? "border-white/10 bg-black opacity-40"
+                          </div>
+                          {entry?.status === "uploading" && (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
+                              <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
+                            </div>
+                          )}
+                          {entry?.status === "uploaded" && entry?.uploadedUrl && (
+                            <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none">
+                              <CheckCircle2 className="w-2.5 h-2.5 text-white" />
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+                {attachedAudios.map((aud, idx) => {
+                  const entry = audioUploadEntries[idx];
+                  const isAudioDisabled = entry?.disabled === true;
+                  return (
+                    <div key={entry?._abortKey ?? idx} className="relative flex-shrink-0 group/aud">
+                      <div
+                        className={cn(
+                          "h-14 w-20 rounded-2xl border flex items-center justify-center shadow-sm shadow-black/30",
+                          isAudioDisabled
+                            ? "border-white/10 bg-black opacity-40"
+                            : entry?.status === "failed"
+                              ? "border-red-500/60 bg-black"
                               : "border-orange-500/40 bg-black",
-                          )}
-                        >
-                          <Music className="w-5 h-5 text-orange-400" />
-                        </div>
-                        {/* Disabled overlay — pointer-events-none so remove button works */}
-                        {isAudioDisabled && (
-                          <Tooltip>
-                            <div className="absolute inset-0 flex items-center justify-center bg-black/70 rounded-2xl pointer-events-none">
-                              <TooltipTrigger asChild>
-                                <span className="cursor-help pointer-events-auto">
-                                  <X className="w-4 h-4 text-white/60" />
-                                </span>
-                              </TooltipTrigger>
-                            </div>
-                            <TooltipContent
-                              side="top"
-                              sideOffset={6}
-                              className="text-xs max-w-[180px] text-center"
-                            >
-                              Not supported by this model.
-                            </TooltipContent>
-                          </Tooltip>
                         )}
-                        {/* Remove button — always visible on hover, z-10 to stay above overlay */}
-                        <button
-                          onClick={() =>
-                            onRemoveAudio ? onRemoveAudio() : undefined
-                          }
-                          className="absolute -top-1 -right-1 z-10 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/aud:opacity-100 transition-opacity"
-                        >
-                          <X className="w-2.5 h-2.5" />
-                        </button>
-                        {!isAudioDisabled && (
-                          <>
-                            {isUploadingAudio && (
-                              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
-                                <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
-                              </div>
-                            )}
-                            {audioUploadEntry?.status === "uploaded" &&
-                              audioUploadEntry?.uploadedUrl && (
-                                <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none">
-                                  <CheckCircle2 className="w-2.5 h-2.5 text-white" />
-                                </div>
-                              )}
-                          </>
-                        )}
+                      >
+                        <Music className="w-5 h-5 text-orange-400" />
                       </div>
-                    );
-                  })()}
+                      {/* Disabled overlay — pointer-events-none so remove button works */}
+                      {isAudioDisabled && (
+                        <Tooltip>
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/70 rounded-2xl pointer-events-none">
+                            <TooltipTrigger asChild>
+                              <span className="cursor-help pointer-events-auto">
+                                <X className="w-4 h-4 text-white/60" />
+                              </span>
+                            </TooltipTrigger>
+                          </div>
+                          <TooltipContent
+                            side="top"
+                            sideOffset={6}
+                            className="text-xs max-w-[180px] text-center"
+                          >
+                            Not supported by this model.
+                          </TooltipContent>
+                        </Tooltip>
+                      )}
+                      {/* Failed: retry button */}
+                      {!isAudioDisabled && entry?.status === "failed" && (
+                        <button
+                          onClick={() => onRetryAudio?.(idx)}
+                          className="absolute bottom-0.5 right-0.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow-md hover:bg-red-600 transition-colors"
+                          title="Retry upload"
+                        >
+                          <RefreshCw className="w-3 h-3" />
+                        </button>
+                      )}
+                      {/* Remove button — always visible on hover, z-10 to stay above overlay */}
+                      <button
+                        onClick={() =>
+                          onRemoveAudio && entry
+                            ? onRemoveAudio(entry._abortKey)
+                            : undefined
+                        }
+                        className="absolute -top-1 -right-1 z-10 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover/aud:opacity-100 transition-opacity"
+                      >
+                        <X className="w-2.5 h-2.5" />
+                      </button>
+                      {!isAudioDisabled && (
+                        <>
+                          {entry?.status === "uploading" && (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
+                              <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
+                            </div>
+                          )}
+                          {entry?.status === "uploaded" && entry?.uploadedUrl && (
+                            <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none">
+                              <CheckCircle2 className="w-2.5 h-2.5 text-white" />
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
                 {attachedFiles.map((file, idx) => {
                   const fEntry = fileUploadEntries[idx];
                   const fStatus = fEntry?.status ?? "uploaded";
@@ -2505,8 +2531,8 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 
             {/* Attached media previews */}
             {(attachedImages.length > 0 ||
-              attachedVideo ||
-              attachedAudio ||
+              attachedVideos.length > 0 ||
+              attachedAudios.length > 0 ||
               isUploadingVideo ||
               isUploadingAudio ||
               attachedFiles.length > 0 ||
@@ -2669,131 +2695,131 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     </div>
                   );
                 })}
-                {attachedVideo &&
-                  (() => {
-                    const isMVideoDisabled =
-                      videoUploadEntry?.disabled === true;
-                    return (
-                      <div className="relative flex-shrink-0">
-                        <video
-                          src={attachedVideo}
-                          className={cn(
-                            "h-14 w-20 object-cover rounded-2xl border bg-black shadow-sm shadow-black/30",
-                            isMVideoDisabled
-                              ? "border-white/10 opacity-40"
-                              : "border-violet-500/40",
-                          )}
-                          muted
-                        />
-                        {isMVideoDisabled ? (
-                          <Tooltip>
-                            <div className="absolute inset-0 flex items-center justify-center bg-black/70 rounded-2xl pointer-events-none">
-                              <TooltipTrigger asChild>
-                                <span className="cursor-help pointer-events-auto">
-                                  <X className="w-4 h-4 text-white/60" />
-                                </span>
-                              </TooltipTrigger>
-                            </div>
-                            <TooltipContent
-                              side="top"
-                              sideOffset={6}
-                              className="text-xs max-w-[180px] text-center"
-                            >
-                              Not supported by this model.
-                            </TooltipContent>
-                          </Tooltip>
-                        ) : (
-                          <>
-                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                              <div className="w-6 h-6 rounded-full bg-black/50 flex items-center justify-center">
-                                <Video className="w-3 h-3 text-white" />
-                              </div>
-                            </div>
-                            {isUploadingVideo && (
-                              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
-                                <Loader2 className="w-4 h-4 text-white animate-spin" />
-                              </div>
-                            )}
-                            {videoUploadEntry?.status === "uploaded" &&
-                              videoUploadEntry?.uploadedUrl && (
-                                <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none shadow-sm shadow-black/40 border-[0.5px] border-white/20">
-                                  <CheckCircle2 className="w-3 h-3 text-white" />
-                                </div>
-                              )}
-                          </>
+                {attachedVideos.map((vid, idx) => {
+                  const entry = videoUploadEntries[idx];
+                  const isMVideoDisabled = entry?.disabled === true;
+                  return (
+                    <div key={entry?._abortKey ?? idx} className="relative flex-shrink-0">
+                      <video
+                        src={vid}
+                        className={cn(
+                          "h-14 w-20 object-cover rounded-2xl border bg-black shadow-sm shadow-black/30",
+                          isMVideoDisabled
+                            ? "border-white/10 opacity-40"
+                            : "border-violet-500/40",
                         )}
-                        {/* Remove button — always rendered, z-10 to stay above overlay */}
-                        <button
-                          onClick={() =>
-                            onRemoveVideo ? onRemoveVideo() : undefined
-                          }
-                          className="absolute -top-1.5 -right-1.5 z-10 bg-destructive text-white rounded-full p-1 shadow-lg ring-2 ring-background active:scale-90 transition-transform"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </div>
-                    );
-                  })()}
-                {attachedAudio &&
-                  (() => {
-                    const isMAutdioDisabled =
-                      audioUploadEntry?.disabled === true;
-                    return (
-                      <div className="relative flex-shrink-0">
-                        <div
-                          className={cn(
-                            "h-14 w-20 rounded-2xl border flex items-center justify-center shadow-sm shadow-black/30",
-                            isMAutdioDisabled
-                              ? "border-white/10 bg-black opacity-40"
-                              : "border-orange-500/40 bg-black",
-                          )}
-                        >
-                          <Music className="w-6 h-6 text-orange-400" />
-                        </div>
-                        {isMAutdioDisabled ? (
-                          <Tooltip>
-                            <div className="absolute inset-0 flex items-center justify-center bg-black/70 rounded-2xl pointer-events-none">
-                              <TooltipTrigger asChild>
-                                <span className="cursor-help pointer-events-auto">
-                                  <X className="w-4 h-4 text-white/60" />
-                                </span>
-                              </TooltipTrigger>
+                        muted
+                      />
+                      {isMVideoDisabled ? (
+                        <Tooltip>
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/70 rounded-2xl pointer-events-none">
+                            <TooltipTrigger asChild>
+                              <span className="cursor-help pointer-events-auto">
+                                <X className="w-4 h-4 text-white/60" />
+                              </span>
+                            </TooltipTrigger>
+                          </div>
+                          <TooltipContent
+                            side="top"
+                            sideOffset={6}
+                            className="text-xs max-w-[180px] text-center"
+                          >
+                            Not supported by this model.
+                          </TooltipContent>
+                        </Tooltip>
+                      ) : (
+                        <>
+                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <div className="w-6 h-6 rounded-full bg-black/50 flex items-center justify-center">
+                              <Video className="w-3 h-3 text-white" />
                             </div>
-                            <TooltipContent
-                              side="top"
-                              sideOffset={6}
-                              className="text-xs max-w-[180px] text-center"
-                            >
-                              Not supported by this model.
-                            </TooltipContent>
-                          </Tooltip>
-                        ) : (
-                          <>
-                            {isUploadingAudio && (
-                              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
-                                <Loader2 className="w-4 h-4 text-white animate-spin" />
-                              </div>
-                            )}
-                            {audioUploadEntry?.status === "uploaded" &&
-                              audioUploadEntry?.uploadedUrl && (
-                                <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none shadow-sm shadow-black/40 border-[0.5px] border-white/20">
-                                  <CheckCircle2 className="w-3 h-3 text-white" />
-                                </div>
-                              )}
-                          </>
+                          </div>
+                          {entry?.status === "uploading" && (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
+                              <Loader2 className="w-4 h-4 text-white animate-spin" />
+                            </div>
+                          )}
+                          {entry?.status === "uploaded" && entry?.uploadedUrl && (
+                            <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none shadow-sm shadow-black/40 border-[0.5px] border-white/20">
+                              <CheckCircle2 className="w-3 h-3 text-white" />
+                            </div>
+                          )}
+                        </>
+                      )}
+                      {/* Remove button — always rendered, z-10 to stay above overlay */}
+                      <button
+                        onClick={() =>
+                          onRemoveVideo && entry
+                            ? onRemoveVideo(entry._abortKey)
+                            : undefined
+                        }
+                        className="absolute -top-1.5 -right-1.5 z-10 bg-destructive text-white rounded-full p-1 shadow-lg ring-2 ring-background active:scale-90 transition-transform"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  );
+                })}
+                {attachedAudios.map((aud, idx) => {
+                  const entry = audioUploadEntries[idx];
+                  const isMAudioDisabled = entry?.disabled === true;
+                  return (
+                    <div key={entry?._abortKey ?? idx} className="relative flex-shrink-0">
+                      <div
+                        className={cn(
+                          "h-14 w-20 rounded-2xl border flex items-center justify-center shadow-sm shadow-black/30",
+                          isMAudioDisabled
+                            ? "border-white/10 bg-black opacity-40"
+                            : "border-orange-500/40 bg-black",
                         )}
-                        {/* Remove button — always rendered, z-10 to stay above overlay */}
-                        <button
-                          onClick={() =>
-                            onRemoveAudio ? onRemoveAudio() : undefined
-                          }
-                          className="absolute -top-1.5 -right-1.5 z-10 bg-destructive text-white rounded-full p-1 shadow-lg ring-2 ring-background active:scale-90 transition-transform"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
+                      >
+                        <Music className="w-6 h-6 text-orange-400" />
                       </div>
-                    );
-                  })()}
+                      {isMAudioDisabled ? (
+                        <Tooltip>
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/70 rounded-2xl pointer-events-none">
+                            <TooltipTrigger asChild>
+                              <span className="cursor-help pointer-events-auto">
+                                <X className="w-4 h-4 text-white/60" />
+                              </span>
+                            </TooltipTrigger>
+                          </div>
+                          <TooltipContent
+                            side="top"
+                            sideOffset={6}
+                            className="text-xs max-w-[180px] text-center"
+                          >
+                            Not supported by this model.
+                          </TooltipContent>
+                        </Tooltip>
+                      ) : (
+                        <>
+                          {entry?.status === "uploading" && (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
+                              <Loader2 className="w-4 h-4 text-white animate-spin" />
+                            </div>
+                          )}
+                          {entry?.status === "uploaded" && entry?.uploadedUrl && (
+                            <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none shadow-sm shadow-black/40 border-[0.5px] border-white/20">
+                              <CheckCircle2 className="w-3 h-3 text-white" />
+                            </div>
+                          )}
+                        </>
+                      )}
+                      {/* Remove button — always rendered, z-10 to stay above overlay */}
+                      <button
+                        onClick={() =>
+                          onRemoveAudio && entry
+                            ? onRemoveAudio(entry._abortKey)
+                            : undefined
+                        }
+                        className="absolute -top-1.5 -right-1.5 z-10 bg-destructive text-white rounded-full p-1 shadow-lg ring-2 ring-background active:scale-90 transition-transform"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  );
+                })}
                 {attachedFiles.map((file, idx) => {
                   const mfEntry = fileUploadEntries[idx];
                   const mfDisabled = mfEntry?.disabled === true;

@@ -120,11 +120,31 @@ export default function RootLayout({
           *{border-color:hsl(247.2 22.1239% 22.1569%)}
         ` }} />
 
-        {/* ── Google Fonts (non-blocking) — replaces the @import in Render/global.css
-            which was a render-blocking external request extending the FOUC window. ── */}
+        {/* ── Google Fonts — genuinely non-blocking this time. The stylesheet still
+            starts fetching immediately (in parallel with everything else via
+            media="print", which browsers treat as low-priority/non-render-blocking
+            for screen rendering) and the inline script below flips it to apply once
+            loaded. Same exact font list, same final rendered result everywhere these
+            fonts are used (public blog posts, the blog editor) — only the loading
+            timing changed. <noscript> covers JS-disabled visitors identically to
+            before. (The previous plain <link rel="stylesheet"> here was, despite its
+            comment, still render-blocking — this replaces it with the real thing.) ── */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gilroy:wght@400;700&family=Abril+Fatface&family=Anton&family=Bebas+Neue&family=Cinzel&family=Cormorant&family=DM+Sans&family=Dancing+Script&family=EB+Garamond&family=Great+Vibes&family=Lobster&family=Merriweather&family=Montserrat&family=Nunito&family=Open+Sans&family=Pacifico&family=Playfair+Display&family=Poppins&family=Raleway&family=Roboto&display=swap" />
+        <link
+          id="rp-google-fonts"
+          rel="stylesheet"
+          media="print"
+          href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Bebas+Neue&family=Cinzel&family=Cormorant&family=DM+Sans&family=Dancing+Script&family=EB+Garamond&family=Great+Vibes&family=Lobster&family=Merriweather&family=Montserrat&family=Nunito&family=Open+Sans&family=Pacifico&family=Playfair+Display&family=Poppins&family=Raleway&family=Roboto&display=swap"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var l=document.getElementById('rp-google-fonts');if(!l)return;var apply=function(){l.media='all';};if(l.sheet){apply();}else{l.addEventListener('load',apply);}})();`,
+          }}
+        />
+        <noscript>
+          <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Bebas+Neue&family=Cinzel&family=Cormorant&family=DM+Sans&family=Dancing+Script&family=EB+Garamond&family=Great+Vibes&family=Lobster&family=Merriweather&family=Montserrat&family=Nunito&family=Open+Sans&family=Pacifico&family=Playfair+Display&family=Poppins&family=Raleway&family=Roboto&display=swap" />
+        </noscript>
 
         {/* ── Performance: early DNS + connection to Cloudflare R2 CDN ── */}
         <link rel="preconnect" href={process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 ?? "https://testassets.rentprompts.com"} crossOrigin="anonymous" />

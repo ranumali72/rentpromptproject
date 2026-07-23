@@ -1,5 +1,5 @@
-import ProductPageSkeleton from "@/components/ProductPageSkeleton";
+import DetailPageSkeleton from "@/components/DetailPageSkeleton";
 
 export default function Loading() {
-  return <ProductPageSkeleton />;
+  return <DetailPageSkeleton variant="product" />;
 }
