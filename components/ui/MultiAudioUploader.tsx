@@ -4,7 +4,12 @@ import { useState } from "react";
 import { X, Music, RefreshCw } from "lucide-react";
 import { MediaUploadEntry } from "@/hooks/useMediaUploadState";
 
-const AUDIO_ACCEPT = "audio/mpeg,audio/wav,audio/ogg,audio/x-m4a,audio/*";
+// No trailing `audio/*` wildcard: on some browser/OS combos a wildcard main-type
+// filter is interpreted loosely enough to surface video files in the picker too.
+// `handleChange`/`handleDrop` below still re-validate via `file.type`, so this is
+// belt-and-suspenders — but keeping the accept list itself precise avoids
+// confusing users with selectable-but-rejected files in the dialog.
+const AUDIO_ACCEPT = "audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/x-m4a";
 
 /**
  * MultiAudioUploader

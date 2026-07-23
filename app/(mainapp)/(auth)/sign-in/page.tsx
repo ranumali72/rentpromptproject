@@ -20,6 +20,7 @@ import { User } from "@/server/payload-types";
 import { signIn } from "next-auth/react";
 import AuthSplitShell from "../AuthSplitShell";
 import { track } from "@/lib/analytics";
+import { safeInternalPath } from "@/lib/safeRedirect";
 
 type AuthView = "oauth" | "email-form";
 
@@ -49,7 +50,10 @@ const SignInContent = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [, setUser] = useState<User | null>(null);
-  const redirectTo = searchParams.get("from") || "/";
+  // Validate the ?from= target so we never open-redirect to an external/phishing
+  // URL. Falls back to "/" for anything that isn't a same-origin path or a
+  // rentprompts/colabro host.
+  const redirectTo = safeInternalPath(searchParams.get("from"));
   const encodedCredentials = searchParams.get("credentials");
   const authError = searchParams.get("error");
   const errorEmail = searchParams.get("email");
@@ -141,46 +145,17 @@ const SignInContent = () => {
   ) => {
     setIsLoading(true);
     try {
-      let res = await fetch("/api/auth/login", {
+      // The entire login + legacy-password-migration sequence runs server-side in
+      // /api/auth/oauth-login (a Pages API route, never bundled to the client) so
+      // no migration secret is exposed in the browser.
+      const res = await fetch("/api/auth/oauth-login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password: providerId }),
+        body: JSON.stringify({ email, providerId, userId }),
       });
-      let data = await res.json();
+      const data = await res.json();
 
-      if (!res.ok) {
-        const LEGACY_PASSWORD = 'R8f$2nZx&9pQ@6jT!mD';
-        res = await fetch("/api/auth/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password: LEGACY_PASSWORD }),
-        });
-        data = await res.json();
-
-        if (res.ok) {
-          try {
-            const token = data.token;
-            await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${data.data.id}`, {
-              method: 'PATCH',
-              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-              body: JSON.stringify({ password: providerId }),
-            });
-            await fetch(`${process.env.NEXT_PUBLIC_API_PREFIX}/account/password`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email, new_password: providerId, repeat_new_password: providerId }),
-            });
-          } catch (migrationError) {
-            console.error('Migration error:', migrationError);
-          }
-        } else {
-          toast.error("Email or password is incorrect");
-          setIsLoading(false);
-          return;
-        }
-      }
-
-      if (!res.ok) {
+      if (!res.ok || data?.success === false) {
         toast.error(data?.message || "Authentication failed");
         setIsLoading(false);
         return;

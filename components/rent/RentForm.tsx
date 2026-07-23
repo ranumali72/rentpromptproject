@@ -423,6 +423,13 @@ const RentForm = ({
   ) => {
     const file = e.target.files?.[0] || null;
     if (file) {
+      // The native file picker's `accept="audio/*"` filter is unreliable across
+      // browsers/OSes (e.g. can surface video files) — re-validate here.
+      if (!file.type.startsWith("audio/")) {
+        toast.error(`"${file.name}" is not an audio file.`);
+        e.target.value = "";
+        return;
+      }
       const maxSize = 50 * 1024 * 1024; // 50MB
       if (file.size > maxSize) {
         toast.error("Audio file size must be less than 50MB.");
@@ -613,14 +620,40 @@ const RentForm = ({
       }
 
       // Build image payload from pre-uploaded CDN URLs (via useMediaUploadState hook)
+      //
+      // Image semantic classification:
+      // - acceptsInput=true (no startFrame/endFrame) on the APP, AND the underlying MODEL
+      //   itself treats `image` as a first-frame anchor (model.mediaCapabilities.image.startFrame=true):
+      //   → reference image, send as `images[]` so the backend routes it to `reference_images`
+      //     in buildReplicateInput (not the `image`/first-frame field).
+      //   Example: Seedance — its `image` param = first-frame, so reference images must go
+      //   to `reference_images` to avoid the "can't combine first-frame with references" error.
+      //
+      // - acceptsInput=true but the MODEL's own `image` IS the reference input (startFrame=false):
+      //   → send as plain `url` so the backend maps url → image (the model's reference param).
+      //   Example: p-video — its `image` param = the reference image, not a first-frame anchor.
+      //
+      // - startFrame=true / endFrame=true on the app → explicit first/last frame, sent via
+      //   `startFrame` / `endFrame` fields (handled by base64StartFrame / base64EndFrame state).
+      const modelImgCaps = (rapp?.model as any)?.mediaCapabilities?.image;
+      const imgIsReference =
+        !!rapp?.mediaCapabilities?.image?.acceptsInput &&
+        !rapp?.mediaCapabilities?.image?.startFrame &&
+        !rapp?.mediaCapabilities?.image?.endFrame &&
+        !!modelImgCaps?.startFrame; // Only if the MODEL's own `image` param = first-frame anchor
+
       const payload = {
         credentials: "include",
         obj: formObject,
-        // Single image: first uploaded CDN URL; multi-image: all URLs
-        ...(uploadedImageUrls.length === 1
-          ? { url: uploadedImageUrls[0] }
-          : {}),
-        ...(uploadedImageUrls.length > 1 ? { images: uploadedImageUrls } : {}),
+        // Image: send as reference (images[]) or as first-frame (url) depending on
+        // the app's mediaCapabilities configuration.
+        ...(uploadedImageUrls.length > 0 && imgIsReference
+          ? { images: uploadedImageUrls }  // reference → `reference_images` in Replicate
+          : uploadedImageUrls.length === 1
+            ? { url: uploadedImageUrls[0] }  // first-frame / single-mode
+            : uploadedImageUrls.length > 1
+              ? { images: uploadedImageUrls }  // multi-image (non-reference path also uses array)
+              : {}),
         ...(base64StartFrame ? { startFrame: base64StartFrame } : {}),
         ...(base64EndFrame ? { endFrame: base64EndFrame } : {}),
         // Single video: legacy base64Video (single-mode uploader) or the first
@@ -1774,12 +1807,12 @@ const RentForm = ({
 
                 {showSingle && (
                   <div className="space-y-2">
-                    <Label className="card-title text-card-foreground font-bold mb-2 block">
+                    <label className="card-title text-card-foreground font-bold mb-2 block">
                       Image{" "}
                       {isRequiredUI && (
                         <span className="text-red-500">*</span>
                       )}
-                    </Label>
+                    </label>
                     {/* Show upload status or preview if already uploaded */}
                     {hookImages.length > 0 ? (
                       <div className="flex flex-col gap-2">
@@ -1971,16 +2004,16 @@ const RentForm = ({
               <div className="space-y-2">
                 {showSingleAud && (
                   <>
-                    <Label className="card-title text-card-foreground font-bold mb-2 block">
+                    <label className="card-title text-card-foreground font-bold mb-2 block">
                       Audio{" "}
                       {isAudRequiredUI && (
                         <span className="text-red-500">*</span>
                       )}
-                    </Label>
+                    </label>
                     <Input
                       type="file"
                       name="audio"
-                      accept="audio/*"
+                      accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/x-m4a"
                       onChange={handleAudioFileChange}
                       className={cn(
                         "w-full rounded-lg border px-3 py-2 text-sm text-foreground bg-background/40",
@@ -2040,7 +2073,7 @@ const RentForm = ({
 
             return (
               <div className="space-y-2">
-                <Label className="card-title text-card-foreground font-bold mb-2 block">
+                <label className="card-title text-card-foreground font-bold mb-2 block">
                   Document(s){" "}
                   {((fileCaps?.acceptsInput || fileCaps?.multipleFiles) && !fileCaps?.optional) && (
                     <span className="text-red-500">*</span>
@@ -2050,7 +2083,7 @@ const RentForm = ({
                       ({documentFiles.length}/{maxLimit} uploaded)
                     </span>
                   )}
-                </Label>
+                </label>
                 <input
                   ref={documentFileInputRef}
                   type="file"

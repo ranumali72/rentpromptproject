@@ -2474,6 +2474,19 @@ export const MultiGenChatbot = ({
                     toast.error(data.error || "Generation failed");
                     setIsGenerating(false);
 
+                    // A "preview" event may have already added an assistant
+                    // message optimistically (instant low-res/temp preview)
+                    // before the later permanent-upload/moderation step failed.
+                    // Without this, that message is left in the chat forever
+                    // pointing at a URL that never resolves — a broken-image
+                    // icon with the full success toolbar (download/share/
+                    // publish) still attached. Remove it, same as the other
+                    // two error paths in this function already do.
+                    if (assistantMessage) {
+                      setMessages((prev) => prev.slice(0, -1));
+                      assistantMessage = null;
+                    }
+
                     // Fail background generation notification
                     if (backgroundGenIdRef.current) {
                       failBackgroundGeneration(
@@ -2872,12 +2885,15 @@ export const MultiGenChatbot = ({
           return null;
         };
 
-        // For R2 URLs or external URLs, use the download proxy to bypass CORS
-        if (
-          url.includes("rentprompts.com") ||
-          url.includes("pub-") ||
-          url.includes("r2.")
-        ) {
+        // Any real network URL (our own R2/CDN, or an external AI provider's
+        // CDN like Replicate/Fal/OpenRouter/OpenAI) needs the proxy: the
+        // anchor `download` attribute is silently ignored by the browser for
+        // cross-origin URLs, so without this the tab just navigates to the
+        // raw provider link instead of downloading. Only data:/blob: URIs
+        // (already same-origin, handled below) skip the proxy — the proxy's
+        // own allowlist (app/api/download-proxy/route.ts) is what actually
+        // decides which external hosts are permitted.
+        if (url.startsWith("http://") || url.startsWith("https://")) {
           try {
             const proxyUrl = `/api/download-proxy?url=${encodeURIComponent(url)}`;
             const response = await fetch(proxyUrl);

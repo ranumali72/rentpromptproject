@@ -8,6 +8,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { track } from "@/lib/analytics";
+import { safeInternalPath } from "@/lib/safeRedirect";
 
 // Cutoff date for onboarding - only users created on/after this date should see onboarding
 const ONBOARDING_CUTOFF_DATE = new Date('2025-12-19T00:00:00');
@@ -35,7 +36,7 @@ const OnboardingWelcomePage = () => {
           if (userData.onboardingCompleted === true) {
             // User already completed onboarding - redirect to original URL or home
             toast.info("You've already completed onboarding");
-            const returnUrl = searchParams?.get('from') || "/";
+            const returnUrl = safeInternalPath(searchParams?.get('from'));
             router.push(returnUrl);
             return;
           }
@@ -61,7 +62,7 @@ const OnboardingWelcomePage = () => {
   const handleOnboardingComplete = () => {
     // toast.success("Thanks for your time, Welcome to RentPrompts! 🎉");
     track('ONBOARDING_COMPLETED', { source_page: '/onboarding/welcome' });
-    const returnUrl = searchParams?.get('from') || "/";
+    const returnUrl = safeInternalPath(searchParams?.get('from'));
     router.push(returnUrl);
   };
 

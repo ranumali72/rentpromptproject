@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { track } from "@/lib/analytics";
+import { sanitizeRichText } from "@/lib/sanitizeHtml";
 import { useRouter, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import TopHeader from "@/components/ui/topheader";
@@ -203,7 +204,7 @@ const LivePreviewCard = ({
             <div
               className="ql-editor text-[13px] font-medium text-white/50 leading-relaxed px-0 py-0"
               style={{ padding: 0 }}
-              dangerouslySetInnerHTML={{ __html: formData.description }}
+              dangerouslySetInnerHTML={{ __html: sanitizeRichText(formData.description) }}
             />
           </div>
         ) : (

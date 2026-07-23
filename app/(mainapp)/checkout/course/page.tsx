@@ -119,13 +119,15 @@ const CourseCheckout = () => {
             return;
           }
 
-          // Course has materials, redirect to success page
           const titleParam = encodeURIComponent(packageName || "Course");
+          const dtParam = data.downloadToken
+            ? `&dt=${encodeURIComponent(data.downloadToken)}`
+            : "";
           const nextUrl = `/thank-you/course-success?orderId=${
             data.order?.id
           }&title=${titleParam}${
             userEmail ? `&email=${encodeURIComponent(userEmail)}` : ""
-          }&alreadySent=${data.pdfAlreadySent ? "true" : "false"}`;
+          }&alreadySent=${data.pdfAlreadySent ? "true" : "false"}${dtParam}`;
           router.push(nextUrl);
           return;
         }
@@ -139,11 +141,16 @@ const CourseCheckout = () => {
         ) {
           toast.success(data.message || "Successfully enrolled in course!");
           const titleParam = encodeURIComponent(packageName || "Course");
+          // Free / 100%-discount fulfilment returns a signed token so guest
+          // buyers get the on-page download restored.
+          const dtParam = data.downloadToken
+            ? `&dt=${encodeURIComponent(data.downloadToken)}`
+            : "";
           const nextUrl = `/thank-you/course-success?orderId=${
             data.order.id
           }&title=${titleParam}${
             userEmail ? `&email=${encodeURIComponent(userEmail)}` : ""
-          }&alreadySent=false`;
+          }&alreadySent=false${dtParam}`;
           router.push(nextUrl);
           return;
         }
@@ -273,6 +280,10 @@ const CourseCheckout = () => {
               toast.success("Enrollment successful!");
               const qp = new URLSearchParams({ orderId: String(orderId) });
               if (userEmail) qp.set("email", String(userEmail));
+              // Thread the signed download token so guest (no-session) buyers can
+              // fetch the on-page download; registered users rely on the session.
+              if (verifyData.downloadToken)
+                qp.set("dt", String(verifyData.downloadToken));
               router.replace(`/thank-you/course-success?${qp.toString()}`);
             } else {
               toast.error("Payment verification failed");

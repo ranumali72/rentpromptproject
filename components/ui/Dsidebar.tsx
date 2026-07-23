@@ -17,7 +17,6 @@ import { Icons } from "../Icons";
 import { toast } from "sonner";
 
 import { Sidebar, SidebarBody, SidebarLink } from "./siderbar";
-import { useUser } from "@/provider/User";
 import { useAuth } from "@/app/hooks/use-auth";
 import { useRouter } from "next/navigation";
 import { FaHouseUser } from "react-icons/fa";
@@ -26,7 +25,6 @@ import { useSidebarStore } from "@/lib/store/sidebarStore";
 export function SidebarComponent() {
   // const [open, setOpen] = useState(false);
   const { isOpen, setSidebar } = useSidebarStore();
-  const user = useUser();
   const { signOut } = useAuth();
   const router = useRouter();
 

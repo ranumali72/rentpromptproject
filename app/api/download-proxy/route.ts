@@ -81,19 +81,31 @@ function guessExtension(contentType: string, fallbackUrl: string): string {
 }
 
 export async function GET(request: NextRequest) {
-  // Abuse prevention: only serve requests that originate from our own app.
-  // Postman / external scripts either send no Referer or a foreign one.
-  // Browser navigation from our pages always sends a Referer matching our host.
-  // The strict URL allowlist below is the primary SSRF guard regardless.
-  const host = request.headers.get("host") ?? "";
+  // Abuse prevention: REQUIRE the request to originate from our own app. A
+  // trusted request must carry an Origin OR Referer header whose *parsed*
+  // hostname exactly matches our own host, or is (a sub-domain of)
+  // rentprompts.com / rentprompts.ai. A missing header (scripted /
+  // server-to-server callers) or a foreign one is rejected. We compare parsed
+  // URL hostnames — never substring `.includes()`, which is spoofable by e.g.
+  // `evil-rentprompts.com.attacker.net`. The strict destination-URL allowlist
+  // below remains the primary SSRF guard.
+  const hostHeader = (request.headers.get("host") ?? "").toLowerCase();
+  const ownHost = hostHeader.split(":")[0]; // strip port for hostname comparison
   const referer = request.headers.get("referer") ?? "";
   const origin = request.headers.get("origin") ?? "";
-  const isOwnRequest =
-    !referer ||                                    // direct navigation / link.click()
-    referer.includes(host) ||                      // same-host browser tab
-    referer.includes("rentprompts.com") ||         // production domain
-    origin.includes(host) ||
-    origin.includes("rentprompts.com");
+
+  const isTrustedSource = (value: string): boolean => {
+    if (!value) return false;
+    try {
+      const hostname = new URL(value).hostname.toLowerCase();
+      if (ownHost && hostname === ownHost) return true;
+      return /(^|\.)rentprompts\.(com|ai)$/.test(hostname);
+    } catch {
+      return false;
+    }
+  };
+
+  const isOwnRequest = isTrustedSource(origin) || isTrustedSource(referer);
   if (!isOwnRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
