@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Compass, Eye, Flame, Heart, Star } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -396,14 +397,60 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     }
   };
 
+  // Performance: the card's Link uses the default (viewport-only, shell-only)
+  // prefetch, so clicking into a detail page pays its full data-fetch cost at
+  // click time even after a long hover — but eagerly full-prefetching every
+  // visible card (there can be dozens on one screen) would multiply uncached
+  // per-user backend calls (rating/likes) across cards nobody clicks. Hover
+  // *intent* (a brief dwell, not just entering the viewport) is a strong click
+  // predictor with a much smaller blast radius: only upgrade to a full prefetch
+  // for cards the user is actually considering. Once earned it stays on (not
+  // reset on mouse-leave) so drifting off and clicking later still benefits.
+  //
+  // The imperative router.prefetch(href, {kind:'full'}) call below is the part
+  // that actually does the work: next/link's own viewport-based AUTO prefetch
+  // (which already fires for every in-viewport card) populates an internal
+  // dedup cache keyed only on the URL, not the prefetch kind — so merely
+  // flipping the Link's `prefetch` prop from undefined to `true` gets silently
+  // deduped away in the common "hover then click without leaving" case and
+  // never actually upgrades to a full/data prefetch. Calling router.prefetch
+  // directly bypasses that dedup path. `kind:'full'` isn't part of Next's
+  // public useRouter() type (only exported internally as the PrefetchKind
+  // enum), so it's passed as a plain string with a narrow cast rather than
+  // importing from Next's internal module path.
+  const router = useRouter();
+  const [hasPrefetchIntent, setHasPrefetchIntent] = useState(false);
+  const hoverIntentTimerRef = useRef<ReturnType<typeof setTimeout>>();
+
+  useEffect(() => {
+    return () => clearTimeout(hoverIntentTimerRef.current);
+  }, []);
+
   // Handle mouse enter for hover effect
   const handleMouseEnter = () => {
     setIsHovered(true);
+    // Respect the browser's Data Saver preference — a user who has explicitly
+    // asked their device to minimize data usage should never have this extra
+    // fetch happen on their behalf, even though it only fires on real hover
+    // intent. The hover CSS effect above still runs either way; only the
+    // network-touching prefetch is skipped. `connection` is a non-standard
+    // Network Information API not yet in TS's DOM lib, hence the cast.
+    const saveData = (navigator as any)?.connection?.saveData === true;
+    if (saveData) return;
+    hoverIntentTimerRef.current = setTimeout(() => {
+      setHasPrefetchIntent(true);
+      // "full" matches Next's internal PrefetchKind.FULL string value; cast
+      // avoids importing the enum from Next's internal (non-public) module path.
+      if (href) {
+        router.prefetch(href, { kind: "full" } as any);
+      }
+    }, 150);
   };
 
   // Handle mouse leave for hover effect
   const handleMouseLeave = () => {
     setIsHovered(false);
+    clearTimeout(hoverIntentTimerRef.current);
   };
 
   // Dynamic border color for featured cards
@@ -533,7 +580,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
-        <Link href={href} className="block">
+        <Link href={href} className="block" prefetch={hasPrefetchIntent ? true : undefined}>
           {/* Image Container - 75% of card height */}
           <Card
             key={id}
@@ -666,19 +713,23 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               </Tooltip>
               {imageFillMode === "blur" ? (
                 <>
-                  {/* Blurred Background */}
+                  {/* Blurred Background — fills the tile edge-to-edge behind the real image */}
                   <Image
                     src={currentImage || "./placeholder.svg"}
                     alt={name}
                     fill
                     className="object-cover blur-xl scale-110 opacity-60"
                   />
-                  {/* Main Image */}
+                  {/* Main Image — products: shown whole (no crop) on top of the
+                      blurred backdrop. Every other content type (workshops, AI
+                      apps, models, blogs, ...) keeps its original behavior
+                      untouched, scoped via the same isProduct signal this file
+                      already uses elsewhere (e.g. like-collection routing). */}
                   <Image
                     src={currentImage || "./placeholder.svg"}
                     alt={name}
                     fill
-                    className="z-10 aaabbcc"
+                    className={cn("z-10", isProduct ? "object-contain" : "object-fill")}
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   />
                 </>
@@ -688,8 +739,11 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   alt={name}
                   fill
                   className={cn(
-                    "object-fill",
-                    !fullHeightImage && "rounded-3xl ddddff",
+                    // Products: crop-to-fill (no stretch). Everything else:
+                    // unchanged from its original stretch-to-fill behavior —
+                    // this fix is scoped to products only.
+                    isProduct ? "object-cover" : "object-fill",
+                    !fullHeightImage && "rounded-3xl",
                   )}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />

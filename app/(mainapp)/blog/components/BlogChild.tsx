@@ -151,6 +151,7 @@ const BlogChild = () => {
       options: [
         { label: "All", value: "all", checked: true },
         { label: "Featured", value: "isFeatured", checked: false },
+        { label: "Most liked", value: "likes", checked: false },
       ],
     },
     {
@@ -382,6 +383,8 @@ const BlogChild = () => {
     switch (sortingString) {
       case "isFeatured":
         return "Featured";
+      case "likes":
+        return "Most liked";
       case "createdAt":
         return "Latest";
       default:
@@ -546,6 +549,26 @@ const BlogChild = () => {
                 }}
               >
                 Latest
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setSortingString("likes");
+                  setFilters((prev) =>
+                    prev.map((section) =>
+                      section.title === "Sort By"
+                        ? {
+                            ...section,
+                            options: section.options.map((opt) => ({
+                              ...opt,
+                              checked: opt.value === "likes",
+                            })),
+                          }
+                        : section
+                    )
+                  );
+                }}
+              >
+                Most liked
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { track } from "@/lib/analytics";
+import PaymentVerifyingOverlay from "@/components/PaymentVerifyingOverlay";
 
 const ProductCheckout = () => {
     const searchParams = useSearchParams();
@@ -21,6 +22,18 @@ const ProductCheckout = () => {
     const userName = searchParams.get("userName");
     const userEmail = searchParams.get("userEmail");
     const userPhone = searchParams.get("userPhone");
+    const enrollmentIdParam = searchParams.get("enrollmentId");
+    const orderIdParam = searchParams.get("orderId");
+
+    const [loading, setLoading] = useState(false);
+    // Separate from `loading` (which only disables the Razorpay button): this
+    // drives a full-page overlay for the window between "payment captured" and
+    // "redirected to the success page" — verification does a signature check,
+    // a live Razorpay status call, and several DB writes server-side, so it can
+    // take a couple of seconds. Without this the user is just staring at an
+    // unchanged checkout card with no indication anything is happening.
+    const [verifying, setVerifying] = useState(false);
+    const [currentOrderId, setCurrentOrderId] = useState<string | null>(orderIdParam);
 
     const finalAmount = parseFloat(productPrice || "0");
 
@@ -51,41 +64,60 @@ const ProductCheckout = () => {
     };
 
     const displayRazorpay = async () => {
+        if (loading) return; // guard against double-click / double-tap re-entrancy
+        setLoading(true);
+
         try {
             await loadRazorpayScript();
 
-            // Create product order first
-            const orderRes = await fetch(
-                `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/create-product-order/${productId}`,
-                {
-                    method: "POST",
-                    credentials: "include",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        name: userName,
-                        email: userEmail,
-                        phone: userPhone,
-                    }),
+            let orderId = currentOrderId;
+
+            if (!orderId) {
+                // Create product order when user clicks "Pay with Razorpay"
+                const orderRes = await fetch(
+                    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/create-product-order/${productId}`,
+                    {
+                        method: "POST",
+                        credentials: "include",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            name: userName,
+                            email: userEmail,
+                            phone: userPhone,
+                            enrollmentId: enrollmentIdParam,
+                        }),
+                    }
+                );
+
+                const orderData = await orderRes.json();
+
+                if (!orderData.success) {
+                    toast.error(orderData.error || "Failed to create order");
+                    setLoading(false);
+                    return;
                 }
-            );
 
-            const orderData = await orderRes.json();
+                // If free product, redirect to success page
+                if (!orderData.paymentDetails?.requiresPayment) {
+                    toast.success("Product purchased successfully!");
+                    const titleParam = encodeURIComponent(productName || 'Product');
+                    const dtParam = orderData.dt ? `&dt=${encodeURIComponent(orderData.dt)}` : '';
+                    const nextUrl = `/thank-you/product-success?orderId=${orderData.order?.id}&productId=${productId}&title=${titleParam}${userEmail ? `&email=${encodeURIComponent(userEmail)}` : ''}${dtParam}`;
+                    return router.push(nextUrl);
+                }
 
-            if (!orderData.success) {
-                toast.error(orderData.error || "Failed to create order");
-                return;
-            }
+                orderId = orderData.order.id;
+                setCurrentOrderId(orderId);
 
-            // If free product, redirect to success page
-            if (!orderData.paymentDetails?.requiresPayment) {
-                toast.success("Product purchased successfully!");
-                const titleParam = encodeURIComponent(productName || 'Product');
-                const nextUrl = `/thank-you/product-success?orderId=${orderData.order?.id}&productId=${productId}&title=${titleParam}${userEmail ? `&email=${encodeURIComponent(userEmail)}` : ''}`;
-                return router.push(nextUrl);
+                // Persist the order id in the URL so a page reload, or a retry
+                // after the Razorpay popup is dismissed, reuses this same order
+                // instead of creating a new one.
+                const nextParams = new URLSearchParams(searchParams.toString());
+                nextParams.set("orderId", orderId as string);
+                router.replace(`/checkout/product?${nextParams.toString()}`);
             }
 
             // Initialize Razorpay payment for paid product
-            const orderId = orderData.order.id;
             const initRes = await fetch(
                 `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/init-product-razorpay/${orderId}`,
                 {
@@ -98,6 +130,7 @@ const ProductCheckout = () => {
 
             if (!initRes.ok || !initData.success) {
                 toast.error("Failed to initialize payment");
+                setLoading(false);
                 return;
             }
 
@@ -115,7 +148,16 @@ const ProductCheckout = () => {
                     email: userEmail,
                     contact: userPhone,
                 },
+                modal: {
+                    // Popup closed without paying — re-enable the button so a retry
+                    // reuses this same order (via currentOrderId) instead of
+                    // creating a duplicate.
+                    ondismiss: () => {
+                        setLoading(false);
+                    },
+                },
                 handler: async function (response: any) {
+                    setVerifying(true);
                     try {
                         const data = {
                             orderId,
@@ -123,7 +165,9 @@ const ProductCheckout = () => {
                             razorpay_payment_id: response.razorpay_payment_id,
                             razorpay_signature: response.razorpay_signature,
                         };
-                        toast.loading("Verifying Your Payment...");
+                        // No toast.loading here — the full-page "Verifying your
+                        // payment..." overlay (driven by `verifying`) already covers
+                        // this wait, so a second stacked toast was redundant.
                         const verifyRes = await fetch(
                             `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/verify-product-razorpay`,
                             {
@@ -134,7 +178,6 @@ const ProductCheckout = () => {
                         );
 
                         const verifyData = await verifyRes.json();
-                        toast.dismiss();
 
                         if (verifyRes.ok && verifyData.success) {
                             toast.success("Purchase successful!");
@@ -145,13 +188,21 @@ const ProductCheckout = () => {
                             // amount is in paise (Razorpay) — pass rupees so the
                             // success page's Meta Purchase carries real value.
                             if (amount) qp.set('amount', String(Number(amount) / 100));
+                            if (verifyData.dt) qp.set('dt', String(verifyData.dt));
                             router.push(`/thank-you/product-success?${qp.toString()}`);
+                            // Deliberately leave `verifying` true — the overlay stays up
+                            // until this page unmounts on navigation, instead of
+                            // flashing back to the checkout card for one frame first.
                         } else {
                             toast.error("Payment verification failed");
+                            setLoading(false);
+                            setVerifying(false);
                         }
                     } catch (error) {
                         toast.dismiss();
                         toast.error("Payment verification failed");
+                        setLoading(false);
+                        setVerifying(false);
                     }
                 },
                 theme: {
@@ -164,11 +215,13 @@ const ProductCheckout = () => {
         } catch (error) {
             console.error("Razorpay error:", error);
             toast.error("Failed to initialize payment");
+            setLoading(false);
         }
     };
 
     return (
         <div className="min-h-screen flex items-center justify-center p-4">
+            {verifying && <PaymentVerifyingOverlay />}
             <div className="bg-card border border-border shadow-lg rounded-lg max-w-md w-full p-6 space-y-6">
                 <h1 className="text-2xl font-bold text-secondary-foreground text-center">
                     Product Checkout
@@ -212,8 +265,9 @@ const ProductCheckout = () => {
 
                 <div className="space-y-4">
                     <button
-                        className="w-full bg-blue-600 text-white py-3 rounded-lg flex items-center justify-center space-x-2 hover:bg-blue-700 transition"
+                        className="w-full bg-blue-600 text-white py-3 rounded-lg flex items-center justify-center space-x-2 hover:bg-blue-700 transition disabled:opacity-60 disabled:cursor-not-allowed"
                         onClick={displayRazorpay}
+                        disabled={loading}
                     >
                         <Image
                             src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/razorpay logo.png`}
@@ -222,7 +276,7 @@ const ProductCheckout = () => {
                             height={24}
                             className="w-6 h-6"
                         />
-                        <span>Pay with Razorpay</span>
+                        <span>{loading ? "Processing..." : "Pay with Razorpay"}</span>
                     </button>
                 </div>
 

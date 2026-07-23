@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { getQueryClient } from '@/lib/queryClient';
 import { AuthProvider, useAuth } from '@/app/context/AuthContext';
 import { UserProvider, useUser } from '@/app/context/UserContext';
 import { NotificationProvider } from '@/app/context/NotificationContext';
@@ -16,13 +17,17 @@ export const Providers: React.FC<{
   children: React.ReactNode;
   initialUser?: any;
 }> = ({ children, initialUser }) => {
-  const [queryClient] = useState(() => new QueryClient());
+  // useState's initializer runs once per component instance (not per render),
+  // so this still returns the SAME browser-cached client across re-renders on
+  // the client, while getQueryClient() itself guarantees a fresh instance for
+  // any server-side render pass — see lib/queryClient.ts.
+  const [queryClient] = useState(() => getQueryClient());
 
   return (
-    <SessionProvider>
-      <AuthProvider>
-        <UserProvider initialUser={initialUser}>
-          <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={queryClient}>
+      <SessionProvider>
+        <AuthProvider>
+          <UserProvider initialUser={initialUser}>
             <NotificationProvider>
               <AuthModalProvider>
                 <PointerEventsGuard />
@@ -32,10 +37,10 @@ export const Providers: React.FC<{
                 <TokenExpirationChecker>{children}</TokenExpirationChecker>
               </AuthModalProvider>
             </NotificationProvider>
-          </QueryClientProvider>
-        </UserProvider>
-      </AuthProvider>
-    </SessionProvider>
+          </UserProvider>
+        </AuthProvider>
+      </SessionProvider>
+    </QueryClientProvider>
   );
 };
 

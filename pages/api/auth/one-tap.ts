@@ -67,7 +67,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   try {
     const checkRes = await fetch(
       `${PAYLOAD_URL}/api/users/get-by-email?email=${encodeURIComponent(email)}`,
-      { headers: { 'Content-Type': 'application/json' } },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          // Trusted server-to-server call — bypasses the backend's per-IP
+          // lookup limit so high login volume isn't 429'd into duplicate accounts.
+          'x-internal-secret': process.env.INTERNAL_API_SECRET || '',
+        },
+      },
     );
 
     if (checkRes.ok) {
@@ -108,7 +115,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     try {
       const createRes = await fetch(`${PAYLOAD_URL}/api/users?depth=0`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          // Trusted server-to-server call — required so the backend's
+          // create-time field guard (added for the Users.ts mass-assignment
+          // fix) lets this OAuth signup set role/coinBalance/isVerified.
+          // Without this header those fields silently strip to their safe
+          // defaults (coinBalance:0, role:'user', isVerified:false), which
+          // would drop the 10-coin welcome bonus for every OAuth signup.
+          'x-internal-secret': process.env.INTERNAL_API_SECRET || '',
+        },
         body: JSON.stringify({
           email,
           password: oauthPassword,

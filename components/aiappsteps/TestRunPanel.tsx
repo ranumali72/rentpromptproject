@@ -13,6 +13,7 @@ import {
   Globe,
   Hash,
   Loader2,
+  Music,
   Pencil,
   Share2,
   Sparkles,
@@ -88,16 +89,19 @@ interface Props {
         acceptsInput?: boolean;
         optional?: boolean;
         multipleVideos?: boolean;
+        maxInputVideos?: number;
       };
       audio?: {
         acceptsInput?: boolean;
         optional?: boolean;
         multipleAudios?: boolean;
+        maxInputAudios?: number;
       };
       file?: {
         acceptsInput?: boolean;
         optional?: boolean;
         multipleFiles?: boolean;
+        maxInputFiles?: number;
       };
     };
     image?: string;
@@ -105,8 +109,7 @@ interface Props {
     endFrameImage?: string;
     multipleImagesData?: string[];
     video?: string;
-    multipleVideosData?: string[];
-    audioInput?: string;
+    audio?: string;
     files?: { name: string; type: string; data: string }[];
     key?: string;
     totalCost?: number;
@@ -154,28 +157,36 @@ const TestRunPanel: React.FC<Props> = ({
   const {
     images,
     video: videoUpload,
+    videos,
     audio: audioUpload,
+    audios,
     files: documentFiles,
     startFrame,
     endFrame,
     isAnyUploading,
     hasAnyFailed,
     uploadedImageUrls,
+    uploadedVideoUrls,
+    uploadedAudioUrls,
     addImages,
     addStartFrame: setStartFrameImage,
     addEndFrame: setEndFrameImage,
     addVideo: setVideoFile,
+    addVideos,
     addAudio: setAudioFileInput,
+    addAudios,
     addFiles,
     removeImage,
     removeFile,
     removeStartFrame: clearStartFrame,
     removeEndFrame: clearEndFrame,
-    removeVideo: clearVideo,
-    removeAudio: clearAudio,
+    removeVideo,
+    removeAudio,
     clearImages,
     trimImages,
     trimFiles,
+    trimVideos,
+    trimAudios,
     clearAll,
   } = useMediaUploadState();
 
@@ -190,6 +201,8 @@ const TestRunPanel: React.FC<Props> = ({
   const startFrameRef = useRef<HTMLInputElement>(null);
   const endFrameRef = useRef<HTMLInputElement>(null);
   const multiImgRef = useRef<HTMLInputElement>(null);
+  const multiVidRef = useRef<HTMLInputElement>(null);
+  const multiAudRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLInputElement>(null);
 
@@ -198,12 +211,18 @@ const TestRunPanel: React.FC<Props> = ({
   // ── Mode flags — derived from formData so they're always current ────────────
   const isMultiImageEnabled = !!formData.mediaCapabilities?.image?.multipleImages;
   const isMultiFileEnabled = !!formData.mediaCapabilities?.file?.multipleFiles;
+  const isMultiVideoEnabled = !!formData.mediaCapabilities?.video?.multipleVideos;
+  const isMultiAudioEnabled = !!formData.mediaCapabilities?.audio?.multipleAudios;
 
   // Refs give the effects stale-closure-safe access to the current arrays
   const imagesRef = useRef(images);
   imagesRef.current = images;
   const documentFilesRef = useRef(documentFiles);
   documentFilesRef.current = documentFiles;
+  const videosRef = useRef(videos);
+  videosRef.current = videos;
+  const audiosRef = useRef(audios);
+  audiosRef.current = audios;
 
   // When the creator unchecks "Multi Image Input", trim down to one image immediately
   useEffect(() => {
@@ -220,6 +239,22 @@ const TestRunPanel: React.FC<Props> = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isMultiFileEnabled]);
+
+  // When the creator unchecks "Multi Video Input", trim down to one video immediately
+  useEffect(() => {
+    if (!isMultiVideoEnabled && videosRef.current.length > 1) {
+      trimVideos(1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMultiVideoEnabled]);
+
+  // When the creator unchecks "Multi Audio Input", trim down to one audio immediately
+  useEffect(() => {
+    if (!isMultiAudioEnabled && audiosRef.current.length > 1) {
+      trimAudios(1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMultiAudioEnabled]);
 
   // Messages we author ourselves are already user-friendly — pass them through as-is.
   const FRIENDLY_ERRORS = useMemo(
@@ -447,9 +482,14 @@ const TestRunPanel: React.FC<Props> = ({
 
     const mVid = selectedModel?.mediaCapabilities?.video;
     const fVid = formData?.mediaCapabilities?.video;
+    // The fVid second-clause only applies when the model itself doesn't offer optional video;
+    // if the model supports optional video, fVid.optional=false means "creator disabled it" (not required).
     const vidRequired =
       (mVid && !mVid.optional && (mVid.acceptsInput || mVid.multipleVideos)) ||
-      (fVid && !fVid.optional && (fVid.acceptsInput || fVid.multipleVideos));
+      (!mVid?.optional &&
+        fVid &&
+        !fVid.optional &&
+        (fVid.acceptsInput || fVid.multipleVideos));
 
     if (vidRequired && !videoUpload?.uploadedUrl) {
       missingInputs.push("a video");
@@ -457,9 +497,14 @@ const TestRunPanel: React.FC<Props> = ({
 
     const mAud = selectedModel?.mediaCapabilities?.audio;
     const fAud = formData?.mediaCapabilities?.audio;
+    // The fAud second-clause only applies when the model itself doesn't offer optional audio;
+    // if the model supports optional audio, fAud.optional=false means "creator disabled it" (not required).
     const audRequired =
       (mAud && !mAud.optional && (mAud.acceptsInput || mAud.multipleAudios)) ||
-      (fAud && !fAud.optional && (fAud.acceptsInput || fAud.multipleAudios));
+      (!mAud?.optional &&
+        fAud &&
+        !fAud.optional &&
+        (fAud.acceptsInput || fAud.multipleAudios));
 
     if (audRequired && !audioUpload?.uploadedUrl) {
       missingInputs.push("audio");
@@ -517,9 +562,28 @@ const TestRunPanel: React.FC<Props> = ({
     const effectiveImageUrls = isMultiImageEnabled
       ? uploadedImageUrls
       : uploadedImageUrls.slice(0, 1);
+    const effectiveVideoUrls = isMultiVideoEnabled
+      ? uploadedVideoUrls
+      : uploadedVideoUrls.slice(0, 1);
+    const effectiveAudioUrls = isMultiAudioEnabled
+      ? uploadedAudioUrls
+      : uploadedAudioUrls.slice(0, 1);
     const effectiveDocumentFiles = isMultiFileEnabled
       ? documentFiles
       : documentFiles.slice(0, 1);
+    // Image semantic classification — mirrors RentForm.tsx's `imgIsReference`.
+    // When the app exposes image as a plain (non-frame) input AND the underlying
+    // MODEL treats its own `image` param as a first-frame anchor (e.g. Seedance),
+    // even a single uploaded image must go through `images[]` so the backend
+    // routes it to `reference_images` instead of the first-frame `image` field —
+    // otherwise Seedance rejects it when combined with reference video/audio.
+    const testRunModelImgCaps = selectedModel?.mediaCapabilities?.image;
+    const testRunAppImgCaps = formData?.mediaCapabilities?.image;
+    const imgIsReference =
+      !!testRunAppImgCaps?.acceptsInput &&
+      !testRunAppImgCaps?.startFrame &&
+      !testRunAppImgCaps?.endFrame &&
+      !!testRunModelImgCaps?.startFrame;
     const payload = {
       promptRaw: formData.prompt,
       systemPromptRaw: formData.systemprompt,
@@ -530,13 +594,33 @@ const TestRunPanel: React.FC<Props> = ({
       settingsRaw: formData.settings,
       modelId: formData.model,
       keyRaw: formData.key || "test",
-      // Only pass exactly the requested media once to prevent backend duplication
-      image: effectiveImageUrls.length === 1 ? effectiveImageUrls[0] : "",
-      images: effectiveImageUrls.length > 1 ? effectiveImageUrls : [],
-      startFrameImage: startFrame?.uploadedUrl || "",
-      endFrameImage: endFrame?.uploadedUrl || "",
-      video: videoUpload?.uploadedUrl || "",
-      audioInput: audioUpload?.uploadedUrl || "",
+      // Only pass exactly the requested media once to prevent backend duplication.
+      // Field names here must match runRapp.ts's ReqData interface exactly.
+      //
+      // IMPORTANT: never send empty strings for optional fields — the backend's
+      // buildReplicateInput uses `??` (nullish coalescing) which treats "" as a
+      // real value, causing empty startFrame/endFrame to silently override the
+      // actual uploaded image URL with an empty string (dropping the image).
+      // Reference images (imgIsReference) always go through `images[]` — even a
+      // single one — so the backend can route them to `reference_images` instead
+      // of the first-frame `image` field. Otherwise, use the singular `image`
+      // field for single images so models like p-video (whose `image` param IS
+      // the reference input) receive it as expected.
+      ...(effectiveImageUrls.length > 0 && imgIsReference
+        ? { images: effectiveImageUrls }
+        : effectiveImageUrls.length === 1
+          ? { image: effectiveImageUrls[0] }
+          : effectiveImageUrls.length > 1
+            ? { images: effectiveImageUrls }
+            : {}),
+      // Only include startFrame/endFrame when they carry a real URL — never send
+      // empty strings, which would be treated as truthy by `??` in buildReplicateInput.
+      ...(startFrame?.uploadedUrl ? { startFrame: startFrame.uploadedUrl } : {}),
+      ...(endFrame?.uploadedUrl ? { endFrame: endFrame.uploadedUrl } : {}),
+      ...(effectiveVideoUrls.length === 1 ? { video: effectiveVideoUrls[0] } : {}),
+      ...(effectiveVideoUrls.length > 1 ? { videos: effectiveVideoUrls } : {}),
+      ...(effectiveAudioUrls.length === 1 ? { audio: effectiveAudioUrls[0] } : {}),
+      ...(effectiveAudioUrls.length > 1 ? { audios: effectiveAudioUrls } : {}),
 
       // Pass the complete AttachedFileEntry object array, exactly matching /generate/ai-chat
       files: effectiveDocumentFiles,
@@ -681,73 +765,11 @@ const TestRunPanel: React.FC<Props> = ({
     aUrl?: string,
     streamUsage?: Record<string, number>,
   ) => {
-    try {
-      const type = formData.type;
-      const authH = {
-        "Content-Type": "application/json",
-        ...(jwt ? { Authorization: `JWT ${jwt}` } : {}),
-      };
-
-      const hasUsageBasedPricing =
-        ((type === "text" || type === "vision") &&
-          (Number(formData.inputTokenRate) > 0 ||
-            Number(formData.outputTokenRate) > 0)) ||
-        (type === "image" && Number(formData.baseImageRate) > 0) ||
-        ((type === "audio" || type === "video") &&
-          Number(formData.costPerSecond) > 0);
-
-      if (!hasUsageBasedPricing) {
-        await fetch(`${BACKEND}/api/purchaseGenerateText`, {
-          method: "POST",
-          body: JSON.stringify({ modelId: formData.model }),
-          headers: authH,
-          credentials: "include",
-        });
-        return;
-      }
-
-      let usageObj: Record<string, any> = {};
-
-      if (
-        (type === "text" || type === "vision") &&
-        (Number(formData.inputTokenRate) > 0 ||
-          Number(formData.outputTokenRate) > 0)
-      ) {
-        // Token-based: use counts from SSE stream's usage event; fall back to prompt length estimate
-        usageObj = {
-          inputTokens:
-            streamUsage?.inputTokens ||
-            streamUsage?.input_tokens ||
-            Math.ceil((formData.prompt?.length || 0) / 4),
-          outputTokens:
-            streamUsage?.outputTokens || streamUsage?.output_tokens || 0,
-        };
-      } else if (type === "image" && Number(formData.baseImageRate) > 0) {
-        const w =
-          Number(formData.settings?.width) ||
-          Number(formData.settings?.image_width) ||
-          1024;
-        const h =
-          Number(formData.settings?.height) ||
-          Number(formData.settings?.image_height) ||
-          1024;
-        usageObj = { width: w, height: h };
-      } else if (
-        (type === "audio" || type === "video") &&
-        Number(formData.costPerSecond) > 0
-      ) {
-        const mediaUrl = vUrl || aUrl;
-        const rawDur = mediaUrl ? await getDuration(mediaUrl) : 0;
-        usageObj = { duration: type === "video" ? Math.round(rawDur) : rawDur };
-      }
-
-      await fetch(`${BACKEND}/api/purchaseGenerateUsageBased`, {
-        method: "POST",
-        body: JSON.stringify({ modelId: formData.model, usage: usageObj }),
-        headers: authH,
-        credentials: "include",
-      });
-    } catch {}
+    // Deduction is handled SERVER-SIDE by /api/privateRapps/run/live now — the
+    // charge happens in the same request that produced the output, so the client
+    // no longer calls a deduction endpoint it could skip to run for free. The
+    // caller refreshes the balance after this returns.
+    return;
   };
 
   const refreshUser = async () => {
@@ -1020,9 +1042,14 @@ const TestRunPanel: React.FC<Props> = ({
     // 3. Video
     const mVid = selectedModel?.mediaCapabilities?.video;
     const fVid = formData?.mediaCapabilities?.video;
+    // The fVid second-clause only applies when the model itself doesn't offer optional video;
+    // if the model supports optional video, fVid.optional=false means "creator disabled it" (not required).
     const vidRequired =
       (mVid && !mVid.optional && (mVid.acceptsInput || mVid.multipleVideos)) ||
-      (fVid && !fVid.optional && (fVid.acceptsInput || fVid.multipleVideos));
+      (!mVid?.optional &&
+        fVid &&
+        !fVid.optional &&
+        (fVid.acceptsInput || fVid.multipleVideos));
 
     if (vidRequired && !videoUpload?.uploadedUrl) return true;
 
@@ -1043,9 +1070,14 @@ const TestRunPanel: React.FC<Props> = ({
     // 5. Audio
     const mAud = selectedModel?.mediaCapabilities?.audio;
     const fAud = formData?.mediaCapabilities?.audio;
+    // The fAud second-clause only applies when the model itself doesn't offer optional audio;
+    // if the model supports optional audio, fAud.optional=false means "creator disabled it" (not required).
     const audRequired =
       (mAud && !mAud.optional && (mAud.acceptsInput || mAud.multipleAudios)) ||
-      (fAud && !fAud.optional && (fAud.acceptsInput || fAud.multipleAudios));
+      (!mAud?.optional &&
+        fAud &&
+        !fAud.optional &&
+        (fAud.acceptsInput || fAud.multipleAudios));
 
     if (audRequired && !audioUpload?.uploadedUrl) return true;
 
@@ -1829,7 +1861,9 @@ const TestRunPanel: React.FC<Props> = ({
                             : "Video ready"}
                         </span>
                         <button
-                          onClick={clearVideo}
+                          onClick={() =>
+                            videoUpload && removeVideo(videoUpload._abortKey)
+                          }
                           className="text-muted-foreground hover:text-destructive transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1852,42 +1886,180 @@ const TestRunPanel: React.FC<Props> = ({
                 {showMultiVid && (
                   <>
                     <input
+                      ref={multiVidRef}
                       type="file"
                       accept="video/*"
                       multiple
-                      onChange={async (e) => {
+                      onChange={(e) => {
                         const files = Array.from(e.target.files || []);
                         if (!files.length) return;
-                        setVidUp(true);
-                        try {
-                          const uploads = await batchUpload(files, "media");
-                          setFormData((p: any) => ({
-                            ...p,
-                            multipleVideosData: uploads.map((u) => u.url),
-                          }));
-                        } catch {
-                        } finally {
-                          setVidUp(false);
+                        const maxLimit =
+                          formData.mediaCapabilities?.video?.maxInputVideos ||
+                          selectedModel?.mediaCapabilities?.video
+                            ?.maxInputVideos ||
+                          2;
+                        const allowedRemaining = maxLimit - videos.length;
+                        if (files.length > allowedRemaining) {
+                          toast.error(
+                            `You can only upload up to ${maxLimit} videos total.`,
+                          );
+                          addVideos(
+                            files.slice(0, Math.max(0, allowedRemaining)),
+                            undefined,
+                            maxLimit,
+                          );
+                        } else {
+                          addVideos(files, undefined, maxLimit);
                         }
+                        if (multiVidRef.current) multiVidRef.current.value = "";
                       }}
                       className="hidden"
-                      id="multi-vid-input"
                     />
-                    {formData.multipleVideosData?.length ? (
+                    {videos.length ? (
+                      <div className="flex flex-col gap-2">
+                        <div className="flex gap-1.5 flex-wrap">
+                          {videos.map((vid, i: number) => (
+                            <div
+                              key={vid._abortKey ?? i}
+                              className="relative w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0 group bg-secondary"
+                            >
+                              <video
+                                src={vid.localPreview}
+                                className="w-full h-full object-cover"
+                                muted
+                              />
+                              {vid.status === "uploading" && (
+                                <div className="absolute inset-0 bg-background/50 flex items-center justify-center">
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                </div>
+                              )}
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  removeVideo(i);
+                                }}
+                                className="absolute top-0 right-0 bg-black/60 hover:bg-black/80 rounded-bl text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center w-4 h-4"
+                              >
+                                <X className="w-2.5 h-2.5" />
+                              </button>
+                            </div>
+                          ))}
+                          {videos.length <
+                            (formData.mediaCapabilities?.video
+                              ?.maxInputVideos ||
+                              selectedModel?.mediaCapabilities?.video
+                                ?.maxInputVideos ||
+                              2) && (
+                            <button
+                              onClick={() => multiVidRef.current?.click()}
+                              disabled={isAnyUploading}
+                              className="w-8 h-8 rounded-lg border border-dashed border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors bg-background flex-shrink-0"
+                            >
+                              <Upload className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-xs text-foreground flex-1">
+                            {videos.length} video
+                            {videos.length > 1 ? "s" : ""} ready
+                          </span>
+                          <button
+                            onClick={() => trimVideos(0)}
+                            className="text-muted-foreground hover:text-destructive transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => multiVidRef.current?.click()}
+                        disabled={isAnyUploading}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        Upload multiple videos
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* ── Audio upload ── */}
+          {(() => {
+            const audCaps = formData?.mediaCapabilities?.audio;
+            const modelAudCaps = selectedModel?.mediaCapabilities?.audio;
+
+            const mAudRequired =
+              modelAudCaps &&
+              !modelAudCaps?.optional &&
+              (modelAudCaps?.acceptsInput || modelAudCaps?.multipleAudios);
+            const isAudioOptedIn =
+              audCaps?.optional === true ||
+              (audCaps?.optional === undefined &&
+                (!!audCaps?.acceptsInput || !!audCaps?.multipleAudios));
+            const isAudioEnabled = mAudRequired || isAudioOptedIn;
+            if (!isAudioEnabled) return null;
+
+            const maxLimitAud =
+              formData?.mediaCapabilities?.audio?.maxInputAudios ||
+              selectedModel?.mediaCapabilities?.audio?.maxInputAudios ||
+              2;
+            const isAudSingle = maxLimitAud === 1;
+
+            // showMulti: only when multipleAudios IS checked AND max > 1
+            const showMultiAud = !!audCaps?.multipleAudios && !isAudSingle;
+            const showSingleAud = !showMultiAud;
+
+            const hasAnyAudUploader = showSingleAud || showMultiAud;
+            if (!hasAnyAudUploader) return null;
+
+            return (
+              <div className="md:px-4 py-2.5 border-b border-border/60 space-y-2">
+                {/* Single Audio Uploader */}
+                {showSingleAud && (
+                  <>
+                    <input
+                      ref={audioRef}
+                      type="file"
+                      accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/x-m4a"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          // The native file picker's `accept` filter is unreliable
+                          // across browsers/OSes (e.g. can surface video files) —
+                          // re-validate here.
+                          if (!file.type.startsWith("audio/")) {
+                            toast.error(`"${file.name}" is not an audio file.`);
+                          } else {
+                            setAudioFileInput(file);
+                          }
+                        }
+                        if (audioRef.current) audioRef.current.value = "";
+                      }}
+                      className="hidden"
+                    />
+                    {audioUpload ? (
                       <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0 bg-secondary flex items-center justify-center relative">
+                          <Music className="w-4 h-4 text-muted-foreground" />
+                          {audioUpload.status === "uploading" && (
+                            <div className="absolute inset-0 bg-background/50 flex items-center justify-center">
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            </div>
+                          )}
+                        </div>
                         <span className="text-xs text-foreground flex-1">
-                          {formData.multipleVideosData.length} video
-                          {formData.multipleVideosData.length > 1
-                            ? "s"
-                            : ""}{" "}
-                          ready
+                          {audioUpload.status === "uploading"
+                            ? "Uploading..."
+                            : "Audio ready"}
                         </span>
                         <button
                           onClick={() =>
-                            setFormData((p: any) => ({
-                              ...p,
-                              multipleVideosData: [],
-                            }))
+                            audioUpload && removeAudio(audioUpload._abortKey)
                           }
                           className="text-muted-foreground hover:text-destructive transition-colors"
                         >
@@ -1896,18 +2068,111 @@ const TestRunPanel: React.FC<Props> = ({
                       </div>
                     ) : (
                       <button
-                        onClick={() =>
-                          document.getElementById("multi-vid-input")?.click()
-                        }
-                        disabled={vidUp}
+                        onClick={() => audioRef.current?.click()}
+                        disabled={isAnyUploading}
                         className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
                       >
-                        {vidUp ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        ) : (
-                          <Upload className="w-3.5 h-3.5" />
-                        )}
-                        {vidUp ? "Uploading…" : "Upload multiple videos"}
+                        <Upload className="w-3.5 h-3.5" />
+                        Upload audio input
+                      </button>
+                    )}
+                  </>
+                )}
+
+                {/* Multi audio uploader */}
+                {showMultiAud && (
+                  <>
+                    <input
+                      ref={multiAudRef}
+                      type="file"
+                      accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/x-m4a"
+                      multiple
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || []);
+                        if (!files.length) return;
+                        const maxLimit =
+                          formData.mediaCapabilities?.audio?.maxInputAudios ||
+                          selectedModel?.mediaCapabilities?.audio
+                            ?.maxInputAudios ||
+                          2;
+                        const allowedRemaining = maxLimit - audios.length;
+                        if (files.length > allowedRemaining) {
+                          toast.error(
+                            `You can only upload up to ${maxLimit} audio files total.`,
+                          );
+                          addAudios(
+                            files.slice(0, Math.max(0, allowedRemaining)),
+                            undefined,
+                            maxLimit,
+                          );
+                        } else {
+                          addAudios(files, undefined, maxLimit);
+                        }
+                        if (multiAudRef.current) multiAudRef.current.value = "";
+                      }}
+                      className="hidden"
+                    />
+                    {audios.length ? (
+                      <div className="flex flex-col gap-2">
+                        <div className="flex gap-1.5 flex-wrap">
+                          {audios.map((aud, i: number) => (
+                            <div
+                              key={aud._abortKey ?? i}
+                              className="relative w-8 h-8 rounded-lg overflow-hidden border border-border flex-shrink-0 group bg-secondary flex items-center justify-center"
+                            >
+                              <Music className="w-4 h-4 text-muted-foreground" />
+                              {aud.status === "uploading" && (
+                                <div className="absolute inset-0 bg-background/50 flex items-center justify-center">
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                </div>
+                              )}
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  removeAudio(i);
+                                }}
+                                className="absolute top-0 right-0 bg-black/60 hover:bg-black/80 rounded-bl text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center w-4 h-4"
+                              >
+                                <X className="w-2.5 h-2.5" />
+                              </button>
+                            </div>
+                          ))}
+                          {audios.length <
+                            (formData.mediaCapabilities?.audio
+                              ?.maxInputAudios ||
+                              selectedModel?.mediaCapabilities?.audio
+                                ?.maxInputAudios ||
+                              2) && (
+                            <button
+                              onClick={() => multiAudRef.current?.click()}
+                              disabled={isAnyUploading}
+                              className="w-8 h-8 rounded-lg border border-dashed border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors bg-background flex-shrink-0"
+                            >
+                              <Upload className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-xs text-foreground flex-1">
+                            {audios.length} audio file
+                            {audios.length > 1 ? "s" : ""} ready
+                          </span>
+                          <button
+                            onClick={() => trimAudios(0)}
+                            className="text-muted-foreground hover:text-destructive transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => multiAudRef.current?.click()}
+                        disabled={isAnyUploading}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        Upload multiple audio files
                       </button>
                     )}
                   </>

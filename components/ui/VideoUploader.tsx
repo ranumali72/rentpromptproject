@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { MediaUploadEntry } from "@/hooks/useMediaUploadState";
 
@@ -133,13 +132,13 @@ function VideoUploader({
   if (variant === "RentForm") {
     return (
       <div className="space-y-2">
-        <Label className="block text-sm font-semibold text-foreground">
+        <label className="card-title text-card-foreground font-bold mb-2 block">
           Video{" "}
           {model?.mediaCapabilities?.video?.acceptsInput &&
             !model?.mediaCapabilities?.video?.optional && (
               <span className="text-red-500">*</span>
             )}
-        </Label>
+        </label>
         <Input
           type="file"
           name={"video"}

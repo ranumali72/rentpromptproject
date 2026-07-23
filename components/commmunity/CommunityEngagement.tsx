@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useUser } from "@/provider/User"; // Import User hook
+import { useUser } from "@/app/context/UserContext";
 
 interface TopEarner {
   id: string;
@@ -29,12 +29,12 @@ interface TopEarner {
 
 // Separate component to handle user context hooks
 function UserProgressWidget({ topEarners }: { topEarners: TopEarner[] }) {
-    const user = useUser();
+    const { user } = useUser();
 
     // If not logged in, show nothing or a generic CTA
-    if (!user || !user.email) return null; 
+    if (!user || !user.email) return null;
 
-    const balance = user.balance || 0;
+    const balance = (user as any).coinBalance || 0;
     
     // Find user rank from the fetched list
     const userRankIndex = topEarners.findIndex(e => e.id === user.id);

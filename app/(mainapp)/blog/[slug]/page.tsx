@@ -1,3 +1,4 @@
+import { cache } from "react";
 import Link from "next/link";
 import RichText from "@/components/RichText";
 import { TracingBeam } from "@/components/ui/tracing-beam";
@@ -48,7 +49,12 @@ type BlogResponse = {
 const FALLBACK_BLOG_IMAGE =
   "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
 
-async function fetchBlogData(slug: string): Promise<BlogResponse> {
+// Wrapped in React's cache() so generateMetadata + the page body share ONE
+// network request instead of two. Still cache: "no-store" at the fetch level —
+// the response is cookie-scoped (author can see their own unapproved blog) so
+// it's not safe to share across different requests/users, only deduped
+// within this one request.
+const fetchBlogData = cache(async (slug: string): Promise<BlogResponse> => {
   let cookieHeader = "";
   try {
     const cookieStore = cookies();
@@ -78,14 +84,15 @@ async function fetchBlogData(slug: string): Promise<BlogResponse> {
 
   const data = await response.json();
   return data.docs?.[0];
-}
+});
 
-/** Fetch abstract default thumbnails from Media collection */
+/** Fetch abstract default thumbnails from Media collection — genuinely public,
+ * no cookie/auth dependency, safe to cache across requests and users. */
 async function fetchAbstractThumbnails(): Promise<string[]> {
   try {
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media/getBlogThumbnails`,
-      { cache: "no-store" }
+      { next: { revalidate: 300 } }
     );
     if (!res.ok) return [];
     const data = await res.json();

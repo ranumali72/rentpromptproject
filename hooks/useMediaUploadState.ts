@@ -31,6 +31,13 @@ export interface MediaUploadEntry {
   error?: string;
   /** internal key used to abort an in-flight upload */
   _abortKey: string;
+  /**
+   * When true the image is kept in the UI but greyed-out/blacked-out because
+   * the currently selected model cannot accept it (e.g. it only supports fewer
+   * images). Disabled images are excluded from the generation payload.
+   * Switching to a model with a higher limit automatically re-enables them.
+   */
+  disabled?: boolean;
 }
 
 /** Shape for document attachments */
@@ -42,6 +49,11 @@ export interface AttachedFileEntry {
   status: UploadStatus;
   error?: string;
   _abortKey: string;
+  /**
+   * When true the file is kept in the UI but greyed-out because the current
+   * model cannot accept file inputs. Excluded from the generation payload.
+   */
+  disabled?: boolean;
 }
 
 // ─── Helper: generate a stable key per upload attempt ─────────────────────────
@@ -84,8 +96,8 @@ async function uploadBinaryFile(
 export function useMediaUploadState() {
   // ── State ──
   const [images, setImages] = useState<MediaUploadEntry[]>([]);
-  const [video, setVideo] = useState<MediaUploadEntry | null>(null);
-  const [audio, setAudio] = useState<MediaUploadEntry | null>(null);
+  const [videos, setVideos] = useState<MediaUploadEntry[]>([]);
+  const [audios, setAudios] = useState<MediaUploadEntry[]>([]);
   const [files, setFiles] = useState<AttachedFileEntry[]>([]);
   const [startFrame, setStartFrame] = useState<MediaUploadEntry | null>(null);
   const [endFrame, setEndFrame] = useState<MediaUploadEntry | null>(null);
@@ -307,11 +319,21 @@ export function useMediaUploadState() {
     [images.length, _uploadBase64],
   );
 
-  const removeImage = useCallback((idx: number) => {
+  /**
+   * Remove an image by its stable `_abortKey` (preferred) or, for legacy callers,
+   * by array position. Positional indices shift or get reused as the list is
+   * filtered/reordered by model-compatibility state, so callers that render
+   * disabled/incompatible items alongside active ones must pass the entry's own
+   * `_abortKey` rather than its position to guarantee the right item is removed.
+   */
+  const removeImage = useCallback((keyOrIdx: string | number) => {
     setImages((prev) => {
-      const entry = prev[idx];
+      const entry =
+        typeof keyOrIdx === "string"
+          ? prev.find((e) => e._abortKey === keyOrIdx)
+          : prev[keyOrIdx];
       if (entry) activeKeysRef.current.delete(entry._abortKey);
-      return prev.filter((_, i) => i !== idx);
+      return prev.filter((e) => e !== entry);
     });
   }, []);
 
@@ -330,12 +352,94 @@ export function useMediaUploadState() {
     });
   }, []);
 
+  /**
+   * Mark images at index >= keepCount as disabled (greyed-out in UI, excluded
+   * from generation payload) without removing them from state. Images within
+   * the new limit are re-enabled so switching back to a wider model restores
+   * them automatically.
+   *
+   * Pass keepCount = 0 to disable ALL images (e.g. model doesn't accept images).
+   */
+  const disableImages = useCallback((keepCount: number) => {
+    setImages((prev) =>
+      prev.map((e, i) => (i < keepCount ? { ...e, disabled: false } : { ...e, disabled: true }))
+    );
+  }, []);
+
   const trimFiles = useCallback((keepCount: number) => {
     setFiles((prev) => {
       const removed = prev.slice(keepCount);
       removed.forEach((e) => activeKeysRef.current.delete(e._abortKey));
       return prev.slice(0, keepCount);
     });
+  }, []);
+
+  /**
+   * Mark files at index >= keepCount as disabled without removing them.
+   * Pass keepCount = 0 to disable all files.
+   */
+  const disableFiles = useCallback((keepCount: number) => {
+    setFiles((prev) =>
+      prev.map((e, i) => (i < keepCount ? { ...e, disabled: false } : { ...e, disabled: true }))
+    );
+  }, []);
+
+  const trimVideos = useCallback((keepCount: number) => {
+    setVideos((prev) => {
+      const removed = prev.slice(keepCount);
+      removed.forEach((e) => activeKeysRef.current.delete(e._abortKey));
+      return prev.slice(0, keepCount);
+    });
+  }, []);
+
+  /**
+   * Mark videos at index >= keepCount as disabled (greyed-out in UI, excluded
+   * from generation payload) without removing them from state — mirrors
+   * disableImages. Pass keepCount = 0 to disable ALL videos.
+   */
+  const disableVideos = useCallback((keepCount: number) => {
+    setVideos((prev) =>
+      prev.map((e, i) => (i < keepCount ? { ...e, disabled: false } : { ...e, disabled: true }))
+    );
+  }, []);
+
+  /**
+   * Back-compat boolean toggle: disable(true) hides all videos, disable(false)
+   * re-enables the first one. Prefer disableVideos(keepCount) for multi-video models.
+   */
+  const disableVideo = useCallback((disabled: boolean) => {
+    setVideos((prev) =>
+      prev.map((e, i) => ({ ...e, disabled: disabled ? true : i === 0 ? false : e.disabled })),
+    );
+  }, []);
+
+  const trimAudios = useCallback((keepCount: number) => {
+    setAudios((prev) => {
+      const removed = prev.slice(keepCount);
+      removed.forEach((e) => activeKeysRef.current.delete(e._abortKey));
+      return prev.slice(0, keepCount);
+    });
+  }, []);
+
+  /**
+   * Mark audios at index >= keepCount as disabled (greyed-out in UI, excluded
+   * from generation payload) without removing them from state — mirrors
+   * disableImages. Pass keepCount = 0 to disable ALL audios.
+   */
+  const disableAudios = useCallback((keepCount: number) => {
+    setAudios((prev) =>
+      prev.map((e, i) => (i < keepCount ? { ...e, disabled: false } : { ...e, disabled: true }))
+    );
+  }, []);
+
+  /**
+   * Back-compat boolean toggle: disable(true) hides all audios, disable(false)
+   * re-enables the first one. Prefer disableAudios(keepCount) for multi-audio models.
+   */
+  const disableAudio = useCallback((disabled: boolean) => {
+    setAudios((prev) =>
+      prev.map((e, i) => ({ ...e, disabled: disabled ? true : i === 0 ? false : e.disabled })),
+    );
   }, []);
 
   const retryImage = useCallback(
@@ -358,137 +462,247 @@ export function useMediaUploadState() {
   );
 
   // ── VIDEO helpers ────────────────────────────────────────────────────────────
+  // Mirrors the IMAGE helpers above: `videos` is an ordered array so models with
+  // mediaCapabilities.video.multipleVideos can accept several reference videos
+  // (e.g. Replicate Seedance's `reference_videos[]`, up to 3).
 
-  const addVideo = useCallback(
-    async (file: File) => {
-      const maxSize = 50 * 1024 * 1024;
-      if (file.size > maxSize) {
-        toast.error("Video file size must be less than 50MB.");
+  const VIDEO_MAX_SIZE = 50 * 1024 * 1024;
+  const VIDEO_ALLOWED_TYPES = ["video/mp4", "video/quicktime"];
+
+  const addVideos = useCallback(
+    async (newFiles: File[], model?: any, maxLimitOverride?: number) => {
+      const maxVideos = maxLimitOverride !== undefined
+        ? maxLimitOverride
+        : (model?.mediaCapabilities?.video?.multipleVideos
+          ? model?.mediaCapabilities?.video?.maxInputVideos || 1
+          : 1);
+
+      const validFiles: File[] = [];
+      for (const file of newFiles) {
+        if (file.size > VIDEO_MAX_SIZE) {
+          toast.error(`"${file.name}" exceeds 50MB and was skipped.`);
+          continue;
+        }
+        if (!VIDEO_ALLOWED_TYPES.includes(file.type)) {
+          toast.error(`"${file.name}" is not an MP4/MOV file and was skipped.`);
+          continue;
+        }
+        validFiles.push(file);
+      }
+
+      const toProcess = validFiles.slice(0, Math.max(0, maxVideos - videos.length));
+      if (toProcess.length === 0) {
+        if (validFiles.length > 0) {
+          toast.error(`You can only upload up to ${maxVideos} video(s) for this model.`);
+        }
         return;
       }
-      const allowedTypes = ["video/mp4", "video/quicktime"];
-      if (!allowedTypes.includes(file.type)) {
-        toast.error("Only MP4 and MOV video files are supported.");
-        return;
+      if (validFiles.length > toProcess.length) {
+        toast.warning(
+          `Only ${toProcess.length} video(s) added. This model supports up to ${maxVideos} at once.`,
+        );
       }
 
-      // Create object URL for instant preview
-      const preview = URL.createObjectURL(file);
-      const key = nextKey();
+      const previews = toProcess.map((file) => URL.createObjectURL(file));
+      const keys = previews.map(() => nextKey());
 
-      _uploadBinary(
-        key,
-        file,
-        preview,
-        "video",
-        (entry) => setVideo(entry),
-        (k, url) => {
-          setVideo((prev) =>
-            prev && prev._abortKey === k
-              ? { ...prev, uploadedUrl: url, status: "uploaded" }
-              : prev,
-          );
-          toast.success("Video uploaded!");
-        },
-        (k, err) => {
-          setVideo((prev) =>
-            prev && prev._abortKey === k
-              ? { ...prev, status: "failed", error: err }
-              : prev,
-          );
-          toast.error(`Video upload failed: ${err}`);
-        },
-      );
+      const entries: MediaUploadEntry[] = previews.map((preview, i) => ({
+        localPreview: preview,
+        uploadedUrl: null,
+        status: "uploading" as UploadStatus,
+        _abortKey: keys[i],
+      }));
+
+      setVideos((prev) => [...prev, ...entries].slice(0, maxVideos));
+
+      for (let i = 0; i < toProcess.length; i++) {
+        const key = keys[i];
+        _uploadBinary(
+          key,
+          toProcess[i],
+          previews[i],
+          "video",
+          () => {
+            // onStart already reflected above
+          },
+          (k, url) => {
+            setVideos((prev) =>
+              prev.map((e) =>
+                e._abortKey === k ? { ...e, uploadedUrl: url, status: "uploaded" } : e,
+              ),
+            );
+          },
+          (k, err) => {
+            setVideos((prev) =>
+              prev.map((e) => (e._abortKey === k ? { ...e, status: "failed", error: err } : e)),
+            );
+            toast.error(`Video upload failed: ${err}`);
+          },
+        );
+      }
     },
-    [_uploadBinary],
+    [videos.length, _uploadBinary],
   );
 
-  const removeVideo = useCallback(() => {
-    setVideo((prev) => {
-      if (prev) {
-        activeKeysRef.current.delete(prev._abortKey);
-        // Revoke object URL if it was a blob
-        if (prev.localPreview.startsWith("blob:")) {
-          URL.revokeObjectURL(prev.localPreview);
+  /** Back-compat: single-video callers (e.g. the dedicated video model page)
+   *  replace the whole list with one file, exactly like the old singular API. */
+  const addVideo = useCallback(
+    async (file: File) => {
+      await addVideos([file], undefined, 1);
+    },
+    [addVideos],
+  );
+
+  /** Remove a video by its stable `_abortKey` (preferred) or array position — see removeImage. */
+  const removeVideo = useCallback((keyOrIdx: string | number) => {
+    setVideos((prev) => {
+      const entry =
+        typeof keyOrIdx === "string"
+          ? prev.find((e) => e._abortKey === keyOrIdx)
+          : prev[keyOrIdx];
+      if (entry) {
+        activeKeysRef.current.delete(entry._abortKey);
+        if (entry.localPreview.startsWith("blob:")) {
+          URL.revokeObjectURL(entry.localPreview);
         }
       }
-      return null;
+      return prev.filter((e) => e !== entry);
     });
   }, []);
 
-  const retryVideo = useCallback(() => {
+  const retryVideo = useCallback((idx: number) => {
     // For video retry we need the original File object, but we only have the URL.
-    // Instead, clear the failed state and let the user re-select.
+    // Instead, drop the failed entry and let the user re-select.
     toast.info("Please re-select the video file to retry the upload.");
-    setVideo(null);
+    setVideos((prev) => {
+      const entry = prev[idx];
+      if (entry) activeKeysRef.current.delete(entry._abortKey);
+      return prev.filter((_, i) => i !== idx);
+    });
   }, []);
 
   // ── AUDIO helpers ────────────────────────────────────────────────────────────
+  // Mirrors the VIDEO helpers above: `audios` is an ordered array so models with
+  // mediaCapabilities.audio.multipleAudios can accept several reference audios
+  // (e.g. Replicate Seedance's `reference_audios[]`, up to 3).
 
-  const addAudio = useCallback(
-    async (file: File) => {
-      const maxSize = 20 * 1024 * 1024;
-      if (file.size > maxSize) {
-        toast.error("Audio file size must be less than 20MB.");
+  const AUDIO_MAX_SIZE = 20 * 1024 * 1024;
+  const AUDIO_ALLOWED_TYPES = [
+    "audio/mpeg",
+    "audio/mp3",
+    "audio/wav",
+    "audio/ogg",
+    "audio/x-m4a",
+  ];
+
+  const addAudios = useCallback(
+    async (newFiles: File[], model?: any, maxLimitOverride?: number) => {
+      const maxAudios = maxLimitOverride !== undefined
+        ? maxLimitOverride
+        : (model?.mediaCapabilities?.audio?.multipleAudios
+          ? model?.mediaCapabilities?.audio?.maxInputAudios || 1
+          : 1);
+
+      const validFiles: File[] = [];
+      for (const file of newFiles) {
+        if (file.size > AUDIO_MAX_SIZE) {
+          toast.error(`"${file.name}" exceeds 20MB and was skipped.`);
+          continue;
+        }
+        if (!AUDIO_ALLOWED_TYPES.includes(file.type)) {
+          toast.error(`"${file.name}" is not an MP3/WAV/OGG/M4A file and was skipped.`);
+          continue;
+        }
+        validFiles.push(file);
+      }
+
+      const toProcess = validFiles.slice(0, Math.max(0, maxAudios - audios.length));
+      if (toProcess.length === 0) {
+        if (validFiles.length > 0) {
+          toast.error(`You can only upload up to ${maxAudios} audio file(s) for this model.`);
+        }
         return;
       }
-      const allowedTypes = [
-        "audio/mpeg",
-        "audio/mp3",
-        "audio/wav",
-        "audio/ogg",
-        "audio/x-m4a",
-      ];
-      if (!allowedTypes.includes(file.type)) {
-        toast.error("Only MP3, WAV, OGG, and M4A audio files are supported.");
-        return;
+      if (validFiles.length > toProcess.length) {
+        toast.warning(
+          `Only ${toProcess.length} audio file(s) added. This model supports up to ${maxAudios} at once.`,
+        );
       }
 
-      const preview = URL.createObjectURL(file);
-      const key = nextKey();
+      const previews = toProcess.map((file) => URL.createObjectURL(file));
+      const keys = previews.map(() => nextKey());
 
-      _uploadBinary(
-        key,
-        file,
-        preview,
-        "audio",
-        (entry) => setAudio(entry),
-        (k, url) => {
-          setAudio((prev) =>
-            prev && prev._abortKey === k
-              ? { ...prev, uploadedUrl: url, status: "uploaded" }
-              : prev,
-          );
-          toast.success("Audio uploaded!");
-        },
-        (k, err) => {
-          setAudio((prev) =>
-            prev && prev._abortKey === k
-              ? { ...prev, status: "failed", error: err }
-              : prev,
-          );
-          toast.error(`Audio upload failed: ${err}`);
-        },
-      );
+      const entries: MediaUploadEntry[] = previews.map((preview, i) => ({
+        localPreview: preview,
+        uploadedUrl: null,
+        status: "uploading" as UploadStatus,
+        _abortKey: keys[i],
+      }));
+
+      setAudios((prev) => [...prev, ...entries].slice(0, maxAudios));
+
+      for (let i = 0; i < toProcess.length; i++) {
+        const key = keys[i];
+        _uploadBinary(
+          key,
+          toProcess[i],
+          previews[i],
+          "audio",
+          () => {
+            // onStart already reflected above
+          },
+          (k, url) => {
+            setAudios((prev) =>
+              prev.map((e) =>
+                e._abortKey === k ? { ...e, uploadedUrl: url, status: "uploaded" } : e,
+              ),
+            );
+            toast.success("Audio uploaded!");
+          },
+          (k, err) => {
+            setAudios((prev) =>
+              prev.map((e) => (e._abortKey === k ? { ...e, status: "failed", error: err } : e)),
+            );
+            toast.error(`Audio upload failed: ${err}`);
+          },
+        );
+      }
     },
-    [_uploadBinary],
+    [audios.length, _uploadBinary],
   );
 
-  const removeAudio = useCallback(() => {
-    setAudio((prev) => {
-      if (prev) {
-        activeKeysRef.current.delete(prev._abortKey);
-        if (prev.localPreview.startsWith("blob:")) {
-          URL.revokeObjectURL(prev.localPreview);
+  /** Back-compat: single-audio callers replace the whole list with one file. */
+  const addAudio = useCallback(
+    async (file: File) => {
+      await addAudios([file], undefined, 1);
+    },
+    [addAudios],
+  );
+
+  /** Remove an audio by its stable `_abortKey` (preferred) or array position — see removeImage. */
+  const removeAudio = useCallback((keyOrIdx: string | number) => {
+    setAudios((prev) => {
+      const entry =
+        typeof keyOrIdx === "string"
+          ? prev.find((e) => e._abortKey === keyOrIdx)
+          : prev[keyOrIdx];
+      if (entry) {
+        activeKeysRef.current.delete(entry._abortKey);
+        if (entry.localPreview.startsWith("blob:")) {
+          URL.revokeObjectURL(entry.localPreview);
         }
       }
-      return null;
+      return prev.filter((e) => e !== entry);
     });
   }, []);
 
-  const retryAudio = useCallback(() => {
+  const retryAudio = useCallback((idx: number) => {
     toast.info("Please re-select the audio file to retry the upload.");
-    setAudio(null);
+    setAudios((prev) => {
+      const entry = prev[idx];
+      if (entry) activeKeysRef.current.delete(entry._abortKey);
+      return prev.filter((_, i) => i !== idx);
+    });
   }, []);
 
   // ── DOCUMENT / FILE helpers ──────────────────────────────────────────────────
@@ -587,11 +801,15 @@ export function useMediaUploadState() {
     [files.length, _uploadBinary],
   );
 
-  const removeFile = useCallback((idx: number) => {
+  /** Remove a file by its stable `_abortKey` (preferred) or legacy index — see removeImage for rationale. */
+  const removeFile = useCallback((keyOrIdx: string | number) => {
     setFiles((prev) => {
-      const entry = prev[idx];
+      const entry =
+        typeof keyOrIdx === "string"
+          ? prev.find((e) => e._abortKey === keyOrIdx)
+          : prev[keyOrIdx];
       if (entry) activeKeysRef.current.delete(entry._abortKey);
-      return prev.filter((_, i) => i !== idx);
+      return prev.filter((e) => e !== entry);
     });
   }, []);
 
@@ -602,6 +820,72 @@ export function useMediaUploadState() {
       if (entry) activeKeysRef.current.delete(entry._abortKey);
       return prev.filter((_, i) => i !== idx);
     });
+  }, []);
+
+  // ── RESTORE helpers ──────────────────────────────────────────────────────────
+  // For re-hydrating already-uploaded permanent URLs into hook state (e.g. after
+  // the /generate landing page hands off to /generate/ai-chat via sessionStorage).
+  // Unlike add*(), these never touch the network — they just wrap the URL in an
+  // already-`uploaded` entry so it renders/generates immediately.
+
+  const restoreImages = useCallback((urls: string[]) => {
+    const entries: MediaUploadEntry[] = urls.filter(Boolean).map((url) => ({
+      localPreview: url,
+      uploadedUrl: url,
+      status: "uploaded" as UploadStatus,
+      _abortKey: nextKey(),
+    }));
+    if (entries.length > 0) setImages((prev) => [...prev, ...entries]);
+  }, []);
+
+  const restoreVideos = useCallback((urls: string[]) => {
+    const entries: MediaUploadEntry[] = urls.filter(Boolean).map((url) => ({
+      localPreview: url,
+      uploadedUrl: url,
+      status: "uploaded" as UploadStatus,
+      _abortKey: nextKey(),
+    }));
+    if (entries.length > 0) setVideos((prev) => [...prev, ...entries]);
+  }, []);
+
+  const restoreAudios = useCallback((urls: string[]) => {
+    const entries: MediaUploadEntry[] = urls.filter(Boolean).map((url) => ({
+      localPreview: url,
+      uploadedUrl: url,
+      status: "uploaded" as UploadStatus,
+      _abortKey: nextKey(),
+    }));
+    if (entries.length > 0) setAudios((prev) => [...prev, ...entries]);
+  }, []);
+
+  const restoreStartFrame = useCallback((url: string) => {
+    if (!url) return;
+    setStartFrame({
+      localPreview: url,
+      uploadedUrl: url,
+      status: "uploaded",
+      _abortKey: nextKey(),
+    });
+  }, []);
+
+  const restoreEndFrame = useCallback((url: string) => {
+    if (!url) return;
+    setEndFrame({
+      localPreview: url,
+      uploadedUrl: url,
+      status: "uploaded",
+      _abortKey: nextKey(),
+    });
+  }, []);
+
+  const restoreFiles = useCallback((restored: AttachedFileEntry[]) => {
+    if (!restored || restored.length === 0) return;
+    const entries: AttachedFileEntry[] = restored.map((f) => ({
+      ...f,
+      status: "uploaded" as UploadStatus,
+      _abortKey: nextKey(),
+    }));
+    setFiles((prev) => [...prev, ...entries]);
   }, []);
 
   // ── START FRAME helpers ──────────────────────────────────────────────────────
@@ -733,13 +1017,17 @@ export function useMediaUploadState() {
 
   const clearAll = useCallback(() => {
     // Revoke object URLs to avoid memory leaks
-    setVideo((prev) => {
-      if (prev?.localPreview.startsWith("blob:")) URL.revokeObjectURL(prev.localPreview);
-      return null;
+    setVideos((prev) => {
+      prev.forEach((e) => {
+        if (e.localPreview.startsWith("blob:")) URL.revokeObjectURL(e.localPreview);
+      });
+      return [];
     });
-    setAudio((prev) => {
-      if (prev?.localPreview.startsWith("blob:")) URL.revokeObjectURL(prev.localPreview);
-      return null;
+    setAudios((prev) => {
+      prev.forEach((e) => {
+        if (e.localPreview.startsWith("blob:")) URL.revokeObjectURL(e.localPreview);
+      });
+      return [];
     });
     activeKeysRef.current.clear();
     setImages([]);
@@ -753,16 +1041,16 @@ export function useMediaUploadState() {
   const isAnyUploading =
     images.some((e) => e.status === "uploading") ||
     files.some((e) => e.status === "uploading") ||
-    video?.status === "uploading" ||
-    audio?.status === "uploading" ||
+    videos.some((e) => e.status === "uploading") ||
+    audios.some((e) => e.status === "uploading") ||
     startFrame?.status === "uploading" ||
     endFrame?.status === "uploading";
 
   const hasAnyFailed =
     images.some((e) => e.status === "failed") ||
     files.some((e) => e.status === "failed") ||
-    video?.status === "failed" ||
-    audio?.status === "failed" ||
+    videos.some((e) => e.status === "failed") ||
+    audios.some((e) => e.status === "failed") ||
     startFrame?.status === "failed" ||
     endFrame?.status === "failed";
 
@@ -770,19 +1058,27 @@ export function useMediaUploadState() {
 
   /** Previews for display in chat bubbles and thumbnails */
   const attachedImages = images.map((e) => e.localPreview);
-  const attachedVideo = video?.localPreview ?? null;
-  const attachedAudio = audio?.localPreview ?? null;
-  const attachedFiles = files.map(({ name, type, data, uploadedUrl, status }) => ({ name, type, data, uploadedUrl, status }));
+  const attachedVideos = videos.map((e) => e.localPreview);
+  const attachedVideo = attachedVideos[0] ?? null;
+  const attachedAudios = audios.map((e) => e.localPreview);
+  const attachedAudio = attachedAudios[0] ?? null;
+  const attachedFiles = files.map(({ name, type, data, uploadedUrl, status, disabled }) => ({ name, type, data, uploadedUrl, status, disabled }));
   const startFramePreview = startFrame?.localPreview ?? null;
   const endFramePreview = endFrame?.localPreview ?? null;
 
   /** Uploaded permanent URLs — use these in the generation API call */
   const uploadedImageUrls = images
-    .filter((e) => e.status === "uploaded" && e.uploadedUrl)
+    .filter((e) => e.status === "uploaded" && e.uploadedUrl && !e.disabled)
     .map((e) => e.uploadedUrl as string);
 
-  const uploadedVideoUrl = video?.status === "uploaded" ? video.uploadedUrl : null;
-  const uploadedAudioUrl = audio?.status === "uploaded" ? audio.uploadedUrl : null;
+  const uploadedVideoUrls = videos
+    .filter((e) => e.status === "uploaded" && e.uploadedUrl && !e.disabled)
+    .map((e) => e.uploadedUrl as string);
+  const uploadedVideoUrl = uploadedVideoUrls[0] ?? null;
+  const uploadedAudioUrls = audios
+    .filter((e) => e.status === "uploaded" && e.uploadedUrl && !e.disabled)
+    .map((e) => e.uploadedUrl as string);
+  const uploadedAudioUrl = uploadedAudioUrls[0] ?? null;
   const uploadedStartFrameUrl =
     startFrame?.status === "uploaded" ? startFrame.uploadedUrl : null;
   const uploadedEndFrameUrl =
@@ -791,8 +1087,10 @@ export function useMediaUploadState() {
   return {
     // ── Raw state (for rich thumbnail rendering)
     images,
-    video,
-    audio,
+    videos,
+    video: videos[0] ?? null, // back-compat single-video alias
+    audios,
+    audio: audios[0] ?? null, // back-compat single-audio alias
     files,
     startFrame,
     endFrame,
@@ -803,7 +1101,9 @@ export function useMediaUploadState() {
 
     // ── Legacy flat accessors (for display + compatibility)
     attachedImages,
+    attachedVideos,
     attachedVideo,
+    attachedAudios,
     attachedAudio,
     attachedFiles,
     startFramePreview,
@@ -811,18 +1111,30 @@ export function useMediaUploadState() {
 
     // ── Uploaded URLs (for generation API)
     uploadedImageUrls,
+    uploadedVideoUrls,
     uploadedVideoUrl,
+    uploadedAudioUrls,
     uploadedAudioUrl,
     uploadedStartFrameUrl,
     uploadedEndFrameUrl,
 
     // ── Actions
     addImages,
-    addVideo,
-    addAudio,
+    addVideo, // back-compat: replaces the whole list with one video
+    addVideos,
+    addAudio, // back-compat: replaces the whole list with one audio
+    addAudios,
     addFiles,
     addStartFrame,
     addEndFrame,
+
+    // Re-hydrate already-uploaded permanent URLs (e.g. cross-page sessionStorage handoff)
+    restoreImages,
+    restoreVideos,
+    restoreAudios,
+    restoreStartFrame,
+    restoreEndFrame,
+    restoreFiles,
 
     removeImage,
     removeVideo,
@@ -833,7 +1145,15 @@ export function useMediaUploadState() {
 
     clearImages,
     trimImages,
+    disableImages,
     trimFiles,
+    disableFiles,
+    trimVideos,
+    disableVideos,
+    disableVideo,
+    trimAudios,
+    disableAudios,
+    disableAudio,
 
     retryImage,
     retryVideo,

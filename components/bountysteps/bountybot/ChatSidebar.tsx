@@ -66,6 +66,17 @@ export function renderMarkdown(text: string, onPublish?: () => void, onModify?: 
   }
 
   const parseInline = (str: string) => {
+    // SECURITY: escape any raw HTML in the input FIRST so attacker-controlled
+    // text (e.g. echoed user requirements) can't inject <script>/<img onerror>.
+    // The markdown→HTML replacements below add their own safe tags afterwards,
+    // and the markdown delimiters (* _ ` [ ] ( )) are not affected by escaping.
+    str = String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+
     // Bold **text** or __text__
     str = str.replace(/\*\*(.+?)\*\*|__(.+?)__/g, '<strong>$1$2</strong>')
     // Italic *text* or _text_

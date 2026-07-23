@@ -30,11 +30,16 @@ export default async function auth(req: any, res: any) {
         }
   
         try {
-          const oauthPassword = account?.providerAccountId || 'R8f$2nZx&9pQ@6jT!mD';
+          const oauthPassword = account?.providerAccountId || process.env.LEGACY_MIGRATION_PASSWORD || '';
           
-          // Check if user exists in Payload CMS
-          const response = await fetch(`${payloadApiUrl}/api/users/get-by-email?email=${encodeURIComponent(user.email)}`,{ 
-            headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+          const response = await fetch(`${payloadApiUrl}/api/users/get-by-email?email=${encodeURIComponent(user.email)}`,{
+            headers: {
+              'Content-Type': 'application/json',
+              // Trusted server-to-server call — bypasses the backend's per-IP
+              // lookup limit so OAuth logins aren't 429'd into duplicate accounts.
+              'x-internal-secret': process.env.INTERNAL_API_SECRET || '',
+            },
+            credentials: 'include',
           });
   
           const data = await response.json();
@@ -87,10 +92,16 @@ export default async function auth(req: any, res: any) {
                 tokens: 0,
                 onboardingCompleted: false,
                 externalProfileImage: user.image,
-                // Pass the referral code we captured from cookies 
+                // Pass the referral code we captured from cookies
                 referralCookieValue: referralCode,
               },
-              { headers: { 'Content-Type': 'application/json' } }
+              {
+                headers: {
+                  'Content-Type': 'application/json',
+
+                  'x-internal-secret': process.env.INTERNAL_API_SECRET || '',
+                },
+              }
             );
   
             const newUser = newUserResponse.data;

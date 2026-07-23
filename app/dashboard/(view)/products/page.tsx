@@ -34,6 +34,11 @@ async function AllProducts() {
     //  `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products?where[user][equals]=${userId}&?limit=${limit}&page=${page}&depth=1`,
     {
       method: "GET",
+      // Server-side fetch does NOT auto-forward the browser cookie, so the
+      // backend can't identify the owner unless we pass the token explicitly.
+      // Without it, canSeePrivate is false and pending/denied products + review
+      // notes are hidden from the owner's own dashboard.
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
       credentials: "include",
     }
   );

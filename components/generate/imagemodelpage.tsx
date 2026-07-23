@@ -253,23 +253,32 @@ const ImageModelDetails = () => {
 
   // Tab bar active state
   useEffect(() => {
+    // Throttle to at most one update per animation frame — without this, a
+    // scroll/resize handler that calls setState can, on some layouts, retrigger
+    // itself (e.g. via scroll-anchoring when section heights shift) faster than
+    // React can settle, tripping "Maximum update depth exceeded".
+    let rafId: number | null = null;
     const handleScroll = () => {
-      setActiveTab((prev) => {
-        if (prev === "api") return prev;
-        let currentSection = prev;
-        const scrollPosition = window.scrollY + 250;
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        setActiveTab((prev) => {
+          if (prev === "api") return prev;
+          let currentSection = prev;
+          const scrollPosition = window.scrollY + 250;
 
-        TABS.forEach((tab) => {
-          if (tab.id === "api") return;
-          const element = document.getElementById(tab.id);
-          if (element) {
-            const top = element.getBoundingClientRect().top + window.scrollY;
-            if (top <= scrollPosition) {
-              currentSection = tab.id;
+          TABS.forEach((tab) => {
+            if (tab.id === "api") return;
+            const element = document.getElementById(tab.id);
+            if (element) {
+              const top = element.getBoundingClientRect().top + window.scrollY;
+              if (top <= scrollPosition) {
+                currentSection = tab.id;
+              }
             }
-          }
+          });
+          return currentSection;
         });
-        return currentSection;
       });
     };
     window.addEventListener("scroll", handleScroll);
@@ -278,6 +287,7 @@ const ImageModelDetails = () => {
     return () => {
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, []);
 
@@ -647,57 +657,10 @@ const ImageModelDetails = () => {
         }
       }
 
-      // Determine purchase endpoint and payload based on model type and pricing config
-      const isTextUsageBased =
-        (model.type === "text" || model.type === "vision") &&
-        (model.inputTokenRate || model.outputTokenRate);
-      const isImageUsageBased =
-        model.type === "image" &&
-        model.baseImageRate &&
-        model.baseImageRate > 0;
-      const isUsageBased = isTextUsageBased || isImageUsageBased;
-
-      const purchaseEndpoint = isUsageBased
-        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateUsageBased`
-        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchaseGenerateText`;
-
-      let usagePayload: any = { modelId: model?.id };
-      if (isTextUsageBased) {
-        // Use actual token counts from the response; fall back to estimates if not present
-        const inputTokens =
-          responseUsage.inputTokens || Math.ceil(prompt.length / 4);
-        const outputTokens = responseUsage.outputTokens || 0;
-        usagePayload = {
-          modelId: model?.id,
-          usage: { inputTokens, outputTokens },
-        };
-      } else if (isImageUsageBased) {
-        const w =
-          Number(modelSettings?.width) ||
-          Number(modelSettings?.image_width) ||
-          1024;
-        const h =
-          Number(modelSettings?.height) ||
-          Number(modelSettings?.image_height) ||
-          1024;
-        usagePayload = { modelId: model?.id, usage: { width: w, height: h } };
-      }
-
-      const purchaseResponse = await fetch(purchaseEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(usagePayload),
-      });
-      const purchaseData = await purchaseResponse.json();
-      if (
-        purchaseData.status === "success" &&
-        (model.cost > 0 || isUsageBased)
-      ) {
-        toast.success("Joules have been deducted for this run");
-      } else if (purchaseData.status === "success") {
-        toast.success("Model run successfully");
-      }
+      // Paid generations are charged SERVER-SIDE now (runModel on the backend),
+      // in the same request that produced the output, so the client no longer
+      // calls a deduction endpoint (which could be skipped to pay nothing).
+      toast.success("Model run successfully");
 
       try {
         const userRes = await fetch(

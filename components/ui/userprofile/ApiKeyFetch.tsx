@@ -53,7 +53,7 @@ const ApiKeyFetch = () => {
         return;
       }
       setIsEnableLoading(true);
-      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/enableApikey`, {method: 'GET', credentials: 'include'});
+      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/enableApikey`, {method: 'POST', credentials: 'include'});
       if (!response.ok) throw new Error("Failed to enable API key");
 
       const data = await response.json();
@@ -70,7 +70,7 @@ const ApiKeyFetch = () => {
   const disableApiKey = async () => {
     try {
       setIsDisableLoading(true);
-      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/disableApikey`, {method: 'GET', credentials: 'include'});
+      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/disableApikey`, {method: 'POST', credentials: 'include'});
       if (!response.ok) throw new Error("Failed to disable API key");
 
       setIsApiEnabled(false);
@@ -86,7 +86,7 @@ const ApiKeyFetch = () => {
   const generateNewApiKey = async () => {
     try {
       setIsGenerateLoading(true);
-      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/newApiKey`, {method: 'GET', credentials: 'include'});
+      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/newApiKey`, {method: 'POST', credentials: 'include'});
       if (!response.ok) throw new Error("Failed to generate a new API key");
 
       const data = await response.json();
