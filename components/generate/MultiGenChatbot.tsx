@@ -4389,6 +4389,7 @@ export const MultiGenChatbot = ({
                           ref={fileInputRef}
                           className="hidden"
                           accept="image/*"
+                          multiple
                           onChange={onFileChange}
                           disabled={
                             !selectedModel ||
