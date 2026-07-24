@@ -378,8 +378,14 @@ export default function PromptDebuggerLanding() {
         plans={trial.plans as DynamicPlan[]}
         onClose={() => setShowPaywall(false)}
         onLeave={() => setShowPaywall(false)}
-        onSignup={() => openModal("signup")}
-        onSignin={() => openModal("signin")}
+        onSignup={() => {
+          setShowPaywall(false)
+          openModal("signup")
+        }}
+        onSignin={() => {
+          setShowPaywall(false)
+          openModal("signin")
+        }}
         onPlanSelect={handlePlanSelect}
         onGuestPlanSelect={handleGuestPlanSelect}
       />
