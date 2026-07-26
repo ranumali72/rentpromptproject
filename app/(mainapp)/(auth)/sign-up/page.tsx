@@ -140,8 +140,8 @@ const Page = () => {
     ).join("");
     const nameFromEmail = `${email.split("@")[0]}-${suffix}`; // Ensure uniqueness with short alphanumeric suffix
     try {
-      const { data }: { data: CustomEndPointResponse } = await axios.post(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users`,
+      const { data } = await axios.post(
+        "/api/auth/signup",
         {
           email,
           password,
@@ -151,38 +151,23 @@ const Page = () => {
         },
         { headers: { "Content-Type": "application/json" } }
       );
-      if (data.success === false) {
+
+      if (!data.success) {
         setLoading(false);
-        toast.error(data.message);
+        toast.error(data.message || "Something went wrong. Please try again.");
         return;
       }
 
-      try {
-        await fetch(`${process.env.NEXT_PUBLIC_API_PREFIX}/setup`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: nameFromEmail, email, password }),
-        });
-      } catch (difyErr) {
-        console.error("Error setting up Dify:", difyErr);
-      }
-
-      const loginResponse = await axios.post('/api/auth/login', { email, password });
-      if (loginResponse.data.success) {
-        toast.success('Account created! Verify your email to receive 10 credits.', { duration: 5000 });
-        const params = new URLSearchParams(window.location.search);
-        // Validate to prevent open redirect via ?from= / ?redirect=.
-        const redirectUrl = safeInternalPath(params.get("from") || params.get("redirect"));
-        window.location.replace(`/onboarding/welcome?from=${encodeURIComponent(redirectUrl)}`);
-      } else {
-        toast.success(`Verification email sent to ${email}.`);
-        router.push("/sign-in");
-      }
+      toast.success('Account created! Verify your email to receive 10 credits.', { duration: 5000 });
+      const params = new URLSearchParams(window.location.search);
+      // Validate to prevent open redirect via ?from= / ?redirect=.
+      const redirectUrl = safeInternalPath(params.get("from") || params.get("redirect"));
+      window.location.replace(`/onboarding/welcome?from=${encodeURIComponent(redirectUrl)}`);
       setLoading(false);
     } catch (e: any) {
       setLoading(false);
       console.error("Error creating user:", e.response?.data || e.message);
-      toast.error(e.response?.data.errors[0].data.errors[0].message || "Something went wrong. Please try again.");
+      toast.error(e.response?.data?.message || "Something went wrong. Please try again.");
     }
   };
 

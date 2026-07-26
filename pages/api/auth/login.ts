@@ -1,6 +1,10 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { setAuthCookie, buildUserResponseData } from "@/lib/authCookie";
+import { createIpRateLimiter, getClientIp } from "@/lib/ipRateLimit";
 
 const PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL!;
+
+const isLoginRateLimited = createIpRateLimiter(20, 5 * 60_000);
 
 export default async function handler(
   req: NextApiRequest,
@@ -10,12 +14,24 @@ export default async function handler(
     return res.status(405).json({ message: "Method not allowed" });
   }
 
+  const ip = getClientIp(req);
+  if (isLoginRateLimited(ip)) {
+    return res.status(429).json({
+      success: false,
+      message: "Too many login attempts. Please try again shortly.",
+      errors: [{ message: "Too many login attempts. Please try again shortly." }],
+    });
+  }
+
   try {
     const body = req.body; // already parsed by Next.js
 
     const response = await fetch(`${PAYLOAD_URL}/api/users/login?depth=1`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-internal-secret": process.env.INTERNAL_API_SECRET || "",
+      },
       body: JSON.stringify(body),
     });
 
@@ -93,60 +109,12 @@ export default async function handler(
       });
     }
 
-    // ✅ Set cookie
-    const isProd = process.env.NODE_ENV === "production";
-
-    res.setHeader(
-      "Set-Cookie",
-      `payload-token=${data.token}; Path=/; HttpOnly; ${isProd ? "Secure; SameSite=None; Domain=.rentprompts.com;" : "SameSite=Lax;"} Max-Age=${60 * 60 * 24 * 3}`
-    );
-
-    const user = data.user;
-    
-    const getImageUrl = (image: unknown) => {
-      if (typeof image === "string" && (image.startsWith("http") || image.startsWith("/"))) {
-        return image;
-      }
-      if (image && typeof image === "object" && "url" in image) {
-        return (image as { url?: string }).url;
-      }
-      return undefined;
-    };
-
-    const profileImage = getImageUrl(user?.profileImage) || user?.externalProfileImage;
-    const coverImage = getImageUrl(user?.coverImage);
-
-   // Extract social media links 
-  const socialMediaLinks = {
-    facebook: (user?.socialMediaLinks as { facebook?: string })?.facebook ?? null,
-    instagram: (user?.socialMediaLinks as { instagram?: string })?.instagram ?? null,
-    twitter: (user?.socialMediaLinks as { twitter?: string })?.twitter ?? null,
-    github: (user?.socialMediaLinks as { github?: string })?.github ?? null,
-    discord: (user?.socialMediaLinks as { discord?: string })?.discord ?? null
-  };
-
-    const userData = {
-      id : user.id,
-      name: user.user_name,
-      coinBalance : user.coinBalance ,
-      storageLimitMB: user.assetStorageLimitMB || 30,
-      email :  user?.email ,
-      role: user?.role ,
-      profileImage ,
-      coverImage ,
-      genInfo : user?.genInfo ,
-      socialMediaLinks ,
-      productFiles: user.product_files, 
-      createdAt: user.createdAt, // For old user detection
-      onboardingCompleted: user.onboardingCompleted || false,
-      isVerified: user.isVerified || user._verified || false,
-      authProvider: user.AuthProvider || 'email',    
-    }
+    setAuthCookie(res, data.token);
 
     return res.status(200).json({
       success: true,
       message: "Signed in successfully",
-      data: userData,
+      data: buildUserResponseData(data.user),
       token: data.token
     });
   } catch (error) {

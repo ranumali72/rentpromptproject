@@ -1,6 +1,12 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { setAuthCookie } from "@/lib/authCookie";
 
 const PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL!;
+
+const internalHeaders = {
+  "Content-Type": "application/json",
+  "x-internal-secret": process.env.INTERNAL_API_SECRET || "",
+};
 
 export default async function handler(
   req: NextApiRequest,
@@ -22,7 +28,7 @@ export default async function handler(
     // 1. Primary attempt — providerId as password.
     let loginResponse = await fetch(`${PAYLOAD_URL}/api/users/login?depth=1`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: internalHeaders,
       body: JSON.stringify({ email, password: providerId }),
     });
     let loginResult = await loginResponse.json();
@@ -41,7 +47,7 @@ export default async function handler(
 
       loginResponse = await fetch(`${PAYLOAD_URL}/api/users/login?depth=1`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: internalHeaders,
         body: JSON.stringify({ email, password: legacyPassword }),
       });
       loginResult = await loginResponse.json();
@@ -64,31 +70,13 @@ export default async function handler(
           },
           body: JSON.stringify({ password: providerId }),
         });
-
-        if (process.env.NEXT_PUBLIC_API_PREFIX) {
-          await fetch(`${process.env.NEXT_PUBLIC_API_PREFIX}/account/password`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email,
-              new_password: providerId,
-              repeat_new_password: providerId,
-            }),
-          });
-        }
       } catch (migrationError) {
         console.error("Migration error:", migrationError);
       }
     }
 
     // 4. Set the payload-token cookie (same options as pages/api/auth/login.ts).
-    const isProd = process.env.NODE_ENV === "production";
-    res.setHeader(
-      "Set-Cookie",
-      `payload-token=${loginResult.token}; Path=/; HttpOnly; ${
-        isProd ? "Secure; SameSite=None; Domain=.rentprompts.com;" : "SameSite=Lax;"
-      } Max-Age=${60 * 60 * 24 * 3}`
-    );
+    setAuthCookie(res, loginResult.token);
 
     return res.status(200).json({
       success: true,
