@@ -99,6 +99,18 @@ export default function GamePlayPage() {
   const hasExpiredRef = useRef(false)
   const recognitionRef = useRef<any>(null)
   const isListeningRef = useRef(false)
+  const hintRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!showHint) return
+    const handleClickOutside = (e: MouseEvent) => {
+      if (hintRef.current && !hintRef.current.contains(e.target as Node)) {
+        setShowHint(false)
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => document.removeEventListener("mousedown", handleClickOutside)
+  }, [showHint])
 
   const handleVoiceInput = () => {
     if (!("webkitSpeechRecognition" in window)) {
@@ -314,7 +326,7 @@ export default function GamePlayPage() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3" ref={hintRef}>
             <div className="flex min-h-14 items-center justify-between max-w-[500px] mx-auto w-full">
               <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
                 <Eye className={`w-4 h-4 ${theme.icon}`} />

@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { Lightbulb, Mic, MicOff } from "lucide-react"
 import { runPromptDebuggerRound } from "@/services/game/promptDebuggerService"
@@ -31,6 +31,18 @@ export default function RewritePromptChallenge({
   const [loading, setLoading] = useState(false)
   const [showHint, setShowHint] = useState(false)
   const baseTextRef = useRef("")
+  const hintRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!showHint) return
+    const handleClickOutside = (e: MouseEvent) => {
+      if (hintRef.current && !hintRef.current.contains(e.target as Node)) {
+        setShowHint(false)
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => document.removeEventListener("mousedown", handleClickOutside)
+  }, [showHint])
 
   const {
     isListening,
@@ -90,7 +102,7 @@ export default function RewritePromptChallenge({
       </div>
 
       {hint && (
-        <div className="relative">
+        <div className="relative" ref={hintRef}>
           <button onClick={() => setShowHint((v) => !v)} className="flex items-center gap-2 text-sm font-semibold text-status-warning">
             <Lightbulb className="h-4 w-4" />
             {showHint ? "Hide hint" : "Show hint"}

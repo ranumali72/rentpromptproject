@@ -286,7 +286,7 @@ export default function PromptDebuggerLanding() {
               </div>
 
               {/* Selected level card skeleton */}
-              <div className="rounded-2xl border border-border/60 bg-secondary/30 p-6">
+              <div className="rounded-2xl border border-border/60 bg-secondary/30 p-4 md:p-6">
                 <div className="h-3 w-40 animate-pulse rounded bg-secondary" />
                 <div className="mt-3 h-5 w-64 max-w-full animate-pulse rounded bg-secondary" />
                 <div className="mt-8 h-14 w-full animate-pulse rounded-2xl bg-secondary" />
@@ -310,7 +310,7 @@ export default function PromptDebuggerLanding() {
                 key={selectedLevel}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="rounded-2xl border border-border/60 bg-secondary/30 p-6"
+                className="rounded-2xl border border-border/60 bg-secondary/30 p-4 md:p-6"
               >
                 <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
