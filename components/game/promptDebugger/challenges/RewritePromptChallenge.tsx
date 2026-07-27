@@ -119,6 +119,10 @@ export default function RewritePromptChallenge({
         <textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
+          onPaste={(e) => e.preventDefault()}
+          onCopy={(e) => e.preventDefault()}
+          onCut={(e) => e.preventDefault()}
+          onContextMenu={(e) => e.preventDefault()}
           disabled={loading}
           placeholder={isListening ? "🎤 Listening… speak now" : "Type your improved prompt here…"}
           rows={5}
