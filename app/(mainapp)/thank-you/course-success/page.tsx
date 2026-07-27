@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { track } from "@/lib/analytics";
+import { trackVerifiedPurchase } from "@/lib/purchaseTracking";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
 import AcademyFooter from "@/components/academy/AcademyFooter";
 import DownloadButton from "../DownloadButton";
@@ -331,26 +331,14 @@ export default function CourseSuccessPage() {
     }
   }, [tx, status, orderId]);
 
-  // Client-side Purchase conversion → Meta Pixel + GA4, deduped against the
-  // server CAPI via eventId=orderId. Fire the generic PAYMENT_SUCCESS (not the
-  // server's COURSE_PURCHASE_COMPLETED) to avoid double-counting in PostHog/GA.
+  // Purchase pixel, backend-gated — see lib/purchaseTracking.ts.
   const trackedPurchaseRef = useRef(false);
   useEffect(() => {
     const id = finalOrderId || orderId;
     if (trackedPurchaseRef.current || status !== "success" || !id) return;
     trackedPurchaseRef.current = true;
-    track(
-      "PAYMENT_SUCCESS",
-      {
-        currency: "INR",
-        purchase_type: "course",
-        item_name: courseTitleParam ? decodeURIComponent(courseTitleParam) : undefined,
-        course_id: courseIdParam || undefined,
-        order_id: id,
-      },
-      { eventId: id },
-    );
-  }, [status, finalOrderId, orderId, courseTitleParam, courseIdParam]);
+    trackVerifiedPurchase("course", id);
+  }, [status, finalOrderId, orderId]);
 
   const info = useMemo(() => {
     if (status === "error") return message || "Something went wrong.";

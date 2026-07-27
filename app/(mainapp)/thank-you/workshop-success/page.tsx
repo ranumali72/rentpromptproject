@@ -6,7 +6,7 @@ import Link from 'next/link';
 import AcademyNavbar from '@/components/academy/AcademyNavbar';
 import AcademyFooter from '@/components/academy/AcademyFooter';
 import Image from "next/image";
-import { track } from "@/lib/analytics";
+import { trackVerifiedPurchase } from "@/lib/purchaseTracking";
 interface Workshop {
   id: string;
   title: string;
@@ -163,25 +163,12 @@ const WorkshopSuccessPage = () => {
     return workshop?.title || workshopTitleParam || 'Workshop';
   }, [workshop, workshopTitleParam]);
 
-  // Track Purchase Event — works for guests too (reads order from the URL).
+  // Purchase pixel, backend-gated — see lib/purchaseTracking.ts.
   useEffect(() => {
     if (status === 'success' && !hasTrackedPurchase) {
       const value = totalParam ? parseFloat(totalParam) : ((workshop as any)?.pricing?.price || 0);
 
-      // Central dispatcher → Meta Pixel Purchase (deduped vs the server CAPI via
-      // eventId=order id) + GA4 purchase + PostHog PAYMENT_SUCCESS + Clarity/GTM.
-      track(
-        'PAYMENT_SUCCESS',
-        {
-          currency: 'INR',
-          purchase_type: 'workshop',
-          revenue: value,
-          workshop_id: workshopIdParam || undefined,
-          item_name: workshopTitle,
-          order_id: finalOrderId || undefined,
-        },
-        { eventId: finalOrderId || undefined },
-      );
+      trackVerifiedPurchase('workshop', finalOrderId);
 
       // Workshop-specific custom Pixel event (kept for existing Meta funnels).
       if (typeof window !== 'undefined' && (window as any).fbq) {
