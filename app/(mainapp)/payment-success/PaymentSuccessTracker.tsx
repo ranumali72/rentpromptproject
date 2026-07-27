@@ -1,23 +1,18 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { track } from '@/lib/analytics'
+import { trackVerifiedPurchase } from '@/lib/purchaseTracking'
 
 /**
- * Fires the client-side PAYMENT_SUCCESS conversion once, when the order is
- * completed. Rendered by the (server) payment-success page.
+ * Fires the Purchase pixel once the order is completed — backend-gated
+ * (see lib/purchaseTracking.ts) so a refresh can't fire it twice.
  *
- * Only PAYMENT_SUCCESS is fired here (→ Meta Purchase + GA4 purchase, deduped
- * by eventId=order_id). We deliberately do NOT also fire JOULES_PURCHASE_COMPLETED
- * on the client — the backend already emits that server-side, so firing both
- * would double-count revenue in GA4/PostHog.
+ * Only PAYMENT_SUCCESS is fired here, not JOULES_PURCHASE_COMPLETED — the
+ * backend already emits that server-side; firing both would double-count.
  */
 export default function PaymentSuccessTracker({
   orderId,
   status,
-  revenue,
-  credits,
-  paymentMethod,
 }: {
   orderId: string
   status: string
@@ -30,18 +25,7 @@ export default function PaymentSuccessTracker({
   useEffect(() => {
     if (fired.current || status !== 'completed') return
     fired.current = true
-    track(
-      'PAYMENT_SUCCESS',
-      {
-        revenue,
-        currency: 'INR',
-        purchase_type: 'credits',
-        payment_provider: paymentMethod,
-        credits_added: credits,
-        order_id: orderId,
-      },
-      { eventId: orderId },
-    )
+    trackVerifiedPurchase('joules', orderId)
   }, [])
 
   return null

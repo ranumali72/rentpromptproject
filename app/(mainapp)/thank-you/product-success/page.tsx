@@ -6,7 +6,7 @@ import { CheckCircleIcon, DownloadIcon } from "@heroicons/react/outline";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useAuthModal } from "@/components/Auth/AuthModal";
-import { track } from "@/lib/analytics";
+import { trackVerifiedPurchase } from "@/lib/purchaseTracking";
 
 const ProductSuccessPage = () => {
     const searchParams = useSearchParams();
@@ -20,28 +20,13 @@ const ProductSuccessPage = () => {
 
     const [downloading, setDownloading] = useState(false);
 
-    // Client-side Purchase conversion → Meta Pixel + GA4, deduped against the
-    // server CAPI via eventId=orderId. Fire the generic PAYMENT_SUCCESS (not
-    // PRODUCT_PURCHASED) so PostHog/GA don't double-count the server's event.
+    // Purchase pixel, backend-gated — see lib/purchaseTracking.ts.
     const trackedRef = useRef(false);
     useEffect(() => {
         if (trackedRef.current || !orderId) return;
         trackedRef.current = true;
-        const value = amount ? Number(amount) : undefined;
-        track(
-            "PAYMENT_SUCCESS",
-            {
-                currency: "INR",
-                value,
-                revenue: value,
-                purchase_type: "product",
-                item_name: title ? decodeURIComponent(title) : undefined,
-                product_id: productId || undefined,
-                order_id: orderId,
-            },
-            { eventId: orderId },
-        );
-    }, [orderId, title, productId, amount]);
+        trackVerifiedPurchase("product", orderId);
+    }, [orderId]);
 
     const handleDownload = async () => {
         if (!orderId || !productId) {
