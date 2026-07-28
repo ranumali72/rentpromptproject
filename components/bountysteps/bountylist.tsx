@@ -434,7 +434,7 @@ const BountyCard = React.memo<{
               className="w-4.5 h-4.5 flex-shrink-0"
               loading="lazy"
             />
-            <span className="text-xl font-extrabold text-primary leading-none tabular-nums">
+            <span className="text-xl font-extrabold text-white leading-none tabular-nums">
               {(data.estimatedPrice ?? 0).toLocaleString()}
             </span>
             
@@ -446,7 +446,7 @@ const BountyCard = React.memo<{
 
         {/* ── Row 3: Title + Description ── */}
         <div className="mb-4">
-          <h3 className="text-base font-bold text-foreground leading-snug line-clamp-2 mb-2 group-hover:text-primary transition-colors capitalize pr-2">
+          <h3 className="text-base font-bold text-foreground leading-snug line-clamp-2 mb-2 capitalize pr-2">
             {data.title || 'Untitled Bounty'}
           </h3>
           <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">

@@ -282,6 +282,11 @@ const DateInput = ({ className = '', ...props }: React.InputHTMLAttributes<HTMLI
   </div>
 )
 
+const AUTOSAVE_ELIGIBLE_STATUSES = new Set(['', 'pending', 'denied'])
+
+
+const AUTOSAVE_BACKSTOP_MS = 25000
+
 // ── Main Component ────────────────────────────────────────────────────────────
 export default function CreateBountyForm() {
   const userContext = useUser()
@@ -310,6 +315,16 @@ export default function CreateBountyForm() {
   const [lowBalanceWarning, setLowBalanceWarning] = useState('')
   const [updatePriceMessage, setUpdatePriceMessage] = useState(false)
   const originalApprovedPriceRef = useRef<number | null>(null)
+  const draftIdRef = useRef<string | null>(id || null)
+  const hasHydratedRef = useRef(false)
+  const autosaveAbortRef = useRef<AbortController | null>(null)
+  // Set only while the *first* save for this bounty (the create POST) is in flight.
+  // Publish awaits this so it never races the create call into making a duplicate row.
+  const creatingPromiseRef = useRef<Promise<void> | null>(null)
+  const lastSavedSnapshotRef = useRef<string | null>(null)
+  const saveDraftRef = useRef<() => void>(() => {})
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'dirty' | 'saving' | 'saved' | 'error'>('idle')
+  const [saveErrorMessage, setSaveErrorMessage] = useState<string | null>(null)
   const [fileLoading, setFileLoading] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -335,7 +350,6 @@ export default function CreateBountyForm() {
   })
 
   const today = new Date().toISOString().split('T')[0]
-  const getStorageKey = () => (id ? 'editFormData' : 'createFormData')
 
   // Hide dashboard footer while this form is mounted (only if a separate
   // footer element actually exists as a sibling — otherwise lastElementChild
@@ -386,6 +400,7 @@ export default function CreateBountyForm() {
         method: 'GET', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
       }).then(r => r.json()).then(({ data: b }) => {
         if (!b) return
+        draftIdRef.current = id
         setFormData({
           title: b.title || '', content: b.content || '', user: b.product_files?.user || '',
           completionDate: b.completionDate ? new Date(b.completionDate).toISOString().split('T')[0] : '',
@@ -397,16 +412,11 @@ export default function CreateBountyForm() {
           status: b.status || '', bountyType: b.bountyType || '',
           useCases: b.useCases?.map((u: any) => u.id) || [],
         })
-      }).catch(console.error)
+      }).catch(console.error).finally(() => { hasHydratedRef.current = true })
     } else {
-      const saved = localStorage.getItem(getStorageKey())
-      if (saved) { try { setFormData(p => ({ ...p, ...JSON.parse(saved) })) } catch {} }
+      hasHydratedRef.current = true
     }
   }, [id])
-
-  useEffect(() => {
-    if (formData.title) localStorage.setItem(getStorageKey(), JSON.stringify(formData))
-  }, [formData])
 
   useEffect(() => {
     if (['approved','pending','expired'].includes(formData.status) && originalApprovedPriceRef.current === null && formData.estimatedPrice) {
@@ -505,6 +515,13 @@ export default function CreateBountyForm() {
   const handleFormSubmit = async (needsApproval: boolean) => {
     setIsLoading(true)
     try {
+      // Autosave may already be creating this bounty's first row — wait for it so this
+      // submit PATCHes that row instead of racing it into a duplicate POST.
+      if (creatingPromiseRef.current) await creatingPromiseRef.current
+      // A stale in-flight autosave PATCH could otherwise resolve after this submit and
+      // overwrite it — this request is always the freshest, user-confirmed data.
+      autosaveAbortRef.current?.abort()
+      const targetId = draftIdRef.current
       const bountyData = {
         title: formData.title, content: formData.content,
         completionDate: new Date(formData.completionDate).toISOString(),
@@ -524,22 +541,21 @@ export default function CreateBountyForm() {
         })(),
         tags: formData.tags,
       }
-      const url = id
-        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${id}?depth=0`
+      const url = targetId
+        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${targetId}?depth=0`
         : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties?depth=0`
       const res = await fetch(url, {
-        method: id ? 'PATCH' : 'POST', credentials: 'include',
+        method: targetId ? 'PATCH' : 'POST', credentials: 'include',
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bountyData),
       })
       if (res.ok) {
         const result = await res.json()
         track(needsApproval ? 'BOUNTY_PUBLISHED' : 'BOUNTY_DRAFT_SAVED', {
           bounty_id: result?.doc?.id,
-          is_update: !!id,
+          is_update: !!targetId,
           estimated_price: Number(formData.estimatedPrice) || 0,
         })
         toast.success(id ? 'Bounty Updated!' : 'Bounty Created!')
-        localStorage.removeItem(getStorageKey())
         router.push(`/dashboard/bounty/result?slug=${result?.doc?.slug}`)
       } else {
         const err = await res.json()
@@ -570,8 +586,118 @@ export default function CreateBountyForm() {
     handleFormSubmit(buttonType === 'publish').finally(() => { setIsLoading(false); setClickedButton(null) })
   }
 
+  const saveDraft = async () => {
+    if (!user?.id) return
+    if (!hasHydratedRef.current) return
+    if (!AUTOSAVE_ELIGIBLE_STATUSES.has(formData.status)) return
+    if (!formData.title?.trim()) return
+    // A create for this bounty is already in flight — don't fire a second POST (that
+    // would produce two rows). The next trigger PATCHes correctly once draftIdRef is set.
+    if (!draftIdRef.current && creatingPromiseRef.current) return
+    const bountyData = {
+      title: formData.title,
+      content: formData.content,
+      completionDate: formData.completionDate ? new Date(formData.completionDate).toISOString() : undefined,
+      applyExpireDate: formData.applyExpireDate ? new Date(formData.applyExpireDate).toISOString() : undefined,
+      applicantsLimit: formData.applicantsLimit ? Number(formData.applicantsLimit) : undefined,
+      estimatedPrice: formData.estimatedPrice ? Number(formData.estimatedPrice) : undefined,
+      updatedEstimatedPrice: Number(formData.updatedEstimatedPrice) || 0,
+      bountyType: formData.bountyType, useCases: formData.useCases,
+      user: user.id, termsAccepted: Boolean(formData.termsAccepted), needsApproval: false,
+      product_files: (() => {
+        const pf = formData.product_files as any
+        if (typeof pf === 'string' && pf) return pf
+        if (Array.isArray(pf) && pf.length > 0) { const f = pf[0]; return typeof f === 'string' ? f : f?.id || null }
+        if (pf?.id) return pf.id
+        return null
+      })(),
+      tags: formData.tags,
+    }
+
+    // Skip the network call if nothing changed since the last successful save.
+    const snapshot = JSON.stringify(bountyData)
+    if (snapshot === lastSavedSnapshotRef.current) return
+
+    autosaveAbortRef.current?.abort()
+    const ctrl = new AbortController()
+    autosaveAbortRef.current = ctrl
+    setSaveStatus('saving')
+    setSaveErrorMessage(null)
+    // Recorded only on success (below) — a failed attempt must not be remembered as
+    // "already saved," or the next trigger's unchanged-snapshot guard would silently
+    // skip retrying it forever.
+    const isCreating = !draftIdRef.current
+    let markCreateDone: (() => void) | undefined
+    if (isCreating) creatingPromiseRef.current = new Promise(resolve => { markCreateDone = resolve })
+    try {
+      const draftId = draftIdRef.current
+      const url = draftId
+        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${draftId}?depth=0`
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties?depth=0`
+      const res = await fetch(url, {
+        // keepalive lets this survive a beforeunload/pagehide save as the page tears down.
+        method: draftId ? 'PATCH' : 'POST', credentials: 'include', keepalive: true,
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bountyData),
+        signal: ctrl.signal,
+      })
+      if (!res.ok) {
+        const err = await res.json().catch(() => null)
+        setSaveErrorMessage(err?.message || 'Save failed.')
+        setSaveStatus('error')
+        return
+      }
+      const result = await res.json()
+      if (!draftId && result?.doc?.id) {
+        draftIdRef.current = result.doc.id
+        track('BOUNTY_DRAFT_SAVED', { bounty_id: result.doc.id, is_update: false })
+        const params = new URLSearchParams(searchParams?.toString())
+        params.set('Id', result.doc.id)
+        router.replace(`/dashboard/bounty/create?${params.toString()}`)
+      }
+      lastSavedSnapshotRef.current = snapshot
+      setSaveStatus('saved')
+    } catch (err: any) {
+      if (err?.name === 'AbortError') return // superseded by a newer autosave tick
+      setSaveErrorMessage('Network error — check your connection.')
+      setSaveStatus('error')
+    } finally {
+      if (isCreating) { markCreateDone?.(); creatingPromiseRef.current = null }
+    }
+  }
+
+  // Keeps the mount-once listeners below calling the latest saveDraft without needing
+  // formData in their dependency array.
+  saveDraftRef.current = saveDraft
+
+  // Marks dirty immediately on edit; the actual save still waits for blur/visibility/backstop.
+  useEffect(() => {
+    if (!hasHydratedRef.current) return
+    if (!AUTOSAVE_ELIGIBLE_STATUSES.has(formData.status)) return
+    if (!formData.title?.trim()) return
+    setSaveStatus(s => (s === 'saving' ? s : 'dirty'))
+    setSaveErrorMessage(null)
+  }, [formData])
+
+  const handleFormBlur = () => { saveDraftRef.current() }
+
+  useEffect(() => {
+    const onVisibilityChange = () => { if (document.visibilityState === 'hidden') saveDraftRef.current() }
+    const onPageHide = () => { saveDraftRef.current() }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    window.addEventListener('pagehide', onPageHide)
+    window.addEventListener('beforeunload', onPageHide)
+    const backstop = setInterval(() => { saveDraftRef.current() }, AUTOSAVE_BACKSTOP_MS)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      window.removeEventListener('pagehide', onPageHide)
+      window.removeEventListener('beforeunload', onPageHide)
+      clearInterval(backstop)
+    }
+  }, [])
+
   const isFormIncomplete = !formData.termsAccepted || !formData.estimatedPrice || !formData.applicantsLimit || !formData.completionDate || !formData.applyExpireDate || !formData.title?.trim() || !formData.content?.trim()
   const isDisabledField = Boolean(id) && ['approved','expired'].includes(formData.status)
+  const isDraftLike = AUTOSAVE_ELIGIBLE_STATUSES.has(formData.status)
   const selectedCategory = tagOptions.find(t => t.value === formData.bountyType)
 
   // ── Action buttons (shared between bar and mobile inline) ──────────────────
@@ -584,18 +710,31 @@ export default function CreateBountyForm() {
         Cancel
       </button>
       <div className="flex items-center gap-2 flex-shrink-0">
-        <button
-          onClick={() => {
-            if (formData.status === 'approved') handleSubmitWrapper('submit')
-            else { setClickedButton('submit'); setSubmitConfirmModal(true) }
-          }}
-          disabled={isFormIncomplete || clickedButton === 'publish'}
-          className="h-9 px-3 sm:px-5 rounded-lg text-xs sm:text-sm font-semibold bg-secondary text-foreground border border-border hover:bg-secondary/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 whitespace-nowrap"
-        >
-          {isLoading && clickedButton === 'submit'
-            ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /><span className="hidden sm:inline"> Saving…</span></>
-            : id ? 'Update' : 'Save Draft'}
-        </button>
+        {isDraftLike ? (
+          <span className="text-xs text-muted-foreground px-2 flex items-center gap-1.5 whitespace-nowrap max-w-[16rem] overflow-hidden text-ellipsis">
+            {saveStatus === 'dirty' && <span className="text-muted-foreground/70">Unsaved changes</span>}
+            {saveStatus === 'saving' && <><Loader2 className="w-3 h-3 animate-spin" /> Saving…</>}
+            {saveStatus === 'saved' && <><CheckCircle2 className="w-3 h-3 text-primary" /> Saved</>}
+            {saveStatus === 'error' && (
+              <span className="text-destructive" title={saveErrorMessage ?? undefined}>
+                {saveErrorMessage || 'Save failed — retrying'}
+              </span>
+            )}
+          </span>
+        ) : (
+          <button
+            onClick={() => {
+              if (formData.status === 'approved') handleSubmitWrapper('submit')
+              else { setClickedButton('submit'); setSubmitConfirmModal(true) }
+            }}
+            disabled={isFormIncomplete || clickedButton === 'publish'}
+            className="h-9 px-3 sm:px-5 rounded-lg text-xs sm:text-sm font-semibold bg-secondary text-foreground border border-border hover:bg-secondary/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 whitespace-nowrap"
+          >
+            {isLoading && clickedButton === 'submit'
+              ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /><span className="hidden sm:inline"> Saving…</span></>
+              : 'Update'}
+          </button>
+        )}
         <button
           onClick={() => {
             if (formData.status === 'approved') handleSubmitWrapper('publish')
@@ -632,7 +771,8 @@ export default function CreateBountyForm() {
 
           {/* ═══ LEFT: form fields ═══ */}
           <div className="lg:overflow-y-auto lg:no-scrollbar px-4 md:px-8 py-6 pb-24 lg:pb-6 min-w-0">
-            <div className="w-full min-w-0 space-y-5">
+            {/* onBlur bubbles from every field below — one handler covers the whole form. */}
+            <div className="w-full min-w-0 space-y-5" onBlur={handleFormBlur}>
 
               {/* Title */}
               <Field label="Bounty Title" required hint="Keep it short and descriptive." error={errors.title}>
@@ -916,9 +1056,12 @@ export default function CreateBountyForm() {
 
       <ConfirmationModal
         component="bountyForm" isOpen={isModalOpen}
-        onConfirm={() => { localStorage.removeItem(getStorageKey()); router.push('/dashboard/bounty') }}
+        onConfirm={() => router.push('/dashboard/bounty')}
         onCancel={() => setIsModalOpen(false)}
-        title="Discard changes?" message="Your draft will be lost. Are you sure you want to cancel?"
+        title={isDraftLike ? 'Leave for now?' : 'Discard changes?'}
+        message={isDraftLike
+          ? 'Your progress is saved automatically — resume this draft anytime from My Bounties.'
+          : 'Any unsaved changes will be lost. Are you sure you want to cancel?'}
       />
 
       <CustomDialogWithDash
