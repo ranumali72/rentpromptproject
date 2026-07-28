@@ -7,7 +7,7 @@ import { CheckCircleIcon, ClipboardCopyIcon, DownloadIcon } from "@heroicons/rea
 import Link from "next/link";
 import { toast } from "sonner";
 import { useAuthModal } from "@/components/Auth/AuthModal";
-import { track } from "@/lib/analytics";
+import { trackVerifiedPurchase } from "@/lib/purchaseTracking";
 
 const RappSuccessPage = () => {
     const searchParams = useSearchParams();
@@ -21,28 +21,13 @@ const RappSuccessPage = () => {
     const [promptData, setPromptData] = useState<any>(null);
     const [loading, setLoading] = useState(true);
 
-    // Client-side Purchase conversion → Meta Pixel + GA4, deduped against the
-    // server CAPI via eventId=orderId. Fire the generic PAYMENT_SUCCESS (not the
-    // server's PRODUCT_PURCHASED) to avoid double-counting in PostHog/GA.
+    // Purchase pixel, backend-gated — see lib/purchaseTracking.ts.
     const trackedRef = useRef(false);
     useEffect(() => {
         if (trackedRef.current || !orderId) return;
         trackedRef.current = true;
-        const value = amount ? Number(amount) : undefined;
-        track(
-            "PAYMENT_SUCCESS",
-            {
-                currency: "INR",
-                value,
-                revenue: value,
-                purchase_type: "rapp",
-                item_name: title ? decodeURIComponent(title) : undefined,
-                rapp_id: rappId || undefined,
-                order_id: orderId,
-            },
-            { eventId: orderId },
-        );
-    }, [orderId, title, rappId, amount]);
+        trackVerifiedPurchase("rapp", orderId);
+    }, [orderId]);
 
     useEffect(() => {
         const fetchPrompt = async () => {
