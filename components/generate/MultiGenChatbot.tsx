@@ -67,6 +67,7 @@ import ModelSettings from "@/components/ModelSettings";
 import ImageUploader from "@/components/ui/ImageUploader";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import axios from "axios";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -2321,44 +2322,33 @@ export const MultiGenChatbot = ({
           if (json.async && json.predictionId) {
             toast.info("Generating video... this may take a few minutes.");
 
-            // Poll until video is ready
-            const MAX_POLLS = 120; // 120 × 5s = 10 minutes
-            let attempts = 0;
+            // Poll until video is ready — via the shared poller. Wait-first 5s × 120,
+            // parse the body unconditionally, swallow network errors, and respect
+            // cancellation. Behaviour identical to the previous inline loop.
+            const outcome = await pollPrediction({
+              baseUrl: process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL as string,
+              predictionId: json.predictionId,
+              intervalMs: 5000,
+              maxAttempts: 120, // 10 minutes
+              waitFirst: true,
+              checkResponseOk: false,
+              swallowNetworkErrors: true,
+              isCancelled: () => isCancelledRef.current,
+            });
+
             let polledUrl: string | null = null;
-
-            while (attempts < MAX_POLLS) {
-              if (isCancelledRef.current) break;
-              await new Promise((r) => setTimeout(r, 5000));
-              attempts++;
-
-              try {
-                const pollRes = await fetch(
-                  `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/checkPrediction/${json.predictionId}`,
-                  { credentials: "include" },
+            if (outcome.ok) {
+              polledUrl = outcome.url ?? null;
+            } else if (outcome.reason === "failed") {
+              toast.error(outcome.error || "Video generation failed.");
+              setIsGenerating(false);
+              if (backgroundGenIdRef.current) {
+                failBackgroundGeneration(
+                  backgroundGenIdRef.current,
+                  outcome.error || "Generation failed",
                 );
-                const pollData = await pollRes.json();
-
-                if (pollData.status === "succeeded" && pollData.url) {
-                  polledUrl = pollData.url;
-                  break;
-                }
-                if (
-                  pollData.status === "failed" ||
-                  pollData.status === "canceled"
-                ) {
-                  toast.error(pollData.error || "Video generation failed.");
-                  setIsGenerating(false);
-                  if (backgroundGenIdRef.current) {
-                    failBackgroundGeneration(
-                      backgroundGenIdRef.current,
-                      pollData.error || "Generation failed",
-                    );
-                  }
-                  return;
-                }
-              } catch {
-                // transient network error — keep polling
               }
+              return;
             }
 
             if (!polledUrl) {
