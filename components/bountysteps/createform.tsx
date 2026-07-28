@@ -419,7 +419,7 @@ export default function CreateBountyForm() {
   }, [id])
 
   useEffect(() => {
-    if (['approved','pending','expired'].includes(formData.status) && originalApprovedPriceRef.current === null && formData.estimatedPrice) {
+    if (['approved','expired'].includes(formData.status) && originalApprovedPriceRef.current === null && formData.estimatedPrice) {
       originalApprovedPriceRef.current = parseFloat(formData.estimatedPrice)
     }
   }, [formData.status, formData.estimatedPrice])
@@ -463,7 +463,7 @@ export default function CreateBountyForm() {
     if (isNaN(newPrice)) return
     const originalPrice = originalApprovedPriceRef.current ?? 0
 
-    if (['approved','pending','expired'].includes(formData.status)) {
+    if (['approved','expired'].includes(formData.status)) {
       const diff = newPrice - originalPrice
       if (newPrice < originalPrice) {
         setFormData(p => ({ ...p, estimatedPrice: value }))
@@ -576,7 +576,7 @@ export default function CreateBountyForm() {
     }
     if (buttonType === 'publish') {
       let required = Number(formData.estimatedPrice || 0)
-      if (id && ['approved','pending','expired'].includes(formData.status)) required = Number(formData.updatedEstimatedPrice || 0)
+      if (id && ['approved','expired'].includes(formData.status)) required = Number(formData.updatedEstimatedPrice || 0)
       if ((user?.coinBalance || 0) < required) {
         toast.error(`Insufficient balance. Need ${required} J, have ${user?.coinBalance || 0} J.`)
         setClickedButton(null); return
@@ -696,7 +696,7 @@ export default function CreateBountyForm() {
   }, [])
 
   const isFormIncomplete = !formData.termsAccepted || !formData.estimatedPrice || !formData.applicantsLimit || !formData.completionDate || !formData.applyExpireDate || !formData.title?.trim() || !formData.content?.trim()
-  const isDisabledField = Boolean(id) && ['approved','expired'].includes(formData.status)
+  const isDisabledField = Boolean(id) && ['approved','expired','completed'].includes(formData.status)
   const isDraftLike = AUTOSAVE_ELIGIBLE_STATUSES.has(formData.status)
   const selectedCategory = tagOptions.find(t => t.value === formData.bountyType)
 
