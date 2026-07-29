@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { track } from "@/lib/analytics";
+import { trackVerifiedPurchase } from "@/lib/purchaseTracking";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
 import AcademyFooter from "@/components/academy/AcademyFooter";
 import DownloadButton from "../DownloadButton";
@@ -78,6 +78,10 @@ export default function CourseSuccessPage() {
   const search = useSearchParams();
   const orderId = search.get("orderId");
   const tx = search.get("tx");
+  // Signed capability token threaded from the purchase-confirmation response
+  // (free/Razorpay flows put it in the URL). Guest (no-session) orders need it
+  // to pass the pdf-by-order access gate; registered users use their session.
+  const dtParam = search.get("dt");
   const courseTitleParam = search.get("title") || "";
   const courseIdParam = search.get("courseId") || "";
   const userEmail = search.get("email") || "";
@@ -96,6 +100,9 @@ export default function CourseSuccessPage() {
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [viewUrl, setViewUrl] = useState<string | null>(null);
   const [loadingPdf, setLoadingPdf] = useState<boolean>(false);
+  // Effective download token: seeded from the URL (free/Razorpay flows) and, for
+  // the PhonePe flow, filled in from the on-page verify response below.
+  const [downloadToken, setDownloadToken] = useState<string | null>(dtParam);
   const [pdfAlreadySent, setPdfAlreadySent] =
     useState<boolean>(alreadySentParam);
   const [courseDetails, setCourseDetails] = useState<{
@@ -154,8 +161,11 @@ export default function CourseSuccessPage() {
           return;
         }
 
-        // Payment verified successfully
+        // Payment verified successfully. Capture the signed download token from
+        // the verify response so guest (no-session) PhonePe buyers can fetch the
+        // on-page download (there is no URL token on the PhonePe redirect).
         setFinalOrderId(data.orderId || orderId);
+        if (data.downloadToken) setDownloadToken(data.downloadToken);
         setStatus("success");
       } catch (e) {
         console.error("PhonePe verification error:", e);
@@ -196,6 +206,14 @@ export default function CourseSuccessPage() {
         return;
       }
 
+      // PhonePe flow (tx present): the download token only arrives from the
+      // on-page verify response, so wait until verification has succeeded before
+      // fetching. The free/Razorpay flows have no tx and carry their token in the
+      // URL from the start, so this guard does not delay them.
+      if (tx && status !== "success") {
+        return;
+      }
+
       if (hasFetchedPdf.current) {
         return;
       }
@@ -205,9 +223,16 @@ export default function CourseSuccessPage() {
       setLoadingPdf(true);
 
       try {
+        // Append the signed token when present so GUEST (no-session) orders pass
+        // the pdf-by-order access gate. Registered users are authorised by their
+        // session cookie (credentials: include) with or without a token, so this
+        // stays fully backward compatible.
+        const tokenQuery = downloadToken
+          ? `?dt=${encodeURIComponent(downloadToken)}`
+          : "";
         // Call dedicated endpoint - returns only PDF URL
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/pdf-by-order/${orderId}`,
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/pdf-by-order/${orderId}${tokenQuery}`,
           { credentials: "include" },
         );
 
@@ -261,7 +286,7 @@ export default function CourseSuccessPage() {
     };
 
     fetchCoursePDF();
-  }, [orderId, alreadySentParam, hasAlreadySentParam]);
+  }, [orderId, alreadySentParam, hasAlreadySentParam, tx, status, downloadToken]);
 
   // Define courseTitle before using it in auto-download effect
   const courseTitle = useMemo(() => {
@@ -306,26 +331,14 @@ export default function CourseSuccessPage() {
     }
   }, [tx, status, orderId]);
 
-  // Client-side Purchase conversion → Meta Pixel + GA4, deduped against the
-  // server CAPI via eventId=orderId. Fire the generic PAYMENT_SUCCESS (not the
-  // server's COURSE_PURCHASE_COMPLETED) to avoid double-counting in PostHog/GA.
+  // Purchase pixel, backend-gated — see lib/purchaseTracking.ts.
   const trackedPurchaseRef = useRef(false);
   useEffect(() => {
     const id = finalOrderId || orderId;
     if (trackedPurchaseRef.current || status !== "success" || !id) return;
     trackedPurchaseRef.current = true;
-    track(
-      "PAYMENT_SUCCESS",
-      {
-        currency: "INR",
-        purchase_type: "course",
-        item_name: courseTitleParam ? decodeURIComponent(courseTitleParam) : undefined,
-        course_id: courseIdParam || undefined,
-        order_id: id,
-      },
-      { eventId: id },
-    );
-  }, [status, finalOrderId, orderId, courseTitleParam, courseIdParam]);
+    trackVerifiedPurchase("course", id);
+  }, [status, finalOrderId, orderId]);
 
   const info = useMemo(() => {
     if (status === "error") return message || "Something went wrong.";

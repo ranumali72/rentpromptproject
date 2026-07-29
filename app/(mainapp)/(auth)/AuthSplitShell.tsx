@@ -7,6 +7,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
+import { safeInternalPath } from "@/lib/safeRedirect";
 
 const SLIDES = [
   {
@@ -14,7 +15,7 @@ const SLIDES = [
     label: "Community",
     title: "Community",
     subtitle: "Collab and Earn Rewards",
-    image: "https://assets.rentprompts.com/Celestial%20Laptop%20Mockup-344f611a4b7c.webp",
+    image: "https://assets.rentprompts.com/preview-272b27fd43e4.webp",
     badge: "✦ Community",
   },
   {
@@ -30,7 +31,7 @@ const SLIDES = [
     label: "Generate",
     title: "Generate",
     subtitle: "Unlimited access to all AI models without any subscriptions",
-    image: "https://assets.rentprompts.com/Celestial%20Laptop%20Mockup%20(2)-4b4618ed24f1.webp",
+    image: "https://assets.rentprompts.com/Screenshot_2026-07-03_at_5-489763df609a.webp",
     badge: "◈ AI Engine",
   },
   {
@@ -72,8 +73,9 @@ export default function AuthSplitShell({
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
+      // Validate to prevent open redirect via ?from= / ?redirect= on the close ("X") link.
       const back = params.get("from") || params.get("redirect");
-      if (back) setCloseHref(back);
+      if (back) setCloseHref(safeInternalPath(back));
     }
   }, []);
 

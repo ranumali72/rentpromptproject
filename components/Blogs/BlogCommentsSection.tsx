@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useUser } from "@/app/context/UserContext";
 import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
 import { CommentItem } from "./CommentItem";
+import { getProfileImageUrl } from "@/lib/utils";
 
 const COMMENTS_PER_PAGE = 10;
 
@@ -187,15 +188,7 @@ export const BlogCommentsSection = ({ blogId }: BlogCommentsSectionProps) => {
     fetchComments(1, true);
   };
 
-  let userAvatar = (user as any)?.externalProfileImage || null;
-  if (!userAvatar && (user as any)?.profileImage) {
-    const pImage = (user as any).profileImage;
-    if (typeof pImage === 'string') {
-      userAvatar = pImage.startsWith('http') ? pImage : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}${pImage}`;
-    } else if (typeof pImage === 'object' && pImage.url) {
-      userAvatar = pImage.url.startsWith('http') ? pImage.url : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}${pImage.url}`;
-    }
-  }
+  const userAvatar = getProfileImageUrl((user as any)?.profileImage);
 
   return (
     <div ref={sectionRef} className="mt-10 border-t border-border pt-8">

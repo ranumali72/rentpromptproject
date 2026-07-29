@@ -6,11 +6,19 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { track } from "@/lib/analytics";
+import { useFetchCoinBalance } from "@/lib/userStore";
+import PaymentVerifyingOverlay from "@/components/PaymentVerifyingOverlay";
 
 const Checkout = () => {
   const searchParams = useSearchParams();
+  const fetchCoinBalance = useFetchCoinBalance();
   React.useEffect(() => { track('CHECKOUT_STARTED', { purchase_type: 'credits' }) }, []);
   const [processingPayment, setProcessingPayment] = useState<'PHONEPE' | 'RAZORPAY' | null>(null);
+  // Full-page overlay for the window between "Razorpay captured the payment"
+  // and "redirected to the result page" — the 3 in-page verify calls below
+  // (workshop/course/coins) previously only showed a `toast.loading` here,
+  // which is easy to miss and leaves the checkout card looking frozen.
+  const [verifying, setVerifying] = useState(false);
   const [couponCode, setCouponCode] = useState<string>("");
   const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
   const [couponLoading, setCouponLoading] = useState<boolean>(false);
@@ -43,31 +51,39 @@ const Checkout = () => {
     setFinalAmount(amount);
   }, [packageAmount]);
 
-  // Validate coupon code
+  // Joule (coins) purchases are the default checkout type — anything that isn't
+  // a workshop or course enrollment.
+  const isCoins = type !== 'workshop' && type !== 'course';
+
+  // Validate coupon code (supports both workshop enrollments and Joule purchases)
   const validateCoupon = async () => {
     if (!couponCode.trim()) {
       toast.error("Please enter a coupon code");
       return;
     }
 
-    if (type !== 'workshop') {
-      toast.error("Coupons are only valid for workshops");
+    if (!isCoins && type !== 'workshop') {
+      toast.error("Coupons are not available for this purchase");
       return;
     }
 
     setCouponLoading(true);
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/validate-coupon`, {
+      const endpoint = isCoins
+        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/orders/validate-joule-coupon`
+        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/validate-coupon`;
+
+      const payload = isCoins
+        ? { code: couponCode.trim().toUpperCase(), pricePackageId: packageId }
+        : { code: couponCode.trim().toUpperCase(), workshopId: packageId, originalPrice: originalAmount, userId: undefined };
+
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          code: couponCode.trim().toUpperCase(),
-          workshopId: packageId,
-          originalPrice: originalAmount,
-          userId: undefined
-        }),
+        credentials: "include", // needed so the server can enforce per-user limits
+        body: JSON.stringify(payload),
       });
 
       const result = await response.json();
@@ -75,7 +91,7 @@ const Checkout = () => {
       if (result.valid) {
         setAppliedCoupon(result.coupon);
         setDiscountAmount(result.discountAmount || 0);
-        setFinalAmount(result.finalPrice || originalAmount);
+        setFinalAmount(result.finalPrice ?? originalAmount);
         toast.success(result.message || "Coupon applied successfully!");
       } else {
         toast.error(result.message || "Invalid coupon code");
@@ -166,17 +182,11 @@ const Checkout = () => {
             }
           );
           
-          if (!orderRes.ok) {
-            console.error("Order creation failed:", orderRes.status, orderRes.statusText);
-            toast.error("Failed to create workshop order");
-            setProcessingPayment(null);
-            return;
-          }
-          
-          const orderBody = await orderRes.json();
-          
-          if (!orderBody.success || !orderBody.order) {
-            toast.error("Failed to create workshop order: " + (orderBody.message || 'Unknown error'));
+          const orderBody = await orderRes.json().catch(() => ({}));
+
+          if (!orderRes.ok || !orderBody.success || !orderBody.order) {
+            // Surface the backend's reason (e.g. "This coupon has expired")
+            toast.error(orderBody.message || orderBody.error || "Failed to create workshop order");
             setProcessingPayment(null);
             return;
           }
@@ -214,12 +224,12 @@ const Checkout = () => {
           description: `Enrollment in ${packageName}`,
           order_id: id,
           handler: async function (response) {
+            setVerifying(true);
             const data = {
               razorpayPaymentId: response.razorpay_payment_id,
               razorpayOrderId: response.razorpay_order_id,
               orderCreationId: orderId,
             };
-            toast.loading("Verifying Your Payment...");
             const verifyRes = await fetch(
               `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/verify-workshop-razorpay`,
               {
@@ -231,18 +241,22 @@ const Checkout = () => {
               }
             );
             const verifyBody = await verifyRes.json();
-            toast.dismiss(); // Dismiss the loading toast
-            
+
             console.log("Workshop verification response:", verifyBody);
-            
+
             // Check if verification was successful - backend returns status: "paid"
             if (verifyRes.ok && verifyBody.data?.isPaid === true) {
               toast.success("Enrollment successful!");
               const successOrderId = verifyBody.data.OrderId || orderId;
-              router.push(`/thank-you/workshop-success?orderId=${successOrderId}&title=${encodeURIComponent(packageName || '')}`);
+              // Pass workshopId so the success page renders workshop details
+              // without fetching the now owner-scoped /api/workshop-orders record.
+              router.push(`/thank-you/workshop-success?orderId=${successOrderId}&workshopId=${packageId}&title=${encodeURIComponent(packageName || '')}`);
+              // Leave `verifying` true — overlay stays up until this page
+              // unmounts on navigation instead of flashing back for a frame.
             } else {
               toast.error("Payment verification failed");
               console.error("Verification failed:", verifyBody);
+              setVerifying(false);
             }
           },
           prefill: {
@@ -285,6 +299,9 @@ const Checkout = () => {
           toast.success(orderBody.message || 'Enrollment successful!');
           const qp = new URLSearchParams({ orderId: String(orderBody.order.id) });
           if (userEmail) qp.set('email', String(userEmail));
+          // Thread the signed download token so guest (no-session) buyers get the
+          // on-page download restored; registered users use their session.
+          if (orderBody.downloadToken) qp.set('dt', String(orderBody.downloadToken));
           router.push(`/thank-you/course-success?${qp.toString()}`);
           setProcessingPayment(null);
           return;
@@ -312,26 +329,31 @@ const Checkout = () => {
           description: `Enrollment in ${packageName}`,
           order_id: razorpayOrderId,
           handler: async function (response: any) {
+            setVerifying(true);
             const data = {
               orderId,
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature,
             };
-            toast.loading("Verifying Your Payment...");
             const verifyRes = await fetch(
               `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/verify-course-razorpay`,
               { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }
             );
             const verifyBody = await verifyRes.json();
-            toast.dismiss();
             if (verifyRes.ok && verifyBody.success) {
               toast.success("Enrollment successful!");
               const qp = new URLSearchParams({ orderId: String(orderId) });
               if (userEmail) qp.set('email', String(userEmail));
+              // Thread the signed download token so guest (no-session) buyers get
+              // the on-page download restored; registered users use their session.
+              if (verifyBody.downloadToken) qp.set('dt', String(verifyBody.downloadToken));
               router.push(`/thank-you/course-success?${qp.toString()}`);
+              // Leave `verifying` true — overlay stays up until this page
+              // unmounts on navigation instead of flashing back for a frame.
             } else {
               toast.error("Payment verification failed");
+              setVerifying(false);
             }
           },
           prefill: { name: userName, email: userEmail, contact: userPhone },
@@ -356,10 +378,15 @@ const Checkout = () => {
             totalCoins: totalCoins,
             pricePackageId: pricePackageId,
             type: type,
-            // Send discounted amount if available (from pricing page)
-            customAmount: packageAmount ? parseFloat(packageAmount) : undefined,
-            originalAmount: originalAmountParam ? parseFloat(originalAmountParam) : undefined,
-            discountAmount: discountAmountParam ? parseFloat(discountAmountParam) : undefined,
+            // A coupon (validated + priced server-side) takes precedence over the
+            // pricing-page discount; never send both to avoid double-discounting.
+            ...(appliedCoupon
+              ? { couponCode: appliedCoupon.code }
+              : {
+                  customAmount: packageAmount ? parseFloat(packageAmount) : undefined,
+                  originalAmount: originalAmountParam ? parseFloat(originalAmountParam) : undefined,
+                  discountAmount: discountAmountParam ? parseFloat(discountAmountParam) : undefined,
+                }),
           }),
         }
       );
@@ -381,6 +408,7 @@ const Checkout = () => {
           description: "User purchase of credits for generative AI and Cloud Infra services",
           order_id: id ? id : body.data.id,
           handler: async function (response: any) {
+            setVerifying(true);
             const data = {
               orderCreationId: receipt,
               razorpayPaymentId: response.razorpay_payment_id,
@@ -390,8 +418,6 @@ const Checkout = () => {
 
             // Console log for debugging (optional)
             // console.log('data sent to razor pay ::', JSON.stringify(data));
-
-            toast.loading("Verifying Your Payment...");
 
             // Log payment data received from Razorpay
             // console.log("=== Razorpay Payment Data ===");
@@ -436,8 +462,9 @@ const Checkout = () => {
               // }
 
               if (!result.ok) {
-                toast.dismiss();
                 toast.warning("Your Payment is Pending...")
+                // Leave `verifying` true — overlay stays up until this page
+                // unmounts on navigation instead of flashing back for a frame.
                 return router.push(
                   `/payment-success?orderId=${body.data?.OrderId}`
                 );
@@ -447,13 +474,16 @@ const Checkout = () => {
                 body.data.status === "completed" &&
                 body.data.isPaid === true
               ) {
-                toast.dismiss();
+                // The purchased Joules are already credited server-side, but this
+                // is a client-side route push (not a hard reload) — refresh the
+                // cached balance now so the header pill shows the new total
+                // instead of the pre-purchase value for up to 5 minutes.
+                fetchCoinBalance();
                 const redirectUrl = body.data.redirectUrl || `/payment-success?orderId=${body.data?.OrderId}`;
                 return router.push(redirectUrl);
               }
 
               if (body.data.status === "pending") {
-                toast.dismiss();
                 toast.loading("Your Payment is Pending...");
                 return router.push(
                   `/payment-success?orderId=${body.data?.OrderId}`
@@ -461,12 +491,12 @@ const Checkout = () => {
               }
 
               if (body.data.status === "rejected") {
-                toast.dismiss();
                 toast.error("Your Payment has been Failed, Please try again later");
+                setVerifying(false);
               }
             } catch (error) {
-              toast.dismiss();
               console.error("Error verifying payment:", error);
+              setVerifying(false);
             }
           },
           prefill: {
@@ -541,17 +571,11 @@ const Checkout = () => {
              }
            );
            
-           if (!orderRes.ok) {
-             console.error("PhonePe Order creation failed:", orderRes.status, orderRes.statusText);
-             toast.error("Failed to create workshop order");
-             setProcessingPayment(null);
-             return;
-           }
-           
-           const orderBody = await orderRes.json();
-           
-           if (!orderBody.success || !orderBody.order) {
-             toast.error("Failed to create workshop order: " + (orderBody.message || 'Unknown error'));
+           const orderBody = await orderRes.json().catch(() => ({}));
+
+           if (!orderRes.ok || !orderBody.success || !orderBody.order) {
+             // Surface the backend's reason (e.g. "This coupon has expired")
+             toast.error(orderBody.message || orderBody.error || "Failed to create workshop order");
              setProcessingPayment(null);
              return;
            }
@@ -612,6 +636,9 @@ const Checkout = () => {
             toast.success(orderBody.message || 'Enrollment successful!');
             const qp = new URLSearchParams({ orderId: String(orderBody.order.id) });
             if (userEmail) qp.set('email', String(userEmail));
+            // Thread the signed download token so guest (no-session) buyers get
+            // the on-page download restored; registered users use their session.
+            if (orderBody.downloadToken) qp.set('dt', String(orderBody.downloadToken));
             setProcessingPayment(null);
             return router.push(`/thank-you/course-success?${qp.toString()}`);
           }
@@ -663,7 +690,9 @@ const Checkout = () => {
           // If it's a free workshop
           if (orderBody.paymentDetails?.requiresPayment === false) {
             toast.success(`Enrollment successful for ${packageName}!`);
-            return router.push(`/thank-you/workshop-success?orderId=${orderBody.order.id}&title=${encodeURIComponent(packageName || '')}`);
+            // Pass workshopId so the success page renders workshop details
+            // without fetching the now owner-scoped /api/workshop-orders record.
+            return router.push(`/thank-you/workshop-success?orderId=${orderBody.order.id}&workshopId=${packageId}&title=${encodeURIComponent(packageName || '')}`);
             // Don't setProcessingPayment(null) here because we are redirecting
           }
           
@@ -713,10 +742,15 @@ const Checkout = () => {
               totalCoins: totalCoins,
               pricePackageId: pricePackageId,
               type: type,
-              // Send discounted amount if available (from pricing page)
-              customAmount: packageAmount ? parseFloat(packageAmount) : undefined,
-              originalAmount: originalAmountParam ? parseFloat(originalAmountParam) : undefined,
-              discountAmount: discountAmountParam ? parseFloat(discountAmountParam) : undefined,
+              // A coupon (validated + priced server-side) takes precedence over the
+              // pricing-page discount; never send both to avoid double-discounting.
+              ...(appliedCoupon
+                ? { couponCode: appliedCoupon.code }
+                : {
+                    customAmount: packageAmount ? parseFloat(packageAmount) : undefined,
+                    originalAmount: originalAmountParam ? parseFloat(originalAmountParam) : undefined,
+                    discountAmount: discountAmountParam ? parseFloat(discountAmountParam) : undefined,
+                  }),
             }),
           }
         );
@@ -749,8 +783,17 @@ const Checkout = () => {
 
   const paymentGatewayCharge = (finalAmount * 0.02).toFixed(2);
 
+  // When a coupon is applied to a Joule purchase the taxable amount changes, so
+  // recompute GST proportionally to keep the displayed total in lock-step with
+  // what the server actually charges. Other flows keep their original GST value.
+  const baseForTax = parseFloat(packageAmount || "0");
+  const taxRate = baseForTax > 0 ? Number(packageTax || 0) / baseForTax : 0;
+  const effectiveTax = isCoins && appliedCoupon ? taxRate * finalAmount : Number(packageTax || 0);
+  const totalPaidDisplay = finalAmount + effectiveTax + Number(paymentGatewayCharge);
+
   return (
     <div className="min-h-screen flex items-start justify-center px-4 pt-20 pb-8">
+      {verifying && <PaymentVerifyingOverlay />}
       <div className="bg-card border border-border shadow-lg rounded-lg max-w-md w-full p-6 space-y-6">
         <h1 className="text-2xl font-bold text-secondary-foreground text-center">
           Checkout
@@ -787,8 +830,8 @@ const Checkout = () => {
             </div>
           )}
           
-          {/* Coupon Section - Only for workshops */}
-          {type === 'workshop' && (
+          {/* Coupon Section - Workshops and Joule (coins) purchases */}
+          {(type === 'workshop' || isCoins) && (
             <div className="border-t border-b py-4 space-y-3">
               <div className="text-sm font-semibold text-muted-foreground">Have a coupon code?</div>
               
@@ -798,7 +841,8 @@ const Checkout = () => {
                     type="text"
                     placeholder="Enter coupon code"
                     value={couponCode}
-                    onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                    maxLength={20}
+                    onChange={(e) => setCouponCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
                     className="flex-1 px-4 py-2 bg-background border border-input rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                     disabled={couponLoading}
                   />
@@ -858,7 +902,7 @@ const Checkout = () => {
           )}
           <div className="flex justify-between text-gray-700">
             <span>GST:</span>
-            <span className="font-semibold">₹{packageTax}</span>
+            <span className="font-semibold">₹{formatIndianNumber(effectiveTax.toFixed(2))}</span>
           </div>
           <div className="flex justify-between text-gray-700">
             <span>Payment Gateway Charge:</span>
@@ -868,7 +912,7 @@ const Checkout = () => {
           <div className="border-t border-border pt-4 flex justify-between text-secondary-foreground">
             <span className="font-bold text-lg">Total Paid:</span>
             <span className="font-bold text-lg">
-              ₹{formatIndianNumber(finalAmount + Number(packageTax) + Number(paymentGatewayCharge))}
+              ₹{formatIndianNumber(totalPaidDisplay.toFixed(2))}
             </span>
           </div>
         </div>

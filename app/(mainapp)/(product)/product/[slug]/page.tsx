@@ -1,12 +1,14 @@
-import React, { Suspense } from "react";
+import React, { Suspense, cache } from "react";
 import dynamic from "next/dynamic";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { getServerSideUser } from "../../../../../lib/payload-utils";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Metadata } from "next";
 import Container from "@/components/ui/container";
-import Loader from "@/components/Loader";
 import { PRODUCT_CATEGORIES } from "@/constants";
+import { getProfileImageUrl } from "@/lib/utils";
+import { jsonLdHtml } from "@/app/utils/jsonLd";
+import DetailPageSkeleton from "@/components/DetailPageSkeleton";
 
 const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://assets.rentprompts.com";
 
@@ -27,27 +29,42 @@ const CARD_IMAGES: Record<string, string> = {
 
 const ProductDetailsClient = dynamic(
   () => import("@/components/ProductDetailsClient"),
-  { ssr: false }
+  {
+    ssr: false,
+    loading: () => <DetailPageSkeleton variant="product" />,
+  }
 );
 
 const ProductReel = dynamic(() => import("@/components/ProductReel"), {
   ssr: false,
 });
 
-// Fetch product data from external API
-async function fetchProductData(slug: string) {
+// Fetch product data from external API. Wrapped in React's cache() so the
+// two callers below (generateMetadata + the page body) share ONE network
+// request per page render instead of two — the response is cookie-scoped
+// (draft/pending products are only visible to their owner) so it is NOT
+// safe to cache across requests/users, only deduped within this one request.
+const fetchProductData = cache(async (slug: string) => {
+  // Pass the auth cookie so the backend can identify the owner. Non-approved
+  // products (draft/pending/denied) are only returned to their owner/admin —
+  // everyone else gets a 404 — matching the AI App slug behavior.
   const response = await fetch(
     `${
       process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
     }/api/products/productbyslug/${encodeURIComponent(slug)}`,
     {
       method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: cookies().toString(),
+      },
+      cache: "no-store",
     }
   );
   const data = await response.json();
   const product = data?.data;
   return product;
-}
+});
 
 interface PageProps {
   params: { slug: string };
@@ -172,36 +189,79 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const { user } = userResponse;
   if (!product) return notFound();
 
+  // Guest price localization (display-only, Product Slug Page): detect the
+  // visitor's country from CDN geo headers when available. Guests in India see
+  // INR, guests elsewhere see USD; logged-in users are unaffected (Joules).
+  const requestHeaders = headers();
+  const guestCountry =
+    requestHeaders.get("cf-ipcountry") ||
+    requestHeaders.get("x-vercel-ip-country") ||
+    null;
+
   // Redirect old slugs to new canonical slug
   if (product.needsRedirect && product.canonicalSlug) {
     permanentRedirect(`/product/${product.canonicalSlug}`);
   }
 
+  // Performance: these two per-user calls only depend on user.id + product.id
+  // (both already known here) and don't depend on each other's results, so they
+  // run concurrently instead of one-after-another — halves this part of the
+  // server-side waterfall for logged-in visitors. Guests skip both entirely.
   let userRating = 0;
-  try {
-    const nextCookies = cookies();
-    const ratingRes = user?.id
-      ? await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/rating/${product.id}`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              Cookie: nextCookies.toString(),
-            },
-            cache: "no-store",
-          }
-        ).catch(() => null)
-      : null;
+  let isInitiallyLiked = false;
+  // Cached fallback count from the (CDN-cached) product payload; refreshed below
+  // from the uncached my-likes endpoint so it stays in sync with the listing.
+  let likes = product?.likesCount || 0;
 
-    if (ratingRes?.ok) {
-      const ratingJson = await ratingRes.json();
-      if (ratingJson?.rating !== undefined) {
-        userRating = ratingJson.rating;
-      }
+  if (user?.id) {
+    const nextCookies = cookies();
+    const [ratingJson, likeJson] = await Promise.all([
+      fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/rating/${product.id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Cookie: nextCookies.toString(),
+          },
+          cache: "no-store",
+        }
+      )
+        .then((res) => (res.ok ? res.json() : null))
+        .catch((error) => {
+          console.error("Error fetching product rating in Page:", error);
+          return null;
+        }),
+      fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-likes`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Cookie: nextCookies.toString(),
+          },
+          body: JSON.stringify({ ids: [product.id] }),
+          cache: "no-store",
+        }
+      )
+        .then((res) => (res.ok ? res.json() : null))
+        .catch((error) => {
+          console.error("Error fetching product like state in Page:", error);
+          return null;
+        }),
+    ]);
+
+    if (ratingJson?.rating !== undefined) {
+      userRating = ratingJson.rating;
     }
-  } catch (error) {
-    console.error("Error fetching product rating in Page:", error);
+
+    if (likeJson) {
+      isInitiallyLiked = Array.isArray(likeJson?.likedIds)
+        ? likeJson.likedIds.map(String).includes(String(product.id))
+        : false;
+      const freshCount = likeJson?.counts?.[String(product.id)];
+      if (typeof freshCount === "number") likes = freshCount;
+    }
   }
 
   // Performance: Cached calculations
@@ -209,9 +269,14 @@ const Page = async ({ params: { slug } }: PageProps) => {
     ({ value }) => value === product.category
   )?.label;
   const overrideImage = CARD_IMAGES[product.slug];
+  // Perf: the hero slider renders at well under the original upload's
+  // resolution — use the pre-generated "card" size (768×1024 webp, already
+  // computed at upload time, zero extra cost) instead of shipping the full-
+  // resolution original. Falls back to the original url for any legacy image
+  // that predates size-variant generation.
   const dbUrls =
     product.images
-      ?.map((img: any) => img?.url)
+      ?.map((img: any) => img?.sizes?.card || img?.url)
       .filter(
         (url: string | null | undefined) => url && !url.includes("null")
       ) || [];
@@ -220,10 +285,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
     : dbUrls;
 
   const userName = (product.user as any)?.user_name;
-  const userImage =
-    (product.user as any)?.profileImage ||
-    "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
-  const likes = product?.likesCount || 0;
+  const userImage = getProfileImageUrl((product.user as any)?.profileImage);
 
   // ── SEO: server-rendered, crawlable content + structured data ───────────────
   // The interactive product UI ships as a client-only island (ssr:false), so we
@@ -250,6 +312,20 @@ const Page = async ({ params: { slug } }: PageProps) => {
     ...(label ? { category: label } : {}),
     ...(userName ? { author: { "@type": "Person", name: userName } } : {}),
     url: canonicalProductUrl,
+    // aggregateRating is only emitted when there is at least one real rating, so
+    // we never ship an unverifiable/empty rating (which Google rejects). NOTE:
+    // `offers` is intentionally omitted — product price is in platform credits
+    // (joules), not a fiat ISO-4217 currency, so a USD Offer would misrepresent
+    // the price shown on-page and risk a structured-data penalty.
+    ...((product as any).rating > 0 && (product as any).ratingCount > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: (product as any).rating,
+            reviewCount: (product as any).ratingCount,
+          },
+        }
+      : {}),
   };
 
   const breadcrumbItems = [
@@ -272,44 +348,16 @@ const Page = async ({ params: { slug } }: PageProps) => {
     })),
   };
 
-  // Per-user liked state is no longer shipped on the (cached) product payload.
-  // Fetch it separately from the uncached my-likes endpoint with the user cookie.
-  let isInitiallyLiked = false;
-  if (user?.id) {
-    try {
-      const likeRes = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-likes`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Cookie: cookies().toString(),
-          },
-          body: JSON.stringify({ ids: [product.id] }),
-          cache: "no-store",
-        }
-      );
-      if (likeRes.ok) {
-        const likeJson = await likeRes.json();
-        isInitiallyLiked = Array.isArray(likeJson?.likedIds)
-          ? likeJson.likedIds.map(String).includes(String(product.id))
-          : false;
-      }
-    } catch (error) {
-      console.error("Error fetching product like state in Page:", error);
-    }
-  }
-
   return (
     <>
       {/* Structured data — Product + breadcrumb (server-rendered, in initial HTML) */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(productJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbJsonLd) }}
       />
 
       {/* Crawlable SEO content — the interactive UI below is a client-only island,
@@ -318,7 +366,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
       <h1 className="sr-only">{product.name}</h1>
       <p className="sr-only">{seoDescription}</p>
 
-      <Loader />
       <ProductDetailsClient
         product={product}
         user={user}
@@ -330,23 +377,22 @@ const Page = async ({ params: { slug } }: PageProps) => {
         userImage={userImage}
         createdAt={product.createdAt}
         initialUserRating={userRating}
+        guestCountry={guestCountry}
       />
 
-      {/* Similar Products */}
-      {product?.user?.id !== user?.id && (
-        <div className="bg-muted/30 py-12">
-          <Container>
-            <ProductReel
-              href="/products"
-              query={{ category: product.category, limit: 8, excludeId: product.id }}
-              title="Similar products"
-              subtitle={`Browse similar products just like '${product.name}'`}
-              user={user}
-              mobileSingleCard
-            />
-          </Container>
-        </div>
-      )}
+      {/* Similar Products - shown to all users including the product creator */}
+      <div className="bg-muted/30 py-12">
+        <Container>
+          <ProductReel
+            href="/products"
+            query={{ category: product.category, limit: 8, excludeId: product.id }}
+            title="Similar products"
+            subtitle={`Browse similar products just like '${product.name}'`}
+            user={user}
+            mobileSingleCard
+          />
+        </Container>
+      </div>
     </>
   );
 };

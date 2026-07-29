@@ -13,7 +13,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import { toast } from "sonner";
 import { Copy, ChevronRight, Mic, Volume2, Search, Pencil, ShoppingBag, Zap, DollarSign, Upload, BookOpen, Bot, Star, ShoppingCart, Sparkles, GraduationCap, Users, Trophy, Info, Home, BarChart3, FolderOpen, Gamepad2, User as UserIcon, CreditCard, Banknote, Wallet, Receipt } from "lucide-react";
 import { useChat } from "@ai-sdk/react";
-import { useUser } from "@/provider/User";
+import { useUser } from "@/app/context/UserContext";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { track } from "@/lib/analytics";
 const PHRASES = [
@@ -1638,7 +1638,7 @@ type AgentStep = {
 
 // ─── AGENTIC ANSWER CARD ─────────────────────────────────────────────────────
 function AgentCard({ query, results, onChipClick, onLoadingChange, onResultsFound, navMap, debounceMs = 80, showFilters = true, roleContext = null }: { query: string; results: SearchResult[]; onChipClick: (q: string) => void; onLoadingChange?: (loading: boolean) => void; onResultsFound?: (found: boolean) => void; navMap?: any[]; debounceMs?: number; showFilters?: boolean; roleContext?: OnboardingRoleKey | null }) {
-  const user = useUser();
+  const { user } = useUser();
   const isMobileView = getDeviceType() === 'mobile';
   const isSimpleSearchView = showFilters && !roleContext;
   const useCompactMobileFonts = isMobileView && isSimpleSearchView;
@@ -2199,7 +2199,7 @@ function NoResultsCard({ query, trending, onChipClick }: { query: string; trendi
 
 // ─── SEARCH GUIDE (for "help") ────────────────────────────────────────────────
 function SearchGuideCard() {
-  const user = useUser();
+  const { user } = useUser();
   const { openModal } = useAuthModal();
 
   const handleLinkClick = (e: React.MouseEvent, sec: any) => {
@@ -2321,7 +2321,7 @@ const PLACEHOLDER_TEXTS = [
 ];
 
 const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
-  const user = useUser();
+  const { user } = useUser();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();

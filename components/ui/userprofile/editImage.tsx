@@ -160,37 +160,6 @@ const EditImage = ({ user }: EditImageProps) => {
     }
   };
 
-  const handleRemoveProfile = async () => {
-    setShowPhotoMenu(false);
-    setSpinLoading(true);
-    try {
-      const req = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/update-profile-image`,
-        {
-          method: "PATCH",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ profileImage: null }),
-        }
-      );
-
-      if (req.ok) {
-        await refreshUser();
-        setprofileImagePreview(null);
-        toast.success("Profile Image Removed Successfully");
-      } else {
-        toast.error("Failed to remove profile image");
-      }
-    } catch (error) {
-      console.error("Error removing profile image:", error);
-      toast.error("Failed to remove profile image. Please try again.");
-    } finally {
-      setSpinLoading(false);
-    }
-  };
-
   const executeCrop = () => {
     if (!imageToCrop || !croppingType) return;
     if (!user) {
@@ -487,13 +456,6 @@ const EditImage = ({ user }: EditImageProps) => {
                       className="w-full text-left text-xs px-3 py-2 rounded-lg hover:bg-white/5 text-white/90 hover:text-white transition-colors block"
                     >
                       Upload new
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleRemoveProfile}
-                      className="w-full text-left text-xs px-3 py-2 rounded-lg hover:bg-red-500/10 text-red-400 hover:text-red-300 transition-colors"
-                    >
-                      Remove photo
                     </button>
                   </div>
                 )}

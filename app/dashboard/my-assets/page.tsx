@@ -20,6 +20,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { StoragePurchaseModal } from "@/components/StoragePurchaseModal";
 import ConfirmationModal from "@/components/ui/dashboard/confirmdelete";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useUser } from "@/app/context/UserContext";
 
 
@@ -45,6 +46,9 @@ interface SavedItems {
 export default function SavedImagesPage() {
   const [items, setItems] = useState<SavedItems[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasNextPage, setHasNextPage] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const { user, setUser, isLoadingUser } = useUser();
   const searchParams = useSearchParams();
@@ -65,25 +69,45 @@ export default function SavedImagesPage() {
   // In your component where you handle deletions:
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState<string | null>(null);
-  useEffect(() => {
-    const fetchSavedImages = async () => {
-      const type = 'marketplace'
-      try {
-        setLoading(true);
-        const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/myaiassets/getMyAssets/${type}?limit=0&depth=1`, {method: 'GET', credentials: 'include'});
-        if (!response.ok) throw new Error("Failed to fetch images");
-        const responseData = await response.json();
-        setItems(responseData.data.docs || [])
+  const fetchSavedImages = async (pageNum: number, isInitial = false) => {
+    const type = 'marketplace'
+    try {
+      if (isInitial) setLoading(true);
+      else setLoadingMore(true);
 
-      } catch (error) {
-
-        toast.error("Failed to load your saved images");
-      } finally {
-        setLoading(false);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/myaiassets/getMyAssets/${type}?limit=20&depth=1&page=${pageNum}`, {method: 'GET', credentials: 'include'});
+      if (!response.ok) throw new Error("Failed to fetch images");
+      const responseData = await response.json();
+      
+      const newDocs = responseData.data.docs || [];
+      
+      if (isInitial) {
+        setItems(newDocs);
+      } else {
+        setItems(prev => [...prev, ...newDocs]);
       }
-    };
-    fetchSavedImages();
+      
+      setHasNextPage(responseData.data.hasNextPage || false);
+
+    } catch (error) {
+      toast.error("Failed to load your saved images");
+    } finally {
+      setLoading(false);
+      setLoadingMore(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchSavedImages(1, true);
   }, []);
+
+  const handleLoadMore = () => {
+    if (!loadingMore && hasNextPage) {
+      const nextPage = page + 1;
+      setPage(nextPage);
+      fetchSavedImages(nextPage, false);
+    }
+  };
 
 
 
@@ -210,9 +234,39 @@ export default function SavedImagesPage() {
   // (StorageStatus has its own !user guard, so it safely hides itself until user loads)
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-dash">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
+      <>
+        <TopHeader user={user} title="My Assets" buttonName="My Assets" />
+        <div className="mx-auto px-4 pb-8">
+          {/* Media type buttons + storage bar */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
+            <div className="flex gap-2">
+              <Skeleton className="h-9 w-24 rounded-xl" />
+              <Skeleton className="h-9 w-24 rounded-xl" />
+              <Skeleton className="h-9 w-24 rounded-xl" />
+            </div>
+            <div className="flex items-center gap-4 ml-auto">
+              <Skeleton className="h-8 w-36 rounded-full" />
+              <Skeleton className="h-8 w-36 rounded-full" />
+            </div>
+          </div>
+
+          {/* Asset card grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div
+                key={i}
+                className="relative rounded-lg overflow-hidden shadow-md bg-gray-900"
+              >
+                <Skeleton className="w-full aspect-[4/3] rounded-lg" />
+                <div className="px-2 py-2 space-y-2">
+                  <Skeleton className="h-2.5 w-3/4 rounded" />
+                  <Skeleton className="h-2.5 w-1/2 rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </>
     );
   }
 
@@ -487,6 +541,27 @@ export default function SavedImagesPage() {
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {/* Load More Button */}
+        {hasNextPage && (
+          <div className="flex justify-center mt-12 mb-8">
+            <Button 
+              onClick={handleLoadMore} 
+              disabled={loadingMore}
+              variant="outline"
+              className="px-8 py-6 rounded-full border-indigo-500/50 hover:bg-indigo-500/10 hover:text-indigo-400 text-gray-300 transition-all font-semibold"
+            >
+              {loadingMore ? (
+                <>
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  Loading More...
+                </>
+              ) : (
+                "Load More Assets"
+              )}
+            </Button>
           </div>
         )}
 

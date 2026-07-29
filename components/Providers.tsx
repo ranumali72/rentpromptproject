@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { getQueryClient } from '@/lib/queryClient';
 import { AuthProvider, useAuth } from '@/app/context/AuthContext';
 import { UserProvider, useUser } from '@/app/context/UserContext';
 import { NotificationProvider } from '@/app/context/NotificationContext';
@@ -16,25 +17,30 @@ export const Providers: React.FC<{
   children: React.ReactNode;
   initialUser?: any;
 }> = ({ children, initialUser }) => {
-  const [queryClient] = useState(() => new QueryClient());
+  // useState's initializer runs once per component instance (not per render),
+  // so this still returns the SAME browser-cached client across re-renders on
+  // the client, while getQueryClient() itself guarantees a fresh instance for
+  // any server-side render pass — see lib/queryClient.ts.
+  const [queryClient] = useState(() => getQueryClient());
 
   return (
-    <SessionProvider>
-      <AuthProvider>
-        <UserProvider initialUser={initialUser}>
-          <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={queryClient}>
+      <SessionProvider>
+        <AuthProvider>
+          <UserProvider initialUser={initialUser}>
             <NotificationProvider>
               <AuthModalProvider>
+                <PointerEventsGuard />
                 <AuthFormSnapshotRestorer />
                 <UserCoinBalanceSyncer />
                 <AnalyticsIdentitySyncer />
                 <TokenExpirationChecker>{children}</TokenExpirationChecker>
               </AuthModalProvider>
             </NotificationProvider>
-          </QueryClientProvider>
-        </UserProvider>
-      </AuthProvider>
-    </SessionProvider>
+          </UserProvider>
+        </AuthProvider>
+      </SessionProvider>
+    </QueryClientProvider>
   );
 };
 
@@ -50,6 +56,34 @@ const UserCoinBalanceSyncer: React.FC = () => {
       setCoinBalance(user.coinBalance);
     }
   }, [user?.id, user?.coinBalance]);
+
+  // The moment we know WHO the user is (available instantly from the JWT cookie
+  // seed), fetch the lightweight balance endpoint so the number lands in one
+  // small round-trip instead of waiting for the heavy meapi response. Runs once
+  // per session/user; silent on failure — the meapi sync above and the
+  // dropdown-open refresh both cover it, so a hiccup here never blocks anything.
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/balance`,
+          { method: "GET", credentials: "include" },
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled && typeof data?.coinBalance === "number") {
+          setCoinBalance(data.coinBalance);
+        }
+      } catch {
+        /* non-critical — balance also arrives via meapi sync / dropdown fetch */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
 
   return null;
 };
@@ -78,6 +112,48 @@ const AnalyticsIdentitySyncer: React.FC = () => {
 const AuthFormSnapshotRestorer: React.FC = () => {
   useEffect(() => {
     restoreAuthFormSnapshot();
+  }, []);
+
+  return null;
+};
+
+// Self-heals the well-known Radix body-lock leak. Radix Select / Dropdown /
+// Popover / Dialog set `document.body.style.pointerEvents = 'none'` while open
+// (so clicks behind the overlay are blocked) and restore it on close. If one of
+// them unmounts or closes in certain orders the restore is skipped, leaving the
+// ENTIRE page unclickable — links don't navigate and the top loading bar hangs
+// because the click that started it never completes a route change.
+//
+// A pointer/click listener can't recover this (a pointer-locked body dispatches
+// no pointer events), but a MutationObserver still receives DOM mutations. So
+// whenever an overlay is added/removed or the body style changes, we re-check:
+// if the body is locked but no Radix overlay is actually open, clear the lock.
+const PointerEventsGuard: React.FC = () => {
+  useEffect(() => {
+    const isOverlayOpen = () =>
+      !!document.querySelector(
+        '[data-state="open"][role="dialog"], [data-state="open"][role="alertdialog"], [data-radix-popper-content-wrapper]',
+      );
+
+    const clearStrayLock = () => {
+      if (document.body.style.pointerEvents !== 'none') return;
+      if (isOverlayOpen()) return; // a real, still-open overlay needs the lock
+      document.body.style.pointerEvents = '';
+    };
+
+    const observer = new MutationObserver(clearStrayLock);
+    observer.observe(document.body, {
+      childList: true,
+      attributes: true,
+      attributeFilter: ['style'],
+    });
+    // Belt-and-suspenders: also re-check when the tab regains focus.
+    window.addEventListener('focus', clearStrayLock);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('focus', clearStrayLock);
+    };
   }, []);
 
   return null;

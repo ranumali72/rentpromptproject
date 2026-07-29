@@ -1,9 +1,9 @@
 'use client'
 
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback, Fragment } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Search, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet, MessageSquare, Mail, Gamepad2, Gift, Download, Bot, Box, CheckCircle2, Trophy, AlertTriangle, Clock, XCircle, ExternalLink } from 'lucide-react'
+import { ArrowLeft, Search, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet, MessageSquare, Mail, Gamepad2, Gift, Download, Bot, Box, CheckCircle2, Trophy, AlertTriangle, Clock, XCircle, ExternalLink, Ticket, Percent, ChevronDown, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { getProfileImageUrl } from '@/lib/utils'
 import {
   Select,
   SelectContent,
@@ -43,7 +44,7 @@ function normalizeGamePlayer(raw: any, isGuest: boolean) {
   return {
     id: String(raw?.userId || raw?.id || raw?.token || ''),
     name: raw?.username || raw?.name || (isGuest ? `Guest (${String(raw?.token || '').slice(0, 8)}…)` : 'Unknown'),
-    profileImage: typeof raw?.profileImage === 'string' && raw.profileImage.startsWith('http') ? raw.profileImage : null,
+    profileImage: getProfileImageUrl(raw?.profileImage),
     isGuest,
     totalGamesPlayed: toNum(raw?.totalGamesPlayed ?? raw?.playsUsed ?? 0),
     totalCoins: toNum(raw?.totalJoulsEarned ?? raw?.joulsEarned ?? raw?.totalCoins ?? 0),
@@ -114,12 +115,8 @@ function GameStatsInlineView({ range }: { range: string }) {
                     <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center flex-shrink-0">
                       <UserRound className="w-4 h-4 text-white" />
                     </div>
-                  ) : row.profileImage ? (
-                    <img src={row.profileImage} alt={row.name} className="w-8 h-8 rounded-full object-cover flex-shrink-0 ring-1 ring-border" />
                   ) : (
-                    <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 text-xs font-bold text-primary ring-1 ring-primary/30">
-                      {row.name.charAt(0).toUpperCase()}
-                    </div>
+                    <img src={row.profileImage} alt={row.name} className="w-8 h-8 rounded-full object-cover flex-shrink-0 ring-1 ring-border" />
                   )}
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="font-semibold text-secondary-foreground truncate max-w-[180px]" title={row.name}>{row.name}</span>
@@ -183,9 +180,10 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'payouts': 'payouts',
     'contact-queries': 'contact_queries',
     'bounties': 'bounties',
+    'coupons': 'coupons',
 }
 
-type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries' | 'bounties'
+type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries' | 'bounties' | 'coupons'
 type SortKey = 'value' | 'name' | 'views' | 'price' | 'earnings' | 'battles'
 
 const TABS = [
@@ -210,6 +208,7 @@ const TABS = [
     { key: 'payouts', label: 'Payout Requests', icon: Wallet, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'View and manage user payout requests' },
     { key: 'contact_queries', label: 'Contact Inquiries', icon: MessageSquare, color: 'text-blue-500', bgColor: 'bg-blue-500/10', description: 'User inquiries from the Contact Us form' },
     { key: 'bounties', label: 'Bounties', icon: Gift, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'Platform-wide bounty analytics — bot sessions, hunters, creators and distribution' },
+    { key: 'coupons', label: 'Coupons', icon: Ticket, color: 'text-pink-500', bgColor: 'bg-pink-500/10', description: 'Discount coupons — who used them, redemptions, total discount given, config and status' },
 ]
 
 const AdminPerformanceList = ({ 
@@ -478,9 +477,9 @@ const AdminPerformanceList = ({
                                                 <span className="text-muted-foreground/50 w-5 md:w-6 text-xs font-mono flex-shrink-0">#{idx + 1}</span>
                                                 {item.thumbnail ? (
                                                     <img src={item.thumbnail} alt="" className="w-7 h-7 md:w-8 md:h-8 rounded-md object-cover flex-shrink-0" />
-                                                ) : item.avatar ? ( // User Avatar
+                                                ) : "avatar" in item ? ( // User Avatar
                                                      // If item.avatar is object with url or string url
-                                                     <img src={typeof item.avatar === 'string' ? item.avatar : item.avatar?.url || getInitials(item.name)} alt="" className="w-7 h-7 md:w-8 md:h-8 rounded-full object-cover flex-shrink-0" />
+                                                     <img src={getProfileImageUrl(item.avatar)} alt="" className="w-7 h-7 md:w-8 md:h-8 rounded-full object-cover flex-shrink-0" />
                                                 ) : (
                                                     <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary flex-shrink-0">
                                                         {item.name.substring(0,2).toUpperCase()}
@@ -1107,13 +1106,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
                         <td className="px-4 py-3 text-center text-xs font-mono text-muted-foreground">#{i + 1}</td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
-                            {h.profileImage ? (
-                              <img src={h.profileImage} alt={h.user_name} className="w-8 h-8 rounded-full object-cover ring-1 ring-border flex-shrink-0" />
-                            ) : (
-                              <div className="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center text-xs font-bold text-amber-600 flex-shrink-0">
-                                {(h.user_name || '?').charAt(0).toUpperCase()}
-                              </div>
-                            )}
+                              <img src={getProfileImageUrl(h.profileImage)} alt={h.user_name} className="w-8 h-8 rounded-full object-cover ring-1 ring-border flex-shrink-0" />
                             <Link
                               href={`/users/${h.user_name}`}
                               className="font-medium text-sm truncate hover:text-primary hover:underline transition-colors"
@@ -1300,6 +1293,276 @@ function BountyExportButton({ subTab, range, hasData = true }: { subTab: 'listin
   )
 }
 
+// ── Coupon Analytics Inline View ─────────────────────────────────────────────
+
+const COUPON_CATEGORY_LABEL: Record<string, string> = {
+  joules: 'Joule Purchase',
+  courses: 'Courses',
+  workshops: 'Workshops',
+  products: 'Products',
+  apps: 'AI Apps',
+}
+
+const COUPON_STATUS_STYLES: Record<string, string> = {
+  active: 'bg-emerald-500/15 text-emerald-600 border-emerald-500/25',
+  scheduled: 'bg-blue-500/15 text-blue-600 border-blue-500/25',
+  expired: 'bg-muted text-muted-foreground border-border',
+  inactive: 'bg-red-500/15 text-red-500 border-red-500/25',
+}
+
+function CouponAnalyticsInlineView({ range }: { range: string }) {
+  const [docs, setDocs] = useState<any[]>([])
+  const [summary, setSummary] = useState<any>(null)
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [loading, setLoading] = useState(true)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [expanded, setExpanded] = useState<Set<string>>(new Set())
+  const LIMIT = 20
+
+  // Reset when the date range changes
+  useEffect(() => {
+    setPage(1)
+    setDocs([])
+    setExpanded(new Set())
+  }, [range])
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    fetch(`${BACKEND_URL}/api/analytics/coupons?range=${range}&page=${page}&limit=${LIMIT}&sort=used`, { credentials: 'include' })
+      .then(r => (r.ok ? r.json() : {}))
+      .then((d: any) => {
+        if (cancelled) return
+        setSummary(d?.summary || null)
+        setTotalPages(d?.totalPages ?? 1)
+        setDocs(prev => (page === 1 ? (d?.docs || []) : [...prev, ...(d?.docs || [])]))
+      })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setLoading(false) })
+    return () => { cancelled = true }
+  }, [range, page])
+
+  const toggle = (id: string) => {
+    setExpanded(prev => {
+      const next = new Set(prev)
+      next.has(id) ? next.delete(id) : next.add(id)
+      return next
+    })
+  }
+
+  const filtered = useMemo(() => {
+    if (!searchTerm) return docs
+    const q = searchTerm.toLowerCase()
+    return docs.filter(c =>
+      String(c.code || '').toLowerCase().includes(q) ||
+      String(c.appliesTo || '').toLowerCase().includes(q) ||
+      String(c.description || '').toLowerCase().includes(q),
+    )
+  }, [docs, searchTerm])
+
+  const hasMore = page < totalPages
+  const discountLabel = (c: any) => (c.discountType === 'percentage' ? `${c.discountValue}%` : `₹${c.discountValue}`)
+
+  const summaryCards = [
+    { icon: Ticket, label: 'Total Coupons', value: summary?.totalCoupons ?? 0, color: 'text-pink-500' },
+    { icon: CheckCircle2, label: 'Active Now', value: summary?.activeCoupons ?? 0, color: 'text-emerald-600' },
+    { icon: TrendingUp, label: 'Redemptions', value: summary?.totalRedemptions ?? 0, color: 'text-blue-500' },
+    { icon: DollarSign, label: 'Discount Given', value: `₹${(summary?.totalDiscountGiven ?? 0).toLocaleString()}`, color: 'text-green-600' },
+    { icon: Users, label: 'Unique Users', value: summary?.uniqueUsers ?? 0, color: 'text-purple-500' },
+  ]
+
+  return (
+    <div className="space-y-6 animate-in fade-in duration-500">
+      {/* Summary cards */}
+      <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+        {summaryCards.map(({ icon: Icon, label, value, color }) => (
+          <div key={label} className="rounded-xl border bg-card p-4">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Icon className={`w-4 h-4 ${color}`} /> {label}
+            </div>
+            <div className={`mt-2 text-xl font-bold ${color}`}>
+              {typeof value === 'number' ? value.toLocaleString() : value}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Header + search */}
+      <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+        <div className="space-y-1">
+          <h3 className="text-lg font-semibold">Coupons</h3>
+          <p className="text-sm text-muted-foreground">
+            Every coupon with its usage in the selected period. Click a row to see who redeemed it.
+          </p>
+        </div>
+        <div className="relative w-full sm:w-64">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search code / category…"
+            className="pl-9 h-9 text-sm"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="rounded-xl border bg-card shadow-sm overflow-x-auto">
+        <table className="w-full text-sm text-left align-middle min-w-[900px]">
+          <thead className="bg-muted/50 text-[10px] uppercase text-muted-foreground tracking-wide">
+            <tr>
+              <th className="px-4 py-3 font-medium w-[220px]">Coupon</th>
+              <th className="px-4 py-3 font-medium text-center">Status</th>
+              <th className="px-4 py-3 font-medium text-center">Discount</th>
+              <th className="px-4 py-3 font-medium text-center">Redemptions</th>
+              <th className="px-4 py-3 font-medium text-center">Discount Given</th>
+              <th className="px-4 py-3 font-medium text-center">Users</th>
+              <th className="px-4 py-3 font-medium text-center">Usage / Limit</th>
+              <th className="px-4 py-3 font-medium text-center">Validity</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {loading && docs.length === 0 ? (
+              Array.from({ length: 6 }).map((_, i) => (
+                <tr key={i}>
+                  <td className="px-4 py-3" colSpan={8}>
+                    <div className="h-5 w-full bg-muted rounded animate-pulse" />
+                  </td>
+                </tr>
+              ))
+            ) : filtered.length === 0 ? (
+              <tr>
+                <td colSpan={8} className="h-56 text-center text-muted-foreground">
+                  <div className="flex flex-col items-center justify-center gap-2">
+                    <Ticket className="w-8 h-8 opacity-20" />
+                    <p className="font-medium">No coupons found for this period</p>
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              filtered.map((c: any) => {
+                const isOpen = expanded.has(String(c.id))
+                return (
+                  <Fragment key={c.id}>
+                    <tr
+                      className="hover:bg-muted/30 transition-colors cursor-pointer"
+                      onClick={() => toggle(String(c.id))}
+                    >
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          {isOpen ? <ChevronDown className="w-4 h-4 text-muted-foreground flex-shrink-0" /> : <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />}
+                          <div className="min-w-0">
+                            <div className="font-mono font-semibold text-secondary-foreground truncate">{c.code}</div>
+                            <div className="text-[10px] text-muted-foreground">
+                              {COUPON_CATEGORY_LABEL[c.appliesTo] || 'Legacy'}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border capitalize ${COUPON_STATUS_STYLES[c.status] ?? COUPON_STATUS_STYLES.inactive}`}>
+                          {c.status}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-center font-medium">
+                        <span className="inline-flex items-center gap-1">
+                          {c.discountType === 'percentage' && <Percent className="w-3 h-3 text-muted-foreground" />}
+                          {discountLabel(c)}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-center font-semibold text-blue-600">{c.redemptions.toLocaleString()}</td>
+                      <td className="px-4 py-3 text-center font-semibold text-green-600">₹{(c.discountGiven || 0).toLocaleString()}</td>
+                      <td className="px-4 py-3 text-center">{c.uniqueUsers}</td>
+                      <td className="px-4 py-3 text-center text-muted-foreground">
+                        {c.usageCountLifetime}{c.usageLimit ? ` / ${c.usageLimit}` : ''}
+                        {c.perUserLimit ? <span className="block text-[10px]">{c.perUserLimit}/user</span> : null}
+                      </td>
+                      <td className="px-4 py-3 text-center text-[11px] text-muted-foreground whitespace-nowrap">
+                        {c.validFrom || c.validUntil ? `${fmt(c.validFrom)} → ${fmt(c.validUntil)}` : 'No expiry'}
+                      </td>
+                    </tr>
+
+                    {isOpen && (
+                      <tr className="bg-muted/20">
+                        <td colSpan={8} className="px-4 py-4">
+                          <div className="grid gap-4 lg:grid-cols-3">
+                            {/* Config */}
+                            <div className="space-y-1.5 text-xs">
+                              <p className="font-semibold text-muted-foreground uppercase text-[10px] tracking-wide">Configuration</p>
+                              <div className="flex justify-between"><span className="text-muted-foreground">Category</span><span>{COUPON_CATEGORY_LABEL[c.appliesTo] || 'Legacy'}</span></div>
+                              <div className="flex justify-between"><span className="text-muted-foreground">Discount</span><span>{discountLabel(c)}{c.maxDiscount ? ` (max ₹${c.maxDiscount})` : ''}</span></div>
+                              <div className="flex justify-between"><span className="text-muted-foreground">Min. order</span><span>{c.minimumAmount ? `₹${c.minimumAmount}` : '—'}</span></div>
+                              <div className="flex justify-between"><span className="text-muted-foreground">Total limit</span><span>{c.usageLimit ?? 'Unlimited'}</span></div>
+                              <div className="flex justify-between"><span className="text-muted-foreground">Per-user limit</span><span>{c.perUserLimit ?? 'Unlimited'}</span></div>
+                              <div className="flex justify-between"><span className="text-muted-foreground">Used?</span><span>{c.isUsed ? 'Yes' : 'Not used yet'}</span></div>
+                              {c.description ? <div className="pt-1 text-muted-foreground italic">{c.description}</div> : null}
+                            </div>
+
+                            {/* Users who used it */}
+                            <div className="lg:col-span-2 space-y-2">
+                              <p className="font-semibold text-muted-foreground uppercase text-[10px] tracking-wide">
+                                Redeemed by ({c.usedBy?.length || 0} {c.usedBy?.length === 1 ? 'user' : 'users'})
+                              </p>
+                              {(!c.usedBy || c.usedBy.length === 0) ? (
+                                <p className="text-xs text-muted-foreground">No redemptions in this period.</p>
+                              ) : (
+                                <div className="rounded-lg border divide-y max-h-64 overflow-y-auto">
+                                  {c.usedBy.map((u: any, i: number) => (
+                                    <div key={i} className="flex items-center justify-between gap-3 px-3 py-2">
+                                      <div className="flex items-center gap-2 min-w-0">
+                                        {u.avatar ? (
+                                          <img src={getProfileImageUrl(u.avatar)} alt={u.name} className="w-6 h-6 rounded-full object-cover flex-shrink-0 ring-1 ring-border" />
+                                        ) : (
+                                          <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary flex-shrink-0">
+                                            {(u.name || '?').charAt(0).toUpperCase()}
+                                          </div>
+                                        )}
+                                        <div className="min-w-0">
+                                          {u.user_name ? (
+                                            <Link href={`/users/${u.user_name}`} className="text-xs font-medium truncate hover:text-primary hover:underline transition-colors block max-w-[160px]">
+                                              {u.name}
+                                            </Link>
+                                          ) : (
+                                            <span className="text-xs font-medium truncate block max-w-[160px]">{u.name}</span>
+                                          )}
+                                          {u.email ? <span className="text-[10px] text-muted-foreground truncate block max-w-[180px]">{u.email}</span> : null}
+                                        </div>
+                                      </div>
+                                      <div className="text-right flex-shrink-0">
+                                        <div className="text-xs font-semibold text-green-600">₹{(u.discountReceived || 0).toLocaleString()}</div>
+                                        <div className="text-[10px] text-muted-foreground">{u.timesUsed}× used</div>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                )
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Load more */}
+      {hasMore && !searchTerm && (
+        <div className="flex justify-center">
+          <Button variant="outline" onClick={() => setPage(p => p + 1)} disabled={loading}>
+            {loading ? 'Loading…' : 'Load More'}
+          </Button>
+        </div>
+      )}
+      <div className="text-xs text-muted-foreground text-center">Showing {filtered.length} coupons</div>
+    </div>
+  )
+}
+
 export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: any }) => {
     const router = useRouter()
     const searchParams = useSearchParams()
@@ -1415,6 +1678,8 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                 return <AdminPayoutsTable isWidget={false} dateRange={dateRange} />
             case 'bounties':
                 return <BountyAdminInlineView range={dateRange} subTab={bountySubTab} setSubTab={setBountySubTab} onHasDataChange={setHasBountyData} />
+            case 'coupons':
+                return <CouponAnalyticsInlineView range={dateRange} />
             case 'contact_queries':
                 const queries = contactQueriesData?.pages.flatMap(p => p.docs) || []
                 return (
@@ -1581,7 +1846,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                 <BountyExportButton subTab={bountySubTab} range={dateRange} hasData={hasBountyData} />
                             ) : activeTab === 'orders' ? (
                                 <ExportOrdersButton dateRange={dateRange} isAdmin={true} />
-                            ) : activeTab !== 'search' ? (
+                            ) : (activeTab !== 'search' && activeTab !== 'coupons') ? (
                                 <ExportAnalyticsButton type={activeTab} dateRange={dateRange} />
                             ) : null}
                         </div>

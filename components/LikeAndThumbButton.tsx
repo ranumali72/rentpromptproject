@@ -79,7 +79,7 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
       <div className="flex gap-1 justify-center items-center">
         <Heart
           className={`cursor-pointer transition ${
-            isLike ? "fill-red-600 text-red-600 " : "text-white"
+            isLike ? "fill-red-500 text-red-500" : "text-white"
           } ${loading ? "pointer-events-none animate-pulse text-red-500 fill-red-500" : ""}`}
           onClick={handleLike}
         />

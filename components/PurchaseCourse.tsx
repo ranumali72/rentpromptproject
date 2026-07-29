@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import DownloadButton from "@/app/(mainapp)/thank-you/DownloadButton";
 import Loader from "@/components/Loader";
-import { Loader2, Calendar, BookOpen } from "lucide-react";
+import { Loader2, Calendar, BookOpen, GraduationCap, Hash, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Purchase } from "@/server/payload-types";
 import { SpaceModal } from "@/components/SpaceModal";
@@ -105,16 +105,21 @@ const PurchasesPage = ({
     <>
       <Loader />
       <div className="mx-auto">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-0 md:mb-4">
-          <div>
-            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-left text-foreground">
-              Course Purchases
-            </h1>
-            <p className="text-muted-foreground mt-2">
-              Total Purchases: {pagination.totalDocs}
-            </p>
-          </div>
+        {/* Section header */}
+        <div className="flex items-center justify-between gap-4 mb-6">
+          <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1.5 text-sm font-semibold text-primary ring-1 ring-inset ring-primary/20">
+            <GraduationCap className="h-4 w-4" />
+            {pagination.totalDocs} {pagination.totalDocs === 1 ? "course" : "courses"}
+          </span>
+          <Link
+            href="/ai-academy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+          >
+            Browse courses
+            <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
 
         {validPurchases.length === 0 ? (
@@ -141,59 +146,61 @@ const PurchasesPage = ({
               {validPurchases.map((purchase: any) => (
                 <div
                   key={purchase.id}
-                  className="bg-card border border-border p-4 sm:p-6 rounded-lg 
-                           shadow-sm hover:shadow-md cursor-pointer 
-                           transition-all duration-300 h-full flex flex-col
-                           hover:border-primary/30"
+                  className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-card/40 p-5 shadow-sm backdrop-blur-sm transition-all duration-300 cursor-pointer hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/20"
                   onClick={() => handleCardClick(purchase)}
                 >
-                  <div className="space-y-3 sm:space-y-4 text-foreground flex-1">
-                    {/* Course Name */}
-                    <div>
-                      <p className="text-sm font-semibold text-secondary-foreground mb-1">
+                  {/* Hover accents */}
+                  <div className="pointer-events-none absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/[0.06] via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+
+                  <div className="relative flex flex-1 flex-col text-foreground">
+                    {/* Top row: label + price */}
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary">
+                        <GraduationCap className="h-3 w-3" />
                         Course
-                      </p>
-                      <p className="text-base sm:text-lg font-medium line-clamp-2">
-                        {purchase?.course?.title || 'Course Title'}
-                      </p>
+                      </span>
+                      {purchase?.course?.cost === 0 || !purchase?.course?.cost ? (
+                        <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-400">
+                          Free
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-secondary/60 px-2.5 py-1 text-xs font-semibold text-foreground">
+                          ₹{purchase.course.cost}
+                        </span>
+                      )}
                     </div>
 
-                    {/* Purchase Details */}
-                    <div className="space-y-2">
-                      <div>
-                        <p className="text-xs font-semibold text-secondary-foreground mb-1">
-                          Purchase ID
-                        </p>
-                        <p className="text-xs font-mono bg-muted/50 px-2 py-1 rounded truncate">
-                          {purchase.id.substring(0, 16)}...
-                        </p>
-                      </div>
+                    {/* Course Name */}
+                    <h3 className="line-clamp-2 min-h-[2.75rem] text-base font-semibold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-lg">
+                      {purchase?.course?.title || "Course Title"}
+                    </h3>
 
-                      <div className="grid grid-cols-2 gap-3 text-sm">
-                        <div>
-                          <p className="text-xs font-semibold text-secondary-foreground mb-1">
-                            Date
-                          </p>
-                          <p className="text-xs sm:text-sm text-muted-foreground">
-                            {formatDate(purchase.createdAt)}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-xs font-semibold text-secondary-foreground mb-1">
-                            Price
-                          </p>
-                          <p className="text-xs sm:text-sm font-semibold text-green-600">
-                            {purchase?.course?.cost === 0 || !purchase?.course?.cost
-                              ? "Free"
-                              : `₹${purchase.course.cost}`}
-                          </p>
-                        </div>
+                    {/* Meta */}
+                    <div className="mt-4 space-y-2.5 border-t border-border/50 pt-4 text-sm">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                          <Calendar className="h-3.5 w-3.5" />
+                          Enrolled
+                        </span>
+                        <span className="font-medium text-foreground/90">
+                          {formatDate(purchase.createdAt)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                          <Hash className="h-3.5 w-3.5" />
+                          Order ID
+                        </span>
+                        <span className="max-w-[55%] truncate rounded bg-muted/50 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                          {purchase.id.substring(0, 10)}…
+                        </span>
                       </div>
                     </div>
 
                     {/* Download Button */}
                     <div
-                      className="pt-2 sm:pt-3 mt-auto"
+                      className="mt-auto pt-5"
                       onClick={(e) => e.stopPropagation()}
                     >
                       {purchase?.course?.coursePDF ? (
@@ -204,7 +211,7 @@ const PurchasesPage = ({
                           type="course"
                         />
                       ) : (
-                        <div className="text-xs text-muted-foreground bg-muted/50 px-3 py-2 rounded">
+                        <div className="rounded-xl border border-border/60 bg-muted/40 px-3 py-2.5 text-center text-xs text-muted-foreground">
                           Course materials not available
                         </div>
                       )}

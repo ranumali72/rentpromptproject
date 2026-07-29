@@ -59,12 +59,12 @@ const ImageSlider = ({
   }, [swiper, selectedIndex, urls]);
 
   const activeStyles =
-    "active:scale-[0.97] grid opacity-100 hover:scale-105 pointer-events-auto absolute top-1/2 -translate-y-1/2 aspect-square w-8 h-[3.2rem] sm:h-8 sm:w-8 z-50 place-items-center rounded-full border-2 bg-white/[0.4] border-zinc-300/[0.4] ";
+    "active:scale-[0.97] grid opacity-100 hover:scale-105 pointer-events-auto absolute top-1/2 -translate-y-1/2 aspect-square w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 z-50 place-items-center rounded-full border-2 bg-white/[0.4] border-zinc-300/[0.4] ";
   const inactiveStyles = "hidden text-gray-400";
 
   return (
     <div
-      className={`group relative bg-zinc-100 h-full w-full overflow-hidden ${rounded ? "rounded-t-lg" : ""} ${onImageClick ? "cursor-pointer" : ""}`}
+      className={`group relative bg-background h-full w-full overflow-hidden ${rounded ? "rounded-t-lg" : ""} ${onImageClick ? "cursor-pointer" : ""}`}
       onClick={(e) => {
         const target = e.target as HTMLElement;
         if (target.closest("button") || target.closest(".swiper-pagination-bullet")) return;
@@ -135,24 +135,34 @@ const ImageSlider = ({
       >
         {urls.length > 0 ? (
           <>
-            {urls.map((url, i) => (
-              <SwiperSlide key={i} className="-z-10 relative h-full w-full">
-                <Image
-                  fill
-                  src={
-                    typeof url === "string" &&
-                    (url.startsWith("http") || url.startsWith("/"))
-                      ? url
-                      : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
-                  }
-                  alt="Product image"
-                  className="object-cover"
-                  loading="eager"
-                  draggable={false}
-                  unoptimized
-                />
-              </SwiperSlide>
-            ))}
+            {urls.map((url, i) => {
+              const resolvedSrc =
+                typeof url === "string" &&
+                (url.startsWith("http") || url.startsWith("/"))
+                  ? url
+                  : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
+              return (
+                <SwiperSlide
+                  key={i}
+                  className="-z-10 relative h-full w-full overflow-hidden"
+                >
+                  {/* object-contain: show the whole image un-distorted. Any
+                      leftover space (aspect ratio mismatch with this fixed-
+                      height box) is left transparent, showing the parent
+                      panel's own background instead of a cropped/stretched
+                      or artificially-filled image. */}
+                  <Image
+                    fill
+                    src={resolvedSrc}
+                    alt="Product image"
+                    className="object-contain"
+                    loading="eager"
+                    draggable={false}
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  />
+                </SwiperSlide>
+              );
+            })}
           </>
         ) : (
           <Image

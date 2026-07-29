@@ -255,8 +255,7 @@ const Home = () => {
 
 
  {/* <HowSection /> */}
-     
- {/* <Why /> */}
+
       <ProblemSection />
       {/* <Testimonials /> */}
       <FloatingIconsSection />
@@ -265,7 +264,7 @@ const Home = () => {
       <FixesSection videoUrls={{
         card2: `${R2_BASE}/2ndvideohomepage-18bc5587322c.mp4`,
         card3: `${R2_BASE}/3rdvideohomepage-2877a0b00e1f.mp4`,
-        card4: `${R2_BASE}/4thvideohomepage-fd4252e16b76.mp4`,
+        card4: `${R2_BASE}/download (14)-7782c56f0844.mp4`,
       }} />
     
       <DiffPeople />

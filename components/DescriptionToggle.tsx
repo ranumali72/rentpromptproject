@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { sanitizeRichText } from "@/lib/sanitizeHtml";
 
 import "react-quill/dist/quill.snow.css";
 
@@ -113,7 +114,7 @@ const DescriptionToggle = ({ description = "" }) => {
         <div
           ref={innerContentRef}
           className="ql-editor px-0 py-0"
-          dangerouslySetInnerHTML={{ __html: description }}
+          dangerouslySetInnerHTML={{ __html: sanitizeRichText(description) }}
         />
       </div>
       {isOverflowing && (

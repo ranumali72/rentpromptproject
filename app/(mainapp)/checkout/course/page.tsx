@@ -29,12 +29,23 @@ const CourseCheckout = () => {
   const originalAmount = searchParams.get("originalAmount");
   const discountAmount = searchParams.get("discountAmount");
 
-  // Use payment details from backend if available, otherwise use URL params
+  // Use payment details from backend if available, otherwise use URL params.
+  // Once the backend has responded, it is the single source of truth — URL
+  // params are only a pre-response placeholder (they may carry a coupon the
+  // backend has since rejected, e.g. an expired one).
   // baseAmount should be the FINAL price after discount (what user will pay)
-  const baseAmount = paymentDetails?.amount || parseInt(packageAmount || "0");
-  const originalPrice = paymentDetails?.originalAmount || (originalAmount ? parseInt(originalAmount) : null);
-  const discount = paymentDetails?.discountAmount || (discountAmount ? parseInt(discountAmount) : 0);
-  const appliedCoupon = paymentDetails?.couponApplied || (couponCode ? { code: couponCode } : null);
+  const baseAmount = paymentDetails
+    ? (paymentDetails.amount ?? 0)
+    : parseInt(packageAmount || "0");
+  const originalPrice = paymentDetails
+    ? (paymentDetails.originalAmount ?? null)
+    : (originalAmount ? parseInt(originalAmount) : null);
+  const discount = paymentDetails
+    ? (paymentDetails.discountAmount ?? 0)
+    : (discountAmount ? parseInt(discountAmount) : 0);
+  const appliedCoupon = paymentDetails
+    ? (paymentDetails.couponApplied ?? null)
+    : (couponCode ? { code: couponCode } : null);
   const gatewayCharge = Math.round(baseAmount * 0.02); // 2% gateway charge on DISCOUNTED price
   const finalAmount = baseAmount + gatewayCharge;
   
@@ -63,22 +74,36 @@ const CourseCheckout = () => {
       hasChecked.current = true;
 
       try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/create-course-order/${packageId}`,
-          {
-            method: "POST",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              name: userName,
-              email: userEmail,
-              phone: userPhone,
-              couponCode: couponCode || undefined, // Pass coupon code if available
-            }),
-          }
-        );
+        const createOrder = (withCoupon: boolean) =>
+          fetch(
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/create-course-order/${packageId}`,
+            {
+              method: "POST",
+              credentials: "include",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                name: userName,
+                email: userEmail,
+                phone: userPhone,
+                couponCode: withCoupon ? couponCode || undefined : undefined,
+              }),
+            }
+          );
 
-        const data = await response.json();
+        let response = await createOrder(true);
+        let data = await response.json();
+
+        // If the coupon was rejected (e.g. it expired between preview and
+        // checkout), tell the user why and retry once at full price so they
+        // can still complete the purchase.
+        if (!response.ok && !data.success && couponCode) {
+          toast.error(
+            (data.message || "This coupon is no longer valid.") +
+              " Continuing without the discount."
+          );
+          response = await createOrder(false);
+          data = await response.json();
+        }
 
         // If user already enrolled, redirect based on whether course has materials
         if (data.alreadyEnrolled) {
@@ -94,13 +119,15 @@ const CourseCheckout = () => {
             return;
           }
 
-          // Course has materials, redirect to success page
           const titleParam = encodeURIComponent(packageName || "Course");
+          const dtParam = data.downloadToken
+            ? `&dt=${encodeURIComponent(data.downloadToken)}`
+            : "";
           const nextUrl = `/thank-you/course-success?orderId=${
             data.order?.id
           }&title=${titleParam}${
             userEmail ? `&email=${encodeURIComponent(userEmail)}` : ""
-          }&alreadySent=${data.pdfAlreadySent ? "true" : "false"}`;
+          }&alreadySent=${data.pdfAlreadySent ? "true" : "false"}${dtParam}`;
           router.push(nextUrl);
           return;
         }
@@ -114,11 +141,16 @@ const CourseCheckout = () => {
         ) {
           toast.success(data.message || "Successfully enrolled in course!");
           const titleParam = encodeURIComponent(packageName || "Course");
+          // Free / 100%-discount fulfilment returns a signed token so guest
+          // buyers get the on-page download restored.
+          const dtParam = data.downloadToken
+            ? `&dt=${encodeURIComponent(data.downloadToken)}`
+            : "";
           const nextUrl = `/thank-you/course-success?orderId=${
             data.order.id
           }&title=${titleParam}${
             userEmail ? `&email=${encodeURIComponent(userEmail)}` : ""
-          }&alreadySent=false`;
+          }&alreadySent=false${dtParam}`;
           router.push(nextUrl);
           return;
         }
@@ -248,6 +280,10 @@ const CourseCheckout = () => {
               toast.success("Enrollment successful!");
               const qp = new URLSearchParams({ orderId: String(orderId) });
               if (userEmail) qp.set("email", String(userEmail));
+              // Thread the signed download token so guest (no-session) buyers can
+              // fetch the on-page download; registered users rely on the session.
+              if (verifyData.downloadToken)
+                qp.set("dt", String(verifyData.downloadToken));
               router.replace(`/thank-you/course-success?${qp.toString()}`);
             } else {
               toast.error("Payment verification failed");

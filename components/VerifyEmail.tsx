@@ -8,6 +8,8 @@ import axios from "axios";
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useUser } from "@/app/context/UserContext";
+import { useFetchCoinBalance } from "@/lib/userStore";
 
 interface VerifyEmailProps {
   token: string;
@@ -17,6 +19,8 @@ interface VerifyEmailProps {
 const VerifyEmail = ({ token, user }: VerifyEmailProps) => {
   const router = useRouter();
   // const { data: session } = useSession(); // Removed dependency on useSession
+  const { refreshUser } = useUser();
+  const fetchCoinBalance = useFetchCoinBalance();
 
   const [loading, setLoading] = useState(true);
   const [errorState, setError] = useState(false);
@@ -45,6 +49,13 @@ const VerifyEmail = ({ token, user }: VerifyEmailProps) => {
           } else {
              toast.success("Verification Successful! 10 Joules added to your account.");
           }
+          // The backend already credited coinBalance/isVerified in the DB, but
+          // this page's cached user (React Query "me" cache + the header's
+          // Zustand coin store) was seeded before verification and won't pick
+          // that up on its own for up to 5 minutes — refetch both now so the
+          // header balance and verified state update immediately.
+          fetchCoinBalance();
+          refreshUser();
           // router.push('/sign-in')
         }
       } catch (error: any) {

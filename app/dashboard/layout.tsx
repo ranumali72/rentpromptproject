@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import React from "react";
 import "../globals.css";
 // import { Toaster } from 'sonner'
-import { Providers } from "@/components/Providers";
 import DashFooter from "@/components/ui/dashboard/dashFooter";
 import { SidebarComponent } from "@/components/ui/Dsidebar";
 import { SidebarProvider } from "@/components/ui/siderbar";
@@ -24,13 +23,11 @@ export default async function DashboardLayout({
         >
 
           <SidebarComponent/>
-          <Providers>
-            <div id="dashboard-scroll-container" className="relative flex w-full h-[calc(100vh-64px)] lg:h-screen justify-between no-scrollbar flex-col overflow-y-auto whitespace-nowrap">
-                <div>
-                {children}
-                </div>
-            </div>
-          </Providers>
+          <div id="dashboard-scroll-container" className="relative flex w-full h-[calc(100vh-64px)] lg:h-screen justify-between no-scrollbar flex-col overflow-y-auto whitespace-nowrap">
+              <div>
+              {children}
+              </div>
+          </div>
 
           {/* <Toaster position="top-center" richColors /> */}
         </div>

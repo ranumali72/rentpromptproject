@@ -17,6 +17,8 @@ import {
   Maximize2,
   X,
   Loader2,
+  FileText,
+  ImageOff,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -30,6 +32,7 @@ import { SaveMediaButton } from "@/components/SaveMediaButton";
 import { TextOutputFormatter } from "@/components/generate/TextOutputFormatter";
 import { WebSearchSources } from "@/components/generate/WebSearchSources";
 import { Message } from "./MultiGenChatbot"; // Ensure this is exported from parent or types file
+import ImageFullScreenViewer from "@/components/ImageFullScreenViewer";
 import axios from "axios";
 
 async function shareMediaFile(
@@ -115,6 +118,92 @@ const DownloadButton = ({ onDownload }: { onDownload: () => void }) => {
   );
 };
 
+// Renders a generated image, falling back to a clean "failed to load" card
+// instead of the browser's native broken-image icon whenever `src` 404s or is
+// otherwise unreachable — e.g. a generation that produced an instant preview
+// but then failed at a later step, or an older chat-history entry whose asset
+// has since expired/been removed. Local state per-instance (not lifted to the
+// message list) since each image fails independently of its siblings.
+const GeneratedImage = ({
+  src,
+  onOpenFullscreen,
+}: {
+  src: string;
+  onOpenFullscreen: () => void;
+}) => {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <div className="rounded-2xl w-full aspect-video flex flex-col items-center justify-center gap-2 border border-white/10 bg-secondary/40 text-muted-foreground">
+        <ImageOff className="w-8 h-8" />
+        <span className="text-sm">Image failed to load</span>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <img
+        src={src}
+        alt="AI Generated"
+        onClick={onOpenFullscreen}
+        className="rounded-2xl w-full h-auto object-contain shadow-2xl border border-white/10 cursor-pointer"
+        onLoad={(e) => {
+          (e.target as HTMLImageElement).classList.add("opacity-100");
+        }}
+        onError={() => setFailed(true)}
+      />
+      {/* Fullscreen button – top-right corner */}
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          onOpenFullscreen();
+        }}
+        className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/50 hover:bg-black/80 text-white/80 hover:text-white transition-all backdrop-blur-sm hidden sm:flex"
+        title="View fullscreen"
+      >
+        <Maximize2 className="w-4 h-4" />
+      </button>
+    </>
+  );
+};
+
+const openFilePreview = async (fileUrl?: string) => {
+  if (!fileUrl) return;
+  if (fileUrl.startsWith("data:")) {
+    // Open a blank window synchronously to prevent popup blockers
+    const newWindow = window.open("", "_blank");
+    if (newWindow) {
+      newWindow.document.write("<p>Loading file preview...</p>");
+      newWindow.document.title = "File Preview";
+    }
+
+    try {
+      // Use fetch to natively and safely parse the data URI (handles base64, URI encoding, etc.)
+      const res = await fetch(fileUrl);
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      
+      if (newWindow) {
+        newWindow.location.href = blobUrl;
+      } else {
+        window.open(blobUrl, "_blank");
+      }
+    } catch (err) {
+      console.error("Error opening base64 file", err);
+      // Fallback
+      if (newWindow) {
+        newWindow.location.href = fileUrl;
+      } else {
+        window.open(fileUrl, "_blank");
+      }
+    }
+  } else {
+    window.open(fileUrl, "_blank");
+  }
+};
+
 interface MessageListProps {
   messages: Message[];
   isGenerating: boolean;
@@ -129,6 +218,7 @@ interface MessageListProps {
   activeTab?: string;
   selectedModel?: any; // For image pinning validation
   fullWidth?: boolean; // Allow full width output
+  hideActionBar?: boolean; // Hide action bar for text messages
 }
 
 const MediaLoadingPlaceholder = ({
@@ -264,7 +354,7 @@ const MediaLoadingPlaceholder = ({
     <div
       className={cn(
         "relative w-full overflow-hidden rounded-2xl bg-white/[0.02] border border-white/5 shadow-2xl",
-        type === "audio" ? "h-20 max-w-sm" : "aspect-square max-w-lg",
+        "aspect-square max-w-lg",
       )}
     >
       <motion.div
@@ -325,6 +415,7 @@ export const MessageList = memo(function MessageList({
   activeTab,
   selectedModel,
   fullWidth = false,
+  hideActionBar = false,
 }: MessageListProps) {
   const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -337,7 +428,7 @@ export const MessageList = memo(function MessageList({
   const handlePinImage = (imageContent: string) => {
     // Check if model supports image input
     const modelSupportsImages =
-      selectedModel?.imageinput || selectedModel?.imageinputopt;
+      selectedModel?.mediaCapabilities?.image?.acceptsInput || selectedModel?.mediaCapabilities?.image?.optional;
 
     if (!modelSupportsImages) {
       toast.error(
@@ -351,7 +442,8 @@ export const MessageList = memo(function MessageList({
   };
 
   return (
-    <div 
+    <>
+      <div 
       className={cn(
         "flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar px-3 md:px-4 space-y-6 w-full mx-auto z-10",
         fullWidth ? "py-0 max-w-full" : "pt-20 md:pt-4 pb-4 md:max-w-5xl"
@@ -379,28 +471,36 @@ export const MessageList = memo(function MessageList({
                   : "bg-transparent border-0 shadow-none p-0", // Removed card style for Assistant Text
             )}
           >
-            {/* User Content Check (Image + Video + Text) */}
+            {/* User Content Check (Image + Video + Audio + Text + File) */}
             {msg.role === "user" &&
-            // Check for images/video in content (current session) OR in attachments (loaded history)
+            // Check for images/video/audio/files in content (current session) OR in attachments (loaded history)
             ((typeof msg.content === "object" &&
               (msg.content.image ||
                 msg.content.images?.length > 0 ||
-                msg.content.video)) ||
+                msg.content.video ||
+                msg.content.videos?.length > 0 ||
+                msg.content.audio ||
+                msg.content.audios?.length > 0 ||
+                msg.content.files?.length > 0)) ||
               (msg.attachments &&
                 msg.attachments.some(
                   (a: any) =>
-                    (a.type === "image" || a.type === "video") && a.url,
+                    (a.type === "image" || a.type === "video" || a.type === "audio" || a.type === "file") && (a.url || a.data),
                 ))) ? (
               <div className="flex flex-col gap-2 items-end w-full">
-                {/* Media row: images + video side by side on md+, stacked on mobile */}
+                {/* Media row: images + video + audio + files side by side on md+, stacked on mobile */}
                 {((typeof msg.content === "object" &&
                   (msg.content.images?.length > 0 ||
                     msg.content.image ||
-                    msg.content.video)) ||
+                    msg.content.video ||
+                    msg.content.videos?.length > 0 ||
+                    msg.content.audio ||
+                    msg.content.audios?.length > 0 ||
+                    msg.content.files?.length > 0)) ||
                   (msg.attachments &&
                     msg.attachments.some(
                       (a: any) =>
-                        (a.type === "image" || a.type === "video") && a.url,
+                        (a.type === "image" || a.type === "video" || a.type === "audio" || a.type === "file") && (a.url || a.data),
                     ))) && (
                   <div className="flex flex-col md:flex-row flex-wrap gap-2 justify-end items-end w-full">
                     {/* Images from content (current session: base64) */}
@@ -415,7 +515,8 @@ export const MessageList = memo(function MessageList({
                               key={imgIdx}
                               src={imgUrl}
                               alt={`User Upload ${imgIdx + 1}`}
-                              className="max-w-[120px] max-h-[120px] md:max-w-[200px] md:max-h-[200px] object-cover rounded-lg border border-white/10 flex-shrink-0"
+                              onClick={() => setFullscreenImage(imgUrl)}
+                              className="max-w-[120px] max-h-[120px] md:max-w-[200px] md:max-h-[200px] object-cover rounded-lg border border-white/10 flex-shrink-0 cursor-pointer hover:opacity-90 transition-opacity"
                             />
                           ))}
                         </>
@@ -435,27 +536,42 @@ export const MessageList = memo(function MessageList({
                             alt={
                               attachment.name || `Attached Image ${imgIdx + 1}`
                             }
-                            className="max-w-[120px] max-h-[120px] md:max-w-[200px] md:max-h-[200px] object-cover rounded-lg border border-white/10 flex-shrink-0"
+                            onClick={() => setFullscreenImage(attachment.url)}
+                            className="max-w-[120px] max-h-[120px] md:max-w-[200px] md:max-h-[200px] object-cover rounded-lg border border-white/10 flex-shrink-0 cursor-pointer hover:opacity-90 transition-opacity"
                           />
                         ))}
 
-                    {/* Video from content (current session) */}
-                    {typeof msg.content === "object" && msg.content.video && (
-                      <div className="relative rounded-lg overflow-hidden border border-violet-500/30 bg-black/40 w-[120px] md:w-[200px] flex-shrink-0">
-                        <video
-                          src={msg.content.video}
-                          className="w-full max-h-[120px] md:max-h-[200px] object-cover rounded-lg"
-                          controls
-                          muted
-                        />
-                        <div className="absolute top-1.5 left-1.5 bg-black/60 rounded px-1.5 py-0.5 text-[10px] text-violet-300 font-medium uppercase tracking-wide">
-                          Video Input
-                        </div>
-                      </div>
-                    )}
+                    {/* Video(s) from content (current session) */}
+                    {typeof msg.content === "object" &&
+                      (msg.content.videos?.length > 0 || msg.content.video) && (
+                        <>
+                          {(msg.content.videos && msg.content.videos.length > 0
+                            ? msg.content.videos
+                            : [msg.content.video].filter(Boolean)
+                          ).map((vidUrl: string, vidIdx: number) => (
+                            <div
+                              key={vidIdx}
+                              className="relative rounded-lg overflow-hidden border border-violet-500/30 bg-black/40 w-[120px] md:w-[200px] flex-shrink-0"
+                            >
+                              <video
+                                src={vidUrl}
+                                className="w-full max-h-[120px] md:max-h-[200px] object-cover rounded-lg"
+                                controls
+                                muted
+                              />
+                              <div className="absolute top-1.5 left-1.5 bg-black/60 rounded px-1.5 py-0.5 text-[10px] text-violet-300 font-medium uppercase tracking-wide">
+                                Video Input
+                              </div>
+                            </div>
+                          ))}
+                        </>
+                      )}
 
-                    {/* Video from attachments (chat reload) */}
-                    {!(typeof msg.content === "object" && msg.content.video) &&
+                    {/* Video(s) from attachments (chat reload: no content videos) */}
+                    {!(
+                      typeof msg.content === "object" &&
+                      (msg.content.videos?.length > 0 || msg.content.video)
+                    ) &&
                       msg.attachments
                         ?.filter((a: any) => a.type === "video" && a.url)
                         .map((attachment: any, vidIdx: number) => (
@@ -472,6 +588,84 @@ export const MessageList = memo(function MessageList({
                             <div className="absolute top-1.5 left-1.5 bg-black/60 rounded px-1.5 py-0.5 text-[10px] text-violet-300 font-medium uppercase tracking-wide">
                               Video Input
                             </div>
+                          </div>
+                        ))}
+
+                    {/* Audio(s) from content (current session) */}
+                    {typeof msg.content === "object" &&
+                      (msg.content.audios?.length > 0 || msg.content.audio) && (
+                        <>
+                          {(msg.content.audios && msg.content.audios.length > 0
+                            ? msg.content.audios
+                            : [msg.content.audio].filter(Boolean)
+                          ).map((audUrl: string, audIdx: number) => (
+                            <div
+                              key={audIdx}
+                              className="relative rounded-lg overflow-hidden border border-emerald-500/30 bg-black/40 w-[200px] md:w-[240px] flex-shrink-0 p-2 pt-6"
+                            >
+                              <div className="absolute top-1.5 left-1.5 bg-black/60 rounded px-1.5 py-0.5 text-[10px] text-emerald-300 font-medium uppercase tracking-wide">
+                                Audio Input
+                              </div>
+                              <audio src={audUrl} controls className="w-full h-9" />
+                            </div>
+                          ))}
+                        </>
+                      )}
+
+                    {/* Audio(s) from attachments (chat reload: no content audios) */}
+                    {!(
+                      typeof msg.content === "object" &&
+                      (msg.content.audios?.length > 0 || msg.content.audio)
+                    ) &&
+                      msg.attachments
+                        ?.filter((a: any) => a.type === "audio" && a.url)
+                        .map((attachment: any, audIdx: number) => (
+                          <div
+                            key={`att-aud-${audIdx}`}
+                            className="relative rounded-lg overflow-hidden border border-emerald-500/30 bg-black/40 w-[200px] md:w-[240px] flex-shrink-0 p-2 pt-6"
+                          >
+                            <div className="absolute top-1.5 left-1.5 bg-black/60 rounded px-1.5 py-0.5 text-[10px] text-emerald-300 font-medium uppercase tracking-wide">
+                              Audio Input
+                            </div>
+                            <audio src={attachment.url} controls className="w-full h-9" />
+                          </div>
+                        ))}
+
+                    {/* Files from content (current session) */}
+                    {typeof msg.content === "object" && msg.content.files?.length > 0 &&
+                      msg.content.files.map((file: any, fileIdx: number) => (
+                        <div
+                          key={`file-${fileIdx}`}
+                          onClick={() => {
+                            const fileUrl = file.url || file.data;
+                            openFilePreview(fileUrl);
+                          }}
+                          className="flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 px-3 py-2 rounded-xl flex-shrink-0 cursor-pointer hover:bg-blue-500/20 transition-colors"
+                        >
+                          <FileText className="w-4 h-4 text-blue-400" />
+                          <span className="text-xs text-blue-200 truncate max-w-[150px]">
+                            {file.name}
+                          </span>
+                        </div>
+                      ))}
+
+                    {/* Files from attachments (chat reload) */}
+                    {!(typeof msg.content === "object" && msg.content.files?.length > 0) &&
+                      msg.attachments
+                        ?.filter((a: any) => a.type === "file")
+                        .map((attachment: any, fileIdx: number) => (
+                          <div
+                            key={`att-file-${fileIdx}`}
+                            onClick={() => {
+                              const fileUrl = attachment.url || attachment.data;
+                              openFilePreview(fileUrl);
+                            }}
+                            className="flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 px-3 py-2 rounded-xl flex-shrink-0 cursor-pointer hover:bg-blue-500/20 transition-colors"
+                          >
+                            <FileText className="w-4 h-4 text-blue-400" />
+                            <span className="text-xs text-blue-200 truncate max-w-[150px]">
+                              {attachment.name || `Attached File ${fileIdx + 1}`}
+                            </span>
                           </div>
                         ))}
                   </div>
@@ -584,28 +778,10 @@ export const MessageList = memo(function MessageList({
                             transition={{ duration: 0.8 }}
                             className="relative"
                           >
-                            <img
+                            <GeneratedImage
                               src={msg.content}
-                              alt="AI Generated"
-                              onClick={() => setFullscreenImage(msg.content)}
-                              className="rounded-2xl w-full h-auto object-contain shadow-2xl border border-white/10 cursor-pointer"
-                              onLoad={(e) => {
-                                (e.target as HTMLImageElement).classList.add(
-                                  "opacity-100",
-                                );
-                              }}
+                              onOpenFullscreen={() => setFullscreenImage(msg.content)}
                             />
-                            {/* Fullscreen button – top-right corner */}
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setFullscreenImage(msg.content);
-                              }}
-                              className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/50 hover:bg-black/80 text-white/80 hover:text-white transition-all backdrop-blur-sm hidden sm:flex"
-                              title="View fullscreen"
-                            >
-                              <Maximize2 className="w-4 h-4" />
-                            </button>
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -985,7 +1161,8 @@ export const MessageList = memo(function MessageList({
           {msg.role === "assistant" &&
             msg.type === "text" &&
             !isStreaming &&
-            msg.content && (
+            msg.content &&
+            !hideActionBar && (
               <div className="flex items-center gap-1 mt-2">
                 {/* Model Name - Subtle label */}
                 <span className="text-[10px] text-muted-foreground hover:text-white/40 uppercase tracking-[0.2em] font-bold mr-3">
@@ -1159,52 +1336,16 @@ export const MessageList = memo(function MessageList({
         </div>
       )}
 
-      <div ref={scrollToBottomRef} />
-
-      {/* Fullscreen Image Lightbox */}
-      {mounted && typeof document !== "undefined" && createPortal(
-        <AnimatePresence>
-          {fullscreenImage && (
-            <motion.div
-              key="fullscreen-overlay"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed inset-0 z-[99999] bg-black/95 flex items-center justify-center p-4"
-              onClick={() => setFullscreenImage(null)}
-            >
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setFullscreenImage(null);
-                }}
-                className="absolute top-4 right-4 bg-white/10 hover:bg-white/20 text-white rounded-full p-2 transition-colors z-[110]"
-                aria-label="Close full image"
-              >
-                <X className="w-6 h-6" />
-              </button>
-
-              <div
-                className="relative w-full h-full max-w-6xl max-h-[85vh] flex items-center justify-center p-4 lg:p-10"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <motion.img
-                  key="fullscreen-img"
-                  initial={{ scale: 0.92, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.92, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  src={fullscreenImage}
-                  alt="Fullscreen view"
-                  className="object-contain absolute inset-0 w-full h-full"
-                />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>,
-        document.body
-      )}
+      <div ref={scrollToBottomRef} className="h-4" />
     </div>
+
+    {fullscreenImage && (
+      <ImageFullScreenViewer
+        imageSrc={fullscreenImage}
+        autoOpen={true}
+        onClose={() => setFullscreenImage(null)}
+      />
+    )}
+  </>
   );
 });

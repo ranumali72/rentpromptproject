@@ -23,6 +23,7 @@ import {
 import React, { ReactNode, useState, useEffect, useRef, useCallback } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { getProfileImageUrl } from '@/lib/utils'
 import rehypeRaw from 'rehype-raw'
 import ApplicantProposalCard from './applicantPropsalCard'
 import BountyReward from '@/components/bountysteps/bountyReward'
@@ -1138,17 +1139,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     >
                       <ArrowLeft size={18} />
                     </button>
-                    <div className="w-7 h-7 flex items-center justify-center rounded-full bg-primary/15 text-primary border border-primary/20 font-semibold text-xs">
+                    <div className="w-7 h-7 flex items-center justify-center overflow-hidden rounded-full bg-primary/15 text-primary border border-primary/20 font-semibold text-xs">
                       {(isOwner || isAdmin) ? (
-                        selectedApplicant?.userImage ? (
-                          <Image alt="User Avatar" width={28} height={28} src={selectedApplicant.userImage} className="rounded-full w-7 h-7 object-cover" />
-                        ) : (
-                          selectedApplicant?.userName?.charAt(0)
-                        )
-                      ) : bounty.user?.profileImage?.url ? (
-                        <Image alt="User Avatar" width={40} height={40} src={bounty.user.profileImage.url} className="rounded-full w-7 h-7 object-cover" />
+                        <Image alt={selectedApplicant?.userName || 'User Avatar'} width={28} height={28} src={getProfileImageUrl(selectedApplicant?.userImage)} className="rounded-full w-7 h-7 object-cover" />
                       ) : (
-                        bounty.user?.user_name?.charAt(0)
+                        <Image alt="User Avatar" width={40} height={40} src={getProfileImageUrl(bounty.user?.profileImage)} className="rounded-full w-7 h-7 object-cover" />
                       )}
                     </div>
                     <span className="text-sm font-semibold text-foreground">{getChatHeaderName()}</span>
@@ -1238,11 +1233,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           <div className="flex items-center gap-3 md:px-4 pt-3 pb-2">
                             <div className="relative shrink-0">
                               <div className="w-11 h-11 rounded-full overflow-hidden border-2 border-primary/30 flex items-center justify-center bg-primary/10 text-primary font-semibold text-base">
-                                {bounty.user?.profileImage?.url ? (
-                                  <Image alt="Owner" width={44} height={44} src={bounty.user.profileImage.url} className="w-11 h-11 object-cover" />
-                                ) : (
-                                  <span>{bounty.user?.user_name?.charAt(0)?.toUpperCase() || 'B'}</span>
-                                )}
+                                  <Image alt="Owner" width={44} height={44} src={getProfileImageUrl(bounty.user?.profileImage)} className="w-11 h-11 object-cover" />
                               </div>
                               {/* Online/active dot */}
                               <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-status-success border-2 border-card" />

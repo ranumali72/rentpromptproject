@@ -8,6 +8,7 @@ import TestimonialsSection from "@/components/academy/testimonials";
 import { generatePageMetadata } from "@/app/utils/metadataforslug";
 import { cookies } from "next/headers";
 import { CourseViewTracker } from "@/components/CourseViewTracker";
+import CourseSchema from "@/components/seo/CourseSchema";
 
 export async function generateMetadata({
   params,
@@ -94,9 +95,11 @@ export default async function CoursePage({
       }
     }
 
-    // Normal mode - use public endpoint
+    // Normal mode - use public endpoint. Genuinely public data (no cookie/auth
+    // passed to this request), so a short revalidate window is safe — was
+    // needlessly forcing a fresh DB hit on every single view before.
     const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${slug}`;
-    const res = await fetch(apiUrl, { next: { revalidate: 0 } });
+    const res = await fetch(apiUrl, { next: { revalidate: 60 } });
 
     if (!res.ok) {
       return notFound();
@@ -115,6 +118,7 @@ export default async function CoursePage({
 
     return (
       <div className="px-0">
+        <CourseSchema course={course} />
         <AcademyNavbar />
         <Loader />
         {isPreview && (

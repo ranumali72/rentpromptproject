@@ -7,7 +7,6 @@ import {
   Plus,
   X,
   Send,
-  User as UserIcon,
   Edit,
 } from "lucide-react";
 import { Skeleton } from "./ui/skeleton";
@@ -15,6 +14,7 @@ import Image from "next/image";
 import type { User as PayloadUser } from "@/server/payload-types";
 import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
 import { useUser } from "@/app/context/UserContext";
+import { getProfileImageUrl } from "@/lib/utils";
 
 interface Comment {
   id?: string;
@@ -235,8 +235,14 @@ const AiAppCommentsSection = ({
       {showCommentForm && (
         <div className="mt-6 rounded-xl border-2 border-border bg-background/60 p-4 md:border md:border-border/50">
           <div className="flex gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/90">
-              <UserIcon className="h-5 w-5 text-primary-foreground" />
+            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-primary/90">
+              <Image
+                src={getProfileImageUrl((activeUser as any)?.profileImage)}
+                alt={activeUser?.user_name || "Your Profile"}
+                width={40}
+                height={40}
+                className="h-full w-full object-cover"
+              />
             </div>
             <div className="flex-1">
               <textarea
@@ -298,7 +304,7 @@ const AiAppCommentsSection = ({
               author?.user_name ||
               author?.email?.split("@")[0] ||
               "Anonymous";
-            const avatar = author?.profileImage?.url;
+            const avatar = getProfileImageUrl(author?.profileImage);
             const commentText =
               ("comment" in item && item.comment) ||
               ("comments" in item && (item as Comment).comments) ||
@@ -310,17 +316,13 @@ const AiAppCommentsSection = ({
                 className="flex gap-3 rounded-xl border-2 border-border bg-background/60 p-4 md:border md:border-border/50"
               >
                 <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-primary/90">
-                  {avatar ? (
-                    <Image
+                  <Image
                     src={avatar}
                     alt={displayName}
                     width={40}    // typical avatar size
                     height={40}
                     className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <UserIcon className="h-5 w-5 text-primary-foreground" />
-                  )}
+                  />
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center justify-between text-sm">

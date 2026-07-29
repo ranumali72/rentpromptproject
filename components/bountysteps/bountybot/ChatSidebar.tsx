@@ -23,6 +23,7 @@ import { BountyPackageModal } from './BountyPackageModal'
 import GuestSignInModal from './GuestSignInModal'
 import { ARIAResponse, ProgressStep } from '@/app/types/aria'
 import { useBountyDraftStore } from '@/lib/store/bountyDraftStore'
+import { getProfileImageUrl } from '@/lib/utils'
 import { FeedbackModal } from '@/components/ui/FeedbackModal'
 
 // ─── Lightweight markdown renderer (no external deps) ─────────────────────────
@@ -65,6 +66,17 @@ export function renderMarkdown(text: string, onPublish?: () => void, onModify?: 
   }
 
   const parseInline = (str: string) => {
+    // SECURITY: escape any raw HTML in the input FIRST so attacker-controlled
+    // text (e.g. echoed user requirements) can't inject <script>/<img onerror>.
+    // The markdown→HTML replacements below add their own safe tags afterwards,
+    // and the markdown delimiters (* _ ` [ ] ( )) are not affected by escaping.
+    str = String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+
     // Bold **text** or __text__
     str = str.replace(/\*\*(.+?)\*\*|__(.+?)__/g, '<strong>$1$2</strong>')
     // Italic *text* or _text_
@@ -2916,17 +2928,13 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
 
               {msg.type === 'user' && (
                 <div className="w-7 h-7 rounded-full shrink-0 ml-2 mt-0.5 overflow-hidden border border-indigo-500 bg-indigo-700 flex items-center justify-center text-xs font-bold text-white shadow-sm">
-                  {user?.profileImage ? (
                     <Image
-                      src={typeof user.profileImage === 'string' ? user.profileImage : (user.profileImage as any)?.url || ''}
+                      src={getProfileImageUrl(user?.profileImage)}
                       alt="User Avatar"
                       width={28}
                       height={28}
                       className="w-full h-full object-cover"
                     />
-                  ) : (
-                    user?.email?.charAt(0)?.toUpperCase() || 'U'
-                  )}
                 </div>
               )}
             </div>

@@ -142,6 +142,9 @@ const RappCheckout = () => {
                             if (rappId) qp.set('rappId', String(rappId));
                             if (userEmail) qp.set('email', String(userEmail));
                             if (rappName) qp.set('title', rappName);
+                            // amount is in paise (Razorpay) — pass rupees so the
+                            // success page's Meta Purchase carries real value.
+                            if (amount) qp.set('amount', String(Number(amount) / 100));
                             router.push(`/thank-you/rapp-success?${qp.toString()}`);
                         } else {
                             toast.error("Payment verification failed");

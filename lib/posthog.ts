@@ -21,6 +21,8 @@ export function initPostHog(key: string, host: string): void {
 
   posthog.init(key, {
     api_host: host,
+
+    ui_host: 'https://us.posthog.com',
     // $pageview is fired MANUALLY on each App-Router navigation (see
     // PostHogProvider) so SPA route changes are captured accurately without
     // double-counting — hence the auto-capture is off. $pageview powers PostHog
@@ -43,6 +45,13 @@ export function initPostHog(key: string, host: string): void {
     // Only build person profiles for identified (logged-in) users — anonymous
     // traffic is still tracked but doesn't create a person per visitor.
     person_profiles: 'identified_only',
+    // Capture Core Web Vitals (LCP / INP / CLS / FCP) as $web_vitals events.
+    // These are the real-user performance signals Google ranks on and the single
+    // best leading indicator of bounce (slow pages → users leave). We deliberately
+    // leave network_timing OFF — only the high-signal vitals, no request-level noise.
+    capture_performance: {
+      web_vitals: true,
+    },
   })
 
   _ready = true
@@ -85,11 +94,37 @@ export function phReset(): void {
   }
 }
 
+/**
+ * Non-actionable exceptions injected by browser extensions / antivirus content
+ * scripts and the like. These never originate from our code (they don't appear
+ * anywhere in the bundle), can't be fixed by us, and only pollute Error
+ * Tracking — so we drop them before they're sent. Match on the error message.
+ *
+ *  - "Object Not Found Matching Id…, MethodName:update, ParamCount:N" — a native
+ *    JS-to-native bridge throw from an injected extension (the wording isn't
+ *    produced by any JS engine/library). It bubbles to window.onerror and gets
+ *    mis-attributed to our global handler's stack frame.
+ *  - "ResizeObserver loop…" — benign browser notice, not a real error.
+ *  - chrome-extension:// / moz-extension:// — anything thrown from an extension URL.
+ */
+const NON_ACTIONABLE_ERROR_PATTERNS: RegExp[] = [
+  /Object Not Found Matching Id/i,
+  /ResizeObserver loop (limit exceeded|completed with undelivered notifications)/i,
+  /(chrome|moz)-extension:\/\//i,
+]
+
+function isNonActionableError(message: string): boolean {
+  return NON_ACTIONABLE_ERROR_PATTERNS.some((re) => re.test(message))
+}
+
 /** Send a client-side exception to PostHog Error Tracking. */
 export function phCaptureException(error: unknown, props?: Props): void {
   if (!isPostHogReady()) return
   try {
     const err = error instanceof Error ? error : new Error(String(error))
+    // Drop noise from browser extensions / third-party injected scripts — these
+    // aren't our bugs and only clutter Error Tracking.
+    if (isNonActionableError(err.message)) return
     posthog.captureException(err, props as Record<string, any>)
   } catch {
     /* ignore */

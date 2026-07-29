@@ -260,12 +260,18 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
           return;
         }
 
-        // Otherwise (already paid or free), redirect to success page
+        // Otherwise (already paid or free), redirect to success page.
+        // Thread the signed download token (guest orders have no session) so the
+        // success page can fetch the on-page PDF download; registered users don't
+        // need it (session cookie), but it's harmless to include when present.
         const titleParam = encodeURIComponent(course.title || "Course");
+        const dtParam = data.downloadToken
+          ? `&dt=${encodeURIComponent(data.downloadToken)}`
+          : "";
         const nextUrl = `/thank-you/course-success?orderId=${data.order?.id
           }&title=${titleParam}&email=${encodeURIComponent(
             formData.email
-          )}&alreadySent=${data.pdfAlreadySent ? "true" : "false"}`;
+          )}&alreadySent=${data.pdfAlreadySent ? "true" : "false"}${dtParam}`;
 
         onClose();
         router.push(nextUrl);
@@ -333,9 +339,14 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
           `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Group%202-73c62c947720.webp`
         ); // Default image
         const titleParam = encodeURIComponent(course.title || "Course");
+        // Guest (no-session) buyers need the signed token to fetch the on-page
+        // download; the backend returns it for free/100%-discount fulfilment.
+        const dtParam = data.downloadToken
+          ? `&dt=${encodeURIComponent(data.downloadToken)}`
+          : "";
         const nextUrl = `/thank-you/course-success?orderId=${data.order?.id
           }&title=${titleParam}&cover=${coverUrl}${formData.email ? `&email=${encodeURIComponent(formData.email)}` : ""
-          }&alreadySent=false`; // Mark as first-time enrollment
+          }&alreadySent=false${dtParam}`; // Mark as first-time enrollment
 
         // Close modal before redirect
         onClose();
@@ -455,6 +466,9 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
               type="tel"
               placeholder="Enter 10-digit phone number"
               {...register("phone")}
+              onInput={(e) => {
+                e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "");
+              }}
               disabled={loading}
               maxLength={10}
             />
@@ -504,7 +518,8 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
                     type="text"
                     placeholder="Enter coupon code"
                     value={couponCode}
-                    onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                    maxLength={20}
+                    onChange={(e) => setCouponCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
                     disabled={loading || validatingCoupon}
                     className="flex-1"
                   />

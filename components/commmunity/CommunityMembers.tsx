@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@/lib/utils";
+import { cn, getProfileImageUrl } from "@/lib/utils";
 import {
     GlowingStarsBackground,
     Illustration,
@@ -55,7 +55,7 @@ const Feature = ({user, index}) => {
           <Image
             height={100}
             width={100}
-            src={user?.profileImage?.url ?? "/mailly.png"}
+            src={getProfileImageUrl(user?.profileImage)}
             alt={"profile Image"}
             className={`px-6 object-cover !m-0 !p-0 object-top rounded-full sm:h-32 sm:w-32 h-32 w-32 border-2 group-hover:scale-105 group-hover:z-10 border-white  relative transition duration-500`}
           />

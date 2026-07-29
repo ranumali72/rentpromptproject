@@ -89,15 +89,43 @@ function clean(props: Props): Record<string, string | number | boolean> {
   return out
 }
 
-/** Meta custom_data expects `value`/`currency`; map our revenue fields onto them. */
-function toMetaParams(props: Record<string, string | number | boolean>): Record<string, unknown> {
+// Meta standard events that REQUIRE value + currency, or Events Manager flags
+// "value and currency parameters are missing" (e.g. CompleteRegistration, the
+// homepage Google-One-Tap signup). For these we always send both, defaulting a
+// non-commerce event's value to 0.
+const META_VALUE_EVENTS = new Set([
+  'Purchase',
+  'InitiateCheckout',
+  'AddToCart',
+  'AddPaymentInfo',
+  'ViewContent',
+  'CompleteRegistration',
+  'Lead',
+  'Subscribe',
+  'StartTrial',
+])
+
+/**
+ * Build Meta custom_data: map our revenue fields onto `value`, and — for the
+ * standard events Meta requires it on — guarantee both `value` and `currency`
+ * are present so no event is ever flagged as missing them.
+ */
+function toMetaParams(
+  event: string,
+  props: Record<string, string | number | boolean>,
+): Record<string, unknown> {
   const p: Record<string, unknown> = { ...props }
   if (p.value == null) {
     if (p.revenue != null) p.value = p.revenue
     else if (p.amount != null) p.value = p.amount
     else if (p.amount_inr != null) p.value = p.amount_inr
   }
-  if (p.value != null && p.currency == null) p.currency = 'INR'
+  if (META_VALUE_EVENTS.has(event)) {
+    if (p.value == null) p.value = 0
+    if (p.currency == null) p.currency = 'INR'
+  } else if (p.value != null && p.currency == null) {
+    p.currency = 'INR'
+  }
   return p
 }
 
@@ -117,8 +145,9 @@ function toMeta(
   try {
     const fbq = (window as any).fbq
     if (typeof fbq !== 'function') return
-    if (eventId) fbq('track', event, toMetaParams(props), { eventID: eventId })
-    else fbq('track', event, toMetaParams(props))
+    const params = toMetaParams(event, props)
+    if (eventId) fbq('track', event, params, { eventID: eventId })
+    else fbq('track', event, params)
   } catch {
     /* ignore */
   }
@@ -174,6 +203,58 @@ export function track(event: string, props: Props = {}, opts?: TrackOptions): vo
 
   const meta = META_EVENTS[event]
   if (meta) toMeta(meta, p, opts?.eventId)
+}
+
+// ── Meta catalogue events (Pixel-only) ────────────────────────────────────────
+// Fire ViewContent / AddToCart with catalogue product data so Meta can match the
+// item to real on-site activity — this is what drives the Commerce-Manager
+// "catalogue match rate" (Product views / adds to cart / purchases).
+//
+// These hit the Pixel DIRECTLY rather than routing through track(): PostHog/GA4
+// already receive the richer internal events (PRODUCT_PAGE_VIEWED, …) from the
+// server, so going through track() here would just double-count them.
+//
+// ⚠️  `contentIds` MUST exactly equal the item ids (retailer_id / "Content ID"
+//     column in Commerce Manager) of the catalogue items, and contentType MUST be
+//     'product'. Any mismatch → 0% match rate even though events are flowing.
+export interface MetaCatalogParams {
+  /** The catalogue item id(s) — must match the catalogue's retailer_id. */
+  contentIds: string[]
+  contentName?: string
+  /** Numeric price (not paise). Sent so Meta never flags value/currency missing. */
+  value?: number
+  currency?: string
+  /** Optional dedup id (pass the order id on Purchase-adjacent events). */
+  eventId?: string
+}
+
+function fireMetaCatalog(event: 'ViewContent' | 'AddToCart', p: MetaCatalogParams): void {
+  if (typeof window === 'undefined') return
+  try {
+    const fbq = (window as any).fbq
+    if (typeof fbq !== 'function') return
+    const params = {
+      content_type: 'product',
+      content_ids: p.contentIds,
+      content_name: p.contentName ?? '',
+      value: p.value ?? 0,
+      currency: p.currency ?? 'INR',
+    }
+    if (p.eventId) fbq('track', event, params, { eventID: p.eventId })
+    else fbq('track', event, params)
+  } catch {
+    /* never break the UI */
+  }
+}
+
+/** Meta ViewContent for a catalogue item. Call on product/app detail pages. */
+export function metaViewContent(p: MetaCatalogParams): void {
+  fireMetaCatalog('ViewContent', p)
+}
+
+/** Meta AddToCart for a catalogue item. Call on the Buy / Add-to-cart click. */
+export function metaAddToCart(p: MetaCatalogParams): void {
+  fireMetaCatalog('AddToCart', p)
 }
 
 /** Tie events to a user across PostHog + Clarity. Call after login. */

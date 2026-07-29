@@ -3,12 +3,12 @@ import { useCallback, useMemo, useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Check, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, Check, X, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import DescriptionToggle from "@/components/DescriptionToggle";
 import StarRating from "@/components/RatingStar";
 import ShareButton from "@/components/ui/ShareButton";
 import ScrollAnimations from "@/components/ScrollAnimations";
-import { cn } from "@/lib/utils";
+import { cn, calculateRating } from "@/lib/utils";
 import AiAppCommentsSection from "@/components/AiAppCommentsSection";
 import LikeButton from "@/components/RappLikeButton";
 import GetPrompt from "@/components/ui/GetPrompt";
@@ -117,6 +117,24 @@ const AiAppDetailsClient = ({
   const [isFullImageOpen, setIsFullImageOpen] = useState(false);
   const [likeCount, setLikeCount] = useState(likes);
   const [liked, setLiked] = useState(isInitiallyLiked);
+  const [ratingInfo, setRatingInfo] = useState(() => calculateRating(rapp));
+
+  const refreshRating = useCallback(async () => {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/getRappSlug/${rapp.slug}?t=${Date.now()}`
+      );
+      if (response.ok) {
+        const json = await response.json();
+        if (json) {
+          setRatingInfo(calculateRating(json));
+        }
+      }
+    } catch (err) {
+      console.error("Error refreshing rating:", err);
+    }
+  }, [rapp.slug]);
+
   const [creatorDetails, setCreatorDetails] = useState<any>(null);
   const [creatorAppsData, setCreatorAppsData] = useState<any[]>([]);
   const [isLoadingCreator, setIsLoadingCreator] = useState(false);
@@ -182,7 +200,7 @@ const AiAppDetailsClient = ({
   );
 
   const defaultCreatorImage =
-    "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
+    "https://assets.rentprompts.com/rentprompts_avatar_fixed-98dbc2dd294e.webp";
   const creator = useMemo(() => {
     if (rapp.creator && typeof rapp.creator === "object") {
       return rapp.creator as Record<string, any>;
@@ -592,6 +610,12 @@ const AiAppDetailsClient = ({
                               Approved
                             </span>
                           </div>
+                          {ratingInfo.rating && ratingInfo.rating > 0 && (
+                            <div className="flex items-center gap-1 bg-[#1e1a2f] border border-white/10 rounded-full px-2.5 py-0.5 text-xs text-white">
+                              <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
+                              <span className="font-semibold">{ratingInfo.rating.toFixed(1)}</span>
+                            </div>
+                          )}
                         </div>
                         <span className="col-span-2 text-left text-xs uppercase tracking-wide text-muted-foreground sm:col-span-auto sm:text-left">
                           {createdTimeLabel}
@@ -664,6 +688,7 @@ const AiAppDetailsClient = ({
                           rappId={rapp.id}
                           user={user}
                           initialRating={initialUserRating}
+                          onRatingSubmit={refreshRating}
                         />
                         <span className="text-sm text-muted-foreground">
                           {user ? "Rate this app" : "Login to rate"}

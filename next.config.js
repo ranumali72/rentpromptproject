@@ -15,13 +15,31 @@ const nextConfig = {
     ],
   },
   webpack: (config, { isServer }) => {
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...(config.resolve.fallback || {}),
+        fs: false,
+        module: false,
+        path: false,
+        os: false,
+        crypto: false,
+      };
+    }
+    
+    // Fixes npm packages that depend on native modules like `canvas` and `undici`
+    if (!config.resolve.alias) {
+      config.resolve.alias = {};
+    }
+    config.resolve.alias.canvas = false;
+    config.resolve.alias.undici = false;
+
     if (isServer) {
       config.externals = [
         ...(Array.isArray(config.externals) ? config.externals : config.externals ? [config.externals] : []),
-        '@xenova/transformers',
-        'vectra',
         'onnxruntime-node',
         'onnxruntime-web',
+        'canvas',
+        'undici',
       ];
     }
     return config;
@@ -47,10 +65,74 @@ const nextConfig = {
         protocol: "https",
         hostname: "dev.rentprompts.com",
       },
+      // ── Google OAuth avatars ─────────────────────────────────────────────
       {
         protocol: "https",
-        hostname: "**",
+        hostname: "lh3.googleusercontent.com",
       },
+      // ── Marketing stock photos (business page testimonials) ──────────────
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
+      // ── AI-provider generation output + storage (mirrors download-proxy) ──
+      {
+        protocol: "https",
+        hostname: "replicate.delivery",
+      },
+      {
+        protocol: "https",
+        hostname: "**.replicate.delivery",
+      },
+      {
+        protocol: "https",
+        hostname: "fal.media",
+      },
+      {
+        protocol: "https",
+        hostname: "**.fal.media",
+      },
+      {
+        protocol: "https",
+        hostname: "fal.run",
+      },
+      {
+        protocol: "https",
+        hostname: "openrouter.ai",
+      },
+      {
+        protocol: "https",
+        hostname: "oaidalleapiprodscus.blob.core.windows.net",
+      },
+      {
+        protocol: "https",
+        hostname: "runway.com",
+      },
+      {
+        protocol: "https",
+        hostname: "runwayml.com",
+      },
+      {
+        protocol: "https",
+        hostname: "imagedelivery.net",
+      },
+      {
+        protocol: "https",
+        hostname: "videodelivery.net",
+      },
+      {
+        protocol: "https",
+        hostname: "**.r2.dev",
+      },
+      {
+        protocol: "https",
+        hostname: "**.r2.cloudflarestorage.com",
+      },
+      {
+        protocol: "https",
+        hostname: "**.amazonaws.com",
+      },
+      // ── Local dev ────────────────────────────────────────────────────────
       {
         protocol: "http",
         hostname: "localhost",
@@ -88,6 +170,34 @@ const nextConfig = {
     pagesBufferLength: 4,
   },
 
+  // Security + trust headers applied to every route. Light SEO trust signal,
+  // real security value. Kept conservative (no CSP) to avoid breaking the many
+  // third-party embeds (GTM, Clarity, Meta Pixel, PostHog, R2 assets).
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          {
+            // 1-year HSTS WITHOUT `includeSubDomains`/`preload`. Those are
+            // hard-to-reverse commitments that force every subdomain
+            // (api., devpayload., beta., …) to HTTPS-forever — only add them
+            // once every subdomain is confirmed HTTPS-clean.
+            key: 'Strict-Transport-Security',
+            value: 'max-age=31536000',
+          },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=()',
+          },
+        ],
+      },
+    ]
+  },
+
   async redirects() {
     return [
       {
@@ -102,6 +212,29 @@ const nextConfig = {
       },
     ];
   },
+
+  // ── PostHog reverse proxy ───────────────────────────────────────────────────
+  // Routes PostHog ingestion through our OWN domain (rentprompts.com/ingest/*)
+  // so ad blockers / privacy extensions can't block the requests to a known
+  // 3rd-party analytics host — recovering otherwise-lost events. The client SDK
+  // points api_host at "/ingest" (NEXT_PUBLIC_POSTHOG_HOST). US cloud region:
+  //   - static assets (recorder, surveys, config) → us-assets.i.posthog.com
+  //   - everything else (capture, flags, replay)   → us.i.posthog.com
+  async rewrites() {
+    return [
+      {
+        source: '/ingest/static/:path*',
+        destination: 'https://us-assets.i.posthog.com/static/:path*',
+      },
+      {
+        source: '/ingest/:path*',
+        destination: 'https://us.i.posthog.com/:path*',
+      },
+    ];
+  },
+  // PostHog's API expects trailing-slash paths to pass through unchanged; without
+  // this, Next's trailing-slash redirect would break some PostHog requests.
+  skipTrailingSlashRedirect: true,
 };
 
 module.exports = nextConfig;

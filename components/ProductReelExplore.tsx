@@ -3,7 +3,7 @@
 import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Product, User } from "@/server/payload-types";
 import GlobalCard from "@/app/card";
-import { useMyLikes } from "@/hooks/useMyLikes";
+import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { ArrowRight, Loader2 } from "lucide-react";
@@ -309,11 +309,12 @@ const ProductReel = (props: ProductReelProps) => {
                     name={product.name}
                     description={product.description}
                     price={product.price}
+                    discountedPrice={(product as any).discountedPrice}
                     images={product.images}
                     listingCategory={product.listingCategory}
                     productCategory={product.productCategory}
                     isFeatured={product.isFeatured}
-                    likes={product.likes_length}
+                    likes={getCachedLikeCount("products", product.id) ?? product.likes_length}
                     isLiked={likedSet.has(String(product.id))}
                     rating={product.rating}
                     href={`/product/${product.slug}`}
@@ -364,11 +365,12 @@ const ProductReel = (props: ProductReelProps) => {
                   name={product.name}
                   description={product.description}
                   price={product.price}
+                  discountedPrice={(product as any).discountedPrice}
                   images={product.images}
                   listingCategory={product.listingCategory}
                   productCategory={product.productCategory}
                   isFeatured={product.isFeatured}
-                  likes={product.likes_length}
+                  likes={getCachedLikeCount("products", product.id) ?? product.likes_length}
                   isLiked={likedSet.has(String(product.id))}
                   rating={product.rating}
                   href={`/product/${product.slug}`}

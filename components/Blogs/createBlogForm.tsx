@@ -2505,6 +2505,9 @@ const BlogMultiStepForm = ({ user }) => {
                       Add a Blog Banner Image{" "}
                       <span className="text-red-500">*</span>
                     </label>
+                    <p className="text-xs text-muted-foreground mb-1">
+                      16:9 landscape recommended (e.g. 1280×720) for the best fit.
+                    </p>
                     <Input
                       type="text"
                       className="cursor-pointer w-full mx-auto border p-2 text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"

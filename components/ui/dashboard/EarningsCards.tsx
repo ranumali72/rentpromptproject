@@ -76,8 +76,8 @@ export default function EarningsCards({ user }: { user: any }) {
                 <span className="text-[hsl(var(--muted-foreground))] font-medium">{title}</span>
             </div>
             <div className="flex items-center mt-2 gap-1">
-                <div className="h-9 w-9 rounded-full bg-muted animate-pulse" />
-                <div className="h-7 w-16 bg-muted rounded animate-pulse" />
+                <div className="h-9 w-9 rounded-full bg-muted-foreground/20 animate-pulse" />
+                <div className="h-7 w-16 bg-muted-foreground/20 rounded animate-pulse" />
             </div>
         </div>
     )

@@ -51,3 +51,67 @@ export const getStatusColorClass = (
       return 'bg-indigo-500 text-white hover:bg-indigo-600 active:scale-95 shadow-md transition-all';
   }
 };
+
+export const getProfileImageUrl = (profileImage: any): string => {
+  const defaultImage = "https://assets.rentprompts.com/rentprompts_avatar_fixed-98dbc2dd294e.webp";
+  if (!profileImage) return defaultImage;
+  
+  if (typeof profileImage === "string") {
+    return profileImage;
+  }
+  
+  if (typeof profileImage === "object") {
+    if (profileImage.url) {
+      return profileImage.url;
+    }
+    const thumb = profileImage.sizes?.thumbnail?.url ?? profileImage.sizes?.card?.url;
+    if (thumb) {
+      return thumb;
+    }
+  }
+  
+  return defaultImage;
+};
+
+export interface RatingInfo {
+  rating: number | undefined;
+  count: number;
+}
+
+export function calculateRating(item: any): RatingInfo {
+  if (!item) return { rating: undefined, count: 0 };
+
+  const ratingsArray = Array.isArray(item.userRatings)
+    ? item.userRatings.filter(Boolean)
+    : [];
+
+  const derivedRating = (() => {
+    if (typeof item.rating === "number" && item.rating > 0) {
+      return item.rating;
+    }
+    if (typeof item.rating === "string") {
+      const parsed = Number(item.rating);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        return parsed;
+      }
+    }
+    if (!ratingsArray.length) return undefined;
+    const total = ratingsArray.reduce((sum: number, entry: any) => {
+      if (!entry) return sum;
+      const ratingValue =
+        typeof entry === "number"
+          ? entry
+          : typeof entry === "object" && entry !== null
+          ? Number(entry.rating ?? 0)
+          : 0;
+      return sum + (Number.isFinite(ratingValue) ? ratingValue : 0);
+    }, 0);
+    const average = total / ratingsArray.length;
+    return average > 0 ? average : undefined;
+  })();
+
+  return {
+    rating: derivedRating,
+    count: ratingsArray.length,
+  };
+}

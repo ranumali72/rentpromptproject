@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Compass, Eye, Flame, Heart, Star } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -22,7 +23,7 @@ import {
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import { useRedirectToSignIn } from "./utils/redirectToSignIn";
 import { useUser } from "@/app/context/UserContext";
-import { setCachedLike } from "@/hooks/useMyLikes";
+import { setCachedLike, setCachedLikeCount } from "@/hooks/useMyLikes";
 
 interface GlobalCardProps {
   // Common fields
@@ -45,6 +46,7 @@ interface GlobalCardProps {
 
   // Product-specific fields
   price?: number;
+  discountedPrice?: number;
   category?: any;
   listingCategory?: string;
   productCategory?: any;
@@ -163,6 +165,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   isAiApp = false,
   showCostInfo = true,
   price = 0,
+  discountedPrice,
   category,
   listingCategory,
   productCategory,
@@ -233,10 +236,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   };
 
   const resolvedPrice = sanitizeNumeric(price);
+  const resolvedDiscountedPrice = sanitizeNumeric(discountedPrice);
+  const effectivePrice = resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice ? resolvedDiscountedPrice : resolvedPrice;
   const resolvedTotalCost = sanitizeNumeric(totalCost);
   const finalPrice = isAIApp
-    ? resolvedTotalCost + resolvedPrice
-    : resolvedPrice;
+    ? resolvedTotalCost + effectivePrice
+    : effectivePrice;
 
   const toPlainText = (value: string | null | undefined) =>
     (value || "")
@@ -286,6 +291,14 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   useEffect(() => {
     setIsLiked(initialIsLiked);
   }, [initialIsLiked]);
+
+  // Keep the displayed count in sync when the parent passes a new value (fresh
+  // fetch or a cached like-count override). Without this, likeCount stays frozen
+  // at its initial useState value, so the heart can flip via `initialIsLiked`
+  // while the number lags behind on back-navigation.
+  useEffect(() => {
+    setLikeCount(likes ?? likes_length ?? 0);
+  }, [likes, likes_length]);
 
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -351,7 +364,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
       // Keep the my-likes cache in sync so other lists reflect the new state.
       if (!isBlog && activeUser?.id) {
-        setCachedLike(isProduct ? "products" : "rapps", activeUser.id, id, body.isLikeUpdated);
+        const likeCollection = isProduct ? "products" : "rapps";
+        setCachedLike(likeCollection, activeUser.id, id, body.isLikeUpdated);
+        setCachedLikeCount(likeCollection, id, body.likeCount);
       }
 
       if (onLikeChange && activeUser?.id) {
@@ -382,14 +397,60 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     }
   };
 
+  // Performance: the card's Link uses the default (viewport-only, shell-only)
+  // prefetch, so clicking into a detail page pays its full data-fetch cost at
+  // click time even after a long hover — but eagerly full-prefetching every
+  // visible card (there can be dozens on one screen) would multiply uncached
+  // per-user backend calls (rating/likes) across cards nobody clicks. Hover
+  // *intent* (a brief dwell, not just entering the viewport) is a strong click
+  // predictor with a much smaller blast radius: only upgrade to a full prefetch
+  // for cards the user is actually considering. Once earned it stays on (not
+  // reset on mouse-leave) so drifting off and clicking later still benefits.
+  //
+  // The imperative router.prefetch(href, {kind:'full'}) call below is the part
+  // that actually does the work: next/link's own viewport-based AUTO prefetch
+  // (which already fires for every in-viewport card) populates an internal
+  // dedup cache keyed only on the URL, not the prefetch kind — so merely
+  // flipping the Link's `prefetch` prop from undefined to `true` gets silently
+  // deduped away in the common "hover then click without leaving" case and
+  // never actually upgrades to a full/data prefetch. Calling router.prefetch
+  // directly bypasses that dedup path. `kind:'full'` isn't part of Next's
+  // public useRouter() type (only exported internally as the PrefetchKind
+  // enum), so it's passed as a plain string with a narrow cast rather than
+  // importing from Next's internal module path.
+  const router = useRouter();
+  const [hasPrefetchIntent, setHasPrefetchIntent] = useState(false);
+  const hoverIntentTimerRef = useRef<ReturnType<typeof setTimeout>>();
+
+  useEffect(() => {
+    return () => clearTimeout(hoverIntentTimerRef.current);
+  }, []);
+
   // Handle mouse enter for hover effect
   const handleMouseEnter = () => {
     setIsHovered(true);
+    // Respect the browser's Data Saver preference — a user who has explicitly
+    // asked their device to minimize data usage should never have this extra
+    // fetch happen on their behalf, even though it only fires on real hover
+    // intent. The hover CSS effect above still runs either way; only the
+    // network-touching prefetch is skipped. `connection` is a non-standard
+    // Network Information API not yet in TS's DOM lib, hence the cast.
+    const saveData = (navigator as any)?.connection?.saveData === true;
+    if (saveData) return;
+    hoverIntentTimerRef.current = setTimeout(() => {
+      setHasPrefetchIntent(true);
+      // "full" matches Next's internal PrefetchKind.FULL string value; cast
+      // avoids importing the enum from Next's internal (non-public) module path.
+      if (href) {
+        router.prefetch(href, { kind: "full" } as any);
+      }
+    }, 150);
   };
 
   // Handle mouse leave for hover effect
   const handleMouseLeave = () => {
     setIsHovered(false);
+    clearTimeout(hoverIntentTimerRef.current);
   };
 
   // Dynamic border color for featured cards
@@ -519,7 +580,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
-        <Link href={href} className="block">
+        <Link href={href} className="block" prefetch={hasPrefetchIntent ? true : undefined}>
           {/* Image Container - 75% of card height */}
           <Card
             key={id}
@@ -535,7 +596,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
             <div
               className={cn(
                 "relative overflow-hidden",
-                fullHeightImage ? "h-full min-h-[396px]" : "h-48 sm:h-60",
+                fullHeightImage
+                  ? "h-full min-h-[396px] rounded-[inherit]"
+                  : "h-48 sm:h-60",
               )}
             >
               <Tooltip>
@@ -650,19 +713,23 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
               </Tooltip>
               {imageFillMode === "blur" ? (
                 <>
-                  {/* Blurred Background */}
+                  {/* Blurred Background — fills the tile edge-to-edge behind the real image */}
                   <Image
                     src={currentImage || "./placeholder.svg"}
                     alt={name}
                     fill
                     className="object-cover blur-xl scale-110 opacity-60"
                   />
-                  {/* Main Image */}
+                  {/* Main Image — products: shown whole (no crop) on top of the
+                      blurred backdrop. Every other content type (workshops, AI
+                      apps, models, blogs, ...) keeps its original behavior
+                      untouched, scoped via the same isProduct signal this file
+                      already uses elsewhere (e.g. like-collection routing). */}
                   <Image
                     src={currentImage || "./placeholder.svg"}
                     alt={name}
                     fill
-                    className="z-10 aaabbcc"
+                    className={cn("z-10", isProduct ? "object-contain" : "object-fill")}
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   />
                 </>
@@ -672,8 +739,11 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   alt={name}
                   fill
                   className={cn(
-                    "object-cover",
-                    !fullHeightImage && "rounded-3xl ddddff",
+                    // Products: crop-to-fill (no stretch). Everything else:
+                    // unchanged from its original stretch-to-fill behavior —
+                    // this fix is scoped to products only.
+                    isProduct ? "object-cover" : "object-fill",
+                    !fullHeightImage && "rounded-3xl",
                   )}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />
@@ -708,13 +778,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       className={cn(
                         "z-10 flex items-center bg-transparent rounded-full text-xs font-medium transition-all duration-200",
                         "backdrop-blur-sm hover:bg-black/80",
-                        isLiked ? "text-red-400" : "text-white",
+                        isLiked ? "text-red-500" : "text-white",
                         loading && "opacity-50 cursor-not-allowed",
                         likeCount === 0 ? "p-1 gap-0 ml-1" : "gap-1 px-2 py-1"
                       )}
                     >
                       <Heart
-                        className={cn("w-3 h-3", isLiked && "fill-red-400")}
+                        className={cn("w-3 h-3", isLiked && "fill-red-500 text-red-500")}
                       />
                       {likeCount > 0 && (
                         <span className="font-medium text-white text-xs">
@@ -734,7 +804,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     className={cn(
                       "absolute bottom-1 right-2 z-10 flex items-center rounded-full text-xs font-semibold transition-all duration-200",
                       "backdrop-blur-sm hover:bg-black/80 bg-black/60 border border-white/10 shadow-sm",
-                      isLiked ? "text-red-400" : "text-white",
+                      isLiked ? "text-red-500" : "text-white",
                       loading && "opacity-50 cursor-not-allowed",
                       (likeCount === 0) ? "p-1.5 gap-0" : "gap-1.5 px-2.5 py-1"
                     )}
@@ -859,19 +929,40 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                           ) : isWorkshop || rupee ? (
                             <span className="inline-flex items-center gap-1 rounded text-sm font-bold">
                               ₹{finalPrice}
+                              {resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice && (
+                                <span className="line-through text-white font-semibold ml-1 text-xs opacity-90">₹{resolvedPrice}</span>
+                              )}
                             </span>
                           ) : (
-                            <span className="inline-flex justify-center items-center gap-2 rounded text-sm font-bold ">
-                              <Image
-                                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                alt="Coin"
-                                width={14}
-                                height={14}
-                              />
-                              {finalPrice % 1 !== 0 &&
-                              finalPrice.toString().split(".")[1]?.length > 5
-                                ? finalPrice.toFixed(5)
-                                : finalPrice}
+                            <span className="inline-flex justify-center items-center gap-1.5 rounded text-sm font-bold ">
+                              <span className="inline-flex items-center gap-1">
+                                <span>
+                                  {finalPrice % 1 !== 0 &&
+                                  finalPrice.toString().split(".")[1]?.length > 5
+                                    ? finalPrice.toFixed(5)
+                                    : finalPrice}
+                                </span>
+                                <Image
+                                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                  alt="Coin"
+                                  width={14}
+                                  height={14}
+                                />
+                              </span>
+                              {resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice && (
+                                <span className="inline-flex items-center gap-1">
+                                  <span className="line-through text-white font-semibold text-xs opacity-90">
+                                    {resolvedPrice}
+                                  </span>
+                                  <Image
+                                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                    alt="Coin"
+                                    width={12}
+                                    height={12}
+                                    className="opacity-80"
+                                  />
+                                </span>
+                              )}
                             </span>
                           )}
                       </Badge>

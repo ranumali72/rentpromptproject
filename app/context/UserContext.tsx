@@ -9,6 +9,7 @@ import React, {
   useState,
   useEffect,
 } from "react";
+import { useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import EmailVerificationModal from "@/components/EmailVerificationModal";
 
@@ -20,6 +21,80 @@ interface UserContextType {
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
+
+// Single cache entry for "the current user" — every component that calls
+// useUser() reads this SAME query. Only the first caller within `staleTime`
+// triggers a network request; every other mount/component gets the cached
+// result for free. Exported so future call sites can key off it directly
+// (e.g. queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY })) instead
+// of re-implementing their own fetch to "/api/users/meapi".
+export const USER_QUERY_KEY: QueryKey = ["me"];
+// Liveness (accountStatus) is now handled by the dedicated session-status query
+// below, so the full profile no longer needs to double as a security check —
+// it only needs to be roughly fresh for display purposes.
+const USER_QUERY_STALE_TIME_MS = 5 * 60_000;
+
+// The ONE thing every page actually needs to know cheaply: is this session
+// still valid. Separate query, separate (tiny) endpoint, polled on its own
+// schedule — completely decoupled from the heavy full-profile fetch above.
+export const SESSION_STATUS_QUERY_KEY: QueryKey = ["session-status"];
+const SESSION_STATUS_POLL_INTERVAL_MS = 5 * 60_000;
+
+class MeApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+interface SessionStatus {
+  active: boolean;
+  accountStatus?: string;
+}
+
+/** Single-field liveness check — no media join, no write, no profile data.
+ * This is what should be polled/re-checked, NOT fetchMe(). */
+async function fetchSessionStatus(): Promise<SessionStatus> {
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/session-status`,
+    { credentials: "include", cache: "no-store" },
+  );
+  if (response.status === 401) {
+    return { active: false };
+  }
+  if (!response.ok) {
+    throw new MeApiError(`session-status request failed (${response.status})`, response.status);
+  }
+  return response.json();
+}
+
+/** Fetches the current user from the heavy /meapi endpoint. Never call this
+ * directly from feature code — use useUser()'s `user` (already cached) or
+ * `refreshUser()` (explicitly re-fetches, deduped by React Query). */
+export async function fetchMe(): Promise<User> {
+  const storedToken =
+    typeof window !== "undefined" ? localStorage.getItem("token") : null;
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (storedToken) {
+    headers["Authorization"] = `Bearer ${storedToken}`;
+  }
+
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
+    { credentials: "include", headers, cache: "no-store" },
+  );
+
+  if (!response.ok) {
+    throw new MeApiError(`meapi request failed (${response.status})`, response.status);
+  }
+
+  const data = await response.json();
+  return (data.data ?? data.user ?? data) as User;
+}
 
 /**
  * Track login analytics + check if verification modal should show
@@ -50,99 +125,143 @@ export const UserProvider: React.FC<{
   children: React.ReactNode;
   initialUser?: User | null;
 }> = ({ children, initialUser = null }) => {
-  const [user, setUser] = useState<User | null>(initialUser);
-  const [isLoadingUser, setIsLoadingUser] = useState(!initialUser);
+  const queryClient = useQueryClient();
   const [showVerificationModal, setShowVerificationModal] = useState(false);
 
   const pathname = usePathname();
   const isOnboarding = pathname?.startsWith("/onboarding");
 
-  const isRefreshingRef = useRef(false);
-  const userRef = useRef<User | null>(initialUser);
   const hasRecordedLogin = useRef(false);
+  const hasRequestedCookieUpgrade = useRef(false);
+  // The SSR seed as it was decoded from the cookie — used to detect a token
+  // that predates the profileImageUrl JWT claim so we can upgrade it in place.
+  const seedUserRef = useRef<User | null>(initialUser);
 
-  // Keep ref in sync
+  // One shared query for the whole app. `placeholderData` paints the
+  // JWT-seeded user instantly (no loading flicker) while a real fetch still
+  // runs in the background — it does NOT skip the network call, it only
+  // avoids showing a blank/loading state for a user we can already guess.
+  // `staleTime` is what actually kills the "fires again on every page" bug:
+  // any component mounting within the window just reads this cached result.
+  const {
+    data,
+    isLoading,
+    error,
+    isError,
+    refetch,
+  } = useQuery<User, MeApiError>({
+    queryKey: USER_QUERY_KEY,
+    queryFn: fetchMe,
+    ...(initialUser ? { placeholderData: initialUser } : {}),
+    staleTime: USER_QUERY_STALE_TIME_MS,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+
+  const user = (data ?? null) as User | null;
+
+  // An explicit 401 always means "not logged in" — force the cache to null
+  // and drop the stale local token, even if a previous good value is cached.
   useEffect(() => {
-    userRef.current = user;
-  }, [user]);
-
-  /**
-   * Safe refresh user (no race conditions)
-   */
-  const refreshUser = useCallback(async () => {
-    if (isRefreshingRef.current) return;
-    isRefreshingRef.current = true;
-
-    try {
-      const storedToken =
-        typeof window !== "undefined"
-          ? localStorage.getItem("token")
-          : null;
-
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-      };
-
-      if (storedToken) {
-        headers["Authorization"] = `Bearer ${storedToken}`;
-      }
-
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-        {
-          credentials: "include",
-          headers,
-          cache: "no-store",
-        },
-      );
-
-      if (!response.ok) {
-        if (!userRef.current) {
-          setUser(null);
-        }
-        return;
-      }
-
-      const data = await response.json();
-
-      const userData = data.data || data.user || data;
-
-      // If the account was blocked/suspended after login, force logout immediately.
-      // The JWT carries the status from login time (stale), so we must check the DB here.
-      if (userData?.accountStatus === 'blocked' || userData?.accountStatus === 'suspended') {
-        setUser(null);
-        // Clear HttpOnly cookie via Payload logout and any local token
-        await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/logout`,
-          { method: 'POST', credentials: 'include' },
-        ).catch(() => {});
-        localStorage.removeItem('token');
-        const msg =
-          userData.accountStatus === 'blocked'
-            ? 'Your account has been permanently blocked due to a violation of our terms of service.'
-            : 'Your account has been temporarily suspended.';
-        window.location.replace(`/sign-in?error=login_failed&message=${encodeURIComponent(msg)}`);
-        return;
-      }
-
-      if (data.data) setUser(data.data);
-      else if (data.user) setUser(data.user);
-      else setUser(data);
-    } catch (error) {
-      console.error("Failed to fetch user:", error);
-    } finally {
-      setIsLoadingUser(false);
-      isRefreshingRef.current = false;
+    if (!isError) return;
+    if (error?.status === 401) {
+      queryClient.setQueryData(USER_QUERY_KEY, null);
+      if (typeof window !== "undefined") localStorage.removeItem("token");
     }
-  }, []);
+    // Any other error (network hiccup, 5xx) is left alone: React Query keeps
+    // showing the last known-good user instead of bouncing them to logged-out.
+  }, [isError, error, queryClient]);
 
-  /**
-   * Initial fetch — always run to detect blocked/suspended status changes
-   * even when initialUser was provided from server-side rendering (stale JWT).
-   */
+  // Shared by both the full-profile check (below) and the lightweight
+  // session-status poll — one place that knows how to end a blocked/
+  // suspended session, regardless of which query noticed it first.
+  const forceLogoutBlocked = useCallback(
+    async (accountStatus: string) => {
+      queryClient.setQueryData(USER_QUERY_KEY, null);
+      if (typeof window !== "undefined") localStorage.removeItem("token");
+      // Await (with keepalive so it survives the navigation below) so the
+      // HttpOnly cookie is actually cleared server-side before we redirect —
+      // otherwise the hard navigation can abort the request mid-flight, the
+      // cookie survives, and the next load re-seeds a "logged in" user whose
+      // session-status poll immediately re-triggers this same redirect.
+      try {
+        await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/logout`, {
+          method: "POST",
+          credentials: "include",
+          keepalive: true,
+        });
+      } catch {
+        // Best-effort — local state is already cleared above regardless.
+      }
+      const msg =
+        accountStatus === "blocked"
+          ? "Your account has been permanently blocked due to a violation of our terms of service."
+          : "Your account has been temporarily suspended.";
+      window.location.replace(`/sign-in?error=login_failed&message=${encodeURIComponent(msg)}`);
+    },
+    [queryClient],
+  );
+
+  // Cheap, frequent liveness check — polls only the single field that can go
+  // stale (accountStatus), on its own schedule, completely independent of the
+  // full-profile fetch above. This is the mechanism that actually answers
+  // "is the session still active", not fetchMe().
+  const { data: sessionStatus } = useQuery<SessionStatus>({
+    queryKey: SESSION_STATUS_QUERY_KEY,
+    queryFn: fetchSessionStatus,
+    enabled: !!user,
+    staleTime: 0,
+    refetchInterval: SESSION_STATUS_POLL_INTERVAL_MS,
+    refetchOnWindowFocus: true,
+    retry: false,
+  });
+
   useEffect(() => {
-    refreshUser();
-  }, []);
+    if (!sessionStatus || sessionStatus.active) return;
+    // Only show the alarming "blocked/suspended" messaging + forced redirect
+    // when the backend actually said so. A plain inactive session (e.g. the
+    // 401/no-token case, which reports `active:false` with no accountStatus)
+    // just means "not logged in" — that's a quiet sign-out, not an account
+    // action, and should never be mislabeled as a suspension.
+    if (sessionStatus.accountStatus === "blocked" || sessionStatus.accountStatus === "suspended") {
+      forceLogoutBlocked(sessionStatus.accountStatus);
+      return;
+    }
+    queryClient.setQueryData(USER_QUERY_KEY, null);
+    if (typeof window !== "undefined") localStorage.removeItem("token");
+  }, [sessionStatus, forceLogoutBlocked, queryClient]);
+
+  // Runs on the placeholder immediately (catches an already-stale JWT claim)
+  // and again once the real fetch resolves — a defense-in-depth duplicate of
+  // the session-status check above (this one only runs once per profile
+  // fetch, not periodically, so the poll above is what actually keeps a
+  // mid-session block from lingering for up to 3 days).
+  useEffect(() => {
+    if (!data) return;
+    const userData = data as any;
+
+    if (userData.accountStatus === "blocked" || userData.accountStatus === "suspended") {
+      forceLogoutBlocked(userData.accountStatus);
+      return;
+    }
+
+    // Cookie self-upgrade: if the SSR seed came from a token whose avatar
+    // claim is missing (issued before the claim existed) or stale (avatar
+    // changed since login), re-issue the cookie once. The next full page
+    // load then paints the current avatar straight from the SSR HTML.
+    // Avatar-less accounts (profileImageUrl null) never trigger it.
+    const seed = seedUserRef.current as any;
+    const claimUrl = userData?.profileImageUrl;
+    if (
+      !hasRequestedCookieUpgrade.current &&
+      seed?.id &&
+      claimUrl &&
+      seed.profileImage !== claimUrl
+    ) {
+      hasRequestedCookieUpgrade.current = true;
+      fetch("/api/auth/refresh-cookie", { method: "POST" }).catch(() => {});
+    }
+  }, [data, forceLogoutBlocked]);
 
   /**
    * Login tracking + verification modal logic.
@@ -175,9 +294,27 @@ export const UserProvider: React.FC<{
     });
   }, [(user as any)?.id]);
 
+  // Explicit re-fetch (post-login, post-profile-edit, etc). Deduped by React
+  // Query: if a refetch for this query is already in flight, callers share
+  // the same promise instead of firing a second request.
+  const refreshUser = useCallback(async () => {
+    await refetch();
+  }, [refetch]);
+
+  const setUser = useCallback<React.Dispatch<React.SetStateAction<User | null>>>(
+    (valueOrUpdater) => {
+      queryClient.setQueryData<User | null>(USER_QUERY_KEY, (prev) =>
+        typeof valueOrUpdater === "function"
+          ? (valueOrUpdater as (prev: User | null) => User | null)(prev ?? null)
+          : valueOrUpdater,
+      );
+    },
+    [queryClient],
+  );
+
   return (
     <UserContext.Provider
-      value={{ user, setUser, refreshUser, isLoadingUser }}
+      value={{ user, setUser, refreshUser, isLoadingUser: isLoading }}
     >
       {children}
 

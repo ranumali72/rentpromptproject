@@ -1,3 +1,4 @@
+import { cache } from "react";
 import Link from "next/link";
 import RichText from "@/components/RichText";
 import { TracingBeam } from "@/components/ui/tracing-beam";
@@ -13,6 +14,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { BackButton } from "@/components/ui/helper/backbutton";
 import BlogPostSchema from "@/components/seo/BlogPostSchema";
 import { BlogViewTracker } from "@/components/BlogViewTracker";
+import { getProfileImageUrl } from "@/lib/utils";
 import DescriptionToggle from "@/components/DescriptionToggle";
 import BlogLikeButton from "@/components/BlogLikeButton";
 import ShareButton from "@/components/ui/ShareButton";
@@ -47,7 +49,12 @@ type BlogResponse = {
 const FALLBACK_BLOG_IMAGE =
   "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
 
-async function fetchBlogData(slug: string): Promise<BlogResponse> {
+// Wrapped in React's cache() so generateMetadata + the page body share ONE
+// network request instead of two. Still cache: "no-store" at the fetch level —
+// the response is cookie-scoped (author can see their own unapproved blog) so
+// it's not safe to share across different requests/users, only deduped
+// within this one request.
+const fetchBlogData = cache(async (slug: string): Promise<BlogResponse> => {
   let cookieHeader = "";
   try {
     const cookieStore = cookies();
@@ -77,14 +84,15 @@ async function fetchBlogData(slug: string): Promise<BlogResponse> {
 
   const data = await response.json();
   return data.docs?.[0];
-}
+});
 
-/** Fetch abstract default thumbnails from Media collection */
+/** Fetch abstract default thumbnails from Media collection — genuinely public,
+ * no cookie/auth dependency, safe to cache across requests and users. */
 async function fetchAbstractThumbnails(): Promise<string[]> {
   try {
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media/getBlogThumbnails`,
-      { cache: "no-store" }
+      { next: { revalidate: 300 } }
     );
     if (!res.ok) return [];
     const data = await res.json();
@@ -99,9 +107,12 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   try {
     const blogData = await fetchBlogData(params.slug);
-    const img = blogData?.meta?.image?.url || blogData?.images?.[0]?.image?.url || "";
     const blogUrl = `${process.env.NEXT_PUBLIC_SERVER_URL}/blog/${params.slug}`;
-    const blogimg = img ?? FALLBACK_BLOG_IMAGE;
+    // Use `||` not `??`: the field accessors above can yield "" (empty string),
+    // which `??` would NOT replace — leaving an empty OG/Twitter image. `||`
+    // correctly falls through empty strings to the branded fallback.
+    const blogimg =
+      blogData?.meta?.image?.url || blogData?.images?.[0]?.image?.url || FALLBACK_BLOG_IMAGE;
 
     const baseMetadata: Metadata = {
       title: blogData?.meta?.title ?? blogData?.title ?? "RentPrompts Blog",
@@ -218,7 +229,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
   const userName = blogData?.user?.user_name ?? null;
   const userEmailName = blogData?.user?.email?.split("@")[0] ?? null;
   const userId = blogData?.user?.id ?? null;
-  const userImage = (blogData?.user as any)?.profileImage?.url ?? null;
+  const userImage = getProfileImageUrl((blogData?.user as any)?.profileImage);
   const imageUrls =
     blogData?.images
       ?.map((item) => item?.image?.url)
@@ -281,11 +292,15 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
             <TracingBeam className="w-full">
               <div className="space-y-10">
                 <div className="mt-10 text-muted-foreground">
+                  {/* Stretch to fully fill the frame — whole image stays
+                      visible (no crop) and there are no empty bars/gaps. */}
                   <Image
                     alt={blogData?.title ?? "Blog cover image"}
                     src={heroImage}
-                    className="w-full object-cover rounded-2xl aspect-video shadow-md"
-                    loading="lazy"
+                    className="w-full object-fill rounded-2xl aspect-video shadow-md"
+                    // LCP element: load eagerly + preload (fetchpriority high)
+                    // instead of lazy, which was delaying Largest Contentful Paint.
+                    priority
                     width={1024}
                     height={1024}
                   />
@@ -296,12 +311,13 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                     <span className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
                       Featured insight
                     </span>
-                    <h1 className="heading-1 text-secondary-foreground capitalize  hidden sm:block">
+                    {/* Single responsive <h1> — was previously split into a
+                        desktop-only <h1> (hidden on mobile) + a mobile <h5>,
+                        which left mobile with no visible top-level heading and
+                        duplicated the title. Mobile keeps the smaller sizing. */}
+                    <h1 className="text-secondary-foreground capitalize font-semibold text-lg leading-tight sm:font-bold sm:tracking-tight sm:text-3xl md:text-4xl lg:text-5xl">
                       {blogData?.title}
                     </h1>
-                    <h5 className="text-secondary-foreground capitalize  block sm:hidden text-lg font-semibold">
-                      {blogData?.title}
-                    </h5>
                     <DescriptionToggle description={blogSummary} />
                   </div>
 

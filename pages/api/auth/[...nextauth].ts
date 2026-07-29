@@ -30,11 +30,16 @@ export default async function auth(req: any, res: any) {
         }
   
         try {
-          const oauthPassword = account?.providerAccountId || 'R8f$2nZx&9pQ@6jT!mD';
+          const oauthPassword = account?.providerAccountId || process.env.LEGACY_MIGRATION_PASSWORD || '';
           
-          // Check if user exists in Payload CMS
-          const response = await fetch(`${payloadApiUrl}/api/users/get-by-email?email=${encodeURIComponent(user.email)}`,{ 
-            headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+          const response = await fetch(`${payloadApiUrl}/api/users/get-by-email?email=${encodeURIComponent(user.email)}`,{
+            headers: {
+              'Content-Type': 'application/json',
+              // Trusted server-to-server call — bypasses the backend's per-IP
+              // lookup limit so OAuth logins aren't 429'd into duplicate accounts.
+              'x-internal-secret': process.env.INTERNAL_API_SECRET || '',
+            },
+            credentials: 'include',
           });
   
           const data = await response.json();
@@ -87,39 +92,22 @@ export default async function auth(req: any, res: any) {
                 tokens: 0,
                 onboardingCompleted: false,
                 externalProfileImage: user.image,
-                // Pass the referral code we captured from cookies 
+                // Pass the referral code we captured from cookies
                 referralCookieValue: referralCode,
               },
-              { headers: { 'Content-Type': 'application/json' } }
+              {
+                headers: {
+                  'Content-Type': 'application/json',
+
+                  'x-internal-secret': process.env.INTERNAL_API_SECRET || '',
+                },
+              }
             );
   
             const newUser = newUserResponse.data;
   
             isNewUser = true;
-            /* 
-            try {
-              const nameFromEmail = user.email.split('@')[0];
-              
-              fetch(
-                `${process.env.NEXT_PUBLIC_API_PREFIX}/setup`,
-                {
-                  method: 'POST',
-                  headers: {
-                    'Content-Type': 'application/json',
-                  },
-                  body: JSON.stringify({
-                    name: nameFromEmail,
-                    email: user.email,
-                    password: oauthPassword,
-                  }),
-                }
-              ).catch(err => console.error('Error setting up Dify async:', err));
-            } catch (difyErr) {
-              console.error('Error setting up Dify for OAuth user:', difyErr);
-              // Continue with normal flow even if Dify setup fails
-            }
-            */
-  
+
             // New user - DIRECT SIGN-IN
             const loginData = {
               email: user.email,

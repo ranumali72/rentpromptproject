@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -646,6 +647,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const queryClient = useQueryClient();
 
   const [tab, setTab] = useState<TabValue>("all");
   const [queryParams, setQueryParams] = useState<QueryParamsState>({});
@@ -704,16 +706,36 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
 
   const fetchFilterOptions = useCallback(async () => {
     try {
+      // Reference/catalogue data (categories, tags, model names) — admin-curated,
+      // changes rarely. Routed through the shared React Query cache so repeat
+      // mounts (tab switches, back-navigation, filter-driven remounts of this
+      // component) reuse the cached result instead of refetching every time.
+      // Same request/response shape as before — only the transport is cached.
       const [categoryResponse, tagResponse, modelResponse] = await Promise.all([
-        axios.get(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category/category-data`
-        ),
-        axios.get(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/tags/tag-data`
-        ),
-        axios.get(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/get-model-name`
-        ),
+        queryClient.fetchQuery({
+          queryKey: ["marketplace-filter-options", "categories"],
+          queryFn: () =>
+            axios.get(
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category/category-data`
+            ),
+          staleTime: 30 * 60_000,
+        }),
+        queryClient.fetchQuery({
+          queryKey: ["marketplace-filter-options", "tags"],
+          queryFn: () =>
+            axios.get(
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/tags/tag-data`
+            ),
+          staleTime: 30 * 60_000,
+        }),
+        queryClient.fetchQuery({
+          queryKey: ["marketplace-filter-options", "models"],
+          queryFn: () =>
+            axios.get(
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/get-model-name`
+            ),
+          staleTime: 30 * 60_000,
+        }),
       ]);
 
       const categoryMap = new Map<string, FilterOption>();

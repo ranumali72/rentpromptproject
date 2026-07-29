@@ -6,7 +6,7 @@ import { CheckCircleIcon, DownloadIcon } from "@heroicons/react/outline";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useAuthModal } from "@/components/Auth/AuthModal";
-import { track } from "@/lib/analytics";
+import { trackVerifiedPurchase } from "@/lib/purchaseTracking";
 
 const ProductSuccessPage = () => {
     const searchParams = useSearchParams();
@@ -15,28 +15,18 @@ const ProductSuccessPage = () => {
     const title = searchParams.get("title");
     const email = searchParams.get("email");
     const productId = searchParams.get("productId");
+    const amount = searchParams.get("amount");
+    const dt = searchParams.get("dt");
 
     const [downloading, setDownloading] = useState(false);
 
-    // Client-side Purchase conversion → Meta Pixel + GA4, deduped against the
-    // server CAPI via eventId=orderId. Fire the generic PAYMENT_SUCCESS (not
-    // PRODUCT_PURCHASED) so PostHog/GA don't double-count the server's event.
+    // Purchase pixel, backend-gated — see lib/purchaseTracking.ts.
     const trackedRef = useRef(false);
     useEffect(() => {
         if (trackedRef.current || !orderId) return;
         trackedRef.current = true;
-        track(
-            "PAYMENT_SUCCESS",
-            {
-                currency: "INR",
-                purchase_type: "product",
-                item_name: title ? decodeURIComponent(title) : undefined,
-                product_id: productId || undefined,
-                order_id: orderId,
-            },
-            { eventId: orderId },
-        );
-    }, [orderId, title, productId]);
+        trackVerifiedPurchase("product", orderId);
+    }, [orderId]);
 
     const handleDownload = async () => {
         if (!orderId || !productId) {
@@ -46,7 +36,8 @@ const ProductSuccessPage = () => {
 
         setDownloading(true);
         try {
-            const downloadUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/download-guest-product/${orderId}/${productId}`;
+            const dtParam = dt ? `?dt=${encodeURIComponent(dt)}` : '';
+            const downloadUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/download-guest-product/${orderId}/${productId}${dtParam}`;
 
             const link = document.createElement('a');
             link.href = downloadUrl;

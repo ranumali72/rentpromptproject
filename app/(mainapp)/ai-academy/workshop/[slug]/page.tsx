@@ -1,5 +1,3 @@
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
 import { cookies } from "next/headers";
 import { WorkshopViewTracker } from "@/components/WorkshopViewTracker";
 import { notFound, permanentRedirect } from "next/navigation";

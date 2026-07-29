@@ -8,6 +8,10 @@ import ProductShareButton from "./ProductShareButton";
 import BuyNowProductWrapper from "./BuyNowProductWrapper";
 import { Product, User } from "@/server/payload-types";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
+import {
+  formatGuestPrice,
+  GuestCurrency,
+} from "@/lib/utils/guestCurrency";
 
 interface StickyHeaderProps {
   productName: string;
@@ -21,6 +25,12 @@ interface StickyHeaderProps {
   onLikeChange?: (likeCount: number, isLiked: boolean) => void;
   product?: Product;
   user?: User | null;
+  /**
+   * When set, guests (logged-out users) see the price localized to this
+   * currency (INR/USD) instead of Joules. Product Slug Page only; omitting it
+   * preserves the original Joule display.
+   */
+  guestCurrency?: GuestCurrency;
 }
 
 const StickyHeader = ({
@@ -35,6 +45,7 @@ const StickyHeader = ({
   onLikeChange,
   product,
   user,
+  guestCurrency,
 }: StickyHeaderProps) => {
   const [isSticky, setIsSticky] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -45,8 +56,12 @@ const StickyHeader = ({
   const ownerId =
     typeof product?.user === "object" && product?.user ? product.user.id : null;
   const isOwner = ownerId && buyer?.id ? ownerId === buyer.id : false;
+  const showBuy = Boolean(product) && !isOwner;
   const displayPrice =
     typeof product?.price === "number" ? product.price : productPrice;
+  // Show localized guest currency only when the parent opts in (Product Slug
+  // Page) and the visitor is a guest; otherwise keep the Joule display.
+  const showGuestPrice = !buyer && !!guestCurrency;
 
  
 
@@ -79,19 +94,20 @@ const StickyHeader = ({
     <header className="fixed inset-x-0 bottom-0 z-50 w-full bg-[hsl(var(--background))] backdrop-blur-md md:top-0 md:bottom-auto">
       <div
         className={`${
-          isScrolled ? "md:py-3 py-2" : "md:py-4 py-3"
-        } px-2 sm:px-6 md:px-8
+          isScrolled ? "md:py-3 py-2.5" : "md:py-4 py-3"
+        } px-4 sm:px-6 md:px-8
         bg-[hsl(var(--background))]/95 text-[hsl(var(--foreground))]
-        border-0 sm:border-b sm:border-[hsl(var(--border))]
+        border-t border-[hsl(var(--border))] shadow-[0_-4px_24px_rgba(0,0,0,0.3)]
+        sm:border-t-0 sm:border-b sm:border-[hsl(var(--border))] sm:shadow-none
         relative transition-all duration-300
         rounded-b-[var(--radius)] w-full
         md:border-b md:border-t-0 md:rounded-t-none md:rounded-b-[var(--radius)]
         `}
       >
         {/* Right side - Desktop & Mobile combined */}
-        <div className="flex items-center justify-between gap-3 w-full min-h-[56px] sm:min-h-[64px]">
+        <div className="flex items-center justify-between gap-2 sm:gap-3 w-full min-h-[52px] sm:min-h-[64px]">
           <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0">
-            <div className="relative flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 bg-accent rounded-lg overflow-hidden">
+            <div className="relative flex-shrink-0 w-9 h-9 sm:w-12 sm:h-12 bg-accent rounded-lg overflow-hidden">
               {productImage && (
                 <Image
                   src={
@@ -105,14 +121,43 @@ const StickyHeader = ({
                 />
               )}
             </div>
-            <div className="min-w-0 flex-1">
-              <h1 className="text-sm sm:text-lg font-semibold truncate text-foreground">
-                    {capitalizeFirstLetter(productName)}
-              </h1>
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="text-sm font-medium leading-snug truncate text-muted-foreground">
+                {capitalizeFirstLetter(productName)}
+              </p>
               <div className="flex items-center gap-2">
-                <span className="text-sm sm:text-xl font-bold text-white">
-                  {Number(displayPrice ?? 0) === 0 ? (
+                <span className="text-base sm:text-xl font-bold text-white">
+                  {typeof product?.discountedPrice === 'number' && product.discountedPrice >= 0 && product.discountedPrice < (product?.price || 0) ? (
+                    <div className="flex items-center gap-2">
+                      <span className="flex items-center gap-1">
+                        <span>{product.discountedPrice === 0 ? "FREE" : showGuestPrice ? formatGuestPrice(product.discountedPrice, guestCurrency!) : Number(product.discountedPrice).toLocaleString()}</span>
+                        {product.discountedPrice > 0 && !showGuestPrice && (
+                          <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                            alt="Coin"
+                            width={20}
+                            height={20}
+                            className="w-4 h-4 sm:w-5 sm:h-5"
+                          />
+                        )}
+                      </span>
+                      <span className="flex items-center gap-1 text-sm sm:text-base text-white font-semibold line-through opacity-90">
+                        <span>{showGuestPrice ? formatGuestPrice(displayPrice, guestCurrency!) : Number(displayPrice).toLocaleString()}</span>
+                        {!showGuestPrice && (
+                          <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                            alt="Coin"
+                            width={14}
+                            height={14}
+                            className="w-3 h-3 sm:w-4 sm:h-4 opacity-80"
+                          />
+                        )}
+                      </span>
+                    </div>
+                  ) : Number(displayPrice ?? 0) === 0 ? (
                     <span>FREE</span>
+                  ) : showGuestPrice ? (
+                    <span>{formatGuestPrice(displayPrice, guestCurrency!)}</span>
                   ) : (
                     <span className="flex items-center">
                       <span>{Number(displayPrice).toLocaleString()}</span>
@@ -121,7 +166,7 @@ const StickyHeader = ({
                         alt="Coin"
                         width={20}
                         height={20}
-                        className="ml-1"
+                        className="w-4 h-4 sm:w-5 sm:h-5 ml-1"
                       />
                     </span>
                   )}
@@ -130,31 +175,33 @@ const StickyHeader = ({
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-2 flex-shrink-0">
-            <ProductLikeButton
-              productId={productId}
-              initialLikes={likes}
-              isInitiallyLiked={liked}
-              userId={userId}
-              onLikeChange={(nextLikes, isLike) => {
-                setLikes(nextLikes);
-                setLiked(isLike);
-                onLikeChange?.(nextLikes, isLike);
-              }}
-            />
-            <ProductShareButton
-              productName={productName}
-              productUrl={productUrl}
-              productImage={productImage}
-            />
-            {product && !isOwner ? (
-              <div className="min-w-[120px] hidden sm:flex">
-                <BuyNowProductWrapper
-                  product={product}
-                  user={buyer ?? null}
-                  size="md"
-                />
-              </div>
-            ) : null}
+            {/* Like & Share are desktop-only; on mobile the docked header keeps
+                just the Buy Now action to save space. */}
+            <div className="hidden md:flex items-center gap-2">
+              <ProductLikeButton
+                productId={productId}
+                initialLikes={likes}
+                isInitiallyLiked={liked}
+                userId={userId}
+                onLikeChange={(likeCount, isLiked) => {
+                  setLikes(likeCount);
+                  setLiked(isLiked);
+                  onLikeChange?.(likeCount, isLiked);
+                }}
+              />
+              <ProductShareButton
+                productName={productName}
+                productUrl={productUrl}
+                productImage={productImage}
+              />
+            </div>
+            <div className="min-w-[116px] sm:min-w-[128px] flex">
+              <BuyNowProductWrapper
+                product={product}
+                user={buyer ?? null}
+                size="md"
+              />
+            </div>
           </div>
         </div>
       </div>

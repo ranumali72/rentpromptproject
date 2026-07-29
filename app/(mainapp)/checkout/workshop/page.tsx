@@ -219,7 +219,9 @@ const WorkshopCheckout = () => {
               toast.success("Enrollment successful!");
               // Use orderId from response or fallback to our orderId
               const successOrderId = verifyData.data.OrderId || orderId;
-              router.push(`/thank-you/workshop-success?orderId=${successOrderId}&title=${encodeURIComponent(packageName || '')}`);
+              // Pass workshopId so the success page renders workshop details
+              // without fetching the now owner-scoped /api/workshop-orders record.
+              router.push(`/thank-you/workshop-success?orderId=${successOrderId}&workshopId=${packageId}&title=${encodeURIComponent(packageName || '')}`);
             } else {
               toast.error("Payment verification failed");
               console.error("Verification failed:", verifyData);
@@ -360,7 +362,8 @@ const WorkshopCheckout = () => {
                       type="text"
                       placeholder="Enter coupon code"
                       value={couponCode}
-                      onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                      maxLength={20}
+                      onChange={(e) => setCouponCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
                       className="flex-1 px-3 sm:px-4 py-2 bg-background border border-input rounded-md text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                       disabled={couponLoading}
                     />

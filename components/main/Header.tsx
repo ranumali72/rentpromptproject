@@ -120,6 +120,26 @@ const Navbar = ({ user: serverUser }) => {
   const searchParams = useSearchParams();
   const [searchOpen, setSearchOpen] = useState(false);
 
+  // On product / ai-app detail pages a page-specific sticky sub-navbar appears
+  // on scroll at `top-0` (desktop). The main nav (higher stacking context) used
+  // to cover it. Hide the main nav once the user scrolls past the same threshold
+  // the sub-navbar uses (scrollY > 60) so the sub-navbar becomes visible. Only on
+  // these detail pages; only on desktop (md+) — on mobile the sub-navbar is a
+  // bottom bar, so there is no overlap to resolve.
+  const isDetailPage = /^\/(product|ai-apps)\/[^/]+/.test(pathname);
+  const [hideOnScroll, setHideOnScroll] = useState(false);
+
+  useEffect(() => {
+    if (!isDetailPage) {
+      setHideOnScroll(false);
+      return;
+    }
+    const handleScroll = () => setHideOnScroll(window.scrollY > 60);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [isDetailPage]);
+
   // Use context user directly. It is seeded with serverUser during SSR, and updates reactively.
   const { user } = useUser();
 
@@ -194,7 +214,7 @@ const Navbar = ({ user: serverUser }) => {
   };
 
   return (
-    <header className={`fixed top-0 left-0 w-full transition-all duration-300 ${searchOpen ? "z-[100]" : "z-50 bg-transparent backdrop-blur-md"}`}>
+    <header className={`fixed top-0 left-0 w-full transition-all duration-300 ${searchOpen ? "z-[100]" : "z-50 bg-transparent backdrop-blur-md"} ${hideOnScroll && !searchOpen && !menuOpen ? "md:-translate-y-full md:pointer-events-none" : ""}`}>
       <div
         className="px-4 sm:px-4 md:px-4
     relative transition-all duration-300
