@@ -91,6 +91,7 @@ export const submitBounty = async ({
       product_files: singleFileId || null,
       tags: formData.tags?.length ? formData.tags : null,
       agentCreated: Boolean(formData.agentCreated),
+      chatSessionId: sessionId || null,
     }
 
     let bountyResponse

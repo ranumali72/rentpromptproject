@@ -52,6 +52,7 @@ const CATEGORY_LABELS: Record<string, string> = {
     bounty_reward: 'Bounty Reward',
     bounty_fee: 'Bounty Burn',
     bounty_burn: 'Bounty Burn', // alias
+    bounty_refund: 'Bounty Refund',
     storage_purchase: 'Storage Purchase'
 }
 
@@ -192,6 +193,7 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
                     <SelectItem value="remix_reward">Remix Reward</SelectItem>
                     <SelectItem value="bounty_reward">Bounty Reward</SelectItem>
                     <SelectItem value="bounty_fee">Bounty Burn</SelectItem>
+                    <SelectItem value="bounty_refund">Bounty Refund</SelectItem>
                     <SelectItem value="referral">Referral Reward</SelectItem>
                     <SelectItem value="payout">Payout Request</SelectItem>
                     <SelectItem value="other">Other</SelectItem>
