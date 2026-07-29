@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
+import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import remarkGfm from "remark-gfm";
 import {
   Copy,
@@ -444,69 +445,46 @@ const RentForm = ({
   };
 
   const pollForVideo = async (predictionId: string): Promise<string | null> => {
-    const MAX_POLLS = 240; // 240 × 5s = 20 minutes max for large videos
-    let attempts = 0;
-    let consecutiveErrors = 0;
+    // Behaviour identical to the previous inline loop, via the shared poller:
+    // wait-first 5s × 240, parse the body unconditionally (no response.ok check),
+    // tolerate up to 3 consecutive not-found/expired or network errors (the
+    // budget resets on any clean poll), and map every outcome to its exact toast.
+    const outcome = await pollPrediction({
+      baseUrl: process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL as string,
+      predictionId,
+      intervalMs: 5000,
+      maxAttempts: 240, // 20 minutes max for large videos
+      waitFirst: true,
+      checkResponseOk: false,
+      handleJsonFailureBody: true,
+      raceTolerance: 3,
+    });
 
-    while (attempts < MAX_POLLS) {
-      await new Promise((r) => setTimeout(r, 5000)); // wait 5 seconds
-      attempts++;
-
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/checkPrediction/${predictionId}`,
-          { credentials: "include" },
-        );
-        const data = await res.json();
-        consecutiveErrors = 0; // reset on successful response
-
-        if (data.status === "succeeded" && data.url) {
-          return data.url;
-        }
-
-        if (data.status === "failed" || data.status === "canceled") {
-          toast.error(data.error || "Video generation failed.");
-          return null;
-        }
-
-        // Backend returned success:false — check if it's truly fatal or just a race condition
-        if (!data.success && data.error) {
-          // 'Prediction not found or expired' can happen as a race between the backend
-          // cleaning up after success and the frontend making one extra poll.
-          // Allow a few more attempts before giving up.
-          if (
-            data.error.includes("not found") ||
-            data.error.includes("expired")
-          ) {
-            consecutiveErrors++;
-            if (consecutiveErrors >= 3) {
-              toast.error(
-                "Video generation failed: prediction expired. Please try again.",
-              );
-              return null;
-            }
-            // keep polling — might be a brief race condition
-            continue;
-          }
-          toast.error(`Video generation failed: ${data.error}`);
-          return null;
-        }
-
-        // still 'starting' or 'processing' — keep polling
-      } catch {
-        // transient network error — keep polling, but stop after 3 consecutive
-        consecutiveErrors++;
-        if (consecutiveErrors >= 3) {
+    if (!outcome.ok) {
+      switch (outcome.reason) {
+        case "failed":
+          toast.error(outcome.error || "Video generation failed.");
+          break;
+        case "expired":
+          toast.error(
+            "Video generation failed: prediction expired. Please try again.",
+          );
+          break;
+        case "jsonError":
+          toast.error(`Video generation failed: ${outcome.error}`);
+          break;
+        case "networkError":
           toast.error(
             "Network error while waiting for video. Please try again.",
           );
-          return null;
-        }
+          break;
+        case "timedOut":
+          toast.error("Video generation timed out. Please try again.");
+          break;
       }
+      return null;
     }
-
-    toast.error("Video generation timed out. Please try again.");
-    return null;
+    return outcome.url ?? null;
   };
 
   const handleOnSubmit = async (e: any) => {

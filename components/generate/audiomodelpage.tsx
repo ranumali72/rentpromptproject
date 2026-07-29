@@ -17,6 +17,7 @@ import {
 import { useParams, useRouter } from "next/navigation";
 import ModelSettings from "@/components/ModelSettings";
 import { track } from "@/lib/analytics";
+import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
@@ -369,51 +370,27 @@ const AudioModelDetails = () => {
   }, [slug, type]);
 
   const pollForAudio = async (predictionId: string): Promise<string | null> => {
-    const pollInterval = 3000;
-    const maxAttempts = 150; // 7.5 mins
+    // Identical behaviour to the previous inline loop, via the shared poller:
+    // 3s × 150, stop on HTTP 404, failed/error/canceled/cancelled terminal, and
+    // SWALLOW network errors (keep polling). Only side effect kept: failure toast.
+    const outcome = await pollPrediction({
+      baseUrl: process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL as string,
+      predictionId,
+      intervalMs: 3000,
+      maxAttempts: 150, // 7.5 mins
+      sendJsonContentType: true,
+      stopOnHttp404: true,
+      swallowNetworkErrors: true,
+      failedStatuses: ["failed", "error", "canceled", "cancelled"],
+    });
 
-    for (let i = 0; i < maxAttempts; i++) {
-      try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/checkPrediction/${predictionId}`,
-          {
-            headers: { "Content-Type": "application/json" },
-            credentials: "include", // required — endpoint checks req.user
-          },
-        );
-
-        if (!response.ok) {
-          if (response.status === 404) return null;
-          await new Promise((resolve) => setTimeout(resolve, pollInterval));
-          continue;
-        }
-
-        const data = await response.json();
-
-        // SUCCESS
-        if (data.status === "succeeded" && data.url) {
-          return data.url;
-        }
-
-        // FAILED
-        if (
-          data.status === "failed" ||
-          data.status === "error" ||
-          data.status === "canceled" ||
-          data.status === "cancelled"
-        ) {
-          if (data.error) toast.error(data.error, { duration: 8000 });
-          return null;
-        }
-
-        // STILL IN PROGRESS: keep polling.
-      } catch (error) {
-        console.error("Polling error:", error);
+    if (!outcome.ok) {
+      if (outcome.reason === "failed" && outcome.error) {
+        toast.error(outcome.error, { duration: 8000 });
       }
-
-      await new Promise((resolve) => setTimeout(resolve, pollInterval));
+      return null;
     }
-    return null;
+    return outcome.url ?? null;
   };
 
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -1081,15 +1058,13 @@ const AudioModelDetails = () => {
                   ) : (
                     <Play className="w-3 h-3 fill-current" />
                   )}
-                  {isCostLoading
-                    ? "Loading..."
-                    : spinLoading
-                      ? "Generating..."
-                      : isAnyUploading
-                        ? "Uploading..."
-                        : hasAnyFailed
-                          ? "Upload Failed"
-                          : "RUN"}
+                  {spinLoading
+                    ? "Generating..."
+                    : isAnyUploading
+                      ? "Uploading..."
+                      : hasAnyFailed
+                        ? "Upload Failed"
+                        : "RUN"}
                 </Button>
               </div>
             </div>

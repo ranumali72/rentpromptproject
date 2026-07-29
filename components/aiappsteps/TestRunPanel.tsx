@@ -31,6 +31,7 @@ import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import NextImage from "next/image";
 import dynamic from "next/dynamic";
 import useStreamHandler from "@/lib/hooks/useStreamHandler";
+import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import { MessageList } from "@/components/generate/MessageList";
 import { Message } from "@/components/generate/MultiGenChatbot";
 import { useMediaUploadState } from "@/hooks/useMediaUploadState";
@@ -403,23 +404,30 @@ const TestRunPanel: React.FC<Props> = ({
     predId: string,
     jwt?: string,
   ): Promise<string | null> => {
-    for (let i = 0; i < 120; i++) {
-      await new Promise((r) => setTimeout(r, 5000));
-      try {
-        const r = await fetch(`${BACKEND}/api/checkPrediction/${predId}`, {
-          credentials: "include",
-          headers: jwt ? { Authorization: `JWT ${jwt}` } : {},
-        });
-        const d = await r.json();
-        if (d.status === "succeeded" && d.url) return d.url;
-        if (d.status === "failed" || d.status === "canceled") {
-          toast.error(toFriendlyError(d.error) || "Generation failed.");
-          return null;
-        }
-      } catch {}
+    // Behaviour identical to the previous inline loop, via the shared poller:
+    // wait-first 5s × 120, JWT header when present, parse the body unconditionally
+    // (no response.ok check), SWALLOW network errors, and only treat
+    // failed/canceled as terminal. Toasts kept exactly (failure vs timeout).
+    const outcome = await pollPrediction({
+      baseUrl: BACKEND as string,
+      predictionId: predId,
+      intervalMs: 5000,
+      maxAttempts: 120,
+      waitFirst: true,
+      checkResponseOk: false,
+      swallowNetworkErrors: true,
+      authHeader: jwt ? `JWT ${jwt}` : undefined,
+    });
+
+    if (!outcome.ok) {
+      if (outcome.reason === "timedOut") {
+        toast.error("Generation timed out.");
+      } else if (outcome.reason === "failed") {
+        toast.error(toFriendlyError(outcome.error) || "Generation failed.");
+      }
+      return null;
     }
-    toast.error("Generation timed out.");
-    return null;
+    return outcome.url ?? null;
   };
 
   // Media upload is now handled by useMediaUploadState
