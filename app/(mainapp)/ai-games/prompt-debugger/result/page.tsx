@@ -280,7 +280,7 @@ export default function PromptDebuggerResultPage() {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-[32px] bg-card p-5 shadow-lg md:p-7"
+          className="rounded-[32px] bg-card shadow-lg md:p-7"
         >
           <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
             <div className="space-y-4">
@@ -308,7 +308,12 @@ export default function PromptDebuggerResultPage() {
                     <ScoreReveal
                       score={displayedScore}
                       grade={gradeFromScore(displayedScore)}
-                      onComplete={() => { if (displayedScore >= 80) setShowCoinRain(true) }}
+                      onComplete={() => {
+                        if (displayedScore >= 80) setShowCoinRain(true)
+                        if (result.coinsEarned > 0) {
+                          toast.success(`+${result.coinsEarned} Joule${result.coinsEarned === 1 ? "" : "s"} earned!`)
+                        }
+                      }}
                     />
                   </div>
 
@@ -331,12 +336,22 @@ export default function PromptDebuggerResultPage() {
 
                   {result.gameCompleted ? (
                     <div className="mt-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100/90">
-                      All {CURRICULUM_LENGTH} core levels completed! Endless mode is now unlocked — new, harder
-                      challenges keep generating as you climb past level {CURRICULUM_LENGTH}.
+                      <p>
+                        All {CURRICULUM_LENGTH} core levels completed! Endless mode is now unlocked — new, harder
+                        challenges keep generating as you climb past level {CURRICULUM_LENGTH}.
+                      </p>
+                      <Button onClick={handleContinue} disabled={startingNext} size="sm" className="mt-3 w-full gap-2 rounded-xl font-bold">
+                        <ArrowRight className="h-4 w-4" />
+                        Next Challenge
+                      </Button>
                     </div>
                   ) : leveledUp ? (
                     <div className="mt-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100/90">
-                      Level {result.unlockedLevel} unlocked. You are ready for the next challenge.
+                      <p>Level {result.unlockedLevel} unlocked. You are ready for the next challenge.</p>
+                      <Button onClick={handleContinue} disabled={startingNext} size="sm" className="mt-3 w-full gap-2 rounded-xl font-bold">
+                        <ArrowRight className="h-4 w-4" />
+                        Next Challenge
+                      </Button>
                     </div>
                   ) : (
                     <div className="mt-4 rounded-2xl border border-border bg-secondary/60 px-4 py-3 text-sm text-muted-foreground">

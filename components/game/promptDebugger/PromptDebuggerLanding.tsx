@@ -247,10 +247,13 @@ export default function PromptDebuggerLanding() {
                     {currentStreak}-day streak
                   </div>
                 )}
-                <div className="flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  {trial.gameCredits} credits
-                </div>
+                <button
+                  onClick={() => setShowPaywall(true)}
+                  className="flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-bold text-foreground transition-colors hover:bg-secondary"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-primary" />
+                  {trial.gameCredits} credit{trial.gameCredits === 1 ? "" : "s"}
+                </button>
               </>
             )}
           </div>
@@ -342,10 +345,12 @@ export default function PromptDebuggerLanding() {
                 {!trial.isLoggedIn && (
                   <button
                     onClick={() => openModal("signup")}
-                    className="mt-3 flex w-full items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                    className="mt-3 flex w-full items-center justify-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <Flame className="h-3 w-3" />
-                    Sign up to save your progress and climb the leaderboard
+                    <span>
+                      <span className="font-semibold text-primary underline underline-offset-2">Sign up</span> to save your progress and climb the leaderboard
+                    </span>
                   </button>
                 )}
               </motion.div>
