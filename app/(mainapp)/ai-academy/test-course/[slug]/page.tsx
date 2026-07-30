@@ -14,7 +14,7 @@ export async function generateMetadata({
   params: { slug: string };
 }) {
   const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${params?.slug}`;
-  const res = await fetch(apiUrl);
+  const res = await fetch(apiUrl, { cache: "no-store" });
   const data = await res.json();
   const courseData = data?.data;
   return generatePageMetadata({
