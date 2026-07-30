@@ -149,6 +149,7 @@ export default function PromptDebuggerPlayPage() {
         ) : content.challengeType === "bug-hunt" ? (
           <BugHunterChallenge
             roundId={session.roundId}
+            level={content.level}
             task={content.task}
             brokenPrompt={content.brokenPrompt}
             badOutputExample={content.badOutputExample}
@@ -161,6 +162,7 @@ export default function PromptDebuggerPlayPage() {
         ) : content.challengeType === "bug-detect" ? (
           <BugDetectChallenge
             roundId={session.roundId}
+            level={content.level}
             brokenPrompt={content.brokenPrompt}
             bugBank={content.bugBank || []}
             guestToken={session.guestToken}
@@ -169,6 +171,7 @@ export default function PromptDebuggerPlayPage() {
         ) : isRewriteType ? (
           <RewritePromptChallenge
             roundId={session.roundId}
+            level={content.level}
             brokenPrompt={content.brokenPrompt}
             badOutputExample={content.badOutputExample}
             hint={content.hint}
@@ -179,6 +182,7 @@ export default function PromptDebuggerPlayPage() {
         ) : content.challengeType === "identify-technique" || content.challengeType === "choose-better" ? (
           <TechniqueQuizChallenge
             roundId={session.roundId}
+            level={content.level}
             options={content.options || []}
             guestToken={session.guestToken}
             challengeType={content.challengeType}
@@ -187,6 +191,7 @@ export default function PromptDebuggerPlayPage() {
         ) : content.challengeType === "arrange-sequence" ? (
           <SequenceArrangeChallenge
             roundId={session.roundId}
+            level={content.level}
             items={content.items || []}
             guestToken={session.guestToken}
             onContinue={handleAnswerContinue}
@@ -194,6 +199,7 @@ export default function PromptDebuggerPlayPage() {
         ) : content.challengeType === "remove-filler" ? (
           <RemoveFillerChallenge
             roundId={session.roundId}
+            level={content.level}
             segments={content.segments || []}
             guestToken={session.guestToken}
             onContinue={handleAnswerContinue}

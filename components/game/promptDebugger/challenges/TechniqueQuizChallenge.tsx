@@ -5,9 +5,11 @@ import { toast } from "sonner"
 import { answerPromptDebuggerRound } from "@/services/game/promptDebuggerService"
 import type { AnswerResult, McqOption } from "@/types/promptDebugger"
 import { Button } from "@/components/ui/button"
+import { track } from "@/lib/analytics"
 
 interface Props {
   roundId: string
+  level?: number
   options: McqOption[]
   guestToken?: string | null
   challengeType?: string
@@ -20,7 +22,7 @@ interface DisplayOption {
   text: string
 }
 
-export default function TechniqueQuizChallenge({ roundId, options, guestToken, challengeType, onContinue }: Props) {
+export default function TechniqueQuizChallenge({ roundId, level, options, guestToken, challengeType, onContinue }: Props) {
   const [selected, setSelected] = useState<number | null>(null)
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -43,6 +45,7 @@ export default function TechniqueQuizChallenge({ roundId, options, guestToken, c
     }
     setLoading(true)
     try {
+      track("GAME_ROUND_SUBMITTED", { challengeType: challengeType || "identify-technique", level })
       const data: AnswerResult = await answerPromptDebuggerRound(roundId, { selectedIndex: selected }, guestToken)
       onContinue(data)
     } catch (err: any) {

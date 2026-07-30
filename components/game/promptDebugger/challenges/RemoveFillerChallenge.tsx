@@ -6,15 +6,17 @@ import { Eraser } from "lucide-react"
 import { answerPromptDebuggerRound } from "@/services/game/promptDebuggerService"
 import type { AnswerResult, FillerSegment } from "@/types/promptDebugger"
 import { Button } from "@/components/ui/button"
+import { track } from "@/lib/analytics"
 
 interface Props {
   roundId: string
+  level?: number
   segments: FillerSegment[]
   guestToken?: string | null
   onContinue: (result: AnswerResult) => void
 }
 
-export default function RemoveFillerChallenge({ roundId, segments, guestToken, onContinue }: Props) {
+export default function RemoveFillerChallenge({ roundId, level, segments, guestToken, onContinue }: Props) {
   const [selected, setSelected] = useState<number[]>([])
   const [loading, setLoading] = useState(false)
 
@@ -29,6 +31,7 @@ export default function RemoveFillerChallenge({ roundId, segments, guestToken, o
     }
     setLoading(true)
     try {
+      track("GAME_ROUND_SUBMITTED", { challengeType: "remove-filler", level, selected_count: selected.length })
       const data: AnswerResult = await answerPromptDebuggerRound(
         roundId,
         { selectedFillerIndices: selected },

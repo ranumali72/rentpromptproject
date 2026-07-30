@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import { ArrowRight, Brain, CheckCircle2, Lightbulb, RotateCcw, Sparkles, Target } from "lucide-react"
 
 import { useUser } from "@/app/context/UserContext"
+import { useAuthModal } from "@/components/Auth/AuthModal"
 import ScoreReveal from "@/components/game/ScoreReveal"
 import CoinRain from "@/components/game/CoinRain"
 import RankBadge from "@/components/game/RankBadge"
@@ -159,6 +160,7 @@ function NextChallengeCountdown() {
 export default function PromptDebuggerResultPage() {
   const router = useRouter()
   const { user } = useUser()
+  const { openModal } = useAuthModal()
   const [result, setResult] = useState<PdResult | null>(null)
   const [showCoinRain, setShowCoinRain] = useState(false)
   const [startingNext, setStartingNext] = useState(false)
@@ -252,7 +254,7 @@ export default function PromptDebuggerResultPage() {
       </div>
 
       <div className="relative mx-auto max-w-6xl">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <BackButton fallbackUrl="/ai-games/prompt-debugger" />
           <div className="flex gap-3">
             <button
@@ -280,11 +282,11 @@ export default function PromptDebuggerResultPage() {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-[32px] bg-card shadow-lg md:p-7"
+          className="!p-0 !m-0 rounded-2xl bg-card shadow-lg md:rounded-[32px]"
         >
           <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
             <div className="space-y-4">
-              <div className={`relative overflow-hidden rounded-[28px] border ${tone.border} bg-card p-5`}>
+              <div className={`relative overflow-hidden rounded-2xl border ${tone.border} bg-card p-5 md:rounded-[28px]`}>
                 <div className={`absolute inset-0 bg-gradient-to-br ${tone.glow}`} />
                 <div className="relative">
                   <div className="flex items-start justify-between gap-3">
@@ -461,7 +463,14 @@ export default function PromptDebuggerResultPage() {
 
               {result.isGuestRound && (
                 <div className="rounded-3xl border border-border bg-secondary/60 px-5 py-4 text-sm text-muted-foreground">
-                  Playing as a guest. Sign up if you want this progress, streak, and rewards to stay attached to your account.
+                  Playing as a guest.{" "}
+                  <button
+                    onClick={() => openModal("signup")}
+                    className="font-semibold text-primary underline underline-offset-2 hover:text-primary/80"
+                  >
+                    Sign up
+                  </button>{" "}
+                  if you want this progress, streak, and rewards to stay attached to your account.
                 </div>
               )}
             </div>

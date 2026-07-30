@@ -7,9 +7,11 @@ import { detectPromptDebuggerBugs } from "@/services/game/promptDebuggerService"
 import type { BugOption, DetectBugsResult, RunResult } from "@/types/promptDebugger"
 import RewritePromptChallenge from "./RewritePromptChallenge"
 import { Button } from "@/components/ui/button"
+import { track } from "@/lib/analytics"
 
 interface Props {
   roundId: string
+  level?: number
   task: string
   brokenPrompt?: string
   badOutputExample?: string
@@ -22,6 +24,7 @@ interface Props {
 
 export default function BugHunterChallenge({
   roundId,
+  level,
   brokenPrompt,
   badOutputExample,
   hint,
@@ -47,6 +50,7 @@ export default function BugHunterChallenge({
     }
     setLoading(true)
     try {
+      track("GAME_ROUND_SUBMITTED", { challengeType: "bug-hunt-detect", level, selected_count: selected.length })
       const data: DetectBugsResult = await detectPromptDebuggerBugs(roundId, selected, guestToken)
       setDetectResult(data)
     } catch (err: any) {
@@ -60,6 +64,7 @@ export default function BugHunterChallenge({
     return (
       <RewritePromptChallenge
         roundId={roundId}
+        level={level}
         brokenPrompt={brokenPrompt}
         badOutputExample={badOutputExample}
         hint={hint}

@@ -30,6 +30,10 @@ export type GameEventName =
   | 'BOOST_EARNING_APPLIED'
   | 'TRIAL_SYNC_CONFLICT'
   | 'PERFORMANCE_SLOW_LOAD'
+  // Guest checkout — already used at runtime by SayWhatYouSeeLanding.tsx and
+  // PromptDebuggerLanding.tsx, only ever missing from this type until now.
+  | 'GUEST_CHECKOUT_INITIATED'
+  | 'GUEST_CHECKOUT_COMPLETED'
 
 interface EventPayload {
   event: GameEventName

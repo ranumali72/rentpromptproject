@@ -6,9 +6,11 @@ import { Bug } from "lucide-react"
 import { detectPromptDebuggerBugs } from "@/services/game/promptDebuggerService"
 import type { AnswerResult, BugDetectApiResult, BugOption } from "@/types/promptDebugger"
 import { Button } from "@/components/ui/button"
+import { track } from "@/lib/analytics"
 
 interface Props {
   roundId: string
+  level?: number
   brokenPrompt?: string
   bugBank: BugOption[]
   guestToken?: string | null
@@ -18,7 +20,7 @@ interface Props {
 // Standalone "spot the bug" level — detection is the whole round, scored on
 // accuracy alone. Unlike the legacy bug-hunt flow, there is no repair phase
 // here: fixing a diagnosed bug is a separate later level (bug-repair).
-export default function BugDetectChallenge({ roundId, brokenPrompt, bugBank, guestToken, onContinue }: Props) {
+export default function BugDetectChallenge({ roundId, level, brokenPrompt, bugBank, guestToken, onContinue }: Props) {
   const [selected, setSelected] = useState<number[]>([])
   const [loading, setLoading] = useState(false)
 
@@ -33,6 +35,7 @@ export default function BugDetectChallenge({ roundId, brokenPrompt, bugBank, gue
     }
     setLoading(true)
     try {
+      track("GAME_ROUND_SUBMITTED", { challengeType: "bug-detect", level, selected_count: selected.length })
       const result: BugDetectApiResult = await detectPromptDebuggerBugs(roundId, selected, guestToken)
       const explanation =
         result.wrong > 0

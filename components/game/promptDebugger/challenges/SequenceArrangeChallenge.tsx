@@ -6,15 +6,17 @@ import { X, ListOrdered } from "lucide-react"
 import { answerPromptDebuggerRound } from "@/services/game/promptDebuggerService"
 import type { AnswerResult, SequenceItem } from "@/types/promptDebugger"
 import { Button } from "@/components/ui/button"
+import { track } from "@/lib/analytics"
 
 interface Props {
   roundId: string
+  level?: number
   items: SequenceItem[]
   guestToken?: string | null
   onContinue: (result: AnswerResult) => void
 }
 
-export default function SequenceArrangeChallenge({ roundId, items, guestToken, onContinue }: Props) {
+export default function SequenceArrangeChallenge({ roundId, level, items, guestToken, onContinue }: Props) {
   const [arranged, setArranged] = useState<SequenceItem[]>([])
   const [loading, setLoading] = useState(false)
 
@@ -30,6 +32,7 @@ export default function SequenceArrangeChallenge({ roundId, items, guestToken, o
     }
     setLoading(true)
     try {
+      track("GAME_ROUND_SUBMITTED", { challengeType: "arrange-sequence", level })
       const order = arranged.map((i) => i.id)
       const data: AnswerResult = await answerPromptDebuggerRound(roundId, { order }, guestToken)
       onContinue(data)

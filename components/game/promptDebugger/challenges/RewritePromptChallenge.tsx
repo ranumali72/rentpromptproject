@@ -7,9 +7,11 @@ import { runPromptDebuggerRound } from "@/services/game/promptDebuggerService"
 import { TAG_OPTIONS, type RunResult } from "@/types/promptDebugger"
 import { Button } from "@/components/ui/button"
 import { useVoiceInput } from "@/hooks/useVoiceInput"
+import { track } from "@/lib/analytics"
 
 interface Props {
   roundId: string
+  level?: number
   brokenPrompt?: string
   badOutputExample?: string
   hint?: string
@@ -20,6 +22,7 @@ interface Props {
 
 export default function RewritePromptChallenge({
   roundId,
+  level,
   brokenPrompt,
   badOutputExample,
   hint,
@@ -76,6 +79,7 @@ export default function RewritePromptChallenge({
     }
     setLoading(true)
     try {
+      track("GAME_ROUND_SUBMITTED", { challengeType: "rewrite", level, prompt_length: prompt.trim().length })
       const data: RunResult = await runPromptDebuggerRound(roundId, prompt, selectedTags, guestToken)
       onContinue(data, selectedTags)
     } catch (err: any) {

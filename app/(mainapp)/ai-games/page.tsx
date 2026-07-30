@@ -78,6 +78,12 @@ const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com"
 
 const games = [
   {
+    name: "Prompt Debugger",
+    url: `${SITE_URL}/ai-games/prompt-debugger`,
+    description:
+      "Spot the bug in a broken AI prompt, rewrite it, and watch your score improve in real time.",
+  },
+  {
     name: "Say What You See",
     url: `${SITE_URL}/ai-games/say-what-you-see`,
     description:

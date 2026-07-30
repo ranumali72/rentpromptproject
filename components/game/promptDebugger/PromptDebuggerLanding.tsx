@@ -15,8 +15,12 @@ import PromptDebuggerLevelBar from "./PromptDebuggerLevelBar"
 import GamePaywallModal, { type DynamicPlan } from "@/components/game/GamePaywallModal"
 import { BackButton } from "@/components/ui/helper/backbutton"
 import { Button } from "@/components/ui/button"
+import { emitGameEvent } from "@/lib/gameAnalytics"
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || "http://localhost:3001"
+// emitGameEvent's `gameName` defaults to 'say-what-you-see' unless a caller
+// explicitly overrides it — every call below must pass this.
+const GAME_NAME = "prompt-debugger"
 
 function loadRazorpayScript(): Promise<boolean> {
   return new Promise((resolve) => {
@@ -82,6 +86,8 @@ export default function PromptDebuggerLanding() {
   const handleStart = async () => {
     if (starting) return
     if (trial.gameCredits < creditCost && !trial.isPremium) {
+      emitGameEvent("PAYWALL_SHOWN", { gameName: GAME_NAME, userId: user?.id, guestToken: trial.guestToken })
+      emitGameEvent("TRIAL_EXHAUSTED", { gameName: GAME_NAME, userId: user?.id, guestToken: trial.guestToken })
       setShowPaywall(true)
       return
     }
@@ -89,6 +95,15 @@ export default function PromptDebuggerLanding() {
     try {
       const guestToken = await ensureGuestToken()
       const data = await startPromptDebuggerRound(selectedLevel, guestToken)
+      emitGameEvent("GAME_STARTED", {
+        gameName: GAME_NAME,
+        userId: user?.id,
+        guestToken,
+        level: selectedLevel,
+        tier: tierForLevel(selectedLevel),
+        creditCost,
+      })
+      emitGameEvent("TRIAL_PLAY_CONSUMED", { gameName: GAME_NAME, userId: user?.id, guestToken })
       sessionStorage.setItem(
         "pdRound",
         JSON.stringify({ roundId: data.roundId, content: data.content, maxAttempts: data.maxAttempts, guestToken }),
@@ -96,6 +111,7 @@ export default function PromptDebuggerLanding() {
       router.push("/ai-games/prompt-debugger/play")
     } catch (err: any) {
       if (err.message === "TRIAL_EXHAUSTED") {
+        emitGameEvent("TRIAL_EXHAUSTED", { gameName: GAME_NAME, userId: user?.id, guestToken: trial.guestToken })
         setShowPaywall(true)
       } else if (err.message === "LEVEL_LOCKED") {
         toast.error("That level is still locked.")
@@ -115,21 +131,24 @@ export default function PromptDebuggerLanding() {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ planId, gameName: "prompt-debugger" }),
+          body: JSON.stringify({ planId, gameName: GAME_NAME }),
         })
         const data = await res.json()
         if (!res.ok || !data.success) throw new Error(data.error || "Purchase failed")
+        emitGameEvent("PLAN_PURCHASED", { gameName: GAME_NAME, userId: user?.id, planId, method: "wallet" })
         toast.success(`+${data.creditsAdded} credits added!`)
         setShowPaywall(false)
         refetch()
         return
       }
 
+      emitGameEvent("PREMIUM_FLOW_INITIATED", { gameName: GAME_NAME, userId: user?.id, planId })
+
       const initRes = await fetch(`${BACKEND_URL}/api/game/purchase/init`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planId, gameName: "prompt-debugger" }),
+        body: JSON.stringify({ planId, gameName: GAME_NAME }),
       })
       const initData = await initRes.json()
       if (!initRes.ok || !initData.success) throw new Error(initData.error || "Failed to start payment")
@@ -155,11 +174,12 @@ export default function PromptDebuggerLanding() {
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_signature: response.razorpay_signature,
                 planId,
-                gameName: "prompt-debugger",
+                gameName: GAME_NAME,
               }),
             })
             const verifyData = await verifyRes.json()
             if (!verifyRes.ok || !verifyData.success) throw new Error(verifyData.error || "Payment verification failed")
+            emitGameEvent("PLAN_PURCHASED", { gameName: GAME_NAME, userId: user?.id, planId, method: "razorpay" })
             toast.success(`+${verifyData.creditsAdded} credits added!`)
             setShowPaywall(false)
             refetch()
@@ -177,11 +197,12 @@ export default function PromptDebuggerLanding() {
 
   const handleGuestPlanSelect = async (planId: string, email: string) => {
     const guestToken = await ensureGuestToken()
+    emitGameEvent("GUEST_CHECKOUT_INITIATED", { gameName: GAME_NAME, guestToken, planId, email })
     const initRes = await fetch(`${BACKEND_URL}/api/game/purchase/guest-init`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ planId, gameName: "prompt-debugger", email, guestToken }),
+      body: JSON.stringify({ planId, gameName: GAME_NAME, email, guestToken }),
     })
     const initData = await initRes.json()
     if (!initRes.ok || !initData.success) throw new Error(initData.error || "Failed to start payment")
@@ -208,13 +229,14 @@ export default function PromptDebuggerLanding() {
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_signature: response.razorpay_signature,
                 planId,
-                gameName: "prompt-debugger",
+                gameName: GAME_NAME,
                 email,
                 guestToken,
               }),
             })
             const verifyData = await verifyRes.json()
             if (!verifyRes.ok || !verifyData.success) throw new Error(verifyData.error || "Payment verification failed")
+            emitGameEvent("GUEST_CHECKOUT_COMPLETED", { gameName: GAME_NAME, guestToken, planId, email })
             toast.success("Account created! Credits added.")
             setShowPaywall(false)
             refetch()
@@ -382,7 +404,10 @@ export default function PromptDebuggerLanding() {
         coinBalance={trial.coinBalance}
         plans={trial.plans as DynamicPlan[]}
         onClose={() => setShowPaywall(false)}
-        onLeave={() => setShowPaywall(false)}
+        onLeave={() => {
+          emitGameEvent("SESSION_ABANDONED", { gameName: GAME_NAME, userId: user?.id, guestToken: trial.guestToken })
+          setShowPaywall(false)
+        }}
         onSignup={() => {
           setShowPaywall(false)
           openModal("signup")
