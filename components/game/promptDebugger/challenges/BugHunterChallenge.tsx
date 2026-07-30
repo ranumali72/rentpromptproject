@@ -19,7 +19,9 @@ interface Props {
   bugBank: BugOption[]
   guestToken?: string | null
   maxAttempts: number
-  onContinue: (result: RunResult) => void
+  // Forwarded straight through to RewritePromptChallenge for the repair
+  // phase (see below) — must match its onContinue signature exactly.
+  onContinue: (result: RunResult, selectedTags: string[]) => void
 }
 
 export default function BugHunterChallenge({

@@ -44,7 +44,20 @@ function extractDocs(payload: any, mode: 'guests' | 'logged-in'): PlayerRow[] {
   return docs.map(normalizePlayer)
 }
 
+type GameKey = 'all' | 'say-what-you-see' | 'prompt-debugger'
+const GAME_OPTIONS: { key: GameKey; label: string }[] = [
+  { key: 'all', label: 'All Games' },
+  { key: 'say-what-you-see', label: 'Say What You See' },
+  { key: 'prompt-debugger', label: 'Prompt Debugger' },
+]
+
 export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) => {
+  // Defaults to the combined total across every game — the backend sums
+  // both games' rounds collections per player for 'all'. Switch to a
+  // specific game to drill into just that one's numbers (each has
+  // different economics: credit costs, no difficulty tiers on Prompt
+  // Debugger — so a combined view is additive, never a blended average).
+  const [activeGame, setActiveGame] = useState<GameKey>('all')
   const [activeTab, setActiveTab] = useState<'guests' | 'logged-in'>('guests')
   const [guestRows, setGuestRows] = useState<PlayerRow[]>([])
   const [loggedRows, setLoggedRows] = useState<PlayerRow[]>([])
@@ -57,7 +70,7 @@ export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) 
     const load = async () => {
       try {
         setIsLoading(true)
-        const res = await fetch(`${BACKEND_URL}/api/game/admin-analytics?page=1&range=${dateRange}`, { credentials: 'include' })
+        const res = await fetch(`${BACKEND_URL}/api/game/admin-analytics?page=1&range=${dateRange}&game=${activeGame}`, { credentials: 'include' })
         const data = res.ok ? await res.json() : {}
 
         if (cancelled) return
@@ -76,7 +89,7 @@ export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) 
 
     load()
     return () => { cancelled = true }
-  }, [dateRange])
+  }, [dateRange, activeGame])
 
   const currentRows = useMemo(
     () => (activeTab === 'guests' ? guestRows : loggedRows),
@@ -95,9 +108,28 @@ export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) 
     return { players: 0, games: 0, coins: 0 }
   }, [activeTab, summaryData])
 
+  const gameSelector = (
+    <div className="flex gap-2">
+      {GAME_OPTIONS.map((g) => (
+        <button
+          key={g.key}
+          onClick={() => setActiveGame(g.key)}
+          className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            activeGame === g.key
+              ? 'border-primary bg-primary/10 text-primary'
+              : 'border-border text-muted-foreground hover:text-foreground'
+          }`}
+        >
+          {g.label}
+        </button>
+      ))}
+    </div>
+  )
+
   if (isLoading) {
     return (
       <div className="space-y-4 animate-in fade-in duration-500">
+        {gameSelector}
         <div className="grid gap-4 sm:grid-cols-3">
           {[1, 2, 3].map((i) => (
             <div key={i} className="rounded-xl border bg-card p-4 space-y-3">
@@ -137,6 +169,7 @@ export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) 
 
   return (
     <div className="space-y-4 animate-in fade-in duration-500">
+      {gameSelector}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-xl border bg-card p-4">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
