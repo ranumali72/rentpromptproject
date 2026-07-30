@@ -2,11 +2,21 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { X, Download, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
+import { X, Download, ZoomIn, ZoomOut, RotateCcw, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 
 interface ImageFullScreenViewerProps {
+  /** Single-image mode (back-compat) — ignored when `images` has >1 entry. */
   imageSrc: string;
+  /** Multi-output mode: every image from the same generation, so the user can
+   * arrow through all of them without closing the viewer. Optional — omitting
+   * it (or passing a 1-element array) keeps single-image behavior identical. */
+  images?: string[];
+  /** Which image in `images` to open on. Defaults to 0. */
+  initialIndex?: number;
+  /** Called whenever the viewer's current image changes (navigation), so the
+   * caller's own "selected thumbnail" state can stay in sync after closing. */
+  onIndexChange?: (index: number) => void;
   autoOpen?: boolean;
   onClose?: () => void;
 }
@@ -14,10 +24,15 @@ interface ImageFullScreenViewerProps {
 /**
  * A lightweight, zero-dependency full-screen image viewer.
  * No dynamic imports, no editor ref race conditions.
- * Supports zoom, rotation, download (via blob fetch), and Escape-to-close.
+ * Supports zoom, rotation, download (via blob fetch), Escape-to-close, and
+ * — when `images` has more than one entry — left/right arrow navigation
+ * across every image from the same multi-output generation.
  */
 const ImageFullScreenViewer: React.FC<ImageFullScreenViewerProps> = ({
   imageSrc,
+  images,
+  initialIndex = 0,
+  onIndexChange,
   autoOpen = false,
   onClose,
 }) => {
@@ -26,6 +41,22 @@ const ImageFullScreenViewer: React.FC<ImageFullScreenViewerProps> = ({
   const [isDownloading, setIsDownloading] = useState(false);
   const [scale, setScale] = useState(1);
   const [rotation, setRotation] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(initialIndex);
+
+  const gallery = images && images.length > 1 ? images : null;
+  const currentSrc = gallery ? (gallery[currentIndex] ?? gallery[0]) : imageSrc;
+
+  const goTo = useCallback(
+    (index: number) => {
+      if (!gallery) return;
+      const next = ((index % gallery.length) + gallery.length) % gallery.length; // wrap both ways
+      setCurrentIndex(next);
+      onIndexChange?.(next);
+    },
+    [gallery, onIndexChange],
+  );
+  const goPrev = useCallback(() => goTo(currentIndex - 1), [goTo, currentIndex]);
+  const goNext = useCallback(() => goTo(currentIndex + 1), [goTo, currentIndex]);
 
   useEffect(() => {
     setMounted(true);
@@ -37,6 +68,12 @@ const ImageFullScreenViewer: React.FC<ImageFullScreenViewerProps> = ({
     }
   }, [autoOpen, imageSrc]);
 
+  // Re-sync to whichever image the caller opened the viewer on (e.g. the
+  // thumbnail the user had selected) each time it's opened.
+  useEffect(() => {
+    if (autoOpen) setCurrentIndex(initialIndex);
+  }, [autoOpen, initialIndex]);
+
   // Reset zoom/rotation when modal closes
   useEffect(() => {
     if (!isOpen) {
@@ -45,15 +82,17 @@ const ImageFullScreenViewer: React.FC<ImageFullScreenViewerProps> = ({
     }
   }, [isOpen]);
 
-  // Escape key to close
+  // Escape to close, Left/Right arrow keys to navigate between outputs
   useEffect(() => {
     if (!isOpen) return;
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeModal();
+      else if (e.key === "ArrowLeft") goPrev();
+      else if (e.key === "ArrowRight") goNext();
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isOpen, goPrev, goNext]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const closeModal = useCallback(() => {
     setIsOpen(false);
@@ -63,12 +102,12 @@ const ImageFullScreenViewer: React.FC<ImageFullScreenViewerProps> = ({
   }, [onClose]);
 
   const handleDownload = async () => {
-    if (!imageSrc) return;
+    if (!currentSrc) return;
     setIsDownloading(true);
     try {
       // Fetch as blob so the browser actually downloads instead of navigating
       const response = await fetch(
-        `${imageSrc}${imageSrc.includes("?") ? "&" : "?"}t=${Date.now()}`,
+        `${currentSrc}${currentSrc.includes("?") ? "&" : "?"}t=${Date.now()}`,
         { mode: "cors" },
       );
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -83,7 +122,7 @@ const ImageFullScreenViewer: React.FC<ImageFullScreenViewerProps> = ({
     } catch (err: any) {
       console.error("Download failed:", err);
       // Fallback: open in new tab so user can right-click → save
-      window.open(imageSrc, "_blank");
+      window.open(currentSrc, "_blank");
       toast.info("Opened in new tab — right-click to save.");
     } finally {
       setIsDownloading(false);
@@ -161,12 +200,25 @@ const ImageFullScreenViewer: React.FC<ImageFullScreenViewerProps> = ({
 
       {/* Image area — click outside to close */}
       <div
-        className="flex-1 flex items-center justify-center overflow-hidden min-h-0 p-4"
+        className="relative flex-1 flex items-center justify-center overflow-hidden min-h-0 p-4"
         onClick={closeModal}
       >
+        {gallery && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              goPrev();
+            }}
+            title="Previous image"
+            className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 p-2.5 rounded-full bg-white/10 hover:bg-white/25 text-white transition-all"
+          >
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+        )}
+
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={imageSrc}
+          src={currentSrc}
           alt="Full screen preview"
           onClick={(e) => e.stopPropagation()}
           style={{
@@ -180,6 +232,37 @@ const ImageFullScreenViewer: React.FC<ImageFullScreenViewerProps> = ({
           }}
           draggable={false}
         />
+
+        {gallery && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              goNext();
+            }}
+            title="Next image"
+            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 p-2.5 rounded-full bg-white/10 hover:bg-white/25 text-white transition-all"
+          >
+            <ChevronRight className="w-6 h-6" />
+          </button>
+        )}
+
+        {gallery && (
+          <div
+            className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {gallery.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => goTo(i)}
+                title={`Image ${i + 1}`}
+                className={`w-2 h-2 rounded-full transition-all ${
+                  i === currentIndex ? "bg-white" : "bg-white/30 hover:bg-white/50"
+                }`}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Footer hint */}
@@ -187,7 +270,9 @@ const ImageFullScreenViewer: React.FC<ImageFullScreenViewerProps> = ({
         className="text-center pb-2 text-white/30 text-xs shrink-0 select-none"
         onClick={(e) => e.stopPropagation()}
       >
+        {gallery ? `Image ${currentIndex + 1} of ${gallery.length} · ` : ""}
         {Math.round(scale * 100)}% · Press Esc or click outside to close
+        {gallery ? " · ← → to navigate" : ""}
       </div>
     </div>
   ) : null;
