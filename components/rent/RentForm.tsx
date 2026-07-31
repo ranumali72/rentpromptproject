@@ -1409,7 +1409,7 @@ const RentForm = ({
 
   return (
     <div className="space-y-6 p-4 sm:p-6 min-h-[530px] ">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] items-stretch">
+      <div className="grid gap-6 min-w-0 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] items-stretch">
         <form
           ref={formRef}
           className="
@@ -2224,7 +2224,7 @@ const RentForm = ({
           </div>
         </form>
 
-        <div className="flex h-full flex-col rounded-2xl border-2 border-border bg-card/40 p-4 sm:p-6 shadow-sm md:border md:border-border/60">
+        <div className="flex h-full min-w-0 flex-col rounded-2xl border-2 border-border bg-card/40 p-4 sm:p-6 shadow-sm md:border md:border-border/60">
           <div className="flex items-start justify-between">
             <div>
               <h3 className="text-xl font-semibold text-foreground">
@@ -2357,7 +2357,7 @@ const RentForm = ({
                 ) : null}
 
                 {rapp.modelType === "image" ? (
-                  <div className="rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
+                  <div className="min-w-0 overflow-x-hidden rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
                     <div className="mb-4 flex items-center justify-between">
                       <h4 className="text-base font-semibold text-foreground">
                         Image Output
