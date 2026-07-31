@@ -97,7 +97,10 @@ export default function GameLeaderboardPreview({
             <h2 className="text-2xl font-black text-white md:text-3xl">{title}</h2>
             <p className="mt-1 text-sm text-gray-400">{description}</p>
           </div>
-          <Link href="/community#leaderboard" className="text-sm font-semibold text-violet-300 hover:text-violet-200">
+          <Link
+            href={`/community?source=${source}&period=${period}#leaderboard`}
+            className="text-sm font-semibold text-violet-300 hover:text-violet-200"
+          >
             View full -&gt;
           </Link>
         </div>
