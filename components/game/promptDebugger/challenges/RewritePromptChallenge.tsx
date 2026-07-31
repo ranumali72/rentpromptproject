@@ -73,6 +73,7 @@ export default function RewritePromptChallenge({
   // One attempt per round - score, then hand straight off to the result page.
   // Replaying the same level again means starting a fresh (paid) round.
   const handleRun = async () => {
+    if (isListening) stopListening()
     if (prompt.trim().length < 25) {
       toast.error("Your prompt is still too short. Debug it properly.")
       return

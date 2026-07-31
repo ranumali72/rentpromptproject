@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { surprisePromptsData } from "./surprisePromptsData";
 import { ModelDropdown } from "./ModelDropdown";
+import { useVoiceInput } from "@/hooks/useVoiceInput";
 import FullScreenImageEditor from "@/components/ImageWithAspectRatio";
 import ImageFullScreenViewer from "@/components/ImageFullScreenViewer";
 import Image from "next/image";
@@ -123,9 +124,8 @@ const MultiModelInterface = () => {
   const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   // New engagement states for enhanced features
-  const [isListening, setIsListening] = useState(false);
   const [isEnhancing, setIsEnhancing] = useState(false);
-  const recognitionRef = useRef<any>(null);
+  const voiceBaseTextRef = useRef("");
   const abortControllerRef = useRef<AbortController | null>(null);
 
   // History sidebar state
@@ -720,6 +720,7 @@ const MultiModelInterface = () => {
   };
 
   const handleGenerate = async () => {
+    if (isListening) stopListening();
     if (!prompt.trim()) {
       toast.error("Please enter a prompt");
       return;
@@ -1728,68 +1729,29 @@ const MultiModelInterface = () => {
     }
   };
 
-  // Voice Input Handler
+  // Voice Input Handler - click to start, click again to stop
+  const {
+    isListening,
+    startListening,
+    stopListening,
+    isSupported: voiceSupported,
+  } = useVoiceInput({
+    onTranscript: (text) =>
+      setPrompt(voiceBaseTextRef.current ? `${voiceBaseTextRef.current} ${text}` : text),
+    onError: (err) => toast.error(err),
+  });
+
   const handleVoiceInput = () => {
-    if (!("webkitSpeechRecognition" in window)) {
+    if (!voiceSupported) {
       toast.error("Voice input is not supported in this browser.");
       return;
     }
-
-    // If already listening, stop it properly
     if (isListening) {
-      if (recognitionRef.current) {
-        recognitionRef.current.stop();
-        recognitionRef.current = null;
-      }
-      setIsListening(false);
+      stopListening();
       return;
     }
-
-    const recognition = new (window as any).webkitSpeechRecognition();
-    recognitionRef.current = recognition;
-
-    recognition.continuous = false;
-    recognition.interimResults = true;
-    recognition.lang = "en-US";
-
-    recognition.onstart = () => {
-      setIsListening(true);
-      toast.info("Listening... Click again to stop.");
-    };
-
-    recognition.onresult = (event: any) => {
-      let finalTranscript = "";
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
-        if (event.results[i].isFinal) {
-          finalTranscript += event.results[i][0].transcript;
-        }
-      }
-
-      if (finalTranscript) {
-        setPrompt((prev) => {
-          const trimmed = prev.trim();
-          return trimmed ? trimmed + " " + finalTranscript : finalTranscript;
-        });
-      }
-    };
-
-    recognition.onerror = (event: any) => {
-      console.error("Speech recognition error", event.error);
-      setIsListening(false);
-      recognitionRef.current = null;
-      if (event.error === "no-speech") {
-        toast.info("No speech detected. Try again.");
-      } else {
-        toast.error("Voice input failed: " + event.error);
-      }
-    };
-
-    recognition.onend = () => {
-      setIsListening(false);
-      recognitionRef.current = null;
-    };
-
-    recognition.start();
+    voiceBaseTextRef.current = prompt.trim();
+    startListening();
   };
 
   // Magic Prompt Handler - Enhance prompt with AI

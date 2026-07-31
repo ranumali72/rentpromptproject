@@ -8,6 +8,7 @@ import CountdownTimer from "@/components/game/CountdownTimer"
 import { toast } from "sonner"
 import { Sparkles, Send, ChevronRight, Eye, Info, Lightbulb, Square, Mic, Volume2 } from "lucide-react"
 import { track } from "@/lib/analytics"
+import { useVoiceInput } from "@/hooks/useVoiceInput"
 
 const DIFFICULTY_LABELS: Record<string, string> = {
   easy: "Cadet",
@@ -94,11 +95,9 @@ export default function GamePlayPage() {
   const [userImageUrl, setUserImageUrl] = useState<string | null>(null)
   const [phase, setPhase] = useState<"writing" | "generating" | "ready" | "comparing">("writing")
   const [showHint, setShowHint] = useState(false)
-  const [isListening, setIsListening] = useState(false)
   const [showQuitConfirm, setShowQuitConfirm] = useState(false)
   const hasExpiredRef = useRef(false)
-  const recognitionRef = useRef<any>(null)
-  const isListeningRef = useRef(false)
+  const voiceBaseTextRef = useRef("")
   const hintRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -112,73 +111,29 @@ export default function GamePlayPage() {
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [showHint])
 
+  // Voice input - click to start, click again to stop
+  const {
+    isListening,
+    startListening,
+    stopListening,
+    isSupported: voiceSupported,
+  } = useVoiceInput({
+    onTranscript: (text) =>
+      setUserPrompt(voiceBaseTextRef.current ? `${voiceBaseTextRef.current} ${text}` : text),
+    onError: (err) => toast.error(err),
+  })
+
   const handleVoiceInput = () => {
-    if (!("webkitSpeechRecognition" in window)) {
+    if (!voiceSupported) {
       toast.error("Voice input is not supported in this browser.")
       return
     }
-
-    // Toggle off — user clicked to stop
-    if (isListeningRef.current) {
-      isListeningRef.current = false
-      if (recognitionRef.current) {
-        recognitionRef.current.stop()
-        recognitionRef.current = null
-      }
-      setIsListening(false)
+    if (isListening) {
+      stopListening()
       return
     }
-
-    // Start listening
-    isListeningRef.current = true
-    setIsListening(true)
-    toast.info("Listening... Click mic again to stop.")
-
-    const startRecognition = () => {
-      if (!isListeningRef.current) return
-
-      const recognition = new (window as any).webkitSpeechRecognition()
-      recognitionRef.current = recognition
-      recognition.continuous = true
-      recognition.interimResults = true
-      recognition.lang = "en-US"
-
-      recognition.onresult = (event: any) => {
-        let finalTranscript = ""
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
-          if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript
-        }
-        if (finalTranscript) {
-          setUserPrompt((prev) => {
-            const trimmed = prev.trim()
-            return trimmed ? trimmed + " " + finalTranscript : finalTranscript
-          })
-        }
-      }
-
-      recognition.onerror = (event: any) => {
-        // no-speech / audio-capture — onend will fire and we'll restart
-        if (event.error === "no-speech" || event.error === "audio-capture") return
-        isListeningRef.current = false
-        setIsListening(false)
-        recognitionRef.current = null
-        toast.error("Voice input failed: " + event.error)
-      }
-
-      recognition.onend = () => {
-        recognitionRef.current = null
-        // If user hasn't clicked stop, browser auto-stopped — restart to keep listening
-        if (isListeningRef.current) {
-          startRecognition()
-        } else {
-          setIsListening(false)
-        }
-      }
-
-      recognition.start()
-    }
-
-    startRecognition()
+    voiceBaseTextRef.current = userPrompt.trim()
+    startListening()
   }
 
   useEffect(() => {
@@ -249,6 +204,7 @@ export default function GamePlayPage() {
   }
 
   const handleGenerate = async () => {
+    if (isListening) stopListening()
     if (!userPrompt.trim()) {
       toast.error("Please write a prompt first!")
       return
