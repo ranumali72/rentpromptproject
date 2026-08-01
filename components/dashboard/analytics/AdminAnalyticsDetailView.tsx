@@ -62,6 +62,14 @@ const GAME_PLAYER_TYPE_OPTIONS: { key: GamePlayerType; label: string }[] = [
   { key: 'guests', label: 'Guests' },
 ]
 
+type GameSortKey = 'games' | 'streak' | 'weekly' | 'total' | 'rank'
+
+// Mirrors computeRank() tiers on the backend (gameUtils.ts) — lets "Rank"
+// sort by tier progression instead of alphabetically.
+const GAME_RANK_ORDER: Record<string, number> = {
+  beginner: 1, explorer: 2, creator: 3, artist: 4, visionary: 5, prompt_master: 6, legend: 7,
+}
+
 function GameStatsInlineView({ range, playerType, onPlayerTypeChange, onRowsChange }: {
   range: string
   playerType: GamePlayerType
@@ -71,6 +79,11 @@ function GameStatsInlineView({ range, playerType, onPlayerTypeChange, onRowsChan
   const [rows, setRows] = useState<ReturnType<typeof normalizeGamePlayer>[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
+  const [sortConfig, setSortConfig] = useState<{ key: GameSortKey; dir: 'asc' | 'desc' } | null>(null)
+
+  const handleSort = (key: GameSortKey) => {
+    setSortConfig(prev => prev?.key === key ? { key, dir: prev.dir === 'desc' ? 'asc' : 'desc' } : { key, dir: 'desc' })
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -97,6 +110,34 @@ function GameStatsInlineView({ range, playerType, onPlayerTypeChange, onRowsChan
     const q = searchTerm.toLowerCase()
     return byType.filter(r => r.name.toLowerCase().includes(q))
   }, [rows, playerType, searchTerm])
+
+  const sortedRows = useMemo(() => {
+    if (!sortConfig) return visibleRows
+    const mul = sortConfig.dir === 'desc' ? -1 : 1
+    return [...visibleRows].sort((a, b) => {
+      switch (sortConfig.key) {
+        case 'games':  return mul * (a.totalGamesPlayed - b.totalGamesPlayed)
+        case 'streak': return mul * (a.currentStreak - b.currentStreak)
+        case 'weekly': return mul * (a.weeklyCoins - b.weeklyCoins)
+        case 'total':  return mul * (a.totalCoins - b.totalCoins)
+        case 'rank':   return mul * ((GAME_RANK_ORDER[a.rank] || 0) - (GAME_RANK_ORDER[b.rank] || 0))
+        default:       return 0
+      }
+    })
+  }, [visibleRows, sortConfig])
+
+  const SortableHeader = ({ label, sortKey }: { label: string; sortKey: GameSortKey }) => (
+    <th className="px-4 py-3 text-center">
+      <button
+        type="button"
+        onClick={() => handleSort(sortKey)}
+        className="flex items-center justify-center gap-1 w-full no-underline outline-none hover:text-foreground transition-colors font-medium"
+      >
+        {label}
+        <ArrowUpDown className={cn("w-3 h-3 flex-shrink-0 transition-colors", sortConfig?.key === sortKey ? "text-primary opacity-100" : "opacity-30")} />
+      </button>
+    </th>
+  )
 
   const filterBar = (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -184,15 +225,15 @@ function GameStatsInlineView({ range, playerType, onPlayerTypeChange, onRowsChan
         <thead>
           <tr className="bg-muted/50 text-xs uppercase text-muted-foreground">
             <th className="px-4 py-3 text-left w-[300px]">Player</th>
-            <th className="px-4 py-3 text-center">Games Played</th>
-            <th className="px-4 py-3 text-center">Streak</th>
-            <th className="px-4 py-3 text-center">Weekly Won</th>
-            <th className="px-4 py-3 text-center">Total Won</th>
-            <th className="px-4 py-3 text-center">Rank</th>
+            <SortableHeader label="Games Played" sortKey="games" />
+            <SortableHeader label="Streak" sortKey="streak" />
+            <SortableHeader label="Weekly Won" sortKey="weekly" />
+            <SortableHeader label="Total Won" sortKey="total" />
+            <SortableHeader label="Rank" sortKey="rank" />
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
-          {visibleRows.map((row, idx) => (
+          {sortedRows.map((row, idx) => (
             <tr key={row.id || idx} className="hover:bg-muted/30 transition-colors">
               <td className="px-4 py-3">
                 <div className="flex items-center gap-3">
@@ -237,7 +278,7 @@ function GameStatsInlineView({ range, playerType, onPlayerTypeChange, onRowsChan
           ))}
         </tbody>
       </table>
-      <div className="text-xs text-muted-foreground text-center py-3">Showing {visibleRows.length} players</div>
+      <div className="text-xs text-muted-foreground text-center py-3">Showing {sortedRows.length} players</div>
       </div>
     </div>
   )
