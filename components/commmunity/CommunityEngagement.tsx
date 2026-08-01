@@ -5,6 +5,7 @@ import { Swords, Sparkles, Trophy, Crown, TrendingUp, ArrowRight, User, Star, Za
 
 import Link from "next/link";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { cn, getProfileImageUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { fetchTopRatedGenerations, fetchTopEarners, fetchLeaderboardStats, CommunityGeneration, LeaderboardUser } from "@/services/community/communityServices";
@@ -81,15 +82,28 @@ function UserProgressWidget({ topEarners }: { topEarners: TopEarner[] }) {
     )
 }
 
+const VALID_SOURCES = ['all', 'bounty', 'game', 'battle', 'remix'] as const;
+const VALID_PERIODS = ['week', 'month', 'all'] as const;
+
 export default function CommunityEngagement() {
+  const searchParams = useSearchParams();
+  const sourceParam = searchParams.get('source');
+  const periodParam = searchParams.get('period');
+  const initialSource = (VALID_SOURCES as readonly string[]).includes(sourceParam || '')
+    ? (sourceParam as typeof VALID_SOURCES[number])
+    : 'all';
+  const initialPeriod = (VALID_PERIODS as readonly string[]).includes(periodParam || '')
+    ? (periodParam as typeof VALID_PERIODS[number])
+    : 'all';
+
   const [topGenerations, setTopGenerations] = useState<CommunityGeneration[]>([]);
   const [loadingGenerations, setLoadingGenerations] = useState(true);
-  
+
   const [topEarners, setTopEarners] = useState<TopEarner[]>([]);
   const [loadingEarners, setLoadingEarners] = useState(true);
-  
-  const [timeFilter, setTimeFilter] = useState<'week' | 'month' | 'all'>('all');
-  const [sourceFilter, setSourceFilter] = useState<'all' | "bounty" | 'game' | 'battle' | 'remix'>('all');
+
+  const [timeFilter, setTimeFilter] = useState<'week' | 'month' | 'all'>(initialPeriod);
+  const [sourceFilter, setSourceFilter] = useState<'all' | "bounty" | 'game' | 'battle' | 'remix'>(initialSource);
   const [hallOfFameFilter, setHallOfFameFilter] = useState<'week' | 'month' | 'all'>('all');
   
   const [hasMore, setHasMore] = useState(true);
