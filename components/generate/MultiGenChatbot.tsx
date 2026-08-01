@@ -185,6 +185,11 @@ interface PinnedContext {
 export interface Message {
   role: "user" | "assistant" | "system";
   content: any; // string for text, url/base64 for media
+  // Every image URL for a multi-output image message (num_images > 1 on the
+  // underlying model). `content` always mirrors `contentUrls[0]` — every
+  // existing single-image code path (download/share/save/pin) is untouched
+  // and keeps using `content`. Only ever set for type: "image" messages.
+  contentUrls?: string[];
   type: GenerationType;
   modelName?: string;
   timestamp: number;
@@ -2271,6 +2276,8 @@ export const MultiGenChatbot = ({
         const decoder = new TextDecoder();
         let previewUrl = "";
         let permanentUrl = "";
+        let previewUrls: string[] = [];
+        let permanentUrls: string[] = [];
         let usageData: any = {};
         let assistantMessage: Message | null = null;
 
@@ -2375,10 +2382,20 @@ export const MultiGenChatbot = ({
                     // INSTANT: Show preview immediately
                     previewUrl = data.url;
                     usageData = data.usage || {};
+                    // Multi-output: backend sends `urls` (full list) alongside
+                    // the back-compat single `url`. Models that still return
+                    // one image just get a 1-element array — no behavior change.
+                    previewUrls =
+                      Array.isArray(data.urls) && data.urls.length > 0
+                        ? data.urls
+                        : previewUrl
+                          ? [previewUrl]
+                          : [];
 
                     assistantMessage = {
                       role: "assistant",
                       content: previewUrl,
+                      ...(previewUrls.length > 1 && { contentUrls: previewUrls }),
                       type: activeTab,
                       modelName: selectedModel.name,
                       timestamp: Date.now(),
@@ -2394,12 +2411,19 @@ export const MultiGenChatbot = ({
                     // Update with permanent URL for DB save
                     permanentUrl = data.url;
                     usageData = data.usage || usageData;
+                    permanentUrls =
+                      Array.isArray(data.urls) && data.urls.length > 0
+                        ? data.urls
+                        : permanentUrl
+                          ? [permanentUrl]
+                          : [];
 
                     // Update the message with permanent URL
                     if (assistantMessage) {
                       assistantMessage = {
                         ...assistantMessage,
                         content: permanentUrl,
+                        ...(permanentUrls.length > 1 && { contentUrls: permanentUrls }),
                       };
 
                       // Update displayed message with permanent URL
@@ -2413,6 +2437,7 @@ export const MultiGenChatbot = ({
                           newMessages[lastIdx] = {
                             ...newMessages[lastIdx],
                             content: permanentUrl,
+                            ...(permanentUrls.length > 1 && { contentUrls: permanentUrls }),
                           };
                         }
                         return newMessages;

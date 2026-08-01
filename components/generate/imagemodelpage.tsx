@@ -60,6 +60,13 @@ const ImageWithAspectRatio = dynamic(
     ssr: false,
   },
 );
+// Multi-output result viewer (main image + thumbnail strip + lightbox).
+// Only rendered when a generation returns more than one image — the
+// single-image path above (ImageWithAspectRatio, with its editor) is
+// unaffected and stays the default for every model that returns one image.
+const ImageGallery = dynamic(() => import("@/components/ImageGallery"), {
+  ssr: false,
+});
 
 export interface Model {
   id: string;
@@ -181,6 +188,13 @@ const ImageModelDetails = () => {
   const [model, setModel] = useState<Model | null>(null);
   const [isAdvancedExpanded, setIsAdvancedExpanded] = useState(true);
   const [output, setOutput] = useState<string | undefined>();
+  // All image URLs from the current generation (multi-output models return >1).
+  // `output` always mirrors `outputs[0]` — every existing single-image code path
+  // (download/share/copy/JSON view/examples) is untouched and keeps using `output`.
+  const [outputs, setOutputs] = useState<string[]>([]);
+  // Which image the gallery is currently showing — drives download/share so
+  // those actions follow the selected thumbnail instead of always the first.
+  const [selectedOutputIndex, setSelectedOutputIndex] = useState<number>(0);
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const type = "image";
@@ -450,6 +464,8 @@ const ImageModelDetails = () => {
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setOutput("");
+    setOutputs([]);
+    setSelectedOutputIndex(0);
     if (!requireAuth("signin")) return;
 
     const missingInputs: string[] = [];
@@ -663,6 +679,17 @@ const ImageModelDetails = () => {
                     imageUrl = data.url;
                     usageData = data.usage || {};
 
+                    // Multi-output: backend sends `urls` (full list) alongside the
+                    // back-compat single `url` (= urls[0]). Models that still return
+                    // one image just get a 1-element array — no behavior change.
+                    const urls: string[] =
+                      Array.isArray(data.urls) && data.urls.length > 0
+                        ? data.urls
+                        : imageUrl
+                          ? [imageUrl]
+                          : [];
+                    setOutputs(urls);
+
                     // Display preview instantly - use URL directly
                     setOutput(imageUrl);
                     generationSuccess = true;
@@ -731,19 +758,25 @@ const ImageModelDetails = () => {
     }
   };
 
+  // The image download/share/save should act on — the currently selected
+  // gallery thumbnail when there are multiple outputs, else the single output
+  // (unchanged from before this feature existed).
+  const activeOutput =
+    outputs.length > 1 ? (outputs[selectedOutputIndex] ?? outputs[0]) : output;
+
   const handleDownloadImage = () => {
-    if (!output) {
+    if (!activeOutput) {
       toast.error("No output URL provided for download.");
       return;
     }
     try {
       const isExternal =
-        output.startsWith("http") && !output.includes(window.location.host);
+        activeOutput.startsWith("http") && !activeOutput.includes(window.location.host);
       const format = modelSettings?.output_format || "png";
       const filename = `image-output.${format}`;
       const fetchUrl = isExternal
-        ? `/api/download-proxy?url=${encodeURIComponent(output)}&filename=${filename}`
-        : output;
+        ? `/api/download-proxy?url=${encodeURIComponent(activeOutput)}&filename=${filename}`
+        : activeOutput;
 
       const link = document.createElement("a");
       link.href = fetchUrl;
@@ -760,10 +793,10 @@ const ImageModelDetails = () => {
   const handleShareImage = async () => {
     try {
       const isExternal =
-        output.startsWith("http") && !output.includes(window.location.host);
+        activeOutput.startsWith("http") && !activeOutput.includes(window.location.host);
       const proxyUrl = isExternal
-        ? `/api/download-proxy?url=${encodeURIComponent(output)}`
-        : output;
+        ? `/api/download-proxy?url=${encodeURIComponent(activeOutput)}`
+        : activeOutput;
       const response = await fetch(proxyUrl);
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
@@ -1454,7 +1487,7 @@ const ImageModelDetails = () => {
                 <div className="flex items-center gap-2">
                   {output && model.type !== "text" && (
                     <MediaActionsDropdown
-                      output={output}
+                      output={activeOutput}
                       mediaType="image"
                       sourceType="model"
                       modelName={model?.name}
@@ -1539,8 +1572,29 @@ const ImageModelDetails = () => {
                         </ReactMarkdown>
                       </div>
                     ) : (
-                      <div className="relative w-full flex-1 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-500 rounded-xl">
-                        <ImageWithAspectRatio imageSrc={output} />
+                      <div
+                        className={`relative w-full flex-1 flex flex-col animate-in fade-in zoom-in-95 duration-500 rounded-xl ${
+                          outputs.length > 1 ? "overflow-visible" : "overflow-hidden"
+                        }`}
+                      >
+                        {outputs.length > 1 ? (
+                          <>
+                            <ImageGallery
+                              images={outputs}
+                              currentIndex={selectedOutputIndex}
+                              onIndexChange={setSelectedOutputIndex}
+                            />
+                            <ImageWithAspectRatio
+                              imageSrc={output ?? ""}
+                              images={outputs}
+                              initialIndex={selectedOutputIndex}
+                              onIndexChange={setSelectedOutputIndex}
+                              hidePreview
+                            />
+                          </>
+                        ) : (
+                          <ImageWithAspectRatio imageSrc={output} />
+                        )}
                       </div>
                     )
                   ) : (
@@ -1569,6 +1623,7 @@ const ImageModelDetails = () => {
                       {JSON.stringify(
                         {
                           output: output || null,
+                          ...(outputs.length > 1 && { outputs }),
                           type: model.type,
                           timestamp: new Date().toISOString(),
                         },

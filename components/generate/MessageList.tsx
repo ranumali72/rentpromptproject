@@ -418,7 +418,19 @@ export const MessageList = memo(function MessageList({
   hideActionBar = false,
 }: MessageListProps) {
   const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
+  // Set alongside fullscreenImage only when opening from a multi-output
+  // message, so the fullscreen viewer can offer prev/next across every image
+  // from that generation. Null for every single-image open (unchanged behavior).
+  const [fullscreenGallery, setFullscreenGallery] = useState<{
+    images: string[];
+    index: number;
+  } | null>(null);
   const [mounted, setMounted] = useState(false);
+  // Which image is selected in a multi-output message's thumbnail strip,
+  // keyed by message index. Defaults to 0 (first image) when absent.
+  const [selectedMsgImageIndex, setSelectedMsgImageIndex] = useState<
+    Record<number, number>
+  >({});
 
   useEffect(() => {
     setMounted(true);
@@ -748,17 +760,33 @@ export const MessageList = memo(function MessageList({
                 )}
 
                 {/* Enhanced Image Output */}
-                {msg.type === "image" && (
+                {msg.type === "image" && (() => {
+                  // Multi-output: `contentUrls` holds every image (>1 only),
+                  // `content` always mirrors contentUrls[0]. Every existing
+                  // single-image code path below keeps using `content` — this
+                  // just decides what the CURRENTLY SELECTED image is.
+                  const msgUrls =
+                    Array.isArray(msg.contentUrls) && msg.contentUrls.length > 1
+                      ? msg.contentUrls
+                      : null;
+                  const selectedIdx = msgUrls
+                    ? (selectedMsgImageIndex[idx] ?? 0)
+                    : 0;
+                  const activeContent = msgUrls
+                    ? (msgUrls[selectedIdx] ?? msg.content)
+                    : msg.content;
+
+                  return (
                   <div className="space-y-2">
                     {/* Image - Clean without border */}
                     <div className="relative max-w-lg w-full">
                       <AnimatePresence mode="wait">
                         {(() => {
                           const isValidUrl =
-                            msg.content &&
-                            typeof msg.content === "string" &&
-                            (msg.content.startsWith("http") ||
-                              msg.content.startsWith("data:image"));
+                            activeContent &&
+                            typeof activeContent === "string" &&
+                            (activeContent.startsWith("http") ||
+                              activeContent.startsWith("data:image"));
                           return !isValidUrl;
                         })() ? (
                           <motion.div
@@ -779,12 +807,48 @@ export const MessageList = memo(function MessageList({
                             className="relative"
                           >
                             <GeneratedImage
-                              src={msg.content}
-                              onOpenFullscreen={() => setFullscreenImage(msg.content)}
+                              src={activeContent}
+                              onOpenFullscreen={() => {
+                                setFullscreenImage(activeContent);
+                                setFullscreenGallery(
+                                  msgUrls ? { images: msgUrls, index: selectedIdx } : null,
+                                );
+                              }}
                             />
                           </motion.div>
                         )}
                       </AnimatePresence>
+
+                      {/* Multi-output thumbnail strip */}
+                      {msgUrls && (
+                        <div className="flex gap-1.5 mt-2 overflow-x-auto no-scrollbar">
+                          {msgUrls.map((u, i) => (
+                            <button
+                              key={i}
+                              type="button"
+                              onClick={() =>
+                                setSelectedMsgImageIndex((prev) => ({
+                                  ...prev,
+                                  [idx]: i,
+                                }))
+                              }
+                              className={`relative w-14 h-14 shrink-0 rounded-lg overflow-hidden border-2 transition-colors ${
+                                i === selectedIdx
+                                  ? "border-primary"
+                                  : "border-white/10 opacity-80 hover:opacity-100"
+                              }`}
+                              title={`Image ${i + 1}`}
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={u}
+                                alt={`Thumbnail ${i + 1}`}
+                                className="w-full h-full object-cover"
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     {/* Action Bar - All icons on left, icons only */}
@@ -797,7 +861,7 @@ export const MessageList = memo(function MessageList({
                       {/* Copy */}
                       <button
                         onClick={() => {
-                          navigator.clipboard.writeText(msg.content);
+                          navigator.clipboard.writeText(activeContent);
                           toast.success("URL copied!");
                         }}
                         className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
@@ -840,7 +904,7 @@ export const MessageList = memo(function MessageList({
 
                       {/* Pin */}
                       <button
-                        onClick={() => handlePinImage(msg.content)}
+                        onClick={() => handlePinImage(activeContent)}
                         className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
                         title="Pin as input"
                       >
@@ -848,15 +912,19 @@ export const MessageList = memo(function MessageList({
                       </button>
 
                       {/* Download */}
-                      <DownloadButton onDownload={() => handleMessageDownload(msg)} />
+                      <DownloadButton
+                        onDownload={() =>
+                          handleMessageDownload({ ...msg, content: activeContent })
+                        }
+                      />
 
                       {/* Share */}
                       <button
                         onClick={async () => {
                           try {
-                            await shareMediaFile(msg.content, "shared-image.jpg", "AI Generated Image", "Check out this AI generated image!");
+                            await shareMediaFile(activeContent, "shared-image.jpg", "AI Generated Image", "Check out this AI generated image!");
                           } catch {
-                            navigator.clipboard.writeText(msg.content);
+                            navigator.clipboard.writeText(activeContent);
                             toast.success("Link copied!");
                           }
                         }}
@@ -868,7 +936,7 @@ export const MessageList = memo(function MessageList({
 
                       {/* Save */}
                       <SaveMediaButton
-                        output={msg.content}
+                        output={activeContent}
                         mediaType="image"
                         sourceType="model"
                         modelName={msg.modelName}
@@ -890,7 +958,8 @@ export const MessageList = memo(function MessageList({
                       </button>
                     </div>
                   </div>
-                )}
+                  );
+                })()}
 
                 {/* Enhanced Video Output */}
                 {msg.type === "video" && (
@@ -1342,8 +1411,13 @@ export const MessageList = memo(function MessageList({
     {fullscreenImage && (
       <ImageFullScreenViewer
         imageSrc={fullscreenImage}
+        images={fullscreenGallery?.images}
+        initialIndex={fullscreenGallery?.index ?? 0}
         autoOpen={true}
-        onClose={() => setFullscreenImage(null)}
+        onClose={() => {
+          setFullscreenImage(null);
+          setFullscreenGallery(null);
+        }}
       />
     )}
   </>

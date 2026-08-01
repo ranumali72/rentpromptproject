@@ -41,6 +41,9 @@ const ImageWithAspectRatio = dynamic(
     ssr: false,
   },
 );
+const ImageGallery = dynamic(() => import("@/components/ImageGallery"), {
+  ssr: false,
+});
 import Image from "next/image";
 import VideoUploader from "@/components/ui/VideoUploader";
 import {
@@ -96,6 +99,10 @@ const RentForm = ({
   onFormInteraction,
 }: RentFormProps) => {
   const [output, setOutput] = useState<string | undefined>();
+  // All image URLs for a multi-output run (num_images > 1). `output` always
+  // mirrors `outputs[0]` — every existing single-image code path is untouched.
+  const [outputs, setOutputs] = useState<string[]>([]);
+  const [selectedOutputIndex, setSelectedOutputIndex] = useState(0);
   const [data, setData] = useState<string | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
@@ -490,6 +497,8 @@ const RentForm = ({
   const handleOnSubmit = async (e: any) => {
     if (e && e.preventDefault) e.preventDefault();
     setOutput("");
+    setOutputs([]);
+    setSelectedOutputIndex(0);
 
     // Save state before auth check (in case of OAuth redirect)
     saveFormState(true);
@@ -766,16 +775,35 @@ const RentForm = ({
           setOutput(runResponse.output);
         } else {
           const imageUrl = runResponse.output?.Url;
-          const responseimage = await fetch(imageUrl);
+          // Multi-output: /api/run/:id includes `urls` (every returned image)
+          // when there's more than one — falls back to the single imageUrl
+          // otherwise, so any model still returning one image is unaffected.
+          const allImageUrls: string[] =
+            Array.isArray(runResponse.urls) && runResponse.urls.length > 0
+              ? runResponse.urls
+              : imageUrl
+                ? [imageUrl]
+                : [];
+          setSelectedOutputIndex(0);
 
-          const blob = await responseimage.blob();
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            const base64Image = reader.result as string;
-            setOutput(base64Image);
-          };
-          reader.readAsDataURL(blob);
-          setOutput(runResponse.output.imageUrl);
+          if (allImageUrls.length > 0) {
+            const converted = await Promise.all(
+              allImageUrls.map(async (u) => {
+                try {
+                  const b = await (await fetch(u)).blob();
+                  return await new Promise<string>((resolve) => {
+                    const r = new FileReader();
+                    r.onloadend = () => resolve(r.result as string);
+                    r.readAsDataURL(b);
+                  });
+                } catch {
+                  return u;
+                }
+              }),
+            );
+            setOutputs(converted);
+            setOutput(converted[0]);
+          }
           setData(runResponse.output.imageUrl);
         }
       }
@@ -1169,11 +1197,16 @@ const RentForm = ({
     return "png"; // Global fallback
   };
 
+  // The image download/share should act on — the currently selected gallery
+  // thumbnail when there are multiple outputs, else the single output (unchanged).
+  const activeOutput =
+    outputs.length > 1 ? (outputs[selectedOutputIndex] ?? outputs[0]) : output;
+
   const handleDownloadImage = async () => {
     setSpinLoading(true);
-    if (output) {
+    if (activeOutput) {
       try {
-        const response = await axios.get(output, { responseType: "blob" });
+        const response = await axios.get(activeOutput, { responseType: "blob" });
         const blob = new Blob([response.data], {
           type: response.headers["content-type"] || "image/png",
         });
@@ -1202,7 +1235,7 @@ const RentForm = ({
 
   const handleShareImage = async () => {
     try {
-      const response = await fetch(output); // output is the image src
+      const response = await fetch(activeOutput); // active image src
       const blob = await response.blob();
       const file = new File([blob], "shared-image.jpg", { type: blob.type });
 
@@ -1376,7 +1409,7 @@ const RentForm = ({
 
   return (
     <div className="space-y-6 p-4 sm:p-6 min-h-[530px] ">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] items-stretch">
+      <div className="grid gap-6 min-w-0 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] items-stretch">
         <form
           ref={formRef}
           className="
@@ -2191,7 +2224,7 @@ const RentForm = ({
           </div>
         </form>
 
-        <div className="flex h-full flex-col rounded-2xl border-2 border-border bg-card/40 p-4 sm:p-6 shadow-sm md:border md:border-border/60">
+        <div className="flex h-full min-w-0 flex-col rounded-2xl border-2 border-border bg-card/40 p-4 sm:p-6 shadow-sm md:border md:border-border/60">
           <div className="flex items-start justify-between">
             <div>
               <h3 className="text-xl font-semibold text-foreground">
@@ -2324,13 +2357,13 @@ const RentForm = ({
                 ) : null}
 
                 {rapp.modelType === "image" ? (
-                  <div className="rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
+                  <div className="min-w-0 overflow-x-hidden rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
                     <div className="mb-4 flex items-center justify-between">
                       <h4 className="text-base font-semibold text-foreground">
                         Image Output
                       </h4>
                       <MediaActionsDropdown
-                        output={output}
+                        output={activeOutput}
                         mediaType="image"
                         sourceType="ai-apps"
                         modelName={rapp?.name}
@@ -2338,13 +2371,34 @@ const RentForm = ({
                         onShare={handleShareImage}
                       />
                     </div>
-                    <ImageWithAspectRatio
-                      imageSrc={output}
-                      originalFormat={
-                        (rapp?.settings?.output_format as string) ||
-                        getDefaultOutputFormat(rapp.model)
-                      }
-                    />
+                    {outputs.length > 1 ? (
+                      <>
+                        <ImageGallery
+                          images={outputs}
+                          currentIndex={selectedOutputIndex}
+                          onIndexChange={setSelectedOutputIndex}
+                        />
+                        <ImageWithAspectRatio
+                          imageSrc={output ?? ""}
+                          images={outputs}
+                          initialIndex={selectedOutputIndex}
+                          onIndexChange={setSelectedOutputIndex}
+                          hidePreview
+                          originalFormat={
+                            (rapp?.settings?.output_format as string) ||
+                            getDefaultOutputFormat(rapp.model)
+                          }
+                        />
+                      </>
+                    ) : (
+                      <ImageWithAspectRatio
+                        imageSrc={output}
+                        originalFormat={
+                          (rapp?.settings?.output_format as string) ||
+                          getDefaultOutputFormat(rapp.model)
+                        }
+                      />
+                    )}
                   </div>
                 ) : null}
 
