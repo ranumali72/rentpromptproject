@@ -54,9 +54,23 @@ function normalizeGamePlayer(raw: any, isGuest: boolean) {
   }
 }
 
-function GameStatsInlineView({ range }: { range: string }) {
+type GamePlayerType = 'all' | 'guests' | 'logged-in'
+
+const GAME_PLAYER_TYPE_OPTIONS: { key: GamePlayerType; label: string }[] = [
+  { key: 'all', label: 'All Players' },
+  { key: 'logged-in', label: 'Logged-in' },
+  { key: 'guests', label: 'Guests' },
+]
+
+function GameStatsInlineView({ range, playerType, onPlayerTypeChange, onRowsChange }: {
+  range: string
+  playerType: GamePlayerType
+  onPlayerTypeChange: (type: GamePlayerType) => void
+  onRowsChange?: (rows: ReturnType<typeof normalizeGamePlayer>[]) => void
+}) {
   const [rows, setRows] = useState<ReturnType<typeof normalizeGamePlayer>[]>([])
   const [loading, setLoading] = useState(true)
+  const [searchTerm, setSearchTerm] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -67,33 +81,105 @@ function GameStatsInlineView({ range }: { range: string }) {
         if (cancelled) return
         const guests = Array.isArray(data?.guests?.docs) ? data.guests.docs.map((r: any) => normalizeGamePlayer(r, true)) : []
         const loggedIn = Array.isArray(data?.loggedIn?.docs) ? data.loggedIn.docs.map((r: any) => normalizeGamePlayer(r, false)) : []
-        setRows([...guests, ...loggedIn].sort((a, b) => b.totalCoins - a.totalCoins))
+        const merged = [...guests, ...loggedIn].sort((a, b) => b.totalCoins - a.totalCoins)
+        setRows(merged)
+        onRowsChange?.(merged)
       })
       .catch(() => {})
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [range])
+
+  const visibleRows = useMemo(() => {
+    const byType = playerType === 'all' ? rows : rows.filter(r => playerType === 'guests' ? r.isGuest : !r.isGuest)
+    if (!searchTerm) return byType
+    const q = searchTerm.toLowerCase()
+    return byType.filter(r => r.name.toLowerCase().includes(q))
+  }, [rows, playerType, searchTerm])
+
+  const filterBar = (
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex gap-2 px-1">
+        {GAME_PLAYER_TYPE_OPTIONS.map(opt => (
+          <button
+            key={opt.key}
+            onClick={() => onPlayerTypeChange(opt.key)}
+            className={cn(
+              "rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+              playerType === opt.key
+                ? "border-primary bg-primary/10 text-primary"
+                : "border-border text-muted-foreground hover:text-foreground"
+            )}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+      <div className="relative w-full sm:w-60">
+        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+        <Input
+          placeholder="Search records..."
+          className="pl-9 h-9 text-sm"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+    </div>
+  )
 
   if (loading) {
     return (
-      <div className="space-y-3 p-4">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="flex items-center gap-4 animate-pulse">
-            <div className="w-8 h-8 rounded-full bg-muted" />
-            <div className="h-4 flex-1 bg-muted rounded" />
-            <div className="h-4 w-16 bg-muted rounded" />
-          </div>
-        ))}
+      <div className="space-y-3">
+        {filterBar}
+        <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-muted/50 text-xs uppercase text-muted-foreground">
+                <th className="px-4 py-3 text-left w-[300px]">Player</th>
+                <th className="px-4 py-3 text-center">Games Played</th>
+                <th className="px-4 py-3 text-center">Streak</th>
+                <th className="px-4 py-3 text-center">Weekly Won</th>
+                <th className="px-4 py-3 text-center">Total Won</th>
+                <th className="px-4 py-3 text-center">Rank</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <tr key={i}>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 flex-shrink-0" />
+                      <Skeleton className="h-4 w-32 bg-slate-200 dark:bg-slate-700" />
+                    </div>
+                  </td>
+                  <td className="px-4 py-3"><Skeleton className="h-4 w-10 mx-auto bg-slate-200 dark:bg-slate-700" /></td>
+                  <td className="px-4 py-3"><Skeleton className="h-4 w-10 mx-auto bg-slate-200 dark:bg-slate-700" /></td>
+                  <td className="px-4 py-3"><Skeleton className="h-4 w-12 mx-auto bg-slate-200 dark:bg-slate-700" /></td>
+                  <td className="px-4 py-3"><Skeleton className="h-4 w-12 mx-auto bg-slate-200 dark:bg-slate-700" /></td>
+                  <td className="px-4 py-3"><Skeleton className="h-4 w-14 mx-auto bg-slate-200 dark:bg-slate-700" /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     )
   }
 
-  if (rows.length === 0) {
-    return <div className="py-16 text-center text-muted-foreground text-sm">No game data yet</div>
+  if (visibleRows.length === 0) {
+    return (
+      <div className="space-y-3">
+        {filterBar}
+        <div className="py-16 text-center text-muted-foreground text-sm">No game data yet</div>
+      </div>
+    )
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div className="space-y-3">
+      {filterBar}
+      <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="bg-muted/50 text-xs uppercase text-muted-foreground">
@@ -106,7 +192,7 @@ function GameStatsInlineView({ range }: { range: string }) {
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
-          {rows.map((row, idx) => (
+          {visibleRows.map((row, idx) => (
             <tr key={row.id || idx} className="hover:bg-muted/30 transition-colors">
               <td className="px-4 py-3">
                 <div className="flex items-center gap-3">
@@ -151,7 +237,8 @@ function GameStatsInlineView({ range }: { range: string }) {
           ))}
         </tbody>
       </table>
-      <div className="text-xs text-muted-foreground text-center py-3">Showing {rows.length} players</div>
+      <div className="text-xs text-muted-foreground text-center py-3">Showing {visibleRows.length} players</div>
+      </div>
     </div>
   )
 }
@@ -1293,6 +1380,45 @@ function BountyExportButton({ subTab, range, hasData = true }: { subTab: 'listin
   )
 }
 
+function GameStatsExportButton({ rows, playerType, range }: { rows: ReturnType<typeof normalizeGamePlayer>[]; playerType: GamePlayerType; range: string }) {
+  const filtered = playerType === 'all' ? rows : rows.filter(r => playerType === 'guests' ? r.isGuest : !r.isGuest)
+
+  const handleExport = () => {
+    if (!filtered.length) return
+    const headers = ['Name', 'Type', 'Games Played', 'Streak', 'Weekly Won', 'Total Won', 'Rank']
+    const csvRows = filtered.map(r => [
+      `"${(r.name || '').replace(/"/g, '""')}"`,
+      r.isGuest ? 'Guest' : 'Logged-in',
+      r.totalGamesPlayed,
+      r.currentStreak,
+      r.weeklyCoins,
+      r.totalCoins,
+      r.rank,
+    ])
+    const csvContent = [headers, ...csvRows].map(row => row.join(',')).join('\n')
+    const blob = new Blob(["﻿" + csvContent], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement('a')
+    const url = URL.createObjectURL(blob)
+    link.href = url
+    link.download = `game_stats_${playerType}_${range}_${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+  }
+
+  return (
+    <Button
+      variant="outline"
+      onClick={handleExport}
+      disabled={!filtered.length}
+      className="flex items-center gap-2 h-12 bg-card text-base font-medium border border-border/50 hover:bg-muted/50 transition-colors"
+    >
+      <Download className="w-4 h-4" /> Export CSV
+    </Button>
+  )
+}
+
 // ── Coupon Analytics Inline View ─────────────────────────────────────────────
 
 const COUPON_CATEGORY_LABEL: Record<string, string> = {
@@ -1579,6 +1705,13 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     const [bountySubTab, setBountySubTab] = useState<'listings' | 'hunters' | 'guests' | 'logged-in'>('listings')
     const [hasBountyData, setHasBountyData] = useState(false)
 
+    // Game Stats player-type filter (All / Logged-in / Guests) lifted here so the
+    // header's Export CSV button can export exactly what's on screen
+    const [gamePlayerType, setGamePlayerType] = useState<GamePlayerType>(
+        (searchParams.get('playerType') as GamePlayerType) || 'all'
+    )
+    const [gameRows, setGameRows] = useState<ReturnType<typeof normalizeGamePlayer>[]>([])
+
     // Sort State
     const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: 'asc' | 'desc' }>({ key: 'value', direction: 'desc' })
 
@@ -1645,7 +1778,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
             case 'creators': 
                 return <AdminPerformanceList data={creatorsData?.pages.flatMap(p => p.docs) || []} type="creators" onLoadMore={fetchCreators} hasMore={hasNextCreators} isLoading={creatorsLoading} isFetchingNextPage={isFetchingCreatorsNext} {...commonProps} />
             case 'gamers':
-                return <GameStatsInlineView range={dateRange} />
+                return <GameStatsInlineView range={dateRange} playerType={gamePlayerType} onPlayerTypeChange={setGamePlayerType} onRowsChange={setGameRows} />
             case 'referrers': 
                 return <AdminPerformanceList data={referrersData?.pages.flatMap(p => p.docs) || []} type="referrers" onLoadMore={fetchReferrers} hasMore={hasNextReferrers} isLoading={referrersLoading} isFetchingNextPage={isFetchingReferrersNext} {...commonProps} />
             case 'referral_details':
@@ -1846,6 +1979,8 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                 <BountyExportButton subTab={bountySubTab} range={dateRange} hasData={hasBountyData} />
                             ) : activeTab === 'orders' ? (
                                 <ExportOrdersButton dateRange={dateRange} isAdmin={true} />
+                            ) : activeTab === 'gamers' ? (
+                                <GameStatsExportButton rows={gameRows} playerType={gamePlayerType} range={dateRange} />
                             ) : (activeTab !== 'search' && activeTab !== 'coupons') ? (
                                 <ExportAnalyticsButton type={activeTab} dateRange={dateRange} />
                             ) : null}

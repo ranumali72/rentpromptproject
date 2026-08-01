@@ -216,7 +216,7 @@ export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) 
             <PlayersTable rows={guestRows} isLoading={false} />
             {!isLoading && (
               <div className="border-t bg-muted/20 p-2 text-center">
-                <Link href="/dashboard/analytics/admin/ai-games/guests" className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline">
+                <Link href={`/dashboard/analytics/admin/view/top-gamers?range=${dateRange}&playerType=guests`} className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline">
                   See Full List →
                 </Link>
               </div>
@@ -226,7 +226,7 @@ export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) 
             <PlayersTable rows={loggedRows} isLoading={false} />
             {!isLoading && (
               <div className="border-t bg-muted/20 p-2 text-center">
-                <Link href="/dashboard/analytics/admin/ai-games/logged-in" className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline">
+                <Link href={`/dashboard/analytics/admin/view/top-gamers?range=${dateRange}&playerType=logged-in`} className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline">
                   See Full List →
                 </Link>
               </div>
