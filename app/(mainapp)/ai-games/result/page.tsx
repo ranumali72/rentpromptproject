@@ -89,14 +89,18 @@ export default function GameResultPage() {
           className="flex flex-col md:flex-row items-center justify-between gap-4"
         >
           {/* Left: Back + Title */}
-          <div className="flex items-center gap-3">
-            <BackButton fallbackUrl="/ai-games/say-what-you-see" className="border-white/10 bg-white/5 hover:bg-white/10" />
-            <div className="bg-violet-500/10 border border-violet-500/20 rounded-full p-3">
-              <Gamepad2 className="w-7 h-7 text-violet-400" />
+          <div className="flex items-center gap-2 sm:gap-3 w-full md:w-auto">
+            <BackButton
+              file="ai-games"
+              fallbackUrl="/ai-games/say-what-you-see"
+              className="border-white/10 bg-white/5 hover:bg-white/10 flex-shrink-0"
+            />
+            <div className="bg-violet-500/10 border border-violet-500/20 rounded-full p-2 sm:p-3 flex-shrink-0">
+              <Gamepad2 className="w-5 h-5 sm:w-7 sm:h-7 text-violet-400" />
             </div>
-            <div>
-              <h1 className="text-2xl font-black text-white">Round Complete!</h1>
-              <p className="text-sm text-[hsl(var(--muted-foreground))]">Here's how you did</p>
+            <div className="min-w-0">
+              <h1 className="text-lg sm:text-2xl font-black text-white truncate">Round Complete!</h1>
+              <p className="text-xs sm:text-sm text-[hsl(var(--muted-foreground))] truncate">Here's how you did</p>
             </div>
           </div>
 

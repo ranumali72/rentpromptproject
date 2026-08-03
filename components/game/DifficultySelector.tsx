@@ -268,7 +268,7 @@ export default function DifficultySelector() {
             <div className="bg-black/40 border border-white/10 rounded-full px-4 py-2 inline-flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span className="text-white font-semibold">{playingNow ?? '—'}</span>
-              <span className="text-gray-300">playing now</span>
+              <span className="text-gray-300">playing nototalJoulesw</span>
             </div>
            
             <div className="bg-black/40 border border-white/10 rounded-full px-4 py-2 inline-flex items-center gap-2">

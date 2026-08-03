@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { surprisePromptsData } from "./surprisePromptsData";
 import { ModelDropdown } from "./ModelDropdown";
+import { useVoiceInput } from "@/hooks/useVoiceInput";
 import FullScreenImageEditor from "@/components/ImageWithAspectRatio";
 import ImageFullScreenViewer from "@/components/ImageFullScreenViewer";
 import Image from "next/image";
@@ -82,6 +83,10 @@ export interface ChatTurn {
     string,
     {
       url?: string;
+      // Every image URL this model returned (multi-output models, e.g.
+      // num_images > 1). `url` always mirrors `urls[0]` — undefined/1-element
+      // for every model that returns a single image.
+      urls?: string[];
       loading: boolean;
       error?: string;
       prompt?: string;
@@ -100,8 +105,19 @@ const MultiModelInterface = () => {
   const [results, setResults] = useState<
     Record<
       string,
-      { url?: string; loading: boolean; error?: string; prompt?: string }
+      {
+        url?: string;
+        urls?: string[];
+        loading: boolean;
+        error?: string;
+        prompt?: string;
+      }
     >
+  >({});
+  // Per-card selected thumbnail index for multi-output results, keyed by
+  // `${turnId}-${modelId}`. Defaults to 0 (first image) when absent.
+  const [selectedResultIndex, setSelectedResultIndex] = useState<
+    Record<string, number>
   >({});
   const [chatHistory, setChatHistory] = useState<ChatTurn[]>([]);
   const [currentChatId, setCurrentChatId] = useState<string | null>(null); // Track current conversation for appending messages
@@ -121,11 +137,16 @@ const MultiModelInterface = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  // Set alongside previewImage only when expanding a multi-output card, so the
+  // fullscreen viewer offers prev/next across every image that model returned.
+  const [previewGallery, setPreviewGallery] = useState<{
+    images: string[];
+    index: number;
+  } | null>(null);
 
   // New engagement states for enhanced features
-  const [isListening, setIsListening] = useState(false);
   const [isEnhancing, setIsEnhancing] = useState(false);
-  const recognitionRef = useRef<any>(null);
+  const voiceBaseTextRef = useRef("");
   const abortControllerRef = useRef<AbortController | null>(null);
 
   // History sidebar state
@@ -720,6 +741,7 @@ const MultiModelInterface = () => {
   };
 
   const handleGenerate = async () => {
+    if (isListening) stopListening();
     if (!prompt.trim()) {
       toast.error("Please enter a prompt");
       return;
@@ -999,6 +1021,14 @@ const MultiModelInterface = () => {
                 }
 
                 const imageUrl = result.output?.Url;
+                // Multi-output: backend includes `urls` (every returned image)
+                // when there's more than one — falls back to the single
+                // imageUrl otherwise, so a model still returning one image is
+                // unaffected.
+                const imageUrls: string[] | undefined =
+                  Array.isArray(result.urls) && result.urls.length > 0
+                    ? result.urls
+                    : undefined;
                 if (imageUrl) {
                   // Track this as a model we actually received (for deduction)
                   // Only send modelId — backend fetches price from DB (security fix)
@@ -1018,6 +1048,7 @@ const MultiModelInterface = () => {
                               ...turn.results[model.id],
                               loading: false,
                               url: imageUrl, // Store URL directly
+                              ...(imageUrls && { urls: imageUrls }),
                             },
                           },
                         };
@@ -1728,68 +1759,29 @@ const MultiModelInterface = () => {
     }
   };
 
-  // Voice Input Handler
+  // Voice Input Handler - click to start, click again to stop
+  const {
+    isListening,
+    startListening,
+    stopListening,
+    isSupported: voiceSupported,
+  } = useVoiceInput({
+    onTranscript: (text) =>
+      setPrompt(voiceBaseTextRef.current ? `${voiceBaseTextRef.current} ${text}` : text),
+    onError: (err) => toast.error(err),
+  });
+
   const handleVoiceInput = () => {
-    if (!("webkitSpeechRecognition" in window)) {
+    if (!voiceSupported) {
       toast.error("Voice input is not supported in this browser.");
       return;
     }
-
-    // If already listening, stop it properly
     if (isListening) {
-      if (recognitionRef.current) {
-        recognitionRef.current.stop();
-        recognitionRef.current = null;
-      }
-      setIsListening(false);
+      stopListening();
       return;
     }
-
-    const recognition = new (window as any).webkitSpeechRecognition();
-    recognitionRef.current = recognition;
-
-    recognition.continuous = false;
-    recognition.interimResults = true;
-    recognition.lang = "en-US";
-
-    recognition.onstart = () => {
-      setIsListening(true);
-      toast.info("Listening... Click again to stop.");
-    };
-
-    recognition.onresult = (event: any) => {
-      let finalTranscript = "";
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
-        if (event.results[i].isFinal) {
-          finalTranscript += event.results[i][0].transcript;
-        }
-      }
-
-      if (finalTranscript) {
-        setPrompt((prev) => {
-          const trimmed = prev.trim();
-          return trimmed ? trimmed + " " + finalTranscript : finalTranscript;
-        });
-      }
-    };
-
-    recognition.onerror = (event: any) => {
-      console.error("Speech recognition error", event.error);
-      setIsListening(false);
-      recognitionRef.current = null;
-      if (event.error === "no-speech") {
-        toast.info("No speech detected. Try again.");
-      } else {
-        toast.error("Voice input failed: " + event.error);
-      }
-    };
-
-    recognition.onend = () => {
-      setIsListening(false);
-      recognitionRef.current = null;
-    };
-
-    recognition.start();
+    voiceBaseTextRef.current = prompt.trim();
+    startListening();
   };
 
   // Magic Prompt Handler - Enhance prompt with AI
@@ -3138,6 +3130,16 @@ const MultiModelInterface = () => {
                     {Object.entries(turn.results).map(([modelId, result]) => {
                       // Find the model info from the models array
                       const model = models.find((m) => m.id === modelId);
+                      const cardKey = `${turn.id}-${modelId}`;
+                      const hasMultipleOutputs = (result.urls?.length ?? 0) > 1;
+                      const activeIdx = hasMultipleOutputs
+                        ? (selectedResultIndex[cardKey] ?? 0)
+                        : 0;
+                      // The image actions/expand should act on — the selected
+                      // thumbnail for multi-output results, else the single url.
+                      const activeUrl = hasMultipleOutputs
+                        ? (result.urls![activeIdx] ?? result.url)
+                        : result.url;
 
                       // Extract model name from fallback ID if model not found
                       let modelName = model?.name;
@@ -3261,7 +3263,14 @@ const MultiModelInterface = () => {
                             ) : result.url ? (
                               <>
                                 <button
-                                  onClick={() => setPreviewImage(result.url!)}
+                                  onClick={() => {
+                                    setPreviewImage(activeUrl!);
+                                    setPreviewGallery(
+                                      hasMultipleOutputs
+                                        ? { images: result.urls!, index: activeIdx }
+                                        : null,
+                                    );
+                                  }}
                                   title="Expand"
                                   className="
                                     absolute top-2 right-2 z-10
@@ -3275,7 +3284,7 @@ const MultiModelInterface = () => {
                                 </button>
 
                                 <Image
-                                  src={result.url}
+                                  src={activeUrl!}
                                   alt="Generated Image"
                                   fill
                                   className="object-contain"
@@ -3283,11 +3292,46 @@ const MultiModelInterface = () => {
                                   unoptimized
                                   onError={(e) => {
                                     console.error("❌ Image failed to load:", {
-                                      url: result.url,
+                                      url: activeUrl,
                                       error: e,
                                     });
                                   }}
                                 />
+
+                                {/* Multi-output thumbnail strip — only for models
+                                    that returned more than one image */}
+                                {hasMultipleOutputs && (
+                                  <div className="absolute bottom-2 left-2 right-2 z-10 flex gap-1.5 overflow-x-auto no-scrollbar">
+                                    {result.urls!.map((u, i) => (
+                                      <button
+                                        key={i}
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setSelectedResultIndex((prev) => ({
+                                            ...prev,
+                                            [cardKey]: i,
+                                          }));
+                                        }}
+                                        className={cn(
+                                          "relative w-9 h-9 shrink-0 rounded-md overflow-hidden border-2 transition-colors bg-background/80 backdrop-blur",
+                                          i === activeIdx
+                                            ? "border-primary"
+                                            : "border-transparent opacity-80 hover:opacity-100",
+                                        )}
+                                        title={`Image ${i + 1}`}
+                                      >
+                                        <Image
+                                          src={u}
+                                          alt={`Thumbnail ${i + 1}`}
+                                          fill
+                                          className="object-cover"
+                                          unoptimized
+                                        />
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
                               </>
                             ) : null}
                           </div>
@@ -3372,7 +3416,7 @@ const MultiModelInterface = () => {
                                 {/* Copy */}
                                 <button
                                   onClick={() => {
-                                    navigator.clipboard.writeText(result.url!);
+                                    navigator.clipboard.writeText(activeUrl!);
                                     toast.success("Image URL copied!");
                                   }}
                                   className="p-1.5 hover:bg-muted rounded-md transition-colors"
@@ -3383,7 +3427,7 @@ const MultiModelInterface = () => {
 
                                 {/* Regenerate */}
                                 <button
-                                  onClick={() => handleUseAsInput(result.url!)}
+                                  onClick={() => handleUseAsInput(activeUrl!)}
                                   className="p-1.5 hover:bg-muted rounded-md transition-colors"
                                   title="Add as an input"
                                 >
@@ -3394,7 +3438,7 @@ const MultiModelInterface = () => {
                                 <button
                                   onClick={() =>
                                     handleDownloadImage(
-                                      result.url!,
+                                      activeUrl!,
                                       modelName || "image",
                                     )
                                   }
@@ -3406,7 +3450,7 @@ const MultiModelInterface = () => {
 
                                 {/* Save */}
                                 <SaveMediaButton
-                                  output={result.url!}
+                                  output={activeUrl!}
                                   mediaType="image"
                                   sourceType="model"
                                   modelName={modelName || "Unknown"}
@@ -3418,7 +3462,7 @@ const MultiModelInterface = () => {
 
                                 {/* Share */}
                                 <button
-                                  onClick={() => handleShareImage(result.url!)}
+                                  onClick={() => handleShareImage(activeUrl!)}
                                   className="p-1.5 hover:bg-muted rounded-md transition-colors"
                                   title="Share"
                                 >
@@ -3616,8 +3660,13 @@ const MultiModelInterface = () => {
         {previewImage && (
           <ImageFullScreenViewer
             imageSrc={previewImage}
+            images={previewGallery?.images}
+            initialIndex={previewGallery?.index ?? 0}
             autoOpen={true}
-            onClose={() => setPreviewImage(null)}
+            onClose={() => {
+              setPreviewImage(null);
+              setPreviewGallery(null);
+            }}
           />
         )}
 
