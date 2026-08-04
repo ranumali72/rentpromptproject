@@ -227,7 +227,7 @@ export default function DailyChallengePage() {
             <span className="text-sm font-medium text-violet-300">One Image Challenge · Hard</span>
           </div>
           <h1 className="mb-4 text-4xl font-black tracking-tight md:text-6xl">
-            Daily <span className="bg-gradient-to-r from-violet-400 to-fuchsia-500 bg-clip-text text-transparent">Image Challenge</span>
+            Daily <span className="text-secondary-foreground">Image Challenge</span>
           </h1>
           <p className="mx-auto max-w-2xl text-lg text-[hsl(var(--muted-foreground))]">
             Everyone gets the <span className="font-semibold text-white">same image</span> today. Write the prompt that recreates it best.
