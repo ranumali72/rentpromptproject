@@ -281,6 +281,9 @@ export default function DailyChallengePage() {
             </div>
           )}
         </div>
+        <p className="-mt-6 mb-8 text-center text-xs text-gray-500">
+          Top 3 finishers need a match score of at least 60% to receive their prize.
+        </p>
 
         {/* Main: play card + leaderboard side-by-side on desktop */}
         <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
