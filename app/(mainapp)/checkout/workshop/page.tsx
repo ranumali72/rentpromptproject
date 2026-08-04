@@ -6,11 +6,11 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
 import AcademyFooter from "@/components/academy/AcademyFooter";
-import { track } from "@/lib/analytics";
+import { trackCheckoutStarted } from "@/lib/analytics";
+import { attributionPayload } from "@/lib/attribution";
 
 const WorkshopCheckout = () => {
   const searchParams = useSearchParams();
-  React.useEffect(() => { track('CHECKOUT_STARTED', { purchase_type: 'workshop' }) }, []);
   const [couponCode, setCouponCode] = useState<string>("");
   const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
   const [couponLoading, setCouponLoading] = useState<boolean>(false);
@@ -33,6 +33,19 @@ const WorkshopCheckout = () => {
     setOriginalAmount(amount);
     setFinalAmount(amount);
   }, [packageAmount]);
+
+  // One InitiateCheckout per workshop per session (the enroll modal used to fire
+  // a second one). content_ids is the shared catalogue id, not the Payload id,
+  // so it matches what the backend sends for Purchase.
+  React.useEffect(() => {
+    if (!packageId || !originalAmount) return;
+    trackCheckoutStarted(`workshop:${packageId}`, {
+      purchase_type: 'workshop',
+      value: originalAmount,
+      item_name: packageName ?? undefined,
+      contentIds: ['workshop_ai_income_2hr'],
+    });
+  }, [packageId, originalAmount, packageName]);
 
   // Validate coupon code
   const validateCoupon = async () => {
@@ -143,7 +156,8 @@ const WorkshopCheckout = () => {
               name: userName,
               email: userEmail,
               phone: userPhone,
-              couponCode: appliedCoupon?.code || null
+              couponCode: appliedCoupon?.code || null,
+              ...attributionPayload(),
             }),
           }
         );

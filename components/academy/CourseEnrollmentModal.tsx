@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { attributionPayload } from "@/lib/attribution";
 
 // Zod validator for course enrollment
 const CourseEnrollValidator = z.object({
@@ -195,6 +196,7 @@ const CourseEnrollmentModal: React.FC<CourseEnrollmentModalProps> = ({
             phone: cleanPhone,
             source: actionType,
             couponCode: appliedCoupon ? couponCode : undefined,
+            ...attributionPayload(),
           }),
         }
       );

@@ -10,7 +10,7 @@ const cabin = localFont({
   fallback: ["system-ui", "sans-serif"],
 });
 import { Toaster } from "sonner";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
 import LayoutWrapper from "@/components/main/LayoutWrapper";
 import TopLoadingBar from "@/components/topLoadingBar";
@@ -89,6 +89,24 @@ function getSeedUserFromCookie() {
   } catch {
     return null;
   }
+}
+
+// Internal QA exclusion, decided on the server so staff addresses never ship in
+// the client bundle. Mirrors isTrackingExcluded() in the backend's meta-capi.ts.
+// The IP check matters because QA usually tests logged OUT, where there is no
+// email to match and the email rule alone would let every PageView through.
+function isTrackingExcluded(email?: string | null): boolean {
+  const list = (raw?: string) =>
+    (raw || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+
+  const ip = headers().get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (ip && list(process.env.ANALYTICS_EXCLUDED_IPS).includes(ip.toLowerCase())) return true;
+
+  if (!email) return false;
+  const e = email.trim().toLowerCase();
+  if (list(process.env.ANALYTICS_EXCLUDED_EMAILS).includes(e)) return true;
+  const domain = e.split("@")[1];
+  return !!domain && list(process.env.ANALYTICS_EXCLUDED_EMAIL_DOMAINS).includes(domain);
 }
 
 export default function RootLayout({
@@ -244,7 +262,7 @@ export default function RootLayout({
             </Script>
 
             {/* ✅ Facebook Pixel with advanced matching */}
-            <MetaPixel email={user?.email} />
+            {!isTrackingExcluded(user?.email) && <MetaPixel email={user?.email} />}
           </>
         )}
 

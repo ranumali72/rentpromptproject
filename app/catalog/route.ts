@@ -7,7 +7,8 @@ import { NextResponse } from "next/server";
 // standalone HTML below with nothing else injected. Kept out of the sitemap
 // and disallowed in robots.ts; noindex is also set here directly (header +
 // meta tag) since layout.tsx's metadata never reaches a Route Handler.
-export const dynamic = "force-static";
+// Hourly-cached so prices can refresh from the live records — see withLivePrices().
+export const revalidate = 3600;
 
 // content id = the permanent Payload product.id, which is also set as this
 // item's Content ID (retailer_id) in the Meta Commerce Manager catalogue —
@@ -46,11 +47,11 @@ const items: CatalogItem[] = [
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "1579238653222915";
 const isProd = process.env.SERVER_ENV === "prod";
 
-function buildHtml(): string {
-  const itemsJson = JSON.stringify(items);
+function buildHtml(list: CatalogItem[]): string {
+  const itemsJson = JSON.stringify(list);
 
   // Preload first 4 images to make landing page open extremely fast (LCP optimization)
-  const preloadTags = items.slice(0, 4).map(it => 
+  const preloadTags = list.slice(0, 4).map(it => 
     `<link rel="preload" as="image" href="${it.img}">`
   ).join('\n');
 
@@ -79,6 +80,52 @@ function buildHtml(): string {
     </script>
     <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${PIXEL_ID}&ev=PageView&noscript=1" alt="" /></noscript>`
     : "";
+
+  // Not env-gated — this feeds the order record, not just analytics.
+  const attributionHead = `
+    <script>
+      // Attribution capture, inlined: this is the ad's landing URL, so fbclid
+      // and utm_* exist here and nowhere else, and a Route Handler never mounts
+      // the React tree that would otherwise run lib/attribution.ts.
+      // Same \`rp_attr\` cookie and shape — keep the two in step.
+      (function () {
+        try {
+          var q = new URLSearchParams(window.location.search);
+          var pick = function (k) {
+            var v = q.get(k);
+            if (!v) return undefined;
+            v = v.trim().slice(0, 300);
+            return v.length ? v : undefined;
+          };
+          var a = {
+            utmSource: pick('utm_source'),
+            utmMedium: pick('utm_medium'),
+            utmCampaign: pick('utm_campaign'),
+            utmContent: pick('utm_content'),
+            utmTerm: pick('utm_term'),
+            fbclid: pick('fbclid'),
+            gclid: pick('gclid')
+          };
+          var hasMarker = Object.keys(a).some(function (k) { return a[k]; });
+          if (!hasMarker) return;
+          a.touchAt = Date.now();
+          if (a.fbclid) a.fbclidAt = a.touchAt;
+          a.referrer = (document.referrer || '').slice(0, 300) || undefined;
+          var sp = new URLSearchParams(window.location.search);
+          ['email','userEmail','phone','userPhone','token','dt','password','otp']
+            .forEach(function (k) { sp.delete(k); });
+          var sq = sp.toString();
+          a.landingPage = (window.location.pathname + (sq ? '?' + sq : '')).slice(0, 300);
+
+          var compact = {};
+          Object.keys(a).forEach(function (k) { if (a[k]) compact[k] = a[k]; });
+
+          var secure = window.location.protocol === 'https:' ? '; Secure' : '';
+          document.cookie = 'rp_attr=' + encodeURIComponent(JSON.stringify(compact)) +
+            '; Path=/; Max-Age=' + (90 * 24 * 60 * 60) + '; SameSite=Lax' + secure;
+        } catch (e) { /* never break the landing page over attribution */ }
+      })();
+    </script>`;
 
   const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY || "";
   const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.posthog.com";
@@ -128,6 +175,7 @@ function buildHtml(): string {
 <link rel="preconnect" href="https://rentprompts.com">
 ${preloadTags}
 ${pixelHead}
+${attributionHead}
 ${postHogHead}
 ${ga4ClarityHead}
 <style>
@@ -293,8 +341,52 @@ ${ga4ClarityHead}
 </html>`;
 }
 
+/**
+ * Refresh each item's price from the live product record — the hardcoded list
+ * drifts, and an ad promising ₹249 that charges ₹299 reads as bait-and-switch.
+ * Cached hourly. Any failure leaves the hardcoded value untouched.
+ */
+async function withLivePrices(list: CatalogItem[]): Promise<CatalogItem[]> {
+  const base = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL;
+  if (!base) return list;
+
+  const priced = await Promise.all(
+    list.map(async (item) => {
+      // Must use productbyslug, not /api/products/:id — the Products collection
+      // denies read on that URL, so the REST route always 403s.
+      const slug = item.href.split("/product/")[1]?.split(/[?#]/)[0];
+      if (!slug) return item;
+
+      try {
+        const res = await fetch(
+          `${base}/api/products/productbyslug/${encodeURIComponent(slug)}`,
+          { next: { revalidate: 3600 } },
+        );
+        if (!res.ok) return item;
+        const json = await res.json();
+        const p = json?.data;
+        if (!json?.success || !p) return item;
+
+        // Mirror create-product-order: discountedPrice wins when lower.
+        const price = typeof p.price === "number" ? p.price : null;
+        const discounted = typeof p.discountedPrice === "number" ? p.discountedPrice : null;
+        const live =
+          discounted !== null && price !== null && discounted >= 0 && discounted < price
+            ? discounted
+            : price;
+        return live !== null && live > 0 ? { ...item, value: live } : item;
+      } catch {
+        return item;
+      }
+    }),
+  );
+
+  return priced;
+}
+
 export async function GET() {
-  return new NextResponse(buildHtml(), {
+  const live = await withLivePrices(items);
+  return new NextResponse(buildHtml(live), {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "X-Robots-Tag": "noindex, nofollow",
