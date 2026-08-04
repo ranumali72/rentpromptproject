@@ -3,7 +3,7 @@
 import React, { useState, useCallback, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
-import { generateGameImage, compareGameRound } from "@/services/game/gameService"
+import { generateGameImage, compareGameRound, getGameHint } from "@/services/game/gameService"
 import CountdownTimer from "@/components/game/CountdownTimer"
 import { toast } from "sonner"
 import { Sparkles, Send, ChevronRight, Eye, Info, Lightbulb, Square, Mic, Volume2 } from "lucide-react"
@@ -97,6 +97,8 @@ export default function GamePlayPage() {
   const [userImageUrl, setUserImageUrl] = useState<string | null>(null)
   const [phase, setPhase] = useState<"writing" | "generating" | "ready" | "comparing">("writing")
   const [showHint, setShowHint] = useState(false)
+  const [hintText, setHintText] = useState<string | null>(null)
+  const [hintLoading, setHintLoading] = useState(false)
   const [showQuitConfirm, setShowQuitConfirm] = useState(false)
   const hasExpiredRef = useRef(false)
   const voiceBaseTextRef = useRef("")
@@ -202,6 +204,22 @@ export default function GamePlayPage() {
       router.replace(roundData?.isDailyChallenge ? "/ai-games/daily-challenge" : "/ai-games/say-what-you-see")
     }
   }, [phase, userPrompt, roundData, router])
+
+  const handleToggleHint = async () => {
+    const next = !showHint
+    setShowHint(next)
+    if (next && !hintText && !hintLoading && roundData?.roundId) {
+      setHintLoading(true)
+      try {
+        const data = await getGameHint(roundData.roundId, roundData.guestToken)
+        setHintText(data.hint)
+      } catch (err: any) {
+        setHintText("Study the style, composition, lighting, colors, and subject carefully.")
+      } finally {
+        setHintLoading(false)
+      }
+    }
+  }
 
   const handleCompare = async () => {
     if (!roundData || !roundData.roundId) return
@@ -321,7 +339,7 @@ export default function GamePlayPage() {
                 Target Image
               </h2>
               <button
-                onClick={() => setShowHint(!showHint)}
+                onClick={handleToggleHint}
                 className="flex items-center gap-1 text-xs text-[hsl(var(--muted-foreground))] hover:text-white transition-colors"
               >
                 <Info className="w-3 h-3" />
@@ -346,7 +364,14 @@ export default function GamePlayPage() {
                     className={`absolute top-16 left-4 right-4 z-30 bg-black/80 backdrop-blur-md border ${theme.hintBorder} rounded-2xl px-4 py-3 text-sm text-white/90 shadow-2xl flex items-start gap-3`}
                   >
                     <Lightbulb className={`w-5 h-5 flex-shrink-0 mt-px ${theme.icon}`} />
-                    <span className="leading-relaxed font-medium">Study the style, composition, lighting, colors, and subject carefully.</span>
+                    {hintLoading ? (
+                      <span className="leading-relaxed font-medium flex items-center gap-2">
+                        <span className="w-3 h-3 border-2 border-white/40 border-t-transparent rounded-full animate-spin" />
+                        Generating hint...
+                      </span>
+                    ) : (
+                      <span className="leading-relaxed font-medium">{hintText}</span>
+                    )}
                   </motion.div>
                 )}
               </AnimatePresence>

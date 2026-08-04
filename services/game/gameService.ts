@@ -55,6 +55,19 @@ export const compareGameRound = async (
     return data
 }
 
+export const getGameHint = async (
+    roundId: string,
+    guestToken?: string | null,
+) => {
+    const res = await fetchWithAuth(`${BACKEND_URL}/api/game/hint`, {
+        method: 'POST',
+        body: JSON.stringify({ roundId, guestToken: guestToken || undefined }),
+    })
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error || 'Failed to load hint')
+    return data
+}
+
 export const fetchGameLeaderboard = async (type: 'global' | 'weekly' = 'global', limit = 20) => {
     const res = await fetchWithAuth(`${BACKEND_URL}/api/game/leaderboard?type=${type}&limit=${limit}`)
     const data = await res.json()
