@@ -3,8 +3,9 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { joulesAsUSD } from "@/lib/utils/joulesAsUSD";
+import { richTextToPlainText } from "@/lib/utils/richText";
 
 export const BountySection = () => {
   const [bounties, setBounties] = useState([]);
@@ -110,16 +111,18 @@ export const BountySection = () => {
               const isExpired = daysLeft < 0;
               const isCompleted = bounty.status === "completed";
               const typeLabel = typeof bounty.type === "string" ? bounty.type.trim() : "";
+              // Descriptions may be rich-text HTML from the editor, or older plain/markdown text.
+              const contentPreview = richTextToPlainText(bounty.content);
 
               return (
                 <Link key={bounty.slug} href={`/bounties/${bounty.slug}`}>
                   <div className="flex w-full min-w-[280px] sm:min-w-[360px] md:min-w-[420px] snap-start">
                     <div className="bg-card w-full p-4 sm:p-5 rounded-xl shadow-md border border-border ring-1 ring-border hover:ring-primary hover:border-primary transition-all">
                       <div className="flex items-start justify-between gap-4 sm:gap-3 mb-4">
-                        <div className="flex flex-col items-start gap-2">
+                        <div className="flex flex-col items-start gap-1">
                           <div className="text-foreground text-3xl sm:text-4xl flex items-center font-bold gap-2">
                             {bounty.estimatedPrice === 0 ? (
-                              <div className="px-3 py-1 rounded-full bg-gradient-to-r text-white text-xl font-bold uppercase tracking-wider shadow-xl border-2 border-border transition-all duration-300 ease-in-out hover:scale-105 hover:shadow-2xl bg-primary">
+                              <div className="px-3 py-1 rounded-full text-primary-foreground text-xl font-bold uppercase tracking-wider shadow-xl border-2 border-border transition-all duration-300 ease-in-out hover:scale-105 hover:shadow-2xl bg-primary">
                                 FREE
                               </div>
                             ) : (
@@ -134,19 +137,24 @@ export const BountySection = () => {
                               </>
                             )}
                           </div>
+                          {joulesAsUSD(bounty.estimatedPrice) && (
+                            <span className="text-xs text-muted-foreground">
+                              ≈ {joulesAsUSD(bounty.estimatedPrice)}
+                            </span>
+                          )}
                         </div>
 
-                        <button className="bg-muted text-foreground text-sm rounded-full px-3 py-1 hover:bg-muted/70 self-start sm:self-center ml-2">
+                        <span className="bg-muted text-sm rounded-full px-3 py-1 self-start sm:self-center ml-2">
                           {isCompleted ? (
-                            <p className="text-green-500 text-sm">Completed</p>
+                            <span className="text-status-success text-sm">Completed</span>
                           ) : isExpired ? (
-                            <p className="text-red-500 text-sm">Expired</p>
+                            <span className="text-status-danger text-sm">Expired</span>
                           ) : (
-                            <p className="text-yellow-500 text-sm">
+                            <span className="text-status-warning text-sm">
                               {daysLeft} day{daysLeft === 1 ? "" : "s"} left
-                            </p>
+                            </span>
                           )}
-                        </button>
+                        </span>
                       </div>
 
                       <h3 className="text-lg sm:text-xl font-semibold text-secondary-foreground mb-2 leading-tight line-clamp-2 capitalize text-balance">
@@ -156,19 +164,19 @@ export const BountySection = () => {
                       </h3>
 
                       <p className="text-muted-foreground mb-4 line-clamp-2 text-sm sm:text-base first-letter:uppercase text-pretty">
-                        {bounty.content.length > 30
-                          ? `${bounty.content.substring(0, 50)}...`
-                          : bounty.content}
+                        {contentPreview.length > 30
+                          ? `${contentPreview.substring(0, 50)}...`
+                          : contentPreview || "No description provided."}
                       </p>
 
                       {/* Pills for type and applicants */}
                       <div className="flex flex-wrap justify-center sm:justify-end items-center gap-2 mt-4">
                         {typeLabel && (
-                          <span className="text-xs text-white bg-muted border border-border rounded-full px-3 py-1 capitalize">
+                          <span className="text-xs text-muted-foreground bg-muted border border-border rounded-full px-3 py-1 capitalize">
                             {typeLabel}
                           </span>
                         )}
-                        <span className="text-xs text-white bg-muted border border-border rounded-full px-3 py-1">
+                        <span className="text-xs text-muted-foreground bg-muted border border-border rounded-full px-3 py-1">
                           {bounty.applicants} Applicant{bounty.applicants === 1 ? "" : "s"}
                         </span>
                       </div>

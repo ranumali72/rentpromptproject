@@ -9,7 +9,7 @@ export interface Applicant {
   userId: string
   userName: string
   userImage?: string
-  applicantStatus: 'pending' | 'approved' | 'rejected'
+  applicantStatus: 'pending' | 'approved' | 'rejected' | 'withdrawn'
   approach?: string
 }
 
@@ -47,7 +47,9 @@ export default function ApplicantList({
               }
               setSelectedApplicant(applicant)
               setViewChat(true)
-              setChatOpen(applicant.applicantStatus === 'approved')
+              // A withdrawn applicant still has an open chat room — the owner may need it
+              // to settle payment for work already accepted before they left.
+              setChatOpen(applicant.applicantStatus === 'approved' || applicant.applicantStatus === 'withdrawn')
             }}
           >
             {/* Avatar with unread dot */}
@@ -82,7 +84,7 @@ export default function ApplicantList({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              {applicant.applicantStatus === 'approved' && (
+              {(applicant.applicantStatus === 'approved' || applicant.applicantStatus === 'withdrawn') && (
                 <span className="bg-muted text-muted-foreground hover:text-foreground p-1 rounded h-7">
                   <List
                     onClick={(e) => {
@@ -102,6 +104,8 @@ export default function ApplicantList({
                     ? 'bg-status-success/15 text-status-success border border-status-success/30'
                     : applicant.applicantStatus === 'rejected'
                     ? 'bg-status-danger/15 text-status-danger border border-status-danger/30'
+                    : applicant.applicantStatus === 'withdrawn'
+                    ? 'bg-muted text-muted-foreground border border-border'
                     : 'bg-status-warning/15 text-status-warning border border-status-warning/30'
                 }`}
               >

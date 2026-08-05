@@ -19,12 +19,12 @@ import {
   CheckCircle,
   Flag,
   ShieldAlert,
+  Calendar,
+  LogOut,
 } from 'lucide-react'
-import React, { ReactNode, useState, useEffect, useRef, useCallback } from 'react'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
+import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { getProfileImageUrl } from '@/lib/utils'
-import rehypeRaw from 'rehype-raw'
+import BountyRichText from '@/components/bountysteps/BountyRichText'
 import ApplicantProposalCard from './applicantPropsalCard'
 import BountyReward from '@/components/bountysteps/bountyReward'
 import axios from 'axios'
@@ -32,8 +32,10 @@ import { toast } from 'sonner'
 import Image from 'next/image'
 import { Button } from '../ui/button'
 import ApplicantList from './appliCantlist'
+import ConfirmationModal from '@/components/ui/dashboard/confirmdelete'
 import { useBountyTracking } from '@/hooks/useBountyTracking'
 import { useRouter } from 'next/navigation'
+import type { UploadResult } from '@/lib/utils/presignedUpload'
 
 interface BountyProps {
   bounty: any
@@ -55,12 +57,14 @@ interface Applicant {
   userName: string
   userImage?: string
   approach: string
-  applicantStatus: 'pending' | 'approved' | 'rejected'
+  applicantStatus: 'pending' | 'approved' | 'rejected' | 'withdrawn'
   finalSubmissions?: Array<{
     file: any
     submittedAt: string
     notes?: string
     status?: string
+    phaseNumber?: number
+    acceptedAt?: string
     filename?: string
     url?: string
     rejectionReason?: string
@@ -68,12 +72,31 @@ interface Applicant {
   relatedFile?: string[]
 }
 
+// Chat images display at a few hundred px; anything larger is bytes the viewer never sees.
+const CHAT_IMAGE_MAX_DIMENSION = 1600
+
+// Fixed alternating widths/alignments/heights so the loading state reads as chat
+// bubbles rather than a generic block — mirrors the real message bubble shape below.
+// Bottom-anchored in the render (justify-end) since that's where real messages land.
+const CHAT_SKELETON_ROWS: Array<{ align: 'start' | 'end'; width: string; lines?: 2 }> = [
+  { align: 'start', width: 'w-1/3' },
+  { align: 'end', width: 'w-2/5' },
+  { align: 'start', width: 'w-3/5', lines: 2 },
+  { align: 'start', width: 'w-1/4' },
+  { align: 'end', width: 'w-1/2' },
+  { align: 'start', width: 'w-2/5' },
+  { align: 'end', width: 'w-3/5', lines: 2 },
+  { align: 'start', width: 'w-1/2' },
+  { align: 'end', width: 'w-1/3' },
+  { align: 'start', width: 'w-2/5' },
+]
+
 const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const router = useRouter()
   const isValidId = (id: any): boolean => typeof id === 'string' && /^[0-9a-fA-F]{24}$/.test(id)
   const isOwner = user && isValidId(user.id) && bounty?.user?.id && user.id === bounty.user.id
   const isAdmin = !!(user && (user as any).role === 'admin')
-  const { submissionDecision, bountyEscalated } = useBountyTracking()
+  const { submissionDecision, bountyEscalated, submissionCreated } = useBountyTracking()
 
   const [activeTab, setActiveTab] = useState<'description' | 'applicants'>('description')
   const [selectedApplicant, setSelectedApplicant] = useState<Applicant | null>(null)
@@ -89,12 +112,18 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const finalSubmissionInputRef = useRef<HTMLInputElement>(null)
   const chatContainerRef = useRef<HTMLDivElement>(null)
   const [isUploading, setIsUploading] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState(0)
   const [filePreview, setFilePreview] = useState<{
     type: 'image' | 'file'
     url: string
     file: File
     filename: string
+    uploadedId?: string
+    uploadError?: boolean
   } | null>(null)
+  // Holds the in-flight background upload so Send can await the same request
+  // instead of kicking off a duplicate one if it's clicked before upload finishes.
+  const backgroundUploadRef = useRef<Promise<UploadResult> | null>(null)
   const [finalSubmissionPreview, setFinalSubmissionPreview] = useState<{
     status: any
     url: string
@@ -127,6 +156,12 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const [escalationMessage, setEscalationMessage] = useState('')
   const [escalationSubmitting, setEscalationSubmitting] = useState(false)
   const [escalationSubmitted, setEscalationSubmitted] = useState(false)
+  // ─────────────────────────────────────────────────────────────────────────
+
+  // ── Withdrawal state ──────────────────────────────────────────────────────
+  const [isConfirmingWithdraw, setIsConfirmingWithdraw] = useState(false)
+  const [withdrawSubmitting, setWithdrawSubmitting] = useState(false)
+  const [hasWithdrawn, setHasWithdrawn] = useState(false)
   // ─────────────────────────────────────────────────────────────────────────
 
   // ── Unread tracking helpers (localStorage) ────────────────────────────────
@@ -215,7 +250,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         const data = await response.json()
         if (data.success && data.chatRoom) {
           setChatRoomId(data.chatRoom.id)
-          fetchMessages(data.chatRoom.id, 1, true)
+          // Must await — otherwise this function's `finally` flips `loading` off
+          // immediately, before the message list itself has actually loaded.
+          await fetchMessages(data.chatRoom.id, 1, true)
         } else {
           setChatRoomId(null)
           setMessages([])
@@ -285,13 +322,20 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     }
   }
 
-  const downloadFile = async (fileName: string, displayFileName: string) => {
+  const downloadFile = async (fileName: string, displayFileName: string, fileUrl?: string) => {
     toast.loading('Downloading...')
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/downloadUploadedFile/${fileName}`,
-        { credentials: 'include' },
-      )
+      // Presigned uploads store `filename` as the raw R2 object key, which contains
+      // slashes and 404s against /api/downloadUploadedFile/<name> (it expects a single
+      // path segment). Route through the same proxy image downloads already use whenever
+      // a URL is available — it's slash-safe because the URL is a query param, not a path
+      // segment. Only fall back to the legacy path for older records with no stored URL.
+      const response = fileUrl
+        ? await fetch(`/api/download-proxy?url=${encodeURIComponent(fileUrl)}`)
+        : await fetch(
+            `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/downloadUploadedFile/${fileName}`,
+            { credentials: 'include' },
+          )
       if (!response.ok) throw new Error(`Download failed with status ${response.status}`)
       const blob = await response.blob()
       if (!blob || blob.size === 0) throw new Error('Downloaded file is empty.')
@@ -316,10 +360,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     fetchMessages(chatRoomId, pagination.page + 1)
   }, [chatRoomId, isLoadingMore, pagination])
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files
-    if (!files || files.length === 0) return
-    const file = files[0]
+  // Shared by the file-picker input and clipboard paste — both just hand off a File.
+  const stageFileForChat = (file: File) => {
     const isImage = file.type.startsWith('image/')
     if (isImage) {
       const reader = new FileReader()
@@ -329,6 +371,60 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       reader.readAsDataURL(file)
     } else {
       setFilePreview({ type: 'file', url: URL.createObjectURL(file), file, filename: file.name })
+    }
+    // Upload right away, like ChatGPT/WhatsApp — by the time the user hits Send the
+    // file is (usually) already sitting in the media collection, so sending is instant
+    // instead of waiting for the upload to even start.
+    startBackgroundUpload(file, isImage)
+  }
+
+  const startBackgroundUpload = (file: File, isImage: boolean) => {
+    setIsUploading(true)
+    setUploadProgress(0)
+    const uploadPromise = (async () => {
+      const { smartUpload } = await import('@/lib/utils/presignedUpload')
+      const collection = isImage ? 'media' : 'product_files'
+      // Chat images render a few hundred px wide, so a full-resolution phone photo is
+      // orders of magnitude more data than the UI can ever show — and re-encoding it at
+      // full size blocks the main thread before the upload even starts.
+      const uploadData = await smartUpload(file, collection, setUploadProgress, isImage ? CHAT_IMAGE_MAX_DIMENSION : undefined)
+      // Guard against the attachment having been swapped/cleared while this was in flight.
+      setFilePreview((prev) => (prev && prev.file === file ? { ...prev, uploadedId: uploadData.id } : prev))
+      return uploadData
+    })()
+    backgroundUploadRef.current = uploadPromise
+    uploadPromise
+      .catch(() => {
+        setFilePreview((prev) => (prev && prev.file === file ? { ...prev, uploadError: true } : prev))
+      })
+      .finally(() => {
+        setIsUploading(false)
+        setUploadProgress(0)
+        if (backgroundUploadRef.current === uploadPromise) backgroundUploadRef.current = null
+      })
+  }
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files
+    if (!files || files.length === 0) return
+    stageFileForChat(files[0])
+  }
+
+  // Pasting a copied image (e.g. a screenshot) into the message box should behave exactly
+  // like picking it via the paperclip — same preview, same upload path.
+  const handleMessageInputPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const items = e.clipboardData?.items
+    if (!items) return
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i]
+      if (item.type.startsWith('image/')) {
+        const file = item.getAsFile()
+        if (file) {
+          e.preventDefault()
+          stageFileForChat(file)
+        }
+        break
+      }
     }
   }
 
@@ -341,6 +437,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
   const clearFilePreview = () => {
     setFilePreview(null)
+    // Drop the reference so a stale/late-resolving upload isn't reused for whatever
+    // gets attached next — it may still finish in the background, that's fine.
+    backgroundUploadRef.current = null
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
@@ -355,17 +454,59 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       setError('Invalid user ID or chat room')
       return
     }
-    let uploadData: { id: string }
+    setError(null)
+
+    // Capture before clearing the composer — clearFilePreview() nulls both.
+    const stagedFile = filePreview
+    const stagedBackgroundUpload = backgroundUploadRef.current
+
+    // 1. Show it instantly, same as text messages — the local preview URL (data:
+    // URL for images, object URL for files) renders immediately, no round trip.
+    const tempId = `temp-${Date.now()}`
+    const optimisticMessage: Message = {
+      id: tempId,
+      sender: user.id,
+      content: textToSend?.trim() || '',
+      timestamp: new Date(),
+      ...(stagedFile.type === 'image'
+        ? { media: { id: tempId, url: stagedFile.url, filename: stagedFile.filename } }
+        : { file: { id: tempId, url: stagedFile.url, filename: stagedFile.filename } }),
+    }
+    setMessages(prev => [...prev, optimisticMessage])
+    clearFilePreview()
+    if (textToSend) setNewMessage('')
+
+    // 2. Resolve the upload and send in the background — no loading spinner.
     try {
-      setIsUploading(true)
-      setError(null)
-      const { smartUpload } = await import('@/lib/utils/presignedUpload')
-      const collection = filePreview.type === 'image' ? 'media' : 'product_files'
-      uploadData = await smartUpload(filePreview.file, collection)
+      let uploadedId: string
+      if (stagedFile.uploadedId) {
+        // Already finished uploading in the background while the user was still
+        // typing/looking at the preview — send is instant, no upload UI at all.
+        uploadedId = stagedFile.uploadedId
+      } else if (stagedBackgroundUpload && !stagedFile.uploadError) {
+        // Still in flight — piggyback on it instead of starting a duplicate upload.
+        uploadedId = (await stagedBackgroundUpload).id
+      } else {
+        // No background upload running (or it failed) — upload now.
+        setIsUploading(true)
+        setUploadProgress(0)
+        const { smartUpload } = await import('@/lib/utils/presignedUpload')
+        const collection = stagedFile.type === 'image' ? 'media' : 'product_files'
+        // Chat images render a few hundred px wide, so a full-resolution phone photo is
+        // orders of magnitude more data than the UI can ever show — and re-encoding it at
+        // full size blocks the main thread before the upload even starts.
+        const uploadData = await smartUpload(
+          stagedFile.file,
+          collection,
+          setUploadProgress,
+          stagedFile.type === 'image' ? CHAT_IMAGE_MAX_DIMENSION : undefined,
+        )
+        uploadedId = uploadData.id
+      }
       const messagePayload: any = {
         senderId: user.id,
-        ...(filePreview.type === 'image' && { mediaId: uploadData.id }),
-        ...(filePreview.type === 'file' && { fileId: uploadData.id }),
+        ...(stagedFile.type === 'image' && { mediaId: uploadedId }),
+        ...(stagedFile.type === 'file' && { fileId: uploadedId }),
       }
       if (textToSend && textToSend.trim()) messagePayload.text = textToSend
       const messageResponse = await fetch(
@@ -373,14 +514,20 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(messagePayload), credentials: 'include' },
       )
       if (!messageResponse.ok) throw new Error('Failed to send message')
-      await fetchMessages(chatRoomId, 1, true)
-      clearFilePreview()
-      if (textToSend) setNewMessage('')
+      // Replace the temp bubble with the real one — silent, no spinner (unlike
+      // fetchMessages(..., true), which flips `loading` and spins the refresh icon).
+      await silentRefresh(chatRoomId)
     } catch (err) {
       console.error('Error uploading file:', err)
       setError(err instanceof Error ? err.message : 'Failed to upload file')
+      // Revert the optimistic bubble and restore the attachment so the user can retry.
+      setMessages(prev => prev.filter(m => m.id !== tempId))
+      setFilePreview(stagedFile)
+      if (textToSend) setNewMessage(textToSend)
+      toast.error('Message failed to send. Please try again.')
     } finally {
       setIsUploading(false)
+      setUploadProgress(0)
     }
   }
 
@@ -439,6 +586,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   submittedAt: submitData.submission?.submittedAt || new Date().toISOString(),
                   notes: submissionNotes || '',
                   status: 'pending',
+                  phaseNumber: activePhase,
                   filename: finalSubmissionPreview.filename,
                   url: uploadData.url,
                 },
@@ -447,6 +595,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           : null,
       )
       clearFinalSubmissionPreview()
+      submissionCreated({
+        bountyId: bounty.id,
+        bountyTitle: bounty.title,
+        submissionIndex: phaseSubmissionsUsed + 1,
+      })
       toast.success('Final submission uploaded successfully.')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to submit final work')
@@ -554,18 +707,95 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const isApprovedApplicant = (bounty.applicants || []).some(
     (app: Applicant) => isValidId(app.userId) && app.userId === user?.id && app.applicantStatus === 'approved',
   )
+  // Read access to their own chat/history survives a withdrawal — they may still need to
+  // discuss payment for work already accepted, or an admin escalation. `isApprovedApplicant`
+  // stays strict ('approved' only) everywhere else, since it also gates being able to
+  // submit NEW work — that's the one thing withdrawal is actually meant to end.
+  const isWithdrawnApplicant = (bounty.applicants || []).some(
+    (app: Applicant) => isValidId(app.userId) && app.userId === user?.id && app.applicantStatus === 'withdrawn',
+  )
+  const canViewOwnApplicantView = isApprovedApplicant || isWithdrawnApplicant
 
-  // ── Derived escalation data (depends on isApprovedApplicant) ─────────────
+  // Shown in the report modal so the dispute is unambiguous, and used below to scope
+  // escalation eligibility to the specific phase in dispute — moved ahead of the
+  // escalation block since that block now needs disputedPhase.
+  const sortedPhases = (Array.isArray(bounty.phases) ? [...bounty.phases] : []).sort(
+    (a: any, b: any) => a.phaseNumber - b.phaseNumber,
+  )
+  const totalPhases = sortedPhases.length
+  const disputedPhase = sortedPhases.find(
+    (p: any) => p.status !== 'released' && p.status !== 'refunded',
+  )
+  // The phase work is currently delivered against — mirrors currentPhaseNumber() server-side.
+  const activePhaseObj = disputedPhase ?? sortedPhases[totalPhases - 1]
+  const activePhase = activePhaseObj?.phaseNumber ?? 1
+
+  // ── Derived escalation data (depends on canViewOwnApplicantView — a withdrawn
+  // applicant can still be owed payment for accepted-but-unreleased work, and
+  // escalateBounty.ts explicitly allows 'withdrawn' alongside 'approved') ─────
   const pendingEscalations = isAdmin ? (bounty.escalations || []).filter((e: any) => e.status === 'pending') : []
-  const myApplicantData = isApprovedApplicant
+  const myApplicantData = canViewOwnApplicantView
     ? (bounty.applicants || []).find((a: Applicant) => a.userId === user?.id)
     : null
-  const hasAcceptedSubmission = (myApplicantData?.finalSubmissions || []).some((s: any) => s.status === 'accepted')
-  const gracePeriodPassed = bounty.completionDate
-    ? new Date() > new Date(new Date(bounty.completionDate).getTime() + 7 * 24 * 60 * 60 * 1000)
+  const allSubmissions = (myApplicantData?.finalSubmissions || []) as any[]
+  const acceptedSubmissions = allSubmissions.filter((s: any) => s.status === 'accepted')
+  const pendingSubmissions = allSubmissions.filter(
+    (s: any) => s.status !== 'accepted' && s.status !== 'rejected',
+  )
+  // Mirrors escalateBounty.ts's 3 eligibility routes, each scoped to the disputed phase
+  // exactly like the server (an early phase can sit unpaid long before the deadline, and
+  // using the earliest-ever acceptance would let a later phase escalate immediately).
+  const GRACE_MS = 7 * 24 * 60 * 60 * 1000
+  const REVIEW_GRACE_MS = 14 * 24 * 60 * 60 * 1000
+  const relevantAccepted = disputedPhase
+    ? acceptedSubmissions.filter((s: any) => (s.phaseNumber ?? 1) === disputedPhase.phaseNumber)
+    : acceptedSubmissions
+  const relevantPending = disputedPhase
+    ? pendingSubmissions.filter((s: any) => (s.phaseNumber ?? 1) === disputedPhase.phaseNumber)
+    : pendingSubmissions
+  const acceptedAtTimes = relevantAccepted
+    .map((s: any) => (s.acceptedAt ? new Date(s.acceptedAt).getTime() : NaN))
+    .filter((t: number) => Number.isFinite(t))
+  const pendingAtTimes = relevantPending
+    .map((s: any) => (s.submittedAt ? new Date(s.submittedAt).getTime() : NaN))
+    .filter((t: number) => Number.isFinite(t))
+  const acceptanceGracePassed =
+    acceptedAtTimes.length > 0 && Date.now() - Math.min(...acceptedAtTimes) >= GRACE_MS
+  const reviewGracePassed =
+    pendingAtTimes.length > 0 && Date.now() - Math.min(...pendingAtTimes) >= REVIEW_GRACE_MS
+  const deadlineGracePassed = bounty.completionDate
+    ? Date.now() >= new Date(bounty.completionDate).getTime() + GRACE_MS
     : false
-  const canEscalate = isApprovedApplicant && hasAcceptedSubmission && !bounty.rewardReleased && gracePeriodPassed
-  const alreadyEscalated = !!(bounty.myEscalation && bounty.myEscalation.status === 'pending')
+  const gracePeriodPassed = acceptanceGracePassed || reviewGracePassed || deadlineGracePassed
+
+  // Mirrors resolveRevisionLimit() in bountyPhaseGuards.ts (backend) — the creator sets
+  // this per phase (1-3, default 3), so it must be read from the phase, not hardcoded.
+  // After the limit, the last submission is final — the creator reviews and releases.
+  const SUBMISSIONS_PER_PHASE = (() => {
+    const raw = Number(activePhaseObj?.revisionLimit)
+    if (activePhaseObj?.revisionLimit == null || !Number.isFinite(raw)) return 3
+    return Math.min(3, Math.max(1, Math.round(raw)))
+  })()
+  const phaseSubmissionCount = (a: Applicant | null) =>
+    (a?.finalSubmissions || []).filter((s: any) => (s.phaseNumber ?? 1) === activePhase).length
+  const phaseSubmissionsUsed = phaseSubmissionCount(selectedApplicant)
+  // Progressive escrow: a milestone's joules are only locked when its turn comes. Mirrors
+  // submitFinalWork.ts's server guard so nobody uploads work that isn't funded yet.
+  const phaseNotFunded = Boolean(activePhaseObj && activePhaseObj.status !== 'escrowed')
+  const phaseSubmitLocked = phaseSubmissionsUsed >= SUBMISSIONS_PER_PHASE || phaseNotFunded
+
+  // Mirrors escalateBounty.ts's own gates: withdrawn applicants are eligible too;
+  // "must have submitted something" (not necessarily accepted — the reviewGracePassed
+  // route covers a submission the creator never responded to); and "not already fully
+  // paid out" checked per-phase when phased, or via rewardReleased for a legacy bounty.
+  const allSettledOrPaid = totalPhases > 0 ? !disputedPhase : bounty.rewardReleased
+  const canEscalate =
+    canViewOwnApplicantView && allSubmissions.length > 0 && !allSettledOrPaid && gracePeriodPassed
+  // Server blocks a second report only while one is still open.
+  const alreadyEscalated = !!(
+    bounty.myEscalation &&
+    (bounty.myEscalation.status === 'pending' || bounty.myEscalation.status === 'in_review')
+  )
 
   const handleEscalate = async () => {
     if (escalationSubmitting) return
@@ -589,6 +819,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           bountyId: bounty.id,
           bountyTitle: bounty.title,
           bountyStatus: bounty.status,
+          phaseNumber: disputedPhase?.phaseNumber,
         })
         toast.success('Escalation submitted. All admins have been notified.')
       } else {
@@ -598,6 +829,30 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       toast.error('Failed to submit escalation.')
     } finally {
       setEscalationSubmitting(false)
+    }
+  }
+
+  const handleWithdraw = async () => {
+    if (withdrawSubmitting) return
+    try {
+      setWithdrawSubmitting(true)
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.id}/withdraw`,
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include' },
+      )
+      const data = await response.json()
+      if (data.success) {
+        setHasWithdrawn(true)
+        setIsConfirmingWithdraw(false)
+        toast.success("You've withdrawn from this bounty. The owner has been notified.")
+        router.refresh()
+      } else {
+        toast.error(data.message || 'Failed to withdraw.')
+      }
+    } catch {
+      toast.error('Failed to withdraw.')
+    } finally {
+      setWithdrawSubmitting(false)
     }
   }
   // ─────────────────────────────────────────────────────────────────────────
@@ -656,9 +911,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   // Fetch message count + last message for the approved applicant so the Discussion tab
   // and conversation card show real activity info without the user needing to open the chat.
   useEffect(() => {
-    if (!isApprovedApplicant || !user?.id || !bounty?.id) return
+    if (!canViewOwnApplicantView || !user?.id || !bounty?.id) return
     const myApplicant = (bounty.applicants || []).find(
-      (a: Applicant) => a.userId === user.id && a.applicantStatus === 'approved',
+      (a: Applicant) => a.userId === user.id && (a.applicantStatus === 'approved' || a.applicantStatus === 'withdrawn'),
     )
     if (!myApplicant || !isValidId(myApplicant.userId)) return
 
@@ -704,7 +959,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     }
     fetchPreview()
     return () => { cancelled = true }
-  }, [isApprovedApplicant, user?.id, bounty?.id])
+  }, [canViewOwnApplicantView, user?.id, bounty?.id])
 
   const getChatHeaderName = () => {
     if (!selectedApplicant) return ''
@@ -716,7 +971,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     setPreviewImage(null)
   }
 
-  const renderFileContent = (message: Message) => {
+  // ChatGPT-style: attachments render on their own, no colored bubble wrapped around
+  // them — only text gets a bubble. So this now carries its own background/timestamp
+  // instead of inheriting it from a parent bubble div.
+  const renderFileContent = (message: Message, isOwnMessage: boolean, timeStr: string) => {
     const handleDownload = async (e: React.MouseEvent, url: string, filename: string) => {
       e.stopPropagation()
       if (downloadingUrl === url) return // already in progress
@@ -735,7 +993,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         a.remove()
         URL.revokeObjectURL(blobUrl)
       } catch {
-        toast.error('Failed to download image')
+        toast.error('Failed to download attachment')
       } finally {
         setDownloadingUrl(null)
       }
@@ -743,27 +1001,30 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
     if (message.media) {
       return (
-        <div className="max-w-xs">
+        <div className="max-w-[280px] sm:max-w-xs">
           {/* Clicking the image opens fullscreen */}
           <div
-            className="relative group overflow-hidden rounded-md cursor-pointer"
+            className="relative group overflow-hidden rounded-2xl cursor-pointer shadow-sm"
             onClick={() => setPreviewImage(message.media!.url)}
           >
             <img
               src={message.media.url}
               alt={message.media.filename}
-              className="block max-w-full h-auto rounded-md max-h-64 object-contain p-1 transition-transform group-hover:scale-[1.02]"
+              className="block w-full h-auto max-h-80 object-cover transition-transform group-hover:scale-[1.02]"
               loading="lazy"
               draggable={false}
             />
-            {/* Overlay with download button — always visible while downloading, hover otherwise */}
-            <div className={`absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end justify-end p-2 transition-opacity ${
-              downloadingUrl === message.media!.url ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-            }`}>
+            {/* Bottom gradient carries the timestamp + (on hover) the download button */}
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent flex items-end justify-between p-2">
+              {timeStr && (
+                <span className="text-[10px] leading-none text-white/85 select-none">{timeStr}</span>
+              )}
               <button
                 onClick={(e) => handleDownload(e, message.media!.url, message.media!.filename)}
                 disabled={downloadingUrl === message.media!.url}
-                className="inline-flex items-center justify-center rounded-md p-1.5 bg-black/40 hover:bg-black/60 transition-colors shadow-sm disabled:cursor-not-allowed"
+                className={`ml-auto inline-flex items-center justify-center rounded-md p-1.5 bg-black/40 hover:bg-black/60 transition-colors shadow-sm disabled:cursor-not-allowed opacity-0 group-hover:opacity-100 ${
+                  downloadingUrl === message.media!.url ? 'opacity-100' : ''
+                }`}
                 title={downloadingUrl === message.media!.url ? 'Downloading…' : 'Download image'}
               >
                 {downloadingUrl === message.media!.url
@@ -776,27 +1037,58 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         </div>
       )
     } else if (message?.file) {
+      // Presigned uploads store `filename` as the R2 object key, which contains slashes and
+      // breaks /api/downloadUploadedFile/<name> with a 404. Go through the same proxy the
+      // images already use, keyed on the public URL.
+      const rawName = message.file.filename || 'file'
+      const displayName = rawName.split('/').pop() || rawName
+      const isDownloading = downloadingUrl === message.file.url
       return (
-        <div className="flex items-center gap-2 p-2 mb-2 bg-primary/20 rounded-md shadow-sm border border-primary/30 hover:bg-primary/30 transition-colors">
-          <File size={16} className="flex-shrink-0 text-primary" />
-          <span
-            onClick={() => downloadFile(message.file!.filename, message.file!.filename)}
-            className="text-foreground text-sm hover:text-primary transition-colors truncate max-w-[180px] cursor-pointer"
-          >
-            {message.file.filename}
+        <div
+          onClick={(e) => !isDownloading && handleDownload(e, message.file!.url, displayName)}
+          className={`flex items-center gap-2 px-3 py-2.5 rounded-2xl border cursor-pointer max-w-[280px] sm:max-w-xs shadow-sm transition-colors ${
+            isOwnMessage
+              ? 'bg-secondary text-secondary-foreground border-transparent hover:bg-secondary/80'
+              : 'bg-accent text-foreground border-border/50 hover:bg-accent/80'
+          }`}
+          title={displayName}
+        >
+          <File size={16} className="flex-shrink-0 opacity-80" />
+          <span className="text-sm truncate max-w-[160px]">{displayName}</span>
+          <span className="ml-auto p-1 rounded shrink-0" aria-hidden="true">
+            {isDownloading
+              ? <Loader2 size={15} className="animate-spin opacity-90" />
+              : <Download size={15} className="opacity-80" />}
           </span>
-          <button
-            onClick={() => downloadFile(message.file!.filename, message.file!.filename)}
-            className="ml-1 p-1 rounded hover:bg-primary/20 transition-colors"
-            title="Download file"
-          >
-            <Download size={16} className="text-muted-foreground hover:text-foreground" />
-          </button>
+          {timeStr && (
+            <span className={`text-[10px] leading-none select-none shrink-0 ${isOwnMessage ? 'text-secondary-foreground/60' : 'text-muted-foreground/60'}`}>
+              {timeStr}
+            </span>
+          )}
         </div>
       )
     }
     return null
   }
+
+  const renderChatSkeleton = () => (
+    // Bottom-anchored (justify-end) and h-full so it fills the same space real
+    // messages will occupy, instead of a handful of bubbles floating at the top
+    // of a tall fullscreen panel with empty space below.
+    <div className="flex h-full flex-col justify-end gap-3 px-1 py-1 animate-pulse">
+      {CHAT_SKELETON_ROWS.map((row, i) => (
+        <div key={i} className={`flex ${row.align === 'end' ? 'justify-end' : 'justify-start'}`}>
+          <div
+            // bg-muted resolves to the same color as this overlay's bg-card in the
+            // current theme, so it was invisible — use foreground at low opacity instead.
+            className={`${row.lines === 2 ? 'h-14' : 'h-9'} ${row.width} max-w-[72%] rounded-2xl bg-foreground/10 ${
+              row.align === 'end' ? 'rounded-br-sm' : 'rounded-bl-sm'
+            }`}
+          />
+        </div>
+      ))}
+    </div>
+  )
 
   const renderFinalSubmissions = () => {
     if (!selectedApplicant?.finalSubmissions?.length) {
@@ -820,6 +1112,12 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 <p className="text-xs text-muted-foreground mt-0.5">
                   Submitted on {new Date(submission.submittedAt).toLocaleString()}
                 </p>
+                {/* Which deliverable this is, so multi-phase review isn't ambiguous. */}
+                {totalPhases > 1 && (
+                  <span className="inline-block mt-1.5 mr-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/25">
+                    Milestone {submission.phaseNumber ?? 1}
+                  </span>
+                )}
                 {submission.notes && (
                   <p className="text-xs text-muted-foreground mt-1">Notes: {submission.notes}</p>
                 )}
@@ -843,6 +1141,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     downloadFile(
                       submission.filename || submission.file?.filename || `Submission ${index + 1}`,
                       submission.filename || submission.file?.filename || `Submission ${index + 1}`,
+                      submission.url || submission.file?.url,
                     )
                   }
                   className="shrink-0 h-8 px-3 bg-primary/90 hover:bg-primary text-primary-foreground text-xs font-semibold rounded-lg transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm"
@@ -884,7 +1183,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         )}
 
         {showRejectionPopup && (
-          <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50">
+          // z-[150] matches the tier the maximized chat panel and image-preview overlay
+          // already use — z-50 loses to the site header, which jumps to z-[100] while its
+          // search bar is focused, making this popup unreachable behind it in that state.
+          <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-[150]">
             <div className="bg-card border border-border rounded-2xl shadow-lg p-6 w-96 relative">
               <button
                 onClick={closeModal}
@@ -964,10 +1266,25 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     }
   }
 
+  // Lock the page behind the fullscreen panel so the background doesn't scroll under it.
+  // (This replaced a `chat-fullscreen-active` body class that no stylesheet ever defined.)
   useEffect(() => {
-    if (maximized) document.body.classList.add('chat-fullscreen-active')
-    else document.body.classList.remove('chat-fullscreen-active')
-    return () => document.body.classList.remove('chat-fullscreen-active')
+    if (!maximized) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [maximized])
+
+  // Escape closes the fullscreen panel — expected of anything that covers the screen.
+  useEffect(() => {
+    if (!maximized) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMaximized(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   }, [maximized])
 
   const getFileIcon = (filename: string) => {
@@ -982,8 +1299,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
   return (
     <div
-      className={`border border-border rounded-xl shadow-lg w-full ${
-        maximized ? 'fixed inset-0 z-50 h-full w-full' : ''
+      className={`border border-border shadow-lg w-full ${
+        // Above the fixed site header (z-50, or z-[100] with search open) but below
+        // dialogs (z-[199]/z-[200]) so a modal opened from in here still layers on top.
+        maximized ? 'fixed inset-0 z-[150] h-full w-full rounded-none' : 'rounded-xl'
       } flex flex-col overflow-hidden bg-card`}
     >
       {/* Tabs */}
@@ -1042,12 +1361,13 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         </button>
       </div>
 
-      {/* Tab Content */}
-      <div className={`rounded-lg ${maximized ? 'h-[calc(100vh-100px)]' : 'h-[500px]'}`}>
+      {/* Tab Content — fills the remaining space when maximized, so the panel never
+          overflows the viewport regardless of the tab bar's height. */}
+      <div className={`rounded-lg ${maximized ? 'flex-1 min-h-0' : 'h-[500px]'}`}>
         {activeTab === 'description' && (
           <div
             className={`relative overflow-y-auto overflow-x-hidden whitespace-normal no-scrollbar ${
-              maximized ? 'h-[calc(100vh-100px)]' : 'h-[490px]'
+              maximized ? 'h-full' : 'h-[490px]'
             }`}
           >
             <div className="sticky top-0 bg-card/95 backdrop-blur-sm border-b border-border py-2.5 md:px-4 text-foreground w-full flex justify-between items-center z-10">
@@ -1087,7 +1407,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             )}
                           </div>
                           <button
-                            onClick={() => downloadFile(file.filename, file.filename)}
+                            onClick={() => downloadFile(file.filename, file.filename, file.url)}
                             className="px-3 py-1.5 bg-primary text-primary-foreground text-sm rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-1.5 flex-shrink-0"
                           >
                             <Download size={14} />
@@ -1100,36 +1420,18 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 )
               })()}
 
-              <div className="text-foreground/90 pt-1 max-w-none" style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>
-                <ReactMarkdown
-                  components={{
-                    h1: ({ children }) => <h1 className="text-xl font-bold text-foreground mt-4 mb-2 leading-tight">{children}</h1>,
-                    h2: ({ children }) => <h2 className="text-lg font-semibold text-foreground mt-4 mb-2 leading-tight">{children}</h2>,
-                    h3: ({ children }) => <h3 className="text-base font-semibold text-primary mt-3 mb-1 leading-tight">{children}</h3>,
-                    p: ({ children }) => <p className="text-sm text-foreground/90 leading-6 mb-2">{children}</p>,
-                    ul: ({ children }) => <ul className="list-disc list-outside pl-5 mb-2 space-y-1">{children}</ul>,
-                    ol: ({ children }) => <ol className="list-decimal list-outside pl-5 mb-2 space-y-1">{children}</ol>,
-                    li: ({ children }) => <li className="text-sm text-foreground/90 leading-6">{children}</li>,
-                    strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
-                    a: ({ href, children }) => (
-                      <a href={href} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                        {children as ReactNode}
-                      </a>
-                    ),
-                  }}
-                  remarkPlugins={[remarkGfm]}
-                  rehypePlugins={[rehypeRaw]}
-                >
-                  {typeof bounty?.content === 'string' ? bounty.content : 'No content available'}
-                </ReactMarkdown>
-              </div>
+              {/* Shared renderer — identical output to the create form's live preview. */}
+              <BountyRichText
+                content={typeof bounty?.content === 'string' ? bounty.content : 'No content available'}
+                className="text-foreground/90 pt-1 max-w-none"
+              />
             </div>
           </div>
         )}
 
         {activeTab === 'applicants' && (
-          <div className="relative h-full">
-            <div className="sticky top-0 bg-card/95 backdrop-blur-sm border-b border-border py-2.5 md:px-4 text-foreground w-full flex justify-between items-center z-10">
+          <div className={`relative h-full ${maximized ? 'flex flex-col min-h-0' : ''}`}>
+            <div className={`sticky top-0 bg-card/95 backdrop-blur-sm border-b border-border py-2.5 md:px-4 text-foreground w-full flex justify-between items-center z-10 ${maximized ? 'shrink-0' : ''}`}>
               <div>
                 {selectedApplicant || viewChat || chatOpen ? (
                   <div className="flex items-center gap-2">
@@ -1176,7 +1478,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             )}
 
             {!selectedApplicant ? (
-              <div className="h-[460px] overflow-y-auto">
+              <div className={`overflow-y-auto ${maximized ? 'flex-1 min-h-0' : 'h-[460px]'}`}>
                 {(bounty.applicants || []).length === 0 ? (
                   <div className="p-6 text-center flex flex-col items-center justify-center h-full">
                     <UserIcon size={48} className="text-muted-foreground mb-4" />
@@ -1195,7 +1497,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           </p>
                           <p className="text-xs text-muted-foreground mt-0.5 truncate">
                             {pendingEscalations.length === 1
-                              ? `${pendingEscalations[0].applicantUserName || 'An applicant'} reported unreleased rewards.`
+                              ? `${pendingEscalations[0].applicantUserName || 'An applicant'} reported unreleased rewards${pendingEscalations[0].phaseNumber ? ` for Milestone ${pendingEscalations[0].phaseNumber}` : ''}.`
                               : `Multiple applicants reported unreleased rewards.`}
                           </p>
                         </div>
@@ -1212,7 +1514,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     />
                     <BountyReward bounty={bounty} isAdmin={isAdmin} />
                   </div>
-                ) : isApprovedApplicant ? (
+                ) : canViewOwnApplicantView ? (
                   <div className="md:p-3 space-y-2">
                     {(bounty.applicants || [])
                       .filter((app: Applicant) => app.userId === user?.id)
@@ -1226,7 +1528,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             if (chatPreview?.roomId) markAsRead(chatPreview.roomId)
                             setSelectedApplicant(applicant)
                             setViewChat(true)
-                            setChatOpen(applicant.applicantStatus === 'approved')
+                            setChatOpen(applicant.applicantStatus === 'approved' || applicant.applicantStatus === 'withdrawn')
                           }}
                         >
                           {/* Top row */}
@@ -1292,8 +1594,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   </div>
                 )}
 
-                {/* ── Escalation section for approved applicant (below chat list) ── */}
-                {isApprovedApplicant && !selectedApplicant && (
+                {/* ── Escalation section — visible to a withdrawn applicant too, since they
+                    can still be owed payment for accepted-but-unreleased work (matches
+                    escalateBounty.ts, which accepts 'withdrawn' alongside 'approved'). The
+                    withdraw button itself stays approved-only — you can't withdraw twice. ── */}
+                {canViewOwnApplicantView && !selectedApplicant && (
                   <div className="px-3 pb-3">
                     {canEscalate && !alreadyEscalated && !escalationSubmitted && (
                       <button
@@ -1310,20 +1615,33 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                         <p className="text-sm text-status-success">Escalation submitted. Admins have been notified.</p>
                       </div>
                     )}
+                    {hasWithdrawn || isWithdrawnApplicant ? (
+                      <div className="w-full mt-2 p-3 rounded-xl border border-border bg-muted/40 flex items-center gap-2">
+                        <LogOut size={15} className="text-muted-foreground shrink-0" />
+                        <p className="text-sm text-muted-foreground">
+                          You&apos;ve withdrawn from this bounty. Any milestone already released to you is unaffected.
+                        </p>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => setIsConfirmingWithdraw(true)}
+                        className="w-full mt-2 p-3 rounded-xl border border-border bg-muted/20 hover:bg-muted/40 text-sm text-muted-foreground hover:text-foreground font-medium transition-colors flex items-center gap-2"
+                      >
+                        <LogOut size={15} className="shrink-0" />
+                        Don&apos;t want to continue? Withdraw from this bounty
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
             ) : (
-              <div className={`relative ${maximized ? 'h-full' : 'h-[460px]'}`}>
-                {loading && !isUploading && (
-                  <div className="absolute inset-0 flex items-center justify-center z-10 bg-card/50">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                  </div>
-                )}
-
-                {(chatOpen || (selectedApplicant.applicantStatus === 'approved' && selectedApplicant.userId === user?.id)) && (
-                  <div className="flex-1 rounded h-full">
-                    <div className="flex border-b border-border/60 bg-card/80 backdrop-blur-sm sticky top-0 z-10">
+              // Maximized uses a real flex column instead of hard-coded heights plus an
+              // absolutely-positioned composer — the calc() and the actual available space
+              // disagreed, pushing the input off the bottom of the screen.
+              <div className={`relative ${maximized ? 'flex-1 min-h-0 flex flex-col' : 'h-[460px]'}`}>
+                {(chatOpen || ((selectedApplicant.applicantStatus === 'approved' || selectedApplicant.applicantStatus === 'withdrawn') && selectedApplicant.userId === user?.id)) && (
+                  <div className={`flex-1 rounded h-full ${maximized ? 'flex flex-col min-h-0' : ''}`}>
+                    <div className={`flex border-b border-border/60 bg-card/80 backdrop-blur-sm sticky top-0 z-10 ${maximized ? 'shrink-0' : ''}`}>
                       <button
                         onClick={() => setShowFinalSubmission(false)}
                         className={`flex-1 py-2.5 text-center text-xs font-semibold tracking-wide uppercase transition-all duration-200 border-b-2 ${
@@ -1358,10 +1676,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     </div>
 
                     <div
-                      ref={chatContainerRef}
-                      className={`chat-container space-y-3 py-3 overflow-auto no-scrollbar ${
-                        maximized ? 'h-[calc(100vh-160px)]' : 'h-[405px]'
-                      } pb-7`}
+                      className={`chat-container space-y-3 ${
+                        maximized
+                          ? 'flex-1 min-h-0 flex flex-col overflow-hidden'
+                          : 'py-3 overflow-auto no-scrollbar h-[405px] pb-7'
+                      }`}
                     >
                       {showFinalSubmission ? (
                         <div className="h-full flex flex-col">
@@ -1369,6 +1688,15 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
                           {!isOwner && (
                             <div className="absolute bottom-0 w-full px-3 pt-2 pb-4 bg-card/95 backdrop-blur-md">
+                              {/* Phase due date — was computed but never shown here before,
+                                  leaving the applicant with no deadline visibility while
+                                  actually doing the work. */}
+                              {totalPhases > 1 && activePhaseObj?.dueDate && !phaseSubmitLocked && (
+                                <div className="flex items-center gap-1.5 mb-2 text-[11px] text-muted-foreground">
+                                  <Calendar size={12} className="flex-shrink-0" />
+                                  Milestone {activePhase} due {new Date(activePhaseObj.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                                </div>
+                              )}
                               {/* File preview chip */}
                               {finalSubmissionPreview && (
                                 <div className="flex items-center gap-2 bg-primary/10 border border-primary/20 px-3 py-2 rounded-xl mb-2">
@@ -1385,7 +1713,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                 <button
                                   onClick={() => finalSubmissionInputRef.current?.click()}
                                   className="cursor-pointer p-1.5 rounded-xl transition-all duration-200 flex items-center justify-center hover:bg-accent disabled:opacity-40 shrink-0"
-                                  disabled={loading || isUploading || (selectedApplicant?.finalSubmissions?.length || 0) >= 1 || bounty.status === 'completed'}
+                                  disabled={loading || isUploading || phaseSubmitLocked || bounty.status === 'completed'}
                                 >
                                   <Paperclip size={18} className="text-muted-foreground" />
                                   <input
@@ -1395,14 +1723,19 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                     onChange={handleFinalSubmissionSelect}
                                     ref={finalSubmissionInputRef}
                                     accept=".pdf,.txt,.doc,.docx,.zip"
-                                    disabled={(selectedApplicant?.finalSubmissions?.length || 0) >= 1 || bounty.status === 'completed'}
+                                    disabled={phaseSubmitLocked || bounty.status === 'completed'}
                                   />
                                 </button>
                                 {/* Submission counter */}
                                 <span className="flex-1 py-2 text-sm text-muted-foreground/60 select-none">
-                                  {selectedApplicant.finalSubmissions?.length || 0}/1 submissions
-                                  {(selectedApplicant.finalSubmissions?.length || 0) >= 1 && (
-                                    <span className="ml-2 text-status-warning text-xs">(limit reached)</span>
+                                  {totalPhases > 1 && (
+                                    <span className="text-primary font-medium">Milestone {activePhase} · </span>
+                                  )}
+                                  {phaseSubmissionsUsed}/{SUBMISSIONS_PER_PHASE} submissions
+                                  {phaseSubmitLocked && (
+                                    <span className="ml-2 text-status-warning text-xs">
+                                      {phaseNotFunded ? '(awaiting funding)' : '(final — awaiting review)'}
+                                    </span>
                                   )}
                                 </span>
                                 {/* Submit button */}
@@ -1410,7 +1743,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                   <button
                                     onClick={handleSendFinalSubmission}
                                     className="h-8 px-4 flex items-center gap-1.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm"
-                                    disabled={loading || isUploading || !finalSubmissionPreview || (selectedApplicant.finalSubmissions?.length || 0) >= 1}
+                                    disabled={loading || isUploading || !finalSubmissionPreview || phaseSubmitLocked}
                                   >
                                     {isUploading ? (
                                       <div className="flex space-x-0.5">
@@ -1421,7 +1754,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                     ) : (
                                       <>
                                         Submit
-                                        {(selectedApplicant.finalSubmissions?.length || 0) >= 1 && (
+                                        {phaseSubmitLocked && (
                                           <AlertCircle size={13} className="text-status-warning" />
                                         )}
                                       </>
@@ -1429,7 +1762,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                   </button>
                                   {/* Tooltip */}
                                   <div className="absolute hidden group-hover:block bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs bg-popover text-popover-foreground border border-border rounded whitespace-nowrap pointer-events-none">
-                                    1 submission allowed
+                                    {phaseNotFunded
+                                      ? `Milestone ${activePhase} isn't funded yet — the bounty owner needs to fund it first`
+                                      : totalPhases > 1
+                                        ? `Up to ${SUBMISSIONS_PER_PHASE} submissions allowed per milestone`
+                                        : `Up to ${SUBMISSIONS_PER_PHASE} submissions allowed`}
                                   </div>
                                 </div>
                               </div>
@@ -1438,112 +1775,160 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                         </div>
                       ) : (
                         <>
-                          <div className="flex-1 bg-transparent md:px-6 rounded h-full">
+                          <div className={`bg-transparent md:px-6 rounded overflow-hidden ${maximized ? 'flex-1 min-h-0' : 'flex-1 h-full'}`}>
                             <div
                               ref={chatContainerRef}
-                              className={`chat-container space-y-3 py-3 pb-16 ${
-                                maximized ? 'h-[calc(100vh-160px)] pb-16' : 'h-[405px]'
+                              className={`chat-container space-y-3 py-3 ${
+                                // Maximized: fill the flex track. Windowed keeps its fixed
+                                // height and the bottom padding that clears the absolute composer.
+                                maximized ? 'h-full' : 'h-[405px] pb-16'
                               } overflow-auto no-scrollbar`}
                             >
-                              {isLoadingMore && (
-                                <div className="flex justify-center py-2">
-                                  <Loader2 className="animate-spin h-5 w-5 text-muted-foreground" />
-                                </div>
-                              )}
-
-                              {messages.map((message) => {
-                                const isOwnMessage = message.sender === user?.id
-                                const timeStr = message.timestamp instanceof Date && !isNaN(message.timestamp.getTime())
-                                  ? message.timestamp.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true })
-                                  : ''
-                                const hasTextContent = (!message.media || !(message.content?.trim().startsWith('[media]') && message.content.trim().replace(/\s/g, '').toLowerCase().includes((message.media?.filename || '').replace(/\s/g, '').toLowerCase()))) && !!message.content
-                                return (
-                                  <div key={message.id} className={`flex ${isOwnMessage ? 'justify-end' : 'justify-start'} mb-1.5 px-1`}>
-                                    <div
-                                      className={`relative w-fit max-w-[72%] px-3 py-2 rounded-2xl text-sm shadow-sm ${
-                                        isOwnMessage
-                                          ? 'bg-primary text-primary-foreground rounded-br-sm'
-                                          : 'bg-muted text-foreground rounded-bl-sm border border-border/50'
-                                      }`}
-                                    >
-                                      {renderFileContent(message)}
-                                      {/* Text + inline timestamp, WhatsApp-style */}
-                                      {hasTextContent && (
-                                        <span className="leading-relaxed break-words">
-                                          {message.content}
-                                          {/* invisible spacer — just wide enough for the timestamp */}
-                                          <span className="inline-block w-[38px]" aria-hidden="true" />
-                                        </span>
-                                      )}
-                                      {/* Timestamp pinned to bottom-right inside the bubble */}
-                                      {timeStr && (
-                                        <span
-                                          className={`absolute bottom-1.5 right-2 text-[10px] leading-none select-none ${
-                                            isOwnMessage ? 'text-primary-foreground/60' : 'text-muted-foreground/60'
-                                          }`}
-                                        >
-                                          {timeStr}
-                                        </span>
-                                      )}
+                              {loading && messages.length === 0 ? renderChatSkeleton() : (
+                                <>
+                                  {isLoadingMore && (
+                                    <div className="flex justify-center py-2">
+                                      <Loader2 className="animate-spin h-5 w-5 text-muted-foreground" />
                                     </div>
-                                  </div>
-                                )
-                              })}
+                                  )}
+
+                                  {messages.map((message) => {
+                                    const isOwnMessage = message.sender === user?.id
+                                    const timeStr = message.timestamp instanceof Date && !isNaN(message.timestamp.getTime())
+                                      ? message.timestamp.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true })
+                                      : ''
+                                    const hasAttachment = !!(message.media || message.file)
+                                    const hasTextContent = (!message.media || !(message.content?.trim().startsWith('[media]') && message.content.trim().replace(/\s/g, '').toLowerCase().includes((message.media?.filename || '').replace(/\s/g, '').toLowerCase()))) && !!message.content
+                                    return (
+                                      // ChatGPT-style: an attachment sits on its own (no bubble around it),
+                                      // a caption/text gets its own bubble underneath — not one box wrapping both.
+                                      <div key={message.id} className={`flex flex-col ${isOwnMessage ? 'items-end' : 'items-start'} gap-1 mb-1.5 px-1`}>
+                                        {hasAttachment && renderFileContent(message, isOwnMessage, hasTextContent ? '' : timeStr)}
+                                        {hasTextContent && (
+                                          <div
+                                            className={`relative w-fit max-w-[72%] px-3 py-2 rounded-2xl text-sm shadow-sm ${
+                                              isOwnMessage
+                                                ? 'bg-secondary text-secondary-foreground rounded-br-sm'
+                                                : 'bg-accent text-foreground rounded-bl-sm border border-border/50'
+                                            }`}
+                                          >
+                                            <span className="leading-relaxed break-words">
+                                              {message.content}
+                                              {/* invisible spacer — just wide enough for the timestamp */}
+                                              <span className="inline-block w-[38px]" aria-hidden="true" />
+                                            </span>
+                                            {/* Timestamp pinned to bottom-right inside the bubble */}
+                                            {timeStr && (
+                                              <span
+                                                className={`absolute bottom-1.5 right-2 text-[10px] leading-none select-none ${
+                                                  isOwnMessage ? 'text-secondary-foreground/60' : 'text-muted-foreground/60'
+                                                }`}
+                                              >
+                                                {timeStr}
+                                              </span>
+                                            )}
+                                          </div>
+                                        )}
+                                      </div>
+                                    )
+                                  })}
+                                </>
+                              )}
                             </div>
                           </div>
 
-                          <div className="absolute bottom-0 w-full md:px-3 pt-2 pb-4 bg-card/95 backdrop-blur-md">
-                            {filePreview && (
-                              <div className="flex items-center gap-2 bg-primary/10 border border-primary/20 px-3 py-2 rounded-xl mb-2">
-                                <button onClick={clearFilePreview} className="p-1 hover:bg-primary/20 rounded-full transition-colors shrink-0">
-                                  <X size={14} className="text-muted-foreground" />
+                          <div className={
+                            // In the flex column it's a normal shrink-0 row that can never be
+                            // pushed off-screen; windowed keeps the original overlay behaviour.
+                            maximized
+                              ? 'shrink-0 w-full flex justify-center px-3 pt-2 pb-6 bg-card/95 backdrop-blur-md'
+                              : 'absolute bottom-0 w-full md:px-3 pt-2 pb-4 bg-card/95 backdrop-blur-md'
+                          }>
+                            {/* Fullscreen composer width scales with viewport: full-bleed on
+                                mobile, 75% on tablet, 60% on desktop. */}
+                            <div className={maximized ? 'w-full md:w-[75%] lg:w-[60%]' : 'w-full'}>
+                              {filePreview && (
+                                <div className="flex items-center gap-2 bg-primary/10 border border-primary/20 px-3 py-2 rounded-xl mb-2">
+                                  <button onClick={clearFilePreview} className="p-1 hover:bg-primary/20 rounded-full transition-colors shrink-0">
+                                    <X size={14} className="text-muted-foreground" />
+                                  </button>
+                                  {filePreview.type === 'image' ? (
+                                    <Image src={filePreview.url} alt="Preview" className="h-10 w-10 object-cover rounded-lg" width={40} height={40} />
+                                  ) : (
+                                    <div className="flex items-center gap-2 min-w-0">
+                                      <File size={14} className="text-primary shrink-0" />
+                                      <span className="text-xs text-foreground truncate">{filePreview.filename}</span>
+                                    </div>
+                                  )}
+                                  {/* A bare spinner gives no sense of whether anything is happening —
+                                      a moving bar is the difference between "slow" and "stuck". */}
+                                  {isUploading && (
+                                    <div className="flex-1 min-w-0 ml-1">
+                                      <div className="h-1.5 w-full rounded-full bg-primary/15 overflow-hidden">
+                                        <div
+                                          className="h-full bg-primary rounded-full transition-[width] duration-300 ease-out"
+                                          style={{ width: `${Math.max(5, uploadProgress)}%` }}
+                                        />
+                                      </div>
+                                      <p className="text-[10px] text-muted-foreground mt-1 tabular-nums">
+                                        {uploadProgress >= 80 ? 'Finishing up…' : `Uploading ${uploadProgress}%`}
+                                      </p>
+                                    </div>
+                                  )}
+                                  {/* Background upload (started the moment the file was staged)
+                                      finished before Send was clicked — sending will be instant. */}
+                                  {!isUploading && filePreview.uploadedId && (
+                                    <div className="flex items-center gap-1 text-status-success text-[11px] font-medium ml-auto shrink-0">
+                                      <CheckCircle size={13} />
+                                      Ready
+                                    </div>
+                                  )}
+                                  {!isUploading && filePreview.uploadError && (
+                                    <div className="flex items-center gap-1 text-status-danger text-[11px] font-medium ml-auto shrink-0">
+                                      <AlertCircle size={13} />
+                                      Upload failed — will retry on send
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                              <div className="flex items-center gap-2 bg-muted/60 border border-border/70 rounded-2xl px-2 py-1 focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 transition-all duration-200">
+                                {/* Attachment — only locked during actual file upload */}
+                                <button
+                                  onClick={() => fileInputRef.current?.click()}
+                                  className="cursor-pointer p-1.5 rounded-xl transition-all duration-200 flex items-center justify-center hover:bg-accent disabled:opacity-40 shrink-0"
+                                  disabled={isUploading}
+                                >
+                                  <Paperclip size={18} className="text-muted-foreground" />
+                                  <input id="file-upload" type="file" className="hidden" onChange={handleFileSelect} ref={fileInputRef} accept="image/*,.pdf,.txt,.doc,.docx" />
                                 </button>
-                                {filePreview.type === 'image' ? (
-                                  <Image src={filePreview.url} alt="Preview" className="h-10 w-10 object-cover rounded-lg" width={40} height={40} />
-                                ) : (
-                                  <div className="flex items-center gap-2 min-w-0">
-                                    <File size={14} className="text-primary shrink-0" />
-                                    <span className="text-xs text-foreground truncate">{filePreview.filename}</span>
-                                  </div>
-                                )}
+                                {/* Input — never blocked for text; locked only during file upload */}
+                                <input
+                                  type="text"
+                                  value={newMessage}
+                                  onChange={(e) => setNewMessage(e.target.value)}
+                                  placeholder="Type your message..."
+                                  className="flex-1 py-2 bg-transparent text-sm text-foreground placeholder-muted-foreground/60 focus:outline-none"
+                                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSendMessage() } }}
+                                  onPaste={handleMessageInputPaste}
+                                  disabled={isUploading}
+                                />
+                                {/* Send — shows upload spinner only during file upload */}
+                                <button
+                                  onClick={handleSendMessage}
+                                  className="shrink-0 w-8 h-8 flex items-center justify-center rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm"
+                                  disabled={isUploading || (!newMessage.trim() && !filePreview)}
+                                >
+                                  {isUploading ? (
+                                    <div className="flex space-x-0.5">
+                                      {[0, 150, 300].map((delay) => (
+                                        <div key={delay} className="w-1.5 h-1.5 bg-primary-foreground rounded-full animate-pulse" style={{ animationDelay: `${delay}ms` }} />
+                                      ))}
+                                    </div>
+                                  ) : (
+                                    <Send size={15} />
+                                  )}
+                                </button>
                               </div>
-                            )}
-                            <div className="flex items-center gap-2 bg-muted/60 border border-border/70 rounded-2xl px-2 py-1 focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 transition-all duration-200">
-                              {/* Attachment — only locked during actual file upload */}
-                              <button
-                                onClick={() => fileInputRef.current?.click()}
-                                className="cursor-pointer p-1.5 rounded-xl transition-all duration-200 flex items-center justify-center hover:bg-accent disabled:opacity-40 shrink-0"
-                                disabled={isUploading}
-                              >
-                                <Paperclip size={18} className="text-muted-foreground" />
-                                <input id="file-upload" type="file" className="hidden" onChange={handleFileSelect} ref={fileInputRef} accept="image/*,.pdf,.txt,.doc,.docx" />
-                              </button>
-                              {/* Input — never blocked for text; locked only during file upload */}
-                              <input
-                                type="text"
-                                value={newMessage}
-                                onChange={(e) => setNewMessage(e.target.value)}
-                                placeholder="Type your message..."
-                                className="flex-1 py-2 bg-transparent text-sm text-foreground placeholder-muted-foreground/60 focus:outline-none"
-                                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSendMessage() } }}
-                                disabled={isUploading}
-                              />
-                              {/* Send — shows upload spinner only during file upload */}
-                              <button
-                                onClick={handleSendMessage}
-                                className="shrink-0 w-8 h-8 flex items-center justify-center rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm"
-                                disabled={isUploading || (!newMessage.trim() && !filePreview)}
-                              >
-                                {isUploading ? (
-                                  <div className="flex space-x-0.5">
-                                    {[0, 150, 300].map((delay) => (
-                                      <div key={delay} className="w-1.5 h-1.5 bg-primary-foreground rounded-full animate-pulse" style={{ animationDelay: `${delay}ms` }} />
-                                    ))}
-                                  </div>
-                                ) : (
-                                  <Send size={15} />
-                                )}
-                              </button>
                             </div>
                           </div>
                         </>
@@ -1552,8 +1937,21 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   </div>
                 )}
 
-                {!chatOpen && !(selectedApplicant.applicantStatus === 'approved' && selectedApplicant.userId === user?.id) && (
-                  <ApplicantProposalCard isOwner={isOwner} selectedApplicant={selectedApplicant} bounty={bounty} />
+                {!chatOpen && !((selectedApplicant.applicantStatus === 'approved' || selectedApplicant.applicantStatus === 'withdrawn') && selectedApplicant.userId === user?.id) && (
+                  <ApplicantProposalCard
+                    isOwner={isOwner}
+                    selectedApplicant={selectedApplicant}
+                    bounty={bounty}
+                    // router.refresh() only re-renders server components — selectedApplicant
+                    // is client state and would keep its stale 'pending' status, leaving the
+                    // creator staring at the proposal card after a successful approval.
+                    onDecision={(status) => {
+                      setSelectedApplicant((prev) =>
+                        prev ? { ...prev, applicantStatus: status } : prev,
+                      )
+                      if (status === 'approved') setChatOpen(true)
+                    }}
+                  />
                 )}
               </div>
             )}
@@ -1563,7 +1961,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
       {/* ── Escalation modal ────────────────────────────────────────────────── */}
       {isEscalating && (
-        <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50 p-4">
+        // z-[150]: same stacking-layer fix as the rejection-reason popup above — z-50
+        // loses to the site header at z-[100], which would make this unclickable in the
+        // non-maximized view right when an eligible applicant most needs to reach it.
+        <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-[150] p-4">
           <div className="bg-card border border-border rounded-2xl shadow-xl w-full max-w-md p-5 sm:p-6">
             {/* Header */}
             <div className="flex items-center justify-between mb-4">
@@ -1580,8 +1981,20 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             </div>
             {/* Description */}
             <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-              If the bounty owner hasn&apos;t released your reward after the deadline, you can escalate to our admin team. They will review your case and take action.
+              If the bounty owner hasn&apos;t released your reward for accepted work, you can escalate to our admin team. They will review your submissions and the discussion, then take action.
             </p>
+            {disputedPhase && (
+              <div className="mb-4 p-3 rounded-xl bg-muted border border-border">
+                <p className="text-xs text-muted-foreground">Reporting non-payment for</p>
+                <p className="text-sm font-semibold text-foreground mt-0.5">
+                  Milestone {disputedPhase.phaseNumber} —{' '}
+                  <span className="tabular-nums">{Number(disputedPhase.amount || 0).toLocaleString()} J</span>
+                </p>
+                {disputedPhase.description && (
+                  <p className="text-xs text-muted-foreground mt-1 break-words">{disputedPhase.description}</p>
+                )}
+              </div>
+            )}
             {/* Message textarea */}
             <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
               Message <span className="font-normal">(optional)</span>
@@ -1627,7 +2040,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       )}
 
       {previewImage && (
-        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" onClick={closePreview}>
+        // z-50 used to lose to the site header, which jumps to z-[100] while its search
+        // bar is focused — the preview rendered visually behind/under the navbar. z-[150]
+        // matches the tier the maximized chat panel itself uses to stay above the header.
+        <div className="fixed inset-0 bg-black/80 z-[150] flex items-center justify-center p-4" onClick={closePreview}>
           <div className="relative max-w-full max-h-full" onClick={(e) => e.stopPropagation()}>
             <img src={previewImage} alt="Preview" className="max-w-[90vw] max-h-[90vh] object-contain" loading="lazy" />
             <button onClick={closePreview} className="absolute top-2 right-2 bg-destructive text-white rounded-full p-2 z-10 shadow-sm hover:bg-destructive/80 transition-colors">
@@ -1636,6 +2052,15 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           </div>
         </div>
       )}
+
+      <ConfirmationModal
+        isOpen={isConfirmingWithdraw}
+        onCancel={() => setIsConfirmingWithdraw(false)}
+        onConfirm={handleWithdraw}
+        loading={withdrawSubmitting}
+        title="Withdraw from this bounty?"
+        message="You won't be able to submit new work on any milestone that hasn't started. Milestones already released to you stay yours — this can't be undone."
+      />
     </div>
   )
 }

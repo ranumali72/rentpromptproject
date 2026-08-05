@@ -75,6 +75,18 @@ interface CreatorStats {
   totalBurned: number
   pendingRewards: number
   distributedRewards: number
+  phaseSummary?: {
+    phasedBounties: number
+    fullyReleased: number
+    partiallyReleased: number
+    awaitingFirstRelease: number
+    remainingToPay: number
+  }
+  phaseProgress?: {
+    bountyId: string; bountyTitle: string; bountySlug: string; bountyStatus: string
+    totalPhases: number; releasedPhases: number; releasedAmount: number
+    nextPhaseNumber: number | null; nextPhaseAmount: number | null; remainingAmount: number
+  }[]
   totalWins: number
   totalEarned: number
   applicants: { total: number; approved: number; rejected: number; pending: number; approvalRate: number }
@@ -286,6 +298,65 @@ export const BountyPerformanceTable = ({
           </div>
         ))}
       </div>
+
+      {/* Phase payout progress — only for bounties actually split into phases */}
+      {stats.phaseProgress && stats.phaseProgress.length > 0 && (
+        <div className="rounded-xl border border-border overflow-hidden">
+          <div className="bg-muted/40 px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Target className="w-4 h-4 text-primary" /> Milestone Payout Progress
+            </h3>
+            {stats.phaseSummary && stats.phaseSummary.remainingToPay > 0 && (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-status-warning">
+                {stats.phaseSummary.remainingToPay.toLocaleString()}
+                <JouleIcon /> still to pay
+              </span>
+            )}
+          </div>
+          <div className="divide-y divide-border">
+            {stats.phaseProgress.map((p) => (
+              <div key={p.bountyId} className="px-4 py-3 flex flex-wrap items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <Link
+                    href={`/bounties/${p.bountySlug}`}
+                    className="text-sm font-medium text-foreground hover:text-primary transition-colors truncate block"
+                  >
+                    {p.bountyTitle}
+                  </Link>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {p.releasedPhases} of {p.totalPhases} milestones paid
+                    {p.nextPhaseNumber
+                      ? ` · next: Milestone ${p.nextPhaseNumber} (${Number(p.nextPhaseAmount || 0).toLocaleString()} J)`
+                      : ' · all milestones paid'}
+                  </p>
+                </div>
+                {/* Progress bar */}
+                <div className="w-full sm:w-28 flex-shrink-0">
+                  <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className="h-full bg-status-success rounded-full transition-all"
+                      style={{
+                        width: `${p.totalPhases > 0 ? (p.releasedPhases / p.totalPhases) * 100 : 0}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+                <div className="text-right flex-shrink-0">
+                  <div className="flex items-center gap-1 text-sm font-bold text-status-success justify-end">
+                    {p.releasedAmount.toLocaleString()}
+                    <JouleIcon />
+                  </div>
+                  {p.remainingAmount > 0 && (
+                    <p className="text-[10px] text-muted-foreground tabular-nums">
+                      {p.remainingAmount.toLocaleString()} left
+                    </p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Winners table */}
       {stats.winners && stats.winners.length > 0 && (

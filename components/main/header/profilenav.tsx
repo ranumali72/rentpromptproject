@@ -18,6 +18,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useUser } from "@/app/context/UserContext";
 import { useCoinBalance, useSetCoinBalance, useBalanceLoaded } from "@/lib/userStore";
+import { resetUploadAuthCache } from "@/lib/utils/presignedUpload";
 import { useCounterAnimation } from "@/app/hooks/use-counter-animation";
 
 const AccountDropdown4 = ({ user: serverUser }) => {
@@ -99,6 +100,7 @@ const AccountDropdown4 = ({ user: serverUser }) => {
     setDropdownOpen(false);
     await signOut();
     localStorage.removeItem("token");
+    resetUploadAuthCache();
     router.push("/");
   };
 

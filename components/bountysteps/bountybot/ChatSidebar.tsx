@@ -8,6 +8,7 @@ import Image from 'next/image'
 
 import { Button } from '@/components/ui/button'
 import { CustomDialogWithDash } from '@/components/bountysteps/CustomDialog'
+import { computePhaseAmounts, grossToNet, computeChargeWithCommission } from '@/lib/utils/bountyPhaseAmounts'
 import ConfirmationModal from '@/components/ui/dashboard/confirmdelete'
 
 import { useUser } from '@/app/context/UserContext'
@@ -1908,14 +1909,20 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
       toast.error('This session is completed. Start a new chat.')
       return
     }
-    // 1. Client-side balance check before hitting the API
+    // 1. Client-side balance check before hitting the API.
+    // Publishing only charges milestone 1 plus its platform commission — not the whole
+    // budget. Gating on the full gross total blocked creators who could legitimately afford
+    // to start, contradicting the manual form (createform.tsx) and the publish modal's copy.
     const price = Number(formData.estimatedPrice || 0)
     const balance = user?.coinBalance || 0
+    const netReward = grossToNet(price)
+    const milestoneOne = computePhaseAmounts(netReward)[0] ?? netReward
+    const dueNow = computeChargeWithCommission(milestoneOne).total
 
-    if (balance < price) {
+    if (balance < dueNow) {
       // Instead of throwing an ugly toast, simulate the AI rejecting the publish
       // so it shows up natively in the chat stream with the recharge link.
-      const errMsg = `INSUFFICIENT_BALANCE: The bounty price is ${price} Joules, but the user only has ${balance} Joules. You must tell the user: "The bounty price is ${price} Joules but you have only ${balance} Joules. We can't proceed with this amount. Either you can handle it by [purchasing Joules](/pricing) or creating with a lower price, but this is not a sufficient amount for this bounty."`
+      const errMsg = `INSUFFICIENT_BALANCE: Publishing this bounty charges ${dueNow} Joules now (milestone 1 plus platform commission), but the user only has ${balance} Joules. You must tell the user: "Publishing this bounty charges ${dueNow} Joules up front — that's milestone 1 plus the platform commission — but you have only ${balance} Joules. Either [purchase Joules](/pricing) or lower the budget."`
       
       const botMsgId = nextId()
       setMessages((prev) => [
@@ -3248,7 +3255,10 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
         <CustomDialogWithDash
           isOpen={showPublishConfirm}
           isPublish={true}
-          joules={Number(formData?.estimatedPrice) || 0}
+          // CustomDialog's props are NET; estimatedPrice is GROSS. Passing it raw double-counted
+          // the commission (~17.6% high) and could show the wrong milestone tier.
+          joules={grossToNet(Number(formData?.estimatedPrice) || 0)}
+          phaseAmounts={computePhaseAmounts(grossToNet(Number(formData?.estimatedPrice) || 0))}
           onClose={() => setShowPublishConfirm(false)}
           onConfirm={() => {
             setShowPublishConfirm(false)

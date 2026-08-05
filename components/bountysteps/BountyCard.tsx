@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { joulesAsUSD } from '@/lib/utils/joulesAsUSD'
+import { richTextToPlainText } from '@/lib/utils/richText'
 import { Users, Clock, Tag, Star } from 'lucide-react'
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -69,7 +70,8 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
   )
 
   const preview = useMemo(() => {
-    const clean = stripMarkdown(bounty?.content || '')
+    // Descriptions may be rich-text HTML or older plain/markdown text — flatten either.
+    const clean = richTextToPlainText(bounty?.content) || stripMarkdown(bounty?.content || '')
     return clean.length > 150 ? clean.slice(0, 150) + '…' : clean || 'No description provided.'
   }, [bounty?.content])
 

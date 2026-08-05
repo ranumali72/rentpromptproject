@@ -8,6 +8,8 @@ import {
   AlertCircle,
   CheckCircle2,
   Timer,
+  RefreshCw,
+  Layers,
 } from 'lucide-react'
 import { BackButton } from '@/components/ui/helper/backbutton'
 import { cookies } from 'next/headers'
@@ -23,6 +25,9 @@ import ShareButton from '@/components/ui/ShareButton'
 import ApplyBounty from '@/components/bountysteps/ApplyBounty'
 import BountyViewTracker from '@/components/bountysteps/BountyViewTracker'
 import { generatePageMetadata } from '@/app/utils/metadataforslug'
+import BountySchema from '@/components/seo/BountySchema'
+import BountyMilestones from '@/components/bountysteps/BountyMilestones'
+import { joulesAsUSD } from '@/lib/utils/joulesAsUSD'
 
 interface PageProps {
   params: { slug: string }
@@ -93,7 +98,10 @@ function StatRow({
 
 // ── Status config ───────────────────────────────────────────────────────────
 function getStatusConfig(status: string, isExpired: boolean) {
-  if (isExpired && status !== 'completed') {
+  // 'suspended' bypasses the deadline override the same way 'completed' does — a bounty
+  // under admin review should read as suspended even if its deadline happens to have
+  // passed, not silently relabel itself "Expired" and lose that signal.
+  if (isExpired && status !== 'completed' && status !== 'suspended') {
     return { label: 'Expired', badge: 'bg-muted/60 text-muted-foreground border border-border/60', dot: 'bg-muted-foreground/50' }
   }
   const map: Record<string, { label: string; badge: string; dot: string }> = {
@@ -101,6 +109,7 @@ function getStatusConfig(status: string, isExpired: boolean) {
     completed: { label: 'Completed', badge: 'bg-secondary text-secondary-foreground border border-border',    dot: 'bg-secondary-foreground/50' },
     pending:   { label: 'Draft',     badge: 'bg-muted/80 text-muted-foreground border border-border',         dot: 'bg-muted-foreground/30' },
     denied:    { label: 'Rejected',  badge: 'bg-destructive/10 text-destructive border border-destructive/25', dot: 'bg-destructive' },
+    suspended: { label: 'Under Review', badge: 'bg-status-warning/10 text-status-warning border border-status-warning/25', dot: 'bg-status-warning' },
   }
   return map[status] ?? { label: status, badge: 'bg-muted text-muted-foreground border border-border', dot: 'bg-muted-foreground/30' }
 }
@@ -179,6 +188,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   return (
     <Container>
+      <BountySchema bounty={bounty} />
       <BountyViewTracker
         bountyId={bounty.id}
         bountySlug={bounty.slug}
@@ -260,9 +270,25 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   <p className="text-xs text-foreground/50 uppercase tracking-wide font-medium leading-none mb-1">
                     Reward
                   </p>
-                  <p className="text-xs text-foreground/70 font-medium">Earn up to this</p>
+                  <p className="text-xs text-foreground/70 font-medium">
+                    {joulesAsUSD(bounty.estimatedPrice) ? `≈ ${joulesAsUSD(bounty.estimatedPrice)} USD` : 'Earn up to this'}
+                  </p>
                 </div>
               </div>
+
+              {/* Milestone count — the full schedule lives in the right column */}
+              {Array.isArray(bounty.phases) && (bounty.phases as any[]).length > 1 && (
+                <div className="flex items-center gap-2 rounded-xl border border-foreground/10 bg-foreground/[0.03] px-3.5 py-2.5">
+                  <Layers className="w-3.5 h-3.5 text-foreground/60 flex-shrink-0" />
+                  <p className="text-xs text-foreground/70">
+                    Paid in{' '}
+                    <span className="font-semibold text-foreground">
+                      {(bounty.phases as any[]).length} milestones
+                    </span>{' '}
+                    — see the schedule below.
+                  </p>
+                </div>
+              )}
 
               {/* Tags */}
               {Array.isArray(bounty?.tags) && bounty.tags.length > 0 && (
@@ -349,6 +375,15 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 value={formatDate(bounty?.completionDate)}
                 dimmed={isExpired && !isCompleted}
               />
+              {/* Multi-phase bounties can vary revisions per phase — shown in the
+                  breakdown above instead of one number here. */}
+              {(!Array.isArray(bounty.phases) || bounty.phases.length <= 1) && (
+                <StatRow
+                  icon={<RefreshCw className="w-4 h-4" />}
+                  label="Revisions Allowed"
+                  value={String(bounty?.phases?.[0]?.revisionLimit ?? 3)}
+                />
+              )}
             </div>
 
             {/* Time remaining / status footer */}
@@ -380,8 +415,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
           </div>
 
           {/* ── Actions Card ── */}
-          <div className="rounded-2xl border border-border bg-secondary/30 p-4">
-            <div className="flex items-center gap-2 flex-wrap">
+          <div className="rounded-2xl border border-border bg-secondary/30 p-4 space-y-3">
+            <div className="flex items-center gap-2">
               <Link
                 href="https://discord.gg/kPkYbzMvN3"
                 target="_blank"
@@ -391,30 +426,33 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 <Users className="w-4 h-4" />
                 <span className="text-xs font-medium">Discord</span>
               </Link>
-              <ShareButton 
-                title={bounty.title as string} 
-                url={`${process.env.NEXT_PUBLIC_SERVER_URL || ""}/bounties/${bounty.slug}`} 
-                headerText="Share this bounty" 
-                shareText="Check out this bounty:" 
+              <ShareButton
+                title={bounty.title as string}
+                url={`${process.env.NEXT_PUBLIC_SERVER_URL || ""}/bounties/${bounty.slug}`}
+                headerText="Share this bounty"
+                shareText="Check out this bounty:"
               />
-              <div className="ml-auto">
-                <ApplyBounty
-                  bounty={bounty}
-                  index={0}
-                  user={user}
-                  bountyStatus={bounty.status}
-                  isApplicantsLimitReached={isApplicantsLimitReached}
-                />
-              </div>
             </div>
+            <ApplyBounty
+              bounty={bounty}
+              index={0}
+              user={user}
+              bountyStatus={bounty.status}
+              isApplicantsLimitReached={isApplicantsLimitReached}
+            />
           </div>
         </aside>
 
         {/* ═══════════════════════════════════════════════════════════
             RIGHT: Tabs content
             ═══════════════════════════════════════════════════════════ */}
-        <div className="flex-1 min-w-0 w-full">
+        <div className="flex-1 min-w-0 w-full space-y-5">
           <ApplicationTabs bounty={bounty} user={user} />
+          <BountyMilestones
+            phases={(bounty.phases as any[]) || []}
+            estimatedPrice={bounty.estimatedPrice as number}
+            bountyTitle={bounty.title as string}
+          />
         </div>
       </div>
     </Container>

@@ -86,11 +86,15 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
               focus-visible:outline-none focus-visible:ring-[2px] focus-visible:ring-muted-foreground
               disabled:cursor-not-allowed disabled:opacity-50
               dark:shadow-[0px_0px_1px_1px_var(--neutral-700)]
-              group-hover/input:shadow-none transition duration-300`,
+              group-hover/input:shadow-none transition duration-300
+              no-scrollbar`,
             className
           )}
           style={{
-            overflow: "hidden",
+            // Collapsed + overflowing content must stay scrollable — hidden here meant
+            // the only way to reach text past 116px was the expand toggle.
+            overflowY: isExpanded ? "hidden" : "auto",
+            overflowX: "hidden",
             resize: "none",
             minHeight: "116px",
             ...style,

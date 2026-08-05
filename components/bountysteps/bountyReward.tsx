@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { SpaceModal } from '@/components/SpaceModal'
 import { Button } from '../ui/button'
 import { toast } from 'sonner'
@@ -23,11 +23,21 @@ interface Applicant {
     submittedAt: string
     notes?: string
     status?: string
+    // Which milestone the work was delivered against — stamped by submitFinalWork.
+    // Omitting it here made every payee lookup phase-blind.
+    phaseNumber?: number
     filename?: string
     url?: string
   }>
   rewardJoules: number
   relatedFile?: string[]
+}
+
+interface Phase {
+  phaseNumber: number
+  amount: number
+  description?: string
+  status: 'pending' | 'escrowed' | 'released' | 'refunded'
 }
 
 const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
@@ -40,16 +50,73 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
   const [totalAmount, setTotalAmount] = useState(0)
   const [isModalOpen, setIsModalOpen] = useState(false)
 
+  const phases: Phase[] = Array.isArray(bounty.phases) ? bounty.phases : []
+  const hasPhases = phases.length > 0
+  const sortedPhases = hasPhases ? [...phases].sort((a, b) => a.phaseNumber - b.phaseNumber) : []
+  const nextPhase = hasPhases
+    ? sortedPhases.find((p) => p.status !== 'released' && p.status !== 'refunded') || null
+    : null
+  const allPhasesReleased = hasPhases && !nextPhase
+  const targetAmount = hasPhases ? nextPhase?.amount ?? 0 : bounty.estimatedPrice
+  // Progressive escrow funds each milestone when its turn comes; 'pending' on the
+  // next-up milestone means that auto-funding came up short and it's waiting on the creator.
+  const awaitingFunding = Boolean(nextPhase && nextPhase.status === 'pending')
+  const [isFunding, setIsFunding] = useState(false)
+
+  const handleRetryFunding = async () => {
+    if (!nextPhase || isFunding) return
+    setIsFunding(true)
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/retry-phase-funding/${bounty.id}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ phaseNumber: nextPhase.phaseNumber }),
+        },
+      )
+      const data = await res.json().catch(() => null)
+      if (res.ok) {
+        toast.success(data?.message || `Milestone ${nextPhase.phaseNumber} funded.`)
+        router.refresh()
+      } else {
+        toast.error(data?.message || 'Could not fund this milestone.')
+      }
+    } catch {
+      toast.error('Could not fund this milestone.')
+    } finally {
+      setIsFunding(false)
+    }
+  }
+
   useEffect(() => {
     const total = selectedAmounts.reduce((sum, entry) => sum + (entry.amount || 0), 0)
     setTotalAmount(total)
   }, [selectedAmounts])
 
+  // Reset between milestones. The component stays mounted and router.refresh() is soft, so
+  // stale amounts survived — and since phases are equal-sized they summed to the next target
+  // and arrived pre-validated, one click from paying the wrong milestone's winners.
+  useEffect(() => {
+    setSelected(null)
+    setSelectedAmounts([])
+    setTotalAmount(0)
+  }, [nextPhase?.phaseNumber, isModalOpen])
+
   const getSubmissionUsers = () => {
     try {
       setIsLoading(true)
+      // Scoped to the milestone being released — without this, milestone 2's escrow could
+      // be paid to someone whose only accepted work was milestone 1. Untagged submissions
+      // predate phased delivery and belong to phase 1.
+      const releasingPhase = hasPhases ? nextPhase?.phaseNumber : undefined
       const acceptSubmissionUsers = (bounty.applicants || []).filter((applicant: Applicant) =>
-        applicant.finalSubmissions?.some((submission) => submission.status === 'accepted'),
+        applicant.finalSubmissions?.some(
+          (submission) =>
+            submission.status === 'accepted' &&
+            (releasingPhase === undefined || (submission.phaseNumber ?? 1) === releasingPhase),
+        ),
       )
       setAcceptedSubmissionUsers(acceptSubmissionUsers)
     } catch (err) {
@@ -60,7 +127,12 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
   }
 
   const handleAmountChange = (id: string, amount: number) => {
-    if (amount < 0) return
+    // parseFloat('') is NaN, and NaN < 0 is false — so a cleared field used to slip through
+    // and render back as the literal string "NaN".
+    if (!Number.isFinite(amount) || amount < 0) {
+      setSelectedAmounts((prev) => prev.map((e) => (e.id === id ? { ...e, amount: 0 } : e)))
+      return
+    }
     setSelectedAmounts((prev) => {
       const existing = prev.find((entry) => entry.id === id)
       if (existing) {
@@ -71,41 +143,66 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
     })
   }
 
-  const isValidTotal = totalAmount === bounty.estimatedPrice
+  const isValidTotal = targetAmount > 0 && totalAmount === targetAmount
 
   const handleReleaseJoules = () => {
-    if (!isValidTotal) return
+    if (!isValidTotal || (hasPhases && !nextPhase)) return
     setIsLoading(true)
 
     const releaseJoules = async () => {
       try {
+        const body: Record<string, unknown> = { winners: selectedAmounts }
+        if (hasPhases && nextPhase) body.phaseNumber = nextPhase.phaseNumber
+
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/bounty-reward/${bounty.id}`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
-            body: JSON.stringify({ winners: selectedAmounts }),
+            body: JSON.stringify(body),
           },
         )
 
         if (response.ok) {
-          setIsLoading(false)
+          const result = await response.json().catch(() => null)
           rewardDistributed({
             bountyId: bounty.id,
             bountyTitle: bounty.title,
             winnerCount: selectedAmounts.filter((a) => a.amount > 0).length,
             totalJoules: totalAmount,
             releasedBy: isAdmin ? 'admin' : 'owner',
+            phaseNumber: nextPhase?.phaseNumber,
+            totalPhases: hasPhases ? sortedPhases.length : undefined,
+            isFinalPhase: hasPhases
+              ? nextPhase?.phaseNumber === sortedPhases.length
+              : undefined,
           })
-          toast.success('Released rewards successfully.')
+          toast.success(
+            hasPhases && nextPhase
+              ? `Milestone ${nextPhase.phaseNumber} of ${sortedPhases.length} released successfully.`
+              : 'Released rewards successfully.',
+          )
+          // Progressive escrow funds the next milestone automatically — surface it when
+          // the creator's balance couldn't cover it, since the bounty now waits on them.
+          if (result?.nextPhaseFunding && result.nextPhaseFunding.funded === false) {
+            toast.warning(
+              `Milestone ${result.nextPhaseFunding.phaseNumber} needs ${Number(result.nextPhaseFunding.amount).toLocaleString()} J to start. Add joules, then fund it below.`,
+              { duration: 8000 },
+            )
+          }
           setIsModalOpen(false)
           router.refresh()
         } else {
-          toast.error('Failed to release joules.')
+          const data = await response.json().catch(() => null)
+          toast.error(data?.message || 'Failed to release joules.')
         }
       } catch {
         toast.error('Error releasing joules.')
+      } finally {
+        // Previously only cleared inside the response.ok branch, so any routine 409/400/network
+        // failure left the Release button permanently disabled until a full page reload.
+        setIsLoading(false)
       }
     }
 
@@ -119,9 +216,24 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
   const completionDay = getDateOnly(completionDate)
   const isCompleted = bounty.status === 'completed' || today > completionDay
 
+  // rewardReleased only flips on the last phase, so phased bounties gate on nextPhase.
+  const canRelease = hasPhases ? Boolean(nextPhase) : !bounty.rewardReleased
+
+  // Releasable as soon as the CURRENT milestone's work is accepted. Gating on the bounty's
+  // overall completionDate blocked milestone 1 entirely on a long-deadline bounty, so
+  // milestone 2 never auto-escrowed. The server already allows release while 'approved'.
+  const hasAcceptedWorkForPhase = hasPhases
+    ? (bounty.applicants || []).some((a: Applicant) =>
+        a.finalSubmissions?.some(
+          (s) => s.status === 'accepted' && (s.phaseNumber ?? 1) === nextPhase?.phaseNumber,
+        ),
+      )
+    : false
+  const releaseGateOpen = hasPhases ? hasAcceptedWorkForPhase : isCompleted
+
   return (
     <div>
-      {!bounty.rewardReleased && isCompleted && (
+      {canRelease && releaseGateOpen && (
         <Button
           onClick={() => {
             getSubmissionUsers()
@@ -131,6 +243,7 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
         >
           <Award className="h-5 w-5" />
           {isAdmin ? 'Release Joules (Admin)' : 'Release Joules'}
+          {hasPhases && nextPhase ? ` — Milestone ${nextPhase.phaseNumber}` : ''}
         </Button>
       )}
       {bounty.rewardReleased && (
@@ -139,26 +252,100 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
           Rewards Released{bounty.rewardReleasedBy === 'admin' ? ' by Admin' : ''}
         </div>
       )}
+      {!bounty.rewardReleased && hasPhases && sortedPhases.some((p) => p.status === 'released') && (
+        <div className="absolute bottom-2 right-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/30 text-primary text-xs font-semibold">
+          <CheckCircle className="h-3.5 w-3.5" />
+          {sortedPhases.filter((p) => p.status === 'released').length}/{sortedPhases.length} Milestones Released
+        </div>
+      )}
 
       <SpaceModal
         title="Release Bounty Rewards"
-        description="Distribute joules to accepted submissions"
+        description={
+          hasPhases && nextPhase
+            ? `Distribute Milestone ${nextPhase.phaseNumber} of ${sortedPhases.length}`
+            : 'Distribute joules to accepted submissions'
+        }
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
       >
         <div className="space-y-6 py-4 max-h-[70vh] overflow-y-auto no-scrollbar">
           <div className="bg-primary/8 p-3 sm:p-4 rounded-xl mb-6 border border-primary/20">
-            <h3 className="text-xl font-semibold mb-2 text-foreground flex items-center">
-              <Sparkles className="h-5 w-5 mr-2 text-primary" />
-              Reward Distribution{isAdmin && <span className="ml-2 text-xs font-normal px-2 py-0.5 rounded-full bg-status-warning/15 text-status-warning border border-status-warning/30">Admin Release</span>}
+            <h3 className="text-xl font-semibold mb-2 text-foreground flex items-center flex-wrap gap-2">
+              <span className="flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-primary flex-shrink-0" />
+                Reward Distribution
+              </span>
+              {isAdmin && <span className="text-xs font-normal px-2 py-0.5 rounded-full bg-status-warning/15 text-status-warning border border-status-warning/30">Admin Release</span>}
             </h3>
             <p className="text-sm text-muted-foreground">
-              Allocate the total bounty amount of{' '}
-              <span className="font-bold text-primary">{bounty.estimatedPrice} joules</span> among accepted submissions.
+              {hasPhases && nextPhase ? (
+                <>
+                  Allocate Milestone <span className="font-bold text-primary">{nextPhase.phaseNumber}</span>&apos;s{' '}
+                  <span className="font-bold text-primary">{targetAmount.toLocaleString()} joules</span> among accepted submissions.
+                </>
+              ) : (
+                <>
+                  Allocate the total bounty amount of{' '}
+                  <span className="font-bold text-primary">{targetAmount.toLocaleString()} joules</span> among accepted submissions.
+                </>
+              )}
             </p>
+
+            {hasPhases && (
+              <div className="mt-3 pt-3 border-t border-primary/10 space-y-1.5">
+                {sortedPhases.map((phase) => {
+                  const isNext = phase.phaseNumber === nextPhase?.phaseNumber
+                  const needsFunding = isNext && phase.status === 'pending'
+                  return (
+                    <div key={phase.phaseNumber} className="flex items-center justify-between gap-2 text-xs">
+                      <span
+                        className={`flex items-center gap-1.5 font-medium ${
+                          phase.status === 'released'
+                            ? 'text-status-success'
+                            : needsFunding
+                              ? 'text-status-warning'
+                              : isNext
+                                ? 'text-primary'
+                                : 'text-muted-foreground'
+                        }`}
+                      >
+                        {phase.status === 'released' && <CheckCircle className="h-3 w-3" />}
+                        {needsFunding && <ShieldAlert className="h-3 w-3" />}
+                        Milestone {phase.phaseNumber}
+                        {isNext && (needsFunding ? ' (needs funding)' : ' (next)')}
+                      </span>
+                      <span className="tabular-nums text-muted-foreground">
+                        {phase.amount.toLocaleString()} J — {phase.status}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
           </div>
 
-          {acceptedSubmissionUsers.length === 0 ? (
+          {allPhasesReleased ? (
+            <div className="flex flex-col items-center justify-center p-12 text-center bg-muted rounded-xl border border-border">
+              <CheckCircle className="h-12 w-12 text-status-success mb-4" />
+              <p className="text-muted-foreground">All milestones have been released.</p>
+            </div>
+          ) : awaitingFunding ? (
+            <div className="flex flex-col items-center justify-center p-8 text-center bg-status-warning/5 rounded-xl border border-status-warning/30">
+              <ShieldAlert className="h-10 w-10 text-status-warning mb-3" />
+              <p className="text-sm font-semibold text-foreground mb-1">
+                Milestone {nextPhase?.phaseNumber} isn&apos;t funded yet
+              </p>
+              <p className="text-sm text-muted-foreground mb-4 max-w-sm">
+                It needs {targetAmount.toLocaleString()} joules held in escrow before applicants
+                can submit work for it. Add joules to your balance, then fund it here.
+              </p>
+              <Button onClick={handleRetryFunding} disabled={isFunding} className="gap-2">
+                {isFunding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                {isFunding ? 'Funding…' : `Fund Milestone ${nextPhase?.phaseNumber}`}
+              </Button>
+            </div>
+          ) : acceptedSubmissionUsers.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-12 text-center bg-muted rounded-xl border border-border">
               <AlertCircle className="h-12 w-12 text-muted-foreground mb-4" />
               <p className="text-muted-foreground">No accepted submissions found</p>
@@ -177,14 +364,14 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
                     className="cursor-pointer flex items-center gap-4 mb-3"
                     onClick={() => setSelected(selected === user.userId ? null : user.userId)}
                   >
-                    <div className="h-12 w-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-lg shadow-md">
+                    <div className="h-12 w-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-lg shadow-md flex-shrink-0">
                       {user?.userName?.charAt(0).toUpperCase()}
                     </div>
-                    <div>
-                      <h3 className="text-lg font-semibold text-foreground">{user?.userName}</h3>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-lg font-semibold text-foreground truncate">{user?.userName}</h3>
                       <p className="text-xs text-muted-foreground">{user.finalSubmissions?.length || 0} accepted submission(s)</p>
                     </div>
-                    <div className="ml-auto">
+                    <div className="ml-auto flex-shrink-0">
                       <Button
                         variant="outline"
                         size="sm"
@@ -218,7 +405,7 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
                         />
                         <Button
                           variant="outline"
-                          onClick={() => handleAmountChange(user.userId, bounty.estimatedPrice)}
+                          onClick={() => handleAmountChange(user.userId, targetAmount)}
                         >
                           Max
                         </Button>
@@ -235,9 +422,9 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
               <span className="text-sm text-muted-foreground">Total Allocation:</span>
               <div className="flex items-center gap-2">
                 <span className={`text-lg font-bold ${isValidTotal ? 'text-status-success' : 'text-status-warning'}`}>
-                  {totalAmount}
+                  {totalAmount.toLocaleString()}
                 </span>
-                <span className="text-muted-foreground">/ {bounty.estimatedPrice}</span>
+                <span className="text-muted-foreground">/ {targetAmount.toLocaleString()}</span>
                 {isValidTotal && <CheckCircle className="h-5 w-5 text-status-success" />}
               </div>
             </div>
@@ -245,14 +432,14 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
             {!isValidTotal && (
               <p className="text-status-warning text-sm mb-4 flex items-center gap-2 bg-status-warning/10 p-2 rounded-lg">
                 <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                <span>Total must equal {bounty.estimatedPrice} joules</span>
+                <span>Total must equal {targetAmount.toLocaleString()} joules</span>
               </p>
             )}
 
             <Button
               className="w-full bg-primary hover:bg-primary/90 text-primary-foreground shadow-md hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2 py-3 rounded-xl"
               onClick={handleReleaseJoules}
-              disabled={!isValidTotal || isLoading}
+              disabled={!isValidTotal || isLoading || allPhasesReleased}
             >
               {isLoading ? (
                 <span className="flex items-center gap-2">
@@ -260,7 +447,8 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
                 </span>
               ) : (
                 <>
-                  Release Rewards <ArrowRight className="h-5 w-5 ml-1" />
+                  {hasPhases && nextPhase ? `Release Milestone ${nextPhase.phaseNumber}` : 'Release Rewards'}{' '}
+                  <ArrowRight className="h-5 w-5 ml-1" />
                 </>
               )}
             </Button>

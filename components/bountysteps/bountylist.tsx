@@ -14,6 +14,7 @@ import { toast } from 'sonner'
 import ConfirmationModal from '@/components/ui/dashboard/confirmdelete'
 import InfiniteScrollList from '@/components/ui/dashboard/InfiniteScrollList'
 import { joulesAsUSD } from '@/lib/utils/joulesAsUSD'
+import { richTextToPlainText } from '@/lib/utils/richText'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
@@ -23,11 +24,14 @@ import {
 } from '@/components/ui/select'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
+// No `token` prop by design: the payload-token cookie is httpOnly, and handing it to a client
+// component serialises a full-privilege session JWT into the page HTML (self.__next_f) where
+// any XSS or third-party script can read it. Every request below sends the cookie itself via
+// credentials:'include' instead.
 interface BountyListProps {
   initialBounty?: any[]
   totalDocs?: number
   userId: string
-  token?: any
   title?: string
   limit: number
 }
@@ -313,7 +317,8 @@ const BountyCard = React.memo<{
   )
   const usd     = useMemo(() => joulesAsUSD(data.estimatedPrice), [data.estimatedPrice])
   const preview = useMemo(() => {
-    const clean = stripMarkdown(data.content || '')
+    // Descriptions may be rich-text HTML from the editor, or older plain/markdown text.
+    const clean = richTextToPlainText(data.content) || stripMarkdown(data.content || '')
     return clean.length > 200 ? clean.slice(0, 200) + '…' : clean || 'No description provided.'
   }, [data.content])
 
@@ -539,7 +544,6 @@ const BountyList: React.FC<BountyListProps> = ({
   initialBounty = [],
   totalDocs = 0,
   userId,
-  token,
   limit,
 }) => {
   const [bountyData, setBountyData]     = useState(initialBounty)
@@ -560,7 +564,9 @@ const BountyList: React.FC<BountyListProps> = ({
       if (page === 1) setLoading(true)
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/my-bounties?limit=${limit}&page=${page}&depth=0`,
-        { method: 'GET', credentials: 'include', headers: { Authorization: `JWT ${token}` }, signal: ctrl.signal },
+        // The httpOnly payload-token cookie authenticates this by itself — no Authorization
+        // header, so the session JWT never has to reach client-side JS at all.
+        { method: 'GET', credentials: 'include', signal: ctrl.signal },
       )
       clearTimeout(tid)
       if (!res.ok) throw new Error()
@@ -571,7 +577,7 @@ const BountyList: React.FC<BountyListProps> = ({
     } finally {
       setLoading(false)
     }
-  }, [userId, limit, token])
+  }, [userId, limit])
 
   useEffect(() => {
     if (isUpdated || !initialBounty.length) {

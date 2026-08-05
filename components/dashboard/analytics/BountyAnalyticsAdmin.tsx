@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   Bot, Box, CheckCircle2, Gift, Target, Trophy, UserRound, Users, Zap,
   AlertTriangle, Clock, XCircle, ExternalLink, Calendar, Star, TrendingUp,
+  Wallet,
 } from 'lucide-react'
 import Link from 'next/link'
 
@@ -18,10 +19,10 @@ const JouleIcon = () => (
 // ── Status badge ─────────────────────────────────────────────────────────────
 
 const STATUS_STYLES: Record<string, string> = {
-  approved:  'bg-emerald-500/15 text-emerald-600 border-emerald-500/25',
-  completed: 'bg-blue-500/15 text-blue-600 border-blue-500/25',
-  pending:   'bg-amber-500/15 text-amber-600 border-amber-500/25',
-  denied:    'bg-red-500/15 text-red-500 border-red-500/25',
+  approved:  'bg-status-success/15 text-status-success border-status-success/25',
+  completed: 'bg-primary/15 text-primary border-primary/25',
+  pending:   'bg-status-warning/15 text-status-warning border-status-warning/25',
+  denied:    'bg-status-danger/15 text-status-danger border-status-danger/25',
   expired:   'bg-muted text-muted-foreground border-border',
 }
 
@@ -48,6 +49,7 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
   const [summary, setSummary]       = useState<any>(null)
   const [listings, setListings]     = useState<any>({ docs: [], totalDocs: 0, totalPages: 1, page: 1 })
   const [topHunters, setTopHunters] = useState<any[]>([])
+  const [topCommissionPayers, setTopCommissionPayers] = useState<any[]>([])
   const [isLoading, setIsLoading]   = useState(true)
 
   const load = useCallback(async () => {
@@ -63,6 +65,7 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
       setSummary(data?.summary ?? null)
       setListings(data?.bountyListings ?? { docs: [], totalDocs: 0, totalPages: 1, page: 1 })
       setTopHunters(Array.isArray(data?.topHunters) ? data.topHunters : [])
+      setTopCommissionPayers(Array.isArray(data?.topCommissionPayers) ? data.topCommissionPayers : [])
     } catch {
       setGuestRows([]); setLoggedRows([])
     } finally {
@@ -96,8 +99,8 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
   if (isLoading) {
     return (
       <div className="space-y-4 animate-in fade-in duration-500">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map(i => (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {[1, 2, 3, 4, 5].map(i => (
             <div key={i} className="rounded-xl border bg-card p-4 space-y-3">
               <div className="flex items-center gap-2">
                 <div className="w-4 h-4 rounded bg-muted animate-pulse" />
@@ -127,12 +130,13 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
 
       {/* ── PRIMARY STATS GRID ───────────────────────────────────────────── */}
       {platform && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {([
-            { icon: Gift,         label: 'Total Bounties',     value: platform.counts?.total ?? 0,     color: 'text-primary',        joule: false },
-            { icon: CheckCircle2, label: 'Live (Approved)',    value: platform.counts?.approved ?? 0,  color: 'text-emerald-600',    joule: false },
-            { icon: Trophy,       label: 'Completed',          value: platform.counts?.completed ?? 0, color: 'text-blue-500',       joule: false },
-            { icon: Zap,          label: 'Joules Distributed', value: platform.joulesDistributed ?? 0, color: 'text-amber-500',      joule: true  },
+            { icon: Gift,         label: 'Total Bounties',     value: platform.counts?.total ?? 0,     color: 'text-primary',         joule: false },
+            { icon: CheckCircle2, label: 'Live (Approved)',    value: platform.counts?.approved ?? 0,  color: 'text-status-success',  joule: false },
+            { icon: Trophy,       label: 'Completed',          value: platform.counts?.completed ?? 0, color: 'text-primary',         joule: false },
+            { icon: Zap,          label: 'Joules Distributed', value: platform.joulesDistributed ?? 0, color: 'text-status-warning',  joule: true  },
+            { icon: Wallet,       label: 'Platform Commission', value: platform.totalCommissionCollected ?? 0, color: 'text-status-success',  joule: true  },
           ] as const).map(({ icon: Icon, label, value, color, joule }) => (
             <div key={label} className="rounded-xl border bg-card p-4">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -151,12 +155,12 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
       {platform && (
         <div className="rounded-xl border bg-card/60 divide-y sm:divide-y-0 sm:divide-x divide-border flex flex-col sm:flex-row overflow-hidden">
           {([
-            { icon: Clock,         label: 'Pending Review',     value: platform.counts?.pending ?? 0,           color: 'text-amber-500' },
+            { icon: Clock,         label: 'Pending Review',     value: platform.counts?.pending ?? 0,           color: 'text-status-warning' },
             { icon: XCircle,       label: 'Expired',            value: platform.counts?.expired ?? 0,           color: 'text-muted-foreground' },
-            { icon: XCircle,       label: 'Denied',             value: platform.counts?.denied ?? 0,            color: 'text-red-500' },
-            { icon: TrendingUp,    label: 'Completion Rate',    value: `${ratios?.completionRate ?? 0}%`,        color: 'text-blue-500' },
-            { icon: Star,          label: 'Happy Applicants',   value: `${ratios?.happyApplicantRate ?? 0}%`,   color: 'text-emerald-600' },
-            { icon: AlertTriangle, label: 'Escalations',        value: platform.pendingEscalations ?? 0,        color: 'text-amber-500' },
+            { icon: XCircle,       label: 'Denied',             value: platform.counts?.denied ?? 0,            color: 'text-status-danger' },
+            { icon: TrendingUp,    label: 'Completion Rate',    value: `${ratios?.completionRate ?? 0}%`,        color: 'text-primary' },
+            { icon: Star,          label: 'Happy Applicants',   value: `${ratios?.happyApplicantRate ?? 0}%`,   color: 'text-status-success' },
+            { icon: AlertTriangle, label: 'Escalations',        value: platform.pendingEscalations ?? 0,        color: 'text-status-warning' },
           ] as const).map(({ icon: Icon, label, value, color }) => (
             <div key={label} className="flex-1 flex items-center gap-2.5 px-4 py-3 min-w-0">
               <div className="p-1.5 rounded-lg bg-muted flex-shrink-0">
@@ -168,6 +172,43 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* ── PHASED ESCROW STATE ──────────────────────────────────────────── */}
+      {platform?.phaseStats?.phasedBounties > 0 && (
+        <div className="rounded-xl border bg-card/60 divide-y sm:divide-y-0 sm:divide-x divide-border flex flex-col sm:flex-row overflow-hidden">
+          {([
+            { label: 'Phased Bounties',   value: platform.phaseStats.phasedBounties,          joule: false, color: 'text-primary' },
+            { label: 'Part-Paid',        value: platform.phaseStats.partiallyReleased,        joule: false, color: 'text-foreground' },
+            { label: 'Awaiting 1st Pay', value: platform.phaseStats.awaitingFirstRelease,      joule: false, color: 'text-status-warning' },
+            { label: 'Paid via Phases',  value: platform.phaseStats.joulesReleasedViaPhases,   joule: true,  color: 'text-status-success' },
+            { label: 'Still Escrowed',   value: platform.phaseStats.joulesAwaitingRelease,     joule: true,  color: 'text-status-warning' },
+          ] as const).map(({ label, value, joule, color }) => (
+            <div key={label} className="flex-1 flex items-center gap-2.5 px-4 py-3 min-w-0">
+              <div className="p-1.5 rounded-lg bg-muted flex-shrink-0">
+                <Target className={`w-3 h-3 ${color}`} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wide leading-none mb-0.5 truncate">{label}</p>
+                <div className={`flex items-center gap-1 text-sm font-bold ${color}`}>
+                  {Number(value).toLocaleString()}
+                  {joule && <JouleIcon />}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── SCAN CAP NOTICE ───────────────────────────────────────────────── */}
+      {(platform?.escalationScanTruncated || platform?.phaseStats?.truncated || ratios?.happyApplicantRateTruncated) && (
+        <div className="flex items-center gap-2 rounded-lg border border-status-warning/30 bg-status-warning/5 px-4 py-2.5 text-xs text-status-warning">
+          <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
+          <span>
+            This range has more bounties than a single scan covers — escalations, phase-payout
+            state, and the happy-applicant rate above reflect a partial sample, not the full total.
+          </span>
         </div>
       )}
 
@@ -242,12 +283,12 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
                         <div className="flex flex-col items-center gap-0.5">
                           <span className="font-semibold text-sm">{row.applicantCount}</span>
                           <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                            <span className="text-emerald-600">{row.approvedApplicants}✓</span>
-                            {row.pendingApplicants > 0 && <span className="text-amber-500">{row.pendingApplicants}⏳</span>}
-                            {row.rejectedApplicants > 0 && <span className="text-red-400">{row.rejectedApplicants}✗</span>}
+                            <span className="text-status-success">{row.approvedApplicants}✓</span>
+                            {row.pendingApplicants > 0 && <span className="text-status-warning">{row.pendingApplicants}⏳</span>}
+                            {row.rejectedApplicants > 0 && <span className="text-status-danger">{row.rejectedApplicants}✗</span>}
                           </div>
                           {row.winners > 0 && (
-                            <span className="text-[10px] text-amber-500 flex items-center gap-0.5">
+                            <span className="text-[10px] text-status-warning flex items-center gap-0.5">
                               <Trophy className="w-2.5 h-2.5" />{row.winners} winner{row.winners > 1 ? 's' : ''}
                             </span>
                           )}
@@ -256,7 +297,7 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
 
                       {/* Price */}
                       <td className="px-4 py-3 text-center">
-                        <div className="flex items-center justify-center gap-1 font-semibold text-amber-500">
+                        <div className="flex items-center justify-center gap-1 font-semibold text-status-warning">
                           {(row.price || 0).toLocaleString()}
                           <JouleIcon />
                         </div>
@@ -266,7 +307,7 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
                       <td className="px-4 py-3 text-center">
                         {row.rewardReleased ? (
                           <div className="flex flex-col items-center gap-0.5">
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-2 py-0.5">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-status-success bg-status-success/10 border border-status-success/20 rounded-full px-2 py-0.5">
                               <CheckCircle2 className="w-2.5 h-2.5" /> Released
                             </span>
                             {row.rewardReleasedBy && (
@@ -289,7 +330,7 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
                             {fmt(row.completionDate)}
                           </span>
                           {row.completionDate && new Date(row.completionDate) < new Date() && row.status !== 'completed' && (
-                            <span className="text-[10px] text-red-400">Overdue</span>
+                            <span className="text-[10px] text-status-danger">Overdue</span>
                           )}
                         </div>
                       </td>
@@ -322,6 +363,57 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
         )}
       </div>
 
+      {/* ── TOP COMMISSION PAYERS ────────────────────────────────────────── */}
+      {topCommissionPayers.length > 0 && (
+        <div className="rounded-xl border bg-card overflow-hidden">
+          <div className="border-b px-5 py-3 flex items-center gap-2 bg-muted/20">
+            <Wallet className="w-4 h-4 text-status-success" />
+            <span className="text-sm font-semibold">Top Commission Payers</span>
+            <span className="text-xs text-muted-foreground">— platform commission paid by creator, this range</span>
+          </div>
+          <div className="overflow-x-auto scrollbar-hide">
+            <table className="w-full text-sm text-left align-middle">
+              <thead className="bg-muted/50 text-[10px] uppercase text-muted-foreground tracking-wide">
+                <tr>
+                  <th className="px-4 py-3 font-medium w-8">#</th>
+                  <th className="px-4 py-3 font-medium">Creator</th>
+                  <th className="px-4 py-3 font-medium text-center">Commission Paid</th>
+                  <th className="px-4 py-3 font-medium text-center hidden sm:table-cell">Current Balance</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {topCommissionPayers.map((row: any, i: number) => (
+                  <tr key={row.id || i} className="hover:bg-muted/30 transition-colors">
+                    <td className="px-4 py-3 text-muted-foreground text-xs font-mono">{i + 1}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2.5">
+                        {row.profileImage
+                          ? <img src={row.profileImage} alt={row.user_name} className="w-7 h-7 rounded-full object-cover ring-1 ring-border" />
+                          : <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center text-xs font-bold text-primary ring-1 ring-primary/30">
+                              {(row.user_name || 'U').charAt(0).toUpperCase()}
+                            </div>
+                        }
+                        <span className="font-medium truncate max-w-[160px]">{row.user_name || 'Unknown'}</span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      <div className="flex items-center justify-center gap-1 font-bold text-status-success">
+                        {(row.commissionPaid || 0).toLocaleString()}
+                        <JouleIcon />
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-center hidden sm:table-cell">
+                      <div className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
+                        {(row.currentBalance || 0).toLocaleString()} <JouleIcon />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* ── BOUNTY AGENT BOT SESSIONS ─────────────────────────────────────── */}
       <div className="rounded-xl border bg-card overflow-hidden">
@@ -432,8 +524,8 @@ const GuestSessionsTable = ({ rows }: { rows: any[] }) => {
               </td>
               <td className="px-4 py-3 text-center">
                 <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
-                  row.status === 'migrated'  ? 'bg-emerald-500/15 text-emerald-600 border-emerald-500/25' :
-                  row.status === 'exhausted' ? 'bg-amber-500/15 text-amber-600 border-amber-500/25' :
+                  row.status === 'migrated'  ? 'bg-status-success/15 text-status-success border-status-success/25' :
+                  row.status === 'exhausted' ? 'bg-status-warning/15 text-status-warning border-status-warning/25' :
                   'bg-muted text-muted-foreground border-border'
                 }`}>
                   {row.status}
@@ -489,9 +581,9 @@ const LoggedInSessionsTable = ({ rows }: { rows: any[] }) => {
                 </div>
               </td>
               <td className="px-4 py-3 text-center font-medium">{row.totalSessions ?? 0}</td>
-              <td className="px-4 py-3 text-center font-medium text-emerald-600">{row.publishedSessions ?? 0}</td>
+              <td className="px-4 py-3 text-center font-medium text-status-success">{row.publishedSessions ?? 0}</td>
               <td className="px-4 py-3 text-center text-muted-foreground">{row.savedSessions ?? 0}</td>
-              <td className="px-4 py-3 text-center text-amber-500">{row.abandonedSessions ?? 0}</td>
+              <td className="px-4 py-3 text-center text-status-warning">{row.abandonedSessions ?? 0}</td>
             </tr>
           ))}
         </tbody>

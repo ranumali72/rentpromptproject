@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic'
 
 import { Suspense, useState, useEffect } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
+import Image from 'next/image'
 import { FeedbackModal } from '@/components/ui/FeedbackModal'
 import TopHeader from '@/components/ui/topheader'
 import { useUser } from '@/app/context/UserContext'
@@ -90,11 +91,55 @@ function BountyResultClient() {
       <TopHeader title="Bounty Result" user={user} />
     <div className="flex items-center justify-center px-4 min-h-[calc(100vh-130px)]">
       {bounty.status === 'approved' ? (
-        <div className="border border-status-success/40 bg-status-success/5 rounded-xl p-6 max-w-lg text-center shadow-md">
+        <div className="border border-status-success/40 bg-status-success/5 rounded-xl p-6 max-w-lg w-full min-w-0 text-center shadow-md">
           <h2 className="text-2xl font-bold mb-3 text-status-success">🎉 Bounty Approved!</h2>
           <p className="mb-4 whitespace-pre-wrap text-foreground/80">
             Your bounty <strong>{bounty?.title}</strong> has been approved and is now live!
           </p>
+          {Array.isArray(bounty?.phases) && bounty.phases.length > 1 && (
+            <div className="bg-card border border-border rounded-xl p-4 text-left space-y-2.5 mb-5 min-w-0 max-w-full">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                Paid in {bounty.phases.length} milestones
+              </p>
+              {/* Just the approval outcome: what's funded now vs. on hold until its turn.
+                  Full milestone details (description, due date) live on the bounty page. */}
+              {bounty.phases.map((phase: any) => {
+                const statusLabel =
+                  phase.status === 'released' ? 'Released'
+                  : phase.status === 'escrowed' ? 'Funded now'
+                  : 'On hold'
+                const statusClass =
+                  phase.status === 'released' ? 'bg-status-success/15 text-status-success'
+                  : phase.status === 'escrowed' ? 'bg-primary/15 text-primary'
+                  : 'bg-muted text-muted-foreground'
+
+                return (
+                  <div key={phase.phaseNumber} className="flex items-center justify-between gap-2 min-w-0">
+                    <span className="text-sm font-semibold text-foreground flex items-center gap-1.5 min-w-0">
+                      Milestone {phase.phaseNumber}
+                      <span className={`text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full flex-shrink-0 ${statusClass}`}>
+                        {statusLabel}
+                      </span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-sm font-bold text-foreground tabular-nums flex-shrink-0">
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                        alt="Joules"
+                        width={14}
+                        height={14}
+                        className="w-3.5 h-3.5 flex-shrink-0"
+                        loading="lazy"
+                      />
+                      {Number(phase.amount || 0).toLocaleString()}
+                    </span>
+                  </div>
+                )
+              })}
+              <p className="text-[11px] text-muted-foreground/80 pt-1">
+                Milestones on hold are funded automatically as each one before it is released.
+              </p>
+            </div>
+          )}
           <div className="flex gap-3 justify-center flex-wrap">
             <button
               onClick={() => router.push('/dashboard/bounty')}
