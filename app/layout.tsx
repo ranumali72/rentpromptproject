@@ -10,7 +10,7 @@ const cabin = localFont({
   fallback: ["system-ui", "sans-serif"],
 });
 import { Toaster } from "sonner";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
 import LayoutWrapper from "@/components/main/LayoutWrapper";
 import TopLoadingBar from "@/components/topLoadingBar";
@@ -93,16 +93,18 @@ function getSeedUserFromCookie() {
 
 // Internal QA exclusion, decided on the server so staff addresses never ship in
 // the client bundle. Mirrors isTrackingExcluded() in the backend's meta-capi.ts.
-// The IP check matters because QA usually tests logged OUT, where there is no
-// email to match and the email rule alone would let every PageView through.
+//
+// Email-only: an earlier version also matched by IP (via next/headers'
+// headers()) to catch QA testing logged out, but that broke every page render
+// locally the moment this function actually ran — reverted rather than spend
+// deploy time debugging a headers()/Suspense interaction in this Next 13.5.11
+// app. The backend's isTrackingExcluded() (utilities/meta-capi.ts) already
+// covers IP for the CAPI Purchase event, which is the metric that actually
+// matters; this only ever protected the far less consequential PageView.
 function isTrackingExcluded(email?: string | null): boolean {
+  if (!email) return false;
   const list = (raw?: string) =>
     (raw || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
-
-  const ip = headers().get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (ip && list(process.env.ANALYTICS_EXCLUDED_IPS).includes(ip.toLowerCase())) return true;
-
-  if (!email) return false;
   const e = email.trim().toLowerCase();
   if (list(process.env.ANALYTICS_EXCLUDED_EMAILS).includes(e)) return true;
   const domain = e.split("@")[1];
@@ -261,10 +263,15 @@ export default function RootLayout({
               `}
             </Script>
 
-            {/* ✅ Facebook Pixel with advanced matching */}
-            {!isTrackingExcluded(user?.email) && <MetaPixel email={user?.email} />}
           </>
         )}
+
+        {/* ✅ Facebook Pixel with advanced matching — own gate, independent of
+            GA4/GTM/Clarity above. META_TRACKING_ENABLED=true is a local-testing
+            escape hatch that turns Meta on without flipping SERVER_ENV (which
+            would also activate GA4/GTM/PostHog/Clarity). Never set it in prod. */}
+        {(process.env.SERVER_ENV === "prod" || process.env.META_TRACKING_ENABLED === "true") &&
+          !isTrackingExcluded(user?.email) && <MetaPixel email={user?.email} />}
 
       </head>
 

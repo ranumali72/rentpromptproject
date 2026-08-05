@@ -46,6 +46,9 @@ const items: CatalogItem[] = [
 // META_PIXEL_ID env or Pixel↔CAPI dedup breaks.
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "1579238653222915";
 const isProd = process.env.SERVER_ENV === "prod";
+// Meta-only local-testing escape hatch — see app/layout.tsx for the same flag.
+// Only the pixel below reads this; GA4/Clarity/PostHog on this page stay isProd-only.
+const isMetaEnabled = isProd || process.env.META_TRACKING_ENABLED === "true";
 
 function buildHtml(list: CatalogItem[]): string {
   const itemsJson = JSON.stringify(list);
@@ -55,7 +58,7 @@ function buildHtml(list: CatalogItem[]): string {
     `<link rel="preload" as="image" href="${it.img}">`
   ).join('\n');
 
-  const pixelHead = isProd
+  const pixelHead = isMetaEnabled
     ? `
     <script>
       !function(f,b,e,v,n,t,s)
