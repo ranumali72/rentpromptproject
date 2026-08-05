@@ -128,7 +128,7 @@ const UploaderAccordion = ({
     <button
       type="button"
       onClick={onToggle}
-      className={`flex items-center justify-between w-full p-4 text-left outline-none hover:bg-secondary/30 transition-colors rounded-t-xl ${isOpen ? "" : "rounded-b-xl"}`}
+      className={`flex items-center justify-between w-full text-left outline-none hover:bg-secondary/30 transition-colors rounded-t-xl ${isOpen ? "" : "rounded-b-xl"}`}
     >
       <div className="flex items-center gap-2 pr-4">
         <span className="text-[14px] font-bold text-foreground">
@@ -162,7 +162,7 @@ const UploaderAccordion = ({
       </div>
     </button>
     {isOpen && (
-      <div className="p-4 pt-0 border-t border-border/40 [&>div>label]:hidden [&>div]:mb-0 mt-2 animate-in fade-in slide-in-from-top-2">
+      <div className="pt-0 border-t border-border/40 [&>div>label]:hidden [&>div]:mb-0 mt-2 animate-in fade-in slide-in-from-top-2">
         {children}
       </div>
     )}
