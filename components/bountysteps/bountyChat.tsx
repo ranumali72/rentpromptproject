@@ -20,7 +20,6 @@ import {
   Flag,
   ShieldAlert,
   Calendar,
-  LogOut,
 } from 'lucide-react'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { getProfileImageUrl } from '@/lib/utils'
@@ -32,7 +31,6 @@ import { toast } from 'sonner'
 import Image from 'next/image'
 import { Button } from '../ui/button'
 import ApplicantList from './appliCantlist'
-import ConfirmationModal from '@/components/ui/dashboard/confirmdelete'
 import { useBountyTracking } from '@/hooks/useBountyTracking'
 import { useRouter } from 'next/navigation'
 import type { UploadResult } from '@/lib/utils/presignedUpload'
@@ -57,7 +55,10 @@ interface Applicant {
   userName: string
   userImage?: string
   approach: string
-  applicantStatus: 'pending' | 'approved' | 'rejected' | 'withdrawn'
+  // No 'withdrawn' status — withdrawing is only offered while pending, and it deletes the
+  // applicant entry outright (see withdrawApplication.ts), so this view never has to
+  // distinguish a withdrawn applicant from one who never applied.
+  applicantStatus: 'pending' | 'approved' | 'rejected'
   finalSubmissions?: Array<{
     file: any
     submittedAt: string
@@ -156,12 +157,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const [escalationMessage, setEscalationMessage] = useState('')
   const [escalationSubmitting, setEscalationSubmitting] = useState(false)
   const [escalationSubmitted, setEscalationSubmitted] = useState(false)
-  // ─────────────────────────────────────────────────────────────────────────
-
-  // ── Withdrawal state ──────────────────────────────────────────────────────
-  const [isConfirmingWithdraw, setIsConfirmingWithdraw] = useState(false)
-  const [withdrawSubmitting, setWithdrawSubmitting] = useState(false)
-  const [hasWithdrawn, setHasWithdrawn] = useState(false)
   // ─────────────────────────────────────────────────────────────────────────
 
   // ── Unread tracking helpers (localStorage) ────────────────────────────────
@@ -707,14 +702,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const isApprovedApplicant = (bounty.applicants || []).some(
     (app: Applicant) => isValidId(app.userId) && app.userId === user?.id && app.applicantStatus === 'approved',
   )
-  // Read access to their own chat/history survives a withdrawal — they may still need to
-  // discuss payment for work already accepted, or an admin escalation. `isApprovedApplicant`
-  // stays strict ('approved' only) everywhere else, since it also gates being able to
-  // submit NEW work — that's the one thing withdrawal is actually meant to end.
-  const isWithdrawnApplicant = (bounty.applicants || []).some(
-    (app: Applicant) => isValidId(app.userId) && app.userId === user?.id && app.applicantStatus === 'withdrawn',
-  )
-  const canViewOwnApplicantView = isApprovedApplicant || isWithdrawnApplicant
+  // A withdrawal is only offered while pending and deletes the applicant entry outright
+  // (withdrawApplication.ts), so there's no separate withdrawn-but-still-visible case to
+  // account for here — approved is the only state with a chat room to view.
+  const canViewOwnApplicantView = isApprovedApplicant
 
   // Shown in the report modal so the dispute is unambiguous, and used below to scope
   // escalation eligibility to the specific phase in dispute — moved ahead of the
@@ -730,9 +721,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const activePhaseObj = disputedPhase ?? sortedPhases[totalPhases - 1]
   const activePhase = activePhaseObj?.phaseNumber ?? 1
 
-  // ── Derived escalation data (depends on canViewOwnApplicantView — a withdrawn
-  // applicant can still be owed payment for accepted-but-unreleased work, and
-  // escalateBounty.ts explicitly allows 'withdrawn' alongside 'approved') ─────
+  // ── Derived escalation data ─────────────────────────────────────────────────
   const pendingEscalations = isAdmin ? (bounty.escalations || []).filter((e: any) => e.status === 'pending') : []
   const myApplicantData = canViewOwnApplicantView
     ? (bounty.applicants || []).find((a: Applicant) => a.userId === user?.id)
@@ -832,30 +821,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     }
   }
 
-  const handleWithdraw = async () => {
-    if (withdrawSubmitting) return
-    try {
-      setWithdrawSubmitting(true)
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.id}/withdraw`,
-        { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include' },
-      )
-      const data = await response.json()
-      if (data.success) {
-        setHasWithdrawn(true)
-        setIsConfirmingWithdraw(false)
-        toast.success("You've withdrawn from this bounty. The owner has been notified.")
-        router.refresh()
-      } else {
-        toast.error(data.message || 'Failed to withdraw.')
-      }
-    } catch {
-      toast.error('Failed to withdraw.')
-    } finally {
-      setWithdrawSubmitting(false)
-    }
-  }
-  // ─────────────────────────────────────────────────────────────────────────
+  // Withdrawal is applied from ApplyBounty.tsx, not here — it's only offered while pending,
+  // before this chat/approved view is ever reachable (createChatRoomOnAccept only fires on
+  // approval, and withdrawApplication.ts only allows withdrawing a still-pending application).
 
   // ── OWNER: fetch unread counts for every approved applicant in parallel ───
   useEffect(() => {
@@ -913,7 +881,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   useEffect(() => {
     if (!canViewOwnApplicantView || !user?.id || !bounty?.id) return
     const myApplicant = (bounty.applicants || []).find(
-      (a: Applicant) => a.userId === user.id && (a.applicantStatus === 'approved' || a.applicantStatus === 'withdrawn'),
+      (a: Applicant) => a.userId === user.id && a.applicantStatus === 'approved',
     )
     if (!myApplicant || !isValidId(myApplicant.userId)) return
 
@@ -1528,7 +1496,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             if (chatPreview?.roomId) markAsRead(chatPreview.roomId)
                             setSelectedApplicant(applicant)
                             setViewChat(true)
-                            setChatOpen(applicant.applicantStatus === 'approved' || applicant.applicantStatus === 'withdrawn')
+                            setChatOpen(applicant.applicantStatus === 'approved')
                           }}
                         >
                           {/* Top row */}
@@ -1594,10 +1562,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   </div>
                 )}
 
-                {/* ── Escalation section — visible to a withdrawn applicant too, since they
-                    can still be owed payment for accepted-but-unreleased work (matches
-                    escalateBounty.ts, which accepts 'withdrawn' alongside 'approved'). The
-                    withdraw button itself stays approved-only — you can't withdraw twice. ── */}
                 {canViewOwnApplicantView && !selectedApplicant && (
                   <div className="px-3 pb-3">
                     {canEscalate && !alreadyEscalated && !escalationSubmitted && (
@@ -1615,22 +1579,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                         <p className="text-sm text-status-success">Escalation submitted. Admins have been notified.</p>
                       </div>
                     )}
-                    {hasWithdrawn || isWithdrawnApplicant ? (
-                      <div className="w-full mt-2 p-3 rounded-xl border border-border bg-muted/40 flex items-center gap-2">
-                        <LogOut size={15} className="text-muted-foreground shrink-0" />
-                        <p className="text-sm text-muted-foreground">
-                          You&apos;ve withdrawn from this bounty. Any milestone already released to you is unaffected.
-                        </p>
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => setIsConfirmingWithdraw(true)}
-                        className="w-full mt-2 p-3 rounded-xl border border-border bg-muted/20 hover:bg-muted/40 text-sm text-muted-foreground hover:text-foreground font-medium transition-colors flex items-center gap-2"
-                      >
-                        <LogOut size={15} className="shrink-0" />
-                        Don&apos;t want to continue? Withdraw from this bounty
-                      </button>
-                    )}
                   </div>
                 )}
               </div>
@@ -1639,7 +1587,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               // absolutely-positioned composer — the calc() and the actual available space
               // disagreed, pushing the input off the bottom of the screen.
               <div className={`relative ${maximized ? 'flex-1 min-h-0 flex flex-col' : 'h-[460px]'}`}>
-                {(chatOpen || ((selectedApplicant.applicantStatus === 'approved' || selectedApplicant.applicantStatus === 'withdrawn') && selectedApplicant.userId === user?.id)) && (
+                {(chatOpen || (selectedApplicant.applicantStatus === 'approved' && selectedApplicant.userId === user?.id)) && (
                   <div className={`flex-1 rounded h-full ${maximized ? 'flex flex-col min-h-0' : ''}`}>
                     <div className={`flex border-b border-border/60 bg-card/80 backdrop-blur-sm sticky top-0 z-10 ${maximized ? 'shrink-0' : ''}`}>
                       <button
@@ -1760,8 +1708,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                       </>
                                     )}
                                   </button>
-                                  {/* Tooltip */}
-                                  <div className="absolute hidden group-hover:block bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs bg-popover text-popover-foreground border border-border rounded whitespace-nowrap pointer-events-none">
+                                  {/* Tooltip — right-anchored and wrapping so it stays inside the
+                                      panel instead of overflowing past the edge under a button
+                                      that sits flush against the right side of a narrow container. */}
+                                  <div className="absolute hidden group-hover:block bottom-full right-0 mb-2 px-2 py-1.5 text-xs bg-popover text-popover-foreground border border-border rounded-lg shadow-lg whitespace-normal w-max max-w-[220px] pointer-events-none z-50">
                                     {phaseNotFunded
                                       ? `Milestone ${activePhase} isn't funded yet — the bounty owner needs to fund it first`
                                       : totalPhases > 1
@@ -1937,7 +1887,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   </div>
                 )}
 
-                {!chatOpen && !((selectedApplicant.applicantStatus === 'approved' || selectedApplicant.applicantStatus === 'withdrawn') && selectedApplicant.userId === user?.id) && (
+                {!chatOpen && !(selectedApplicant.applicantStatus === 'approved' && selectedApplicant.userId === user?.id) && (
                   <ApplicantProposalCard
                     isOwner={isOwner}
                     selectedApplicant={selectedApplicant}
@@ -2053,14 +2003,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         </div>
       )}
 
-      <ConfirmationModal
-        isOpen={isConfirmingWithdraw}
-        onCancel={() => setIsConfirmingWithdraw(false)}
-        onConfirm={handleWithdraw}
-        loading={withdrawSubmitting}
-        title="Withdraw from this bounty?"
-        message="You won't be able to submit new work on any milestone that hasn't started. Milestones already released to you stay yours — this can't be undone."
-      />
     </div>
   )
 }

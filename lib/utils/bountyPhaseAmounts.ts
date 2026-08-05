@@ -38,10 +38,25 @@ export function computeChargeWithCommission(payableAmount: number) {
   return { payable, commission: total - payable, total }
 }
 
-/** Custom sizing needs >=3 phases: 2 x 40% can't reach 100%, so the band is infeasible. */
-export const MIN_PHASES_FOR_CUSTOM_AMOUNTS = 3
+/** Custom sizing needs >=2 phases — a single phase IS the whole reward, nothing to split. */
+export const MIN_PHASES_FOR_CUSTOM_AMOUNTS = 2
+// General floor/ceiling for 3+ phases. At exactly 2, two milestones capped at 40% each
+// could never sum to 100%, so that count uses its own tighter band instead.
 export const PHASE_MIN_SHARE = 0.1
 export const PHASE_MAX_SHARE = 0.4
+// A 2-phase split has only one degree of freedom: milestone 1's share fixes milestone 2's
+// at (100% - share), so the floor and ceiling must be complementary. 30/70 is the most
+// lopsided split intended to be allowed here, so 30% is the floor and 70% the ceiling.
+export const PHASE_MIN_SHARE_TWO_PHASE = 0.3
+export const PHASE_MAX_SHARE_TWO_PHASE = 0.7
+
+export function minShareForCount(count: number) {
+  return count === 2 ? PHASE_MIN_SHARE_TWO_PHASE : PHASE_MIN_SHARE
+}
+
+export function maxShareForCount(count: number) {
+  return count === 2 ? PHASE_MAX_SHARE_TWO_PHASE : PHASE_MAX_SHARE
+}
 
 export function computePhaseCount(totalPrice: number) {
   const total = Math.max(0, Math.round(totalPrice || 0))
@@ -78,8 +93,8 @@ export function phaseAmountBounds(
   const count = phaseCount ?? computePhaseCount(total)
   if (!supportsCustomPhaseAmounts(count)) return null
   return {
-    min: Math.ceil(total * PHASE_MIN_SHARE),
-    max: Math.floor(total * PHASE_MAX_SHARE),
+    min: Math.ceil(total * minShareForCount(count)),
+    max: Math.floor(total * maxShareForCount(count)),
   }
 }
 
@@ -90,6 +105,7 @@ export function maxRaisableTotal(
 ): number | null {
   if (!Array.isArray(phases) || phases.length === 0) return null
   if (!supportsCustomPhaseAmounts(phases.length)) return null
+  const maxShare = maxShareForCount(phases.length)
 
   const pendingAmounts = phases
     .filter((p) => p?.status === 'pending')
@@ -104,9 +120,9 @@ export function maxRaisableTotal(
   // Binding constraint is the heaviest pending phase — redistribution keeps proportions.
   const wMax =
     pendingTotal > 0 ? Math.max(...pendingAmounts) / pendingTotal : 1 / pendingAmounts.length
-  if (wMax <= PHASE_MAX_SHARE) return null
+  if (wMax <= maxShare) return null
 
-  const raw = (wMax * frozenTotal) / (wMax - PHASE_MAX_SHARE)
+  const raw = (wMax * frozenTotal) / (wMax - maxShare)
   return Math.max(0, Math.floor(raw) - pendingAmounts.length)
 }
 

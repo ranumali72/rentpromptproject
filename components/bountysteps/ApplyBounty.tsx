@@ -83,9 +83,10 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
 
   useEffect(() => {
     if (bounty && Array.isArray(bounty.applicants) && user) {
-      if (bounty.applicants.some((applicant: any) => applicant.userId === user.id)) {
-        setIsApplied(true)
-      }
+      // Must also reset to false — a withdrawal deletes the applicant entry outright, and
+      // this effect previously only ever flipped true, so the button stayed stuck on
+      // "Pending" after a successful withdrawal until a full page reload.
+      setIsApplied(bounty.applicants.some((applicant: any) => applicant.userId === user.id))
     }
   }, [bounty, user])
 

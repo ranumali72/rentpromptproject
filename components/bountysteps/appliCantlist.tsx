@@ -9,7 +9,9 @@ export interface Applicant {
   userId: string
   userName: string
   userImage?: string
-  applicantStatus: 'pending' | 'approved' | 'rejected' | 'withdrawn'
+  // No 'withdrawn' status — withdrawing is only offered while pending, and it deletes the
+  // applicant entry outright, so a withdrawn applicant simply never appears in this list.
+  applicantStatus: 'pending' | 'approved' | 'rejected'
   approach?: string
 }
 
@@ -36,6 +38,7 @@ export default function ApplicantList({
     <ul className="divide-y divide-border">
       {(applicants || []).map((applicant) => {
         const unread = unreadCounts[applicant.userId] ?? 0
+        const hasChatRoom = applicant.applicantStatus === 'approved'
         return (
           <li
             key={applicant.userId}
@@ -47,9 +50,7 @@ export default function ApplicantList({
               }
               setSelectedApplicant(applicant)
               setViewChat(true)
-              // A withdrawn applicant still has an open chat room — the owner may need it
-              // to settle payment for work already accepted before they left.
-              setChatOpen(applicant.applicantStatus === 'approved' || applicant.applicantStatus === 'withdrawn')
+              setChatOpen(hasChatRoom)
             }}
           >
             {/* Avatar with unread dot */}
@@ -84,7 +85,7 @@ export default function ApplicantList({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              {(applicant.applicantStatus === 'approved' || applicant.applicantStatus === 'withdrawn') && (
+              {hasChatRoom && (
                 <span className="bg-muted text-muted-foreground hover:text-foreground p-1 rounded h-7">
                   <List
                     onClick={(e) => {
@@ -104,8 +105,6 @@ export default function ApplicantList({
                     ? 'bg-status-success/15 text-status-success border border-status-success/30'
                     : applicant.applicantStatus === 'rejected'
                     ? 'bg-status-danger/15 text-status-danger border border-status-danger/30'
-                    : applicant.applicantStatus === 'withdrawn'
-                    ? 'bg-muted text-muted-foreground border border-border'
                     : 'bg-status-warning/15 text-status-warning border border-status-warning/30'
                 }`}
               >
