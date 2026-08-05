@@ -31,6 +31,7 @@ import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import NextImage from "next/image";
 import dynamic from "next/dynamic";
 import useStreamHandler from "@/lib/hooks/useStreamHandler";
+import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import { MessageList } from "@/components/generate/MessageList";
 import { Message } from "@/components/generate/MultiGenChatbot";
 import { useMediaUploadState } from "@/hooks/useMediaUploadState";
@@ -39,6 +40,9 @@ const ImageWithAspectRatio = dynamic(
   () => import("@/components/ImageWithAspectRatio"),
   { ssr: false },
 );
+const ImageGallery = dynamic(() => import("@/components/ImageGallery"), {
+  ssr: false,
+});
 
 // Matches RentForm's resolution — falls back to the model's configured output_format setting, else png.
 const getDefaultOutputFormat = (model: any): string => {
@@ -141,6 +145,11 @@ const TestRunPanel: React.FC<Props> = ({
   const { user, setUser } = useUser() ?? {};
   const [output, setOutput] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  // All image URLs for a multi-output test run (num_images > 1). `imageUrl`
+  // always mirrors imageUrls[0] — every existing single-image code path
+  // (download/share/the ImageWithAspectRatio editor) is untouched.
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [videoOutput, setVideoOutput] = useState("");
   const [audioFile, setAudioFile] = useState<string | null>(null);
   const [audioKey, setAudioKey] = useState(0);
@@ -403,23 +412,30 @@ const TestRunPanel: React.FC<Props> = ({
     predId: string,
     jwt?: string,
   ): Promise<string | null> => {
-    for (let i = 0; i < 120; i++) {
-      await new Promise((r) => setTimeout(r, 5000));
-      try {
-        const r = await fetch(`${BACKEND}/api/checkPrediction/${predId}`, {
-          credentials: "include",
-          headers: jwt ? { Authorization: `JWT ${jwt}` } : {},
-        });
-        const d = await r.json();
-        if (d.status === "succeeded" && d.url) return d.url;
-        if (d.status === "failed" || d.status === "canceled") {
-          toast.error(toFriendlyError(d.error) || "Generation failed.");
-          return null;
-        }
-      } catch {}
+    // Behaviour identical to the previous inline loop, via the shared poller:
+    // wait-first 5s × 120, JWT header when present, parse the body unconditionally
+    // (no response.ok check), SWALLOW network errors, and only treat
+    // failed/canceled as terminal. Toasts kept exactly (failure vs timeout).
+    const outcome = await pollPrediction({
+      baseUrl: BACKEND as string,
+      predictionId: predId,
+      intervalMs: 5000,
+      maxAttempts: 120,
+      waitFirst: true,
+      checkResponseOk: false,
+      swallowNetworkErrors: true,
+      authHeader: jwt ? `JWT ${jwt}` : undefined,
+    });
+
+    if (!outcome.ok) {
+      if (outcome.reason === "timedOut") {
+        toast.error("Generation timed out.");
+      } else if (outcome.reason === "failed") {
+        toast.error(toFriendlyError(outcome.error) || "Generation failed.");
+      }
+      return null;
     }
-    toast.error("Generation timed out.");
-    return null;
+    return outcome.url ?? null;
   };
 
   // Media upload is now handled by useMediaUploadState
@@ -551,6 +567,8 @@ const TestRunPanel: React.FC<Props> = ({
     setIsStreaming(false);
     setOutput("");
     setImageUrl("");
+    setImageUrls([]);
+    setSelectedImageIndex(0);
     setVideoOutput("");
     setAudioFile(null);
     resetStream(); // clear any stale text from a previous run so the animation shows, not old output
@@ -708,15 +726,32 @@ const TestRunPanel: React.FC<Props> = ({
 
       if (formData.type === "image") {
         const imgUrl = raw?.Url || raw;
-        if (imgUrl) {
-          try {
-            const b = await (await fetch(imgUrl)).blob();
-            const r = new FileReader();
-            r.onloadend = () => setImageUrl(r.result as string);
-            r.readAsDataURL(b);
-          } catch {
-            setImageUrl(imgUrl);
-          }
+        // Multi-output: backend includes `urls` (every returned image) when
+        // there's more than one; falls back to the single imgUrl otherwise —
+        // no behavior change for any model that still returns one image.
+        const allUrls: string[] =
+          Array.isArray(data?.urls) && data.urls.length > 0 ? data.urls : imgUrl ? [imgUrl] : [];
+        setSelectedImageIndex(0);
+        if (allUrls.length > 0) {
+          // Blob-convert each URL to a data-URI (same reason the single-image
+          // path already did this — provider URLs aren't always directly
+          // loadable cross-origin), fall back to the raw URL per-item on failure.
+          const converted = await Promise.all(
+            allUrls.map(async (u) => {
+              try {
+                const b = await (await fetch(u)).blob();
+                return await new Promise<string>((resolve) => {
+                  const r = new FileReader();
+                  r.onloadend = () => resolve(r.result as string);
+                  r.readAsDataURL(b);
+                });
+              } catch {
+                return u;
+              }
+            }),
+          );
+          setImageUrls(converted);
+          setImageUrl(converted[0]);
         }
       } else if (isAudio) {
         setAudioFile(resolved);
@@ -795,10 +830,15 @@ const TestRunPanel: React.FC<Props> = ({
   };
 
   // ── Image output actions — same handlers/UX as the AI app's live page (RentForm) ──
+  // The image download/share should act on — the currently selected gallery
+  // thumbnail when there are multiple outputs, else the single image (unchanged).
+  const activeImageUrl =
+    imageUrls.length > 1 ? (imageUrls[selectedImageIndex] ?? imageUrls[0]) : imageUrl;
+
   const handleDownloadImage = async () => {
-    if (!imageUrl) return;
+    if (!activeImageUrl) return;
     try {
-      const response = await fetch(imageUrl);
+      const response = await fetch(activeImageUrl);
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -817,9 +857,9 @@ const TestRunPanel: React.FC<Props> = ({
   };
 
   const handleShareImage = async () => {
-    if (!imageUrl) return;
+    if (!activeImageUrl) return;
     try {
-      const response = await fetch(imageUrl);
+      const response = await fetch(activeImageUrl);
       const blob = await response.blob();
       const file = new File([blob], "shared-image.jpg", { type: blob.type });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -2411,7 +2451,7 @@ const TestRunPanel: React.FC<Props> = ({
                     Image Output
                   </h4>
                   <MediaActionsDropdown
-                    output={imageUrl}
+                    output={activeImageUrl}
                     mediaType="image"
                     sourceType="ai-apps"
                     modelName={formData.modelName}
@@ -2420,13 +2460,34 @@ const TestRunPanel: React.FC<Props> = ({
                     onShare={handleShareImage}
                   />
                 </div>
-                <ImageWithAspectRatio
-                  imageSrc={imageUrl}
-                  originalFormat={
-                    formData.settings?.output_format ||
-                    getDefaultOutputFormat(selectedModel)
-                  }
-                />
+                {imageUrls.length > 1 ? (
+                  <>
+                    <ImageGallery
+                      images={imageUrls}
+                      currentIndex={selectedImageIndex}
+                      onIndexChange={setSelectedImageIndex}
+                    />
+                    <ImageWithAspectRatio
+                      imageSrc={imageUrl ?? ""}
+                      images={imageUrls}
+                      initialIndex={selectedImageIndex}
+                      onIndexChange={setSelectedImageIndex}
+                      hidePreview
+                      originalFormat={
+                        formData.settings?.output_format ||
+                        getDefaultOutputFormat(selectedModel)
+                      }
+                    />
+                  </>
+                ) : (
+                  <ImageWithAspectRatio
+                    imageSrc={imageUrl}
+                    originalFormat={
+                      formData.settings?.output_format ||
+                      getDefaultOutputFormat(selectedModel)
+                    }
+                  />
+                )}
               </div>
             )}
 

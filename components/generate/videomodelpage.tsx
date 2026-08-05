@@ -33,6 +33,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { track } from "@/lib/analytics";
+import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { cn } from "@/lib/utils";
@@ -425,54 +426,29 @@ const VideoModelDetails = () => {
   };
 
   const pollForVideo = async (predictionId: string): Promise<string | null> => {
-    const pollInterval = 4000;
-    const maxAttempts = 150; // 10 mins at 4s intervals
+    // Behaviour is identical to the previous inline loop, now via the shared
+    // poller (lib/modelRun/pollPrediction): 4s × 150, stop on HTTP 404, treat
+    // failed/error/canceled/cancelled as terminal, and SWALLOW network errors
+    // (keep polling). Only observable side effect kept: the failure toast.
+    const outcome = await pollPrediction({
+      baseUrl: process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL as string,
+      predictionId,
+      intervalMs: 4000,
+      maxAttempts: 150, // 10 mins at 4s intervals
+      sendJsonContentType: true,
+      stopOnHttp404: true,
+      swallowNetworkErrors: true,
+      failedStatuses: ["failed", "error", "canceled", "cancelled"],
+    });
 
-    for (let i = 0; i < maxAttempts; i++) {
-      try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/checkPrediction/${predictionId}`,
-          {
-            headers: { "Content-Type": "application/json" },
-            credentials: "include", // required — endpoint checks req.user
-          },
-        );
-
-        if (!response.ok) {
-          // 404 = prediction expired/not found, stop polling
-          if (response.status === 404) return null;
-          // Other transient errors — keep retrying
-          await new Promise((resolve) => setTimeout(resolve, pollInterval));
-          continue;
-        }
-
-        const data = await response.json();
-
-        // SUCCESS: backend returns { success: true, status: 'succeeded', url: "..." }
-        if (data.status === "succeeded" && data.url) {
-          return data.url;
-        }
-
-        // FAILED: backend returns { success: false, status: 'failed', error: "..." }
-        if (
-          data.status === "failed" ||
-          data.status === "error" ||
-          data.status === "canceled" ||
-          data.status === "cancelled"
-        ) {
-          if (data.error) toast.error(data.error, { duration: 8000 });
-          return null;
-        }
-
-        // STILL IN PROGRESS: status is 'starting', 'processing', 'queued', 'pending' etc.
-        // Keep polling.
-      } catch (error) {
-        console.error("Polling error:", error);
+    if (!outcome.ok) {
+      // Preserve the one toast the old loop showed: a terminal failure with a message.
+      if (outcome.reason === "failed" && outcome.error) {
+        toast.error(outcome.error, { duration: 8000 });
       }
-
-      await new Promise((resolve) => setTimeout(resolve, pollInterval));
+      return null;
     }
-    return null;
+    return outcome.url ?? null;
   };
 
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {

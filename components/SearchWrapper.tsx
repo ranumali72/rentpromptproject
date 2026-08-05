@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { toast } from "sonner";
+import { useVoiceInput } from "@/hooks/useVoiceInput";
 import { Copy, ChevronRight, Mic, Volume2, Search, Pencil, ShoppingBag, Zap, DollarSign, Upload, BookOpen, Bot, Star, ShoppingCart, Sparkles, GraduationCap, Users, Trophy, Info, Home, BarChart3, FolderOpen, Gamepad2, User as UserIcon, CreditCard, Banknote, Wallet, Receipt } from "lucide-react";
 import { useChat } from "@ai-sdk/react";
 import { useUser } from "@/app/context/UserContext";
@@ -1159,11 +1160,10 @@ function buildRoleAwarePlatformCards(roleContext: OnboardingRoleKey | null | und
 function PlatformOnboardingCard() {
   const [selectedRole, setSelectedRole] = useState<OnboardingRoleKey | null>(null);
   const [draft, setDraft] = useState('');
-  const [isListening, setIsListening] = useState(false);
   const [chatSessions, setChatSessions] = useState<InlineChatSession[]>([]);
   const [pendingUserMessage, setPendingUserMessage] = useState<string | null>(null);
   const [isPreparingResponse, setIsPreparingResponse] = useState(false);
-  const recognitionRef = useRef<any>(null);
+  const latestVoiceTextRef = useRef('');
   const sessionIdRef = useRef(0);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const activeRole = selectedRole ? ONBOARDING_ROLE_CONFIG[selectedRole] : null;
@@ -1178,16 +1178,11 @@ function PlatformOnboardingCard() {
   }, [selectedRole]);
 
   useEffect(() => {
-    return () => {
-      recognitionRef.current?.stop?.();
-    };
-  }, []);
-
-  useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [chatSessions, pendingUserMessage]);
 
   const submitQuestion = useCallback(async (value?: string) => {
+    if (isListening) stopListening();
     const rawQuestion = (value ?? draft).trim();
     if (!rawQuestion || isPreparingResponse) return;
 
@@ -1221,65 +1216,37 @@ function PlatformOnboardingCard() {
     void submitQuestion(question);
   }, [submitQuestion]);
 
-  const handleVoicePrompt = useCallback(() => {
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+  // Voice input - click to start, click again to stop (submits the question on stop)
+  const {
+    isListening,
+    startListening,
+    stopListening,
+    isSupported: voiceSupported,
+  } = useVoiceInput({
+    onTranscript: (text) => {
+      latestVoiceTextRef.current = text;
+      setDraft(text);
+    },
+    onEnd: () => {
+      if (latestVoiceTextRef.current.trim()) {
+        void submitQuestion(latestVoiceTextRef.current);
+        latestVoiceTextRef.current = '';
+      }
+    },
+    onError: () => toast.error("Voice input failed. Please try again."),
+  });
 
-    if (!SpeechRecognition) {
+  const handleVoicePrompt = useCallback(() => {
+    if (!voiceSupported) {
       toast.error("Voice input is not supported in this browser.");
       return;
     }
-
     if (isListening) {
-      recognitionRef.current?.stop?.();
-      recognitionRef.current = null;
-      setIsListening(false);
+      stopListening();
       return;
     }
-
-    const recognition = new SpeechRecognition();
-    recognitionRef.current = recognition;
-    recognition.continuous = false;
-    recognition.interimResults = true;
-    recognition.lang = "en-US";
-
-    recognition.onstart = () => {
-      setIsListening(true);
-      toast.info("Listening...");
-    };
-
-    recognition.onresult = (event: any) => {
-      let finalTranscript = "";
-      let liveTranscript = "";
-
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
-        const transcript = event.results[i][0].transcript;
-        if (event.results[i].isFinal) {
-          finalTranscript += transcript;
-        } else {
-          liveTranscript += transcript;
-        }
-      }
-
-      const nextTranscript = (finalTranscript || liveTranscript).trim();
-      if (nextTranscript) setDraft(nextTranscript);
-      if (finalTranscript.trim()) void submitQuestion(finalTranscript);
-    };
-
-    recognition.onerror = (event: any) => {
-      console.error("Speech recognition error:", event.error);
-      setIsListening(false);
-      if (event.error !== 'no-speech') {
-        toast.error("Voice input failed. Please try again.");
-      }
-    };
-
-    recognition.onend = () => {
-      setIsListening(false);
-      recognitionRef.current = null;
-    };
-
-    recognition.start();
-  }, [isListening, submitQuestion]);
+    startListening();
+  }, [voiceSupported, isListening, startListening, stopListening]);
 
   return (
     <div
@@ -2362,12 +2329,11 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
   })));
   const [isAgentLoading, setIsAgentLoading] = useState(false);
   const [agentFoundResults, setAgentFoundResults] = useState(false);
-  const [isListening, setIsListening] = useState(false);
   const [cmsPhrases, setCmsPhrases] = useState<string[]>([]);
   const [recommendedOffset, setRecommendedOffset] = useState(0);
   const [recommendedShuffleSeed, setRecommendedShuffleSeed] = useState(0);
   const [quickLinksShuffleSeed, setQuickLinksShuffleSeed] = useState(0);
-  const recognitionRef = useRef<any>(null);
+  const voiceBaseTextRef = useRef('');
 
   // Pagination State
   const [page, setPage] = useState(1);
@@ -2819,64 +2785,33 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
     lastSearchedQueryRef.current = null;
   };
 
+  // Voice input - click to start, click again to stop
+  const {
+    isListening,
+    startListening,
+    stopListening,
+    isSupported: voiceSupported,
+  } = useVoiceInput({
+    onTranscript: (text) => {
+      const next = voiceBaseTextRef.current ? `${voiceBaseTextRef.current} ${text}` : text;
+      setIsDropdownOpen(true);
+      setQuery(next);
+      if (next.trim().length >= 2) debouncedUI(next);
+    },
+    onError: () => toast.error("Voice input failed. Please try again."),
+  });
+
   const handleVoiceInput = () => {
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SpeechRecognition) {
+    if (!voiceSupported) {
       toast.error("Voice input is not supported in this browser.");
       return;
     }
-
     if (isListening) {
-      if (recognitionRef.current) {
-        recognitionRef.current.stop();
-        recognitionRef.current = null;
-      }
-      setIsListening(false);
+      stopListening();
       return;
     }
-
-    const recognition = new SpeechRecognition();
-    recognitionRef.current = recognition;
-
-    recognition.continuous = false;
-    recognition.interimResults = true;
-    recognition.lang = "en-US";
-
-    recognition.onstart = () => {
-      setIsListening(true);
-      toast.info("Listening... Speak now!");
-    };
-
-    recognition.onresult = (event: any) => {
-      let finalTranscript = "";
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
-        if (event.results[i].isFinal) {
-          finalTranscript += event.results[i][0].transcript;
-        }
-      }
-      if (finalTranscript) {
-        setIsDropdownOpen(true);
-        setQuery(prev => {
-          const next = prev + (prev.trim().length > 0 ? " " : "") + finalTranscript;
-          if (next.trim().length >= 2) debouncedUI(next);
-          return next;
-        });
-      }
-    };
-
-    recognition.onerror = (event: any) => {
-      console.error("Speech recognition error:", event.error);
-      setIsListening(false);
-      if (event.error !== 'no-speech') {
-        toast.error("Voice input failed. Please try again.");
-      }
-    };
-
-    recognition.onend = () => {
-      setIsListening(false);
-    };
-
-    recognition.start();
+    voiceBaseTextRef.current = query.trim();
+    startListening();
   };
 
   const handleChipClick = (chip: string) => {
@@ -2884,6 +2819,7 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
   };
 
   const handleItemClick = (item: SearchResult) => {
+    if (isListening) stopListening();
     globalSearch(item.title, true).catch(e => console.error("Click log failed", e));
     loggedQueryRef.current = query;
     setIsDropdownOpen(false);

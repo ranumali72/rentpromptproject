@@ -215,8 +215,77 @@ function HowItWorks() {
   );
 }
 
+// ── Model cost calculation — single source of truth ─────────────────────────────
+// Shared by both the live preview card (below) AND handleSubmit's persisted
+// `totalCost`, so the number shown to the creator while building the app is
+// exactly the number saved to the DB and shown to buyers on the marketplace.
+//
+// The flat-rate fallback branch (neither per-second nor a fixed baseImageRate —
+// i.e. a "fixed pricing" model per Models.ts's own admin copy) MUST read the
+// model's live `cost` field from `selectedModel`, never from
+// `formData.totalCost` — that field is also where we write the *computed,
+// already-multiplied* total back out in handleSubmit, and reloading an
+// existing app for editing repopulates `formData.totalCost` from that saved
+// value. Reusing it as an input to this same calculation would compound the
+// output-count multiplier every time the app is re-saved.
+function calculateBaseModelCost(
+  formData: Pick<AiAppFormData, "costPerSecond" | "baseImageRate" | "settings">,
+  selectedModel: any,
+): number {
+  const isPerSecond = Number(formData.costPerSecond || 0) > 0;
+  const hasBir = Number(formData.baseImageRate || 0) > 0;
+  const duration = Number(
+    formData.settings?.duration || formData.settings?.seconds_total || 5,
+  );
+  if (isPerSecond) return Number(formData.costPerSecond) * duration;
+  if (hasBir) return Number(formData.baseImageRate);
+  return Number(selectedModel?.cost ?? 0);
+}
+
+// Generic multi-output multiplier for image models — mirrors the same
+// synonym chain the backend already reads (runModelHandler.ts,
+// chargeGeneration.ts) so this stays correct for any current or future model
+// that exposes one of these setting names, without hardcoding to a specific
+// model. Same idea as the duration multiplier above, just for "how many
+// images" instead of "how many seconds".
+function calculateRequestedOutputCount(
+  formData: Pick<AiAppFormData, "type" | "settings">,
+): number {
+  if (formData.type !== "image") return 1;
+  return Math.max(
+    1,
+    Number(
+      formData.settings?.max_images ??
+        formData.settings?.num_images ??
+        formData.settings?.numOutputs ??
+        formData.settings?.n ??
+        formData.settings?.number_of_images ??
+        1,
+    ) || 1,
+  );
+}
+
+function calculateDisplayModelCost(
+  formData: Pick<
+    AiAppFormData,
+    "type" | "costPerSecond" | "baseImageRate" | "settings"
+  >,
+  selectedModel: any,
+): number {
+  return (
+    calculateBaseModelCost(formData, selectedModel) *
+    calculateRequestedOutputCount(formData)
+  );
+}
+
 // ── App Card Preview (step 2 right panel) ──────────────────────────────────────
-function AppCardPreview({ formData }: { formData: AiAppFormData }) {
+function AppCardPreview({
+  formData,
+  selectedModel,
+}: {
+  formData: AiAppFormData;
+  selectedModel: any;
+}) {
   const [imgIdx, setImgIdx] = useState(0);
   const imgs = formData.imageString || [];
   useEffect(() => {
@@ -241,16 +310,7 @@ function AppCardPreview({ formData }: { formData: AiAppFormData }) {
 
   // Commission is already baked into model rate fields by the backend.
   // Frontend just multiplies/reads the fields directly.
-  const isPerSecond = Number(formData.costPerSecond || 0) > 0;
-  const hasBir = Number(formData.baseImageRate || 0) > 0;
-  const duration = Number(
-    formData.settings?.duration || formData.settings?.seconds_total || 5,
-  );
-  const displayModelCost = isPerSecond
-    ? Number(formData.costPerSecond) * duration
-    : hasBir
-      ? Number(formData.baseImageRate)
-      : Number(formData.totalCost || 0);
+  const displayModelCost = calculateDisplayModelCost(formData, selectedModel);
 
   if (!formData.name && !imgs.length) {
     return (
@@ -828,10 +888,15 @@ export default function CreateAiAppForm() {
         name: formData.name,
         description: formData.description,
         price: formData.price,
+        // Same calculation as the live preview card (calculateDisplayModelCost)
+        // — sourced from the model's live rate + current settings, never from
+        // formData.totalCost itself, so re-editing an already-published app
+        // doesn't compound the output-count multiplier on every save.
         totalCost:
           formData.price > 0
-            ? Number(formData.price) + Number(formData.totalCost || 0)
-            : Number(formData.totalCost || 0),
+            ? Number(formData.price) +
+              calculateDisplayModelCost(formData, selectedModel)
+            : calculateDisplayModelCost(formData, selectedModel),
         images: finalImages,
         category: formData.category || null,
         tags: (formData.tags || [])
@@ -1111,7 +1176,7 @@ export default function CreateAiAppForm() {
                     </span>
                     <div className="flex-1 h-px bg-border/60" />
                   </div>
-                  <AppCardPreview formData={formData} />
+                  <AppCardPreview formData={formData} selectedModel={selectedModel} />
                 </div>
               </motion.div>
             )}

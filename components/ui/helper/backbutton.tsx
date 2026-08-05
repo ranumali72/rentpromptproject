@@ -10,6 +10,7 @@ interface BackButtonProps {
   fallbackUrl?: string; // optional fallback (default: home)
   forceUrl?: string; // optional forced URL (ignores history)
   file?: string;
+  showBorder?: boolean;
 }
 
 export const BackButton: React.FC<BackButtonProps> = ({
@@ -18,6 +19,7 @@ export const BackButton: React.FC<BackButtonProps> = ({
   fallbackUrl = "/", // 👈 fallback if no history
   forceUrl,
   file,
+  showBorder = true,
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -41,9 +43,9 @@ export const BackButton: React.FC<BackButtonProps> = ({
   return (
     <div
       onClick={handleClick}
-      className={`flex items-center w-fit gap-2 text-card-foreground cursor-pointer rounded-lg shadow-md 
-                 hover:bg-secondary transition-all duration-200 card-title card-border-enhanced ${file === "image-arena" ? "py-1 px-3" : "py-2 px-4"} ${className}`}
-      style={{ boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" }}
+      className={`flex items-center w-fit gap-2 text-card-foreground cursor-pointer rounded-lg shadow-md
+                 hover:bg-secondary transition-all duration-200 card-title ${showBorder ? "card-border-enhanced" : ""} ${file === "image-arena" ? "py-1 px-3" : "py-2 px-4"} ${className}`}
+      style={showBorder ? { boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" } : undefined}
       aria-label="Back"
     >
       <ArrowLeft
