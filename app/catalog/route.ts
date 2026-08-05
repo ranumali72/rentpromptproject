@@ -112,7 +112,17 @@ function buildHtml(list: CatalogItem[]): string {
           var hasMarker = Object.keys(a).some(function (k) { return a[k]; });
           if (!hasMarker) return;
           a.touchAt = Date.now();
-          if (a.fbclid) a.fbclidAt = a.touchAt;
+          // Keep the original fbclidAt on reload — same rule as lib/attribution.ts.
+          // /catalog carries fbclid on nearly every load (ad-link reloads, in-app
+          // browser refreshes), so resetting it each time would keep sliding the
+          // rebuilt _fbc's creation time forward for exactly the traffic this
+          // feature exists to attribute.
+          var existingRaw = document.cookie.match(/(?:^|; )rp_attr=([^;]*)/);
+          var existing;
+          try { existing = existingRaw ? JSON.parse(decodeURIComponent(existingRaw[1])) : null; } catch (e) { existing = null; }
+          if (a.fbclid) {
+            a.fbclidAt = (existing && existing.fbclid === a.fbclid && existing.fbclidAt) ? existing.fbclidAt : a.touchAt;
+          }
           a.referrer = (document.referrer || '').slice(0, 300) || undefined;
           var sp = new URLSearchParams(window.location.search);
           ['email','userEmail','phone','userPhone','token','dt','password','otp']
@@ -361,10 +371,20 @@ async function withLivePrices(list: CatalogItem[]): Promise<CatalogItem[]> {
       if (!slug) return item;
 
       try {
-        const res = await fetch(
-          `${base}/api/products/productbyslug/${encodeURIComponent(slug)}`,
-          { next: { revalidate: 3600 } },
-        );
+        // Explicit timeout: this is the live ads landing page, so a slow/hung
+        // downstream fetch must fall back to the hardcoded price, not stall the
+        // page waiting on whatever timeout a fronting proxy happens to impose.
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 4000);
+        let res: Response;
+        try {
+          res = await fetch(
+            `${base}/api/products/productbyslug/${encodeURIComponent(slug)}`,
+            { next: { revalidate: 3600 }, signal: controller.signal },
+          );
+        } finally {
+          clearTimeout(timeout);
+        }
         if (!res.ok) return item;
         const json = await res.json();
         const p = json?.data;
