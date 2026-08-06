@@ -200,6 +200,7 @@ export default function GamePlayPage() {
       handleGenerate()
     } else if (phase === "writing") {
       toast.error("⏰ Time's up and no prompt entered — round forfeited.")
+      if (roundData?.isDailyChallenge) track("DAILY_CHALLENGE_FORFEITED", { reason: "no_submission" })
       sessionStorage.removeItem("gameRound")
       router.replace(roundData?.isDailyChallenge ? "/ai-games/daily-challenge" : "/ai-games/say-what-you-see")
     }
@@ -209,6 +210,7 @@ export default function GamePlayPage() {
     const next = !showHint
     setShowHint(next)
     if (next && !hintText && !hintLoading && roundData?.roundId) {
+      if (roundData.isDailyChallenge) track("DAILY_CHALLENGE_HINT_VIEWED")
       setHintLoading(true)
       try {
         const data = await getGameHint(roundData.roundId, roundData.guestToken)
@@ -235,6 +237,10 @@ export default function GamePlayPage() {
         isDailyChallenge: roundData.isDailyChallenge,
       }))
       if (roundData.isDailyChallenge) {
+        track("DAILY_CHALLENGE_COMPLETED", {
+          similarity_score: result.similarityScore,
+          grade: result.grade,
+        })
         router.push("/ai-games/daily-challenge")
       } else {
         router.push(`/ai-games/result`)
@@ -259,6 +265,7 @@ export default function GamePlayPage() {
     track('GAME_ROUND_SUBMITTED', {
       difficulty: roundData.difficulty,
       prompt_length: userPrompt.trim().length,
+      game_mode: roundData.isDailyChallenge ? 'daily_challenge' : 'standard',
     })
     setPhase("generating")
     try {

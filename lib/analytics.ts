@@ -66,6 +66,10 @@ const GA4_EVENTS: Record<string, string> = {
   COURSE_PURCHASE_COMPLETED: 'purchase',
   WORKSHOP_ENROLLED: 'purchase',
   PRODUCT_PURCHASED: 'purchase',
+  // GA4's recommended game-event names — lets the Daily Image Challenge funnel
+  // show up in GA4's own game reporting, not just as a raw custom event.
+  DAILY_CHALLENGE_STARTED: 'level_start',
+  DAILY_CHALLENGE_COMPLETED: 'post_score',
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
