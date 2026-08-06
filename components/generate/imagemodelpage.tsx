@@ -140,7 +140,7 @@ const UploaderAccordion = ({
   disabled,
 }: any) => (
   <div
-    className={`border border-border/60 rounded-xl bg-card transition-all duration-300 shadow-sm hover:shadow-md ${disabled ? "opacity-50 pointer-events-none" : ""}`}
+    className={`p-3 border border-border/60 rounded-xl bg-card transition-all duration-300 shadow-sm hover:shadow-md ${disabled ? "opacity-50 pointer-events-none" : ""}`}
   >
     <button
       type="button"

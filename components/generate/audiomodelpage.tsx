@@ -97,7 +97,7 @@ const UploaderAccordion = ({
   hasValue,
   onRemove,
 }: any) => (
-  <div className="border border-border/60 rounded-xl bg-card transition-all duration-300 shadow-sm hover:shadow-md">
+  <div className="p-3 border border-border/60 rounded-xl bg-card transition-all duration-300 shadow-sm hover:shadow-md">
     <button
       type="button"
       onClick={onToggle}
