@@ -81,6 +81,47 @@ const LeaderboardRow = memo(function LeaderboardRow({ entry }: { entry: Leaderbo
   )
 })
 
+// ── Pinned "your rank" card — deliberately NOT the same look as a normal row
+// (gradient fill, glow ring, bigger avatar, "Your Rank" label) so it reads as
+// the logged-in user's own anchor point, not just another leaderboard entry.
+const MyRankCard = memo(function MyRankCard({ entry }: { entry: LeaderboardEntry }) {
+  const top3 = entry.rank <= 3
+  return (
+    <div className="relative mb-3 overflow-hidden rounded-2xl border border-violet-400/60 bg-gradient-to-r from-violet-600/30 via-fuchsia-500/15 to-violet-600/30 p-3.5 shadow-[0_0_24px_-6px_rgba(168,85,247,0.6)]">
+      <div className="flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+          <span
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-black/30 text-sm font-black ${
+              top3 ? PRIZE_META[entry.rank - 1]?.color : "text-violet-200"
+            }`}
+          >
+            {top3 ? <Crown className="h-4 w-4" /> : `#${entry.rank}`}
+          </span>
+          {entry.profileImage ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={entry.profileImage}
+              alt={entry.username}
+              loading="lazy"
+              decoding="async"
+              className="h-10 w-10 shrink-0 rounded-full border-2 border-violet-300/70 object-cover"
+            />
+          ) : (
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-violet-300/70 bg-violet-500/30 text-sm font-bold uppercase text-white">
+              {entry.username?.charAt(0) || "?"}
+            </span>
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="text-[10px] font-black uppercase tracking-wider text-violet-300">Your Rank</p>
+            <p className="truncate text-sm font-bold text-white">{entry.username}</p>
+          </div>
+        </div>
+        <span className="shrink-0 whitespace-nowrap text-base font-black text-violet-200">{entry.similarityScore}%</span>
+      </div>
+    </div>
+  )
+})
+
 // ── Copy-to-clipboard button for the revealed prompt ──
 function CopyPromptButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false)
@@ -143,6 +184,9 @@ export default function DailyChallengeLanding() {
   const [loading, setLoading] = useState(false)
   const [prizes, setPrizes] = useState<number[]>([50, 25, 10])
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([])
+  const [leaderboardOffset, setLeaderboardOffset] = useState(0)
+  const [leaderboardHasMore, setLeaderboardHasMore] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [yesterdayLeaderboard, setYesterdayLeaderboard] = useState<LeaderboardEntry[]>([])
   const [yesterdayChallenge, setYesterdayChallenge] = useState<YesterdayChallenge | null>(null)
   const [activeTab, setActiveTab] = useState<"today" | "yesterday">("today")
@@ -168,9 +212,12 @@ export default function DailyChallengeLanding() {
   useEffect(() => {
     const load = async () => {
       try {
-        const data = await fetchDailyLeaderboard(20)
+        const data = await fetchDailyLeaderboard(10)
         if (data?.prizes) setPrizes(data.prizes)
-        setLeaderboard(data?.leaderboard || [])
+        const initialBoard = data?.leaderboard || []
+        setLeaderboard(initialBoard)
+        setLeaderboardOffset(initialBoard.length)
+        setLeaderboardHasMore(!!data?.leaderboardHasMore)
         setYesterdayLeaderboard(data?.yesterdayLeaderboard || [])
         setYesterdayChallenge(data?.yesterdayChallenge || null)
         const meData: MeStatus = data?.me || { played: false }
@@ -264,6 +311,22 @@ export default function DailyChallengeLanding() {
         toast.error(err.message || "Failed to start daily challenge")
       }
       setLoading(false)
+    }
+  }
+
+  const handleLoadMore = async () => {
+    if (loadingMore) return
+    setLoadingMore(true)
+    try {
+      const data = await fetchDailyLeaderboard(10, leaderboardOffset)
+      const nextRows: LeaderboardEntry[] = data?.leaderboard || []
+      setLeaderboard((prev) => [...prev, ...nextRows])
+      setLeaderboardOffset((prev) => prev + nextRows.length)
+      setLeaderboardHasMore(!!data?.leaderboardHasMore)
+    } catch (err: any) {
+      toast.error(err.message || "Failed to load more players")
+    } finally {
+      setLoadingMore(false)
     }
   }
 
@@ -453,12 +516,39 @@ export default function DailyChallengeLanding() {
                 ))}
               </div>
             ) : activeTab === "today" ? (
-              <div className="space-y-2">
-                {leaderboard.map((entry) => (
-                  <LeaderboardRow key={entry.rank} entry={entry} />
-                ))}
-                {leaderboard.length === 0 && (
-                  <p className="py-4 text-center text-sm text-gray-400">No one has played yet today. Be the first to set the bar!</p>
+              <div>
+                {/* Pinned outside the scroll area — this is the one row that must
+                    never move regardless of how far the list below is scrolled. */}
+                {user && me.rank && me.similarityScore != null && (
+                  <MyRankCard
+                    entry={{
+                      rank: me.rank,
+                      username: user.user_name || "You",
+                      profileImage: user.profileImageUrl || user.externalProfileImage || null,
+                      similarityScore: me.similarityScore,
+                    }}
+                  />
+                )}
+
+                {/* Fixed-height box: stays the same size as more rows load in via
+                    "Load more" — it scrolls internally instead of growing the page. */}
+                <div className="no-scrollbar max-h-[440px] space-y-2 overflow-y-auto">
+                  {leaderboard.map((entry) => (
+                    <LeaderboardRow key={entry.rank} entry={entry} />
+                  ))}
+                  {leaderboard.length === 0 && (
+                    <p className="py-4 text-center text-sm text-gray-400">No one has played yet today. Be the first to set the bar!</p>
+                  )}
+                </div>
+
+                {leaderboardHasMore && (
+                  <button
+                    onClick={handleLoadMore}
+                    disabled={loadingMore}
+                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-semibold text-gray-300 transition-colors hover:bg-white/10 disabled:opacity-60"
+                  >
+                    {loadingMore ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-transparent" /> : "Load more"}
+                  </button>
                 )}
               </div>
             ) : (
