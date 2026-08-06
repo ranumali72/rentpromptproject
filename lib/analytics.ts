@@ -183,6 +183,8 @@ export interface TrackOptions {
    * collapses the browser Pixel + server event into a single conversion.
    */
   eventId?: string
+  /** Skip the Meta leg only — for callers that fire a richer Pixel event themselves. */
+  skipMeta?: boolean
 }
 
 /**
@@ -202,7 +204,79 @@ export function track(event: string, props: Props = {}, opts?: TrackOptions): vo
   if (ga) toGtag(ga, p)
 
   const meta = META_EVENTS[event]
-  if (meta) toMeta(meta, p, opts?.eventId)
+  if (meta && !opts?.skipMeta) toMeta(meta, p, opts?.eventId)
+}
+
+/**
+ * Add Meta match keys mid-session once a guest gives their email — most
+ * marketplace buyers are guests, so the Pixel had no identity for them at all.
+ * Meta hashes these in the browser; nothing is stored or forwarded elsewhere.
+ */
+export function setMetaAdvancedMatching(email?: string | null, phone?: string | null): void {
+  if (typeof window === 'undefined') return
+  try {
+    const fbq = (window as any).fbq
+    if (typeof fbq !== 'function') return
+
+    const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID || '1579238653222915'
+    const match: Record<string, string> = {}
+    if (email) match.em = email.trim().toLowerCase()
+    // Digits only, including country code.
+    const digits = phone ? phone.replace(/\D/g, '') : ''
+    if (digits.length >= 10) match.ph = digits
+    if (Object.keys(match).length === 0) return
+
+    fbq('init', pixelId, match)
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * CHECKOUT_STARTED (→ Meta InitiateCheckout), at most once per item per session.
+ * Previously fired from a mount effect with no value and no content_ids, so every
+ * reload counted again and it was worth ₹0 to value-based bidding.
+ * `key` identifies the item (e.g. `product:<id>`).
+ */
+export function trackCheckoutStarted(
+  key: string,
+  // Not `Props & ...`: its index signature is scalar-only, but content_ids must
+  // stay a real array for the Pixel.
+  props: {
+    purchase_type?: string
+    item_name?: string
+    value?: number
+    contentIds?: string[]
+  } = {},
+): void {
+  if (typeof window === 'undefined') return
+
+  const storageKey = `rp_checkout_started:${key}`
+  try {
+    if (window.sessionStorage.getItem(storageKey)) return
+    window.sessionStorage.setItem(storageKey, '1')
+  } catch {
+    // Storage disabled — fire anyway; a rare duplicate beats losing the event.
+  }
+
+  const { contentIds, ...rest } = props
+
+  // Meta is skipped here and sent below, where content_ids can be a real array.
+  track('CHECKOUT_STARTED', rest, { skipMeta: true })
+
+  try {
+    const fbq = (window as any).fbq
+    if (typeof fbq !== 'function') return
+    fbq('track', 'InitiateCheckout', {
+      content_type: 'product',
+      // Must equal the catalogue retailer_id (= our Payload id).
+      ...(contentIds?.length ? { content_ids: contentIds } : {}),
+      value: props.value ?? 0,
+      currency: 'INR',
+    })
+  } catch {
+    /* ignore */
+  }
 }
 
 // ── Meta catalogue events (Pixel-only) ────────────────────────────────────────
