@@ -242,7 +242,7 @@ export default function DailyChallengeLanding() {
           roundId: data.roundId,
           targetImageUrl: data.targetImageUrl,
           timeLimit: data.timeLimit,
-          difficulty: "hard",
+          difficulty: data.difficulty || "easy",
           category: "general",
           startedAt: data.startedAt,
           isDailyChallenge: true,
@@ -278,7 +278,7 @@ export default function DailyChallengeLanding() {
         <div className="mb-6 text-center">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1.5">
             <Flame className="h-4 w-4 text-violet-400" />
-            <span className="text-sm font-medium text-violet-300">One Image Challenge · Hard</span>
+            <span className="text-sm font-medium text-violet-300">One Image Challenge · Easy</span>
           </div>
           <h1 className="mb-4 text-4xl font-black tracking-tight md:text-6xl">
             Daily <span className="text-secondary-foreground">Image Challenge</span>
