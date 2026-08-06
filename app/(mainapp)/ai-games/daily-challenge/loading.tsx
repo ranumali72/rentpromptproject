@@ -1,7 +1,11 @@
+import { Flame } from "lucide-react"
+
 // Route-level skeleton shown instantly on refresh/navigation, before the
 // client page component mounts and hydrates. Mirrors page.tsx layout so the
 // screen never flashes blank (the page's own entrance animations start at
 // opacity:0, so without this the header + play card appear empty until JS runs).
+// The header text below is static (identical to DailyChallengeLanding.tsx) so
+// it renders for real instead of a skeleton — only data-dependent sections stay skeletal.
 export default function DailyChallengeLoading() {
   return (
     <div className="min-h-screen bg-[#070010] px-4 pb-16 pt-24 text-white">
@@ -10,10 +14,18 @@ export default function DailyChallengeLoading() {
         <div className="mb-6 h-9 w-24 animate-pulse rounded-lg bg-white/5" />
 
         {/* Header */}
-        <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-4 h-8 w-56 animate-pulse rounded-full bg-white/5" />
-          <div className="mb-4 h-12 w-[22rem] animate-pulse rounded-2xl bg-white/5 md:h-16 md:w-[34rem]" />
-          <div className="h-5 w-full max-w-2xl animate-pulse rounded bg-white/5" />
+        <div className="mb-6 text-center">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1.5">
+            <Flame className="h-4 w-4 text-violet-400" />
+            <span className="text-sm font-medium text-violet-300">One Image Challenge · Easy</span>
+          </div>
+          <h1 className="mb-4 text-4xl font-black tracking-tight md:text-6xl">
+            Daily <span className="text-secondary-foreground">Image Challenge</span>
+          </h1>
+          <p className="mx-auto max-w-2xl text-lg text-[hsl(var(--muted-foreground))]">
+            Everyone gets the <span className="font-semibold text-white">same challenge</span> today. Write the prompt that recreates it best.
+            The closest 3 prompts win joules at midnight — <span className="font-semibold text-violet-300">one attempt each</span>.
+          </p>
         </div>
 
         {/* Reset + prizes strip */}

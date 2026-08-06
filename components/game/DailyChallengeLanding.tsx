@@ -155,10 +155,13 @@ export default function DailyChallengeLanding() {
 
   useEffect(() => {
     if (!showReveal) return
-    const original = document.body.style.overflow
+    const originalBody = document.body.style.overflow
+    const originalHtml = document.documentElement.style.overflow
     document.body.style.overflow = "hidden"
+    document.documentElement.style.overflow = "hidden"
     return () => {
-      document.body.style.overflow = original
+      document.body.style.overflow = originalBody
+      document.documentElement.style.overflow = originalHtml
     }
   }, [showReveal])
 
@@ -284,7 +287,7 @@ export default function DailyChallengeLanding() {
             Daily <span className="text-secondary-foreground">Image Challenge</span>
           </h1>
           <p className="mx-auto max-w-2xl text-lg text-[hsl(var(--muted-foreground))]">
-            Everyone gets the <span className="font-semibold text-white">same image</span> today. Write the prompt that recreates it best.
+            Everyone gets the <span className="font-semibold text-white">same challenge</span> today. Write the prompt that recreates it best.
             The closest 3 prompts win joules at midnight — <span className="font-semibold text-violet-300">one attempt each</span>.
           </p>
         </div>
@@ -502,8 +505,11 @@ export default function DailyChallengeLanding() {
       {/* Yesterday reveal popup */}
       {showReveal && yesterdayChallenge && (
         <div
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 px-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[9999] flex items-center justify-center overscroll-contain bg-black/75 px-4 backdrop-blur-sm"
           onClick={() => setShowReveal(false)}
+          onWheel={(e) => {
+            if (e.target === e.currentTarget) e.preventDefault()
+          }}
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -537,7 +543,7 @@ export default function DailyChallengeLanding() {
                 </p>
                 <CopyPromptButton text={yesterdayChallenge.targetPrompt} />
               </div>
-              <p className="flex-1 overflow-y-auto pr-1 text-sm leading-relaxed text-gray-200">
+              <p className="flex-1 overflow-y-auto overscroll-contain pr-1 text-sm leading-relaxed text-gray-200">
                 {yesterdayChallenge.targetPrompt}
               </p>
             </div>
