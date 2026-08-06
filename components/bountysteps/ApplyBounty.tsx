@@ -90,7 +90,8 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
     }
   }, [bounty, user])
 
-  const message = async () => {
+  // Inside a Radix DialogTrigger — preventDefault() stops it from also opening the Apply dialog.
+  const message = async (e?: React.MouseEvent) => {
     if (isApplicantsLimitReached) return
 
     const currentDate = new Date()
@@ -99,6 +100,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
     const currentDateTime = currentDate.setHours(0, 0, 0, 0)
 
     if (!user || !user.id) {
+      e?.preventDefault()
       setDialogOpen(false)
       openModal()
       return
@@ -309,7 +311,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
                   <div className="w-full">
                     <DialogTrigger asChild>
                       <Button
-                        onClick={message}
+                        onClick={(e) => message(e)}
                         variant="default"
                         className={`font-semibold py-2 px-4 rounded-xl text-xs sm:text-sm w-full transition-all duration-200 shadow-sm ${
                           isApplied

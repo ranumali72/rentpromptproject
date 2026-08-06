@@ -239,7 +239,7 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
                     <th className="px-4 py-3 font-medium text-center">Status</th>
                     <th className="px-4 py-3 font-medium text-center">Applicants</th>
                     <th className="px-4 py-3 font-medium text-center">Price</th>
-                    <th className="px-4 py-3 font-medium text-center">Reward Released</th>
+                    <th className="px-4 py-3 font-medium text-center">Escrow Breakdown</th>
                     <th className="px-4 py-3 font-medium text-center">Deadline</th>
                     <th className="px-4 py-3 font-medium text-center">Created</th>
                   </tr>
@@ -303,23 +303,33 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
                         </div>
                       </td>
 
-                      {/* Reward Released */}
+                      {/* Escrow Breakdown — per-bounty split of price into released/escrowed/pending. */}
                       <td className="px-4 py-3 text-center">
-                        {row.rewardReleased ? (
-                          <div className="flex flex-col items-center gap-0.5">
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-status-success bg-status-success/10 border border-status-success/20 rounded-full px-2 py-0.5">
-                              <CheckCircle2 className="w-2.5 h-2.5" /> Released
+                        <div className="flex flex-col items-center gap-0.5 text-[10px] font-semibold">
+                          {row.releasedJoules > 0 && (
+                            <span className="inline-flex items-center gap-1 text-status-success">
+                              <CheckCircle2 className="w-2.5 h-2.5" />{row.releasedJoules.toLocaleString()} released
                             </span>
-                            {row.rewardReleasedBy && (
-                              <span className="text-[10px] text-muted-foreground capitalize">by {row.rewardReleasedBy}</span>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-muted-foreground bg-muted border border-border rounded-full px-2 py-0.5">
-                            <Clock className="w-2.5 h-2.5" />
-                            {row.status === 'completed' ? 'Pending Release' : 'Not Released'}
-                          </span>
-                        )}
+                          )}
+                          {row.escrowedJoules > 0 && (
+                            <span className="inline-flex items-center gap-1 text-primary">
+                              <Wallet className="w-2.5 h-2.5" />{row.escrowedJoules.toLocaleString()} escrowed
+                            </span>
+                          )}
+                          {row.pendingJoules > 0 && (
+                            <span className="inline-flex items-center gap-1 text-status-warning">
+                              <Clock className="w-2.5 h-2.5" />{row.pendingJoules.toLocaleString()} awaiting funding
+                            </span>
+                          )}
+                          {row.refundedJoules > 0 && (
+                            <span className="inline-flex items-center gap-1 text-muted-foreground">
+                              {row.refundedJoules.toLocaleString()} refunded
+                            </span>
+                          )}
+                          {!row.releasedJoules && !row.escrowedJoules && !row.pendingJoules && !row.refundedJoules && (
+                            <span className="text-muted-foreground">—</span>
+                          )}
+                        </div>
                       </td>
 
                       {/* Completion Date */}

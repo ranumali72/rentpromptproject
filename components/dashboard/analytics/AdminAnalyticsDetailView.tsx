@@ -1112,7 +1112,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
                           <ArrowUpDown className={`w-3 h-3 flex-shrink-0 transition-colors ${listingSort?.key === 'price' ? 'text-primary opacity-100' : 'opacity-30'}`} />
                         </button>
                       </th>
-                      <th className="px-4 py-3 font-medium text-center">Reward Released</th>
+                      <th className="px-4 py-3 font-medium text-center">Escrow Breakdown</th>
                       <th className="px-4 py-3 font-medium text-center">
                         <button type="button" onClick={() => handleListingSort('completionDate')} className="flex items-center justify-center gap-1 w-full no-underline outline-none hover:text-foreground transition-colors font-medium">
                           Deadline
@@ -1181,22 +1181,33 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
                             <img src={`${CLOUDFLARE_URL}/coin-png.webp`} className="w-3.5 h-3.5 flex-shrink-0" alt="J" />
                           </div>
                         </td>
+                        {/* Escrow Breakdown — per-bounty split of price into released/escrowed/pending. */}
                         <td className="px-4 py-3 text-center">
-                          {row.rewardReleased ? (
-                            <div className="flex flex-col items-center gap-0.5">
-                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-2 py-0.5">
-                                <CheckCircle2 className="w-2.5 h-2.5" /> Released
+                          <div className="flex flex-col items-center gap-0.5 text-[10px] font-semibold">
+                            {row.releasedJoules > 0 && (
+                              <span className="inline-flex items-center gap-1 text-emerald-600">
+                                <CheckCircle2 className="w-2.5 h-2.5" />{row.releasedJoules.toLocaleString()} released
                               </span>
-                              {row.rewardReleasedBy && (
-                                <span className="text-[10px] text-muted-foreground capitalize">by {row.rewardReleasedBy}</span>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-muted-foreground bg-muted border border-border rounded-full px-2 py-0.5">
-                              <Clock className="w-2.5 h-2.5" />
-                              {row.status === 'completed' ? 'Pending Release' : 'Not Released'}
-                            </span>
-                          )}
+                            )}
+                            {row.escrowedJoules > 0 && (
+                              <span className="inline-flex items-center gap-1 text-primary">
+                                <Wallet className="w-2.5 h-2.5" />{row.escrowedJoules.toLocaleString()} escrowed
+                              </span>
+                            )}
+                            {row.pendingJoules > 0 && (
+                              <span className="inline-flex items-center gap-1 text-amber-500">
+                                <Clock className="w-2.5 h-2.5" />{row.pendingJoules.toLocaleString()} awaiting funding
+                              </span>
+                            )}
+                            {row.refundedJoules > 0 && (
+                              <span className="inline-flex items-center gap-1 text-muted-foreground">
+                                {row.refundedJoules.toLocaleString()} refunded
+                              </span>
+                            )}
+                            {!row.releasedJoules && !row.escrowedJoules && !row.pendingJoules && !row.refundedJoules && (
+                              <span className="text-muted-foreground">—</span>
+                            )}
+                          </div>
                         </td>
                         <td className="px-4 py-3 text-center">
                           <div className="flex flex-col items-center gap-0.5">

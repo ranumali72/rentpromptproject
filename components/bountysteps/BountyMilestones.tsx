@@ -232,7 +232,15 @@ export default function BountyMilestones({
   const summaryPill = releasedCount > 0 && (
     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-status-success/10 text-status-success border border-status-success/25 flex-shrink-0">
       <CheckCircle2 className="w-3 h-3" />
-      {releasedCount} of {rows.length} paid · {totalPaid.toLocaleString()} J
+      {releasedCount} of {rows.length} paid · {totalPaid.toLocaleString()}
+      <Image
+        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+        alt="Joules"
+        width={12}
+        height={12}
+        className="w-3 h-3 flex-shrink-0"
+        loading="lazy"
+      />
     </span>
   )
 

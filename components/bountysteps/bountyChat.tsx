@@ -755,7 +755,14 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const deadlineGracePassed = bounty.completionDate
     ? Date.now() >= new Date(bounty.completionDate).getTime() + GRACE_MS
     : false
-  const gracePeriodPassed = acceptanceGracePassed || reviewGracePassed || deadlineGracePassed
+  // Fourth route, mirroring escalateBounty.ts: never-funded milestone, keyed off its own due date.
+  const unfundedGracePassed = Boolean(
+    disputedPhase?.status === 'pending' &&
+      disputedPhase?.dueDate &&
+      Date.now() >= new Date(disputedPhase.dueDate).getTime() + GRACE_MS,
+  )
+  const gracePeriodPassed =
+    acceptanceGracePassed || reviewGracePassed || deadlineGracePassed || unfundedGracePassed
 
   // Mirrors resolveRevisionLimit() in bountyPhaseGuards.ts (backend) — the creator sets
   // this per phase (1-3, default 3), so it must be read from the phase, not hardcoded.
@@ -1623,6 +1630,21 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                       </button>
                     </div>
 
+                    {/* Unmissable warning, not a hover tooltip — sits above both tabs. */}
+                    {!isOwner && phaseNotFunded && totalPhases > 1 && (
+                      <div className={`mx-3 mt-2 p-3 rounded-xl bg-status-warning/15 border-2 border-status-warning/40 flex items-start gap-2.5 ${maximized ? 'shrink-0' : ''}`}>
+                        <ShieldAlert size={18} className="text-status-warning flex-shrink-0 mt-0.5" />
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-status-warning">
+                            Milestone {activePhase} isn&apos;t funded yet — don&apos;t start work
+                          </p>
+                          <p className="text-xs text-status-warning/90 mt-0.5 leading-relaxed">
+                            The bounty owner hasn&apos;t put this milestone&apos;s joules in escrow. You won&apos;t be able to submit anything until they do, so any work done before then isn&apos;t protected or guaranteed payment.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
                     <div
                       className={`chat-container space-y-3 ${
                         maximized
@@ -1920,7 +1942,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
                 <ShieldAlert size={18} className="text-status-warning" />
-                Report Unreleased Reward
+                {disputedPhase?.status === 'pending' ? 'Report Unfunded Milestone' : 'Report Unreleased Reward'}
               </h2>
               <button
                 onClick={() => { setIsEscalating(false); setEscalationMessage('') }}
@@ -1931,7 +1953,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             </div>
             {/* Description */}
             <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-              If the bounty owner hasn&apos;t released your reward for accepted work, you can escalate to our admin team. They will review your submissions and the discussion, then take action.
+              {disputedPhase?.status === 'pending'
+                ? "This milestone has passed its due date without ever being funded, so there's nothing for you to submit work against yet. Escalate to our admin team and they'll follow up with the bounty owner."
+                : "If the bounty owner hasn't released your reward for accepted work, you can escalate to our admin team. They will review your submissions and the discussion, then take action."}
             </p>
             {disputedPhase && (
               <div className="mb-4 p-3 rounded-xl bg-muted border border-border">

@@ -1539,7 +1539,12 @@ export default function CreateBountyForm() {
                 <Field
                   label="Completion Deadline"
                   required
-                  hint={latestPhaseDueDate ? `Must be on or after the last milestone's due date (${formatDate(latestPhaseDueDate)}).` : undefined}
+                  hint={
+                    `The bounty's final deadline. Passing it closes the bounty — joules only auto-refund if nobody's been approved yet; once you've approved someone, extend this date instead of letting it lapse.` +
+                    (latestPhaseDueDate
+                      ? ` Pick a date after your last milestone's due date (${formatDate(latestPhaseDueDate)}) so you have time to review and pay first.`
+                      : '')
+                  }
                   error={errors.completionDate}
                 >
                   <DateInput
@@ -1582,7 +1587,12 @@ export default function CreateBountyForm() {
                 <Field
                   label="Last Date to Apply"
                   required
-                  hint={firstPhaseDueDate ? `Must be on or before milestone 1's due date (${formatDate(firstPhaseDueDate)}).` : undefined}
+                  hint={
+                    `Last day people can apply to this bounty.` +
+                    (firstPhaseDueDate
+                      ? ` Pick a date on or before Milestone 1's due date (${formatDate(firstPhaseDueDate)}) so applicants have time to start work.`
+                      : '')
+                  }
                   error={errors.applyExpireDate}
                 >
                   <DateInput

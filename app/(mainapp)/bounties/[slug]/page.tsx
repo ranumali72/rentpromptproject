@@ -27,6 +27,7 @@ import BountyViewTracker from '@/components/bountysteps/BountyViewTracker'
 import { generatePageMetadata } from '@/app/utils/metadataforslug'
 import BountySchema from '@/components/seo/BountySchema'
 import BountyMilestones from '@/components/bountysteps/BountyMilestones'
+import FundMilestoneBanner from '@/components/bountysteps/FundMilestoneBanner'
 import { joulesAsUSD } from '@/lib/utils/joulesAsUSD'
 
 interface PageProps {
@@ -37,10 +38,11 @@ async function fetchBountyData(url: string, token?: string) {
   let response = await fetch(url, {
     method: 'GET',
     headers: token ? { Authorization: `Bearer ${token}` } : {},
+    cache: 'no-store',
   })
 
   if (!response.ok) {
-    response = await fetch(url, { method: 'GET', credentials: 'include' })
+    response = await fetch(url, { method: 'GET', credentials: 'include', cache: 'no-store' })
   }
 
   if (!response.ok) {
@@ -186,6 +188,16 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const bountyOwnerId = typeof bounty.user === 'string' ? bounty.user : (bounty.user as any)?.id
   const isOwner = user?.id && bountyOwnerId && user.id === bountyOwnerId
 
+  // Only an approved applicant can ever act on a milestone, so only they need this warning.
+  const myApplicant = applicants.find((a: any) => a?.userId === user?.id)
+  const isApprovedApplicant = myApplicant?.applicantStatus === 'approved'
+  const sortedPhases = Array.isArray(bounty.phases)
+    ? [...(bounty.phases as any[])].sort((a: any, b: any) => (a.phaseNumber ?? 0) - (b.phaseNumber ?? 0))
+    : []
+  const nextPhase = sortedPhases.find((p: any) => p?.status !== 'released' && p?.status !== 'refunded')
+  const showUnfundedWarning =
+    isApprovedApplicant && sortedPhases.length > 1 && nextPhase?.status === 'pending'
+
   return (
     <Container>
       <BountySchema bounty={bounty} />
@@ -209,6 +221,29 @@ const Page = async ({ params: { slug } }: PageProps) => {
       <div className="pt-20 pb-4 px-1">
         <BackButton fallbackUrl="/bounties" />
       </div>
+
+      {/* Unfunded-milestone warning — owner and applicant versions are mutually exclusive. */}
+      {showUnfundedWarning && nextPhase && (
+        <div className="mb-5 rounded-2xl border-2 border-status-warning/40 bg-status-warning/10 px-4 sm:px-5 py-3.5 sm:py-4 flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-status-warning flex-shrink-0 mt-0.5" />
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-status-warning">
+              Milestone {nextPhase.phaseNumber} isn&apos;t funded yet — don&apos;t start work
+            </p>
+            <p className="text-xs sm:text-sm text-status-warning/90 mt-1 leading-relaxed">
+              You&apos;re approved on this bounty, but the creator hasn&apos;t put Milestone {nextPhase.phaseNumber}&apos;s joules in escrow yet. Nothing can be submitted for it until they do, so any work done before then isn&apos;t protected or guaranteed payment. You&apos;ll be notified the moment it&apos;s funded.
+            </p>
+          </div>
+        </div>
+      )}
+      {/* Owner side — the landing spot every "fund the next milestone" email/notification links to. */}
+      {isOwner && nextPhase?.status === 'pending' && sortedPhases.length > 1 && (
+        <FundMilestoneBanner
+          bountyId={bounty.id}
+          phaseNumber={nextPhase.phaseNumber}
+          amount={Number(nextPhase.amount) || 0}
+        />
+      )}
 
       {/* ── Main layout ────────────────────────────────────────────── */}
       <div className="flex flex-col lg:flex-row gap-5 lg:gap-7 pb-12 items-start">

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import Image from 'next/image'
 import { SpaceModal } from '@/components/SpaceModal'
 import { Button } from '../ui/button'
 import { toast } from 'sonner'
@@ -6,6 +7,17 @@ import { motion } from 'framer-motion'
 import { CheckCircle, Award, AlertCircle, ArrowRight, Sparkles, Loader2, ShieldAlert } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useBountyTracking } from '@/hooks/useBountyTracking'
+
+// Same joule icon asset/treatment used across the create-bounty flow.
+const JouleIcon = ({ size = 14 }: { size?: number }) => (
+  <Image
+    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+    alt="J"
+    width={size}
+    height={size}
+    className="-rotate-45 inline-block align-[-2px] flex-shrink-0"
+  />
+)
 
 interface BountyRewardProps {
   bounty: any
@@ -229,7 +241,8 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
         ),
       )
     : false
-  const releaseGateOpen = hasPhases ? hasAcceptedWorkForPhase : isCompleted
+  // A pending milestone needs its own way in even with nobody submitted yet.
+  const releaseGateOpen = hasPhases ? (hasAcceptedWorkForPhase || awaitingFunding) : isCompleted
 
   return (
     <div>
@@ -241,9 +254,18 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
           }}
           className="absolute bottom-2 right-2 rounded-lg px-4 py-2 bg-primary text-primary-foreground shadow-lg flex items-center gap-2 hover:bg-primary/90 transition-all duration-300 hover:shadow-xl"
         >
-          <Award className="h-5 w-5" />
-          {isAdmin ? 'Release Joules (Admin)' : 'Release Joules'}
-          {hasPhases && nextPhase ? ` — Milestone ${nextPhase.phaseNumber}` : ''}
+          {awaitingFunding ? (
+            <>
+              <ShieldAlert className="h-5 w-5" />
+              {isAdmin ? 'Fund Milestone (Admin)' : `Fund Milestone ${nextPhase?.phaseNumber}`}
+            </>
+          ) : (
+            <>
+              <Award className="h-5 w-5" />
+              {isAdmin ? 'Release Joules (Admin)' : 'Release Joules'}
+              {hasPhases && nextPhase ? ` — Milestone ${nextPhase.phaseNumber}` : ''}
+            </>
+          )}
         </Button>
       )}
       {bounty.rewardReleased && (
@@ -260,11 +282,13 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
       )}
 
       <SpaceModal
-        title="Release Bounty Rewards"
+        title={awaitingFunding ? 'Fund Next Milestone' : 'Release Bounty Rewards'}
         description={
-          hasPhases && nextPhase
-            ? `Distribute Milestone ${nextPhase.phaseNumber} of ${sortedPhases.length}`
-            : 'Distribute joules to accepted submissions'
+          awaitingFunding && nextPhase
+            ? `Milestone ${nextPhase.phaseNumber} of ${sortedPhases.length} needs to be funded before applicants can submit work`
+            : hasPhases && nextPhase
+              ? `Distribute Milestone ${nextPhase.phaseNumber} of ${sortedPhases.length}`
+              : 'Distribute joules to accepted submissions'
         }
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -315,8 +339,8 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
                         Milestone {phase.phaseNumber}
                         {isNext && (needsFunding ? ' (needs funding)' : ' (next)')}
                       </span>
-                      <span className="tabular-nums text-muted-foreground">
-                        {phase.amount.toLocaleString()} J — {phase.status}
+                      <span className="flex items-center gap-1 tabular-nums text-muted-foreground">
+                        {phase.amount.toLocaleString()} <JouleIcon size={11} /> — {phase.status}
                       </span>
                     </div>
                   )
@@ -420,11 +444,12 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
           <div className="sticky bottom-0 backdrop-blur-md p-2 sm:p-5 rounded-xl border border-border mt-6 shadow-lg bg-card">
             <div className="flex justify-between items-center mb-3">
               <span className="text-sm text-muted-foreground">Total Allocation:</span>
-              <div className="flex items-center gap-2">
-                <span className={`text-lg font-bold ${isValidTotal ? 'text-status-success' : 'text-status-warning'}`}>
+              <div className="flex items-center gap-1.5">
+                <JouleIcon size={15} />
+                <span className={`text-lg font-bold tabular-nums ${isValidTotal ? 'text-status-success' : 'text-status-warning'}`}>
                   {totalAmount.toLocaleString()}
                 </span>
-                <span className="text-muted-foreground">/ {targetAmount.toLocaleString()}</span>
+                <span className="text-muted-foreground tabular-nums">/ {targetAmount.toLocaleString()}</span>
                 {isValidTotal && <CheckCircle className="h-5 w-5 text-status-success" />}
               </div>
             </div>
