@@ -127,8 +127,10 @@ export const startDailyChallenge = async () => {
     return data
 }
 
-export const fetchDailyLeaderboard = async (limit = 20, offset = 0) => {
-    const res = await fetchWithAuth(`${BACKEND_URL}/api/game/daily-leaderboard?limit=${limit}&offset=${offset}`)
+export const fetchDailyLeaderboard = async (limit = 20, offset = 0, yesterdayOffset = 0) => {
+    const res = await fetchWithAuth(
+        `${BACKEND_URL}/api/game/daily-leaderboard?limit=${limit}&offset=${offset}&yesterdayOffset=${yesterdayOffset}`,
+    )
     const data = await res.json()
     if (!res.ok) throw new Error(data.error || 'Failed to load daily leaderboard')
     return data

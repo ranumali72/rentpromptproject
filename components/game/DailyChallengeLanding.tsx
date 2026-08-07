@@ -188,6 +188,9 @@ export default function DailyChallengeLanding() {
   const [leaderboardHasMore, setLeaderboardHasMore] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [yesterdayLeaderboard, setYesterdayLeaderboard] = useState<LeaderboardEntry[]>([])
+  const [yesterdayOffset, setYesterdayOffset] = useState(0)
+  const [yesterdayHasMore, setYesterdayHasMore] = useState(false)
+  const [loadingMoreYesterday, setLoadingMoreYesterday] = useState(false)
   const [yesterdayChallenge, setYesterdayChallenge] = useState<YesterdayChallenge | null>(null)
   const [activeTab, setActiveTab] = useState<"today" | "yesterday">("today")
   const [me, setMe] = useState<MeStatus>({ played: false })
@@ -218,7 +221,10 @@ export default function DailyChallengeLanding() {
         setLeaderboard(initialBoard)
         setLeaderboardOffset(initialBoard.length)
         setLeaderboardHasMore(!!data?.leaderboardHasMore)
-        setYesterdayLeaderboard(data?.yesterdayLeaderboard || [])
+        const initialYesterdayBoard = data?.yesterdayLeaderboard || []
+        setYesterdayLeaderboard(initialYesterdayBoard)
+        setYesterdayOffset(initialYesterdayBoard.length)
+        setYesterdayHasMore(!!data?.yesterdayLeaderboardHasMore)
         setYesterdayChallenge(data?.yesterdayChallenge || null)
         const meData: MeStatus = data?.me || { played: false }
         setMe(meData)
@@ -327,6 +333,22 @@ export default function DailyChallengeLanding() {
       toast.error(err.message || "Failed to load more players")
     } finally {
       setLoadingMore(false)
+    }
+  }
+
+  const handleLoadMoreYesterday = async () => {
+    if (loadingMoreYesterday) return
+    setLoadingMoreYesterday(true)
+    try {
+      const data = await fetchDailyLeaderboard(10, leaderboardOffset, yesterdayOffset)
+      const nextRows: LeaderboardEntry[] = data?.yesterdayLeaderboard || []
+      setYesterdayLeaderboard((prev) => [...prev, ...nextRows])
+      setYesterdayOffset((prev) => prev + nextRows.length)
+      setYesterdayHasMore(!!data?.yesterdayLeaderboardHasMore)
+    } catch (err: any) {
+      toast.error(err.message || "Failed to load more players")
+    } finally {
+      setLoadingMoreYesterday(false)
     }
   }
 
@@ -577,13 +599,29 @@ export default function DailyChallengeLanding() {
                 )}
 
                 {/* Yesterday's winners */}
-                <div className="space-y-2">
-                  <p className="px-1 text-xs font-bold uppercase tracking-wider text-gray-400">Winners</p>
-                  {yesterdayLeaderboard.map((entry) => (
-                    <LeaderboardRow key={entry.rank} entry={entry} />
-                  ))}
-                  {yesterdayLeaderboard.length === 0 && (
-                    <p className="py-4 text-center text-sm text-gray-400">No results for yesterday yet — winners show up here once a day completes.</p>
+                <div>
+                  <p className="mb-2 px-1 text-xs font-bold uppercase tracking-wider text-gray-400">Winners</p>
+                  <div className="no-scrollbar max-h-[440px] space-y-2 overflow-y-auto">
+                    {yesterdayLeaderboard.map((entry) => (
+                      <LeaderboardRow key={entry.rank} entry={entry} />
+                    ))}
+                    {yesterdayLeaderboard.length === 0 && (
+                      <p className="py-4 text-center text-sm text-gray-400">No results for yesterday yet — winners show up here once a day completes.</p>
+                    )}
+                  </div>
+
+                  {yesterdayHasMore && (
+                    <button
+                      onClick={handleLoadMoreYesterday}
+                      disabled={loadingMoreYesterday}
+                      className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-semibold text-gray-300 transition-colors hover:bg-white/10 disabled:opacity-60"
+                    >
+                      {loadingMoreYesterday ? (
+                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-transparent" />
+                      ) : (
+                        "Load more"
+                      )}
+                    </button>
                   )}
                 </div>
               </div>
