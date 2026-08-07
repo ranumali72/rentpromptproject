@@ -318,7 +318,7 @@ const RappReel = (props: RappReelProps) => {
                   // className="flex-none w-[calc(0.7*(100vw-2rem))] min-w-[calc(0.7*(100vw-2rem))] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item"
                   className={`flex-none ${
                     mobileSingleCard
-                      ? "w-[calc(100vw-2rem)] min-w-[calc(100vw-2rem)]" // 👈 1 full card per view
+                      ? "w-[80vw] min-w-[80vw] max-w-[300px]" // mobile-friendly card, same size as desktop
                       : "w-[calc(0.7*(100vw))] min-w-[calc(0.7*(100vw-2rem))]" // default multiple cards
                   } sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item `}
                 >

@@ -30,7 +30,7 @@ interface ProductReelProps {
 
 const FALLBACK_LIMIT = 10;
 const HORIZONTAL_PRODUCT_CARD_CLASSNAME =
-  "horizontal-scroll-item flex-none w-[var(--marketplace-track-width)] min-w-[var(--marketplace-track-width)] max-w-[var(--marketplace-track-width)] sm:w-[calc((var(--marketplace-track-width)-0.75rem)/2)] sm:min-w-[calc((var(--marketplace-track-width)-0.75rem)/2)] sm:max-w-[calc((var(--marketplace-track-width)-0.75rem)/2)] md:w-[calc((var(--marketplace-track-width)-1.5rem)/3)] md:min-w-[calc((var(--marketplace-track-width)-1.5rem)/3)] md:max-w-[calc((var(--marketplace-track-width)-1.5rem)/3)] xl:w-[calc((var(--marketplace-track-width)-2.25rem)/4)] xl:min-w-[calc((var(--marketplace-track-width)-2.25rem)/4)] xl:max-w-[calc((var(--marketplace-track-width)-2.25rem)/4)]";
+  "horizontal-scroll-item flex-none w-[80vw] min-w-[80vw] max-w-[300px] sm:w-[calc((var(--marketplace-track-width)-0.75rem)/2)] sm:min-w-[calc((var(--marketplace-track-width)-0.75rem)/2)] sm:max-w-[calc((var(--marketplace-track-width)-0.75rem)/2)] md:w-[calc((var(--marketplace-track-width)-1.5rem)/3)] md:min-w-[calc((var(--marketplace-track-width)-1.5rem)/3)] md:max-w-[calc((var(--marketplace-track-width)-1.5rem)/3)] xl:w-[calc((var(--marketplace-track-width)-2.25rem)/4)] xl:min-w-[calc((var(--marketplace-track-width)-2.25rem)/4)] xl:max-w-[calc((var(--marketplace-track-width)-2.25rem)/4)]";
 const VIEW_ALL_BUTTON_CLASSNAME =
   "h-8 gap-1.5 border-white/15 bg-transparent px-3 text-xs !text-white hover:border-white/30 hover:bg-white/5 hover:!text-white [&_svg]:text-white";
 
