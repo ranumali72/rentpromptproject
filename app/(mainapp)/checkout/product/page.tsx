@@ -48,6 +48,68 @@ const ProductCheckout = () => {
         });
     }, [productId, finalAmount, productName]);
 
+    // Preload the Razorpay SDK on mount so the modal doesn't wait on it later.
+    React.useEffect(() => {
+        loadRazorpayScript();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    // Fallback for when the Razorpay `handler` never fires (e.g. mobile UPI app-switch kills the tab's JS) — reconcile against order status instead of leaving the user stuck.
+    React.useEffect(() => {
+        if (!currentOrderId) return;
+
+        let cancelled = false;
+        let pollTimer: ReturnType<typeof setTimeout> | null = null;
+
+        const redirectToSuccess = () => {
+            const qp = new URLSearchParams({ orderId: String(currentOrderId) });
+            if (productId) qp.set('productId', String(productId));
+            if (userEmail) qp.set('email', String(userEmail));
+            if (productName) qp.set('title', productName);
+            if (finalAmount) qp.set('amount', String(finalAmount));
+            router.push(`/thank-you/product-success?${qp.toString()}`);
+        };
+
+        const poll = async (attemptsLeft: number) => {
+            if (cancelled) return;
+            try {
+                const res = await fetch(
+                    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/product-order-status/${currentOrderId}`
+                );
+                const data = await res.json();
+                // Re-check: `cancelled` may have flipped true while the fetch was in flight.
+                if (cancelled) return;
+                if (data?.paid) {
+                    cancelled = true;
+                    setVerifying(true);
+                    toast.success("Purchase successful!");
+                    redirectToSuccess();
+                    return;
+                }
+            } catch {
+                // A network hiccup right after an app-switch is expected — just retry.
+            }
+            if (attemptsLeft > 1 && !cancelled) {
+                pollTimer = setTimeout(() => poll(attemptsLeft - 1), 2500);
+            }
+        };
+
+        poll(4);
+
+        const onForeground = () => {
+            if (document.visibilityState === "visible") poll(4);
+        };
+        document.addEventListener("visibilitychange", onForeground);
+        window.addEventListener("pageshow", onForeground);
+
+        return () => {
+            cancelled = true;
+            if (pollTimer) clearTimeout(pollTimer);
+            document.removeEventListener("visibilitychange", onForeground);
+            window.removeEventListener("pageshow", onForeground);
+        };
+    }, [currentOrderId, productId, userEmail, productName, finalAmount, router]);
+
     const formatIndianNumber = (number: number | string) => {
         const numStr = number.toString();
         const parts = numStr.split('.');
@@ -66,6 +128,18 @@ const ProductCheckout = () => {
 
     const loadRazorpayScript = () => {
         return new Promise((resolve) => {
+            if ((window as any).Razorpay) {
+                resolve(true);
+                return;
+            }
+            const existing = document.querySelector<HTMLScriptElement>(
+                'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+            );
+            if (existing) {
+                existing.addEventListener("load", () => resolve(true));
+                existing.addEventListener("error", () => resolve(false));
+                return;
+            }
             const script = document.createElement("script");
             script.src = "https://checkout.razorpay.com/v1/checkout.js";
             script.onload = () => resolve(true);
