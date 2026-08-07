@@ -11,6 +11,8 @@ interface MetaPixelProps {
 // Falls back to the historical hardcoded id so nothing breaks if the env is unset.
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "1579238653222915";
 
+// Internal QA exclusion is decided in app/layout.tsx (server-side) so staff
+// addresses never reach the client bundle — this component just doesn't render.
 export default function MetaPixel({ email }: MetaPixelProps) {
   const advancedMatching = email ? JSON.stringify({ em: email }) : "{}";
 

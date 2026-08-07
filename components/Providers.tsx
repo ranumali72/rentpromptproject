@@ -12,6 +12,7 @@ import { AuthModalProvider, useAuthModal } from '@/components/Auth/AuthModal';
 import { restoreAuthFormSnapshot } from '@/lib/authFormPersistence';
 import { useSetCoinBalance } from '@/lib/userStore';
 import { identify as analyticsIdentify } from '@/lib/analytics';
+import { captureAttribution } from '@/lib/attribution';
 
 export const Providers: React.FC<{
   children: React.ReactNode;
@@ -31,6 +32,7 @@ export const Providers: React.FC<{
             <NotificationProvider>
               <AuthModalProvider>
                 <PointerEventsGuard />
+                <AttributionCapturer />
                 <AuthFormSnapshotRestorer />
                 <UserCoinBalanceSyncer />
                 <AnalyticsIdentitySyncer />
@@ -105,6 +107,17 @@ const AnalyticsIdentitySyncer: React.FC = () => {
       coin_balance: (user as any)?.coinBalance,
     });
   }, [user?.id]);
+
+  return null;
+};
+
+// Records the campaign markers on the arrival URL — see lib/attribution.ts.
+// Mount-only: an ad click is always a full page load, and soft navigations
+// carry no campaign params. Not env-gated — this feeds the order record.
+const AttributionCapturer: React.FC = () => {
+  useEffect(() => {
+    captureAttribution();
+  }, []);
 
   return null;
 };

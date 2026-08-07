@@ -1,6 +1,8 @@
 // Academy System Frontend Validation Logic
 // Based on comprehensive frontend logic guidelines
 
+import { attributionPayload } from '@/lib/attribution';
+
 export interface CourseListItem {
   id: string;
   title: string;
@@ -211,7 +213,7 @@ export const handleCoursePurchase = async (courseId: string, customerDetails: Cu
     const orderResponse = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/create-course-order/${courseId}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(customerDetails)
+      body: JSON.stringify({ ...customerDetails, ...attributionPayload() })
     });
     
     const order = await orderResponse.json();
@@ -243,7 +245,7 @@ export const handleWorkshopEnrollment = async (workshopId: string, enrollmentDat
     const orderResponse = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/create-workshop-order/${workshopId}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(enrollmentData)
+      body: JSON.stringify({ ...enrollmentData, ...attributionPayload() })
     });
     
     const order = await orderResponse.json();

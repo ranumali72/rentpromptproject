@@ -5,14 +5,16 @@ import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { track } from "@/lib/analytics";
+import { trackCheckoutStarted } from "@/lib/analytics";
 import { useFetchCoinBalance } from "@/lib/userStore";
 import PaymentVerifyingOverlay from "@/components/PaymentVerifyingOverlay";
+import { attributionPayload } from "@/lib/attribution";
 
 const Checkout = () => {
   const searchParams = useSearchParams();
   const fetchCoinBalance = useFetchCoinBalance();
-  React.useEffect(() => { track('CHECKOUT_STARTED', { purchase_type: 'credits' }) }, []);
+  // Deduped per session. No content_ids — joules are not catalogue items.
+  React.useEffect(() => { trackCheckoutStarted('credits', { purchase_type: 'credits' }) }, []);
   const [processingPayment, setProcessingPayment] = useState<'PHONEPE' | 'RAZORPAY' | null>(null);
   // Full-page overlay for the window between "Razorpay captured the payment"
   // and "redirected to the result page" — the 3 in-page verify calls below
@@ -378,6 +380,7 @@ const Checkout = () => {
             totalCoins: totalCoins,
             pricePackageId: pricePackageId,
             type: type,
+            ...attributionPayload(),
             // A coupon (validated + priced server-side) takes precedence over the
             // pricing-page discount; never send both to avoid double-discounting.
             ...(appliedCoupon
@@ -742,6 +745,7 @@ const Checkout = () => {
               totalCoins: totalCoins,
               pricePackageId: pricePackageId,
               type: type,
+              ...attributionPayload(),
               // A coupon (validated + priced server-side) takes precedence over the
               // pricing-page discount; never send both to avoid double-discounting.
               ...(appliedCoupon

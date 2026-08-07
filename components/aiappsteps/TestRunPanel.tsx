@@ -2445,7 +2445,7 @@ const TestRunPanel: React.FC<Props> = ({
 
             {/* Image Output — same card style as the AI app's live page (RentForm) */}
             {formData.type === "image" && imageUrl && (
-              <div className="rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
+              <div className="min-w-0 rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
                 <div className="mb-4 flex items-center justify-between">
                   <h4 className="text-base font-semibold text-foreground">
                     Image Output

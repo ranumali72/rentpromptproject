@@ -6,6 +6,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { attributionPayload } from '@/lib/attribution'
+import { setMetaAdvancedMatching } from "@/lib/analytics";
 
 // ── Country config (other countries commented out — enable when needed) ────────
 // const COUNTRIES = [
@@ -78,14 +80,8 @@ const EnrollModal = ({ workshop, isOpen, onClose, showCancelButton = true }: Enr
       setPhoneValue('');
       setPhoneError('');
       
-      // Meta Pixel Event: InitiateCheckout (Enroll Now click)
+      // Intent-only. InitiateCheckout now fires once, on the checkout page.
       if (typeof window !== 'undefined' && (window as any).fbq) {
-        (window as any).fbq('track', 'InitiateCheckout', {
-          content_name: workshop.title,
-          content_ids: [workshop.id],
-          currency: workshop.pricing?.currency || 'INR',
-          value: workshop.pricing?.price || 0
-        });
         (window as any).fbq('trackCustom', 'EnrollNowClick', {
           content_name: workshop.title,
           currency: workshop.pricing?.currency || 'INR',
@@ -119,6 +115,7 @@ const EnrollModal = ({ workshop, isOpen, onClose, showCancelButton = true }: Enr
     setIsLoading(true);
 
     const fullPhone = `${INDIA.dial}${phoneValue}`;
+    setMetaAdvancedMatching(formData.email, fullPhone);
 
     try {
       const price   = workshop.pricing?.price || 0;
@@ -137,6 +134,7 @@ const EnrollModal = ({ workshop, isOpen, onClose, showCancelButton = true }: Enr
           email:      formData.email,
           phone:      fullPhone,
           workshopId: workshop.id,
+          ...attributionPayload(),
         }),
       });
 

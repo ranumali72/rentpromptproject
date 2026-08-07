@@ -16,6 +16,8 @@ import {
     formatGuestPrice,
     guestCurrencyForCountry,
 } from "@/lib/utils/guestCurrency";
+import { attributionPayload } from "@/lib/attribution";
+import { setMetaAdvancedMatching } from "@/lib/analytics";
 
 // List of common disposable/temporary email domains to block
 const DISPOSABLE_EMAIL_DOMAINS = [
@@ -107,6 +109,9 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
         setLoading(true);
 
         const cleanPhone = formData.phone.replace(/\D/g, "");
+
+        // Most buyers are guests — give Meta match keys for the rest of the session.
+        setMetaAdvancedMatching(formData.email, cleanPhone ? `91${cleanPhone}` : undefined);
         const isFree = (product.price ?? 0) === 0;
 
         try {
@@ -158,6 +163,7 @@ const ProductEnrollmentModal: React.FC<ProductEnrollmentModalProps> = ({
                     name: "",
                     email: formData.email,
                     phone: cleanPhone,
+                    ...attributionPayload(),
                 }),
             });
 

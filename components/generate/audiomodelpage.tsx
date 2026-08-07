@@ -97,11 +97,11 @@ const UploaderAccordion = ({
   hasValue,
   onRemove,
 }: any) => (
-  <div className="border border-border/60 rounded-xl bg-card transition-all duration-300 shadow-sm hover:shadow-md">
+  <div className="p-3 border border-border/60 rounded-xl bg-card transition-all duration-300 shadow-sm hover:shadow-md">
     <button
       type="button"
       onClick={onToggle}
-      className={`flex items-center justify-between w-full p-4 text-left outline-none hover:bg-secondary/30 transition-colors rounded-t-xl ${isOpen ? "" : "rounded-b-xl"}`}
+      className={`flex items-center justify-between w-full text-left outline-none hover:bg-secondary/30 transition-colors rounded-t-xl ${isOpen ? "" : "rounded-b-xl"}`}
     >
       <div className="flex items-center gap-2 pr-4">
         <span className="text-[14px] font-bold text-foreground">{title}</span>
@@ -132,7 +132,7 @@ const UploaderAccordion = ({
       </div>
     </button>
     {isOpen && (
-      <div className="p-4 pt-0 border-t border-border/40 [&>div>label]:hidden [&>div]:mb-0 mt-2 animate-in fade-in slide-in-from-top-2">
+      <div className="pt-0 border-t border-border/40 [&>div>label]:hidden [&>div]:mb-0 mt-2 animate-in fade-in slide-in-from-top-2">
         {children}
       </div>
     )}
@@ -402,8 +402,11 @@ const AudioModelDetails = () => {
     const missingInputs: string[] = [];
 
     const allImages = uploadedImageUrls;
-    const modelSupportsFrames = model?.mediaCapabilities?.image?.startFrame || model?.mediaCapabilities?.image?.endFrame;
-    const hasAnyFrameOrImage = allImages.length > 0 || uploadedStartFrameUrl || uploadedEndFrameUrl;
+    const modelSupportsFrames =
+      model?.mediaCapabilities?.image?.startFrame ||
+      model?.mediaCapabilities?.image?.endFrame;
+    const hasAnyFrameOrImage =
+      allImages.length > 0 || uploadedStartFrameUrl || uploadedEndFrameUrl;
 
     // 1. Multiple Images Requirement
     if (
@@ -412,7 +415,11 @@ const AudioModelDetails = () => {
       allImages.length === 0 &&
       !hasAnyFrameOrImage
     ) {
-      missingInputs.push(modelSupportsFrames ? "at least one image, first frame, or last frame" : "at least one image");
+      missingInputs.push(
+        modelSupportsFrames
+          ? "at least one image, first frame, or last frame"
+          : "at least one image",
+      );
     }
     // 2. Single Image Requirement
     else if (
@@ -422,7 +429,11 @@ const AudioModelDetails = () => {
       allImages.length === 0 &&
       !(modelSupportsFrames && hasAnyFrameOrImage)
     ) {
-      missingInputs.push(modelSupportsFrames ? "a reference image, first frame, or last frame" : "an image");
+      missingInputs.push(
+        modelSupportsFrames
+          ? "a reference image, first frame, or last frame"
+          : "an image",
+      );
     }
 
     // 3. Video Requirement
@@ -481,7 +492,9 @@ const AudioModelDetails = () => {
       const formObject = Object.fromEntries(formData.entries());
       const selectedFields = {
         prompt: prompt || (formObject.prompt as string) || "",
-        ...(uploadedImageUrls.length > 0 ? { image: uploadedImageUrls[0] } : {}),
+        ...(uploadedImageUrls.length > 0
+          ? { image: uploadedImageUrls[0] }
+          : {}),
       };
 
       const modelSettingsWithSeed = modelSettings
@@ -499,7 +512,11 @@ const AudioModelDetails = () => {
             {} as Record<string, any>,
           );
 
-      track('GENERATE_CLICKED', { model_id: model?.id ?? '', model_type: 'audio', prompt_length: String(selectedFields.prompt ?? '').length });
+      track("GENERATE_CLICKED", {
+        model_id: model?.id ?? "",
+        model_type: "audio",
+        prompt_length: String(selectedFields.prompt ?? "").length,
+      });
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/runModel/${model?.id}`,
         {
@@ -926,8 +943,8 @@ const AudioModelDetails = () => {
                         {model?.mediaCapabilities?.video?.multipleVideos ? (
                           <MultiVideoUploader
                             maxCount={
-                              model?.mediaCapabilities?.video
-                                ?.maxInputVideos ?? 3
+                              model?.mediaCapabilities?.video?.maxInputVideos ??
+                              3
                             }
                             onFilesSelect={(files) => addVideos(files, model)}
                             uploadEntries={videos}
@@ -974,8 +991,8 @@ const AudioModelDetails = () => {
                         {model?.mediaCapabilities?.audio?.multipleAudios ? (
                           <MultiAudioUploader
                             maxCount={
-                              model?.mediaCapabilities?.audio
-                                ?.maxInputAudios ?? 3
+                              model?.mediaCapabilities?.audio?.maxInputAudios ??
+                              3
                             }
                             onFilesSelect={(files) => addAudios(files, model)}
                             uploadEntries={audios}
@@ -1049,7 +1066,9 @@ const AudioModelDetails = () => {
                 <Button
                   form="pg-form"
                   type="submit"
-                  disabled={spinLoading || userLoading || isAnyUploading || hasAnyFailed}
+                  disabled={
+                    spinLoading || userLoading || isAnyUploading || hasAnyFailed
+                  }
                   variant="gradient"
                   className="flex items-center gap-2 px-4 py-2 text-[11px] rounded-xl hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
