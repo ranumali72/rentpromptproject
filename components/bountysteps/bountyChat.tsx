@@ -777,7 +777,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const phaseSubmissionsUsed = phaseSubmissionCount(selectedApplicant)
   // Progressive escrow: a milestone's joules are only locked when its turn comes. Mirrors
   // submitFinalWork.ts's server guard so nobody uploads work that isn't funded yet.
-  const phaseNotFunded = Boolean(activePhaseObj && activePhaseObj.status !== 'escrowed')
+  // Keyed on disputedPhase, NOT activePhaseObj — once every phase is released/refunded,
+  // disputedPhase is undefined but activePhaseObj still falls back to the last phase (for
+  // its phaseNumber label only). That phase's status is 'released', not 'escrowed', which
+  // made this read "not funded" forever on a fully-paid-out bounty.
+  const phaseNotFunded = Boolean(disputedPhase && disputedPhase.status !== 'escrowed')
   const phaseSubmitLocked = phaseSubmissionsUsed >= SUBMISSIONS_PER_PHASE || phaseNotFunded
 
   // Mirrors escalateBounty.ts's own gates: withdrawn applicants are eligible too;
@@ -1229,12 +1233,34 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           decision: status === 'accepted' ? 'accepted' : 'rejected',
         })
         toast.success(`Final submission ${status} successfully!`)
+        // router.refresh() only re-renders server components — selectedApplicant is client
+        // state and would keep its stale 'pending' submission, leaving the creator staring
+        // at the Accept/Reject buttons after a successful decision (same fix as the
+        // applicant-proposal card's onDecision above).
+        setSelectedApplicant((prev) =>
+          prev
+            ? {
+                ...prev,
+                finalSubmissions: prev.finalSubmissions?.map((sub) =>
+                  sub.status === 'pending'
+                    ? {
+                        ...sub,
+                        status,
+                        ...(status === 'rejected' ? { rejectionReason } : {}),
+                      }
+                    : sub,
+                ),
+              }
+            : prev,
+        )
         router.refresh()
       } else {
         throw new Error(response.data.message || 'Failed to update status')
       }
     } catch (err: any) {
-      toast.error(err.message || 'Failed to update status.')
+      // axios throws on 4xx/5xx — the backend's real reason lives in the response body,
+      // not err.message (which is just axios's generic "Request failed with status code X").
+      toast.error(err?.response?.data?.message || err.message || 'Failed to update status.')
     } finally {
       setLoading(false)
       setLoadingType(null)
@@ -1630,18 +1656,14 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                       </button>
                     </div>
 
-                    {/* Unmissable warning, not a hover tooltip — sits above both tabs. */}
+                    {/* Compact — the full explanation already sits in the page-level banner
+                        right above this panel; repeating it here in full was redundant. */}
                     {!isOwner && phaseNotFunded && totalPhases > 1 && (
-                      <div className={`mx-3 mt-2 p-3 rounded-xl bg-status-warning/15 border-2 border-status-warning/40 flex items-start gap-2.5 ${maximized ? 'shrink-0' : ''}`}>
-                        <ShieldAlert size={18} className="text-status-warning flex-shrink-0 mt-0.5" />
-                        <div className="min-w-0">
-                          <p className="text-sm font-bold text-status-warning">
-                            Milestone {activePhase} isn&apos;t funded yet — don&apos;t start work
-                          </p>
-                          <p className="text-xs text-status-warning/90 mt-0.5 leading-relaxed">
-                            The bounty owner hasn&apos;t put this milestone&apos;s joules in escrow. You won&apos;t be able to submit anything until they do, so any work done before then isn&apos;t protected or guaranteed payment.
-                          </p>
-                        </div>
+                      <div className={`mx-3 mt-2 px-3 py-2 rounded-lg bg-status-warning/15 border border-status-warning/40 flex items-center gap-2 ${maximized ? 'shrink-0' : ''}`}>
+                        <ShieldAlert size={14} className="text-status-warning flex-shrink-0" />
+                        <p className="text-xs font-semibold text-status-warning min-w-0 truncate">
+                          Milestone {activePhase} isn&apos;t funded yet — don&apos;t start work.
+                        </p>
                       </div>
                     )}
 

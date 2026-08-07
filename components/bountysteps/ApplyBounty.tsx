@@ -92,7 +92,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
 
   // Inside a Radix DialogTrigger — preventDefault() stops it from also opening the Apply dialog.
   const message = async (e?: React.MouseEvent) => {
-    if (isApplicantsLimitReached) return
+    if (isApplicantsLimitReached || (hasReleasedPhase && !isApplied)) return
 
     const currentDate = new Date()
     const bountyDate = new Date(bounty.completionDate)
@@ -259,6 +259,10 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
   const isApplyExpired = today > applyExpireDay
   const isCompleted = bounty.status === 'completed' && today > completionDay
   const isExpired = today > completionDay
+  // A released milestone means a team is already locked in and working — applications
+  // close at that point rather than staying open until every milestone is paid out.
+  const hasReleasedPhase =
+    Array.isArray(bounty.phases) && bounty.phases.some((p: any) => p.status === 'released')
   const closeModal = () => setISDialogOpen(false)
 
   const myApplicantStatus = isApplied
@@ -318,7 +322,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
                             ? appliedButtonClass
                             : 'bg-primary hover:bg-primary/90 text-primary-foreground hover:scale-105 active:scale-95'
                         }`}
-                        disabled={loading || isApplied || isApplicantsLimitReached}
+                        disabled={loading || isApplied || isApplicantsLimitReached || hasReleasedPhase}
                       >
                         {isApplied ? (
                           myApplicantStatus === 'approved' ? 'Accepted'
@@ -335,6 +339,12 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
                   {isApplicantsLimitReached && !isApplied && (
                     <p className="text-xs text-destructive leading-snug">
                       Applicant limit reached — you can&apos;t apply for this bounty.
+                    </p>
+                  )}
+
+                  {hasReleasedPhase && !isApplied && !isApplicantsLimitReached && (
+                    <p className="text-xs text-status-warning leading-snug">
+                      This bounty already has a released milestone — applications are closed.
                     </p>
                   )}
 

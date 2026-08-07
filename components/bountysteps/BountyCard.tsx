@@ -35,10 +35,11 @@ function getStatusConfig(status: string, isExpired: boolean) {
     return { label: 'Expired', cls: 'bg-muted/60 text-muted-foreground border-border/60', dot: 'bg-muted-foreground/50', bar: 'bg-muted-foreground/20' }
   }
   const map: Record<string, { label: string; cls: string; dot: string; bar: string }> = {
-    approved:  { label: 'Live',     cls: 'bg-primary/10 text-primary border-primary/25',             dot: 'bg-primary',              bar: 'bg-primary' },
-    completed: { label: 'Closed',   cls: 'bg-secondary text-secondary-foreground border-border',     dot: 'bg-secondary-foreground/50', bar: 'bg-secondary-foreground/40' },
-    pending:   { label: 'Draft',    cls: 'bg-muted/80 text-muted-foreground border-border',          dot: 'bg-muted-foreground/30',  bar: 'bg-muted-foreground/20' },
-    denied:    { label: 'Rejected', cls: 'bg-destructive/10 text-destructive border-destructive/25', dot: 'bg-destructive',          bar: 'bg-destructive' },
+    approved:    { label: 'Live',        cls: 'bg-primary/10 text-primary border-primary/25',             dot: 'bg-primary',                 bar: 'bg-primary' },
+    in_progress: { label: 'In Progress', cls: 'bg-status-warning/10 text-status-warning border-status-warning/25', dot: 'bg-status-warning',  bar: 'bg-status-warning' },
+    completed:   { label: 'Closed',      cls: 'bg-secondary text-secondary-foreground border-border',     dot: 'bg-secondary-foreground/50', bar: 'bg-secondary-foreground/40' },
+    pending:     { label: 'Draft',       cls: 'bg-muted/80 text-muted-foreground border-border',          dot: 'bg-muted-foreground/30',     bar: 'bg-muted-foreground/20' },
+    denied:      { label: 'Rejected',    cls: 'bg-destructive/10 text-destructive border-destructive/25', dot: 'bg-destructive',             bar: 'bg-destructive' },
   }
   return map[status] ?? { label: 'Open', cls: 'bg-primary/10 text-primary border-primary/25', dot: 'bg-primary', bar: 'bg-primary' }
 }

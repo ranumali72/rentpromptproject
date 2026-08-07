@@ -7,6 +7,7 @@ import { motion } from 'framer-motion'
 import { CheckCircle, Award, AlertCircle, ArrowRight, Sparkles, Loader2, ShieldAlert } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useBountyTracking } from '@/hooks/useBountyTracking'
+import { computeChargeWithCommission } from '@/lib/utils/bountyPhaseAmounts'
 
 // Same joule icon asset/treatment used across the create-bounty flow.
 const JouleIcon = ({ size = 14 }: { size?: number }) => (
@@ -70,10 +71,27 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
     : null
   const allPhasesReleased = hasPhases && !nextPhase
   const targetAmount = hasPhases ? nextPhase?.amount ?? 0 : bounty.estimatedPrice
+  // targetAmount is the net payout owed to whoever wins this milestone — funding it actually
+  // charges that plus platform commission, same math already shown at bounty-creation time.
+  const targetCharge = computeChargeWithCommission(targetAmount)
   // Progressive escrow funds each milestone when its turn comes; 'pending' on the
   // next-up milestone means that auto-funding came up short and it's waiting on the creator.
   const awaitingFunding = Boolean(nextPhase && nextPhase.status === 'pending')
   const [isFunding, setIsFunding] = useState(false)
+
+  // Release pays out the whole milestone pot in one shot — anyone still pending on this
+  // milestone becomes permanently unpayable from it once that happens. Warn before, not
+  // after (the 409 "already released" error on Accept is the after).
+  const pendingOtherApplicants = hasPhases
+    ? (bounty.applicants || []).filter((applicant: Applicant) => {
+        const subs = applicant.finalSubmissions || []
+        const forThisPhase = (s: { phaseNumber?: number }) => (s.phaseNumber ?? 1) === nextPhase?.phaseNumber
+        return (
+          subs.some((s) => (s.status === 'pending' || !s.status) && forThisPhase(s)) &&
+          !subs.some((s) => s.status === 'accepted' && forThisPhase(s))
+        )
+      })
+    : []
 
   const handleRetryFunding = async () => {
     if (!nextPhase || isFunding) return
@@ -198,8 +216,9 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
           // Progressive escrow funds the next milestone automatically — surface it when
           // the creator's balance couldn't cover it, since the bounty now waits on them.
           if (result?.nextPhaseFunding && result.nextPhaseFunding.funded === false) {
+            const needed = result.nextPhaseFunding.total ?? result.nextPhaseFunding.amount
             toast.warning(
-              `Milestone ${result.nextPhaseFunding.phaseNumber} needs ${Number(result.nextPhaseFunding.amount).toLocaleString()} J to start. Add joules, then fund it below.`,
+              `Milestone ${result.nextPhaseFunding.phaseNumber} needs ${Number(needed).toLocaleString()} J to start (incl. platform commission). Add joules, then fund it below.`,
               { duration: 8000 },
             )
           }
@@ -293,7 +312,11 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
       >
-        <div className="space-y-6 py-4 max-h-[70vh] overflow-y-auto no-scrollbar">
+        <div className="flex flex-col max-h-[75vh]">
+          {/* Scrolls independently of the footer below, which now stays a normal flex
+              sibling instead of `sticky` inside this area — sticky-in-scroll made the
+              Release button feel cramped right against whatever card was last in view. */}
+          <div className="space-y-6 pt-4 pb-3 overflow-y-auto no-scrollbar flex-1 min-h-0">
           <div className="bg-primary/8 p-3 sm:p-4 rounded-xl mb-6 border border-primary/20">
             <h3 className="text-xl font-semibold mb-2 text-foreground flex items-center flex-wrap gap-2">
               <span className="flex items-center gap-2">
@@ -306,12 +329,18 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
               {hasPhases && nextPhase ? (
                 <>
                   Allocate Milestone <span className="font-bold text-primary">{nextPhase.phaseNumber}</span>&apos;s{' '}
-                  <span className="font-bold text-primary">{targetAmount.toLocaleString()} joules</span> among accepted submissions.
+                  <span className="inline-flex items-center gap-1 font-bold text-foreground">
+                    {targetAmount.toLocaleString()} <JouleIcon size={13} /> joules
+                  </span>{' '}
+                  among accepted submissions.
                 </>
               ) : (
                 <>
                   Allocate the total bounty amount of{' '}
-                  <span className="font-bold text-primary">{targetAmount.toLocaleString()} joules</span> among accepted submissions.
+                  <span className="inline-flex items-center gap-1 font-bold text-foreground">
+                    {targetAmount.toLocaleString()} <JouleIcon size={13} /> joules
+                  </span>{' '}
+                  among accepted submissions.
                 </>
               )}
             </p>
@@ -339,8 +368,10 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
                         Milestone {phase.phaseNumber}
                         {isNext && (needsFunding ? ' (needs funding)' : ' (next)')}
                       </span>
-                      <span className="flex items-center gap-1 tabular-nums text-muted-foreground">
-                        {phase.amount.toLocaleString()} <JouleIcon size={11} /> — {phase.status}
+                      <span className="flex items-center gap-1 tabular-nums">
+                        <span className="font-bold text-foreground">{phase.amount.toLocaleString()}</span>
+                        <JouleIcon size={11} />
+                        <span className="text-muted-foreground">— {phase.status}</span>
                       </span>
                     </div>
                   )
@@ -348,6 +379,21 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
               </div>
             )}
           </div>
+
+          {/* Releasing pays out this milestone's ENTIRE pot in one shot — anyone still pending here becomes unpayable from it afterward. */}
+          {!allPhasesReleased && !awaitingFunding && pendingOtherApplicants.length > 0 && (
+            <div className="mb-5 flex items-start gap-2.5 p-3 rounded-xl bg-status-warning/10 border border-status-warning/30">
+              <AlertCircle className="h-4 w-4 text-status-warning flex-shrink-0 mt-0.5" />
+              <p className="text-xs text-status-warning">
+                <span className="font-semibold">
+                  {pendingOtherApplicants.length} other applicant{pendingOtherApplicants.length > 1 ? 's' : ''}
+                </span>{' '}
+                {pendingOtherApplicants.length > 1 ? 'have' : 'has'} an undecided submission for Milestone {nextPhase?.phaseNumber}
+                {' '}({pendingOtherApplicants.map((a) => a.userName).join(', ')}). Releasing now pays out the full milestone
+                amount — review and accept/reject them first if you want them included.
+              </p>
+            </div>
+          )}
 
           {allPhasesReleased ? (
             <div className="flex flex-col items-center justify-center p-12 text-center bg-muted rounded-xl border border-border">
@@ -362,7 +408,13 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
               </p>
               <p className="text-sm text-muted-foreground mb-4 max-w-sm">
                 It needs {targetAmount.toLocaleString()} joules held in escrow before applicants
-                can submit work for it. Add joules to your balance, then fund it here.
+                can submit work for it —{' '}
+                <span className="font-semibold text-foreground">
+                  {targetCharge.total.toLocaleString()} joules
+                </span>{' '}
+                will be charged from your balance ({targetAmount.toLocaleString()} milestone +{' '}
+                {targetCharge.commission.toLocaleString()} platform commission). Add joules to
+                your balance, then fund it here.
               </p>
               <Button onClick={handleRetryFunding} disabled={isFunding} className="gap-2">
                 {isFunding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
@@ -441,7 +493,9 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
             </div>
           )}
 
-          <div className="sticky bottom-0 backdrop-blur-md p-2 sm:p-5 rounded-xl border border-border mt-6 shadow-lg bg-card">
+          </div>
+
+          <div className="flex-shrink-0 backdrop-blur-md p-4 sm:p-5 rounded-xl border border-border mt-4 shadow-lg bg-card">
             <div className="flex justify-between items-center mb-3">
               <span className="text-sm text-muted-foreground">Total Allocation:</span>
               <div className="flex items-center gap-1.5">

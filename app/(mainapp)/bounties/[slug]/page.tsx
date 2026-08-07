@@ -99,12 +99,17 @@ function StatRow({
 }
 
 // ── Status config ───────────────────────────────────────────────────────────
-function getStatusConfig(status: string, isExpired: boolean) {
+function getStatusConfig(status: string, isExpired: boolean, hasReleasedPhase: boolean) {
   // 'suspended' bypasses the deadline override the same way 'completed' does — a bounty
   // under admin review should read as suspended even if its deadline happens to have
   // passed, not silently relabel itself "Expired" and lose that signal.
   if (isExpired && status !== 'completed' && status !== 'suspended') {
     return { label: 'Expired', badge: 'bg-muted/60 text-muted-foreground border border-border/60', dot: 'bg-muted-foreground/50' }
+  }
+  // A released milestone means a team is already locked in and working — applications are
+  // closed at that point (see ApplyBounty.tsx), so this reads "in progress", not "live".
+  if (status === 'approved' && hasReleasedPhase) {
+    return { label: 'In Progress', badge: 'bg-status-warning/10 text-status-warning border border-status-warning/25', dot: 'bg-status-warning' }
   }
   const map: Record<string, { label: string; badge: string; dot: string }> = {
     approved:  { label: 'Live',      badge: 'bg-primary/10 text-primary border border-primary/25',            dot: 'bg-primary' },
@@ -165,7 +170,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const applicantsCount   = bounty.applicantStats?.total || 0
   const isApplicantsLimitReached = applicantsCount >= (bounty.applicantsLimit as number)
 
-  const statusCfg = getStatusConfig(bounty.status, isExpired)
+  const hasReleasedPhase =
+    Array.isArray(bounty.phases) && (bounty.phases as any[]).some((p: any) => p.status === 'released')
+  const statusCfg = getStatusConfig(bounty.status, isExpired, hasReleasedPhase)
 
   const postedAgo = (() => {
     const created = new Date(bounty.createdAt as any)

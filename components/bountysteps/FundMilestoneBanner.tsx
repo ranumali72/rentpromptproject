@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import { ShieldAlert, Loader2, Sparkles } from 'lucide-react'
+import { computeChargeWithCommission } from '@/lib/utils/bountyPhaseAmounts'
 
 // One-click "fund this milestone" landing spot for every funding-shortfall email/notification.
 export default function FundMilestoneBanner({
@@ -19,6 +20,9 @@ export default function FundMilestoneBanner({
   const router = useRouter()
   const [isFunding, setIsFunding] = useState(false)
   const [insufficientBalance, setInsufficientBalance] = useState(false)
+  // `amount` is the net milestone payout — what actually leaves the creator's balance is
+  // that plus platform commission, same math already shown at bounty-creation time.
+  const { total, commission } = computeChargeWithCommission(amount)
 
   const handleFund = async () => {
     if (isFunding) return
@@ -57,6 +61,10 @@ export default function FundMilestoneBanner({
           Milestone {phaseNumber} needs {amount.toLocaleString()} joules to start
         </p>
         <p className="text-xs sm:text-sm text-status-warning/90 mt-0.5 leading-relaxed">
+          <span className="font-semibold">
+            {total.toLocaleString()} joules will be charged from your balance
+          </span>{' '}
+          ({amount.toLocaleString()} milestone + {commission.toLocaleString()} platform commission).{' '}
           Your approved applicant can&apos;t submit work for this milestone until it&apos;s funded.
           {insufficientBalance && (
             <>
