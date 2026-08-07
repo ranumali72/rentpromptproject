@@ -5,12 +5,12 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useAuthModal } from "@/components/Auth/AuthModal";
-import { track } from "@/lib/analytics";
+import { trackCheckoutStarted } from "@/lib/analytics";
+import { attributionPayload } from "@/lib/attribution";
 
 const RappCheckout = () => {
     const searchParams = useSearchParams();
     const router = useRouter();
-    React.useEffect(() => { track('CHECKOUT_STARTED', { purchase_type: 'rapp' }) }, []);
     const { openModal } = useAuthModal();
 
     const rappId = searchParams.get("rappId");
@@ -23,6 +23,17 @@ const RappCheckout = () => {
     const userPhone = searchParams.get("userPhone");
 
     const finalAmount = parseInt(rappPrice || "0");
+
+    // One InitiateCheckout per app per session, with the real price attached.
+    React.useEffect(() => {
+        if (!rappId) return;
+        trackCheckoutStarted(`rapp:${rappId}`, {
+            purchase_type: 'rapp',
+            value: finalAmount,
+            item_name: rappName ?? undefined,
+            contentIds: [String(rappId)],
+        });
+    }, [rappId, finalAmount, rappName]);
 
     const formatIndianNumber = (number: number | string) => {
         const numStr = number.toString();
@@ -65,6 +76,7 @@ const RappCheckout = () => {
                         name: userName,
                         email: userEmail,
                         phone: userPhone,
+                        ...attributionPayload(),
                     }),
                 }
             );

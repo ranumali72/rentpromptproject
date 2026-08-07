@@ -18,9 +18,12 @@ interface Props {
   isPremium: boolean
   guestCoinsEarned?: number
   onGetMore?: () => void
+  /** When set, shows one simple "X credits per level" line instead of the
+   * Easy/Medium/Hard tier pills — for games with a single flat cost. */
+  flatCreditCost?: number
 }
 
-export default function TrialProgressDots({ gameCredits, creditCosts, initialFreeGames, isLoggedIn, isPremium, guestCoinsEarned = 0, onGetMore }: Props) {
+export default function TrialProgressDots({ gameCredits, creditCosts, initialFreeGames, isLoggedIn, isPremium, guestCoinsEarned = 0, onGetMore, flatCreditCost }: Props) {
   if (isPremium) return null
 
   const canPlayAny = gameCredits >= Math.min(creditCosts.easy, creditCosts.medium, creditCosts.hard)
@@ -90,18 +93,26 @@ export default function TrialProgressDots({ gameCredits, creditCosts, initialFre
         </div>
       )}
 
-      {/* Row 3 — tier pills */}
-      <div className="flex items-center justify-center gap-2">
-        <span className="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-          Easy · {creditCosts.easy} Credit
-        </span>
-        <span className="text-[11px] px-2.5 py-1 rounded-full bg-violet-500/10 text-violet-400 border border-violet-500/20">
-          Medium · {creditCosts.medium} Credits
-        </span>
-        <span className="text-[11px] px-2.5 py-1 rounded-full bg-orange-500/10 text-orange-400 border border-orange-500/20">
-          Hard · {creditCosts.hard} Credits
-        </span>
-      </div>
+      {/* Row 3 — flat cost line, or Easy/Medium/Hard tier pills */}
+      {typeof flatCreditCost === 'number' ? (
+        <div className="flex items-center justify-center">
+          <span className="text-[11px] px-3 py-1 rounded-full bg-violet-500/10 text-violet-300 border border-violet-500/20">
+            {flatCreditCost} {flatCreditCost === 1 ? 'credit' : 'credits'} per level
+          </span>
+        </div>
+      ) : (
+        <div className="flex items-center justify-center gap-2">
+          <span className="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            Easy · {creditCosts.easy} Credit
+          </span>
+          <span className="text-[11px] px-2.5 py-1 rounded-full bg-violet-500/10 text-violet-400 border border-violet-500/20">
+            Medium · {creditCosts.medium} Credits
+          </span>
+          <span className="text-[11px] px-2.5 py-1 rounded-full bg-orange-500/10 text-orange-400 border border-orange-500/20">
+            Hard · {creditCosts.hard} Credits
+          </span>
+        </div>
+      )}
 
       {/* Guest wallet card */}
       {!isLoggedIn && guestCoinsEarned > 0 && (

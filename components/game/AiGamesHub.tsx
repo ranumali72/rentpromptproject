@@ -7,8 +7,10 @@ import { motion } from "framer-motion";
 import {
   ArrowRight,
   BrainCircuit,
+  Bug,
   Gamepad2,
   LayoutGrid,
+  ListChecks,
   Sparkles,
   Swords,
   Trophy,
@@ -56,6 +58,45 @@ const featuredGames = [
       },
       {
         label: "Play",
+        tone: "bg-[#1e293b]/50 border border-white/5",
+        icon: Sparkles,
+      },
+    ],
+  },
+  {
+    name: "Prompt Debugger",
+    href: "/ai-games/prompt-debugger",
+    eyebrow: "Featured",
+    badge: "Level Up",
+    description:
+      "Fix broken prompts, compare AI outputs, and learn exactly why better prompts work — level by level.",
+    button: "Start debugging",
+    panel: "bg-[#0b1121] hover:bg-[#0f172a]",
+    textColor: "text-white",
+    subtleText: "text-gray-400",
+    borderColor: "border-[#1e293b]",
+    blob: "from-emerald-500/30 via-emerald-500/10 to-transparent",
+    iconWrap: "from-violet-500 to-indigo-600",
+    headerIcon: Bug,
+    buttonTheme: "bg-[#4f46e5] hover:bg-[#4338ca] border-transparent",
+    artCards: [
+      {
+        label: "Debug",
+        tone: "bg-[#1e293b]/50 border border-white/5",
+        icon: Bug,
+      },
+      {
+        label: "Fix",
+        tone: "bg-[#1e293b]/50 border border-white/5",
+        icon: Wand2,
+      },
+      {
+        label: "Score",
+        tone: "bg-[#1e293b]/50 border border-white/5",
+        icon: ListChecks,
+      },
+      {
+        label: "Learn",
         tone: "bg-[#1e293b]/50 border border-white/5",
         icon: Sparkles,
       },
@@ -246,6 +287,15 @@ const gameCards = [
     iconColor: "text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.6)]",
   },
   {
+    title: "Prompt Debugger",
+    href: "/ai-games/prompt-debugger",
+    icon: <Bug className="h-8 w-8" />,
+    summary:
+      "Fix broken prompts level by level and learn what actually makes a prompt work.",
+    cta: "Start debugging",
+    iconColor: "text-violet-400 drop-shadow-[0_0_8px_rgba(139,92,246,0.6)]",
+  },
+  {
     title: "Prompt Battle",
     href: "/generate/ai-chat/prompt-battle",
     icon: <Swords className="h-8 w-8" />,
@@ -372,7 +422,7 @@ export default function AiGamesHub() {
           </h2>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {gameCards.map((card, index) => (
             <motion.div
               key={card.title}

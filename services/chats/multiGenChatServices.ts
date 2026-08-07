@@ -5,6 +5,9 @@ const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL;
 export interface Message {
   role: "user" | "assistant" | "system";
   content: any; // string for text, but keeping flexible
+  // Every image URL for a multi-output image message — see MultiGenChatbot's
+  // Message interface for the full explanation. Optional, additive.
+  contentUrls?: string[];
   type: GenerationType;
   modelName?: string;
   timestamp: number;

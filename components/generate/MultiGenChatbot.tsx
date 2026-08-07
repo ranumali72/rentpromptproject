@@ -67,6 +67,7 @@ import ModelSettings from "@/components/ModelSettings";
 import ImageUploader from "@/components/ui/ImageUploader";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import axios from "axios";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -122,6 +123,7 @@ import { PublishModal } from "@/components/ui/PublishModal";
 import { StyleSelector } from "./StyleSelector";
 import { MessageList } from "./MessageList";
 import { ChatInputArea } from "./ChatInputArea";
+import { useVoiceInput } from "@/hooks/useVoiceInput";
 import { WebSearchSources } from "./WebSearchSources";
 
 export type GenerationType = "text" | "image" | "audio" | "video";
@@ -183,6 +185,11 @@ interface PinnedContext {
 export interface Message {
   role: "user" | "assistant" | "system";
   content: any; // string for text, url/base64 for media
+  // Every image URL for a multi-output image message (num_images > 1 on the
+  // underlying model). `content` always mirrors `contentUrls[0]` — every
+  // existing single-image code path (download/share/save/pin) is untouched
+  // and keeps using `content`. Only ever set for type: "image" messages.
+  contentUrls?: string[];
   type: GenerationType;
   modelName?: string;
   timestamp: number;
@@ -896,9 +903,8 @@ export const MultiGenChatbot = ({
   );
 
   // New Engagement States
-  const [isListening, setIsListening] = useState(false);
   const [isEnhancing, setIsEnhancing] = useState(false);
-  const recognitionRef = useRef<any>(null); // Ref for speech recognition instance
+  const voiceBaseTextRef = useRef(""); // Ref for voice input base text
 
   // NOTE: stylePresets data is now in StyleSelector.tsx component
   // NOTE: promptSuggestions data is now in PromptSuggestions.tsx component
@@ -1239,69 +1245,29 @@ export const MultiGenChatbot = ({
     e.target.value = "";
   };
 
-  // Voice Input Handler
+  // Voice Input Handler - click to start, click again to stop
+  const {
+    isListening,
+    startListening,
+    stopListening,
+    isSupported: voiceSupported,
+  } = useVoiceInput({
+    onTranscript: (text) =>
+      setPrompt(voiceBaseTextRef.current ? `${voiceBaseTextRef.current} ${text}` : text),
+    onError: (err) => toast.error(err),
+  });
+
   const handleVoiceInput = () => {
-    if (!("webkitSpeechRecognition" in window)) {
+    if (!voiceSupported) {
       toast.error("Voice input is not supported in this browser.");
       return;
     }
-
-    // If already listening, stop it properly
     if (isListening) {
-      if (recognitionRef.current) {
-        recognitionRef.current.stop();
-        recognitionRef.current = null;
-      }
-      setIsListening(false);
+      stopListening();
       return;
     }
-
-    const recognition = new (window as any).webkitSpeechRecognition();
-    recognitionRef.current = recognition; // Store in ref for later stopping
-
-    recognition.continuous = false;
-    recognition.interimResults = true;
-    recognition.lang = "en-US";
-
-    recognition.onstart = () => {
-      setIsListening(true);
-      toast.info("Listening... Click again to stop.");
-    };
-
-    recognition.onresult = (event: any) => {
-      // Only process final results to avoid duplication from interim updates
-      let finalTranscript = "";
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
-        if (event.results[i].isFinal) {
-          finalTranscript += event.results[i][0].transcript;
-        }
-      }
-
-      if (finalTranscript) {
-        setPrompt((prev) => {
-          const trimmed = prev.trim();
-          return trimmed ? trimmed + " " + finalTranscript : finalTranscript;
-        });
-      }
-    };
-
-    recognition.onerror = (event: any) => {
-      console.error("Speech recognition error", event.error);
-      setIsListening(false);
-      recognitionRef.current = null;
-      if (event.error === "no-speech") {
-        toast.info("No speech detected. Try again.");
-      } else {
-        toast.error("Voice input failed: " + event.error);
-      }
-    };
-
-    recognition.onend = () => {
-      setIsListening(false);
-      recognitionRef.current = null;
-    };
-
-    recognition.start();
+    voiceBaseTextRef.current = prompt.trim();
+    startListening();
   };
 
   // Magic Prompt Handler
@@ -2310,6 +2276,8 @@ export const MultiGenChatbot = ({
         const decoder = new TextDecoder();
         let previewUrl = "";
         let permanentUrl = "";
+        let previewUrls: string[] = [];
+        let permanentUrls: string[] = [];
         let usageData: any = {};
         let assistantMessage: Message | null = null;
 
@@ -2321,44 +2289,33 @@ export const MultiGenChatbot = ({
           if (json.async && json.predictionId) {
             toast.info("Generating video... this may take a few minutes.");
 
-            // Poll until video is ready
-            const MAX_POLLS = 120; // 120 × 5s = 10 minutes
-            let attempts = 0;
+            // Poll until video is ready — via the shared poller. Wait-first 5s × 120,
+            // parse the body unconditionally, swallow network errors, and respect
+            // cancellation. Behaviour identical to the previous inline loop.
+            const outcome = await pollPrediction({
+              baseUrl: process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL as string,
+              predictionId: json.predictionId,
+              intervalMs: 5000,
+              maxAttempts: 120, // 10 minutes
+              waitFirst: true,
+              checkResponseOk: false,
+              swallowNetworkErrors: true,
+              isCancelled: () => isCancelledRef.current,
+            });
+
             let polledUrl: string | null = null;
-
-            while (attempts < MAX_POLLS) {
-              if (isCancelledRef.current) break;
-              await new Promise((r) => setTimeout(r, 5000));
-              attempts++;
-
-              try {
-                const pollRes = await fetch(
-                  `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/checkPrediction/${json.predictionId}`,
-                  { credentials: "include" },
+            if (outcome.ok) {
+              polledUrl = outcome.url ?? null;
+            } else if (outcome.reason === "failed") {
+              toast.error(outcome.error || "Video generation failed.");
+              setIsGenerating(false);
+              if (backgroundGenIdRef.current) {
+                failBackgroundGeneration(
+                  backgroundGenIdRef.current,
+                  outcome.error || "Generation failed",
                 );
-                const pollData = await pollRes.json();
-
-                if (pollData.status === "succeeded" && pollData.url) {
-                  polledUrl = pollData.url;
-                  break;
-                }
-                if (
-                  pollData.status === "failed" ||
-                  pollData.status === "canceled"
-                ) {
-                  toast.error(pollData.error || "Video generation failed.");
-                  setIsGenerating(false);
-                  if (backgroundGenIdRef.current) {
-                    failBackgroundGeneration(
-                      backgroundGenIdRef.current,
-                      pollData.error || "Generation failed",
-                    );
-                  }
-                  return;
-                }
-              } catch {
-                // transient network error — keep polling
               }
+              return;
             }
 
             if (!polledUrl) {
@@ -2425,10 +2382,20 @@ export const MultiGenChatbot = ({
                     // INSTANT: Show preview immediately
                     previewUrl = data.url;
                     usageData = data.usage || {};
+                    // Multi-output: backend sends `urls` (full list) alongside
+                    // the back-compat single `url`. Models that still return
+                    // one image just get a 1-element array — no behavior change.
+                    previewUrls =
+                      Array.isArray(data.urls) && data.urls.length > 0
+                        ? data.urls
+                        : previewUrl
+                          ? [previewUrl]
+                          : [];
 
                     assistantMessage = {
                       role: "assistant",
                       content: previewUrl,
+                      ...(previewUrls.length > 1 && { contentUrls: previewUrls }),
                       type: activeTab,
                       modelName: selectedModel.name,
                       timestamp: Date.now(),
@@ -2444,12 +2411,19 @@ export const MultiGenChatbot = ({
                     // Update with permanent URL for DB save
                     permanentUrl = data.url;
                     usageData = data.usage || usageData;
+                    permanentUrls =
+                      Array.isArray(data.urls) && data.urls.length > 0
+                        ? data.urls
+                        : permanentUrl
+                          ? [permanentUrl]
+                          : [];
 
                     // Update the message with permanent URL
                     if (assistantMessage) {
                       assistantMessage = {
                         ...assistantMessage,
                         content: permanentUrl,
+                        ...(permanentUrls.length > 1 && { contentUrls: permanentUrls }),
                       };
 
                       // Update displayed message with permanent URL
@@ -2463,6 +2437,7 @@ export const MultiGenChatbot = ({
                           newMessages[lastIdx] = {
                             ...newMessages[lastIdx],
                             content: permanentUrl,
+                            ...(permanentUrls.length > 1 && { contentUrls: permanentUrls }),
                           };
                         }
                         return newMessages;
@@ -2972,6 +2947,7 @@ export const MultiGenChatbot = ({
   const handleFullLayout = isChatActive;
 
   const handleGenerateWrapper = async () => {
+    if (isListening) stopListening();
     // Block generation if any upload is still in progress or has failed
     if (isAnyUploading) {
       toast.warning("Please wait for all uploads to complete before generating.");
@@ -4389,6 +4365,7 @@ export const MultiGenChatbot = ({
                           ref={fileInputRef}
                           className="hidden"
                           accept="image/*"
+                          multiple
                           onChange={onFileChange}
                           disabled={
                             !selectedModel ||

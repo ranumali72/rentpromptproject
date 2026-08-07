@@ -302,58 +302,39 @@ function AuthModalContent({
     const nameFromEmail = `${email.split("@")[0]}-${Date.now()}`;
     try {
       const signupRes = await axios.post(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users`,
+        "/api/auth/signup",
         { email, password, user_name: nameFromEmail, role: "user", referredBy: referrerId || undefined },
         { headers: { "Content-Type": "application/json" } }
       );
       const signupData = signupRes.data;
 
-      // Payload v3 returns { errors: [...] } on failure (not success: false)
-      if (signupData?.errors?.length > 0) {
-        toast.error(signupData.errors[0]?.message || "Sign up failed.");
+      if (!signupData.success) {
+        toast.error(signupData.message || "Sign up failed.");
         setIsLoading(false);
         return;
       }
 
-      try {
-        await fetch(`${process.env.NEXT_PUBLIC_API_PREFIX}/setup`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: nameFromEmail, email, password }),
-        });
-      } catch (difyErr) {
-        console.error("Error setting up Dify:", difyErr);
+      // Persist token in localStorage (for non-cookie paths)
+      if (signupData.token) {
+        setToken(signupData.token);
+        localStorage.setItem("token", signupData.token);
       }
-
-      // Log the user in via the Next.js proxy (sets the HttpOnly cookie)
-      const loginResponse = await axios.post('/api/auth/login', { email, password });
-      const loginData = loginResponse.data;
-
-      if (loginData.success) {
-        // Persist token in localStorage (for non-cookie paths)
-        if (loginData.token) {
-          setToken(loginData.token);
-          localStorage.setItem("token", loginData.token);
-        }
-        // Immediately hydrate UserContext so the profile box shows up
-        if (loginData.data) {
-          setUser(loginData.data);
-        } else {
-          await refreshUser();
-        }
-
-        toast.success("Account created! Verify your email to receive 10 credits.", { duration: 5000 });
-        onClose();
-
-        // Execute post-login action if provided
-        if (onLoginSuccess) {
-          onLoginSuccess();
-        }
-
-        router.push(`/onboarding/welcome?from=${encodeURIComponent(currentUrl)}`);
+      // Immediately hydrate UserContext so the profile box shows up
+      if (signupData.data) {
+        setUser(signupData.data);
       } else {
-        toast.error(loginData.message || "Account created but sign-in failed. Please sign in.");
+        await refreshUser();
       }
+
+      toast.success("Account created! Verify your email to receive 10 credits.", { duration: 5000 });
+      onClose();
+
+      // Execute post-login action if provided
+      if (onLoginSuccess) {
+        onLoginSuccess();
+      }
+
+      router.push(`/onboarding/welcome?from=${encodeURIComponent(currentUrl)}`);
     } catch (e: any) {
       const errMsg =
         e.response?.data?.errors?.[0]?.message ||

@@ -5,13 +5,13 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useAuthModal } from "@/components/Auth/AuthModal";
-import { track } from "@/lib/analytics";
+import { trackCheckoutStarted } from "@/lib/analytics";
+import { attributionPayload } from "@/lib/attribution";
 import PaymentVerifyingOverlay from "@/components/PaymentVerifyingOverlay";
 
 const ProductCheckout = () => {
     const searchParams = useSearchParams();
     const router = useRouter();
-    React.useEffect(() => { track('CHECKOUT_STARTED', { purchase_type: 'product' }) }, []);
     const { openModal } = useAuthModal();
 
     const productId = searchParams.get("productId");
@@ -36,6 +36,17 @@ const ProductCheckout = () => {
     const [currentOrderId, setCurrentOrderId] = useState<string | null>(orderIdParam);
 
     const finalAmount = parseFloat(productPrice || "0");
+
+    // One InitiateCheckout per product per session, with real price + content id.
+    React.useEffect(() => {
+        if (!productId) return;
+        trackCheckoutStarted(`product:${productId}`, {
+            purchase_type: 'product',
+            value: finalAmount,
+            item_name: productName ?? undefined,
+            contentIds: [String(productId)],
+        });
+    }, [productId, finalAmount, productName]);
 
     const formatIndianNumber = (number: number | string) => {
         const numStr = number.toString();
@@ -85,6 +96,8 @@ const ProductCheckout = () => {
                             email: userEmail,
                             phone: userPhone,
                             enrollmentId: enrollmentIdParam,
+                            // Which ad/campaign brought this buyer — see lib/attribution.ts.
+                            ...attributionPayload(),
                         }),
                     }
                 );

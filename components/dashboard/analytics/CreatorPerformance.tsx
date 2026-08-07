@@ -14,6 +14,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { InventoryCard } from '@/components/ui/dashboard/InventoryCard'
 import { fetchMyGameStats } from '@/services/game/gameService'
+import { fetchMyPromptDebuggerStats } from '@/services/game/promptDebuggerService'
 
 interface PerformanceItem {
     id: string
@@ -79,6 +80,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
     const [activeTab, setActiveTab] = useState('apps')
     const [gameStats, setGameStats] = useState<CreatorGameStats | null>(null)
     const [gameStatsLoading, setGameStatsLoading] = useState(false)
+    const [pdStats, setPdStats] = useState<{ unlockedLevel: number; totalCoins: number } | null>(null)
     const activeTabHref = activeTab === 'ai-games' ? '/dashboard/analytics/view/my-transactions' : `/dashboard/analytics/view/my-${activeTab}`
 
     useEffect(() => {
@@ -96,6 +98,19 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
             })
             .finally(() => {
                 if (!cancelled) setGameStatsLoading(false)
+            })
+
+        // Prompt Debugger has no difficulty tiers, so it gets a single summary
+        // row (current level + total earned) rather than SWYS's easy/medium/
+        // hard breakdown.
+        fetchMyPromptDebuggerStats()
+            .then((data) => {
+                if (cancelled) return
+                setPdStats(data?.stats ? { unlockedLevel: data.stats.unlockedLevel || 1, totalCoins: data.stats.totalCoins || 0 } : null)
+            })
+            .catch(() => {
+                if (cancelled) return
+                setPdStats(null)
             })
 
         return () => {
@@ -306,17 +321,22 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
             { label: 'Hard', plays: gameStats?.hardGamesPlayed || 0, winning: gameStats?.bestScoreHard || 0, earned: gameStats?.earningsHard || 0 },
         ].filter((level) => level.plays > 0)
 
+        // Prompt Debugger has no difficulty tiers — one row for it, showing
+        // the level currently reached and total earned from it.
+        const hasPdPlay = Boolean(pdStats && (pdStats.unlockedLevel > 1 || pdStats.totalCoins > 0))
+        const overallEarning = (gameStats?.totalCoins || 0) + (pdStats?.totalCoins || 0)
+
         return (
             <div className="space-y-5">
                 <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
                     {gameStatsLoading ? (
                         <div className="p-6 text-sm text-muted-foreground">Loading AI game stats...</div>
-                    ) : !gameStats ? (
+                    ) : !gameStats && !hasPdPlay ? (
                         <div className="p-12 text-center text-muted-foreground flex flex-col items-center justify-center gap-2">
                             <Box className="w-8 h-8 opacity-20" />
                             <p>No AI games stats available yet.</p>
                         </div>
-                    ) : levels.length === 0 ? (
+                    ) : levels.length === 0 && !hasPdPlay ? (
                         <div className="p-12 text-center text-muted-foreground flex flex-col items-center justify-center gap-2">
                             <Box className="w-8 h-8 opacity-20" />
                             <p>No played AI game levels found yet.</p>
@@ -348,6 +368,20 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                                             </td>
                                         </tr>
                                     ))}
+                                    {hasPdPlay && (
+                                        <tr className="transition-colors">
+                                            <td className="p-4 font-medium">Prompt Debugger</td>
+                                            <td className="p-4">Level {pdStats!.unlockedLevel}</td>
+                                            <td className="p-4 text-right font-medium">—</td>
+                                            <td className="p-4 text-right font-medium">—</td>
+                                            <td className="p-4 text-right font-medium">
+                                                <div className="flex items-center justify-end gap-1 text-green-600 font-bold">
+                                                    {pdStats!.totalCoins.toLocaleString()}
+                                                    <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
                                 </tbody>
                                 <tfoot className="border-t-2 border-border bg-muted/20">
                                     <tr>
@@ -357,7 +391,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                                         </td>
                                         <td className="p-4 text-right text-green-600 font-bold">
                                             <div className="flex items-center justify-end gap-1">
-                                                {gameStats.totalCoins?.toLocaleString() || 0}
+                                                {overallEarning.toLocaleString()}
                                                 <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
                                             </div>
                                         </td>

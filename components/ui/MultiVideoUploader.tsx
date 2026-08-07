@@ -106,7 +106,7 @@ export function MultiVideoUploader({
         >
           <label
             htmlFor="multi-video-upload"
-            className="flex flex-col items-center gap-2 cursor-pointer w-full h-full justify-center px-4"
+            className="flex flex-col items-center gap-2 cursor-pointer w-full h-full justify-center"
           >
             <VideoIcon className="w-7 h-7 text-muted-foreground" />
             <p className="card-subtitle text-card-foreground text-sm text-center">

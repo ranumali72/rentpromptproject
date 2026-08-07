@@ -124,7 +124,7 @@ export function SingleFrameUploader({
         >
           <label
             htmlFor={inputId}
-            className="flex flex-col items-center gap-2 cursor-pointer w-full h-full justify-center px-4"
+            className="flex flex-col items-center gap-2 cursor-pointer w-full h-full justify-center"
           >
             {loading || uploadEntry?.status === "uploading" ? (
               <svg
@@ -255,9 +255,7 @@ export function MultiImageUploader({
     <div className="mb-4">
       <label className="card-title text-card-foreground font-bold mb-2 block">
         Upload Images
-        {required && (
-          <span className="text-red-500 ml-1">*</span>
-        )}
+        {required && <span className="text-red-500 ml-1">*</span>}
         <span className="text-xs font-normal text-muted-foreground ml-2">
           ({renderItems.length}/{maxCount} uploaded)
         </span>
@@ -326,7 +324,7 @@ export function MultiImageUploader({
         >
           <label
             htmlFor="multi-image-upload"
-            className="flex flex-col items-center gap-2 cursor-pointer w-full h-full justify-center px-4"
+            className="flex flex-col items-center gap-2 cursor-pointer w-full h-full justify-center"
           >
             {loading ? (
               <svg

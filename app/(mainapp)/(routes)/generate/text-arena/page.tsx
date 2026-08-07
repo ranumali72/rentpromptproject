@@ -6,6 +6,7 @@ import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import Loader from "@/components/Loader";
 import { toast } from "sonner";
+import { useVoiceInput } from "@/hooks/useVoiceInput";
 import { v4 as uuidv4 } from "uuid";
 import Container from "@/components/ui/container";
 import { useSetCoinBalance } from "@/lib/userStore";
@@ -110,7 +111,6 @@ const Chatgpt = () => {
   const [chatHistories, setChatHistories] = useState<Record<string, ConversationTurn[]>>({});
   const [modelOverrides, setModelOverrides] = useState<Record<string, ModelBehaviorOverrides>>({});
   const [hasStartedChat, setHasStartedChat] = useState(false);
-  const [isListening, setIsListening] = useState(false);
   const [currentChatId, setCurrentChatId] = useState<string | null>(null);
   const [chatBaselineModels, setChatBaselineModels] = useState<string[]>([]);
   const [isHistorySidebarOpen, setIsHistorySidebarOpen] = useState(false);
@@ -134,7 +134,7 @@ const Chatgpt = () => {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   /* Removed duplicate fileInputRef */
-  const recognitionRef = useRef<any>(null);
+  const voiceBaseTextRef = useRef("");
   const currentChatIdRef = useRef<string | null>(null);
   const chatBaselineModelsRef = useRef<string[]>([]);
   const conversationMessagesRef = useRef<ConversationTurn[]>([]);
@@ -284,6 +284,7 @@ const Chatgpt = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isListening) stopListening();
     if (!checkAuth()) return;
 
     if (!input.trim() || selectedModels.length < 2) {
@@ -341,85 +342,29 @@ const Chatgpt = () => {
     }
   };
 
-  // Voice input handlers
-  const startVoiceInput = () => {
-    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+  // Voice input handler - click to start, click again to stop
+  const {
+    isListening,
+    startListening,
+    stopListening,
+    isSupported: voiceSupported,
+  } = useVoiceInput({
+    onTranscript: (text) =>
+      setInput(voiceBaseTextRef.current ? `${voiceBaseTextRef.current} ${text}` : text),
+    onError: (err) => toast.error(err),
+  });
+
+  const toggleVoiceInput = () => {
+    if (!voiceSupported) {
       toast.error('Voice input is not supported in your browser');
       return;
     }
-
-    try {
-      const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
-      const recognition = new SpeechRecognition();
-
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.lang = 'en-US'; // English language support
-
-      recognition.onstart = () => {
-        setIsListening(true);
-        toast.success('Listening... Speak now');
-      };
-
-      recognition.onresult = (event: any) => {
-        let interimTranscript = '';
-        let finalTranscript = '';
-
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            finalTranscript += transcript + ' ';
-          } else {
-            interimTranscript += transcript;
-          }
-        }
-
-        if (finalTranscript) {
-          setInput(prev => prev + finalTranscript);
-        }
-      };
-
-      recognition.onerror = (event: any) => {
-        console.error('Speech recognition error:', event.error);
-        setIsListening(false);
-
-        if (event.error === 'no-speech') {
-          toast.error('No speech detected. Please try again.');
-        } else if (event.error === 'not-allowed') {
-          toast.error('Microphone access denied. Please allow microphone access.');
-        } else {
-          toast.error('Voice input error. Please try again.');
-        }
-      };
-
-      recognition.onend = () => {
-        setIsListening(false);
-      };
-
-      recognitionRef.current = recognition;
-      recognition.start();
-    } catch (error) {
-      console.error('Failed to start voice input:', error);
-      toast.error('Failed to start voice input');
-      setIsListening(false);
-    }
-  };
-
-  const stopVoiceInput = () => {
-    if (recognitionRef.current) {
-      recognitionRef.current.stop();
-      recognitionRef.current = null;
-      setIsListening(false);
-      toast.info('Voice input stopped');
-    }
-  };
-
-  const toggleVoiceInput = () => {
     if (isListening) {
-      stopVoiceInput();
-    } else {
-      startVoiceInput();
+      stopListening();
+      return;
     }
+    voiceBaseTextRef.current = input.trim();
+    startListening();
   };
 
   // File Upload Handlers
@@ -553,15 +498,6 @@ const Chatgpt = () => {
       setIsEnhancing(false);
     }
   };
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if (recognitionRef.current) {
-        recognitionRef.current.stop();
-      }
-    };
-  }, []);
 
   // Comparison mode submit handler
   const handleComparisonSubmit = async (

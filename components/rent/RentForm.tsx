@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
+import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import remarkGfm from "remark-gfm";
 import {
   Copy,
@@ -40,6 +41,9 @@ const ImageWithAspectRatio = dynamic(
     ssr: false,
   },
 );
+const ImageGallery = dynamic(() => import("@/components/ImageGallery"), {
+  ssr: false,
+});
 import Image from "next/image";
 import VideoUploader from "@/components/ui/VideoUploader";
 import {
@@ -95,6 +99,10 @@ const RentForm = ({
   onFormInteraction,
 }: RentFormProps) => {
   const [output, setOutput] = useState<string | undefined>();
+  // All image URLs for a multi-output run (num_images > 1). `output` always
+  // mirrors `outputs[0]` — every existing single-image code path is untouched.
+  const [outputs, setOutputs] = useState<string[]>([]);
+  const [selectedOutputIndex, setSelectedOutputIndex] = useState(0);
   const [data, setData] = useState<string | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
@@ -444,74 +452,53 @@ const RentForm = ({
   };
 
   const pollForVideo = async (predictionId: string): Promise<string | null> => {
-    const MAX_POLLS = 240; // 240 × 5s = 20 minutes max for large videos
-    let attempts = 0;
-    let consecutiveErrors = 0;
+    // Behaviour identical to the previous inline loop, via the shared poller:
+    // wait-first 5s × 240, parse the body unconditionally (no response.ok check),
+    // tolerate up to 3 consecutive not-found/expired or network errors (the
+    // budget resets on any clean poll), and map every outcome to its exact toast.
+    const outcome = await pollPrediction({
+      baseUrl: process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL as string,
+      predictionId,
+      intervalMs: 5000,
+      maxAttempts: 240, // 20 minutes max for large videos
+      waitFirst: true,
+      checkResponseOk: false,
+      handleJsonFailureBody: true,
+      raceTolerance: 3,
+    });
 
-    while (attempts < MAX_POLLS) {
-      await new Promise((r) => setTimeout(r, 5000)); // wait 5 seconds
-      attempts++;
-
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/checkPrediction/${predictionId}`,
-          { credentials: "include" },
-        );
-        const data = await res.json();
-        consecutiveErrors = 0; // reset on successful response
-
-        if (data.status === "succeeded" && data.url) {
-          return data.url;
-        }
-
-        if (data.status === "failed" || data.status === "canceled") {
-          toast.error(data.error || "Video generation failed.");
-          return null;
-        }
-
-        // Backend returned success:false — check if it's truly fatal or just a race condition
-        if (!data.success && data.error) {
-          // 'Prediction not found or expired' can happen as a race between the backend
-          // cleaning up after success and the frontend making one extra poll.
-          // Allow a few more attempts before giving up.
-          if (
-            data.error.includes("not found") ||
-            data.error.includes("expired")
-          ) {
-            consecutiveErrors++;
-            if (consecutiveErrors >= 3) {
-              toast.error(
-                "Video generation failed: prediction expired. Please try again.",
-              );
-              return null;
-            }
-            // keep polling — might be a brief race condition
-            continue;
-          }
-          toast.error(`Video generation failed: ${data.error}`);
-          return null;
-        }
-
-        // still 'starting' or 'processing' — keep polling
-      } catch {
-        // transient network error — keep polling, but stop after 3 consecutive
-        consecutiveErrors++;
-        if (consecutiveErrors >= 3) {
+    if (!outcome.ok) {
+      switch (outcome.reason) {
+        case "failed":
+          toast.error(outcome.error || "Video generation failed.");
+          break;
+        case "expired":
+          toast.error(
+            "Video generation failed: prediction expired. Please try again.",
+          );
+          break;
+        case "jsonError":
+          toast.error(`Video generation failed: ${outcome.error}`);
+          break;
+        case "networkError":
           toast.error(
             "Network error while waiting for video. Please try again.",
           );
-          return null;
-        }
+          break;
+        case "timedOut":
+          toast.error("Video generation timed out. Please try again.");
+          break;
       }
+      return null;
     }
-
-    toast.error("Video generation timed out. Please try again.");
-    return null;
+    return outcome.url ?? null;
   };
 
   const handleOnSubmit = async (e: any) => {
     if (e && e.preventDefault) e.preventDefault();
     setOutput("");
+    setOutputs([]);
+    setSelectedOutputIndex(0);
 
     // Save state before auth check (in case of OAuth redirect)
     saveFormState(true);
@@ -788,16 +775,35 @@ const RentForm = ({
           setOutput(runResponse.output);
         } else {
           const imageUrl = runResponse.output?.Url;
-          const responseimage = await fetch(imageUrl);
+          // Multi-output: /api/run/:id includes `urls` (every returned image)
+          // when there's more than one — falls back to the single imageUrl
+          // otherwise, so any model still returning one image is unaffected.
+          const allImageUrls: string[] =
+            Array.isArray(runResponse.urls) && runResponse.urls.length > 0
+              ? runResponse.urls
+              : imageUrl
+                ? [imageUrl]
+                : [];
+          setSelectedOutputIndex(0);
 
-          const blob = await responseimage.blob();
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            const base64Image = reader.result as string;
-            setOutput(base64Image);
-          };
-          reader.readAsDataURL(blob);
-          setOutput(runResponse.output.imageUrl);
+          if (allImageUrls.length > 0) {
+            const converted = await Promise.all(
+              allImageUrls.map(async (u) => {
+                try {
+                  const b = await (await fetch(u)).blob();
+                  return await new Promise<string>((resolve) => {
+                    const r = new FileReader();
+                    r.onloadend = () => resolve(r.result as string);
+                    r.readAsDataURL(b);
+                  });
+                } catch {
+                  return u;
+                }
+              }),
+            );
+            setOutputs(converted);
+            setOutput(converted[0]);
+          }
           setData(runResponse.output.imageUrl);
         }
       }
@@ -1191,11 +1197,16 @@ const RentForm = ({
     return "png"; // Global fallback
   };
 
+  // The image download/share should act on — the currently selected gallery
+  // thumbnail when there are multiple outputs, else the single output (unchanged).
+  const activeOutput =
+    outputs.length > 1 ? (outputs[selectedOutputIndex] ?? outputs[0]) : output;
+
   const handleDownloadImage = async () => {
     setSpinLoading(true);
-    if (output) {
+    if (activeOutput) {
       try {
-        const response = await axios.get(output, { responseType: "blob" });
+        const response = await axios.get(activeOutput, { responseType: "blob" });
         const blob = new Blob([response.data], {
           type: response.headers["content-type"] || "image/png",
         });
@@ -1224,7 +1235,7 @@ const RentForm = ({
 
   const handleShareImage = async () => {
     try {
-      const response = await fetch(output); // output is the image src
+      const response = await fetch(activeOutput); // active image src
       const blob = await response.blob();
       const file = new File([blob], "shared-image.jpg", { type: blob.type });
 
@@ -1398,7 +1409,7 @@ const RentForm = ({
 
   return (
     <div className="space-y-6 p-4 sm:p-6 min-h-[530px] ">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] items-stretch">
+      <div className="grid gap-6 min-w-0 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] items-stretch">
         <form
           ref={formRef}
           className="
@@ -2213,7 +2224,7 @@ const RentForm = ({
           </div>
         </form>
 
-        <div className="flex h-full flex-col rounded-2xl border-2 border-border bg-card/40 p-4 sm:p-6 shadow-sm md:border md:border-border/60">
+        <div className="flex h-full min-w-0 flex-col rounded-2xl border-2 border-border bg-card/40 p-4 sm:p-6 shadow-sm md:border md:border-border/60">
           <div className="flex items-start justify-between">
             <div>
               <h3 className="text-xl font-semibold text-foreground">
@@ -2346,13 +2357,13 @@ const RentForm = ({
                 ) : null}
 
                 {rapp.modelType === "image" ? (
-                  <div className="rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
+                  <div className="min-w-0 overflow-x-hidden rounded-xl border-2 border-border bg-background/50 p-5 md:border md:border-border/60">
                     <div className="mb-4 flex items-center justify-between">
                       <h4 className="text-base font-semibold text-foreground">
                         Image Output
                       </h4>
                       <MediaActionsDropdown
-                        output={output}
+                        output={activeOutput}
                         mediaType="image"
                         sourceType="ai-apps"
                         modelName={rapp?.name}
@@ -2360,13 +2371,34 @@ const RentForm = ({
                         onShare={handleShareImage}
                       />
                     </div>
-                    <ImageWithAspectRatio
-                      imageSrc={output}
-                      originalFormat={
-                        (rapp?.settings?.output_format as string) ||
-                        getDefaultOutputFormat(rapp.model)
-                      }
-                    />
+                    {outputs.length > 1 ? (
+                      <>
+                        <ImageGallery
+                          images={outputs}
+                          currentIndex={selectedOutputIndex}
+                          onIndexChange={setSelectedOutputIndex}
+                        />
+                        <ImageWithAspectRatio
+                          imageSrc={output ?? ""}
+                          images={outputs}
+                          initialIndex={selectedOutputIndex}
+                          onIndexChange={setSelectedOutputIndex}
+                          hidePreview
+                          originalFormat={
+                            (rapp?.settings?.output_format as string) ||
+                            getDefaultOutputFormat(rapp.model)
+                          }
+                        />
+                      </>
+                    ) : (
+                      <ImageWithAspectRatio
+                        imageSrc={output}
+                        originalFormat={
+                          (rapp?.settings?.output_format as string) ||
+                          getDefaultOutputFormat(rapp.model)
+                        }
+                      />
+                    )}
                   </div>
                 ) : null}
 

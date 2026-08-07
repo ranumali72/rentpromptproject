@@ -107,30 +107,7 @@ export default async function auth(req: any, res: any) {
             const newUser = newUserResponse.data;
   
             isNewUser = true;
-            /* 
-            try {
-              const nameFromEmail = user.email.split('@')[0];
-              
-              fetch(
-                `${process.env.NEXT_PUBLIC_API_PREFIX}/setup`,
-                {
-                  method: 'POST',
-                  headers: {
-                    'Content-Type': 'application/json',
-                  },
-                  body: JSON.stringify({
-                    name: nameFromEmail,
-                    email: user.email,
-                    password: oauthPassword,
-                  }),
-                }
-              ).catch(err => console.error('Error setting up Dify async:', err));
-            } catch (difyErr) {
-              console.error('Error setting up Dify for OAuth user:', difyErr);
-              // Continue with normal flow even if Dify setup fails
-            }
-            */
-  
+
             // New user - DIRECT SIGN-IN
             const loginData = {
               email: user.email,
