@@ -178,7 +178,6 @@ export const CustomDialogWithDash = ({
                   { title: 'Bounty Title', desc: 'Cannot be changed once approved' },
                   { title: 'Description', desc: 'Content and requirements are locked' },
                   { title: 'Uploaded Files', desc: 'Cannot update or replace assets' },
-                  { title: 'Applicant Limit', desc: 'Cannot change allowed applicants' },
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-3 px-3 py-2.5 rounded-lg bg-muted/60 border border-border">
                     <div className="w-1.5 h-1.5 rounded-full bg-destructive mt-1.5 flex-shrink-0" />
@@ -204,7 +203,8 @@ export const CustomDialogWithDash = ({
                   { title: 'Completion Date', desc: 'You can extend the completion date' },
                   { title: 'Expiry Date', desc: 'You can extend the expiry date' },
                   { title: 'Bounty UseCases', desc: 'You can change the usecases' },
-                  { title: 'Bounty Price', desc: 'Can only be increased — never lowered — once a milestone is funded' },
+                  { title: 'Applicant Limit', desc: 'Can be raised or lowered — never below how many applicants are already approved' },
+                  { title: 'Bounty Price', desc: 'Can only be increased — never lowered — once a milestone is funded, and locked entirely once every milestone is' },
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-3 px-3 py-2.5 rounded-lg bg-muted/60 border border-border">
                     <div className="w-1.5 h-1.5 rounded-full bg-green-400 mt-1.5 flex-shrink-0" />

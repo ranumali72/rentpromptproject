@@ -23,6 +23,7 @@ import {
   computePhaseCount, computePhaseAmounts, phaseAmountBounds, maxRaisableTotal,
   supportsCustomPhaseAmounts, validatePhaseAmounts, redistributePendingAmounts,
   computeChargeWithCommission, BOUNTY_COMMISSION_RATE, grossToNet, netToGross,
+  sanitizePhasesForSubmit, type PhaseDraft,
 } from '@/lib/utils/bountyPhaseAmounts'
 import { isRichTextEmpty } from '@/lib/utils/richText'
 import BountyRichEditor from '@/components/bountysteps/BountyRichEditor'
@@ -43,28 +44,11 @@ function calcDaysLeft(dateStr: string) {
 
 // `status` is server-owned — held locally only so the form knows which milestones are
 // already funded and must be locked. It is never sent back.
-type PhaseDraft = {
-  description: string
-  dueDate: string
-  revisionLimit: number
-  amount: number
-  status?: string
-}
+// PhaseDraft and sanitizePhasesForSubmit live in lib/utils/bountyPhaseAmounts.ts, shared
+// with the AI bot flow's submit path (services/bountySubmit.ts).
 
 /** Milestones already holding joules can't be resized or rescoped — see guardReleasedPhases.ts. */
 const isPhaseLocked = (p?: PhaseDraft) => Boolean(p?.status) && p?.status !== 'pending'
-
-// Payload's date field rejects/mishandles an empty string — sending '' for every untouched
-// phase on every autosave tick was silently failing the draft save. Omit it instead of
-// sending it blank, and clamp revisionLimit defensively before it ever leaves the client.
-function sanitizePhasesForSubmit(phases: PhaseDraft[]) {
-  return phases.map((p) => ({
-    description: p.description || '',
-    revisionLimit: Math.min(3, Math.max(1, Number(p.revisionLimit) || 3)),
-    amount: Math.max(0, Math.round(Number(p.amount) || 0)),
-    ...(p.dueDate ? { dueDate: p.dueDate } : {}),
-  }))
-}
 
 // Title is only required server-side at actual submission — a draft can autosave with
 // any single field filled in. Gates autosave on real engagement, not specifically on title.
@@ -562,6 +546,12 @@ export default function CreateBountyForm() {
   }, [])
 
   useEffect(() => {
+    // Hydrate from the server at most once per mount. Without this guard, the autosave's
+    // own router.replace(...?Id=<newId>) after creating a fresh draft (below) changes `id`
+    // and re-fires this effect — refetching the bounty and overwriting formData with
+    // whatever was typed BEFORE that first autosave snapshot, silently discarding every
+    // keystroke typed while the create request was in flight.
+    if (hasHydratedRef.current) return
     if (id) {
       fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/bounty-detail/${id}`, {
         method: 'GET', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
@@ -666,11 +656,12 @@ export default function CreateBountyForm() {
 
   const handleInput = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
-    // Clamp applicantsLimit to 1–50 on every keystroke so the user can never
+    // Clamp applicantsLimit to 1–100 on every keystroke so the user can never
     // commit a value outside the allowed range, even via direct keyboard input.
+    // Matches the backend's actual cap (Bounties.ts field max + beforeChange.ts).
     let sanitized = value
     if (name === 'applicantsLimit' && value !== '') {
-      const n = Math.min(50, Math.max(1, Number(value)))
+      const n = Math.min(100, Math.max(1, Number(value)))
       sanitized = String(n)
     }
     setFormData(p => ({ ...p, [name]: sanitized }))
@@ -764,7 +755,7 @@ export default function CreateBountyForm() {
     }
     if (!formData.applicantsLimit)        e.applicantsLimit = 'Applicants limit is required'
     else if (Number(formData.applicantsLimit) < 1)   e.applicantsLimit = 'Minimum 1 applicant required'
-    else if (Number(formData.applicantsLimit) > 50)  e.applicantsLimit = 'Applicants limit cannot exceed 50'
+    else if (Number(formData.applicantsLimit) > 100) e.applicantsLimit = 'Applicants limit cannot exceed 100'
     if (formData.phases.length > 1 && formData.phases.some(p => isRichTextEmpty(p.description))) {
       e.phases = 'Every milestone needs a description'
     }
@@ -870,10 +861,13 @@ export default function CreateBountyForm() {
         const err = await res.json()
         toast.error(err.message || 'Failed. Please try again.')
       }
-      try {
-        const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include' })
-        if (userRes.ok) { const d = await userRes.json(); setUser(d.data ?? d) }
-      } catch {}
+      // Balance refresh is a nice-to-have for whatever screen the user lands on next —
+      // it must not hold the "Publishing…" spinner (or the redirect) waiting on a second
+      // round trip after the bounty write already succeeded or failed.
+      fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include' })
+        .then((userRes) => (userRes.ok ? userRes.json() : null))
+        .then((d) => { if (d) setUser(d.data ?? d) })
+        .catch(() => {})
     } catch { toast.error('An error occurred. Please try again.') } finally { setIsLoading(false) }
   }
 
@@ -1022,6 +1016,12 @@ export default function CreateBountyForm() {
   const isPriceRaiseOnly =
     Boolean(id) && formData.status === 'approved' && initialPhases.some(ph => !isPhaseLocked(ph))
   const isPriceLocked = isDisabledField && !isPriceRaiseOnly
+  // Unlike title/content/files, the backend (beforeChange.ts) never froze this once live —
+  // it always allowed raising or lowering it, down to however many applicants are already
+  // approved. The UI used to lock it anyway; matching the backend's real capability lets a
+  // creator open up more slots (or tighten unused ones) on a live bounty. Still locked once
+  // the bounty is terminal/suspended, where changing it serves no purpose.
+  const isApplicantsLimitLocked = Boolean(id) && ['completed', 'expired', 'suspended'].includes(formData.status)
   const isDraftLike = AUTOSAVE_ELIGIBLE_STATUSES.has(formData.status)
   const selectedCategory = tagOptions.find(t => t.value === formData.bountyType)
 
@@ -1242,12 +1242,12 @@ export default function CreateBountyForm() {
                   </TooltipWrapper>
                 </Field>
 
-                <Field label="Applicants Limit" required hint="Max 50." error={errors.applicantsLimit}>
-                  <TooltipWrapper isDisabled={isDisabledField} status={formData.status}>
+                <Field label="Applicants Limit" required hint="Max 100." error={errors.applicantsLimit}>
+                  <TooltipWrapper isDisabled={isApplicantsLimitLocked} status={formData.status}>
                     <Input
-                      name="applicantsLimit" type="number" min={1} max={50} autoComplete="off"
+                      name="applicantsLimit" type="number" min={1} max={100} autoComplete="off"
                       value={formData.applicantsLimit || ''} onChange={handleInput}
-                      disabled={isDisabledField} placeholder="e.g. 5"
+                      disabled={isApplicantsLimitLocked} placeholder="e.g. 5"
                       className="h-10 bg-background border-border focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
                     />
                   </TooltipWrapper>

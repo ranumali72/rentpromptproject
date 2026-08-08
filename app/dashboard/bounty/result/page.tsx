@@ -185,7 +185,7 @@ function BountyResultClient() {
           )}
           <div className="flex gap-3 justify-center flex-wrap mt-6">
             <button
-              onClick={() => router.push(`/dashboard/bounty/create?Id=${bounty.id}`)}
+              onClick={() => router.push(`/dashboard/bounty/create?Id=${bounty.id}&mode=manual`)}
               className="h-9 px-4 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold rounded-xl transition-all hover:scale-105 active:scale-95"
             >
               Edit &amp; Resubmit

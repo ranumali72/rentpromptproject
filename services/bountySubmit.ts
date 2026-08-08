@@ -1,3 +1,5 @@
+import { sanitizePhasesForSubmit } from '@/lib/utils/bountyPhaseAmounts'
+
 export const submitBounty = async ({
   formData,
   id,
@@ -92,6 +94,7 @@ export const submitBounty = async ({
       tags: formData.tags?.length ? formData.tags : null,
       agentCreated: Boolean(formData.agentCreated),
       chatSessionId: sessionId || null,
+      phases: Array.isArray(formData.phases) ? sanitizePhasesForSubmit(formData.phases) : undefined,
     }
 
     let bountyResponse

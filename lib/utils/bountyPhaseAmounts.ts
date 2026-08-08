@@ -81,6 +81,28 @@ export function supportsCustomPhaseAmounts(count: number) {
   return count >= MIN_PHASES_FOR_CUSTOM_AMOUNTS
 }
 
+export type PhaseDraft = {
+  description: string
+  dueDate: string
+  revisionLimit: number
+  amount: number
+  status?: string
+}
+
+// Payload's date field rejects/mishandles an empty string — sending '' for every untouched
+// phase on every autosave tick was silently failing the draft save. Omit it instead of
+// sending it blank, and clamp revisionLimit defensively before it ever leaves the client.
+// Shared by the manual form and the AI bot flow so both submit paths persist milestone
+// data the same way.
+export function sanitizePhasesForSubmit(phases: PhaseDraft[]) {
+  return phases.map((p) => ({
+    description: p.description || '',
+    revisionLimit: Math.min(3, Math.max(1, Number(p.revisionLimit) || 3)),
+    amount: Math.max(0, Math.round(Number(p.amount) || 0)),
+    ...(p.dueDate ? { dueDate: p.dueDate } : {}),
+  }))
+}
+
 /** Inclusive per-milestone bounds, or null when this bounty can't be customised.
  * Pass `phaseCount` for a bounty that already has a plan — its milestone count froze at
  * approval, so a later price raise can leave it with fewer milestones than its price tier

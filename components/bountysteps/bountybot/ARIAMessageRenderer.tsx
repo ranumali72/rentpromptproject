@@ -1425,6 +1425,30 @@ export const ARIAMessageRenderer = ({
                    </div>
                  </div>
 
+                 {Array.isArray(comp.bounty.phases) && comp.bounty.phases.length > 0 && (
+                   <div className="space-y-2">
+                     <span className="text-[10px] text-muted-foreground font-semibold uppercase block">
+                       Milestones · Paid in {comp.bounty.phases.length}
+                     </span>
+                     <div className="flex flex-col gap-1.5">
+                       {comp.bounty.phases.map((phase: any, i: number) => (
+                         <div key={i} className="flex items-start justify-between gap-3 rounded-xl border border-white/6 bg-white/[0.04] px-2.5 py-1.5">
+                           <div className="flex flex-col gap-0.5 min-w-0">
+                             <span className="text-xs font-medium text-foreground">Milestone {i + 1}</span>
+                             <span className="text-[11px] text-muted-foreground">{phase.description || 'No description yet'}</span>
+                           </div>
+                           <div className="flex flex-col items-end gap-0.5 shrink-0">
+                             <span className="text-xs font-medium text-foreground">{Number(phase.amount || 0).toLocaleString()} J</span>
+                             {phase.dueDate && (
+                               <span className="text-[10px] text-muted-foreground">{new Date(phase.dueDate).toLocaleDateString()}</span>
+                             )}
+                           </div>
+                         </div>
+                       ))}
+                     </div>
+                   </div>
+                 )}
+
                  <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[10px] text-muted-foreground font-semibold uppercase block">Attachments</span>
