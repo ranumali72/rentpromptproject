@@ -372,6 +372,39 @@ const SectionHeader = ({ children }: { children: React.ReactNode }) => (
   </div>
 )
 
+const Bar = ({ className = '' }: { className?: string }) => (
+  <div className={`animate-pulse rounded-md bg-muted ${className}`} />
+)
+const BountyFormSkeleton = () => (
+  <div className="w-full overflow-x-hidden">
+    <div className="grid grid-cols-1 lg:grid-cols-2 lg:divide-x lg:divide-border/40 lg:h-[calc(100vh-160px)]">
+      <div className="lg:overflow-y-auto lg:no-scrollbar px-4 md:px-8 py-6 pb-24 lg:pb-6 min-w-0">
+        <div className="w-full min-w-0 space-y-5">
+          <Bar className="h-3 w-16" />
+          <div className="flex flex-col gap-2">
+            <Bar className="h-4 w-28" />
+            <Bar className="h-10 w-full" />
+            <Bar className="h-3 w-3/5" />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Bar className="h-4 w-36" />
+            <Bar className="h-9 w-full" />
+            <Bar className="h-32 w-full" />
+          </div>
+          <Bar className="h-3 w-20" />
+          <div className="grid grid-cols-2 gap-4">
+            <Bar className="h-16 w-full" />
+            <Bar className="h-16 w-full" />
+          </div>
+        </div>
+      </div>
+      <div className="hidden lg:flex items-center justify-center p-8">
+        <Bar className="h-64 w-full max-w-md" />
+      </div>
+    </div>
+  </div>
+)
+
 // ── Date input with calendar icon ─────────────────────────────────────────────
 const DateInput = ({ className = '', ...props }: React.InputHTMLAttributes<HTMLInputElement>) => (
   <div className="relative">
@@ -422,6 +455,9 @@ export default function CreateBountyForm() {
   const [lowBalanceWarning, setLowBalanceWarning] = useState('')
   const draftIdRef = useRef<string | null>(id || null)
   const hasHydratedRef = useRef(false)
+  // True only while fetching an existing bounty's data (Id present in the URL) — a fresh
+  // "Start from Scratch" session has nothing to wait on, so it starts false.
+  const [isHydrating, setIsHydrating] = useState(Boolean(id))
   const autosaveAbortRef = useRef<AbortController | null>(null)
   // Set only while the *first* save for this bounty (the create POST) is in flight.
   // Publish awaits this so it never races the create call into making a duplicate row.
@@ -594,7 +630,7 @@ export default function CreateBountyForm() {
             status: p.status || 'pending',
           })) || [],
         })
-      }).catch(console.error).finally(() => { hasHydratedRef.current = true })
+      }).catch(console.error).finally(() => { hasHydratedRef.current = true; setIsHydrating(false) })
     } else {
       hasHydratedRef.current = true
     }
@@ -653,6 +689,7 @@ export default function CreateBountyForm() {
 
   // All hooks have been called — safe to bail out now
   if (!userContext) return null
+  if (isHydrating) return <BountyFormSkeleton />
 
   const handleInput = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
