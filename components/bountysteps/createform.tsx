@@ -372,34 +372,80 @@ const SectionHeader = ({ children }: { children: React.ReactNode }) => (
   </div>
 )
 
+// bg-muted resolves to the exact same color as the page background in dark mode (see
+// globals.css --muted/--background), so it's invisible here — bg-secondary actually
+// has contrast against the page in both themes.
 const Bar = ({ className = '' }: { className?: string }) => (
-  <div className={`animate-pulse rounded-md bg-muted ${className}`} />
+  <div className={`animate-pulse rounded-md bg-secondary ${className}`} />
 )
+const SkeletonSectionHeader = ({ width }: { width: string }) => (
+  <div className="flex items-center gap-2 pt-1">
+    <Bar className={`h-3 ${width}`} />
+    <div className="flex-1 h-px bg-border/60" />
+  </div>
+)
+const SkeletonField = ({ labelWidth, controlHeight = 'h-10', hintWidth }: {
+  labelWidth: string; controlHeight?: string; hintWidth?: string
+}) => (
+  <div className="flex flex-col gap-1.5 w-full">
+    <Bar className={`h-3.5 ${labelWidth}`} />
+    <Bar className={`${controlHeight} w-full`} />
+    {hintWidth && <Bar className={`h-2.5 ${hintWidth}`} />}
+  </div>
+)
+// Mirrors the real form's four sections (Basics / Reward & Payout / Timeline /
+// Attachment & Terms) and the live-preview card on the right, so nothing jumps in size
+// once the fetched bounty swaps in.
 const BountyFormSkeleton = () => (
   <div className="w-full overflow-x-hidden">
     <div className="grid grid-cols-1 lg:grid-cols-2 lg:divide-x lg:divide-border/40 lg:h-[calc(100vh-160px)]">
       <div className="lg:overflow-y-auto lg:no-scrollbar px-4 md:px-8 py-6 pb-24 lg:pb-6 min-w-0">
         <div className="w-full min-w-0 space-y-5">
-          <Bar className="h-3 w-16" />
-          <div className="flex flex-col gap-2">
-            <Bar className="h-4 w-28" />
-            <Bar className="h-10 w-full" />
-            <Bar className="h-3 w-3/5" />
+          <SkeletonSectionHeader width="w-16" />
+          <SkeletonField labelWidth="w-24" hintWidth="w-3/5" />
+          <div className="flex flex-col gap-1.5 w-full">
+            <Bar className="h-3.5 w-32" />
+            <div className="flex gap-1.5">
+              {Array.from({ length: 6 }).map((_, i) => <Bar key={i} className="h-7 w-7" />)}
+            </div>
+            <Bar className="h-28 w-full" />
           </div>
-          <div className="flex flex-col gap-2">
-            <Bar className="h-4 w-36" />
-            <Bar className="h-9 w-full" />
-            <Bar className="h-32 w-full" />
+          <SkeletonField labelWidth="w-44" />
+
+          <SkeletonSectionHeader width="w-32" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <SkeletonField labelWidth="w-40" hintWidth="w-4/5" />
+            <SkeletonField labelWidth="w-28" hintWidth="w-2/3" />
           </div>
-          <Bar className="h-3 w-20" />
-          <div className="grid grid-cols-2 gap-4">
-            <Bar className="h-16 w-full" />
-            <Bar className="h-16 w-full" />
+
+          <SkeletonSectionHeader width="w-20" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <SkeletonField labelWidth="w-28" />
+            <SkeletonField labelWidth="w-32" />
           </div>
+
+          <SkeletonSectionHeader width="w-36" />
+          <Bar className="h-20 w-full" />
+          <Bar className="h-4 w-2/5" />
         </div>
       </div>
-      <div className="hidden lg:flex items-center justify-center p-8">
-        <Bar className="h-64 w-full max-w-md" />
+      <div className="hidden lg:block lg:overflow-y-auto lg:no-scrollbar px-4 md:px-8 py-6 lg:pb-6 border-t border-border/30 lg:border-t-0 bg-secondary/5 min-w-0">
+        <div className="w-full min-w-0 space-y-4">
+          <Bar className="h-3 w-24" />
+          <Bar className="h-14 w-full rounded-xl" />
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <Bar className="h-6 w-20 rounded-full" />
+              <Bar className="h-4 w-16" />
+            </div>
+            <Bar className="h-9 w-32 rounded-xl" />
+            <Bar className="h-5 w-4/5" />
+            <div className="space-y-1.5">
+              <Bar className="h-3.5 w-full" />
+              <Bar className="h-3.5 w-5/6" />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -687,9 +733,12 @@ export default function CreateBountyForm() {
     })
   }, [formData.estimatedPrice])
 
-  // All hooks have been called — safe to bail out now
+  // All hooks up to this point have been called — safe to bail out now. isHydrating's own
+  // early return is further down, past every remaining useEffect (autosave dirty-marker,
+  // visibility/pagehide backstop) — those are declared deep in the function body, after
+  // saveDraft, so bailing out here would skip them on the loading render and pick them back
+  // up once hydration finishes, changing the hook count between renders.
   if (!userContext) return null
-  if (isHydrating) return <BountyFormSkeleton />
 
   const handleInput = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
@@ -1042,6 +1091,11 @@ export default function CreateBountyForm() {
       clearInterval(backstop)
     }
   }, [])
+
+  // Truly every hook in this component has run by this point — safe to swap in the
+  // skeleton for however long the edit-flow fetch takes, without changing the hook count
+  // between the loading render and the hydrated one.
+  if (isHydrating) return <BountyFormSkeleton />
 
   const isFormIncomplete = !formData.termsAccepted || !formData.estimatedPrice || !formData.applicantsLimit || !formData.completionDate || !formData.applyExpireDate || !formData.title?.trim() || isRichTextEmpty(formData.content)
   const isDisabledField = Boolean(id) && ['approved','expired','completed','suspended'].includes(formData.status)
