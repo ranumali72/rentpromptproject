@@ -294,7 +294,6 @@ const ProductDetailsClient = ({
                       <div className="w-full max-w-full mx-auto aspect-square sm:max-w-[380px] sm:max-h-[380px] md:max-w-[440px] md:max-h-[440px] rounded-lg overflow-hidden bg-background shadow-lg">
                         <ImageSlider
                           urls={validUrls}
-                          label={label}
                           selectedIndex={selectedImageIndex}
                           onImageClick={(index) => {
                             setSelectedImageIndex(index);
