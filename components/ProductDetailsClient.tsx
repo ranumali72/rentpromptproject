@@ -14,7 +14,6 @@ import { getRelativeTime } from "@/lib/getRelativeTime";
 import { CheckCircleIcon } from "@heroicons/react/outline";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { BackButton } from "./ui/helper/backbutton";
-import DescriptionToggle from "./DescriptionToggle";
 import dynamic from "next/dynamic";
 import { useTrackView } from "@/app/hooks/use-track-view";
 import { metaViewContent } from "@/lib/analytics";
@@ -23,18 +22,20 @@ import {
   formatGuestPrice,
   guestCurrencyForCountry,
 } from "@/lib/utils/guestCurrency";
+// Below-the-fold / interaction-triggered — no first-paint benefit from SSR, stay client-only.
 const ProductShareButton = dynamic(() => import("./ProductShareButton"), {
   ssr: false,
 });
-const ProductTotalRating = dynamic(() => import("./ProductTotalRating"), {
+// Confirmed SSR blocker: sanitizeRichText's isomorphic-dompurify/jsdom fallback throws ENOENT server-side (no serverComponentsExternalPackages entry for it in next.config.js) — reproduced live.
+const DescriptionToggle = dynamic(() => import("./DescriptionToggle"), {
   ssr: false,
 });
 const ProductCommentsSection = dynamic(
   () => import("./ProductCommentsSection"),
   { ssr: false },
 );
+// Above-the-fold / LCP-relevant — SSR restored, still code-split via dynamic().
 const ImageSlider = dynamic(() => import("@/components/ImageSlider"), {
-  ssr: false,
   loading: () => (
     <div className="h-[300px] w-full bg-gray-200 animate-pulse rounded-lg" />
   ),
@@ -42,20 +43,17 @@ const ImageSlider = dynamic(() => import("@/components/ImageSlider"), {
 const ProductLikeButton = dynamic(
   () => import("@/components/ProductLikeButton"),
   {
-    ssr: false,
     loading: () => (
       <div className="w-24 h-8 bg-gray-300 rounded animate-pulse" />
     ),
   },
 );
 const StarRating = dynamic(() => import("@/components/RatingStar"), {
-  ssr: false,
   loading: () => <div className="w-32 h-6 bg-gray-300 rounded animate-pulse" />,
 });
 const BuyNowProductWrapper = dynamic(
   () => import("@/components/BuyNowProductWrapper"),
   {
-    ssr: false,
     loading: () => (
       <div className="w-32 h-10 bg-gray-300 rounded animate-pulse" />
     ),
@@ -684,7 +682,8 @@ const ProductDetailsClient = ({
                     )}
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Created:</span>
-                      <span className="text-foreground">
+                      {/* Server/client render instants differ slightly, so a boundary-adjacent time string can legitimately mismatch — harmless. */}
+                      <span className="text-foreground" suppressHydrationWarning>
                         {getRelativeTime(createdAt)}
                       </span>
                     </div>

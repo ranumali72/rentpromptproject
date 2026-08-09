@@ -5,7 +5,6 @@ import { getServerSideUser } from "../../../../../lib/payload-utils";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Metadata } from "next";
 import Container from "@/components/ui/container";
-import { PRODUCT_CATEGORIES } from "@/constants";
 import { getProfileImageUrl } from "@/lib/utils";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 import DetailPageSkeleton from "@/components/DetailPageSkeleton";
@@ -27,14 +26,15 @@ const CARD_IMAGES: Record<string, string> = {
   "talent": "https://assets.rentprompts.com/talent-186fe0278166.webp",
 };
 
+// SSR restored — real content in the initial HTML instead of an empty shell that only fills in after hydration. Still code-split via dynamic().
 const ProductDetailsClient = dynamic(
   () => import("@/components/ProductDetailsClient"),
   {
-    ssr: false,
     loading: () => <DetailPageSkeleton variant="product" />,
   }
 );
 
+// Stays ssr:false — data loads client-side anyway (ProductReel.tsx), so SSR would only emit empty skeletons.
 const ProductReel = dynamic(() => import("@/components/ProductReel"), {
   ssr: false,
 });
@@ -264,10 +264,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
     }
   }
 
-  // Performance: Cached calculations
-  const label = PRODUCT_CATEGORIES.find(
-    ({ value }) => value === product.category
-  )?.label;
+  // `product.category` doesn't exist on this response shape — was silently breaking category everywhere (breadcrumb, JSON-LD, "Similar products").
+  const label = product.productCategory?.label || undefined;
+  const categoryValue = product.productCategory?.value;
   const overrideImage = CARD_IMAGES[product.slug];
   // Perf: the hero slider renders at well under the original upload's
   // resolution — use the pre-generated "card" size (768×1024 webp, already
@@ -332,7 +331,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
     { name: "Home", href: "/" },
     { name: "Marketplace", href: "/marketplace" },
     ...(label
-      ? [{ name: label, href: `/marketplace/category/${product.category}` }]
+      ? [{ name: label, href: `/marketplace/category/${categoryValue}` }]
       : []),
     { name: product.name, href: `/product/${product.slug}` },
   ];
@@ -385,7 +384,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
         <Container>
           <ProductReel
             href="/products"
-            query={{ category: product.category, limit: 8, excludeId: product.id }}
+            query={{ category: categoryValue, limit: 8, excludeId: product.id }}
             title="Similar products"
             subtitle={`Browse similar products just like '${product.name}'`}
             user={user}
