@@ -170,6 +170,12 @@ export default function RootLayout({
         <link rel="preconnect" href={process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 ?? "https://testassets.rentprompts.com"} crossOrigin="anonymous" />
         <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 ?? "https://testassets.rentprompts.com"} />
 
+        {/* ── Performance: early connection to Razorpay (checkout script host + payment API) ── */}
+        <link rel="preconnect" href="https://checkout.razorpay.com" />
+        <link rel="dns-prefetch" href="https://checkout.razorpay.com" />
+        <link rel="preconnect" href="https://api.razorpay.com" />
+        <link rel="dns-prefetch" href="https://api.razorpay.com" />
+
         {/* ✅ Organization Schema — real logo (≥112px), description + contactPoint
             for AI entity resolution and Google logo rich result. */}
         <script

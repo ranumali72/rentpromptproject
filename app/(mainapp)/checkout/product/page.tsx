@@ -156,6 +156,9 @@ const ProductCheckout = () => {
             await loadRazorpayScript();
 
             let orderId = currentOrderId;
+            // Set when create-product-order already created the Razorpay intent
+            // inline — skips the separate init-product-razorpay round trip below.
+            let initData: any = null;
 
             if (!orderId) {
                 // Create product order when user clicks "Pay with Razorpay"
@@ -202,23 +205,30 @@ const ProductCheckout = () => {
                 const nextParams = new URLSearchParams(searchParams.toString());
                 nextParams.set("orderId", orderId as string);
                 router.replace(`/checkout/product?${nextParams.toString()}`);
+
+                if (orderData.razorpay) {
+                    initData = { success: true, ...orderData.razorpay };
+                }
             }
 
-            // Initialize Razorpay payment for paid product
-            const initRes = await fetch(
-                `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/init-product-razorpay/${orderId}`,
-                {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
+            // Retry path (existing orderId), or the inline creation above didn't
+            // return razorpay data — fall back to the standalone endpoint.
+            if (!initData) {
+                const initRes = await fetch(
+                    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/init-product-razorpay/${orderId}`,
+                    {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                    }
+                );
+
+                initData = await initRes.json();
+
+                if (!initRes.ok || !initData.success) {
+                    toast.error("Failed to initialize payment");
+                    setLoading(false);
+                    return;
                 }
-            );
-
-            const initData = await initRes.json();
-
-            if (!initRes.ok || !initData.success) {
-                toast.error("Failed to initialize payment");
-                setLoading(false);
-                return;
             }
 
             const { razorpayOrderId, amount, currency, keyId } = initData;
