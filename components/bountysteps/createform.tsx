@@ -44,8 +44,6 @@ function calcDaysLeft(dateStr: string) {
 
 // `status` is server-owned — held locally only so the form knows which milestones are
 // already funded and must be locked. It is never sent back.
-// PhaseDraft and sanitizePhasesForSubmit live in lib/utils/bountyPhaseAmounts.ts, shared
-// with the AI bot flow's submit path (services/bountySubmit.ts).
 
 /** Milestones already holding joules can't be resized or rescoped — see guardReleasedPhases.ts. */
 const isPhaseLocked = (p?: PhaseDraft) => Boolean(p?.status) && p?.status !== 'pending'
@@ -393,9 +391,7 @@ const SkeletonField = ({ labelWidth, controlHeight = 'h-10', hintWidth }: {
     {hintWidth && <Bar className={`h-2.5 ${hintWidth}`} />}
   </div>
 )
-// Mirrors the real form's four sections (Basics / Reward & Payout / Timeline /
-// Attachment & Terms) and the live-preview card on the right, so nothing jumps in size
-// once the fetched bounty swaps in.
+// Mirrors the real form's layout/breakpoints so the swap-in doesn't jump (phase cards aren't known yet, so unrepresented).
 const BountyFormSkeleton = () => (
   <div className="w-full overflow-x-hidden">
     <div className="grid grid-cols-1 lg:grid-cols-2 lg:divide-x lg:divide-border/40 lg:h-[calc(100vh-160px)]">
@@ -419,7 +415,7 @@ const BountyFormSkeleton = () => (
           </div>
 
           <SkeletonSectionHeader width="w-20" />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <SkeletonField labelWidth="w-28" />
             <SkeletonField labelWidth="w-32" />
           </div>
@@ -448,6 +444,21 @@ const BountyFormSkeleton = () => (
         </div>
       </div>
     </div>
+  </div>
+)
+
+// Shown when the edit-flow fetch fails — a blank form here would let a stray keystroke autosave empty fields over the real bounty.
+const BountyFormLoadError = ({ onRetry }: { onRetry: () => void }) => (
+  <div className="flex flex-col items-center justify-center gap-3 py-24 px-4 text-center">
+    <AlertCircle className="w-8 h-8 text-destructive" />
+    <p className="text-sm font-semibold text-foreground">Couldn't load this bounty</p>
+    <p className="text-xs text-muted-foreground max-w-xs">Check your connection and try again.</p>
+    <button
+      onClick={onRetry}
+      className="h-9 px-4 rounded-lg text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+    >
+      Try again
+    </button>
   </div>
 )
 
@@ -501,9 +512,9 @@ export default function CreateBountyForm() {
   const [lowBalanceWarning, setLowBalanceWarning] = useState('')
   const draftIdRef = useRef<string | null>(id || null)
   const hasHydratedRef = useRef(false)
-  // True only while fetching an existing bounty's data (Id present in the URL) — a fresh
-  // "Start from Scratch" session has nothing to wait on, so it starts false.
+  // Edit flow only — a fresh "Start from Scratch" form has nothing to wait on.
   const [isHydrating, setIsHydrating] = useState(Boolean(id))
+  const [hydrationError, setHydrationError] = useState(false)
   const autosaveAbortRef = useRef<AbortController | null>(null)
   // Set only while the *first* save for this bounty (the create POST) is in flight.
   // Publish awaits this so it never races the create call into making a duplicate row.
@@ -637,8 +648,13 @@ export default function CreateBountyForm() {
     if (id) {
       fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/bounty-detail/${id}`, {
         method: 'GET', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
-      }).then(r => r.json()).then(({ data: b }) => {
-        if (!b) return
+        // Bounded so a stalled connection can't leave the skeleton spinning forever.
+        signal: AbortSignal.timeout(15000),
+      }).then(r => {
+        if (!r.ok) throw new Error(`bounty-detail ${r.status}`)
+        return r.json()
+      }).then(({ data: b }) => {
+        if (!b) throw new Error('bounty-detail returned no data')
         draftIdRef.current = id
         // Baseline for the "can only extend, not shorten" restriction below — captured
         // once at load, before any edits, so it reflects what was actually approved.
@@ -676,7 +692,8 @@ export default function CreateBountyForm() {
             status: p.status || 'pending',
           })) || [],
         })
-      }).catch(console.error).finally(() => { hasHydratedRef.current = true; setIsHydrating(false) })
+      }).catch((err) => { console.error(err); setHydrationError(true) })
+        .finally(() => { hasHydratedRef.current = true; setIsHydrating(false) })
     } else {
       hasHydratedRef.current = true
     }
@@ -732,13 +749,6 @@ export default function CreateBountyForm() {
       return { ...p, phases: sized.map((ph, i) => ({ ...ph, amount: Math.max(0, amounts[i] ?? 0) })) }
     })
   }, [formData.estimatedPrice])
-
-  // All hooks up to this point have been called — safe to bail out now. isHydrating's own
-  // early return is further down, past every remaining useEffect (autosave dirty-marker,
-  // visibility/pagehide backstop) — those are declared deep in the function body, after
-  // saveDraft, so bailing out here would skip them on the loading render and pick them back
-  // up once hydration finishes, changing the hook count between renders.
-  if (!userContext) return null
 
   const handleInput = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
@@ -1092,10 +1102,10 @@ export default function CreateBountyForm() {
     }
   }, [])
 
-  // Truly every hook in this component has run by this point — safe to swap in the
-  // skeleton for however long the edit-flow fetch takes, without changing the hook count
-  // between the loading render and the hydrated one.
+  // Must stay after the last hook — an earlier return changes the hook count between renders.
   if (isHydrating) return <BountyFormSkeleton />
+  // A full reload is the simplest reliable retry — re-runs the hydration effect from scratch.
+  if (hydrationError) return <BountyFormLoadError onRetry={() => window.location.reload()} />
 
   const isFormIncomplete = !formData.termsAccepted || !formData.estimatedPrice || !formData.applicantsLimit || !formData.completionDate || !formData.applyExpireDate || !formData.title?.trim() || isRichTextEmpty(formData.content)
   const isDisabledField = Boolean(id) && ['approved','expired','completed','suspended'].includes(formData.status)
@@ -1538,6 +1548,7 @@ export default function CreateBountyForm() {
                             <Field
                               label="What needs to be delivered"
                               required
+                              hint="Keep it short and specific — 1-2 sentences on what's delivered and reviewed at this milestone, not a full task list."
                               error={phaseMissingDescription ? 'This milestone needs a description' : ''}
                             >
                               <TooltipWrapper isDisabled={lockPhaseField} status={locked ? 'funded' : formData.status}>
@@ -1553,7 +1564,7 @@ export default function CreateBountyForm() {
                                     })
                                     if (!isRichTextEmpty(html)) setErrors(p => ({ ...p, phases: '' }))
                                   }}
-                                  placeholder="e.g. Working prototype covering X, with Y tested…"
+                                  placeholder="e.g. Build and deliver the core chat interface, with conversation history and mobile-responsive layout, ready for review."
                                   disabled={lockPhaseField}
                                 />
                               </TooltipWrapper>

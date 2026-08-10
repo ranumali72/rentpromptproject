@@ -54,7 +54,7 @@ function MilestoneTimeline({ rows, roomy = false }: { rows: MilestoneRow[]; room
         const isLast = i === rows.length - 1
 
         return (
-          <li key={phase.number} className={`relative flex gap-3 sm:gap-4 ${roomy ? 'pb-6 sm:pb-7' : 'pb-4 sm:pb-5'} last:pb-0`}>
+          <li key={phase.number} className={`relative flex gap-3 sm:gap-4 ${roomy ? 'pb-7 sm:pb-8' : 'pb-5 sm:pb-6'} last:pb-0`}>
             {/* Connector rail — position tracks the marker's responsive size/center below. */}
             {!isLast && (
               <span
@@ -81,8 +81,9 @@ function MilestoneTimeline({ rows, roomy = false }: { rows: MilestoneRow[]; room
               {isReleased ? <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : phase.number}
             </span>
 
-            {/* Body */}
-            <div className="min-w-0 flex-1 pt-0.5">
+            {/* Bordered card so a long description stays clearly bounded — top padding is tighter to keep "Milestone N" level with the marker outside it. */}
+            <div className="min-w-0 flex-1">
+            <div className="rounded-xl border border-border/60 bg-secondary/10 px-3.5 pt-2 pb-3 sm:px-4 sm:pt-2.5 sm:pb-3.5">
               <div className="flex items-start justify-between gap-3 mb-1 flex-wrap">
                 <div className="flex items-center gap-2 flex-wrap min-w-0">
                   <h3 className={`font-semibold text-foreground ${roomy ? 'text-base' : 'text-sm'}`}>
@@ -152,13 +153,13 @@ function MilestoneTimeline({ rows, roomy = false }: { rows: MilestoneRow[]; room
               </div>
 
               {!isRichTextEmpty(phase.description) ? (
+                // No compact override — matches the main Bounty Description's text size.
                 <BountyRichText
                   content={phase.description}
-                  compact={!roomy}
                   className="text-muted-foreground"
                 />
               ) : (
-                <p className={`text-muted-foreground/60 italic ${roomy ? 'text-sm' : 'text-xs'}`}>
+                <p className="text-muted-foreground/60 italic text-sm">
                   The creator hasn&apos;t detailed this milestone yet.
                 </p>
               )}
@@ -179,6 +180,7 @@ function MilestoneTimeline({ rows, roomy = false }: { rows: MilestoneRow[]; room
                   ) : null}
                 </div>
               )}
+            </div>
             </div>
           </li>
         )
@@ -312,8 +314,9 @@ export default function BountyMilestones({
               </div>
             </div>
 
-            {/* Scrollable timeline */}
-            <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-6 min-h-0">
+            {/* Scrollable timeline — overscroll-contain stops scroll from chaining to the
+                page behind the dialog once you hit the top/bottom of this list. */}
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 sm:py-6 min-h-0">
               <MilestoneTimeline rows={rows} roomy />
             </div>
 

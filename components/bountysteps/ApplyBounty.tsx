@@ -183,8 +183,11 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
         const { smartUpload } = await import('@/lib/utils/presignedUpload')
         const uploadResult = await smartUpload(file, 'product_files')
         uploadedFileId = uploadResult.id
-      } catch {
-        toast.error('Failed to upload file.')
+      } catch (err) {
+        // Surface the server's actual reason (e.g. "Unsupported content type") instead of
+        // a generic message — the applicant otherwise has no way to tell a rejected file
+        // type apart from a transient network/upload failure.
+        toast.error(err instanceof Error ? err.message : 'Failed to upload file.')
         setLoading(false)
         return
       }
@@ -392,15 +395,15 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
                       )
                     })}
 
-                  <DialogContent className="sm:max-w-[440px] max-h-[90vh] overflow-y-auto shadow-md">
-                    <DialogHeader>
+                  <DialogContent className="sm:max-w-[440px] max-h-[90vh] flex flex-col overflow-hidden shadow-md">
+                    <DialogHeader className="flex-shrink-0">
                       <DialogTitle>Apply for this bounty</DialogTitle>
                       <DialogDescription>
                         Share a few quick details — the creator will review your application.
                       </DialogDescription>
                     </DialogHeader>
 
-                    <form onSubmit={handleSubmit} className="w-full space-y-4">
+                    <form onSubmit={handleSubmit} className="w-full space-y-4 flex-1 min-h-0 overflow-y-auto overscroll-contain">
                       <div className="space-y-1.5">
                         <Label htmlFor="number">
                           Phone Number <span className="text-destructive">*</span>
@@ -472,7 +475,20 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
                         <input
                           type="file"
                           id="relatedFile"
-                          onChange={(e) => setFile(e.target.files?.[0] || null)}
+                          onChange={(e) => {
+                            const selected = e.target.files?.[0] || null
+                            // Mirrors getPresignedUrl.ts's BLOCKED_CONTENT_TYPES — the upload
+                            // server rejects these outright (stored-XSS risk on the public R2
+                            // domain), so catch it here instead of making the applicant fill
+                            // out the whole form only to have submit fail on it.
+                            if (selected && /^(text\/html|application\/xhtml\+xml|image\/svg\+xml|application\/xml|text\/xml)/i.test(selected.type)) {
+                              toast.error('HTML/SVG/XML files can\'t be uploaded as a work sample. Try a PDF, image, zip, or doc file instead.')
+                              e.target.value = ''
+                              setFile(null)
+                              return
+                            }
+                            setFile(selected)
+                          }}
                           className="block w-full text-xs text-muted-foreground rounded-md border border-border bg-background file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:bg-secondary file:text-secondary-foreground file:text-xs file:font-medium hover:file:bg-secondary/80 cursor-pointer"
                         />
                       </div>

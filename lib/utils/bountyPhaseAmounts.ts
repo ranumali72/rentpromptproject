@@ -83,17 +83,13 @@ export function supportsCustomPhaseAmounts(count: number) {
 
 export type PhaseDraft = {
   description: string
-  dueDate: string
+  dueDate?: string
   revisionLimit: number
   amount: number
   status?: string
 }
 
-// Payload's date field rejects/mishandles an empty string — sending '' for every untouched
-// phase on every autosave tick was silently failing the draft save. Omit it instead of
-// sending it blank, and clamp revisionLimit defensively before it ever leaves the client.
-// Shared by the manual form and the AI bot flow so both submit paths persist milestone
-// data the same way.
+// Payload's date field mishandles an empty string, so untouched phases must omit dueDate entirely.
 export function sanitizePhasesForSubmit(phases: PhaseDraft[]) {
   return phases.map((p) => ({
     description: p.description || '',
