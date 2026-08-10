@@ -299,7 +299,7 @@ const ProductReel = (props: ProductReelProps) => {
               !product ? (
                 <div
                   key={`placeholder-${i}`}
-                  className={`${HORIZONTAL_PRODUCT_CARD_CLASSNAME} h-[350px] bg-secondary/20 animate-pulse rounded-lg`}
+                  className={`${HORIZONTAL_PRODUCT_CARD_CLASSNAME} h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50`}
                 />
               ) : (
                 <div key={product.id} className={HORIZONTAL_PRODUCT_CARD_CLASSNAME}>
@@ -356,7 +356,7 @@ const ProductReel = (props: ProductReelProps) => {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full min-w-0 sm:px-0 place-items-center sm:place-items-start">
             {productsToRender.map((product, i) =>
               !product ? (
-                <div key={`placeholder-${i}`} className="h-[350px] w-full bg-secondary/20 animate-pulse rounded-lg" />
+                <div key={`placeholder-${i}`} className="h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50" />
               ) : (
                 <GlobalCard
                   key={product.id}
@@ -389,7 +389,7 @@ const ProductReel = (props: ProductReelProps) => {
 
             {paginate && isLoading && page > 1 && (
               Array.from({ length: 4 }).map((_, i) => (
-                <div key={`skeleton-grid-${i}`} className="h-[350px] w-full bg-secondary/20 animate-pulse rounded-lg" />
+                <div key={`skeleton-grid-${i}`} className="h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50" />
               ))
             )}
 
