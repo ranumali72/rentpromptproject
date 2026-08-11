@@ -300,9 +300,10 @@ const ProductReel = (props: ProductReelProps) => {
                 <div
                   key={`placeholder-${i}`}
                   className={`${HORIZONTAL_PRODUCT_CARD_CLASSNAME} h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50`}
+                  style={{ minWidth: 0 }}
                 />
               ) : (
-                <div key={product.id} className={HORIZONTAL_PRODUCT_CARD_CLASSNAME}>
+                <div key={product.id} className={HORIZONTAL_PRODUCT_CARD_CLASSNAME} style={{ minWidth: 0 }}>
                   <GlobalCard
                     id={product.id}
                     isProd

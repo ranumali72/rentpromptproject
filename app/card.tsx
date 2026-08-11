@@ -927,14 +927,14 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                         {finalPrice === 0 ? (
                             <span className="text-green-200 mr-1">Free</span>
                           ) : isWorkshop || rupee ? (
-                            <span className="inline-flex items-center gap-1 rounded text-sm font-bold">
+                            <span className="inline-flex items-center gap-1 rounded text-sm font-bold text-white">
                               ₹{finalPrice}
                               {resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice && (
-                                <span className="line-through text-white font-semibold ml-1 text-xs opacity-90">₹{resolvedPrice}</span>
+                                <span className="line-through text-muted-foreground font-normal ml-1 text-xs opacity-70">₹{resolvedPrice}</span>
                               )}
                             </span>
                           ) : (
-                            <span className="inline-flex justify-center items-center gap-1.5 rounded text-sm font-bold ">
+                            <span className="inline-flex justify-center items-center gap-1.5 rounded text-sm font-bold text-white">
                               <span className="inline-flex items-center gap-1">
                                 <span>
                                   {finalPrice % 1 !== 0 &&
@@ -951,7 +951,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                               </span>
                               {resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice && (
                                 <span className="inline-flex items-center gap-1">
-                                  <span className="line-through text-white font-semibold text-xs opacity-90">
+                                  <span className="line-through text-muted-foreground font-normal text-xs opacity-70">
                                     {resolvedPrice}
                                   </span>
                                   <Image
@@ -959,7 +959,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                                     alt="Coin"
                                     width={12}
                                     height={12}
-                                    className="opacity-80"
+                                    className="opacity-50"
                                   />
                                 </span>
                               )}
