@@ -52,6 +52,18 @@ export interface User {
   user_name?: string | null;
   AuthProvider?: string | null;
   coinBalance: number;
+  /**
+   * System-managed — tracks discount Joules that are spendable on the Platform but excluded from Payout. Never set manually.
+   */
+  nonWithdrawableBalance?: number | null;
+  /**
+   * Blocks this user from submitting or receiving new Payouts. Set when payout activity looks like spam, fraud, or self-dealing.
+   */
+  payoutBlocked?: boolean | null;
+  /**
+   * Internal note — why this user was blocked from Payout. Not shown to the user.
+   */
+  payoutBlockReason?: string | null;
   bountyHuntBalance?: number | null;
   assetStorageLimitMB: number;
   role: "admin" | "entAdmin" | "entUser" | "user";
@@ -286,7 +298,11 @@ export interface Media {
  */
 export interface Purchase {
   id: string;
-  purchaseType: "bounty" | "assets" | "course" | "prompt";
+  purchaseType: "bounty" | "assets" | "course" | "prompt" | "storage";
+  /**
+   * Price at the time of purchase. Absent on purchases made before this field existed — UI should fall back to the item's current price for those.
+   */
+  amountPaid?: number | null;
   prompt?: (string | null) | Rapp;
   product?: (string | null) | Product;
   bounty?: (string | null) | Bounty;

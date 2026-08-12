@@ -8,6 +8,10 @@ import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
 import { Loader2, Calendar, Tag, Package, Hash, ArrowRight } from "lucide-react";
 import Image from "next/image";
+// Single source of truth for "what did this product purchase cost" — was previously hand-copied at each of the 4 call sites.
+const getProductPrice = (purchase: any): number | undefined =>
+  purchase?.amountPaid ?? purchase?.product?.price;
+
 interface PurchaseProductProps {
   user: any;
   initialPurchases: any[];
@@ -166,13 +170,9 @@ const PurchaseProduct = ({
                         <Package className="h-3 w-3" />
                         Product
                       </span>
-                      {purchase.product.price === 0 ? (
-                        <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-400">
-                          Free
-                        </span>
-                      ) : (
+                      {getProductPrice(purchase) ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-secondary/60 px-2.5 py-1 text-xs font-semibold text-foreground">
-                          {purchase.product.price}
+                          {getProductPrice(purchase)}
                           <Image
                             src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                             alt="Coin"
@@ -180,6 +180,10 @@ const PurchaseProduct = ({
                             height={16}
                             className="h-4 w-4"
                           />
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-400">
+                          Free
                         </span>
                       )}
                     </div>
@@ -298,12 +302,10 @@ const PurchaseProduct = ({
           {showAlldescription?.product?.name}
         </h3>
         <div className="flex items-center mt-1">
-          {showAlldescription.product.price === 0 ? (
-            <span className="text-green-200 mr-1">Free</span>
-          ) : (
+          {getProductPrice(showAlldescription) ? (
             <>
               <p className="text-xs sm:text-sm text-muted-foreground font-semibold text-green-600 mr-2">
-                {showAlldescription.product.price}
+                {getProductPrice(showAlldescription)}
               </p>
               <Image
                 src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
@@ -313,6 +315,8 @@ const PurchaseProduct = ({
                 className="w-5 h-5 sm:w-6 sm:h-6"
               />
             </>
+          ) : (
+            <span className="text-green-200 mr-1">Free</span>
           )}
         </div>
       </div>
