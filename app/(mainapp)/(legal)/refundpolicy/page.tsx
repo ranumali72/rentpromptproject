@@ -34,7 +34,10 @@ const page = () => {
               final. 
             </li>
             <li className="text-left">
-              User can always request for payout for the outstanding credits.
+              Users can request Payout for their withdrawal-eligible credits. Credits obtained through a
+              discount, coupon, or promotional offer are not eligible for Payout — see our{" "}
+              <a href="/payoutpolicy" className="underline text-primary">Payout &amp; Withdrawal Policy</a>{" "}
+              for full details.
             </li>
             <li className="text-left">
                Payout feature is available under user profile section. 

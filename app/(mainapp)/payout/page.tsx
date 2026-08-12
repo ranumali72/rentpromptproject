@@ -56,15 +56,17 @@ export default function PayoutPage() {
     // General validations
     if (!updatedData.userName) newErrors.userName = "Account Holder Name is required";
 
-    const coinBalance = user?.coinBalance || 0;
+    // Excludes promo/discount credits (nonWithdrawableBalance), which are spendable but not eligible for Payout.
+    const withdrawableBalance = Math.max(0, (user?.coinBalance || 0) - (user?.nonWithdrawableBalance || 0));
+    const withdrawableBalanceDisplay = Number(withdrawableBalance).toFixed(1);
 
     // Payout type specific validations
     switch (updatedData.payoutType) {
       case "bank":
-        if (Number(coinBalance) < 500) {
-          newErrors.coinsToWithdrawBank = `Your account balance (${coinBalance}) is below the minimum required (500 Joules).`;
-        } else if (Number(updatedData.coinsToWithdrawBank) > coinBalance) {
-          newErrors.coinsToWithdrawBank = `Withdrawal amount cannot exceed your available balance (${coinBalance}).`;
+        if (Number(withdrawableBalance) < 500) {
+          newErrors.coinsToWithdrawBank = `Your withdrawable balance (${withdrawableBalanceDisplay}) is below the minimum required (500 Joules).`;
+        } else if (Number(updatedData.coinsToWithdrawBank) > withdrawableBalance) {
+          newErrors.coinsToWithdrawBank = `Withdrawal amount cannot exceed your withdrawable balance (${withdrawableBalanceDisplay}).`;
         } else if (Number(updatedData.coinsToWithdrawBank) < 500) {
           newErrors.coinsToWithdrawBank = "Minimum 500 credits required for withdrawal";
         }
@@ -89,10 +91,10 @@ export default function PayoutPage() {
         break;
 
       case "upi":
-        if (Number(coinBalance) < 500) {
-          newErrors.coinsToWithdrawUPI = `Your account balance (${coinBalance}) is below the minimum required (500 Joules).`;
-        } else if (Number(updatedData.coinsToWithdrawUPI) > coinBalance) {
-          newErrors.coinsToWithdrawUPI = `Withdrawal amount cannot exceed your available balance (${coinBalance}).`;
+        if (Number(withdrawableBalance) < 500) {
+          newErrors.coinsToWithdrawUPI = `Your withdrawable balance (${withdrawableBalanceDisplay}) is below the minimum required (500 Joules).`;
+        } else if (Number(updatedData.coinsToWithdrawUPI) > withdrawableBalance) {
+          newErrors.coinsToWithdrawUPI = `Withdrawal amount cannot exceed your withdrawable balance (${withdrawableBalanceDisplay}).`;
         } else if (Number(updatedData.coinsToWithdrawUPI) < 500) {
           newErrors.coinsToWithdrawUPI = "Minimum 500 credits required for withdrawal";
         }
@@ -111,10 +113,10 @@ export default function PayoutPage() {
         break;
 
       case "international":
-        if (Number(coinBalance) < 1000) {
-          newErrors.coinsToWithdrawInterNational = `Your account balance (${coinBalance}) is below the minimum required (1000 Joules).`;
-        } else if (Number(updatedData.coinsToWithdrawInterNational) > coinBalance) {
-          newErrors.coinsToWithdrawInterNational = `Withdrawal amount cannot exceed your available balance (${coinBalance}).`;
+        if (Number(withdrawableBalance) < 1000) {
+          newErrors.coinsToWithdrawInterNational = `Your withdrawable balance (${withdrawableBalanceDisplay}) is below the minimum required (1000 Joules).`;
+        } else if (Number(updatedData.coinsToWithdrawInterNational) > withdrawableBalance) {
+          newErrors.coinsToWithdrawInterNational = `Withdrawal amount cannot exceed your withdrawable balance (${withdrawableBalanceDisplay}).`;
         } else if (Number(updatedData.coinsToWithdrawInterNational) < 1000) {
           newErrors.coinsToWithdrawInterNational = "Minimum 1000 credits required for withdrawal";
         }
@@ -194,7 +196,15 @@ export default function PayoutPage() {
           toast.success("Payout Request Submitted successfully!");
           setIsSuccess(true);
         } else {
-          toast.error("Payout request failed, please contact support team");
+          // Payload's APIError responses are { errors: [{ message }] } — show the real reason instead of a generic message.
+          let message = "Payout request failed, please contact support team";
+          try {
+            const body = await res.json();
+            message = body?.errors?.[0]?.message || message;
+          } catch {
+            // Non-JSON error body — keep the generic message.
+          }
+          toast.error(message);
         }
       } catch (error) {
         toast.error("Payout request failed, please contact support team")
@@ -268,9 +278,14 @@ export default function PayoutPage() {
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h1 className="text-lg md:text-2xl font-bold text-white tracking-tight">Payout Management</h1>
-                  <p className="text-sm text-slate-400 mt-1 flex items-center">
-                    Available Balance: <span className="text-white font-semibold mx-1">{user.coinBalance}</span>
+                  <p className="text-sm text-slate-400 mt-1 flex items-center flex-wrap">
+                    Available for Payout: <span className="text-white font-semibold mx-1">{Number(Math.max(0, (user.coinBalance || 0) - (user.nonWithdrawableBalance || 0))).toFixed(1)}</span>
                     <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} width={16} height={16} alt="Joules" className="ml-0.5" />
+                    {(user.nonWithdrawableBalance || 0) > 0 && (
+                      <span className="text-xs text-slate-500 ml-2">
+                        ({Number(user.nonWithdrawableBalance).toFixed(1)} promo credits excluded from Payout)
+                      </span>
+                    )}
                   </p>
                 </div>
                 <TabsList className="bg-black/20 border border-white/5 mt-4 sm:mt-0 p-1">
@@ -287,7 +302,23 @@ export default function PayoutPage() {
             </div>
 
             <TabsContent value="request" className="m-0 focus-visible:ring-0">
-              {isSuccess ? (
+              {user.payoutBlocked ? (
+                <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
+                  <div className="h-20 w-20 bg-red-500/20 rounded-full flex items-center justify-center mb-6">
+                    <Banknote className="h-10 w-10 text-red-500" />
+                  </div>
+                  <h2 className="text-2xl font-bold text-white mb-2">Payout Requests Restricted</h2>
+                  <p className="text-slate-400 max-w-md mb-8">
+                    Your account is currently restricted from submitting Payout requests. If you believe this is
+                    an error, contact <a href="mailto:support@rentprompts.com" className="text-primary underline">support@rentprompts.com</a>.
+                  </p>
+                  <Link href="/">
+                    <button className="px-6 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-md transition-colors font-medium text-sm">
+                      Back to Home
+                    </button>
+                  </Link>
+                </div>
+              ) : isSuccess ? (
                 <div className="flex flex-col items-center justify-center py-20 px-6 text-center animate-in fade-in zoom-in duration-300">
                   <div className="h-20 w-20 bg-green-500/20 rounded-full flex items-center justify-center mb-6">
                     <CheckCircle2 className="h-10 w-10 text-green-500" />
