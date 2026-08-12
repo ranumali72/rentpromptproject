@@ -1,6 +1,7 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import { Brain, CheckCircle2, XCircle, Sparkles, AlertTriangle, Lightbulb } from 'lucide-react'
+import AudioButton from './AudioButton'
 
 export interface PromptAnalysis {
   type: 'Zero-Shot' | 'Detailed' | 'Descriptive'
@@ -21,9 +22,10 @@ export interface PromptAnalysis {
 interface PromptAnalyzerCardProps {
   analysis: PromptAnalysis
   userPrompt?: string
+  targetPrompt?: string
 }
 
-export default function PromptAnalyzerCard({ analysis, userPrompt }: PromptAnalyzerCardProps) {
+export default function PromptAnalyzerCard({ analysis, userPrompt, targetPrompt }: PromptAnalyzerCardProps) {
   const { type, qualityScore, checklist, missingAttributes, suggestion, suggestedPrompt, examples } = analysis
 
   const getScoreColor = (score: number) => {
@@ -100,10 +102,13 @@ export default function PromptAnalyzerCard({ analysis, userPrompt }: PromptAnaly
       )}
 
       {/* AI Suggestion Box/Tip */}
-      <div className="bg-white/[0.02] border border-white/[0.05] rounded-xl p-4 space-y-2">
-        <h3 className="text-xs font-semibold text-white/80 uppercase tracking-wider flex items-center gap-1.5">
-          <Sparkles className="w-4 h-4 text-violet-400" /> AI Learning Tip
-        </h3>
+      <div className="bg-white/[0.02] border border-white/[0.05] rounded-xl p-4 space-y-2 relative">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-semibold text-white/80 uppercase tracking-wider flex items-center gap-1.5">
+            <Sparkles className="w-4 h-4 text-violet-400" /> AI Learning Tip
+          </h3>
+          <AudioButton text={suggestion} />
+        </div>
         <p className="text-gray-300 text-sm leading-relaxed">
           {suggestion}
         </p>
@@ -111,10 +116,13 @@ export default function PromptAnalyzerCard({ analysis, userPrompt }: PromptAnaly
 
       {/* Alternative Examples list */}
       {examples && examples.length > 0 && (
-        <div className="bg-white/[0.02] border border-white/[0.05] rounded-xl p-4 space-y-3">
-          <h3 className="text-xs font-semibold text-white/80 uppercase tracking-wider flex items-center gap-1.5">
-             <Lightbulb className="w-4 h-4 text-blue-400" /> Try Alternative Variations
-          </h3>
+        <div className="bg-white/[0.02] border border-white/[0.05] rounded-xl p-4 space-y-3 relative">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-semibold text-white/80 uppercase tracking-wider flex items-center gap-1.5">
+               <Lightbulb className="w-4 h-4 text-blue-400" /> Try Alternative Variations
+            </h3>
+            <AudioButton text={`Here are some alternative variations you could try. ${examples.join('. ')}`} />
+          </div>
           <div className="space-y-2">
             {examples.map((ex, idx) => (
               <div key={idx} className="flex items-start gap-3 bg-white/[0.02] p-3 rounded-lg border border-white/[0.05]">
