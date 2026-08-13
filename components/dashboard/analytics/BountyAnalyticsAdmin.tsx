@@ -18,20 +18,42 @@ const JouleIcon = () => (
 
 // ── Status badge ─────────────────────────────────────────────────────────────
 
-const STATUS_STYLES: Record<string, string> = {
-  approved:  'bg-status-success/15 text-status-success border-status-success/25',
-  completed: 'bg-primary/15 text-primary border-primary/25',
-  pending:   'bg-status-warning/15 text-status-warning border-status-warning/25',
-  denied:    'bg-status-danger/15 text-status-danger border-status-danger/25',
-  expired:   'bg-muted text-muted-foreground border-border',
+// Keyed on the corrected `effectiveStatus` (see computeEffectiveBountyState on the backend),
+// not the possibly-stale raw `status` — closed_no_hire needs its own label so an admin can
+// tell "refund-halted / never hired" apart from an ordinary date-expired listing.
+const EFFECTIVE_STATUS_STYLES: Record<string, string> = {
+  open:            'bg-status-success/15 text-status-success border-status-success/25',
+  in_progress:     'bg-status-success/15 text-status-success border-status-success/25',
+  completed:       'bg-primary/15 text-primary border-primary/25',
+  in_review:       'bg-status-warning/15 text-status-warning border-status-warning/25',
+  rejected:        'bg-status-danger/15 text-status-danger border-status-danger/25',
+  closed_no_hire:  'bg-muted text-muted-foreground border-border',
+  suspended:       'bg-status-warning/15 text-status-warning border-status-warning/25',
+}
+const EFFECTIVE_STATUS_LABELS: Record<string, string> = {
+  open: 'Live', in_progress: 'Live', completed: 'Completed', in_review: 'Pending',
+  rejected: 'Denied', closed_no_hire: 'Closed (no hire)', suspended: 'Suspended',
 }
 
-function StatusBadge({ status }: { status: string }) {
+function StatusBadge({ status, effectiveStatus }: { status: string; effectiveStatus?: string }) {
+  const key = effectiveStatus || status
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border capitalize ${STATUS_STYLES[status] ?? STATUS_STYLES.expired}`}>
-      {status}
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${EFFECTIVE_STATUS_STYLES[key] ?? EFFECTIVE_STATUS_STYLES.closed_no_hire}`}>
+      {EFFECTIVE_STATUS_LABELS[key] ?? (status.charAt(0).toUpperCase() + status.slice(1))}
     </span>
   )
+}
+
+// Calendar-day compare, not raw timestamp — a completion date is stored as that day's
+// midnight, so a same-day timestamp compare marks it "overdue" from its own first hour.
+function isPastCalendarDay(date: string | null | undefined): boolean {
+  if (!date) return false
+  const d = new Date(date)
+  if (Number.isNaN(d.getTime())) return false
+  const dateOnly = new Date(d.getFullYear(), d.getMonth(), d.getDate())
+  const now = new Date()
+  const todayOnly = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  return todayOnly.getTime() > dateOnly.getTime()
 }
 
 function fmt(date: string | null): string {
@@ -275,7 +297,7 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
 
                       {/* Status */}
                       <td className="px-4 py-3 text-center">
-                        <StatusBadge status={row.status} />
+                        <StatusBadge status={row.status} effectiveStatus={row.effectiveStatus} />
                       </td>
 
                       {/* Applicants */}
@@ -339,7 +361,7 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
                             <Calendar className="w-3 h-3" />
                             {fmt(row.completionDate)}
                           </span>
-                          {row.completionDate && new Date(row.completionDate) < new Date() && row.status !== 'completed' && (
+                          {isPastCalendarDay(row.completionDate) && row.effectiveStatus !== 'completed' && (
                             <span className="text-[10px] text-status-danger">Overdue</span>
                           )}
                         </div>

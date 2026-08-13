@@ -80,6 +80,17 @@ const STATUS_CONFIG: Record<string, { label: string; badge: string; bar: string 
   completed: { label: 'Closed',   badge: 'bg-secondary text-secondary-foreground border border-border',              bar: 'bg-secondary-foreground/50' },
   denied:    { label: 'Rejected', badge: 'bg-destructive/10 text-destructive border border-destructive/25',          bar: 'bg-destructive' },
   expired:   { label: 'Expired',  badge: 'bg-muted/60 text-muted-foreground/70 border border-border/60',            bar: 'bg-muted-foreground/20' },
+  suspended: { label: 'Suspended', badge: 'bg-destructive/10 text-destructive border border-destructive/25',         bar: 'bg-destructive' },
+}
+// The backend's corrected lifecycle stage (computeEffectiveBountyState) uses a different
+// vocabulary than this file's legacy 5 buckets — map it down so a refund-halted or
+// nobody-ever-hired bounty reads as "Expired" here instead of a stale "Live".
+const EFFECTIVE_TO_LEGACY: Record<string, string> = {
+  in_review: 'pending', rejected: 'denied', open: 'approved', in_progress: 'approved',
+  closed_no_hire: 'expired', completed: 'completed', suspended: 'suspended',
+}
+function effectiveOrRawStatus(b: { status?: string; effectiveStatus?: string }): string {
+  return (b.effectiveStatus && EFFECTIVE_TO_LEGACY[b.effectiveStatus]) || b.status || ''
 }
 function getStatus(s: string) {
   return STATUS_CONFIG[s?.toLowerCase()] ?? {
@@ -95,9 +106,9 @@ const STAT_COLORS = ['text-primary', 'text-muted-foreground', 'text-primary', 't
 
 const BountyStats = React.memo(({ bounties, totalDocs }: { bounties: any[]; totalDocs: number }) => {
   const { live, draft, closed, totalReward } = useMemo(() => ({
-    live:        bounties.filter(b => b.status === 'approved').length,
-    draft:       bounties.filter(b => b.status === 'pending').length,
-    closed:      bounties.filter(b => b.status === 'completed').length,
+    live:        bounties.filter(b => effectiveOrRawStatus(b) === 'approved').length,
+    draft:       bounties.filter(b => effectiveOrRawStatus(b) === 'pending').length,
+    closed:      bounties.filter(b => effectiveOrRawStatus(b) === 'completed').length,
     totalReward: bounties.reduce((s, b) => s + (b.estimatedPrice || 0), 0),
   }), [bounties])
 
@@ -185,6 +196,7 @@ const BountyToolbar = React.memo(({
               <SelectItem value="completed">Closed</SelectItem>
               <SelectItem value="denied">Rejected</SelectItem>
               <SelectItem value="expired">Expired</SelectItem>
+              <SelectItem value="suspended">Suspended</SelectItem>
             </SelectContent>
           </Select>
 
@@ -309,7 +321,7 @@ const BountyCard = React.memo<{
   const [loading, setLoading] = useState(false)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
 
-  const cfg     = useMemo(() => getStatus(data.status), [data.status])
+  const cfg     = useMemo(() => getStatus(effectiveOrRawStatus(data)), [data.status, data.effectiveStatus])
   const timeAgo = useMemo(() => timeAgoFromDate(data.createdAt), [data.createdAt])
   const deadline = useMemo(
     () => formatDeadline(data.completionDate || data.applyExpireDate),
@@ -587,7 +599,7 @@ const BountyList: React.FC<BountyListProps> = ({
 
   const filteredBounties = useMemo(() => {
     let list = [...bountyData]
-    if (statusFilter !== 'all') list = list.filter(b => b.status === statusFilter)
+    if (statusFilter !== 'all') list = list.filter(b => effectiveOrRawStatus(b) === statusFilter)
     if (search.trim()) {
       const q = search.toLowerCase()
       list = list.filter(b =>

@@ -30,16 +30,19 @@ function timeAgo(dateStr: string): string {
   return 'Today'
 }
 
-function getStatusConfig(status: string, isExpired: boolean) {
-  if (isExpired && status !== 'completed') {
-    return { label: 'Expired', cls: 'bg-muted/60 text-muted-foreground border-border/60', dot: 'bg-muted-foreground/50', bar: 'bg-muted-foreground/20' }
-  }
+// `status` here is the CORRECTED lifecycle label the backend already derived
+// (computeEffectiveBountyState via getAllBounty.ts/top.ts) — trust it directly rather than
+// re-deriving "expired" locally from completionDate alone, which can't see a refund-halted
+// or nobody-ever-hired bounty (closed for reasons unrelated to the deadline).
+function getStatusConfig(status: string) {
   const map: Record<string, { label: string; cls: string; dot: string; bar: string }> = {
-    approved:    { label: 'Live',        cls: 'bg-primary/10 text-primary border-primary/25',             dot: 'bg-primary',                 bar: 'bg-primary' },
+    open:        { label: 'Live',        cls: 'bg-primary/10 text-primary border-primary/25',             dot: 'bg-primary',                 bar: 'bg-primary' },
     in_progress: { label: 'In Progress', cls: 'bg-status-warning/10 text-status-warning border-status-warning/25', dot: 'bg-status-warning',  bar: 'bg-status-warning' },
     completed:   { label: 'Closed',      cls: 'bg-secondary text-secondary-foreground border-border',     dot: 'bg-secondary-foreground/50', bar: 'bg-secondary-foreground/40' },
     pending:     { label: 'Draft',       cls: 'bg-muted/80 text-muted-foreground border-border',          dot: 'bg-muted-foreground/30',     bar: 'bg-muted-foreground/20' },
     denied:      { label: 'Rejected',    cls: 'bg-destructive/10 text-destructive border-destructive/25', dot: 'bg-destructive',             bar: 'bg-destructive' },
+    expired:     { label: 'Expired',     cls: 'bg-muted/60 text-muted-foreground border-border/60',       dot: 'bg-muted-foreground/50',     bar: 'bg-muted-foreground/20' },
+    suspended:   { label: 'Suspended',   cls: 'bg-destructive/10 text-destructive border-destructive/25', dot: 'bg-destructive',             bar: 'bg-destructive' },
   }
   return map[status] ?? { label: 'Open', cls: 'bg-primary/10 text-primary border-primary/25', dot: 'bg-primary', bar: 'bg-primary' }
 }
@@ -66,8 +69,8 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
   const isCompleted = bounty?.status === 'completed'
 
   const statusCfg = useMemo(
-    () => getStatusConfig(bounty?.status || 'approved', isExpired),
-    [bounty?.status, isExpired],
+    () => getStatusConfig(bounty?.status || 'open'),
+    [bounty?.status],
   )
 
   const preview = useMemo(() => {

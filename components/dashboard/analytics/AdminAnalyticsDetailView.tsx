@@ -773,18 +773,38 @@ function fmt(date: string | null): string {
   catch { return '—' }
 }
 
-const STATUS_STYLES: Record<string, string> = {
-  approved:  'bg-emerald-500/15 text-emerald-600 border-emerald-500/25',
-  completed: 'bg-blue-500/15 text-blue-600 border-blue-500/25',
-  pending:   'bg-amber-500/15 text-amber-600 border-amber-500/25',
-  denied:    'bg-red-500/15 text-red-500 border-red-500/25',
-  expired:   'bg-muted text-muted-foreground border-border',
+// Keyed on the corrected `effectiveStatus` (see computeEffectiveBountyState on the backend),
+// not the possibly-stale raw `status` — closed_no_hire needs its own label so an admin can
+// tell "refund-halted / never hired" apart from an ordinary date-expired listing.
+const EFFECTIVE_STATUS_STYLES: Record<string, string> = {
+  open:           'bg-emerald-500/15 text-emerald-600 border-emerald-500/25',
+  in_progress:    'bg-emerald-500/15 text-emerald-600 border-emerald-500/25',
+  completed:      'bg-blue-500/15 text-blue-600 border-blue-500/25',
+  in_review:      'bg-amber-500/15 text-amber-600 border-amber-500/25',
+  rejected:       'bg-red-500/15 text-red-500 border-red-500/25',
+  closed_no_hire: 'bg-muted text-muted-foreground border-border',
+  suspended:      'bg-amber-500/15 text-amber-600 border-amber-500/25',
+}
+const EFFECTIVE_STATUS_LABELS: Record<string, string> = {
+  open: 'Live', in_progress: 'Live', completed: 'Completed', in_review: 'Pending',
+  rejected: 'Denied', closed_no_hire: 'Closed (no hire)', suspended: 'Suspended',
 }
 
-function StatusBadge({ status }: { status: string }) {
+function isPastCalendarDay(date: string | null | undefined): boolean {
+  if (!date) return false
+  const d = new Date(date)
+  if (Number.isNaN(d.getTime())) return false
+  const dateOnly = new Date(d.getFullYear(), d.getMonth(), d.getDate())
+  const now = new Date()
+  const todayOnly = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  return todayOnly.getTime() > dateOnly.getTime()
+}
+
+function StatusBadge({ status, effectiveStatus }: { status: string; effectiveStatus?: string }) {
+  const key = effectiveStatus || status
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border capitalize ${STATUS_STYLES[status] ?? STATUS_STYLES.expired}`}>
-      {status}
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${EFFECTIVE_STATUS_STYLES[key] ?? EFFECTIVE_STATUS_STYLES.closed_no_hire}`}>
+      {EFFECTIVE_STATUS_LABELS[key] ?? (status.charAt(0).toUpperCase() + status.slice(1))}
     </span>
   )
 }
@@ -1155,7 +1175,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
                           </div>
                         </td>
                         <td className="px-4 py-3 text-center">
-                          <StatusBadge status={row.status} />
+                          <StatusBadge status={row.status} effectiveStatus={row.effectiveStatus} />
                         </td>
                         <td className="px-4 py-3 text-center">
                           <div className="flex flex-col items-center gap-0.5">
@@ -1215,7 +1235,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
                               <Calendar className="w-3 h-3" />
                               {fmt(row.completionDate)}
                             </span>
-                            {row.completionDate && new Date(row.completionDate) < new Date() && row.status !== 'completed' && (
+                            {isPastCalendarDay(row.completionDate) && row.effectiveStatus !== 'completed' && (
                               <span className="text-[10px] text-red-400">Overdue</span>
                             )}
                           </div>

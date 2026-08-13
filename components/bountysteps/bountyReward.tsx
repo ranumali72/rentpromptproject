@@ -66,9 +66,12 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
   const phases: Phase[] = Array.isArray(bounty.phases) ? bounty.phases : []
   const hasPhases = phases.length > 0
   const sortedPhases = hasPhases ? [...phases].sort((a, b) => a.phaseNumber - b.phaseNumber) : []
-  const nextPhase = hasPhases
-    ? sortedPhases.find((p) => p.status !== 'released' && p.status !== 'refunded') || null
-    : null
+  // First not-yet-released phase — never skips past a refunded one (matches the backend and
+  // BountyMilestones.tsx). Skipping it here previously let this modal try to fund/release
+  // whatever phase came after the halted one, contradicting the backend's rejection of that
+  // exact request.
+  const nextPhase = hasPhases ? sortedPhases.find((p) => p.status !== 'released') || null : null
+  const halted = Boolean(nextPhase && nextPhase.status === 'refunded')
   const allPhasesReleased = hasPhases && !nextPhase
   const targetAmount = hasPhases ? nextPhase?.amount ?? 0 : bounty.estimatedPrice
   // targetAmount is the net payout owed to whoever wins this milestone — funding it actually
@@ -94,7 +97,7 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
     : []
 
   const handleRetryFunding = async () => {
-    if (!nextPhase || isFunding) return
+    if (!nextPhase || isFunding || halted) return
     setIsFunding(true)
     try {
       const res = await fetch(
@@ -109,6 +112,9 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
       const data = await res.json().catch(() => null)
       if (res.ok) {
         toast.success(data?.message || `Milestone ${nextPhase.phaseNumber} funded.`)
+        router.refresh()
+      } else if (data?.code === 'phase_refunded') {
+        toast.error(data?.message || 'This milestone was refunded — progress halted there.')
         router.refresh()
       } else {
         toast.error(data?.message || 'Could not fund this milestone.')
@@ -265,7 +271,13 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
 
   return (
     <div>
-      {canRelease && releaseGateOpen && (
+      {halted && nextPhase && (
+        <div className="absolute bottom-2 right-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted border border-border text-muted-foreground text-xs font-semibold">
+          <ShieldAlert className="h-3.5 w-3.5" />
+          Halted at Milestone {nextPhase.phaseNumber} (refunded) — no later milestone will be funded
+        </div>
+      )}
+      {!halted && canRelease && releaseGateOpen && (
         <Button
           onClick={() => {
             getSubmissionUsers()

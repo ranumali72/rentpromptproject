@@ -99,26 +99,21 @@ function StatRow({
 }
 
 // ── Status config ───────────────────────────────────────────────────────────
-function getStatusConfig(status: string, isExpired: boolean, hasReleasedPhase: boolean) {
-  // 'suspended' bypasses the deadline override the same way 'completed' does — a bounty
-  // under admin review should read as suspended even if its deadline happens to have
-  // passed, not silently relabel itself "Expired" and lose that signal.
-  if (isExpired && status !== 'completed' && status !== 'suspended') {
-    return { label: 'Expired', badge: 'bg-muted/60 text-muted-foreground border border-border/60', dot: 'bg-muted-foreground/50' }
-  }
-  // A released milestone means a team is already locked in and working — applications are
-  // closed at that point (see ApplyBounty.tsx), so this reads "in progress", not "live".
-  if (status === 'approved' && hasReleasedPhase) {
-    return { label: 'In Progress', badge: 'bg-status-warning/10 text-status-warning border border-status-warning/25', dot: 'bg-status-warning' }
-  }
+// Keyed on the corrected lifecycle stage (computeEffectiveBountyState, via
+// bounty.effectiveState) — not raw status re-derived locally, which couldn't see a
+// refund-halted or nobody-ever-hired bounty and could disagree with the list/homepage
+// badges (both of which already use this same single source of truth) for the same bounty.
+function getStatusConfig(lifecycleStage: string) {
   const map: Record<string, { label: string; badge: string; dot: string }> = {
-    approved:  { label: 'Live',      badge: 'bg-primary/10 text-primary border border-primary/25',            dot: 'bg-primary' },
-    completed: { label: 'Completed', badge: 'bg-secondary text-secondary-foreground border border-border',    dot: 'bg-secondary-foreground/50' },
-    pending:   { label: 'Draft',     badge: 'bg-muted/80 text-muted-foreground border border-border',         dot: 'bg-muted-foreground/30' },
-    denied:    { label: 'Rejected',  badge: 'bg-destructive/10 text-destructive border border-destructive/25', dot: 'bg-destructive' },
-    suspended: { label: 'Under Review', badge: 'bg-status-warning/10 text-status-warning border border-status-warning/25', dot: 'bg-status-warning' },
+    open:           { label: 'Live',         badge: 'bg-primary/10 text-primary border border-primary/25',            dot: 'bg-primary' },
+    in_progress:    { label: 'In Progress',  badge: 'bg-status-warning/10 text-status-warning border border-status-warning/25', dot: 'bg-status-warning' },
+    completed:      { label: 'Completed',    badge: 'bg-secondary text-secondary-foreground border border-border',    dot: 'bg-secondary-foreground/50' },
+    in_review:      { label: 'Draft',        badge: 'bg-muted/80 text-muted-foreground border border-border',         dot: 'bg-muted-foreground/30' },
+    rejected:       { label: 'Rejected',     badge: 'bg-destructive/10 text-destructive border border-destructive/25', dot: 'bg-destructive' },
+    suspended:      { label: 'Under Review', badge: 'bg-status-warning/10 text-status-warning border border-status-warning/25', dot: 'bg-status-warning' },
+    closed_no_hire: { label: 'Expired',      badge: 'bg-muted/60 text-muted-foreground border border-border/60',      dot: 'bg-muted-foreground/50' },
   }
-  return map[status] ?? { label: status, badge: 'bg-muted text-muted-foreground border border-border', dot: 'bg-muted-foreground/30' }
+  return map[lifecycleStage] ?? { label: 'Open', badge: 'bg-primary/10 text-primary border border-primary/25', dot: 'bg-primary' }
 }
 
 // ── Page ────────────────────────────────────────────────────────────────────
@@ -170,9 +165,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const applicantsCount   = bounty.applicantStats?.total || 0
   const isApplicantsLimitReached = applicantsCount >= (bounty.applicantsLimit as number)
 
-  const hasReleasedPhase =
-    Array.isArray(bounty.phases) && (bounty.phases as any[]).some((p: any) => p.status === 'released')
-  const statusCfg = getStatusConfig(bounty.status, isExpired, hasReleasedPhase)
+  const statusCfg = getStatusConfig(bounty.effectiveState?.lifecycleStage || 'open')
 
   const postedAgo = (() => {
     const created = new Date(bounty.createdAt as any)
@@ -201,9 +194,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const sortedPhases = Array.isArray(bounty.phases)
     ? [...(bounty.phases as any[])].sort((a: any, b: any) => (a.phaseNumber ?? 0) - (b.phaseNumber ?? 0))
     : []
-  const nextPhase = sortedPhases.find((p: any) => p?.status !== 'released' && p?.status !== 'refunded')
+  // First not-yet-released phase — never skips past a refunded one (matches the backend).
+  const nextPhase = sortedPhases.find((p: any) => p?.status !== 'released')
+  const isHalted = nextPhase?.status === 'refunded'
   const showUnfundedWarning =
     isApprovedApplicant && sortedPhases.length > 1 && nextPhase?.status === 'pending'
+  const showHaltedNotice = isApprovedApplicant && sortedPhases.length > 1 && isHalted
 
   return (
     <Container>
@@ -212,7 +208,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
         bountyId={bounty.id}
         bountySlug={bounty.slug}
         bountyTitle={bounty.title}
-        bountyStatus={bounty.status}
+        bountyStatus={bounty.effectiveState?.lifecycleStage || bounty.status}
         estimatedPrice={bounty.estimatedPrice}
         isOwner={!!isOwner}
       />
@@ -229,6 +225,20 @@ const Page = async ({ params: { slug } }: PageProps) => {
         <BackButton fallbackUrl="/bounties" />
       </div>
 
+      {/* Halted notice — progress permanently stopped at a refunded milestone. */}
+      {showHaltedNotice && nextPhase && (
+        <div className="mb-5 rounded-2xl border-2 border-border bg-muted/40 px-4 sm:px-5 py-3.5 sm:py-4 flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-muted-foreground flex-shrink-0 mt-0.5" />
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-foreground">
+              Milestone {nextPhase.phaseNumber} was refunded — progress halted here
+            </p>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
+              This bounty's progress stopped at Milestone {nextPhase.phaseNumber}. No later milestone will be funded or accept submissions.
+            </p>
+          </div>
+        </div>
+      )}
       {/* Unfunded-milestone warning — owner and applicant versions are mutually exclusive. */}
       {showUnfundedWarning && nextPhase && (
         <div className="mb-5 rounded-2xl border-2 border-status-warning/40 bg-status-warning/10 px-4 sm:px-5 py-3.5 sm:py-4 flex items-start gap-3">

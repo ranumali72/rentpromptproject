@@ -107,6 +107,7 @@ function BountyResultClient() {
                 const statusLabel =
                   phase.status === 'released' ? 'Released'
                   : phase.status === 'escrowed' ? 'Funded now'
+                  : phase.status === 'refunded' ? 'Refunded'
                   : 'On hold'
                 const statusClass =
                   phase.status === 'released' ? 'bg-status-success/15 text-status-success'

@@ -92,7 +92,8 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
 
   // Inside a Radix DialogTrigger — preventDefault() stops it from also opening the Apply dialog.
   const message = async (e?: React.MouseEvent) => {
-    if (isApplicantsLimitReached || (hasReleasedPhase && !isApplied)) return
+    // A reapply resets an existing slot in place, so the limit check must not block it.
+    if ((isApplicantsLimitReached && !canReapplyNow) || (applicationsClosed && !isApplied)) return
 
     const currentDate = new Date()
     const bountyDate = new Date(bounty.completionDate)
@@ -106,7 +107,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
       return
     }
 
-    if (isApplied) {
+    if (isApplied && !canReapplyNow) {
       toast.error('Already Applied')
       setDialogOpen(false)
       return
@@ -262,15 +263,18 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
   const isApplyExpired = today > applyExpireDay
   const isCompleted = bounty.status === 'completed' && today > completionDay
   const isExpired = today > completionDay
-  // A released milestone means a team is already locked in and working — applications
-  // close at that point rather than staying open until every milestone is paid out.
+  // Released = a team is already locked in; refunded = progress halted — either closes applications.
   const hasReleasedPhase =
     Array.isArray(bounty.phases) && bounty.phases.some((p: any) => p.status === 'released')
+  const isHalted =
+    Array.isArray(bounty.phases) && bounty.phases.some((p: any) => p.status === 'refunded')
+  const applicationsClosed = hasReleasedPhase || isHalted
   const closeModal = () => setISDialogOpen(false)
 
-  const myApplicantStatus = isApplied
-    ? bounty?.applicants?.find((a: any) => a.userId === user?.id)?.applicantStatus
-    : null
+  const myApplicant = isApplied ? bounty?.applicants?.find((a: any) => a.userId === user?.id) : null
+  const myApplicantStatus = myApplicant?.applicantStatus ?? null
+  // Defaults true, matching the backend schema default.
+  const canReapplyNow = myApplicantStatus === 'rejected' && myApplicant?.canReapply !== false
 
   const appliedButtonClass =
     myApplicantStatus === 'approved'
@@ -321,17 +325,17 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
                         onClick={(e) => message(e)}
                         variant="default"
                         className={`font-semibold py-2 px-4 rounded-xl text-xs sm:text-sm w-full transition-all duration-200 shadow-sm ${
-                          isApplied
+                          isApplied && !canReapplyNow
                             ? appliedButtonClass
                             : 'bg-primary hover:bg-primary/90 text-primary-foreground hover:scale-105 active:scale-95'
                         }`}
-                        disabled={loading || isApplied || isApplicantsLimitReached || hasReleasedPhase}
+                        disabled={loading || (isApplied && !canReapplyNow) || (isApplicantsLimitReached && !canReapplyNow) || applicationsClosed}
                       >
-                        {isApplied ? (
+                        {isApplied && !canReapplyNow ? (
                           myApplicantStatus === 'approved' ? 'Accepted'
                           : myApplicantStatus === 'rejected' ? 'Rejected'
                           : 'Pending'
-                        ) : (
+                        ) : canReapplyNow ? 'Reapply' : (
                           'Apply'
                         )}
                       </Button>
@@ -345,9 +349,11 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
                     </p>
                   )}
 
-                  {hasReleasedPhase && !isApplied && !isApplicantsLimitReached && (
+                  {applicationsClosed && !isApplied && !isApplicantsLimitReached && (
                     <p className="text-xs text-status-warning leading-snug">
-                      This bounty already has a released milestone — applications are closed.
+                      {isHalted
+                        ? 'This bounty\'s progress halted at a refunded milestone — applications are closed.'
+                        : 'This bounty already has a released milestone — applications are closed.'}
                     </p>
                   )}
 

@@ -15,24 +15,38 @@ const CF = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || ''
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
 
+// `status` may be either the legacy raw vocabulary (approved/pending/denied/expired) or the
+// corrected lifecycle vocabulary (open/in_progress/in_review/rejected/closed_no_hire) — both
+// call sites below now send the latter via `effectiveStatus` when available, but this map
+// still covers both so a stale caller never falls through to a wrong "Expired" default.
 function StatusBadge({ status }: { status: string }) {
   const cls: Record<string, string> = {
     approved: 'bg-status-success/15 text-status-success border-status-success/25',
+    open: 'bg-status-success/15 text-status-success border-status-success/25',
+    in_progress: 'bg-status-warning/15 text-status-warning border-status-warning/25',
     completed: 'bg-primary/15 text-primary border-primary/25',
     pending: 'bg-status-warning/15 text-status-warning border-status-warning/25',
+    in_review: 'bg-status-warning/15 text-status-warning border-status-warning/25',
     denied: 'bg-status-danger/15 text-status-danger border-status-danger/25',
-    expired: 'bg-muted text-muted-foreground border-border',
-    accepted: 'bg-status-success/15 text-status-success border-status-success/25',
     rejected: 'bg-status-danger/15 text-status-danger border-status-danger/25',
+    expired: 'bg-muted text-muted-foreground border-border',
+    closed_no_hire: 'bg-muted text-muted-foreground border-border',
+    suspended: 'bg-status-warning/15 text-status-warning border-status-warning/25',
+    accepted: 'bg-status-success/15 text-status-success border-status-success/25',
   }
   const label: Record<string, string> = {
     approved: 'Live',
+    open: 'Live',
+    in_progress: 'In Progress',
     completed: 'Completed',
     pending: 'Pending',
+    in_review: 'Pending',
     denied: 'Denied',
+    rejected: 'Denied',
     expired: 'Expired',
+    closed_no_hire: 'Expired',
+    suspended: 'Suspended',
     accepted: 'Accepted',
-    rejected: 'Rejected',
   }
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${cls[status] ?? cls.expired}`}>
@@ -71,7 +85,7 @@ function StatCard({ icon: Icon, label, value, sub, color = 'text-foreground', bg
 interface CreatorStats {
   bountiesCreated: number
   completedOwned: number
-  statusBreakdown: { pending: number; approved: number; completed: number; denied: number; expired: number }
+  statusBreakdown: { pending: number; approved: number; completed: number; denied: number; expired: number; suspended: number }
   totalBurned: number
   pendingRewards: number
   distributedRewards: number
@@ -86,6 +100,7 @@ interface CreatorStats {
     bountyId: string; bountyTitle: string; bountySlug: string; bountyStatus: string
     totalPhases: number; releasedPhases: number; releasedAmount: number
     nextPhaseNumber: number | null; nextPhaseAmount: number | null; remainingAmount: number
+    halted: boolean
   }[]
   totalWins: number
   totalEarned: number
@@ -323,11 +338,13 @@ export const BountyPerformanceTable = ({
                   >
                     {p.bountyTitle}
                   </Link>
-                  <p className="text-xs text-muted-foreground mt-0.5">
+                  <p className={`text-xs mt-0.5 ${p.halted ? 'text-status-danger' : 'text-muted-foreground'}`}>
                     {p.releasedPhases} of {p.totalPhases} milestones paid
-                    {p.nextPhaseNumber
-                      ? ` · next: Milestone ${p.nextPhaseNumber} (${Number(p.nextPhaseAmount || 0).toLocaleString()} J)`
-                      : ' · all milestones paid'}
+                    {p.halted
+                      ? ` · halted at Milestone ${p.nextPhaseNumber} (refunded) — no later milestone will be funded`
+                      : p.nextPhaseNumber
+                        ? ` · next: Milestone ${p.nextPhaseNumber} (${Number(p.nextPhaseAmount || 0).toLocaleString()} J)`
+                        : ' · all milestones paid'}
                   </p>
                 </div>
                 {/* Progress bar */}
@@ -501,7 +518,7 @@ export const BountyPerformanceTable = ({
                         }
                       </td>
                       <td className="p-3 text-center">
-                        <StatusBadge status={b.status} />
+                        <StatusBadge status={b.effectiveStatus || b.status} />
                       </td>
                     </tr>
                   ))}
@@ -630,6 +647,9 @@ export const BountyAdminSection = () => {
                           </span>
                         </td>
                         <td className="p-3 text-center">
+                          {/* getAllBounty.ts already sends the corrected lifecycle-stage
+                              vocabulary as `status` for this endpoint, unlike the stats
+                              endpoint's raw `status` above — no separate field needed here. */}
                           <StatusBadge status={b.status} />
                         </td>
                       </tr>

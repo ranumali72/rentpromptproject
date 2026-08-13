@@ -25,18 +25,19 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({ isOwner, bounty, s
   const router = useRouter()
   const { applicantDecision } = useBountyTracking()
   const [rejectionReason, setRejectionReason] = useState('')
+  const [allowReapply, setAllowReapply] = useState(true)
   const [loading, setLoading] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [loadingType, setLoadingType] = useState<null | 'approved' | 'reject'>(null)
 
-  const handleStatusChange = async (status: 'approved' | 'rejected', reason?: string) => {
+  const handleStatusChange = async (status: 'approved' | 'rejected', reason?: string, canReapply?: boolean) => {
     try {
       setLoadingType(status === 'approved' ? 'approved' : 'reject')
       setLoading(true)
 
       await axios.post(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty?.id}/updateApplicant`,
-        { applicantId: selectedApplicant?.userId, status, rejectionReason: reason },
+        { applicantId: selectedApplicant?.userId, status, rejectionReason: reason, canReapply },
         { withCredentials: true, headers: { 'Content-Type': 'application/json' } },
       )
 
@@ -73,13 +74,14 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({ isOwner, bounty, s
   const closeModal = () => {
     setIsModalOpen(false)
     setRejectionReason('')
+    setAllowReapply(true)
   }
 
   const confirmRejection = async () => {
     try {
       setIsModalOpen(false)
       setLoading(true)
-      await handleStatusChange('rejected', rejectionReason)
+      await handleStatusChange('rejected', rejectionReason, allowReapply)
       closeModal()
     } finally {
       setLoading(false)
@@ -253,6 +255,15 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({ isOwner, bounty, s
               value={rejectionReason}
               onChange={(e) => setRejectionReason(e.target.value)}
             />
+            <label className="flex items-center gap-2 mb-4 text-xs text-muted-foreground cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={allowReapply}
+                onChange={(e) => setAllowReapply(e.target.checked)}
+                className="rounded border-border"
+              />
+              Allow this applicant to re-apply later
+            </label>
             <div className="flex justify-end gap-2.5">
               <button
                 onClick={() => { setIsModalOpen(false); setRejectionReason('') }}

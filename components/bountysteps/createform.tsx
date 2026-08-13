@@ -534,6 +534,8 @@ export default function CreateBountyForm() {
   // array — a transient value flipping the milestone count would disable the very field the
   // creator is typing in, with no way back.
   const [initialPhases, setInitialPhases] = useState<PhaseDraft[]>([])
+  // Mirrors the backend's own floor (beforeChange.ts) — see why a lower limit is rejected.
+  const [approvedApplicantsCount, setApprovedApplicantsCount] = useState(0)
   // Phase cards collapse to a summary by default — a 5-phase bounty otherwise stacks 15+
   // inputs on one screen. Phase 1 starts open since it's the first thing to fill in.
   const [expandedPhases, setExpandedPhases] = useState<Set<number>>(new Set([0]))
@@ -661,6 +663,11 @@ export default function CreateBountyForm() {
         setInitialCompletionDate(b.completionDate ? new Date(b.completionDate).toISOString().split('T')[0] : '')
         setInitialApplyExpireDate(b.applyExpireDate ? new Date(b.applyExpireDate).toISOString().split('T')[0] : '')
         setInitialPrice(Number(b.estimatedPrice) || 0)
+        setApprovedApplicantsCount(
+          Array.isArray(b.applicants)
+            ? b.applicants.filter((a: any) => a.applicantStatus === 'approved').length
+            : 0,
+        )
         setInitialPhases(
           (b.phases || []).map((p: any) => ({
             description: p.description || '',
@@ -852,6 +859,9 @@ export default function CreateBountyForm() {
     if (!formData.applicantsLimit)        e.applicantsLimit = 'Applicants limit is required'
     else if (Number(formData.applicantsLimit) < 1)   e.applicantsLimit = 'Minimum 1 applicant required'
     else if (Number(formData.applicantsLimit) > 100) e.applicantsLimit = 'Applicants limit cannot exceed 100'
+    else if (Number(formData.applicantsLimit) < approvedApplicantsCount) {
+      e.applicantsLimit = `Cannot go below ${approvedApplicantsCount} — that many applicants are already approved`
+    }
     if (formData.phases.length > 1 && formData.phases.some(p => isRichTextEmpty(p.description))) {
       e.phases = 'Every milestone needs a description'
     }
@@ -1343,10 +1353,14 @@ export default function CreateBountyForm() {
                   </TooltipWrapper>
                 </Field>
 
-                <Field label="Applicants Limit" required hint="Max 100." error={errors.applicantsLimit}>
+                <Field
+                  label="Applicants Limit" required
+                  hint={approvedApplicantsCount > 0 ? `Max 100. Can't go below ${approvedApplicantsCount} already-approved.` : 'Max 100.'}
+                  error={errors.applicantsLimit}
+                >
                   <TooltipWrapper isDisabled={isApplicantsLimitLocked} status={formData.status}>
                     <Input
-                      name="applicantsLimit" type="number" min={1} max={100} autoComplete="off"
+                      name="applicantsLimit" type="number" min={Math.max(1, approvedApplicantsCount)} max={100} autoComplete="off"
                       value={formData.applicantsLimit || ''} onChange={handleInput}
                       disabled={isApplicantsLimitLocked} placeholder="e.g. 5"
                       className="h-10 bg-background border-border focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
@@ -1489,8 +1503,18 @@ export default function CreateBountyForm() {
                               Milestone {i + 1}
                             </span>
                             {locked && (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-status-success text-status-success-fg flex-shrink-0">
-                                {formData.phases[i]?.status === 'released' ? 'Paid' : 'Funded'}
+                              <span
+                                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide flex-shrink-0 ${
+                                  formData.phases[i]?.status === 'refunded'
+                                    ? 'bg-muted text-muted-foreground'
+                                    : 'bg-status-success text-status-success-fg'
+                                }`}
+                              >
+                                {formData.phases[i]?.status === 'released'
+                                  ? 'Paid'
+                                  : formData.phases[i]?.status === 'refunded'
+                                    ? 'Refunded'
+                                    : 'Funded'}
                               </span>
                             )}
                             {isComplete ? (
@@ -1516,7 +1540,11 @@ export default function CreateBountyForm() {
                                 required
                                 hint={
                                   locked
-                                    ? `Locked — these joules are already ${formData.phases[i]?.status === 'released' ? 'paid out' : 'held in escrow'}.`
+                                    ? formData.phases[i]?.status === 'released'
+                                      ? 'Locked — these joules have already been paid out.'
+                                      : formData.phases[i]?.status === 'refunded'
+                                        ? 'Locked — these joules were refunded back to your balance, not paid out.'
+                                        : 'Locked — these joules are already held in escrow.'
                                     : `Between ${amountBounds.min.toLocaleString()} and ${amountBounds.max.toLocaleString()} Joules.`
                                 }
                                 error={outOfBand ? `Must be between ${amountBounds.min.toLocaleString()} and ${amountBounds.max.toLocaleString()} Joules.` : ''}

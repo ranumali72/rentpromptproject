@@ -10,6 +10,7 @@ import {
   Maximize,
   RefreshCw,
   ShieldCheck,
+  Undo2,
   Wallet,
   X,
 } from 'lucide-react'
@@ -39,18 +40,20 @@ function formatDate(d?: string) {
 // Shared by the inline card and the fullscreen view so both always read identically;
 // `roomy` just opens up the spacing when there's a whole screen to breathe in.
 function MilestoneTimeline({ rows, roomy = false }: { rows: MilestoneRow[]; roomy?: boolean }) {
-  // The first not-yet-released/refunded phase is "next up" — if IT is still pending
-  // (not escrowed), that's the one actually stuck awaiting funding. Every later phase is
-  // just queued behind it; nothing wrong there yet, so it shouldn't look alarming.
-  const nextUpNumber = rows.find((p) => p.status !== 'released' && p.status !== 'refunded')?.number
+  // First not-yet-released phase — never skips past a refunded one (matches the backend).
+  const blockingNumber = rows.find((p) => p.status !== 'released')?.number
+  const blockingRow = rows.find((p) => p.number === blockingNumber)
+  const haltedAtNumber = blockingRow?.status === 'refunded' ? blockingNumber : undefined
 
   return (
     <ol className={roomy ? 'space-y-0' : 'space-y-0'}>
       {rows.map((phase, i) => {
         const isReleased = phase.status === 'released'
         const isFunded = phase.status === 'escrowed'
-        const isAwaitingFunding = phase.status === 'pending' && phase.number === nextUpNumber
-        const isNotStarted = phase.status === 'pending' && phase.number !== nextUpNumber
+        const isRefunded = phase.status === 'refunded'
+        const isBeyondHalt = haltedAtNumber !== undefined && (phase.number ?? 0) > haltedAtNumber
+        const isAwaitingFunding = phase.status === 'pending' && phase.number === blockingNumber && haltedAtNumber === undefined
+        const isNotStarted = phase.status === 'pending' && phase.number !== blockingNumber && !isBeyondHalt
         const isLast = i === rows.length - 1
 
         return (
@@ -131,6 +134,34 @@ function MilestoneTimeline({ rows, roomy = false }: { rows: MilestoneRow[]; room
                       </TooltipTrigger>
                       <TooltipContent side="top" className="z-[210] max-w-[220px] text-xs">
                         This milestone is queued — it&apos;s funded and unlocked automatically once every milestone before it is released. No action needed yet.
+                      </TooltipContent>
+                    </Tooltip>
+                  )}
+                  {isRefunded && (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-2 py-1 rounded-full bg-muted text-muted-foreground border border-border">
+                      <Undo2 className="w-3 h-3 flex-shrink-0" />
+                      Refunded
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button type="button" className="opacity-70 hover:opacity-100 transition-opacity" aria-label="Why was this milestone refunded?">
+                            <Info className="w-3 h-3 flex-shrink-0" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" className="z-[210] max-w-[220px] text-xs">
+                          This milestone&apos;s joules were returned to the creator — nobody delivered it before its window closed.
+                        </TooltipContent>
+                      </Tooltip>
+                    </span>
+                  )}
+                  {isBeyondHalt && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button type="button" className="text-muted-foreground/60 hover:text-muted-foreground transition-colors" aria-label="This milestone will not be funded">
+                          <Info className="w-3.5 h-3.5" />
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="z-[210] max-w-[220px] text-xs">
+                        This bounty&apos;s progress stopped at Milestone {haltedAtNumber} — this milestone will not be funded.
                       </TooltipContent>
                     </Tooltip>
                   )}
