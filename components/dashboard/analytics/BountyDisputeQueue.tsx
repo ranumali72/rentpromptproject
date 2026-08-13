@@ -1,8 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { AlertTriangle, Clock, CheckCircle2, ExternalLink, ShieldAlert, Loader2, FileText } from 'lucide-react'
+import { AlertTriangle, Clock, CheckCircle2, ExternalLink, ShieldAlert, Loader2, FileText, CalendarClock, Undo2, CircleSlash } from 'lucide-react'
 import Link from 'next/link'
+import { toast } from 'sonner'
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'
 const CF = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || ''
@@ -18,6 +19,7 @@ type Dispute = {
   bountyStatus: string
   completionDate: string | null
   escrowedTotal: number
+  reporterRole: 'applicant' | 'creator'
   applicantUserId: string
   applicantUserName: string | null
   applicantStatus: string | null
@@ -63,6 +65,9 @@ export const BountyDisputeQueue = () => {
   const [filter, setFilter] = useState<'open' | 'resolved'>('open')
   const [expanded, setExpanded] = useState<string | null>(null)
   const [truncated, setTruncated] = useState(false)
+  const [actionKey, setActionKey] = useState<string | null>(null)
+  const [extendingKey, setExtendingKey] = useState<string | null>(null)
+  const [newDueDate, setNewDueDate] = useState('')
 
   const load = useCallback(async () => {
     try {
@@ -86,6 +91,66 @@ export const BountyDisputeQueue = () => {
       setIsLoading(false)
     }
   }, [filter])
+
+  const postAction = useCallback(async (bountyId: string, path: string, body: Record<string, unknown>) => {
+    const res = await fetch(`${BACKEND_URL}/api/bounties/${path}/${bountyId}`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    const json = await res.json().catch(() => null)
+    if (!res.ok || json?.success === false) {
+      throw new Error(json?.message || 'Action failed.')
+    }
+    return json
+  }, [])
+
+  const handleRefund = useCallback(async (d: Dispute, key: string) => {
+    if (!window.confirm(`Refund Milestone ${d.phaseNumber ?? 1} back to the bounty owner? This cannot be undone.`)) return
+    setActionKey(key)
+    try {
+      await postAction(d.bountyId, 'refund-phase', { phaseNumber: d.phaseNumber })
+      toast.success('Milestone refunded.')
+      load()
+    } catch (err: any) {
+      toast.error(err?.message || 'Could not refund this milestone.')
+    } finally {
+      setActionKey(null)
+    }
+  }, [postAction, load])
+
+  const handleExtend = useCallback(async (d: Dispute, key: string) => {
+    if (!newDueDate) return
+    setActionKey(key)
+    try {
+      await postAction(d.bountyId, 'extend-phase-due-date', { phaseNumber: d.phaseNumber ?? 1, newDueDate })
+      toast.success('Due date extended — applicant and owner notified.')
+      setExtendingKey(null)
+      setNewDueDate('')
+      load()
+    } catch (err: any) {
+      toast.error(err?.message || 'Could not extend the due date.')
+    } finally {
+      setActionKey(null)
+    }
+  }, [postAction, load, newDueDate])
+
+  const handleResolveNoAction = useCallback(async (d: Dispute, key: string) => {
+    if (!window.confirm('Resolve this report with no refund? The applicant keeps the milestone as-is.')) return
+    setActionKey(key)
+    try {
+      await postAction(d.bountyId, 'resolve-escalation', {
+        applicantUserId: d.applicantUserId, phaseNumber: d.phaseNumber ?? undefined, reporterRole: d.reporterRole,
+      })
+      toast.success('Escalation resolved.')
+      load()
+    } catch (err: any) {
+      toast.error(err?.message || 'Could not resolve this escalation.')
+    } finally {
+      setActionKey(null)
+    }
+  }, [postAction, load])
 
   useEffect(() => {
     load()
@@ -162,7 +227,9 @@ export const BountyDisputeQueue = () => {
                         {d.bountyTitle}
                       </p>
                       <p className="text-xs text-muted-foreground mt-0.5 truncate">
-                        {d.applicantUserName || d.applicantUserId} reported non-payment
+                        {d.reporterRole === 'creator'
+                          ? `Owner reported ${d.applicantUserName || d.applicantUserId} inactive`
+                          : `${d.applicantUserName || d.applicantUserId} reported non-payment`}
                         {d.phaseNumber ? ` for Phase ${d.phaseNumber}` : ''}
                         {d.totalPhases ? ` of ${d.totalPhases}` : ''}
                       </p>
@@ -262,6 +329,36 @@ export const BountyDisputeQueue = () => {
                         Review &amp; release
                         <ExternalLink className="h-3 w-3" />
                       </Link>
+                      {d.escalationStatus !== 'resolved' && (
+                        <>
+                          {(!d.phaseStatus || d.phaseStatus === 'escrowed') && (
+                            <button
+                              onClick={() => handleRefund(d, key)}
+                              disabled={actionKey === key}
+                              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-status-danger/10 text-status-danger text-xs font-semibold border border-status-danger/25 hover:bg-status-danger/15 transition-colors disabled:opacity-50"
+                            >
+                              <Undo2 className="h-3 w-3" />
+                              Refund
+                            </button>
+                          )}
+                          <button
+                            onClick={() => setExtendingKey(extendingKey === key ? null : key)}
+                            disabled={actionKey === key}
+                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-status-warning/10 text-status-warning text-xs font-semibold border border-status-warning/25 hover:bg-status-warning/15 transition-colors disabled:opacity-50"
+                          >
+                            <CalendarClock className="h-3 w-3" />
+                            Extend due date
+                          </button>
+                          <button
+                            onClick={() => handleResolveNoAction(d, key)}
+                            disabled={actionKey === key}
+                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-muted text-muted-foreground text-xs font-semibold border border-border hover:bg-accent transition-colors disabled:opacity-50"
+                          >
+                            <CircleSlash className="h-3 w-3" />
+                            Resolve — no refund
+                          </button>
+                        </>
+                      )}
                       {age !== null && age >= 7 && (
                         <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-status-danger/10 text-status-danger text-xs font-medium border border-status-danger/25">
                           <AlertTriangle className="h-3 w-3" />
@@ -269,6 +366,24 @@ export const BountyDisputeQueue = () => {
                         </span>
                       )}
                     </div>
+
+                    {extendingKey === key && (
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <input
+                          type="date"
+                          value={newDueDate}
+                          onChange={(e) => setNewDueDate(e.target.value)}
+                          className="h-8 px-2 rounded-lg border border-border bg-background text-xs"
+                        />
+                        <button
+                          onClick={() => handleExtend(d, key)}
+                          disabled={!newDueDate || actionKey === key}
+                          className="inline-flex items-center h-8 px-3 rounded-lg bg-status-warning text-status-warning-fg text-xs font-semibold hover:bg-status-warning/90 transition-colors disabled:opacity-50"
+                        >
+                          Confirm
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

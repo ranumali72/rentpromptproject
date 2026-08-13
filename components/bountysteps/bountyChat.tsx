@@ -1222,9 +1222,20 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     try {
       setLoadingType(status)
       setLoading(true)
+      // The submission the Accept/Reject buttons are actually showing (also what gates
+      // whether those buttons render at all, below). Sent explicitly so the backend decides
+      // THIS phase's submission — without it, the backend falls back to "whichever phase is
+      // bounty-wide active," which can silently be a DIFFERENT applicant's phase once
+      // someone else's release has advanced past this applicant's still-open earlier work.
+      const targetSubmission = selectedApplicant?.finalSubmissions?.find((sub) => sub.status === 'pending')
       const response = await axios.patch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.id}/update-final-submission`,
-        { userId: selectedApplicant?.userId, status, ...(rejectionReason && { rejectionReason }) },
+        {
+          userId: selectedApplicant?.userId,
+          status,
+          ...(rejectionReason && { rejectionReason }),
+          ...(typeof targetSubmission?.phaseNumber === 'number' && { phaseNumber: targetSubmission.phaseNumber }),
+        },
         { withCredentials: true, headers: { 'Content-Type': 'application/json' } },
       )
       if (response.data.success) {
@@ -1236,13 +1247,15 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         // router.refresh() only re-renders server components — selectedApplicant is client
         // state and would keep its stale 'pending' submission, leaving the creator staring
         // at the Accept/Reject buttons after a successful decision (same fix as the
-        // applicant-proposal card's onDecision above).
+        // applicant-proposal card's onDecision above). Matched by reference to the exact
+        // submission just decided, not "whichever's pending" — precise now that a request
+        // can target a specific phase's submission rather than always the first pending one.
         setSelectedApplicant((prev) =>
           prev
             ? {
                 ...prev,
                 finalSubmissions: prev.finalSubmissions?.map((sub) =>
-                  sub.status === 'pending'
+                  sub === targetSubmission
                     ? {
                         ...sub,
                         status,
@@ -1698,6 +1711,20 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                   <File size={14} className="text-primary shrink-0" />
                                   <span className="text-xs text-foreground truncate">{finalSubmissionPreview.filename}</span>
                                 </div>
+                              )}
+                              {/* Note for the reviewer — submissionNotes state already existed and
+                                  was already sent with every submission, but with no input bound
+                                  to it every submission silently went out with notes:'' regardless
+                                  of what the applicant might have wanted to say. */}
+                              {finalSubmissionPreview && (
+                                <textarea
+                                  value={submissionNotes}
+                                  onChange={(e) => setSubmissionNotes(e.target.value)}
+                                  placeholder="Add a note for the reviewer (optional)"
+                                  maxLength={1000}
+                                  rows={2}
+                                  className="w-full resize-none bg-muted/40 border border-border/70 rounded-xl px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 transition-all mb-2"
+                                />
                               )}
                               {/* Input row — same pill style as chat bar */}
                               <div className="flex items-center gap-2 bg-muted/60 border border-border/70 rounded-2xl px-2 py-1 focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 transition-all duration-200">

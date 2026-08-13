@@ -44,17 +44,6 @@ function StatusBadge({ status, effectiveStatus }: { status: string; effectiveSta
   )
 }
 
-// Calendar-day compare, not raw timestamp — a completion date is stored as that day's
-// midnight, so a same-day timestamp compare marks it "overdue" from its own first hour.
-function isPastCalendarDay(date: string | null | undefined): boolean {
-  if (!date) return false
-  const d = new Date(date)
-  if (Number.isNaN(d.getTime())) return false
-  const dateOnly = new Date(d.getFullYear(), d.getMonth(), d.getDate())
-  const now = new Date()
-  const todayOnly = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  return todayOnly.getTime() > dateOnly.getTime()
-}
 
 function fmt(date: string | null): string {
   if (!date) return '—'
@@ -361,7 +350,7 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
                             <Calendar className="w-3 h-3" />
                             {fmt(row.completionDate)}
                           </span>
-                          {isPastCalendarDay(row.completionDate) && row.effectiveStatus !== 'completed' && (
+                          {row.isOverdue && row.effectiveStatus !== 'completed' && (
                             <span className="text-[10px] text-status-danger">Overdue</span>
                           )}
                         </div>

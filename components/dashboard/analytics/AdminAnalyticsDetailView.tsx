@@ -790,16 +790,6 @@ const EFFECTIVE_STATUS_LABELS: Record<string, string> = {
   rejected: 'Denied', closed_no_hire: 'Closed (no hire)', suspended: 'Suspended',
 }
 
-function isPastCalendarDay(date: string | null | undefined): boolean {
-  if (!date) return false
-  const d = new Date(date)
-  if (Number.isNaN(d.getTime())) return false
-  const dateOnly = new Date(d.getFullYear(), d.getMonth(), d.getDate())
-  const now = new Date()
-  const todayOnly = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  return todayOnly.getTime() > dateOnly.getTime()
-}
-
 function StatusBadge({ status, effectiveStatus }: { status: string; effectiveStatus?: string }) {
   const key = effectiveStatus || status
   return (
@@ -1235,7 +1225,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
                               <Calendar className="w-3 h-3" />
                               {fmt(row.completionDate)}
                             </span>
-                            {isPastCalendarDay(row.completionDate) && row.effectiveStatus !== 'completed' && (
+                            {row.isOverdue && row.effectiveStatus !== 'completed' && (
                               <span className="text-[10px] text-red-400">Overdue</span>
                             )}
                           </div>
