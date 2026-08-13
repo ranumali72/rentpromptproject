@@ -5,13 +5,13 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useAuthModal } from "@/components/Auth/AuthModal";
-import { track } from "@/lib/analytics";
+import { trackCheckoutStarted } from "@/lib/analytics";
+import { attributionPayload } from "@/lib/attribution";
 import PaymentVerifyingOverlay from "@/components/PaymentVerifyingOverlay";
 
 const ProductCheckout = () => {
     const searchParams = useSearchParams();
     const router = useRouter();
-    React.useEffect(() => { track('CHECKOUT_STARTED', { purchase_type: 'product' }) }, []);
     const { openModal } = useAuthModal();
 
     const productId = searchParams.get("productId");
@@ -37,6 +37,79 @@ const ProductCheckout = () => {
 
     const finalAmount = parseFloat(productPrice || "0");
 
+    // One InitiateCheckout per product per session, with real price + content id.
+    React.useEffect(() => {
+        if (!productId) return;
+        trackCheckoutStarted(`product:${productId}`, {
+            purchase_type: 'product',
+            value: finalAmount,
+            item_name: productName ?? undefined,
+            contentIds: [String(productId)],
+        });
+    }, [productId, finalAmount, productName]);
+
+    // Preload the Razorpay SDK on mount so the modal doesn't wait on it later.
+    React.useEffect(() => {
+        loadRazorpayScript();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    // Fallback for when the Razorpay `handler` never fires (e.g. mobile UPI app-switch kills the tab's JS) — reconcile against order status instead of leaving the user stuck.
+    React.useEffect(() => {
+        if (!currentOrderId) return;
+
+        let cancelled = false;
+        let pollTimer: ReturnType<typeof setTimeout> | null = null;
+
+        const redirectToSuccess = () => {
+            const qp = new URLSearchParams({ orderId: String(currentOrderId) });
+            if (productId) qp.set('productId', String(productId));
+            if (userEmail) qp.set('email', String(userEmail));
+            if (productName) qp.set('title', productName);
+            if (finalAmount) qp.set('amount', String(finalAmount));
+            router.push(`/thank-you/product-success?${qp.toString()}`);
+        };
+
+        const poll = async (attemptsLeft: number) => {
+            if (cancelled) return;
+            try {
+                const res = await fetch(
+                    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/product-order-status/${currentOrderId}`
+                );
+                const data = await res.json();
+                // Re-check: `cancelled` may have flipped true while the fetch was in flight.
+                if (cancelled) return;
+                if (data?.paid) {
+                    cancelled = true;
+                    setVerifying(true);
+                    toast.success("Purchase successful!");
+                    redirectToSuccess();
+                    return;
+                }
+            } catch {
+                // A network hiccup right after an app-switch is expected — just retry.
+            }
+            if (attemptsLeft > 1 && !cancelled) {
+                pollTimer = setTimeout(() => poll(attemptsLeft - 1), 2500);
+            }
+        };
+
+        poll(4);
+
+        const onForeground = () => {
+            if (document.visibilityState === "visible") poll(4);
+        };
+        document.addEventListener("visibilitychange", onForeground);
+        window.addEventListener("pageshow", onForeground);
+
+        return () => {
+            cancelled = true;
+            if (pollTimer) clearTimeout(pollTimer);
+            document.removeEventListener("visibilitychange", onForeground);
+            window.removeEventListener("pageshow", onForeground);
+        };
+    }, [currentOrderId, productId, userEmail, productName, finalAmount, router]);
+
     const formatIndianNumber = (number: number | string) => {
         const numStr = number.toString();
         const parts = numStr.split('.');
@@ -55,6 +128,18 @@ const ProductCheckout = () => {
 
     const loadRazorpayScript = () => {
         return new Promise((resolve) => {
+            if ((window as any).Razorpay) {
+                resolve(true);
+                return;
+            }
+            const existing = document.querySelector<HTMLScriptElement>(
+                'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+            );
+            if (existing) {
+                existing.addEventListener("load", () => resolve(true));
+                existing.addEventListener("error", () => resolve(false));
+                return;
+            }
             const script = document.createElement("script");
             script.src = "https://checkout.razorpay.com/v1/checkout.js";
             script.onload = () => resolve(true);
@@ -71,6 +156,9 @@ const ProductCheckout = () => {
             await loadRazorpayScript();
 
             let orderId = currentOrderId;
+            // Set when create-product-order already created the Razorpay intent
+            // inline — skips the separate init-product-razorpay round trip below.
+            let initData: any = null;
 
             if (!orderId) {
                 // Create product order when user clicks "Pay with Razorpay"
@@ -85,6 +173,8 @@ const ProductCheckout = () => {
                             email: userEmail,
                             phone: userPhone,
                             enrollmentId: enrollmentIdParam,
+                            // Which ad/campaign brought this buyer — see lib/attribution.ts.
+                            ...attributionPayload(),
                         }),
                     }
                 );
@@ -115,23 +205,30 @@ const ProductCheckout = () => {
                 const nextParams = new URLSearchParams(searchParams.toString());
                 nextParams.set("orderId", orderId as string);
                 router.replace(`/checkout/product?${nextParams.toString()}`);
+
+                if (orderData.razorpay) {
+                    initData = { success: true, ...orderData.razorpay };
+                }
             }
 
-            // Initialize Razorpay payment for paid product
-            const initRes = await fetch(
-                `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/init-product-razorpay/${orderId}`,
-                {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
+            // Retry path (existing orderId), or the inline creation above didn't
+            // return razorpay data — fall back to the standalone endpoint.
+            if (!initData) {
+                const initRes = await fetch(
+                    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/init-product-razorpay/${orderId}`,
+                    {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                    }
+                );
+
+                initData = await initRes.json();
+
+                if (!initRes.ok || !initData.success) {
+                    toast.error("Failed to initialize payment");
+                    setLoading(false);
+                    return;
                 }
-            );
-
-            const initData = await initRes.json();
-
-            if (!initRes.ok || !initData.success) {
-                toast.error("Failed to initialize payment");
-                setLoading(false);
-                return;
             }
 
             const { razorpayOrderId, amount, currency, keyId } = initData;

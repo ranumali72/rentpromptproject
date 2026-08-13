@@ -91,6 +91,26 @@ function getSeedUserFromCookie() {
   }
 }
 
+// Internal QA exclusion, decided on the server so staff addresses never ship in
+// the client bundle. Mirrors isTrackingExcluded() in the backend's meta-capi.ts.
+//
+// Email-only: an earlier version also matched by IP (via next/headers'
+// headers()) to catch QA testing logged out, but that broke every page render
+// locally the moment this function actually ran — reverted rather than spend
+// deploy time debugging a headers()/Suspense interaction in this Next 13.5.11
+// app. The backend's isTrackingExcluded() (utilities/meta-capi.ts) already
+// covers IP for the CAPI Purchase event, which is the metric that actually
+// matters; this only ever protected the far less consequential PageView.
+function isTrackingExcluded(email?: string | null): boolean {
+  if (!email) return false;
+  const list = (raw?: string) =>
+    (raw || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  const e = email.trim().toLowerCase();
+  if (list(process.env.ANALYTICS_EXCLUDED_EMAILS).includes(e)) return true;
+  const domain = e.split("@")[1];
+  return !!domain && list(process.env.ANALYTICS_EXCLUDED_EMAIL_DOMAINS).includes(domain);
+}
+
 export default function RootLayout({
   children,
 }: {
@@ -149,6 +169,12 @@ export default function RootLayout({
         {/* ── Performance: early DNS + connection to Cloudflare R2 CDN ── */}
         <link rel="preconnect" href={process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 ?? "https://testassets.rentprompts.com"} crossOrigin="anonymous" />
         <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 ?? "https://testassets.rentprompts.com"} />
+
+        {/* ── Performance: early connection to Razorpay (checkout script host + payment API) ── */}
+        <link rel="preconnect" href="https://checkout.razorpay.com" />
+        <link rel="dns-prefetch" href="https://checkout.razorpay.com" />
+        <link rel="preconnect" href="https://api.razorpay.com" />
+        <link rel="dns-prefetch" href="https://api.razorpay.com" />
 
         {/* ✅ Organization Schema — real logo (≥112px), description + contactPoint
             for AI entity resolution and Google logo rich result. */}
@@ -243,10 +269,15 @@ export default function RootLayout({
               `}
             </Script>
 
-            {/* ✅ Facebook Pixel with advanced matching */}
-            <MetaPixel email={user?.email} />
           </>
         )}
+
+        {/* ✅ Facebook Pixel with advanced matching — own gate, independent of
+            GA4/GTM/Clarity above. META_TRACKING_ENABLED=true is a local-testing
+            escape hatch that turns Meta on without flipping SERVER_ENV (which
+            would also activate GA4/GTM/PostHog/Clarity). Never set it in prod. */}
+        {(process.env.SERVER_ENV === "prod" || process.env.META_TRACKING_ENABLED === "true") &&
+          !isTrackingExcluded(user?.email) && <MetaPixel email={user?.email} />}
 
       </head>
 

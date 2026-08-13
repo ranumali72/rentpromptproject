@@ -1815,7 +1815,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     const { data: coursesData, fetchNextPage: fetchCourses, hasNextPage: hasNextCourses, isLoading: coursesLoading, isFetchingNextPage: isFetchingCoursesNext } = useAnalyticsList('courses', 20, { enabled: activeTab === 'courses', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: workshopsData, fetchNextPage: fetchWorkshops, hasNextPage: hasNextWorkshops, isLoading: workshopsLoading, isFetchingNextPage: isFetchingWorkshopsNext } = useAnalyticsList('workshops', 20, { enabled: activeTab === 'workshops', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: blogsData, fetchNextPage: fetchBlogs, hasNextPage: hasNextBlogs, isLoading: blogsLoading, isFetchingNextPage: isFetchingBlogsNext } = useAnalyticsList('blogs', 20, { enabled: activeTab === 'blogs', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: contactQueriesData, fetchNextPage: fetchContactQueries, hasNextPage: hasNextContactQueries, isLoading: contactQueriesLoading, isFetchingNextPage: isFetchingContactQueriesNext } = useAnalyticsList('contact_queries', 20, { enabled: activeTab === 'contact_queries', mode: 'admin', range: dateRange })
+    const { data: contactQueriesData, fetchNextPage: fetchContactQueries, hasNextPage: hasNextContactQueries, isLoading: contactQueriesLoading, isFetchingNextPage: isFetchingContactQueriesNext, refetch: refetchContactQueries } = useAnalyticsList('contact_queries', 20, { enabled: activeTab === 'contact_queries', mode: 'admin', range: dateRange })
 
 
     useEffect(() => {
@@ -1903,6 +1903,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                         <TableHead className="w-[120px] min-w-[120px]">Date</TableHead>
                                         <TableHead className="w-[250px] min-w-[250px]">User / Email</TableHead>
                                         <TableHead>Query</TableHead>
+                                        <TableHead className="w-[90px]">Status</TableHead>
                                         <TableHead className="text-right w-[100px]">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
@@ -1913,12 +1914,13 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                                 <TableCell><Skeleton className="h-4 w-24 bg-slate-200 dark:bg-slate-700" /></TableCell>
                                                 <TableCell><Skeleton className="h-4 w-40 bg-slate-200 dark:bg-slate-700" /></TableCell>
                                                 <TableCell><Skeleton className="h-4 w-60 bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-16 bg-slate-200 dark:bg-slate-700" /></TableCell>
                                                 <TableCell><Skeleton className="h-8 w-16 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
                                             </TableRow>
                                         ))
                                     ) : (!queries || queries.length === 0) ? (
                                         <TableRow>
-                                            <TableCell colSpan={4} className="h-64 text-center text-muted-foreground">
+                                            <TableCell colSpan={5} className="h-64 text-center text-muted-foreground">
                                                 No inquiries found for this period.
                                             </TableCell>
                                         </TableRow>
@@ -1941,9 +1943,18 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                                     {q.query}
                                                 </div>
                                                 </TableCell>
+                                                <TableCell className="align-top">
+                                                    {q.status === 'replied' ? (
+                                                        <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded whitespace-nowrap">Replied</span>
+                                                    ) : q.status === 'resolved' ? (
+                                                        <span className="text-[10px] font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded whitespace-nowrap">Resolved</span>
+                                                    ) : (
+                                                        <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded whitespace-nowrap">Open</span>
+                                                    )}
+                                                </TableCell>
                                                 <TableCell className="text-right align-top">
-                                                     <Button 
-                                                        variant="outline" 
+                                                     <Button
+                                                        variant="outline"
                                                         size="sm"
                                                         onClick={() => {
                                                             setSelectedContact(q)
@@ -1958,7 +1969,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                     )}
                                     {(hasNextContactQueries || isFetchingContactQueriesNext) && (
                                         <TableRow>
-                                            <TableCell colSpan={4} className="text-center py-4">
+                                            <TableCell colSpan={5} className="text-center py-4">
                                                 <Button 
                                                     variant="ghost" 
                                                     onClick={() => fetchContactQueries()} 
@@ -1995,10 +2006,13 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                     isOpen={replyModalOpen}
                     onClose={() => setReplyModalOpen(false)}
                     defaultEmail={selectedContact?.email}
+                    onSent={() => refetchContactQueries()}
                     replyContext={selectedContact ? {
+                        id: selectedContact.id,
                         name: selectedContact.userName,
                         query: selectedContact.query,
-                        date: selectedContact.createdAt
+                        date: selectedContact.createdAt,
+                        category: selectedContact.category
                     } : undefined}
                 />
 

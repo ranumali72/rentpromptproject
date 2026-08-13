@@ -170,11 +170,13 @@ const WorkshopSuccessPage = () => {
 
       trackVerifiedPurchase('workshop', finalOrderId);
 
-      // Workshop-specific custom Pixel event (kept for existing Meta funnels).
+      // Custom event kept for existing Meta funnels. content_ids is the shared
+      // catalogue id, not the Payload id — the raw id showed up in Commerce
+      // Manager as an unmatched content ID.
       if (typeof window !== 'undefined' && (window as any).fbq) {
         (window as any).fbq('trackCustom', 'WorkshopPurchaseSuccess', {
           content_name: workshopTitle,
-          content_ids: workshopIdParam ? [workshopIdParam] : [],
+          content_ids: ['workshop_ai_income_2hr'],
           currency: 'INR',
           value: value,
           order_id: finalOrderId,
