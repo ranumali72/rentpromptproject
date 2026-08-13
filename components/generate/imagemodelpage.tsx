@@ -18,6 +18,7 @@ import {
 import { useParams, useRouter } from "next/navigation";
 import ModelSettings from "@/components/ModelSettings";
 import { track } from "@/lib/analytics";
+import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import ImageUploader from "@/components/ui/ImageUploader";
 import VideoUploader from "@/components/ui/VideoUploader";
 import AudioUploader from "@/components/ui/AudioUploader";
@@ -463,6 +464,46 @@ const ImageModelDetails = () => {
     fetchModel();
   }, [slug, type]);
 
+  /**
+   * Poll an ASYNC image generation to completion.
+   *
+   * Most image providers stream the result back over SSE in the same request,
+   * but task-based providers (Kie) accept the job and return only a task id —
+   * image, not just video, is async there. Without this the JSON branch below
+   * would stringify `{ async: true, predictionId }` straight into the output.
+   *
+   * Config mirrors the video/audio pollers, with a shorter budget: images finish
+   * in seconds-to-a-minute, not ten minutes.
+   */
+  const pollForImage = async (
+    predictionId: string,
+  ): Promise<{ url: string; urls: string[] } | null> => {
+    const outcome = await pollPrediction({
+      baseUrl: process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL as string,
+      predictionId,
+      intervalMs: 3000,
+      maxAttempts: 100, // 5 mins at 3s intervals
+      sendJsonContentType: true,
+      stopOnHttp404: true,
+      swallowNetworkErrors: true,
+      failedStatuses: ["failed", "error", "canceled", "cancelled"],
+    });
+
+    if (!outcome.ok) {
+      if (outcome.reason === "failed" && outcome.error) {
+        toast.error(outcome.error, { duration: 8000 });
+      } else if (outcome.reason === "timedOut") {
+        toast.error(
+          "This generation is taking longer than expected. Check your assets in a few minutes.",
+        );
+      }
+      return null;
+    }
+
+    const url = outcome.url as string;
+    return { url, urls: outcome.urls?.length ? outcome.urls : [url] };
+  };
+
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setOutput("");
@@ -625,7 +666,25 @@ const ImageModelDetails = () => {
 
       if (contentType && contentType.includes("application/json")) {
         const responseData = await response.json();
-        if (responseData.success) {
+
+        // ── ASYNC (task-based) image providers ───────────────────────────────
+        // Kie accepts the job and returns a task id instead of the image, so the
+        // result has to be polled. Handled before the generic JSON branch below,
+        // which would otherwise JSON.stringify the envelope into the <img> src.
+        // Falls through to the shared success path so the balance refresh and
+        // saved-form cleanup still run, exactly as for a synchronous run.
+        if (responseData.async && responseData.predictionId) {
+          const polled = await pollForImage(responseData.predictionId);
+          if (!polled) {
+            setSpinLoading(false);
+            return;
+          }
+          setOutputs(polled.urls);
+          setOutput(polled.url);
+          setSelectedOutputIndex(0);
+          generationSuccess = true;
+          setSpinLoading(false);
+        } else if (responseData.success) {
           let finalOutput = "";
           if (typeof responseData.data === "string")
             finalOutput = responseData.data;

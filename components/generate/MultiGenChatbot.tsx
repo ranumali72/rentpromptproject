@@ -55,6 +55,7 @@ import {
   Menu,
   FileText,
   CheckCircle2,
+  History,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -1667,41 +1668,48 @@ export const MultiGenChatbot = ({
 
     const selModel = selectedModel as any;
 
+    // This is a UX pre-flight only — the server re-checks the balance
+    // authoritatively before it spends anything (runModel / runModelStream). So
+    // it must never invent a price: a guessed cost can block a run the server
+    // would happily allow, which is worse than letting the server reject it with
+    // its real number. Where the model declares no price for the active
+    // modality, `estimatedCost` stays 0 and we defer to the server.
+    const flatCost = Number(selModel.cost) || 0;
+
     if (activeTab === "text") {
-      // TEXT: Check if within free tier (100K tokens) and verified
+      // TEXT: free while within the shared 100K-token allowance.
       if (isVerified && freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT) {
-        // User still has free tokens - no charge
         useFreeTier = true;
         estimatedCost = 0;
       } else {
-        // Free tier exhausted - check balance
-        const inputTokenRate = selModel.inputTokenRate || 0;
-        estimatedCost = inputTokenRate * 0.35; // ~350 tokens estimate
-        if (estimatedCost < 0.5) estimatedCost = 0.5;
+        const inputTokenRate = Number(selModel.inputTokenRate) || 0;
+        // Token-priced models bill on actual usage, so this is only a floor to
+        // catch an empty wallet — not a quote.
+        estimatedCost = inputTokenRate > 0 ? Math.max(inputTokenRate * 0.35, 0.5) : flatCost;
       }
     } else if (activeTab === "image") {
-      // IMAGE: First 2 are free for verified users, then pay per image
+      // IMAGE: first 2 free, then per-image.
       if (isVerified && freeImageGenerationsUsed < FREE_IMAGE_LIMIT) {
-        // User still has free images - no charge
         useFreeTier = true;
         estimatedCost = 0;
       } else {
-        // Free tier exhausted - check balance
-        estimatedCost = selModel.baseImageRate || selModel.cost || 5;
+        estimatedCost = Number(selModel.baseImageRate) || flatCost;
       }
     } else if (activeTab === "video") {
-      // VIDEO: Check for 8 seconds cost
-      const costPerSecond = selModel.costPerSecond || 1;
-      estimatedCost = costPerSecond * 8; // 8 seconds minimum check
+      const costPerSecond = Number(selModel.costPerSecond) || 0;
+      // 8s is the shortest run worth pre-checking; with no per-second rate the
+      // model is flat-priced (or unpriced), so use that instead of a made-up rate.
+      estimatedCost = costPerSecond > 0 ? costPerSecond * 8 : flatCost;
     } else if (activeTab === "audio") {
-      // AUDIO: Check for 10 seconds cost
-      const costPerSecond = selModel.costPerSecond || 1;
-      estimatedCost = costPerSecond * 10; // 10 seconds minimum check
+      const costPerSecond = Number(selModel.costPerSecond) || 0;
+      estimatedCost = costPerSecond > 0 ? costPerSecond * 10 : flatCost;
     }
 
-    // Check if model is truly free (no cost and no rates)
+    // A model with no flat cost and no rates is free. `!selModel.cost` rather
+    // than `=== 0`, so a model whose cost field is absent from the payload counts
+    // as free instead of falling through as "priced but unknown".
     const isTrulyFree =
-      selModel.cost === 0 &&
+      !selModel.cost &&
       !selModel.inputTokenRate &&
       !selModel.outputTokenRate &&
       !selModel.baseImageRate &&
@@ -1713,6 +1721,26 @@ export const MultiGenChatbot = ({
 
     // Only check balance if not using free tier and model has cost
     if (!useFreeTier && estimatedCost > 0 && userBalance < estimatedCost) {
+      // Log the inputs to this decision. Blocking a generation before the
+      // request is even sent is indistinguishable from a broken model at the
+      // UI, so the reason has to be inspectable rather than inferred.
+      console.warn("[Generate] Blocked by client-side balance pre-flight", {
+        model: selectedModel?.name,
+        modelType: selModel.type,
+        activeTab,
+        userBalance,
+        estimatedCost,
+        isVerified,
+        freeTextTokensUsed,
+        freeImageGenerationsUsed,
+        pricing: {
+          cost: selModel.cost,
+          baseImageRate: selModel.baseImageRate,
+          inputTokenRate: selModel.inputTokenRate,
+          outputTokenRate: selModel.outputTokenRate,
+          costPerSecond: selModel.costPerSecond,
+        },
+      });
       toast.error("You have insufficient balance, please recharge");
       setTimeout(() => {
         router.push("/pricing");
@@ -2287,11 +2315,20 @@ export const MultiGenChatbot = ({
           const json = await response.json();
 
           if (json.async && json.predictionId) {
-            toast.info("Generating video... this may take a few minutes.");
+            // Async is no longer video-only: Kie runs image and audio generation
+            // as tasks too, so the copy has to follow the active modality rather
+            // than always claiming a video is on the way.
+            const asyncLabel =
+              activeTab === "image"
+                ? "Generating image"
+                : activeTab === "audio"
+                  ? "Generating audio"
+                  : "Generating video";
+            toast.info(`${asyncLabel}... this may take a few minutes.`);
 
-            // Poll until video is ready — via the shared poller. Wait-first 5s × 120,
+            // Poll until the asset is ready — via the shared poller. Wait-first 5s × 120,
             // parse the body unconditionally, swallow network errors, and respect
-            // cancellation. Behaviour identical to the previous inline loop.
+            // cancellation.
             const outcome = await pollPrediction({
               baseUrl: process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL as string,
               predictionId: json.predictionId,
@@ -2304,10 +2341,18 @@ export const MultiGenChatbot = ({
             });
 
             let polledUrl: string | null = null;
+            let polledUrls: string[] = [];
             if (outcome.ok) {
               polledUrl = outcome.url ?? null;
+              // Multi-output runs (Kie returns every asset in `resultUrls`) come
+              // back as a list; single-output providers omit it.
+              polledUrls = outcome.urls?.length
+                ? outcome.urls
+                : polledUrl
+                  ? [polledUrl]
+                  : [];
             } else if (outcome.reason === "failed") {
-              toast.error(outcome.error || "Video generation failed.");
+              toast.error(outcome.error || `${asyncLabel} failed.`);
               setIsGenerating(false);
               if (backgroundGenIdRef.current) {
                 failBackgroundGeneration(
@@ -2320,7 +2365,7 @@ export const MultiGenChatbot = ({
 
             if (!polledUrl) {
               if (!isCancelledRef.current) {
-                toast.error("Video generation timed out. Please try again.");
+                toast.error(`${asyncLabel} timed out. Please try again.`);
               }
               setIsGenerating(false);
               if (backgroundGenIdRef.current) {
@@ -2334,6 +2379,8 @@ export const MultiGenChatbot = ({
 
             permanentUrl = polledUrl;
             previewUrl = polledUrl;
+            permanentUrls = polledUrls;
+            previewUrls = polledUrls;
             assistantMessage = {
               role: "assistant",
               content: permanentUrl,
@@ -2343,6 +2390,9 @@ export const MultiGenChatbot = ({
               outputFormat:
                 modelSettings?.output_format ||
                 getDefaultOutputFormat(selectedModel),
+              // Same convention as the streaming path: only attach the list when
+              // there is genuinely more than one asset to show.
+              ...(polledUrls.length > 1 && { contentUrls: polledUrls }),
             };
             setMessages((prev) => [...prev, assistantMessage!]);
             setIsGenerating(false);
@@ -3280,7 +3330,17 @@ export const MultiGenChatbot = ({
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
         {/* Mobile Free tier pill — above the input */}
-        <div className="flex md:hidden justify-center w-full mb-3 pointer-events-auto min-h-[28px]">
+        <div className="relative flex md:hidden justify-center w-full mb-3 pointer-events-auto min-h-[28px]">
+          {checkUser?.id && (
+            <Link
+              href="/generate/ai-chat"
+              aria-label="Chat History"
+              title="Chat History"
+              className="group/history absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center h-9 w-9 rounded-xl bg-gradient-to-br from-violet-500/20 via-primary/15 to-white/5 border border-white/10 backdrop-blur-xl shadow-[0_4px_16px_-4px_rgba(139,92,246,0.4)] transition-all duration-300 hover:border-violet-400/40 hover:shadow-[0_0_18px_-2px_rgba(139,92,246,0.65)] active:scale-95"
+            >
+              <History className="h-4 w-4 text-violet-300 transition-colors duration-300 group-hover/history:text-foreground" />
+            </Link>
+          )}
           {checkUser &&
             checkUser?.isVerified &&
             ((activeTab === "text" &&
@@ -3313,7 +3373,24 @@ export const MultiGenChatbot = ({
               </div>
             )}
         </div>
-        <ChatInputArea {...chatInputAreaProps} className="mb-4 md:mb-0" />
+        <div className="flex items-center justify-center gap-3 w-full max-w-[56rem] mx-auto">
+          <ChatInputArea
+            {...chatInputAreaProps}
+            className="mb-4 md:mb-0 max-w-none mx-0 flex-1 min-w-0"
+          />
+          {checkUser?.id && (
+            <Link
+              href="/generate/ai-chat"
+              aria-label="Chat History"
+              className="group/history hidden md:flex shrink-0 items-center gap-2 mb-4 md:mb-0 h-11 px-4 rounded-2xl bg-gradient-to-br from-violet-500/15 via-primary/10 to-white/5 border border-white/10 backdrop-blur-2xl shadow-[0_8px_24px_-6px_rgba(139,92,246,0.35)] transition-all duration-300 hover:border-violet-400/40 hover:shadow-[0_0_28px_-4px_rgba(139,92,246,0.6)] hover:-translate-y-0.5 active:scale-95"
+            >
+              <History className="h-4 w-4 text-violet-300 transition-colors duration-300 group-hover/history:text-violet-200 shrink-0" />
+              <span className="text-sm font-medium text-muted-foreground whitespace-nowrap transition-colors duration-300 group-hover/history:text-foreground">
+                History
+              </span>
+            </Link>
+          )}
+        </div>
         {/* Desktop Free tier strip — black bar below the input */}
         {showFreeTierStrip ? (
           <div className="hidden md:flex max-w-3xl mx-auto w-full bg-background/95 backdrop-blur-2xl border-x border-b border-white/[0.05] items-center justify-center gap-4 py-1 mb-0 rounded-b-xl min-h-[24px]">
