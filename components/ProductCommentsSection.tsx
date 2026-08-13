@@ -2,12 +2,14 @@
 
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { MessageCircle, Send, Edit, Plus, X } from "lucide-react";
+import { MessageCircle, Send, Edit, Plus, X, CheckCircle } from "lucide-react";
 import { User as UserType } from "@/server/payload-types";
 import Image from "next/image";
+import Link from "next/link";
 import { useRedirectToSignIn } from "@/app/utils/redirectToSignIn";
 import { useUser } from "@/app/context/UserContext";
 import { getProfileImageUrl } from "@/lib/utils";
+import { getRelativeTime } from "@/lib/getRelativeTime";
 
 interface Comment {
   id: string;
@@ -20,6 +22,10 @@ interface Comment {
     };
   };
   comment: string;
+  verifiedPurchase?: boolean;
+  // Null for comments posted before this field existed — omit the time
+  // badge for those rather than showing a wrong/fabricated date.
+  createdAt?: string | null;
 }
 
 interface ProductCommentsSectionProps {
@@ -102,6 +108,12 @@ const ProductCommentsSection = ({
           body: JSON.stringify({ comment: newComment.trim() }),
         }
       );
+      
+      let responseData;
+      try {
+        responseData = await response.json();
+      } catch (e) {}
+      
       if (response.ok) {
         toast.success("Review added successfully!");
         setNewComment("");
@@ -109,7 +121,7 @@ const ProductCommentsSection = ({
         fetchComments();
         onAddReview?.();
       } else {
-        toast.error("Failed to add review");
+        toast.error(responseData?.error || "Failed to add review");
       }
     } catch (error) {
       console.error("Error adding comment:", error);
@@ -152,6 +164,12 @@ const ProductCommentsSection = ({
           body: JSON.stringify({ comment: newComment.trim() }),
         }
       );
+      
+      let responseData;
+      try {
+        responseData = await response.json();
+      } catch (e) {}
+
       if (response.ok) {
         toast.success("Comment updated successfully!");
         setNewComment("");
@@ -161,7 +179,7 @@ const ProductCommentsSection = ({
         fetchComments();
         onAddReview?.();
       } else {
-        toast.error("Failed to update comment");
+        toast.error(responseData?.error || "Failed to update comment");
       }
     } catch (error) {
       console.error("Error updating comment:", error);
@@ -179,15 +197,23 @@ const ProductCommentsSection = ({
   };
 
   return (
-    <div className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow">
+    // text-left pinned explicitly: this section gets embedded inside the
+    // ebook PDP's `text-center` hero wrapper, and text-align inherits — without
+    // this every review reads centered instead of left-aligned next to its avatar.
+    <div className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow text-left">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <MessageCircle className="h-6 w-6 text-primary" />
-          <h2 className="text-xl font-bold text-foreground">Reviews</h2>
+          <h2 className="text-xl font-bold text-foreground">
+            Reviews
+            {comments.length > 0 && (
+              <span className="ml-1.5 text-muted-foreground font-medium">({comments.length})</span>
+            )}
+          </h2>
         </div>
         <div
           onClick={handleAddReviewClick}
-          className="inline-flex items-center gap-2 rounded-lg rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90 px-2 sm:px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90 cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-3 sm:px-4 py-2 text-sm font-semibold transition hover:opacity-90 cursor-pointer"
         >
           {showCommentForm ? (
             <>
@@ -274,8 +300,13 @@ const ProductCommentsSection = ({
         </div>
       )}
 
-      {/* Comments List */}
-      <div className="space-y-4">
+      {/* Comments List — YouTube-style comment layout: bold @handle + relative
+          time on the top line, comment text tightly grouped right below it,
+          actions underneath. No like/dislike counts — userComment (see
+          productComments.ts) doesn't track reactions, so that's left out
+          rather than faked. createdAt is null for comments posted before
+          that field existed, so the time badge just omits itself for those. */}
+      <div className="divide-y divide-border">
         {sortedComments.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">
             <MessageCircle className="h-12 w-12 mx-auto mb-4 opacity-50" />
@@ -283,40 +314,56 @@ const ProductCommentsSection = ({
           </div>
         ) : (
           sortedComments.map((comment, index) => (
-            <div
-              key={index}
-              className="flex items-start gap-3 p-4 bg-accent/30 rounded-lg"
-            >
-              <div className="flex-shrink-0 w-10 h-10 sm:w-8 sm:h-8 bg-primary rounded-full flex items-center justify-center overflow-hidden">
+            <div key={index} className="group flex items-start gap-3 py-4 first:pt-0 last:pb-0">
+              <div className="flex-shrink-0 w-9 h-9 rounded-full overflow-hidden bg-primary/10 ring-1 ring-border">
                 <Image
-                  width={32}
-                  height={32}
+                  width={36}
+                  height={36}
                   src={getProfileImageUrl(comment.user.profileImage)}
                   alt={comment.user.user_name || "User"}
                   className="w-full h-full object-cover"
                 />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="flex items-center  items-center justify-between flex-wrap gap-1 mb-2">
-                  <h4 className="font-semibold text-foreground">
-                    {comment.user.user_name ||
-                      comment.user.email?.split("@")[0] ||
-                      "Anonymous"}
-                  </h4>
-                  {activeUser?.id === comment.user.id && (
-                    <div className="flex gap-1">
-                      <button
-                        onClick={() =>
-                          handleEditComment(comment?.id, comment?.comment)
-                        }
-                        className="p-1 text-muted-foreground hover:text-primary transition-colors"
-                      >
-                        <Edit className="h-3 w-3" />
-                      </button>
-                    </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  {comment.user.user_name ? (
+                    <Link
+                      href={`/users/${comment.user.user_name}`}
+                      className="text-sm font-semibold text-foreground truncate max-w-[220px] hover:text-primary hover:underline transition-colors"
+                    >
+                      @{comment.user.user_name}
+                    </Link>
+                  ) : (
+                    <span className="text-sm font-semibold text-foreground truncate max-w-[220px]">
+                      @{comment.user.email?.split("@")[0] || "anonymous"}
+                    </span>
+                  )}
+                  {comment.createdAt && (
+                    <span className="text-xs text-muted-foreground shrink-0" suppressHydrationWarning>
+                      {getRelativeTime(comment.createdAt)}
+                    </span>
+                  )}
+                  {comment.verifiedPurchase && (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-status-success bg-status-success/10 px-1.5 py-0.5 rounded-full shrink-0">
+                      <CheckCircle className="w-3 h-3" /> Verified Buyer
+                    </span>
                   )}
                 </div>
-                <p className="text-foreground">{comment.comment}</p>
+                <p className="mt-0.5 text-sm sm:text-[15px] leading-relaxed text-foreground/90">
+                  {comment.comment}
+                </p>
+                {activeUser?.id === comment.user.id && (
+                  <div className="mt-1.5">
+                    <button
+                      onClick={() =>
+                        handleEditComment(comment?.id, comment?.comment)
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      <Edit className="h-3 w-3" /> Edit
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           ))

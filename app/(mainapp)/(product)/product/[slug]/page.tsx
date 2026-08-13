@@ -5,7 +5,7 @@ import { getServerSideUser } from "../../../../../lib/payload-utils";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Metadata } from "next";
 import Container from "@/components/ui/container";
-import { getProfileImageUrl } from "@/lib/utils";
+import { getProfileImageUrl, stripHtml } from "@/lib/utils";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 import DetailPageSkeleton from "@/components/DetailPageSkeleton";
 
@@ -29,6 +29,16 @@ const CARD_IMAGES: Record<string, string> = {
 // SSR restored — real content in the initial HTML instead of an empty shell that only fills in after hydration. Still code-split via dynamic().
 const ProductDetailsClient = dynamic(
   () => import("@/components/ProductDetailsClient"),
+  {
+    loading: () => <DetailPageSkeleton variant="product" />,
+  }
+);
+
+// Ebook category gets its own storefront-style layout — same data contract as
+// ProductDetailsClient, different section order/design. Every other category
+// keeps rendering ProductDetailsClient above, untouched.
+const EbookProductDetailsClient = dynamic(
+  () => import("@/components/EbookProductDetailsClient"),
   {
     loading: () => <DetailPageSkeleton variant="product" />,
   }
@@ -118,10 +128,15 @@ export async function generateMetadata({
 
     const validUrls = firstImage ? [firstImage] : [fallbackImage];
 
+    // `meta.description` is the SEO-specific field; `description` is the raw
+    // product body (sellers can type HTML into it), so strip tags before it's
+    // ever used as a fallback meta/OG/Twitter description.
+    const plainDescription = stripHtml(product?.description || "", 160);
+
     if (process.env.SERVER_ENV !== "prod") {
       return {
         title: product?.name || "Product",
-        description: product?.description || "",
+        description: plainDescription,
       };
     }
 
@@ -129,7 +144,7 @@ export async function generateMetadata({
       title: product?.meta?.title || product?.name || "Product",
       description:
         product?.meta?.description ||
-        product?.description ||
+        plainDescription ||
         "Explore product details on Rentprompts.",
 
       alternates: {
@@ -140,7 +155,7 @@ export async function generateMetadata({
         title: product?.name || "Product",
         description:
           product?.meta?.description ||
-          product?.description ||
+          plainDescription ||
           "Product details on Rentprompts.",
         url: productUrl,
         siteName: "Rentprompts.com",
@@ -157,9 +172,7 @@ export async function generateMetadata({
         title: product?.name || "Product",
         description:
           product?.meta?.description ||
-          (typeof product?.description === "string"
-            ? product.description
-            : "") ||
+          plainDescription ||
           "Product details on Rentprompts.",
         images: validUrls.map((url) =>
           url.startsWith("/") ? `${baseUrl}${url}` : url
@@ -267,6 +280,13 @@ const Page = async ({ params: { slug } }: PageProps) => {
   // `product.category` doesn't exist on this response shape — was silently breaking category everywhere (breadcrumb, JSON-LD, "Similar products").
   const label = product.productCategory?.label || undefined;
   const categoryValue = product.productCategory?.value;
+  // `listingCategory` is the fixed Product_Type enum ('bundle' | 'course or guide' |
+  // 'e-book' | 'code' | 'dataset' | 'other digital products') set via the creator
+  // wizard's Step 1 tiles — distinct from productCategory above (an admin-managed
+  // taxonomy relationship). The generated Product type predates this enum's real
+  // values, hence the cast (same pre-existing gap as `product.discountedPrice` below).
+  const isEbook =
+    (product as unknown as { listingCategory?: string })?.listingCategory === "e-book";
   const overrideImage = CARD_IMAGES[product.slug];
   // Perf: the hero slider renders at well under the original upload's
   // resolution — use the pre-generated "card" size (768×1024 webp, already
@@ -292,7 +312,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const seoDescription =
     (typeof product?.meta?.description === "string" &&
       product.meta.description) ||
-    (typeof product?.description === "string" && product.description) ||
+    stripHtml(typeof product?.description === "string" ? product.description : "") ||
     `Explore ${product.name} on RentPrompts — generative AI prompts, apps and digital assets.`;
   const canonicalProductUrl = `https://rentprompts.com/product/${product.slug}`;
   const jsonLdImages =
@@ -365,33 +385,56 @@ const Page = async ({ params: { slug } }: PageProps) => {
       <h1 className="sr-only">{product.name}</h1>
       <p className="sr-only">{seoDescription}</p>
 
-      <ProductDetailsClient
-        product={product}
-        user={user}
-        validUrls={validUrls}
-        label={label}
-        likes={likes}
-        isInitiallyLiked={isInitiallyLiked}
-        userName={userName}
-        userImage={userImage}
-        createdAt={product.createdAt}
-        initialUserRating={userRating}
-        guestCountry={guestCountry}
-      />
+      {isEbook ? (
+        <EbookProductDetailsClient
+          product={product}
+          user={user}
+          validUrls={validUrls}
+          label={label}
+          likes={likes}
+          isInitiallyLiked={isInitiallyLiked}
+          userName={userName}
+          userImage={userImage}
+          createdAt={product.createdAt}
+          initialUserRating={userRating}
+          guestCountry={guestCountry}
+          categoryValue={categoryValue}
+        />
+      ) : (
+        <ProductDetailsClient
+          product={product}
+          user={user}
+          validUrls={validUrls}
+          label={label}
+          likes={likes}
+          isInitiallyLiked={isInitiallyLiked}
+          userName={userName}
+          userImage={userImage}
+          createdAt={product.createdAt}
+          initialUserRating={userRating}
+          guestCountry={guestCountry}
+        />
+      )}
 
-      {/* Similar Products - shown to all users including the product creator */}
-      <div className="bg-muted/30 py-12">
-        <Container>
-          <ProductReel
-            href="/products"
-            query={{ category: categoryValue, limit: 8, excludeId: product.id }}
-            title="Similar products"
-            subtitle={`Browse similar products just like '${product.name}'`}
-            user={user}
-            mobileSingleCard
-          />
-        </Container>
-      </div>
+      {/* Similar Products - shown to all users including the product creator.
+          Ebooks render their own "More from RentPrompts" reel inside
+          EbookProductDetailsClient (positioned mid-page, next to the price
+          card) — skip this generic bottom-of-page one for them to avoid a
+          duplicate reel. */}
+      {!isEbook && (
+        <div className="bg-muted/30 py-12">
+          <Container>
+            <ProductReel
+              href="/products"
+              query={{ category: categoryValue, limit: 8, excludeId: product.id }}
+              title="Similar products"
+              subtitle={`Browse similar products just like '${product.name}'`}
+              user={user}
+              mobileSingleCard
+            />
+          </Container>
+        </div>
+      )}
     </>
   );
 };

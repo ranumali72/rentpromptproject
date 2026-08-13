@@ -41,6 +41,7 @@ function ActionBtn({
   onClick,
   pageName,
   onDeleteSuccess,
+  iconOnly = false,
 }: {
   slug: string;
   collectionName: string;
@@ -48,6 +49,7 @@ function ActionBtn({
   onClick?: any;
   pageName?: any;
   onDeleteSuccess?: (id: string) => void;
+  iconOnly?: boolean;
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -80,9 +82,11 @@ function ActionBtn({
           openModal(e); // Open the modal
         }}
         className={className}
+        aria-label={iconOnly ? "Delete" : undefined}
+        title={iconOnly ? "Delete" : undefined}
       >
         <Trash className="text-gray-400 h-4 w-4" />
-        Delete
+        {!iconOnly && "Delete"}
       </button>
 
       <ConfirmationModal
