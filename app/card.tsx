@@ -269,7 +269,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     ? productCategory[0]?.label
     : productCategory?.label || category || listingCategory || "";
   const categoryLabel =
-    rawCategoryLabel?.toLowerCase() === "code" ? "Workflow" : rawCategoryLabel;
+    rawCategoryLabel?.toLowerCase() === "code"
+      ? "Workflow"
+      : rawCategoryLabel?.toLowerCase() === "course or guide"
+        ? "Guide"
+        : rawCategoryLabel?.toLowerCase() === "other digital products"
+          ? "Other"
+          : rawCategoryLabel;
 
   const imageArray = Array.isArray(images) ? images : [images];
   // Process images
@@ -585,7 +591,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
           <Card
             key={id}
             className={cn(
-              "grid border-1",
+              "grid border-1 !p-0 !m-0",
               fullHeightImage
                 ? "h-full block"
                 : "grid-rows-[auto_auto_1fr_auto]",
@@ -598,7 +604,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 "relative overflow-hidden",
                 fullHeightImage
                   ? "h-full min-h-[396px] rounded-[inherit]"
-                  : "h-48 sm:h-60",
+                  : isAIApp
+                    ? "aspect-square sm:aspect-auto sm:h-60"
+                    : "h-48 sm:h-60",
               )}
             >
               <Tooltip>
@@ -1017,7 +1025,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                                 <Compass size={16} />
                               </span>
                               <span className="relative z-10 flex items-center gap-2">
-                                Explore
+                                Buy Now
                               </span>
                               {/* <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> */}
                             </Badge>
