@@ -1,7 +1,7 @@
 "use client";
 // Ebook-only PDP — other categories use the untouched shared template (see isEbook in product/[slug]/page.tsx).
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, Star, X, Download, FileText, BookOpen, PenTool, FolderOpen, Calendar, Link2 } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Star, X, Download, FileText, BookOpen, PenTool, FolderOpen, Calendar, Link2, Package, ShieldCheck } from "lucide-react";
 import { CheckCircleIcon } from "@heroicons/react/outline";
 import Image from "next/image";
 import Link from "next/link";
@@ -222,7 +222,7 @@ function TrustBlock({ className = "" }: { className?: string }) {
     <div className={`bg-card rounded-lg border border-border p-5 space-y-4 ${className}`}>
       <div>
         <h4 className="flex items-center gap-2 font-semibold text-foreground text-sm mb-1.5">
-          <span className="text-base">📦</span> Delivery: Instant Download
+          <Package className="w-4 h-4 text-primary" /> Delivery: Instant Download
         </h4>
         <p className="text-xs text-muted-foreground leading-relaxed">
           Your files will be available to download from your account immediately after payment is confirmed.
@@ -231,7 +231,7 @@ function TrustBlock({ className = "" }: { className?: string }) {
       <div className="h-px w-full bg-border" />
       <div>
         <h4 className="flex items-center gap-2 font-semibold text-foreground text-sm mb-1.5">
-          <span className="text-base">🛡️</span> Purchase Protection
+          <ShieldCheck className="w-4 h-4 text-primary" /> Purchase Protection
         </h4>
         <p className="text-xs text-muted-foreground leading-relaxed">
           Shop confidently. This item is fully protected by the RentPrompts 30-day money-back guarantee.
@@ -731,7 +731,7 @@ const EbookProductDetailsClient = ({
                   href={extras.preview_file.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mb-8 sm:mb-16 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full border-2 border-primary/30 bg-primary/5 text-primary font-bold text-sm hover:bg-primary/10 hover:border-primary/50 transition-colors"
+                  className="mb-8 sm:mb-16 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full border-2 border-primary/30 bg-primary/5 text-white font-bold text-sm hover:bg-primary/10 hover:border-primary/50 transition-colors"
                 >
                   <FileText className="w-4 h-4" />
                   Read Free Preview
