@@ -3480,9 +3480,8 @@ export const MultiGenChatbot = ({
               </div>
             )}
         </div>
-        <div className="flex items-center justify-center gap-3 w-full max-w-[56rem] mx-auto">
-          <ChatInputArea {...chatInputAreaProps} className="mb-4 md:mb-0" />
-        </div>
+        <ChatInputArea {...chatInputAreaProps} className="mb-4 md:mb-0" />
+
         {/* Desktop Free tier strip — black bar below the input */}
         {showFreeTierStrip ? (
           <div className="hidden md:flex max-w-3xl mx-auto w-full bg-background/95 backdrop-blur-2xl border-x border-b border-white/[0.05] items-center justify-center gap-4 py-1 mb-0 rounded-b-xl min-h-[24px]">
