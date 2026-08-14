@@ -1,4 +1,4 @@
-import React, { Suspense, cache } from "react";
+import React, { cache } from "react";
 import dynamic from "next/dynamic";
 import { cookies, headers } from "next/headers";
 import { getServerSideUser } from "../../../../../lib/payload-utils";
@@ -7,7 +7,6 @@ import { Metadata } from "next";
 import Container from "@/components/ui/container";
 import { getProfileImageUrl, stripHtml } from "@/lib/utils";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
-import DetailPageSkeleton from "@/components/DetailPageSkeleton";
 
 const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://assets.rentprompts.com";
 
@@ -26,23 +25,18 @@ const CARD_IMAGES: Record<string, string> = {
   "talent": "https://assets.rentprompts.com/talent-186fe0278166.webp",
 };
 
-// SSR restored — real content in the initial HTML instead of an empty shell that only fills in after hydration. Still code-split via dynamic().
-const ProductDetailsClient = dynamic(
-  () => import("@/components/ProductDetailsClient"),
-  {
-    loading: () => <DetailPageSkeleton variant="product" />,
-  }
-);
-
-// Ebook category gets its own storefront-style layout — same data contract as
-// ProductDetailsClient, different section order/design. Every other category
-// keeps rendering ProductDetailsClient above, untouched.
-const EbookProductDetailsClient = dynamic(
-  () => import("@/components/EbookProductDetailsClient"),
-  {
-    loading: () => <DetailPageSkeleton variant="product" />,
-  }
-);
+// Loaded directly inside Page() (see below) instead of via next/dynamic's `loading`
+// option. dynamic()/React.lazy wraps every render in its own Suspense boundary that
+// shows a fallback on the FIRST render pass no matter how fast the import resolves —
+// so nesting it inside the already-Suspense-wrapped Page (loading.tsx) meant every
+// load flashed a second, differently-shaped skeleton (EbookDetailSkeleton vs the
+// generic DetailPageSkeleton the outer boundary shows) right after the first one.
+// Calling the loader ourselves and rendering the resolved component directly means
+// there's only ever ONE loading state — loading.tsx — for the whole page. Still
+// code-split into its own chunk (that's determined by this import() call site, same
+// as it was under dynamic()); the difference is purely whether React re-suspends on it.
+const loadProductDetailsClient = () => import("@/components/ProductDetailsClient");
+const loadEbookProductDetailsClient = () => import("@/components/EbookProductDetailsClient");
 
 // Stays ssr:false — data loads client-side anyway (ProductReel.tsx), so SSR would only emit empty skeletons.
 const ProductReel = dynamic(() => import("@/components/ProductReel"), {
@@ -194,6 +188,13 @@ export async function generateMetadata({
 }
 
 const Page = async ({ params: { slug } }: PageProps) => {
+  // Kicked off alongside the data fetch below (not gated on it) so both chunks are
+  // already loading before we know which one we need.
+  const clientModulesLoading = Promise.all([
+    loadProductDetailsClient(),
+    loadEbookProductDetailsClient(),
+  ]);
+
   // Performance: Parallel data fetching
   const [userResponse, product] = await Promise.all([
     getServerSideUser(cookies()),
@@ -201,6 +202,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
   ]);
   const { user } = userResponse;
   if (!product) return notFound();
+
+  const [{ default: ProductDetailsClient }, { default: EbookProductDetailsClient }] =
+    await clientModulesLoading;
 
   // Guest price localization (display-only, Product Slug Page): detect the
   // visitor's country from CDN geo headers when available. Guests in India see

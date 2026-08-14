@@ -222,7 +222,7 @@ function TrustBlock({ className = "" }: { className?: string }) {
     <div className={`bg-card rounded-lg border border-border p-5 space-y-4 ${className}`}>
       <div>
         <h4 className="flex items-center gap-2 font-semibold text-foreground text-sm mb-1.5">
-          <Package className="w-4 h-4 text-primary" /> Delivery: Instant Download
+          <Package className="w-4 h-4 text-white" /> Delivery: Instant Download
         </h4>
         <p className="text-xs text-muted-foreground leading-relaxed">
           Your files will be available to download from your account immediately after payment is confirmed.
@@ -231,7 +231,7 @@ function TrustBlock({ className = "" }: { className?: string }) {
       <div className="h-px w-full bg-border" />
       <div>
         <h4 className="flex items-center gap-2 font-semibold text-foreground text-sm mb-1.5">
-          <ShieldCheck className="w-4 h-4 text-primary" /> Purchase Protection
+          <ShieldCheck className="w-4 h-4 text-white" /> Purchase Protection
         </h4>
         <p className="text-xs text-muted-foreground leading-relaxed">
           Shop confidently. This item is fully protected by the RentPrompts 30-day money-back guarantee.
@@ -261,15 +261,15 @@ function EbookRelatedList({
         <h3 className="text-lg sm:text-xl font-semibold text-foreground">More from RentPrompts</h3>
         <Link
           href="/marketplace?tab=ebook"
-          className="flex items-center gap-0.5 text-sm font-semibold text-primary hover:underline shrink-0"
+          className="flex items-center gap-0.5 text-sm font-semibold text-white hover:underline shrink-0"
         >
-          View all <ChevronRight className="w-4 h-4" />
+          View all <ChevronRight className="w-4 h-4 text-white" />
         </Link>
       </div>
 
       {/* Card width steps up per breakpoint so a partial card always peeks at the trailing edge. */}
       <div className="relative -mx-4 sm:mx-0">
-        <div className="flex overflow-x-auto gap-3 sm:gap-4 pb-4 snap-x snap-mandatory hide-scrollbar px-4 sm:px-0">
+        <div className="flex overflow-x-auto gap-3 sm:gap-4 pt-1 pb-4 snap-x snap-mandatory hide-scrollbar px-4 sm:px-0">
           {(loaded ? items : Array.from({ length: 5 })).map((item: RelatedProduct | undefined, i) => {
             if (!item) {
               return (
@@ -320,12 +320,15 @@ function EbookRelatedList({
                     </span>
                   )}
                 </div>
-                <div className="flex flex-col min-w-0">
-                  <p className="text-sm font-semibold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                <div className="flex flex-col min-w-0 gap-1.5">
+                  {/* min-h reserves 2 lines of leading-snug text-sm so the price row lands at the same
+                      height whether a title wraps to 1 or 2 lines — otherwise shorter titles pull
+                      their price up and the row looks uneven across the carousel. */}
+                  <p className="min-h-[2.5rem] text-sm font-semibold text-foreground line-clamp-2 leading-snug">
                     {item.name}
                   </p>
-                  <div className="mt-1 flex items-center gap-2 text-xs">
-                    <span className="font-bold text-foreground flex items-center gap-1">
+                  <div className="flex items-center gap-2">
+                    <span className="flex items-center gap-1 text-base font-bold text-foreground tabular-nums">
                       {Number(shownPrice ?? 0) === 0 ? (
                         "Free"
                       ) : isGuest ? (
@@ -333,16 +336,16 @@ function EbookRelatedList({
                       ) : (
                         <>
                           {Number(shownPrice).toLocaleString()}
-                          <CoinIcon size={12} />
+                          <CoinIcon size={15} />
                         </>
                       )}
                     </span>
                     {hasDisc && (
-                      <span className="text-muted-foreground line-through text-[10px] flex items-center gap-0.5">
+                      <span className="flex items-center gap-0.5 text-xs text-muted-foreground line-through tabular-nums">
                         {isGuest
                           ? formatGuestPrice(item.price as number, guestCurrency)
                           : Number(item.price).toLocaleString()}
-                        {!isGuest && <CoinIcon size={9} />}
+                        {!isGuest && <CoinIcon size={10} />}
                       </span>
                     )}
                   </div>
@@ -390,6 +393,7 @@ const EbookProductDetailsClient = ({
 }: EbookProductDetailsClientProps) => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isFullImageOpen, setIsFullImageOpen] = useState(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [likeCount, setLikeCount] = useState(likes);
   const [isLiked, setIsLiked] = useState(isInitiallyLiked);
   // useState, not useMemo — refreshRating (below) writes a fresh average back in after rating.
@@ -462,6 +466,15 @@ const EbookProductDetailsClient = ({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isFullImageOpen, validUrls.length]);
+
+  useEffect(() => {
+    if (!isPreviewOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsPreviewOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isPreviewOpen]);
 
   useTrackView({
     targetId: product.id,
@@ -634,6 +647,40 @@ const EbookProductDetailsClient = ({
         </div>
       )}
 
+      {isPreviewOpen && extras.preview_file?.url && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/80 flex items-center justify-center p-4"
+          onClick={() => setIsPreviewOpen(false)}
+        >
+          <div
+            className="relative w-full h-full max-w-5xl max-h-[90vh] bg-background rounded-2xl overflow-hidden flex flex-col shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-4 px-4 sm:px-6 py-3 border-b border-border bg-card shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <FileText className="w-4 h-4 text-white shrink-0" />
+                <span className="font-bold text-foreground text-sm truncate">{product?.name} — Preview</span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <BuyNowProductWrapper product={product} user={user} size="sm" />
+                <button
+                  onClick={() => setIsPreviewOpen(false)}
+                  className="p-2 rounded-full hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label="Close preview"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+            <iframe
+              src={extras.preview_file.url}
+              title={`${product?.name || "Ebook"} preview`}
+              className="flex-1 w-full bg-white"
+            />
+          </div>
+        </div>
+      )}
+
       <div className="bg-background text-foreground pt-12 pb-32">
         <div className="max-w-6xl mx-auto">
           <div className="px-4 sm:px-6 lg:px-8 py-6">
@@ -643,7 +690,7 @@ const EbookProductDetailsClient = ({
               
               {/* Category Pill */}
               {categoryDisplay && (
-                <div className="mb-6 inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-primary">
+                <div className="mb-6 inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white">
                   FOR {categoryDisplay}
                 </div>
               )}
@@ -694,19 +741,28 @@ const EbookProductDetailsClient = ({
               </div>
 
               {/* Ratings & Social Bar */}
-              <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 mb-5 sm:mb-6">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 sm:gap-6 mb-3 sm:mb-6">
+                <div className="flex items-center gap-1.5 sm:gap-2.5">
                   <StarRating
                     user={user}
                     productId={product?.id}
                     initialRating={initialUserRating}
                     onRatingSubmit={refreshRating}
                   />
-                  <span className="text-sm font-medium text-muted-foreground">
-                    {typeof ratingInfo.rating === "number" && ratingInfo.rating > 0
-                      ? `(${ratingInfo.rating.toFixed(1)})`
-                      : "(no ratings yet)"}
-                  </span>
+                  {typeof ratingInfo.rating === "number" && ratingInfo.rating > 0 ? (
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-sm sm:text-base font-bold text-foreground">
+                        {ratingInfo.rating.toFixed(1)}
+                      </span>
+                      {ratingInfo.count > 0 && (
+                        <span className="text-xs text-muted-foreground">
+                          ({ratingInfo.count})
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="text-sm font-medium text-muted-foreground">No ratings yet</span>
+                  )}
                 </div>
                 {/* Border-l only from sm: — on a wrapped mobile row it'd show as a stray floating line. */}
                 <div className="flex items-center gap-2 sm:gap-4 sm:border-l sm:border-border sm:pl-6">
@@ -727,15 +783,13 @@ const EbookProductDetailsClient = ({
 
               {/* Sits under the rating/like/share row so it catches someone still deciding, before the pricing CTA. */}
               {extras.preview_file?.url && (
-                <a
-                  href={extras.preview_file.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mb-8 sm:mb-16 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full border-2 border-primary/30 bg-primary/5 text-white font-bold text-sm hover:bg-primary/10 hover:border-primary/50 transition-colors"
+                <button
+                  onClick={() => setIsPreviewOpen(true)}
+                  className="mb-6 sm:mb-16 inline-flex items-center justify-center gap-1.5 sm:gap-2 px-5 py-2 sm:px-6 sm:py-2.5 rounded-full border-2 border-primary/30 bg-primary/5 text-white font-bold text-xs sm:text-sm hover:bg-primary/10 hover:border-primary/50 transition-colors"
                 >
-                  <FileText className="w-4 h-4" />
+                  <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   Read Free Preview
-                </a>
+                </button>
               )}
 
               {/* The rest of the content: 2-column hybrid layout for trust building */}
@@ -751,7 +805,7 @@ const EbookProductDetailsClient = ({
                         <Image src={userImage} alt={userName || "Creator"} fill sizes="48px" className="object-cover" />
                       </div>
                     ) : (
-                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-sm">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-primary/10 text-white flex items-center justify-center shrink-0 border border-primary/20 shadow-sm">
                         <PenTool className="w-4 h-4 sm:w-5 sm:h-5" />
                       </div>
                     )}
@@ -779,26 +833,23 @@ const EbookProductDetailsClient = ({
                   {whatsInside.length > 0 && (
                     <div className="rounded-2xl border border-border bg-card p-6 sm:p-7">
                       <div className="flex items-center gap-2.5 mb-5">
-                        <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/10 text-primary shrink-0">
+                        <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/10 text-white shrink-0">
                           <BookOpen className="w-4 h-4" />
                         </div>
                         <h3 className="text-lg font-semibold text-foreground">
                           What&apos;s inside
                         </h3>
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 list-none">
                         {whatsInside.map((b, i) => (
-                          <div
-                            key={b.id ?? i}
-                            className="flex items-start gap-3 rounded-xl bg-background/60 border border-border/60 px-3.5 py-3"
-                          >
+                          <li key={b.id ?? i} className="flex items-start gap-3">
                             <span className="flex items-center justify-center w-5 h-5 rounded-full bg-status-success/15 text-status-success shrink-0 mt-0.5">
                               <Check className="h-3 w-3" />
                             </span>
                             <span className="text-sm font-medium text-foreground leading-snug">{b.item}</span>
-                          </div>
+                          </li>
                         ))}
-                      </div>
+                      </ul>
                     </div>
                   )}
 
@@ -890,12 +941,11 @@ const EbookProductDetailsClient = ({
 
               {/* MASSIVE CALL TO ACTION (Below the trust elements) */}
               <div className="mt-16 mb-16 w-full max-w-4xl mx-auto">
-                <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/5 via-card to-card p-8 sm:p-12 flex flex-col items-center text-center shadow-2xl shadow-primary/5">
-                  {/* Premium background glow effects */}
-                  <div className="absolute -top-32 -left-32 w-[600px] h-[600px] bg-primary/5 blur-[120px] rounded-full pointer-events-none" />
-                  <div className="absolute -bottom-32 -right-32 w-[600px] h-[600px] bg-primary/5 blur-[120px] rounded-full pointer-events-none" />
+                <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-bl from-primary/15 via-card to-card p-8 sm:p-12 flex flex-col items-center text-center shadow-2xl shadow-primary/5">
+                  {/* Single glow anchored top-right, matching the reference — was two symmetric corner blobs. */}
+                  <div className="absolute -top-24 -right-24 w-[500px] h-[500px] bg-primary/20 blur-[100px] rounded-full pointer-events-none" />
 
-                  <div className="text-xs font-black uppercase tracking-widest text-primary mb-3 relative z-10">
+                  <div className="text-xs font-black uppercase tracking-widest text-white mb-3 relative z-10">
                     Get the full eBook
                   </div>
                   <h3 className="text-2xl sm:text-4xl font-black text-foreground mb-8 [text-wrap:balance] relative z-10">
@@ -918,8 +968,10 @@ const EbookProductDetailsClient = ({
 
               {/* Reviews, FAQ, and Related Items stack cleanly below the pricing block */}
               <div className="w-full max-w-3xl mx-auto flex flex-col gap-12">
-                {/* ProductCommentsSection already renders its own card chrome + "Reviews" header. */}
+                {/* ProductCommentsSection renders its own card chrome + review-count header;
+                    this label just gives that block a section title in the page flow. */}
                 <ScrollAnimations animation="slideUp" delay={200}>
+                  <h2 className="text-2xl font-bold text-foreground mb-6">Ratings &amp; Reviews</h2>
                   <ProductCommentsSection productId={product.id} user={user} />
                 </ScrollAnimations>
 
@@ -970,14 +1022,12 @@ const EbookProductDetailsClient = ({
             </div>
             <div className="shrink-0 flex items-center gap-2 sm:gap-3">
               {extras.preview_file?.url && (
-                <a
-                  href={extras.preview_file.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  onClick={() => setIsPreviewOpen(true)}
                   className="hidden sm:flex px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors border border-border shadow-sm items-center gap-2"
                 >
                   Free Preview
-                </a>
+                </button>
               )}
               <BuyNowProductWrapper product={product} user={user} size="md" />
             </div>

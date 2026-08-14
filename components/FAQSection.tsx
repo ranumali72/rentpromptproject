@@ -47,12 +47,15 @@ const FAQSection = ({ faqs = defaultFAQs }: FAQSectionProps) => {
       prev.includes(index) 
         ? prev.filter(item => item !== index)
         : [...prev, index]
-    );
+    );pn
   };
 
   return (
-    <div className="bg-card rounded-lg border border-border p-6">
-      <h2 className="text-2xl font-bold text-foreground mb-6">Frequently Asked Questions</h2>
+    // shadow + text-left mirror ProductCommentsSection right above it: without a
+    // visible boundary this card's true (already full) width reads as narrower, and without
+    // text-left it inherits the ebook PDP's text-center, pushing the answer copy off the start.
+    <div className="bg-card rounded-lg py-6 shadow-lg hover:shadow-xl transition-shadow text-left">
+      <h2 className="text-2xl font-bold text-foreground mb-6 text-center">Frequently Asked Questions</h2>
       <div className="space-y-4">
         {faqs.map((faq, index) => (
           <div key={index} className="border border-border rounded-lg overflow-hidden">
@@ -68,8 +71,8 @@ const FAQSection = ({ faqs = defaultFAQs }: FAQSectionProps) => {
               )}
             </button>
             {openItems.includes(index) && (
-              <div className="px-4 pb-4">
-                <p className="text-muted-foreground leading-relaxed">{faq.answer}</p>
+              <div className="px-4 pt-3 pb-4 border-t border-border">
+                <p className="text-foreground/80 leading-relaxed">{faq.answer}</p>
               </div>
             )}
           </div>
