@@ -55,7 +55,6 @@ import {
   Menu,
   FileText,
   CheckCircle2,
-  History,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -214,7 +213,13 @@ const sanitizeMessagesForDB = (messages: Message[]): Message[] => {
     if (msg.role === "user" && msg.content && typeof msg.content === "object") {
       // User message with images - convert to string content
       const content = msg.content as any;
-      if (content.images || content.image || content.video || content.audio || content.files) {
+      if (
+        content.images ||
+        content.image ||
+        content.video ||
+        content.audio ||
+        content.files
+      ) {
         const imageCount = content.images?.length || (content.image ? 1 : 0);
         const promptText = content.prompt || "";
         // Preserve real attachments (images + video + files) if already set on the message,
@@ -282,29 +287,65 @@ export const MultiGenChatbot = ({
   // ── Media upload state (pre-upload on selection) ──────────────────────────
   const mediaState = useMediaUploadState();
   const {
-    attachedImages, attachedVideos, attachedAudios, attachedFiles,
-    startFramePreview: startFrame, endFramePreview: endFrame,
-    isAnyUploading, hasAnyFailed,
+    attachedImages,
+    attachedVideos,
+    attachedAudios,
+    attachedFiles,
+    startFramePreview: startFrame,
+    endFramePreview: endFrame,
+    isAnyUploading,
+    hasAnyFailed,
     images: imageUploadEntries,
     videos: videoUploadEntries,
     audios: audioUploadEntries,
     files: fileUploadEntries,
     startFrame: startFrameEntry,
     endFrame: endFrameEntry,
-    uploadedImageUrls, uploadedVideoUrls, uploadedAudioUrls,
-    uploadedStartFrameUrl, uploadedEndFrameUrl,
-    addImages, addVideos, addAudios, addFiles, addStartFrame, addEndFrame,
-    restoreImages, restoreVideos, restoreAudios, restoreStartFrame, restoreEndFrame, restoreFiles,
-    removeImage, removeVideo, removeAudio, removeFile, removeStartFrame, removeEndFrame,
-    retryImage, retryVideo, retryAudio, retryStartFrame, retryEndFrame,
-    disableImages, disableFiles, disableVideos, disableAudios,
+    uploadedImageUrls,
+    uploadedVideoUrls,
+    uploadedAudioUrls,
+    uploadedStartFrameUrl,
+    uploadedEndFrameUrl,
+    addImages,
+    addVideos,
+    addAudios,
+    addFiles,
+    addStartFrame,
+    addEndFrame,
+    restoreImages,
+    restoreVideos,
+    restoreAudios,
+    restoreStartFrame,
+    restoreEndFrame,
+    restoreFiles,
+    removeImage,
+    removeVideo,
+    removeAudio,
+    removeFile,
+    removeStartFrame,
+    removeEndFrame,
+    retryImage,
+    retryVideo,
+    retryAudio,
+    retryStartFrame,
+    retryEndFrame,
+    disableImages,
+    disableFiles,
+    disableVideos,
+    disableAudios,
     clearAll: clearAllMedia,
   } = mediaState;
 
   // Legacy booleans for backward-compat with ChatInputArea thumbnail display
-  const isUploadingVideo = videoUploadEntries.some((v) => v.status === "uploading");
-  const isUploadingAudio = audioUploadEntries.some((a) => a.status === "uploading");
-  const isUploadingFile = fileUploadEntries.some((f) => f.status === "uploading");
+  const isUploadingVideo = videoUploadEntries.some(
+    (v) => v.status === "uploading",
+  );
+  const isUploadingAudio = audioUploadEntries.some(
+    (a) => a.status === "uploading",
+  );
+  const isUploadingFile = fileUploadEntries.some(
+    (f) => f.status === "uploading",
+  );
   const [modelSettings, setModelSettings] = useState<Record<string, any>>({});
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -552,7 +593,8 @@ export const MultiGenChatbot = ({
       const hasPendingEndFrame = !!pendingEndFrame;
 
       const pendingFiles = sessionStorage.getItem("pendingChatFiles");
-      const hasPendingFiles = pendingFiles && JSON.parse(pendingFiles).length > 0;
+      const hasPendingFiles =
+        pendingFiles && JSON.parse(pendingFiles).length > 0;
 
       // 4. Pre-fill prompt — auto-submit when autoSend=true (set by /generate page)
       const urlAutoSend = searchParams.get("autoSend") === "true";
@@ -724,7 +766,9 @@ export const MultiGenChatbot = ({
                   const n = bstr.length;
                   const u8arr = new Uint8Array(n);
                   for (let i = 0; i < n; i++) u8arr[i] = bstr.charCodeAt(i);
-                  const file = new File([u8arr], "restored.png", { type: mime });
+                  const file = new File([u8arr], "restored.png", {
+                    type: mime,
+                  });
                   addImages([file], selectedModel);
                 } catch {
                   // If conversion fails, skip
@@ -741,8 +785,12 @@ export const MultiGenChatbot = ({
               const n = bstr.length;
               const u8arr = new Uint8Array(n);
               for (let i = 0; i < n; i++) u8arr[i] = bstr.charCodeAt(i);
-              addStartFrame(new File([u8arr], "start-frame.png", { type: mime }));
-            } catch { /* skip */ }
+              addStartFrame(
+                new File([u8arr], "start-frame.png", { type: mime }),
+              );
+            } catch {
+              /* skip */
+            }
           }
 
           if (data.endFrame && !data.endFrame.startsWith("http")) {
@@ -754,7 +802,9 @@ export const MultiGenChatbot = ({
               const u8arr = new Uint8Array(n);
               for (let i = 0; i < n; i++) u8arr[i] = bstr.charCodeAt(i);
               addEndFrame(new File([u8arr], "end-frame.png", { type: mime }));
-            } catch { /* skip */ }
+            } catch {
+              /* skip */
+            }
           }
 
           // Restore webSearch
@@ -1158,7 +1208,9 @@ export const MultiGenChatbot = ({
 
       // ── Video ───────────────────────────────────────────────────────────────
       const videoCaps = caps?.video;
-      const modelAcceptsVideo = !!(videoCaps?.acceptsInput || videoCaps?.optional);
+      const modelAcceptsVideo = !!(
+        videoCaps?.acceptsInput || videoCaps?.optional
+      );
       const maxVideos = modelAcceptsVideo
         ? videoCaps?.multipleVideos
           ? (videoCaps?.maxInputVideos ?? 1)
@@ -1168,7 +1220,9 @@ export const MultiGenChatbot = ({
 
       // ── Audio ───────────────────────────────────────────────────────────────
       const audioCaps = caps?.audio;
-      const modelAcceptsAudio = !!(audioCaps?.acceptsInput || audioCaps?.optional);
+      const modelAcceptsAudio = !!(
+        audioCaps?.acceptsInput || audioCaps?.optional
+      );
       const maxAudios = modelAcceptsAudio
         ? audioCaps?.multipleAudios
           ? (audioCaps?.maxInputAudios ?? 1)
@@ -1254,7 +1308,9 @@ export const MultiGenChatbot = ({
     isSupported: voiceSupported,
   } = useVoiceInput({
     onTranscript: (text) =>
-      setPrompt(voiceBaseTextRef.current ? `${voiceBaseTextRef.current} ${text}` : text),
+      setPrompt(
+        voiceBaseTextRef.current ? `${voiceBaseTextRef.current} ${text}` : text,
+      ),
     onError: (err) => toast.error(err),
   });
 
@@ -1458,15 +1514,22 @@ export const MultiGenChatbot = ({
     const activeAttachedImages = attachedImages.filter(
       (_, idx) => !imageUploadEntries[idx]?.disabled,
     );
-    const allImages = [...(overrideImages || activeAttachedImages), ...pinnedImages];
+    const allImages = [
+      ...(overrideImages || activeAttachedImages),
+      ...pinnedImages,
+    ];
     // Video/audio have no local-preview vs. uploaded-URL split at this point (both
     // are already permanent R2 URLs), so a single override is enough — used by the
     // /generate → /generate/ai-chat sessionStorage handoff, which restores media
     // into hook state asynchronously and can't rely on it being live yet here.
     const effectiveVideoUrls =
-      overrideVideos && overrideVideos.length > 0 ? overrideVideos : uploadedVideoUrls;
+      overrideVideos && overrideVideos.length > 0
+        ? overrideVideos
+        : uploadedVideoUrls;
     const effectiveAudioUrls =
-      overrideAudios && overrideAudios.length > 0 ? overrideAudios : uploadedAudioUrls;
+      overrideAudios && overrideAudios.length > 0
+        ? overrideAudios
+        : uploadedAudioUrls;
 
     // Explicit Prompt Validation
     const isPromptRequired = selectedModel.enablePrompt !== false; // defaults to true
@@ -1482,7 +1545,9 @@ export const MultiGenChatbot = ({
       effectiveAudioUrls.length === 0 &&
       (overrideFiles || attachedFiles).length === 0
     ) {
-      toast.error("Please enter a prompt or upload an image/video/audio/document.");
+      toast.error(
+        "Please enter a prompt or upload an image/video/audio/document.",
+      );
       return;
     }
 
@@ -1516,7 +1581,8 @@ export const MultiGenChatbot = ({
     if (
       selectedModel?.mediaCapabilities?.video?.multipleVideos &&
       selectedModel?.mediaCapabilities?.video?.maxInputVideos &&
-      effectiveVideoUrls.length > selectedModel?.mediaCapabilities?.video?.maxInputVideos
+      effectiveVideoUrls.length >
+        selectedModel?.mediaCapabilities?.video?.maxInputVideos
     ) {
       toast.error(
         `This model accepts at most ${selectedModel?.mediaCapabilities?.video?.maxInputVideos} videos. Please remove some videos.`,
@@ -1528,7 +1594,8 @@ export const MultiGenChatbot = ({
     if (
       selectedModel?.mediaCapabilities?.audio?.multipleAudios &&
       selectedModel?.mediaCapabilities?.audio?.maxInputAudios &&
-      effectiveAudioUrls.length > selectedModel?.mediaCapabilities?.audio?.maxInputAudios
+      effectiveAudioUrls.length >
+        selectedModel?.mediaCapabilities?.audio?.maxInputAudios
     ) {
       toast.error(
         `This model accepts at most ${selectedModel?.mediaCapabilities?.audio?.maxInputAudios} audio files. Please remove some audio files.`,
@@ -1545,7 +1612,11 @@ export const MultiGenChatbot = ({
       allImages.length === 0 &&
       !hasAnyFrameOrImage
     ) {
-      missingInputs.push(modelSupportsFrames ? "at least one image, first frame, or last frame" : "at least one image");
+      missingInputs.push(
+        modelSupportsFrames
+          ? "at least one image, first frame, or last frame"
+          : "at least one image",
+      );
     }
     // 2. Single Image Requirement
     else if (
@@ -1555,7 +1626,11 @@ export const MultiGenChatbot = ({
       allImages.length === 0 &&
       !(modelSupportsFrames && hasAnyFrameOrImage)
     ) {
-      missingInputs.push(modelSupportsFrames ? "a reference image, first frame, or last frame" : "an image");
+      missingInputs.push(
+        modelSupportsFrames
+          ? "a reference image, first frame, or last frame"
+          : "an image",
+      );
     }
 
     // 3. Video Requirement
@@ -1646,7 +1721,7 @@ export const MultiGenChatbot = ({
       selectedModel?.mediaCapabilities?.file?.acceptsInput ||
       selectedModel?.mediaCapabilities?.file?.optional ||
       selectedModel?.mediaCapabilities?.file?.multipleFiles;
-    
+
     if ((overrideFiles || attachedFiles).length > 0 && !modelSupportsFiles) {
       toast.error(
         "This model does not support document input. Please remove the document or select a different model.",
@@ -1685,7 +1760,8 @@ export const MultiGenChatbot = ({
         const inputTokenRate = Number(selModel.inputTokenRate) || 0;
         // Token-priced models bill on actual usage, so this is only a floor to
         // catch an empty wallet — not a quote.
-        estimatedCost = inputTokenRate > 0 ? Math.max(inputTokenRate * 0.35, 0.5) : flatCost;
+        estimatedCost =
+          inputTokenRate > 0 ? Math.max(inputTokenRate * 0.35, 0.5) : flatCost;
       }
     } else if (activeTab === "image") {
       // IMAGE: first 2 free, then per-image.
@@ -1769,23 +1845,19 @@ export const MultiGenChatbot = ({
     // the PREVIOUS (empty) render, not the just-restored media. Falling back to the raw
     // override silently sends zero media to the model even though it's visibly "attached".
     const uploadedImageUrlsRef = {
-      current: (
-        overrideImages && overrideImages.length > 0 ? overrideImages : uploadedImageUrls
-      ) as string[],
+      current: (overrideImages && overrideImages.length > 0
+        ? overrideImages
+        : uploadedImageUrls) as string[],
     };
     const uploadedStartFrameRef = {
-      current: (
-        overrideStartFrame !== undefined && overrideStartFrame !== null
-          ? overrideStartFrame
-          : uploadedStartFrameUrl
-      ) as string | null,
+      current: (overrideStartFrame !== undefined && overrideStartFrame !== null
+        ? overrideStartFrame
+        : uploadedStartFrameUrl) as string | null,
     };
     const uploadedEndFrameRef = {
-      current: (
-        overrideEndFrame !== undefined && overrideEndFrame !== null
-          ? overrideEndFrame
-          : uploadedEndFrameUrl
-      ) as string | null,
+      current: (overrideEndFrame !== undefined && overrideEndFrame !== null
+        ? overrideEndFrame
+        : uploadedEndFrameUrl) as string | null,
     };
 
     // Fallback: if any image is still base64 (e.g. upload failed silently), upload now
@@ -1813,7 +1885,9 @@ export const MultiGenChatbot = ({
 
     // Add User Message IMMEDIATELY with base64 images for instant display
     // NO attachments here - they're only for DB storage to avoid duplicate display
-    const filesToUse = (overrideFiles || attachedFiles).filter((f) => !(f as any).disabled);
+    const filesToUse = (overrideFiles || attachedFiles).filter(
+      (f) => !(f as any).disabled,
+    );
     // Video/audio previews are `blob:` object URLs (createObjectURL) — clearAllMedia()
     // below revokes them right after this message is built, which would leave the chat
     // bubble pointing at a dead blob (unplayable / blank). Images avoid this because they
@@ -1823,7 +1897,10 @@ export const MultiGenChatbot = ({
     const userMessage: Message = {
       role: "user",
       content:
-        displayImages.length > 0 || effectiveVideoUrls.length > 0 || effectiveAudioUrls.length > 0 || filesToUse.length > 0
+        displayImages.length > 0 ||
+        effectiveVideoUrls.length > 0 ||
+        effectiveAudioUrls.length > 0 ||
+        filesToUse.length > 0
           ? {
               prompt: effectivePrompt,
               image: displayImages[0] || null,
@@ -1850,7 +1927,9 @@ export const MultiGenChatbot = ({
       role: "user",
       content:
         effectivePrompt ||
-        (displayImages.length > 0 ? `[${displayImages.length} image(s)]` : "") ||
+        (displayImages.length > 0
+          ? `[${displayImages.length} image(s)]`
+          : "") ||
         (filesToUse.length > 0 ? `[${filesToUse.length} file(s)]` : ""),
       type: activeTab,
       timestamp: Date.now(),
@@ -1951,13 +2030,25 @@ export const MultiGenChatbot = ({
       url: uploadedImagesSnapshot[0] || null,
       // Pass video/audio using permanent R2 URLs (not blob preview URLs)
       ...(uploadedVideoSnapshot ? { video: uploadedVideoSnapshot } : {}),
-      ...(uploadedVideosSnapshot.length > 0 ? { videos: uploadedVideosSnapshot } : {}),
+      ...(uploadedVideosSnapshot.length > 0
+        ? { videos: uploadedVideosSnapshot }
+        : {}),
       ...(uploadedAudioSnapshot ? { audio: uploadedAudioSnapshot } : {}),
-      ...(uploadedAudiosSnapshot.length > 0 ? { audios: uploadedAudiosSnapshot } : {}),
-      ...(uploadedStartFrameSnapshot ? { startFrame: uploadedStartFrameSnapshot } : {}),
-      ...(uploadedEndFrameSnapshot ? { endFrame: uploadedEndFrameSnapshot } : {}),
-      ...(uploadedImagesSnapshot.length > 0 ? { images: uploadedImagesSnapshot } : {}),
-      ...(attachedFilesSnapshot.length > 0 ? { files: attachedFilesSnapshot } : {}),
+      ...(uploadedAudiosSnapshot.length > 0
+        ? { audios: uploadedAudiosSnapshot }
+        : {}),
+      ...(uploadedStartFrameSnapshot
+        ? { startFrame: uploadedStartFrameSnapshot }
+        : {}),
+      ...(uploadedEndFrameSnapshot
+        ? { endFrame: uploadedEndFrameSnapshot }
+        : {}),
+      ...(uploadedImagesSnapshot.length > 0
+        ? { images: uploadedImagesSnapshot }
+        : {}),
+      ...(attachedFilesSnapshot.length > 0
+        ? { files: attachedFilesSnapshot }
+        : {}),
     };
 
     // Use streaming for text models (OpenAI/OpenRouter providers)
@@ -2445,7 +2536,9 @@ export const MultiGenChatbot = ({
                     assistantMessage = {
                       role: "assistant",
                       content: previewUrl,
-                      ...(previewUrls.length > 1 && { contentUrls: previewUrls }),
+                      ...(previewUrls.length > 1 && {
+                        contentUrls: previewUrls,
+                      }),
                       type: activeTab,
                       modelName: selectedModel.name,
                       timestamp: Date.now(),
@@ -2473,7 +2566,9 @@ export const MultiGenChatbot = ({
                       assistantMessage = {
                         ...assistantMessage,
                         content: permanentUrl,
-                        ...(permanentUrls.length > 1 && { contentUrls: permanentUrls }),
+                        ...(permanentUrls.length > 1 && {
+                          contentUrls: permanentUrls,
+                        }),
                       };
 
                       // Update displayed message with permanent URL
@@ -2487,7 +2582,9 @@ export const MultiGenChatbot = ({
                           newMessages[lastIdx] = {
                             ...newMessages[lastIdx],
                             content: permanentUrl,
-                            ...(permanentUrls.length > 1 && { contentUrls: permanentUrls }),
+                            ...(permanentUrls.length > 1 && {
+                              contentUrls: permanentUrls,
+                            }),
                           };
                         }
                         return newMessages;
@@ -2812,7 +2909,7 @@ export const MultiGenChatbot = ({
           if (attachedFilesSnapshot && attachedFilesSnapshot.length > 0) {
             userMessageForDB.attachments = [
               ...(userMessageForDB.attachments || []),
-              ...attachedFilesSnapshot.map(file => ({
+              ...attachedFilesSnapshot.map((file) => ({
                 type: "file",
                 url: (file as any).uploadedUrl || "",
                 name: file.name,
@@ -3000,11 +3097,15 @@ export const MultiGenChatbot = ({
     if (isListening) stopListening();
     // Block generation if any upload is still in progress or has failed
     if (isAnyUploading) {
-      toast.warning("Please wait for all uploads to complete before generating.");
+      toast.warning(
+        "Please wait for all uploads to complete before generating.",
+      );
       return;
     }
     if (hasAnyFailed) {
-      toast.error("Some uploads failed. Please retry or remove the failed files before generating.");
+      toast.error(
+        "Some uploads failed. Please retry or remove the failed files before generating.",
+      );
       return;
     }
 
@@ -3110,7 +3211,9 @@ export const MultiGenChatbot = ({
           params.set("hasImages", "true");
         } catch (e) {
           console.error("Failed to save images to session storage:", e);
-          toast.error("Images are too large to carry over automatically. Please re-attach them.");
+          toast.error(
+            "Images are too large to carry over automatically. Please re-attach them.",
+          );
         }
       }
 
@@ -3124,7 +3227,9 @@ export const MultiGenChatbot = ({
           params.set("hasFiles", "true");
         } catch (e) {
           console.error("Failed to save files to session storage:", e);
-          toast.error("File is too large to carry over automatically. Please re-attach it.");
+          toast.error(
+            "File is too large to carry over automatically. Please re-attach it.",
+          );
         }
       }
 
@@ -3141,7 +3246,9 @@ export const MultiGenChatbot = ({
           params.set("hasVideo", "true");
         } catch (e) {
           console.error("Failed to save video to session storage:", e);
-          toast.error("Video is too large to carry over automatically. Please re-attach it.");
+          toast.error(
+            "Video is too large to carry over automatically. Please re-attach it.",
+          );
         }
       }
 
@@ -3155,7 +3262,9 @@ export const MultiGenChatbot = ({
           params.set("hasAudio", "true");
         } catch (e) {
           console.error("Failed to save audio to session storage:", e);
-          toast.error("Audio is too large to carry over automatically. Please re-attach it.");
+          toast.error(
+            "Audio is too large to carry over automatically. Please re-attach it.",
+          );
         }
       }
 
@@ -3192,18 +3301,28 @@ export const MultiGenChatbot = ({
             if (src.startsWith("http")) {
               const resp = await fetch(src);
               const blob = await resp.blob();
-              addImages([new File([blob], "history-image.png", { type: blob.type })], selectedModel);
+              addImages(
+                [new File([blob], "history-image.png", { type: blob.type })],
+                selectedModel,
+              );
             } else {
               // base64 — convert to File
               const arr = src.split(",");
               const mime = arr[0].match(/:(.*?);/)?.[1] || "image/png";
               const bstr = atob(arr[1] || arr[0]);
               const u8arr = new Uint8Array(bstr.length);
-              for (let i = 0; i < bstr.length; i++) u8arr[i] = bstr.charCodeAt(i);
-              addImages([new File([u8arr], "history-image.png", { type: mime })], selectedModel);
+              for (let i = 0; i < bstr.length; i++)
+                u8arr[i] = bstr.charCodeAt(i);
+              addImages(
+                [new File([u8arr], "history-image.png", { type: mime })],
+                selectedModel,
+              );
             }
           } catch (err) {
-            console.error("[setAttachedImagesCompat] Failed to convert image:", err);
+            console.error(
+              "[setAttachedImagesCompat] Failed to convert image:",
+              err,
+            );
           }
         });
       }
@@ -3305,10 +3424,8 @@ export const MultiGenChatbot = ({
   const showFreeTierStrip = !!(
     checkUser &&
     checkUser?.isVerified &&
-    ((activeTab === "text" &&
-      (checkUser?.freeTextTokensUsed || 0) < 100000) ||
-      (activeTab === "image" &&
-        (checkUser?.freeImageGenerationsUsed || 0) < 2))
+    ((activeTab === "text" && (checkUser?.freeTextTokensUsed || 0) < 100000) ||
+      (activeTab === "image" && (checkUser?.freeImageGenerationsUsed || 0) < 2))
   );
 
   // Inline-centered mode: input bar rendered in normal document flow (centered).
@@ -3330,17 +3447,7 @@ export const MultiGenChatbot = ({
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
         {/* Mobile Free tier pill — above the input */}
-        <div className="relative flex md:hidden justify-center w-full mb-3 pointer-events-auto min-h-[28px]">
-          {checkUser?.id && (
-            <Link
-              href="/generate/ai-chat"
-              aria-label="Chat History"
-              title="Chat History"
-              className="group/history absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center h-9 w-9 rounded-xl bg-gradient-to-br from-violet-500/20 via-primary/15 to-white/5 border border-white/10 backdrop-blur-xl shadow-[0_4px_16px_-4px_rgba(139,92,246,0.4)] transition-all duration-300 hover:border-violet-400/40 hover:shadow-[0_0_18px_-2px_rgba(139,92,246,0.65)] active:scale-95"
-            >
-              <History className="h-4 w-4 text-violet-300 transition-colors duration-300 group-hover/history:text-foreground" />
-            </Link>
-          )}
+        <div className="flex md:hidden justify-center w-full mb-3 pointer-events-auto min-h-[28px]">
           {checkUser &&
             checkUser?.isVerified &&
             ((activeTab === "text" &&
@@ -3374,22 +3481,7 @@ export const MultiGenChatbot = ({
             )}
         </div>
         <div className="flex items-center justify-center gap-3 w-full max-w-[56rem] mx-auto">
-          <ChatInputArea
-            {...chatInputAreaProps}
-            className="mb-4 md:mb-0 max-w-none mx-0 flex-1 min-w-0"
-          />
-          {checkUser?.id && (
-            <Link
-              href="/generate/ai-chat"
-              aria-label="Chat History"
-              className="group/history hidden md:flex shrink-0 items-center gap-2 mb-4 md:mb-0 h-11 px-4 rounded-2xl bg-gradient-to-br from-violet-500/15 via-primary/10 to-white/5 border border-white/10 backdrop-blur-2xl shadow-[0_8px_24px_-6px_rgba(139,92,246,0.35)] transition-all duration-300 hover:border-violet-400/40 hover:shadow-[0_0_28px_-4px_rgba(139,92,246,0.6)] hover:-translate-y-0.5 active:scale-95"
-            >
-              <History className="h-4 w-4 text-violet-300 transition-colors duration-300 group-hover/history:text-violet-200 shrink-0" />
-              <span className="text-sm font-medium text-muted-foreground whitespace-nowrap transition-colors duration-300 group-hover/history:text-foreground">
-                History
-              </span>
-            </Link>
-          )}
+          <ChatInputArea {...chatInputAreaProps} className="mb-4 md:mb-0" />
         </div>
         {/* Desktop Free tier strip — black bar below the input */}
         {showFreeTierStrip ? (
@@ -3886,7 +3978,10 @@ export const MultiGenChatbot = ({
                                   className="h-16 w-16 object-cover rounded-lg border border-border shadow-sm"
                                 />
                                 <button
-                                  onClick={() => heroImgEntry && removeImage(heroImgEntry._abortKey)}
+                                  onClick={() =>
+                                    heroImgEntry &&
+                                    removeImage(heroImgEntry._abortKey)
+                                  }
                                   className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 shadow-md opacity-0 group-hover/image:opacity-100 transition-opacity duration-200"
                                 >
                                   <X className="w-3 h-3" />
@@ -3914,7 +4009,9 @@ export const MultiGenChatbot = ({
                                   </div>
                                 </div>
                                 <button
-                                  onClick={() => vidEntry && removeVideo(vidEntry._abortKey)}
+                                  onClick={() =>
+                                    vidEntry && removeVideo(vidEntry._abortKey)
+                                  }
                                   className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 shadow-md opacity-0 group-hover/video:opacity-100 transition-opacity duration-200"
                                 >
                                   <X className="w-3 h-3" />
@@ -3932,31 +4029,46 @@ export const MultiGenChatbot = ({
                                 key={`file-${idx}`}
                                 className="relative inline-block group/file flex-shrink-0"
                               >
-                                <div className={cn(
-                                  "h-16 w-24 rounded-lg border shadow-sm flex flex-col items-center justify-center gap-1 overflow-hidden p-1 relative",
-                                  status === "failed" ? "bg-red-900/20 border-red-500/60" : "bg-secondary/80 border-border"
-                                )}>
-                                  <FileText className={cn("w-5 h-5 flex-shrink-0", status === "failed" ? "text-red-400" : "text-blue-500")} />
+                                <div
+                                  className={cn(
+                                    "h-16 w-24 rounded-lg border shadow-sm flex flex-col items-center justify-center gap-1 overflow-hidden p-1 relative",
+                                    status === "failed"
+                                      ? "bg-red-900/20 border-red-500/60"
+                                      : "bg-secondary/80 border-border",
+                                  )}
+                                >
+                                  <FileText
+                                    className={cn(
+                                      "w-5 h-5 flex-shrink-0",
+                                      status === "failed"
+                                        ? "text-red-400"
+                                        : "text-blue-500",
+                                    )}
+                                  />
                                   <span className="text-[8px] text-muted-foreground w-full text-center truncate px-1">
                                     {file.name}
                                   </span>
-                                  
+
                                   {/* Uploading overlay */}
                                   {status === "uploading" && (
                                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 pointer-events-none">
                                       <Loader2 className="w-4 h-4 text-white animate-spin" />
                                     </div>
                                   )}
-                                  
+
                                   {/* Uploaded checkmark */}
-                                  {status === "uploaded" && (file as any).uploadedUrl && (
-                                    <div className="absolute bottom-1 right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none">
-                                      <CheckCircle2 className="w-2.5 h-2.5 text-white" />
-                                    </div>
-                                  )}
+                                  {status === "uploaded" &&
+                                    (file as any).uploadedUrl && (
+                                      <div className="absolute bottom-1 right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full flex items-center justify-center pointer-events-none">
+                                        <CheckCircle2 className="w-2.5 h-2.5 text-white" />
+                                      </div>
+                                    )}
                                 </div>
                                 <button
-                                  onClick={() => heroFileEntry && removeFile(heroFileEntry._abortKey)}
+                                  onClick={() =>
+                                    heroFileEntry &&
+                                    removeFile(heroFileEntry._abortKey)
+                                  }
                                   className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 shadow-md opacity-0 group-hover/file:opacity-100 transition-opacity duration-200"
                                 >
                                   <X className="w-3 h-3" />
@@ -4049,41 +4161,43 @@ export const MultiGenChatbot = ({
                                                             <DropdownMenuSeparator /> */}
                               {activeTab === "text" && (
                                 <>
-                                 {(selectedModel?.mediaCapabilities?.video
-                                  ?.acceptsInput ||
-                                  selectedModel?.mediaCapabilities?.video
-                                    ?.optional) && (
-                                  <DropdownMenuItem
-                                    onSelect={() =>
-                                      videoFileInputRef.current?.click()
-                                    }
-                                    className="gap-3 py-2.5"
-                                  >
-                                    <Video className="w-4 h-4 text-violet-500" />
-                                    <span>
-                                      {isUploadingVideo
-                                        ? "Uploading..."
-                                        : "Upload Video"}
-                                    </span>
-                                  </DropdownMenuItem>
-                                )}
-                                 {(selectedModel?.mediaCapabilities?.file?.acceptsInput ||
-                                   selectedModel?.mediaCapabilities?.file?.optional) && (
-                                  <DropdownMenuItem
-                                    onSelect={() =>
-                                      documentFileInputRef.current?.click()
-                                    }
-                                    className="gap-3 py-2.5"
-                                  >
-                                    <FileText className="w-4 h-4 text-blue-500" />
-                                    <span>
-                                      {isUploadingFile
-                                        ? "Reading..."
-                                        : "Upload Document"}
-                                    </span>
-                                  </DropdownMenuItem>
-                                 )}
-                                <DropdownMenuSeparator />
+                                  {(selectedModel?.mediaCapabilities?.video
+                                    ?.acceptsInput ||
+                                    selectedModel?.mediaCapabilities?.video
+                                      ?.optional) && (
+                                    <DropdownMenuItem
+                                      onSelect={() =>
+                                        videoFileInputRef.current?.click()
+                                      }
+                                      className="gap-3 py-2.5"
+                                    >
+                                      <Video className="w-4 h-4 text-violet-500" />
+                                      <span>
+                                        {isUploadingVideo
+                                          ? "Uploading..."
+                                          : "Upload Video"}
+                                      </span>
+                                    </DropdownMenuItem>
+                                  )}
+                                  {(selectedModel?.mediaCapabilities?.file
+                                    ?.acceptsInput ||
+                                    selectedModel?.mediaCapabilities?.file
+                                      ?.optional) && (
+                                    <DropdownMenuItem
+                                      onSelect={() =>
+                                        documentFileInputRef.current?.click()
+                                      }
+                                      className="gap-3 py-2.5"
+                                    >
+                                      <FileText className="w-4 h-4 text-blue-500" />
+                                      <span>
+                                        {isUploadingFile
+                                          ? "Reading..."
+                                          : "Upload Document"}
+                                      </span>
+                                    </DropdownMenuItem>
+                                  )}
+                                  <DropdownMenuSeparator />
                                   <DropdownMenuItem
                                     onSelect={() =>
                                       setWebSearchEnabled(!webSearchEnabled)
@@ -4344,8 +4458,10 @@ export const MultiGenChatbot = ({
                                 </span>
                               </DropdownMenuItem>
                             )}
-                            {(selectedModel?.mediaCapabilities?.file?.acceptsInput ||
-                              selectedModel?.mediaCapabilities?.file?.optional) && (
+                            {(selectedModel?.mediaCapabilities?.file
+                              ?.acceptsInput ||
+                              selectedModel?.mediaCapabilities?.file
+                                ?.optional) && (
                               <DropdownMenuItem
                                 onSelect={() =>
                                   documentFileInputRef.current?.click()
@@ -4854,8 +4970,8 @@ export const MultiGenChatbot = ({
                               <span className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
                               <span className="text-violet-400 font-medium">
                                 Free:{" "}
-                                {2 - (checkUser?.freeImageGenerationsUsed || 0)}/2
-                                images left
+                                {2 - (checkUser?.freeImageGenerationsUsed || 0)}
+                                /2 images left
                               </span>
                             </div>
                           )}
@@ -4875,7 +4991,8 @@ export const MultiGenChatbot = ({
                             <span className="text-emerald-400 font-medium">
                               Free:{" "}
                               {(
-                                (100000 - (checkUser?.freeTextTokensUsed || 0)) /
+                                (100000 -
+                                  (checkUser?.freeTextTokensUsed || 0)) /
                                 1000
                               ).toFixed(0)}
                               K/100K tokens left
@@ -4906,33 +5023,32 @@ export const MultiGenChatbot = ({
                 {/* Mobile Free tier pill — above the input */}
                 <div className="flex-none flex md:hidden justify-center w-full px-3 mb-2 pointer-events-auto min-h-[28px]">
                   {showFreeTierStrip && (
-                      <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#0a0a0f]/80 backdrop-blur-xl border border-emerald-500/10 shadow-sm">
-                        {activeTab === "text" && (
-                          <div className="inline-flex items-center gap-1.5 text-xs">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                            <span className="text-emerald-400 font-medium">
-                              Free:{" "}
-                              {(
-                                (100000 -
-                                  (checkUser?.freeTextTokensUsed || 0)) /
-                                1000
-                              ).toFixed(0)}
-                              K/100K tokens left
-                            </span>
-                          </div>
-                        )}
-                        {activeTab === "image" && (
-                          <div className="inline-flex items-center gap-1.5 text-xs">
-                            <span className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
-                            <span className="text-violet-400 font-medium">
-                              Free:{" "}
-                              {2 - (checkUser?.freeImageGenerationsUsed || 0)}/2
-                              images left
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    )}
+                    <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#0a0a0f]/80 backdrop-blur-xl border border-emerald-500/10 shadow-sm">
+                      {activeTab === "text" && (
+                        <div className="inline-flex items-center gap-1.5 text-xs">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          <span className="text-emerald-400 font-medium">
+                            Free:{" "}
+                            {(
+                              (100000 - (checkUser?.freeTextTokensUsed || 0)) /
+                              1000
+                            ).toFixed(0)}
+                            K/100K tokens left
+                          </span>
+                        </div>
+                      )}
+                      {activeTab === "image" && (
+                        <div className="inline-flex items-center gap-1.5 text-xs">
+                          <span className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
+                          <span className="text-violet-400 font-medium">
+                            Free:{" "}
+                            {2 - (checkUser?.freeImageGenerationsUsed || 0)}/2
+                            images left
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <ChatInputArea
                   {...chatInputAreaProps}
