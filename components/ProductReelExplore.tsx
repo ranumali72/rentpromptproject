@@ -4,6 +4,9 @@ import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Product, User } from "@/server/payload-types";
 import GlobalCard from "@/app/card";
 import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
+import { useUser } from "@/app/context/UserContext";
+import { useGuestCountry } from "@/app/hooks/use-guest-country";
+import { guestCurrencyForCountry } from "@/lib/utils/guestCurrency";
 import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { ArrowRight, Loader2 } from "lucide-react";
@@ -62,6 +65,14 @@ const ProductReel = (props: ProductReelProps) => {
     hideWhenEmpty = false,
     viewAllHref,
   } = props;
+
+  // Guest price localization (display-only): same mechanism as the Product
+  // Slug Page (lib/utils/guestCurrency.ts) — India → INR, elsewhere → USD,
+  // logged-in users keep the Joule price.
+  const { user: contextUser } = useUser();
+  const isGuest = !(contextUser || user);
+  const visitorCountry = useGuestCountry(isGuest);
+  const guestCurrency = guestCurrencyForCountry(visitorCountry);
 
   const [data, setData] = useState<{ items: Product[] } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -320,6 +331,8 @@ const ProductReel = (props: ProductReelProps) => {
                     rating={product.rating}
                     href={`/product/${product.slug}`}
                     user={user}
+                    isGuest={isGuest}
+                    guestCurrency={guestCurrency}
                     buybtn
                     creator={resolveCreatorData(product)}
                     createdAt={product.createdAt}
@@ -376,6 +389,8 @@ const ProductReel = (props: ProductReelProps) => {
                   rating={product.rating}
                   href={`/product/${product.slug}`}
                   user={user}
+                  isGuest={isGuest}
+                  guestCurrency={guestCurrency}
                   buybtn
                   creator={resolveCreatorData(product)}
                   createdAt={product.createdAt}

@@ -24,6 +24,7 @@ import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import { useRedirectToSignIn } from "./utils/redirectToSignIn";
 import { useUser } from "@/app/context/UserContext";
 import { setCachedLike, setCachedLikeCount } from "@/hooks/useMyLikes";
+import { formatGuestPrice, GuestCurrency } from "@/lib/utils/guestCurrency";
 
 interface GlobalCardProps {
   // Common fields
@@ -101,6 +102,14 @@ interface GlobalCardProps {
   showDateOnHover?: boolean;
   votes?: number;
   hideInfoIcon?: boolean;
+
+  // Guest price localization (display-only): when the caller has already
+  // detected the visitor's country (see lib/utils/guestCurrency.ts, same
+  // mechanism as the Product Slug Page), pass it down so the Joule price
+  // badge renders in the guest's local currency instead of raw Joules.
+  // Logged-in users / callers that don't pass these keep the Joule display.
+  isGuest?: boolean;
+  guestCurrency?: GuestCurrency;
 }
 interface WorkshopSchedule {
   id: string;
@@ -203,6 +212,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   showDateOnHover = false,
   votes = 0,
   hideInfoIcon = false,
+  isGuest = false,
+  guestCurrency,
 }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isLiked, setIsLiked] = useState(initialIsLiked);
@@ -939,6 +950,15 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                               ₹{finalPrice}
                               {resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice && (
                                 <span className="line-through text-muted-foreground font-normal ml-1 text-xs opacity-70">₹{resolvedPrice}</span>
+                              )}
+                            </span>
+                          ) : isGuest && guestCurrency ? (
+                            <span className="inline-flex justify-center items-center gap-1.5 rounded text-sm font-bold text-white">
+                              <span>{formatGuestPrice(finalPrice, guestCurrency)}</span>
+                              {resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice && (
+                                <span className="line-through text-muted-foreground font-normal text-xs opacity-70">
+                                  {formatGuestPrice(resolvedPrice, guestCurrency)}
+                                </span>
                               )}
                             </span>
                           ) : (

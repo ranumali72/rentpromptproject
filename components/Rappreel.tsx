@@ -11,6 +11,9 @@ import GlobalCard from "@/app/card";
 import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
 import { Badge } from "./ui/badge";
 import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
+import { useUser } from "@/app/context/UserContext";
+import { useGuestCountry } from "@/app/hooks/use-guest-country";
+import { guestCurrencyForCountry } from "@/lib/utils/guestCurrency";
 
 interface RappReelProps {
   title: string;
@@ -27,6 +30,15 @@ const FALLBACK_LIMIT = 4;
 const RappReel = (props: RappReelProps) => {
   const { title, subtitle, href, query, user, description, mobileSingleCard } =
     props;
+
+  // Guest price localization (display-only): same mechanism as the Product
+  // Slug Page (lib/utils/guestCurrency.ts) — India → INR, elsewhere → USD,
+  // logged-in users keep the Joule price.
+  const { user: contextUser } = useUser();
+  const isGuest = !(contextUser || user);
+  const visitorCountry = useGuestCountry(isGuest);
+  const guestCurrency = guestCurrencyForCountry(visitorCountry);
+
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -343,6 +355,8 @@ const RappReel = (props: RappReelProps) => {
                     rating={derivedRating}
                     href={`/ai-apps/${rapp.slug}`}
                     user={user}
+                    isGuest={isGuest}
+                    guestCurrency={guestCurrency}
                     creator={creatorData}
                     createdAt={rapp.createdAt}
                     tags={tagsData}
