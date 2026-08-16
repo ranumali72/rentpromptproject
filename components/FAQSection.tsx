@@ -47,7 +47,7 @@ const FAQSection = ({ faqs = defaultFAQs }: FAQSectionProps) => {
       prev.includes(index) 
         ? prev.filter(item => item !== index)
         : [...prev, index]
-    );pn
+    );
   };
 
   return (
