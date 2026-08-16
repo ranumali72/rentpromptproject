@@ -55,6 +55,19 @@ export const compareGameRound = async (
     return data
 }
 
+export const getGameHint = async (
+    roundId: string,
+    guestToken?: string | null,
+) => {
+    const res = await fetchWithAuth(`${BACKEND_URL}/api/game/hint`, {
+        method: 'POST',
+        body: JSON.stringify({ roundId, guestToken: guestToken || undefined }),
+    })
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error || 'Failed to load hint')
+    return data
+}
+
 export const fetchGameLeaderboard = async (type: 'global' | 'weekly' = 'global', limit = 20) => {
     const res = await fetchWithAuth(`${BACKEND_URL}/api/game/leaderboard?type=${type}&limit=${limit}`)
     const data = await res.json()
@@ -97,6 +110,29 @@ export const fetchGameConfig = async (gameName: string) => {
     const res = await fetchWithAuth(`${BACKEND_URL}/api/game/config?game=${encodeURIComponent(gameName)}`)
     const data = await res.json()
     if (!res.ok) throw new Error(data.error || 'Failed to load game config')
+    return data
+}
+
+export const startDailyChallenge = async () => {
+    const res = await fetchWithAuth(`${BACKEND_URL}/api/game/daily-start`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+    })
+    const data = await res.json()
+    if (!res.ok) {
+        const err = new Error(data.error || 'Failed to start daily challenge') as Error & { status?: number }
+        err.status = res.status
+        throw err
+    }
+    return data
+}
+
+export const fetchDailyLeaderboard = async (limit = 20, offset = 0, yesterdayOffset = 0) => {
+    const res = await fetchWithAuth(
+        `${BACKEND_URL}/api/game/daily-leaderboard?limit=${limit}&offset=${offset}&yesterdayOffset=${yesterdayOffset}`,
+    )
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error || 'Failed to load daily leaderboard')
     return data
 }
 

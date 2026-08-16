@@ -25,7 +25,7 @@ const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localh
 const CF = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || ''
 
 export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
-  const { data: stats, isLoading, error } = useAdminStats(dateRange || 'all')
+  const { data: stats, isLoading, error, refetch: refetchStats } = useAdminStats(dateRange || 'all')
 
   // State to track which inventory card is showing details (only one at a time)
   // IMPORTANT: Hooks must be at the top, before any conditional returns
@@ -917,11 +917,16 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                                         <div className="flex justify-between items-start mb-1">
                                             <div className="flex items-center gap-2">
                                                 <span className="font-semibold text-sm">{item.userName}</span>
+                                                {item.status === 'replied' ? (
+                                                    <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">Replied</span>
+                                                ) : (
+                                                    <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded">Open</span>
+                                                )}
                                                 <span className="text-xs text-muted-foreground ml-1">
                                                     {new Date(item.createdAt).toLocaleDateString()}
                                                 </span>
                                             </div>
-                                            <button 
+                                            <button
                                                 onClick={() => {
                                                     setSelectedContact(item)
                                                     setReplyModalOpen(true)
@@ -945,14 +950,17 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                  </Card>
             </div>
             
-            <NotifyUserModal 
+            <NotifyUserModal
                 isOpen={replyModalOpen}
                 onClose={() => setReplyModalOpen(false)}
                 defaultEmail={selectedContact?.email}
+                onSent={() => refetchStats()}
                 replyContext={selectedContact ? {
+                    id: selectedContact.id,
                     name: selectedContact.userName,
                     query: selectedContact.query,
-                    date: selectedContact.createdAt
+                    date: selectedContact.createdAt,
+                    category: selectedContact.category
                 } : undefined}
             />
            

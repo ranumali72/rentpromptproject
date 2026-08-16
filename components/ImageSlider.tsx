@@ -157,6 +157,7 @@ const ImageSlider = ({
                     alt="Product image"
                     className="object-contain"
                     loading="eager"
+                    priority={i === 0}
                     draggable={false}
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   />
@@ -169,6 +170,7 @@ const ImageSlider = ({
             //loader={( url) => `https://dev.rentprompts.com/${url}`}
             fill
             loading="eager"
+            priority
             draggable={false}
             className="-z-10 h-full w-full object-contain object-center"
             src={

@@ -152,4 +152,3 @@ const ProductSuccessPage = () => {
 
 export default ProductSuccessPage;
 
-
