@@ -408,10 +408,16 @@ const TestRunPanel: React.FC<Props> = ({
     } catch {}
   };
 
-  const pollVideo = async (
+  /**
+   * Poll an async task to completion. Originally video-only (the only async
+   * modality at the time), but Kie also runs image and audio generation as
+   * tasks — renamed and widened accordingly. Returns every URL the provider
+   * delivered so multi-output image models aren't silently truncated to one.
+   */
+  const pollAsyncResult = async (
     predId: string,
     jwt?: string,
-  ): Promise<string | null> => {
+  ): Promise<{ url: string; urls: string[] } | null> => {
     // Behaviour identical to the previous inline loop, via the shared poller:
     // wait-first 5s × 120, JWT header when present, parse the body unconditionally
     // (no response.ok check), SWALLOW network errors, and only treat
@@ -435,7 +441,8 @@ const TestRunPanel: React.FC<Props> = ({
       }
       return null;
     }
-    return outcome.url ?? null;
+    const url = outcome.url as string;
+    return { url, urls: outcome.urls?.length ? outcome.urls : [url] };
   };
 
   // Media upload is now handled by useMediaUploadState
@@ -683,17 +690,49 @@ const TestRunPanel: React.FC<Props> = ({
       });
       const data = await res.json();
 
-      // Async video (Replicate prediction)
+      // Async generation (Replicate/OpenRouter video, or any Kie modality —
+      // image, audio, video are all task-based on Kie). Route the resolved
+      // output into the state matching the ACTUAL model type, not always
+      // video — async used to mean video exclusively, so `setVideoOutput` was
+      // safe unconditionally; Kie broke that assumption.
       if (data?.async && data?.predictionId) {
-        const vUrl = await pollVideo(data.predictionId, jwt);
-        if (!vUrl) {
+        const resolved = await pollAsyncResult(data.predictionId, jwt);
+        if (!resolved) {
           setLoading(false);
           return;
         }
-        setVideoOutput(vUrl);
+
+        if (formData.type === "image") {
+          // Mirror the sync image path: blob-convert each URL (provider URLs
+          // aren't always directly loadable cross-origin) and keep every
+          // output — billing already charged for all of them.
+          setSelectedImageIndex(0);
+          const converted = await Promise.all(
+            resolved.urls.map(async (u) => {
+              try {
+                const b = await (await fetch(u)).blob();
+                return await new Promise<string>((res) => {
+                  const r = new FileReader();
+                  r.onloadend = () => res(r.result as string);
+                  r.readAsDataURL(b);
+                });
+              } catch {
+                return u;
+              }
+            }),
+          );
+          setImageUrls(converted);
+          setImageUrl(converted[0]);
+        } else if (formData.type === "audio") {
+          setAudioFile(resolved.url);
+          setAudioKey((k) => k + 1);
+        } else {
+          setVideoOutput(resolved.url);
+        }
+
         toast.success("Generated!");
         setLoading(false);
-        await handlePurchase(jwt, vUrl, undefined, {});
+        await handlePurchase(jwt, resolved.url, undefined, {});
         await refreshUser();
         return;
       }

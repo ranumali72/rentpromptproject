@@ -30,6 +30,13 @@
 export interface PollOutcome {
   ok: boolean
   url?: string
+  /**
+   * Full ordered output list for multi-output generations (e.g. an image model
+   * asked for 4 images). Always populated on success — single-output runs get a
+   * 1-element array — so callers can render every result instead of only the
+   * first. `url` remains `urls[0]` for back-compat.
+   */
+  urls?: string[]
   reason?: 'failed' | 'notFound' | 'expired' | 'jsonError' | 'networkError' | 'timedOut' | 'cancelled'
   error?: string
 }
@@ -133,7 +140,12 @@ export const pollPrediction = async (config: PollPredictionConfig): Promise<Poll
       softErrors = 0 // a clean response resets the race budget (matches RentForm)
 
       if (data.status === 'succeeded' && data.url) {
-        return { ok: true, url: data.url }
+        // `urls` is sent by providers that can return several assets from one
+        // generation (Kie's resultUrls). Providers that return a single asset
+        // omit it, so fall back to a 1-element list — no behaviour change.
+        const urls: string[] =
+          Array.isArray(data.urls) && data.urls.length > 0 ? data.urls : [data.url]
+        return { ok: true, url: data.url, urls }
       }
 
       if (typeof data.status === 'string' && failedStatuses.includes(data.status)) {

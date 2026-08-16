@@ -28,6 +28,7 @@ import {
   ThumbsDown,
 } from "lucide-react";
 import { surprisePromptsData } from "./surprisePromptsData";
+import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import { ModelDropdown } from "./ModelDropdown";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
 import FullScreenImageEditor from "@/components/ImageWithAspectRatio";
@@ -740,6 +741,79 @@ const MultiModelInterface = () => {
     }
   };
 
+  /**
+   * Resolve an ASYNC arena result (currently: Kie image models) to completion.
+   *
+   * Fire-and-forget from the `pending` SSE event handler — must NOT block
+   * reading the rest of the stream, since other models' results keep arriving
+   * on the same connection while this polls independently in the background.
+   *
+   * Billing settles server-side inside checkPrediction the moment it observes
+   * the task succeed (via the billing context executeProvider recorded when it
+   * created the task) — this function only updates the tile, it never charges
+   * anything itself.
+   */
+  const pollArenaModel = async (
+    turnId: string,
+    modelId: string,
+    predictionId: string,
+  ) => {
+    const outcome = await pollPrediction({
+      baseUrl: process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL as string,
+      predictionId,
+      intervalMs: 3000,
+      maxAttempts: 100, // 5 minutes
+      sendJsonContentType: true,
+      stopOnHttp404: true,
+      swallowNetworkErrors: true,
+      failedStatuses: ["failed", "error", "canceled", "cancelled"],
+    });
+
+    const applyToTile = (patch: {
+      url?: string;
+      urls?: string[];
+      error?: string;
+    }) => {
+      setChatHistory((prev) =>
+        prev.map((turn) =>
+          turn.id === turnId
+            ? {
+                ...turn,
+                results: {
+                  ...turn.results,
+                  [modelId]: {
+                    ...turn.results[modelId],
+                    loading: false,
+                    ...patch,
+                  },
+                },
+              }
+            : turn,
+        ),
+      );
+    };
+
+    if (!outcome.ok) {
+      const message =
+        outcome.reason === "timedOut"
+          ? "This is taking longer than expected. Check your assets shortly."
+          : outcome.error || "Model unavailable";
+      applyToTile({ error: message });
+      return;
+    }
+
+    const url = outcome.url as string;
+    // Multi-output: Kie can return several images from one generation —
+    // billing already accounted for every one of them server-side, so drop
+    // none of them here.
+    const urls = outcome.urls && outcome.urls.length > 1 ? outcome.urls : undefined;
+    receivedSuccessfulModelsRef.current = [
+      ...receivedSuccessfulModelsRef.current,
+      { modelId },
+    ];
+    applyToTile({ url, urls });
+  };
+
   const handleGenerate = async () => {
     if (isListening) stopListening();
     if (!prompt.trim()) {
@@ -1076,6 +1150,19 @@ const MultiModelInterface = () => {
                       return turn;
                     }),
                   );
+                }
+              } else if (data.type === "pending") {
+                // ── ASYNC model (currently: Kie image) ─────────────────────────
+                // The backend didn't wait for this one — it only returned a task
+                // id, to avoid holding the whole batch's connection open for a
+                // single slow model. Poll it independently; the tile stays in its
+                // existing `loading: true` state (set when generation started)
+                // until this resolves, so no new UI state is needed. Fire-and-
+                // forget: must not block reading the rest of this SSE stream,
+                // since other models' results are still arriving on it.
+                const { modelId, predictionId } = data.data || {};
+                if (modelId && predictionId) {
+                  void pollArenaModel(turnId, modelId, predictionId);
                 }
               } else if (data.type === "complete") {
                 const summary = data.data?.summary;
