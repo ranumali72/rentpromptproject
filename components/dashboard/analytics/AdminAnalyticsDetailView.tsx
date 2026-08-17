@@ -70,8 +70,9 @@ const GAME_RANK_ORDER: Record<string, number> = {
   beginner: 1, explorer: 2, creator: 3, artist: 4, visionary: 5, prompt_master: 6, legend: 7,
 }
 
-function GameStatsInlineView({ range, playerType, onPlayerTypeChange, onRowsChange }: {
+function GameStatsInlineView({ range, game, playerType, onPlayerTypeChange, onRowsChange }: {
   range: string
+  game: string
   playerType: GamePlayerType
   onPlayerTypeChange: (type: GamePlayerType) => void
   onRowsChange?: (rows: ReturnType<typeof normalizeGamePlayer>[]) => void
@@ -88,7 +89,7 @@ function GameStatsInlineView({ range, playerType, onPlayerTypeChange, onRowsChan
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    fetch(`${BACKEND_URL}/api/game/admin-analytics?page=1&limit=200&range=${range}`, { credentials: 'include' })
+    fetch(`${BACKEND_URL}/api/game/admin-analytics?page=1&limit=200&range=${range}&game=${game}`, { credentials: 'include' })
       .then(r => r.ok ? r.json() : {} as any)
       .then((data: any) => {
         if (cancelled) return
@@ -102,7 +103,7 @@ function GameStatsInlineView({ range, playerType, onPlayerTypeChange, onRowsChan
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [range])
+  }, [range, game])
 
   const visibleRows = useMemo(() => {
     const byType = playerType === 'all' ? rows : rows.filter(r => playerType === 'guests' ? r.isGuest : !r.isGuest)
@@ -1767,10 +1768,12 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     const [bountySubTab, setBountySubTab] = useState<'listings' | 'hunters' | 'guests' | 'logged-in'>('listings')
     const [hasBountyData, setHasBountyData] = useState(false)
 
-    // Game Stats player-type filter (All / Logged-in / Guests) lifted here so the
-    // header's Export CSV button can export exactly what's on screen
+    // Game Stats filters
     const [gamePlayerType, setGamePlayerType] = useState<GamePlayerType>(
         (searchParams.get('playerType') as GamePlayerType) || 'all'
+    )
+    const [gameFilter, setGameFilter] = useState<string>(
+        searchParams.get('game') || 'all'
     )
     const [gameRows, setGameRows] = useState<ReturnType<typeof normalizeGamePlayer>[]>([])
 
@@ -1840,7 +1843,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
             case 'creators': 
                 return <AdminPerformanceList data={creatorsData?.pages.flatMap(p => p.docs) || []} type="creators" onLoadMore={fetchCreators} hasMore={hasNextCreators} isLoading={creatorsLoading} isFetchingNextPage={isFetchingCreatorsNext} {...commonProps} />
             case 'gamers':
-                return <GameStatsInlineView range={dateRange} playerType={gamePlayerType} onPlayerTypeChange={setGamePlayerType} onRowsChange={setGameRows} />
+                return <GameStatsInlineView range={dateRange} game={gameFilter} playerType={gamePlayerType} onPlayerTypeChange={setGamePlayerType} onRowsChange={setGameRows} />
             case 'referrers': 
                 return <AdminPerformanceList data={referrersData?.pages.flatMap(p => p.docs) || []} type="referrers" onLoadMore={fetchReferrers} hasMore={hasNextReferrers} isLoading={referrersLoading} isFetchingNextPage={isFetchingReferrersNext} {...commonProps} />
             case 'referral_details':
@@ -2049,6 +2052,24 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                     </SelectContent>
                                 </Select>
                             </div>
+
+                            {/* Game Filter (Only for Game Stats tab) */}
+                            {activeTab === 'gamers' && (
+                                <div className="hidden md:block w-[180px]">
+                                    <Select value={gameFilter} onValueChange={setGameFilter}>
+                                        <SelectTrigger className="h-12 bg-card text-base font-medium border border-border/50 ring-0 focus:ring-0 focus:ring-offset-0 outline-none">
+                                            <Gamepad2 className="w-4 h-4 mr-2 opacity-50" />
+                                            <SelectValue placeholder="All Games" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="all">All Games</SelectItem>
+                                            <SelectItem value="say-what-you-see">Say What You See</SelectItem>
+                                            <SelectItem value="prompt-debugger">Prompt Debugger</SelectItem>
+                                            <SelectItem value="daily-challenge">One Image Challenge</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            )}
 
                             {/* Export Button */}
                             {activeTab === 'bounties' ? (
