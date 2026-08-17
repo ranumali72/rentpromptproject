@@ -138,7 +138,7 @@ export const CustomDialogWithDash = ({
                     <span className="flex items-center gap-1">
                       <JouleIcon size={12} />
                       <span className="font-medium text-foreground">{insufficientBalance.shortfall.toLocaleString()}</span>
-                      joules added to your balance
+                      joules will be added to your balance
                     </span>
                   </div>
 

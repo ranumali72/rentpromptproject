@@ -261,7 +261,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
   const applyExpireDay = getDateOnly(applyExpireDate)
   const completionDay = getDateOnly(completionDate)
   const isApplyExpired = today > applyExpireDay
-  const isCompleted = bounty.status === 'completed' && today > completionDay
+  const isCompleted = bounty.status === 'completed'
   const isExpired = today > completionDay
   // Released = a team is already locked in; refunded = progress halted — either closes applications.
   const hasReleasedPhase =

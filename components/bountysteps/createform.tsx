@@ -553,6 +553,8 @@ export default function CreateBountyForm() {
   // easy to dismiss/miss, and too vague a click target for "this charges your card."
   const [insufficientBalance, setInsufficientBalance] = useState<{ required: number; have: number; shortfall: number } | null>(null)
   const [clickedButton, setClickedButton] = useState<string | null>(null)
+
+  const [publishedViaTopUp, setPublishedViaTopUp] = useState(false)
   const [tagOptions, setTagOptions] = useState<any[]>([])
   const [isUseCasesLoading, setIsUseCasesLoading] = useState(false)
   const [lowBalanceWarning, setLowBalanceWarning] = useState('')
@@ -1071,7 +1073,10 @@ export default function CreateBountyForm() {
     if (!credited) return
     setClickedButton('publish')
     setIsLoading(true)
-    handleFormSubmit(true).finally(() => { setIsLoading(false); setClickedButton(null) })
+    setPublishedViaTopUp(true)
+    handleFormSubmit(true).finally(() => {
+      setIsLoading(false); setClickedButton(null); setPublishedViaTopUp(false)
+    })
   }
 
   const saveDraft = async () => {
@@ -2055,6 +2060,24 @@ export default function CreateBountyForm() {
                 Add {insufficientBalance.shortfall.toLocaleString()} & Publish
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {isLoading && clickedButton === 'publish' && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="w-full max-w-sm rounded-2xl border border-border bg-card shadow-2xl p-6 flex flex-col items-center gap-4 text-center">
+            {publishedViaTopUp && (
+              <div className="w-full flex items-center gap-2.5 text-sm text-status-success">
+                <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                Payment confirmed — joules added to your balance
+              </div>
+            )}
+            <div className="w-full flex items-center gap-2.5 text-sm font-medium text-foreground">
+              <Loader2 className="w-4 h-4 animate-spin flex-shrink-0 text-primary" />
+              Publishing your bounty…
+            </div>
+            <p className="text-xs text-muted-foreground">This only takes a few seconds — don&apos;t close this tab.</p>
           </div>
         </div>
       )}

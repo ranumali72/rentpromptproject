@@ -217,6 +217,18 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
     })
   }
 
+  const handleSplitEvenly = () => {
+    const n = acceptedSubmissionUsers.length
+    if (n === 0 || targetAmount <= 0) return
+    const base = Math.floor(targetAmount / n)
+    setSelectedAmounts(
+      acceptedSubmissionUsers.map((applicant, i) => ({
+        id: applicant.userId,
+        amount: i === n - 1 ? targetAmount - base * (n - 1) : base,
+      })),
+    )
+  }
+
   const isValidTotal = targetAmount > 0 && totalAmount === targetAmount
 
   const handleReleaseJoules = () => {
@@ -331,8 +343,9 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
           ) : (
             <>
               <Award className="h-5 w-5" />
-              {isAdmin ? 'Release Joules (Admin)' : 'Release Joules'}
-              {hasPhases && nextPhase ? ` — Milestone ${nextPhase.phaseNumber}` : ''}
+              {hasPhases && nextPhase
+                ? `Release Milestone ${nextPhase.phaseNumber}${isAdmin ? ' (Admin)' : ''}`
+                : isAdmin ? 'Release Rewards (Admin)' : 'Release Rewards'}
             </>
           )}
         </Button>
@@ -488,6 +501,20 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
             </div>
           ) : (
             <div className="grid gap-4">
+              {acceptedSubmissionUsers.length > 1 && (
+                <div className="flex items-center justify-between gap-3 -mb-1">
+                  <p className="text-xs text-muted-foreground">
+                    {acceptedSubmissionUsers.length} applicants accepted for this milestone.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleSplitEvenly}
+                    className="text-xs font-medium text-primary hover:underline flex-shrink-0"
+                  >
+                    Split evenly
+                  </button>
+                </div>
+              )}
               {acceptedSubmissionUsers.map((user) => {
                 const allocated = selectedAmounts.find((entry) => entry.id === user.userId)?.amount || 0
                 return (
