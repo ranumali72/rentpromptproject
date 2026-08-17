@@ -67,6 +67,11 @@ export const CustomDialogWithDash = ({
   // it, not a reason to swap out to a second dialog. Only meaningful while publishing.
   const isShort = isPublish && !!insufficientBalance
 
+
+  const topUpBase = insufficientBalance?.shortfall ?? 0
+  const topUpFee = topUpBase * 0.02
+  const topUpTotal = topUpBase + topUpFee
+
   return (
     <Dialog.Root open={isOpen} onOpenChange={(open) => !open && !isProcessing && onClose()}>
       <Dialog.Portal>
@@ -122,9 +127,9 @@ export const CustomDialogWithDash = ({
                   </div>
                   <div className="flex items-baseline gap-1 mb-1">
                     <span className="text-2xl sm:text-3xl font-bold text-foreground tabular-nums">
-                      ₹{(insufficientBalance.shortfall * 1.20).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      ₹{topUpTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
-                    <span className="text-sm text-muted-foreground">incl. GST + fee</span>
+                    <span className="text-sm text-muted-foreground">incl. gateway fee</span>
                   </div>
                   {/* Makes the exchange explicit: this rupee amount IS this many joules,
                       arriving in your balance the moment payment clears. */}
@@ -161,8 +166,29 @@ export const CustomDialogWithDash = ({
                     </div>
                   </div>
 
+                  <div className="rounded-xl border border-border divide-y divide-border overflow-hidden mt-3">
+                    <div className="flex items-center justify-between px-3 py-2.5 sm:px-4 sm:py-3 text-sm">
+                      <span className="text-muted-foreground">Amount</span>
+                      <span className="tabular-nums text-foreground font-medium">
+                        ₹{topUpBase.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between px-3 py-2.5 sm:px-4 sm:py-3 text-sm">
+                      <span className="text-muted-foreground">Payment-gateway fee (2%)</span>
+                      <span className="tabular-nums text-foreground font-medium">
+                        ₹{topUpFee.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between px-3 py-2.5 sm:px-4 sm:py-3 text-sm bg-muted/40">
+                      <span className="text-foreground font-semibold">Total charged</span>
+                      <span className="tabular-nums text-foreground font-semibold">
+                        ₹{topUpTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </div>
+
                   <p className="text-xs text-muted-foreground leading-relaxed mt-3">
-                    Includes 18% GST and a 2% payment-gateway fee. Once added, Milestone 1{' '}
+                    Once added, Milestone 1{' '}
                     {isMultiMilestone && `(of ${phaseAmounts.length})`} publishes immediately — no extra step.
                   </p>
                 </div>
@@ -296,7 +322,7 @@ export const CustomDialogWithDash = ({
                     <>
                       <span className="sm:hidden">Pay & Publish</span>
                       <span className="hidden sm:inline">
-                        Pay ₹{(insufficientBalance.shortfall * 1.20).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} & Publish
+                        Pay ₹{topUpTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} & Publish
                       </span>
                     </>
                   )}

@@ -883,7 +883,7 @@ export default function CreateBountyForm() {
     setErrors(p => ({ ...p, estimatedPrice: '' }))
     setLowBalanceWarning(
       dueNow > withdrawableBalance
-        ? `Insufficient balance to publish — needs ${dueNow.toLocaleString()} Joules (incl. ${Math.round(BOUNTY_COMMISSION_RATE * 100)}% platform commission). Discounted joules can't fund a bounty. You can save as draft.`
+        ? `Short ${Math.ceil(dueNow - withdrawableBalance).toLocaleString()} Joules to publish — top up & pay instantly at publish, or save as draft.`
         : '',
     )
   }
@@ -2005,17 +2005,35 @@ export default function CreateBountyForm() {
                 Discounted joules can&apos;t fund a bounty — only purchased/withdrawable joules count.
               </p>
 
-              {/* Razorpay charges base + 18% GST + 2% gateway fee — same formula as
-                  buy-coins-custom.ts, shown here so the checkout total isn't a surprise. */}
-              <div className="flex items-center justify-between rounded-xl bg-muted/40 px-4 py-3 mt-4">
-                <span className="text-xs text-muted-foreground">You&apos;ll be charged</span>
-                <div className="text-right">
-                  <p className="text-sm font-semibold text-foreground">
-                    ≈ ₹{(insufficientBalance.shortfall * 1.20).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </p>
-                  <p className="text-[10px] text-muted-foreground">incl. 18% GST + 2% gateway fee</p>
-                </div>
-              </div>
+              {/* Razorpay charges base + 2% gateway fee (no GST currently) — same formula as
+                  buy-coins-custom.ts, itemized here so the checkout total isn't a surprise. */}
+              {(() => {
+                const base = insufficientBalance.shortfall
+                const fee = base * 0.02
+                const total = base + fee
+                return (
+                  <div className="rounded-xl border border-border divide-y divide-border overflow-hidden mt-4">
+                    <div className="flex items-center justify-between px-4 py-3 text-sm">
+                      <span className="text-muted-foreground">Amount</span>
+                      <span className="tabular-nums text-foreground font-medium">
+                        ₹{base.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between px-4 py-3 text-sm">
+                      <span className="text-muted-foreground">Payment-gateway fee (2%)</span>
+                      <span className="tabular-nums text-foreground font-medium">
+                        ₹{fee.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between px-4 py-3 text-sm bg-muted/40">
+                      <span className="text-foreground font-semibold">You&apos;ll be charged</span>
+                      <span className="tabular-nums text-foreground font-semibold">
+                        ₹{total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </div>
+                )
+              })()}
             </div>
 
             {/* Footer */}
