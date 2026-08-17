@@ -11,6 +11,7 @@ import {
   Info, RefreshCw,
 } from 'lucide-react'
 import { Input } from '../ui/input'
+import { Popover, PopoverTrigger, PopoverContent } from '../ui/popover'
 import { track } from '@/lib/analytics'
 import { Textarea } from '../ui/textarea'
 import TooltipWrapper from '@/components/bountysteps/tooltipWrapper'
@@ -29,6 +30,7 @@ import { isRichTextEmpty } from '@/lib/utils/richText'
 import BountyRichEditor from '@/components/bountysteps/BountyRichEditor'
 import BountyRichText from '@/components/bountysteps/BountyRichText'
 import { useAuthModal } from '@/components/Auth/AuthModal'
+import { useJouleTopup } from '@/hooks/useJouleTopup'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function formatDate(dateStr: string) {
@@ -289,10 +291,27 @@ function BountyPreview({ formData }: { formData: any }) {
             </p>
           </div>
           <div className="divide-y divide-border/50">
-            {phases.map((phase, i) => (
+            {phases.map((phase, i) => {
+              const locked = isPhaseLocked(phase)
+              return (
               <div key={i} className="px-4 py-3 space-y-1 min-w-0">
                 <div className="flex items-center justify-between gap-2 min-w-0">
-                  <span className="text-sm font-semibold text-foreground min-w-0">Milestone {i + 1}</span>
+                  <span className="flex items-center gap-2 min-w-0 flex-wrap">
+                    <span className="text-sm font-semibold text-foreground min-w-0">Milestone {i + 1}</span>
+                    {/* Mirrors the editable list above — the preview must never claim a
+                        milestone's paid/funded state differs from what's actually stored. */}
+                    {locked && (
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide flex-shrink-0 ${
+                          phase.status === 'refunded'
+                            ? 'bg-muted text-muted-foreground'
+                            : 'bg-status-success text-status-success-fg'
+                        }`}
+                      >
+                        {phase.status === 'released' ? 'Paid' : phase.status === 'refunded' ? 'Refunded' : 'Funded'}
+                      </span>
+                    )}
+                  </span>
                   <span className="flex items-center gap-1 text-sm font-bold text-foreground tabular-nums flex-shrink-0">
                     <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="J" width={14} height={14} className="w-3.5 h-3.5 flex-shrink-0" />
                     {(phaseAmounts[i] ?? 0).toLocaleString()}
@@ -314,7 +333,8 @@ function BountyPreview({ formData }: { formData: any }) {
                   </span>
                 </div>
               </div>
-            ))}
+              )
+            })}
           </div>
         </div>
       ) : phases[0] ? (
@@ -342,15 +362,33 @@ const WRAP_ANYWHERE: React.CSSProperties = {
   whiteSpace: 'normal', // explicit reset — otherwise an inherited nowrap would silently defeat the two properties above
 }
 
-const Field = ({ label, required, hint, error, children }: {
-  label: string; required?: boolean; hint?: string; error?: string; children: React.ReactNode
+const Field = ({ label, required, hint, hintMode = 'inline', error, children }: {
+  label: string; required?: boolean; hint?: string; hintMode?: 'inline' | 'tooltip'; error?: string; children: React.ReactNode
 }) => (
   <div className="flex flex-col gap-1 w-full min-w-0 max-w-full">
-    <label className="text-sm font-medium text-foreground min-w-0 max-w-full" style={WRAP_ANYWHERE}>
+    <label className="text-sm font-medium text-foreground min-w-0 max-w-full flex items-center gap-1.5" style={WRAP_ANYWHERE}>
       {label} {required && <span className="text-destructive">*</span>}
+      {/* Long, situational explanations go behind an icon instead of always sitting under the
+          field — short hints (the common case) stay inline below, unchanged. */}
+      {hint && hintMode === 'tooltip' && (
+        <Popover>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              className="inline-flex text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
+              aria-label={`More info about ${label}`}
+            >
+              <Info className="w-3.5 h-3.5" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent className="w-72 text-xs font-normal text-muted-foreground" style={WRAP_ANYWHERE}>
+            {hint}
+          </PopoverContent>
+        </Popover>
+      )}
     </label>
     {children}
-    {hint && !error && (
+    {hint && hintMode === 'inline' && !error && (
       <p className="text-xs text-muted-foreground min-w-0 max-w-full" style={WRAP_ANYWHERE}>{hint}</p>
     )}
     {error && (
@@ -492,6 +530,11 @@ export default function CreateBountyForm() {
   const user = userContext?.user ?? null
   const setUser = userContext?.setUser
   const isLoadingUser = userContext?.isLoadingUser ?? true // true = still loading → prevents premature openModal
+  const { topUp: topUpJoules, isProcessing: isTopUpProcessing } = useJouleTopup()
+  // Discounted joules can't fund a bounty (they exist for generation/listings/etc.) — the
+  // backend enforces this atomically; every affordability check here must use this, not raw
+  // coinBalance, so the UI never promises a publish the backend will then reject.
+  const withdrawableBalance = Math.max(0, (user?.coinBalance || 0) - ((user as any)?.nonWithdrawableBalance || 0))
 
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -506,6 +549,9 @@ export default function CreateBountyForm() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [submitConfirmModal, setSubmitConfirmModal] = useState(false)
+  // A real Razorpay payment belongs in its own modal, not a toast action button — too
+  // easy to dismiss/miss, and too vague a click target for "this charges your card."
+  const [insufficientBalance, setInsufficientBalance] = useState<{ required: number; have: number; shortfall: number } | null>(null)
   const [clickedButton, setClickedButton] = useState<string | null>(null)
   const [tagOptions, setTagOptions] = useState<any[]>([])
   const [isUseCasesLoading, setIsUseCasesLoading] = useState(false)
@@ -836,8 +882,8 @@ export default function CreateBountyForm() {
     setFormData(p => ({ ...p, estimatedPrice: value }))
     setErrors(p => ({ ...p, estimatedPrice: '' }))
     setLowBalanceWarning(
-      dueNow > (user?.coinBalance ?? 0)
-        ? `Insufficient balance to publish — needs ${dueNow.toLocaleString()} Joules (incl. ${Math.round(BOUNTY_COMMISSION_RATE * 100)}% platform commission). You can save as draft.`
+      dueNow > withdrawableBalance
+        ? `Insufficient balance to publish — needs ${dueNow.toLocaleString()} Joules (incl. ${Math.round(BOUNTY_COMMISSION_RATE * 100)}% platform commission). Discounted joules can't fund a bounty. You can save as draft.`
         : '',
     )
   }
@@ -977,6 +1023,25 @@ export default function CreateBountyForm() {
     } catch { toast.error('An error occurred. Please try again.') } finally { setIsLoading(false) }
   }
 
+  // Shared by both publish entry points below (the confirm-dialog path and the direct
+  // republish-while-already-approved path) — one place computes "can we afford milestone 1
+  // right now," so the two paths can never independently disagree about it.
+  const computePublishShortfall = (): { required: number; have: number; shortfall: number } | null => {
+    // An already-approved bounty was already charged milestone 1 at its original approval —
+    // resubmitting it (a plain edit, no status change) moves no money, mirroring
+    // updateCoinBalance.ts's approved→approved branch. Without this, republishing an edited,
+    // already-live bounty demanded milestone 1's full charge all over again.
+    if (formData.status === 'approved') return null
+    // Publishing only charges milestone 1 (plus the platform commission on it) — later
+    // milestones are funded as each prior one is released, so the full price is not
+    // required upfront.
+    const milestone1 = phaseAmounts[0] ?? netReward
+    const required = computeChargeWithCommission(milestone1).total
+    const have = withdrawableBalance
+    if (have >= required) return null
+    return { required, have, shortfall: Math.ceil(required - have) }
+  }
+
   const handleSubmitWrapper = (buttonType: string | null) => {
     setClickedButton(buttonType)
     if (!buttonType || !validate()) {
@@ -984,18 +1049,29 @@ export default function CreateBountyForm() {
       return
     }
     if (buttonType === 'publish') {
-      // Publishing only charges milestone 1 (plus the platform commission on it) — later
-      // milestones are funded as each prior one is released, so the full price is not
-      // required upfront.
-      const milestone1 = phaseAmounts[0] ?? netReward
-      const required = computeChargeWithCommission(milestone1).total
-      if ((user?.coinBalance || 0) < required) {
-        toast.error(`Insufficient balance. Need ${required.toLocaleString()} Joules to start (incl. ${Math.round(BOUNTY_COMMISSION_RATE * 100)}% platform commission), have ${(user?.coinBalance || 0).toLocaleString()} Joules.`)
+      const info = computePublishShortfall()
+      if (info) {
+        setInsufficientBalance(info)
         setClickedButton(null); return
       }
     }
     setIsLoading(true)
     handleFormSubmit(buttonType === 'publish').finally(() => { setIsLoading(false); setClickedButton(null) })
+  }
+
+  // Top up exactly the milestone-1 shortfall, then publish immediately — no separate trip to
+  // a pricing page and no need to re-click Publish once the payment is confirmed. If the
+  // balance somehow still comes up short (a concurrent spend elsewhere), the backend's own
+  // atomic check in updateCoinBalance.ts is the real guard and will reject the publish then.
+  const handleTopUpAndPublish = async (shortfall: number) => {
+    // Confirm dialog stays open (buttons disabled via isTopUpProcessing) through the
+    // script-load + order-creation gap, and only closes once Razorpay's own UI is actually
+    // about to take over — no blank moment between "our modal vanished" and "Razorpay appeared."
+    const credited = await topUpJoules(shortfall, () => setSubmitConfirmModal(false))
+    if (!credited) return
+    setClickedButton('publish')
+    setIsLoading(true)
+    handleFormSubmit(true).finally(() => { setIsLoading(false); setClickedButton(null) })
   }
 
   const saveDraft = async () => {
@@ -1177,7 +1253,13 @@ export default function CreateBountyForm() {
         <button
           onClick={() => {
             if (formData.status === 'approved') handleSubmitWrapper('publish')
-            else { setClickedButton('publish'); setSubmitConfirmModal(true) }
+            else {
+              // Computed up front so the confirm dialog opens already knowing whether
+              // balance is short — no second modal chained after the first closes.
+              setClickedButton('publish')
+              setInsufficientBalance(computePublishShortfall())
+              setSubmitConfirmModal(true)
+            }
           }}
           disabled={isFormIncomplete || clickedButton === 'submit'}
           className="h-9 px-4 sm:px-6 rounded-lg text-xs sm:text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 whitespace-nowrap shadow-sm shadow-primary/20 flex-shrink-0"
@@ -1499,7 +1581,10 @@ export default function CreateBountyForm() {
                           className="w-full flex items-center justify-between gap-2 p-4 text-left"
                         >
                           <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary flex-shrink-0">
+                            {/* Solid fill, not primary/10 + text-primary — that combo reads as
+                                low-contrast murky purple on this dark background (indigo text
+                                barely separates from a near-black, 10%-tinted indigo bg). */}
+                            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-primary text-primary-foreground flex-shrink-0">
                               Milestone {i + 1}
                             </span>
                             {locked && (
@@ -1669,6 +1754,7 @@ export default function CreateBountyForm() {
                 <Field
                   label="Completion Deadline"
                   required
+                  hintMode="tooltip"
                   hint={
                     `The bounty's final deadline. Passing it closes the bounty — joules only auto-refund if nobody's been approved yet; once you've approved someone, extend this date instead of letting it lapse.` +
                     (latestPhaseDueDate
@@ -1717,6 +1803,7 @@ export default function CreateBountyForm() {
                 <Field
                   label="Last Date to Apply"
                   required
+                  hintMode="tooltip"
                   hint={
                     `Last day people can apply to this bounty.` +
                     (firstPhaseDueDate
@@ -1856,12 +1943,103 @@ export default function CreateBountyForm() {
 
       <CustomDialogWithDash
         isOpen={submitConfirmModal}
-        onClose={() => { setSubmitConfirmModal(false); setClickedButton('') }}
+        onClose={() => { setSubmitConfirmModal(false); setClickedButton(''); setInsufficientBalance(null) }}
         onConfirm={() => handleSubmitWrapper(clickedButton)}
+        // Deliberately doesn't close the dialog here — handleTopUpAndPublish does that
+        // itself, right as Razorpay's checkout is actually about to open, not the instant
+        // this is clicked. isProcessing disables Cancel/X in the meantime so the in-flight
+        // order-creation request can't be abandoned mid-air.
+        onTopUp={(shortfall) => { setClickedButton('publish'); handleTopUpAndPublish(shortfall) }}
+        isProcessing={isTopUpProcessing}
         isPublish={clickedButton === 'publish'}
         joules={netReward}
         phaseAmounts={phaseAmounts}
+        insufficientBalance={clickedButton === 'publish' ? insufficientBalance : null}
       />
+
+      {/* Insufficient-balance modal — only reachable via the direct republish path (an
+          already-approved bounty skips the confirm dialog above entirely), where there's
+          no dialog already open to fold this state into. The normal draft-publish flow
+          never reaches this — CustomDialogWithDash handles insufficient balance inline. */}
+      {clickedButton !== 'publish' && insufficientBalance && (
+        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-150">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto overflow-x-hidden rounded-2xl border border-border bg-card shadow-2xl focus:outline-none flex flex-col animate-in fade-in zoom-in-95 duration-200">
+            {/* Header */}
+            <div className="flex justify-between items-start gap-3 px-6 py-5 border-b border-border flex-shrink-0">
+              <div className="min-w-0">
+                <h2 className="text-lg font-semibold text-foreground">Add joules to publish</h2>
+                <p className="text-sm text-muted-foreground mt-0.5">Your balance is short for Milestone 1.</p>
+              </div>
+              <button
+                onClick={() => setInsufficientBalance(null)}
+                className="flex-shrink-0 text-muted-foreground hover:text-foreground p-1.5 rounded-lg hover:bg-accent transition-colors"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="px-6 py-5">
+              <div className="rounded-xl border border-border divide-y divide-border overflow-hidden">
+                <div className="flex items-center justify-between px-4 py-3 text-sm">
+                  <span className="text-muted-foreground">Required for Milestone 1</span>
+                  <span className="tabular-nums text-foreground font-medium">
+                    {insufficientBalance.required.toLocaleString()} J
+                  </span>
+                </div>
+                <div className="flex items-center justify-between px-4 py-3 text-sm">
+                  <span className="text-muted-foreground">Your withdrawable balance</span>
+                  <span className="tabular-nums text-foreground font-medium">
+                    {insufficientBalance.have.toLocaleString()} J
+                  </span>
+                </div>
+                <div className="flex items-center justify-between px-4 py-3 text-sm bg-muted/40">
+                  <span className="text-foreground font-semibold">Shortfall</span>
+                  <span className="tabular-nums text-foreground font-semibold">
+                    {insufficientBalance.shortfall.toLocaleString()} J
+                  </span>
+                </div>
+              </div>
+
+              <p className="text-xs text-muted-foreground leading-relaxed mt-3">
+                Required includes the {Math.round(BOUNTY_COMMISSION_RATE * 100)}% platform commission.
+                Discounted joules can&apos;t fund a bounty — only purchased/withdrawable joules count.
+              </p>
+
+              {/* Razorpay charges base + 18% GST + 2% gateway fee — same formula as
+                  buy-coins-custom.ts, shown here so the checkout total isn't a surprise. */}
+              <div className="flex items-center justify-between rounded-xl bg-muted/40 px-4 py-3 mt-4">
+                <span className="text-xs text-muted-foreground">You&apos;ll be charged</span>
+                <div className="text-right">
+                  <p className="text-sm font-semibold text-foreground">
+                    ≈ ₹{(insufficientBalance.shortfall * 1.20).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">incl. 18% GST + 2% gateway fee</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="flex flex-col-reverse sm:flex-row gap-2.5 sm:gap-3 px-6 py-4 border-t border-border bg-muted/10 flex-shrink-0">
+              <button
+                onClick={() => setInsufficientBalance(null)}
+                className="flex-1 h-10 border border-border text-muted-foreground rounded-xl hover:bg-accent transition-all text-sm font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  const shortfall = insufficientBalance.shortfall
+                  setInsufficientBalance(null)
+                  handleTopUpAndPublish(shortfall)
+                }}
+                className="flex-1 h-10 px-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
+              >
+                Add {insufficientBalance.shortfall.toLocaleString()} & Publish
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   )
 }

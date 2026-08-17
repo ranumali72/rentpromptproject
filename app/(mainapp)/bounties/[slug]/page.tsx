@@ -105,15 +105,15 @@ function StatRow({
 // badges (both of which already use this same single source of truth) for the same bounty.
 function getStatusConfig(lifecycleStage: string) {
   const map: Record<string, { label: string; badge: string; dot: string }> = {
-    open:           { label: 'Live',         badge: 'bg-primary/10 text-primary border border-primary/25',            dot: 'bg-primary' },
-    in_progress:    { label: 'In Progress',  badge: 'bg-status-warning/10 text-status-warning border border-status-warning/25', dot: 'bg-status-warning' },
-    completed:      { label: 'Completed',    badge: 'bg-secondary text-secondary-foreground border border-border',    dot: 'bg-secondary-foreground/50' },
+    open:           { label: 'Live',         badge: 'bg-status-info/15 text-status-info border border-status-info/30 shadow-sm shadow-status-info/20',       dot: 'bg-status-info animate-pulse' },
+    in_progress:    { label: 'In Progress',  badge: 'bg-status-warning/15 text-status-warning border border-status-warning/30 shadow-sm shadow-status-warning/20', dot: 'bg-status-warning animate-pulse' },
+    completed:      { label: 'Completed',    badge: 'bg-status-success/15 text-status-success border border-status-success/30 shadow-sm shadow-status-success/20', dot: 'bg-status-success' },
     in_review:      { label: 'Draft',        badge: 'bg-muted/80 text-muted-foreground border border-border',         dot: 'bg-muted-foreground/30' },
-    rejected:       { label: 'Rejected',     badge: 'bg-destructive/10 text-destructive border border-destructive/25', dot: 'bg-destructive' },
-    suspended:      { label: 'Under Review', badge: 'bg-status-warning/10 text-status-warning border border-status-warning/25', dot: 'bg-status-warning' },
+    rejected:       { label: 'Rejected',     badge: 'bg-status-danger/15 text-status-danger border border-status-danger/30 shadow-sm shadow-status-danger/20', dot: 'bg-status-danger' },
+    suspended:      { label: 'Suspended',    badge: 'bg-status-danger/15 text-status-danger border border-status-danger/30 shadow-sm shadow-status-danger/20', dot: 'bg-status-danger' },
     closed_no_hire: { label: 'Expired',      badge: 'bg-muted/60 text-muted-foreground border border-border/60',      dot: 'bg-muted-foreground/50' },
   }
-  return map[lifecycleStage] ?? { label: 'Open', badge: 'bg-primary/10 text-primary border border-primary/25', dot: 'bg-primary' }
+  return map[lifecycleStage] ?? { label: 'Open', badge: 'bg-status-info/15 text-status-info border border-status-info/30 shadow-sm shadow-status-info/20', dot: 'bg-status-info animate-pulse' }
 }
 
 // ── Page ────────────────────────────────────────────────────────────────────
@@ -244,10 +244,10 @@ const Page = async ({ params: { slug } }: PageProps) => {
         <div className="mb-5 rounded-2xl border-2 border-status-warning/40 bg-status-warning/10 px-4 sm:px-5 py-3.5 sm:py-4 flex items-start gap-3">
           <AlertCircle className="w-5 h-5 text-status-warning flex-shrink-0 mt-0.5" />
           <div className="min-w-0">
-            <p className="text-sm font-bold text-status-warning">
+            <p className="text-sm font-bold text-foreground">
               Milestone {nextPhase.phaseNumber} isn&apos;t funded yet — don&apos;t start work
             </p>
-            <p className="text-xs sm:text-sm text-status-warning/90 mt-1 leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
               You&apos;re approved on this bounty, but the creator hasn&apos;t put Milestone {nextPhase.phaseNumber}&apos;s joules in escrow yet. Nothing can be submitted for it until they do, so any work done before then isn&apos;t protected or guaranteed payment. You&apos;ll be notified the moment it&apos;s funded.
             </p>
           </div>
@@ -441,8 +441,10 @@ const Page = async ({ params: { slug } }: PageProps) => {
             {/* Time remaining / status footer */}
             {isCompleted ? (
               <div className="px-4 py-3 border-t border-border bg-secondary/20 flex items-center justify-center gap-2">
+                {/* text-primary reads as low-contrast murky purple as plain text on this dark
+                    background — icon keeps the accent color, label switches to something legible. */}
                 <CheckCircle2 className="w-4 h-4 text-primary flex-shrink-0" />
-                <span className="text-xs font-semibold text-primary uppercase tracking-wide">
+                <span className="text-xs font-semibold text-foreground uppercase tracking-wide">
                   Bounty Completed
                 </span>
               </div>
@@ -459,7 +461,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   <Timer className="w-3.5 h-3.5" />
                   <span className="text-xs">Time remaining</span>
                 </div>
-                <span className={`text-sm font-bold tabular-nums ${daysLeft <= 3 ? 'text-destructive' : 'text-primary'}`}>
+                <span className={`text-sm font-bold tabular-nums ${daysLeft <= 3 ? 'text-destructive' : 'text-foreground'}`}>
                   {daysLeft} day{daysLeft !== 1 ? 's' : ''} left
                 </span>
               </div>

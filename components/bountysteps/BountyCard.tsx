@@ -36,15 +36,15 @@ function timeAgo(dateStr: string): string {
 // or nobody-ever-hired bounty (closed for reasons unrelated to the deadline).
 function getStatusConfig(status: string) {
   const map: Record<string, { label: string; cls: string; dot: string; bar: string }> = {
-    open:        { label: 'Live',        cls: 'bg-primary/10 text-primary border-primary/25',             dot: 'bg-primary',                 bar: 'bg-primary' },
-    in_progress: { label: 'In Progress', cls: 'bg-status-warning/10 text-status-warning border-status-warning/25', dot: 'bg-status-warning',  bar: 'bg-status-warning' },
-    completed:   { label: 'Closed',      cls: 'bg-secondary text-secondary-foreground border-border',     dot: 'bg-secondary-foreground/50', bar: 'bg-secondary-foreground/40' },
+    open:        { label: 'Live',        cls: 'bg-status-info/15 text-status-info border-status-info/30 shadow-sm shadow-status-info/20',       dot: 'bg-status-info animate-pulse',    bar: 'bg-status-info' },
+    in_progress: { label: 'In Progress', cls: 'bg-status-warning/15 text-status-warning border-status-warning/30 shadow-sm shadow-status-warning/20', dot: 'bg-status-warning animate-pulse', bar: 'bg-status-warning' },
+    completed:   { label: 'Completed',   cls: 'bg-status-success/15 text-status-success border-status-success/30 shadow-sm shadow-status-success/20', dot: 'bg-status-success',              bar: 'bg-status-success' },
     pending:     { label: 'Draft',       cls: 'bg-muted/80 text-muted-foreground border-border',          dot: 'bg-muted-foreground/30',     bar: 'bg-muted-foreground/20' },
-    denied:      { label: 'Rejected',    cls: 'bg-destructive/10 text-destructive border-destructive/25', dot: 'bg-destructive',             bar: 'bg-destructive' },
+    denied:      { label: 'Rejected',    cls: 'bg-status-danger/15 text-status-danger border-status-danger/30 shadow-sm shadow-status-danger/20', dot: 'bg-status-danger',                  bar: 'bg-status-danger' },
     expired:     { label: 'Expired',     cls: 'bg-muted/60 text-muted-foreground border-border/60',       dot: 'bg-muted-foreground/50',     bar: 'bg-muted-foreground/20' },
-    suspended:   { label: 'Suspended',   cls: 'bg-destructive/10 text-destructive border-destructive/25', dot: 'bg-destructive',             bar: 'bg-destructive' },
+    suspended:   { label: 'Suspended',   cls: 'bg-status-danger/15 text-status-danger border-status-danger/30 shadow-sm shadow-status-danger/20', dot: 'bg-status-danger',                  bar: 'bg-status-danger' },
   }
-  return map[status] ?? { label: 'Open', cls: 'bg-primary/10 text-primary border-primary/25', dot: 'bg-primary', bar: 'bg-primary' }
+  return map[status] ?? { label: 'Open', cls: 'bg-status-info/15 text-status-info border-status-info/30 shadow-sm shadow-status-info/20', dot: 'bg-status-info animate-pulse', bar: 'bg-status-info' }
 }
 
 // ── Props ─────────────────────────────────────────────────────────────────────

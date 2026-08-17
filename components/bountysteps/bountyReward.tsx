@@ -1,13 +1,15 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import { SpaceModal } from '@/components/SpaceModal'
 import { Button } from '../ui/button'
 import { toast } from 'sonner'
 import { motion } from 'framer-motion'
-import { CheckCircle, Award, AlertCircle, ArrowRight, Sparkles, Loader2, ShieldAlert } from 'lucide-react'
+import { CheckCircle, Award, AlertCircle, ArrowRight, Sparkles, Loader2, ShieldAlert, ChevronDown } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useBountyTracking } from '@/hooks/useBountyTracking'
 import { computeChargeWithCommission } from '@/lib/utils/bountyPhaseAmounts'
+import { useJouleTopup } from '@/hooks/useJouleTopup'
+import { useWithdrawableBalance, useBalanceLoaded } from '@/lib/userStore'
 
 // Same joule icon asset/treatment used across the create-bounty flow.
 const JouleIcon = ({ size = 14 }: { size?: number }) => (
@@ -81,6 +83,17 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
   // next-up milestone means that auto-funding came up short and it's waiting on the creator.
   const awaitingFunding = Boolean(nextPhase && nextPhase.status === 'pending')
   const [isFunding, setIsFunding] = useState(false)
+  const { topUp, isProcessing: isToppingUp } = useJouleTopup()
+  // Discounted joules can't fund a bounty — the backend enforces this atomically; this reads
+  // the same withdrawable figure so the UI never offers "Fund" when the real balance can't
+  // actually cover it.
+  const coinBalance = useWithdrawableBalance()
+  const balanceLoaded = useBalanceLoaded()
+  const shortfall = Math.max(0, Math.ceil(targetCharge.total - coinBalance))
+  // Decide up front which of the two paths to offer, from the live balance — not only after
+  // a failed attempt. Gated on balanceLoaded so the app-wide balance store hydrating a tick
+  // after mount can never flash a false "you're short" before the real number is in.
+  const needsTopUp = balanceLoaded && shortfall > 0
 
   // Release pays out the whole milestone pot in one shot — anyone still pending on this
   // milestone becomes permanently unpayable from it once that happens. Warn before, not
@@ -126,6 +139,14 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
     }
   }
 
+  // Top up exactly the shortfall, then immediately retry funding — no separate trip to a
+  // pricing page and no second click needed once the payment is confirmed.
+  const handleTopUpAndFund = async () => {
+    if (shortfall <= 0) return
+    const credited = await topUp(shortfall)
+    if (credited) await handleRetryFunding()
+  }
+
   useEffect(() => {
     const total = selectedAmounts.reduce((sum, entry) => sum + (entry.amount || 0), 0)
     setTotalAmount(total)
@@ -134,11 +155,28 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
   // Reset between milestones. The component stays mounted and router.refresh() is soft, so
   // stale amounts survived — and since phases are equal-sized they summed to the next target
   // and arrived pre-validated, one click from paying the wrong milestone's winners.
+  const autoSelectedRef = useRef(false)
   useEffect(() => {
     setSelected(null)
     setSelectedAmounts([])
     setTotalAmount(0)
+    autoSelectedRef.current = false
   }, [nextPhase?.phaseNumber, isModalOpen])
+
+  // The overwhelmingly common case is one accepted submission getting the whole milestone —
+  // skip the expand→type→Max dance and land with it already filled in, still one explicit
+  // click away from Release. Gated on a ref (not `selected === null`) so it fires exactly
+  // once per open — keying off `selected` instead would re-trigger the instant the creator
+  // collapses the card manually, since that also sets `selected` back to null, making the
+  // card spring back open and the collapse button appear broken.
+  useEffect(() => {
+    if (isModalOpen && !autoSelectedRef.current && acceptedSubmissionUsers.length === 1 && targetAmount > 0) {
+      autoSelectedRef.current = true
+      const onlyWinner = acceptedSubmissionUsers[0]
+      setSelected(onlyWinner.userId)
+      setSelectedAmounts([{ id: onlyWinner.userId, amount: targetAmount }])
+    }
+  }, [isModalOpen, acceptedSubmissionUsers, targetAmount])
 
   const getSubmissionUsers = () => {
     try {
@@ -332,58 +370,57 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
           <div className="bg-primary/8 p-3 sm:p-4 rounded-xl mb-6 border border-primary/20">
             <h3 className="text-xl font-semibold mb-2 text-foreground flex items-center flex-wrap gap-2">
               <span className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-primary flex-shrink-0" />
+                <span className="flex items-center justify-center h-8 w-8 rounded-full bg-primary/15 flex-shrink-0">
+                  <Sparkles className="h-4 w-4 text-primary" />
+                </span>
                 Reward Distribution
               </span>
               {isAdmin && <span className="text-xs font-normal px-2 py-0.5 rounded-full bg-status-warning/15 text-status-warning border border-status-warning/30">Admin Release</span>}
             </h3>
-            <p className="text-sm text-muted-foreground">
-              {hasPhases && nextPhase ? (
-                <>
-                  Allocate Milestone <span className="font-bold text-primary">{nextPhase.phaseNumber}</span>&apos;s{' '}
-                  <span className="inline-flex items-center gap-1 font-bold text-foreground">
-                    {targetAmount.toLocaleString()} <JouleIcon size={13} /> joules
-                  </span>{' '}
-                  among accepted submissions.
-                </>
-              ) : (
-                <>
-                  Allocate the total bounty amount of{' '}
-                  <span className="inline-flex items-center gap-1 font-bold text-foreground">
-                    {targetAmount.toLocaleString()} <JouleIcon size={13} /> joules
-                  </span>{' '}
-                  among accepted submissions.
-                </>
-              )}
-            </p>
+
+            {/* Lead with the number, not a sentence — matches the "big amount up top" pattern
+                used at bounty-publish time, and sidesteps styling a number mid-sentence
+                (a bold/colored digit immediately followed by "'s" reads badly). */}
+            <span className="text-xs text-muted-foreground">
+              {hasPhases && nextPhase ? `Milestone ${nextPhase.phaseNumber} payout` : 'Total payout'}
+            </span>
+            <div className="flex items-center gap-2 mt-0.5">
+              <JouleIcon size={20} />
+              <span className="text-2xl font-bold text-foreground tabular-nums">{targetAmount.toLocaleString()}</span>
+              <span className="text-sm text-muted-foreground">Joules</span>
+            </div>
+            <p className="text-sm text-muted-foreground mt-1">Allocate this amount among accepted submissions below.</p>
 
             {hasPhases && (
-              <div className="mt-3 pt-3 border-t border-primary/10 space-y-1.5">
+              <div className="mt-3 pt-3 border-t border-primary/10 space-y-1">
                 {sortedPhases.map((phase) => {
                   const isNext = phase.phaseNumber === nextPhase?.phaseNumber
                   const needsFunding = isNext && phase.status === 'pending'
+                  const pillCls =
+                    phase.status === 'released'
+                      ? 'bg-status-success/15 text-status-success border-status-success/30'
+                      : needsFunding
+                        ? 'bg-status-warning/15 text-status-warning border-status-warning/30'
+                        : isNext
+                          ? 'bg-primary/15 text-primary border-primary/30'
+                          : 'bg-muted text-muted-foreground border-border'
                   return (
-                    <div key={phase.phaseNumber} className="flex items-center justify-between gap-2 text-xs">
-                      <span
-                        className={`flex items-center gap-1.5 font-medium ${
-                          phase.status === 'released'
-                            ? 'text-status-success'
-                            : needsFunding
-                              ? 'text-status-warning'
-                              : isNext
-                                ? 'text-primary'
-                                : 'text-muted-foreground'
-                        }`}
-                      >
-                        {phase.status === 'released' && <CheckCircle className="h-3 w-3" />}
-                        {needsFunding && <ShieldAlert className="h-3 w-3" />}
+                    <div
+                      key={phase.phaseNumber}
+                      className={`flex items-center justify-between gap-2 text-xs rounded-lg px-2.5 py-1.5 ${isNext ? 'bg-primary/5' : ''}`}
+                    >
+                      <span className={`font-medium ${isNext ? 'text-foreground' : 'text-muted-foreground'}`}>
                         Milestone {phase.phaseNumber}
-                        {isNext && (needsFunding ? ' (needs funding)' : ' (next)')}
                       </span>
-                      <span className="flex items-center gap-1 tabular-nums">
-                        <span className="font-bold text-foreground">{phase.amount.toLocaleString()}</span>
-                        <JouleIcon size={11} />
-                        <span className="text-muted-foreground">— {phase.status}</span>
+                      <span className="flex items-center gap-2">
+                        <span className="flex items-center gap-1 tabular-nums font-bold text-foreground">
+                          {phase.amount.toLocaleString()} <JouleIcon size={11} />
+                        </span>
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border flex-shrink-0 ${pillCls}`}>
+                          {phase.status === 'released' && <CheckCircle className="h-2.5 w-2.5" />}
+                          {needsFunding && <ShieldAlert className="h-2.5 w-2.5" />}
+                          {phase.status === 'released' ? 'Released' : needsFunding ? 'Needs funding' : isNext ? 'Next' : 'Pending'}
+                        </span>
                       </span>
                     </div>
                   )
@@ -425,13 +462,24 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
                   {targetCharge.total.toLocaleString()} joules
                 </span>{' '}
                 will be charged from your balance ({targetAmount.toLocaleString()} milestone +{' '}
-                {targetCharge.commission.toLocaleString()} platform commission). Add joules to
-                your balance, then fund it here.
+                {targetCharge.commission.toLocaleString()} platform commission).
+                {needsTopUp && (
+                  <> Your balance is short by{' '}
+                    <span className="font-semibold text-foreground">{shortfall.toLocaleString()} joules</span>.
+                  </>
+                )}
               </p>
-              <Button onClick={handleRetryFunding} disabled={isFunding} className="gap-2">
-                {isFunding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                {isFunding ? 'Funding…' : `Fund Milestone ${nextPhase?.phaseNumber}`}
-              </Button>
+              {needsTopUp ? (
+                <Button onClick={handleTopUpAndFund} disabled={isToppingUp || isFunding} className="gap-2">
+                  {isToppingUp || isFunding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                  {isToppingUp ? 'Opening payment…' : isFunding ? 'Funding…' : `Add ${shortfall.toLocaleString()} joules & fund`}
+                </Button>
+              ) : (
+                <Button onClick={handleRetryFunding} disabled={isFunding} className="gap-2">
+                  {isFunding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                  {isFunding ? 'Funding…' : `Fund Milestone ${nextPhase?.phaseNumber}`}
+                </Button>
+              )}
             </div>
           ) : acceptedSubmissionUsers.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-12 text-center bg-muted rounded-xl border border-border">
@@ -439,43 +487,56 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
               <p className="text-muted-foreground">No accepted submissions found</p>
             </div>
           ) : (
-            <div className="grid gap-5">
-              {acceptedSubmissionUsers.map((user) => (
+            <div className="grid gap-4">
+              {acceptedSubmissionUsers.map((user) => {
+                const allocated = selectedAmounts.find((entry) => entry.id === user.userId)?.amount || 0
+                return (
                 <motion.div
                   key={user.userId}
-                  className="border border-border bg-card p-6 rounded-xl shadow-lg overflow-hidden relative"
+                  className={`border bg-card p-5 rounded-xl shadow-sm overflow-hidden relative transition-colors ${
+                    allocated > 0 ? 'border-status-success/30' : 'border-border'
+                  }`}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3 }}
                 >
                   <div
-                    className="cursor-pointer flex items-center gap-4 mb-3"
+                    className="cursor-pointer flex items-center gap-4"
                     onClick={() => setSelected(selected === user.userId ? null : user.userId)}
                   >
-                    <div className="h-12 w-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-lg shadow-md flex-shrink-0">
+                    <div className="h-11 w-11 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-lg shadow-md flex-shrink-0">
                       {user?.userName?.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-lg font-semibold text-foreground truncate">{user?.userName}</h3>
-                      <p className="text-xs text-muted-foreground">{user.finalSubmissions?.length || 0} accepted submission(s)</p>
+                      <h3 className="text-base font-semibold text-foreground truncate">{user?.userName}</h3>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1.5 flex-wrap">
+                        {user.finalSubmissions?.length || 0} accepted submission(s)
+                        {allocated > 0 && selected !== user.userId && (
+                          <span className="inline-flex items-center gap-1 text-status-success font-medium">
+                            <CheckCircle className="h-3 w-3 flex-shrink-0" />
+                            {allocated.toLocaleString()} joules allocated
+                          </span>
+                        )}
+                      </p>
                     </div>
-                    <div className="ml-auto flex-shrink-0">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          setSelected(selected === user.userId ? null : user.userId)
-                        }}
-                      >
-                        {selected === user.userId ? 'Hide' : 'Allocate'}
-                      </Button>
-                    </div>
+                    <button
+                      type="button"
+                      aria-label={selected === user.userId ? 'Collapse' : 'Expand'}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setSelected(selected === user.userId ? null : user.userId)
+                      }}
+                      className="ml-auto flex-shrink-0 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                    >
+                      <ChevronDown
+                        className={`h-5 w-5 transition-transform duration-200 ${selected === user.userId ? 'rotate-180' : ''}`}
+                      />
+                    </button>
                   </div>
 
                   {selected === user.userId && (
                     <motion.div
-                      className="mt-5 border-t border-border pt-5"
+                      className="mt-4 border-t border-border pt-4"
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: 'auto' }}
                       transition={{ duration: 0.3 }}
@@ -484,13 +545,18 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
                         Reward Amount (in joules)
                       </label>
                       <div className="flex gap-3">
-                        <input
-                          type="number"
-                          className="border border-border bg-background px-4 py-2 rounded-lg w-full text-foreground focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
-                          placeholder="Enter amount"
-                          value={selectedAmounts.find((entry) => entry.id === user.userId)?.amount?.toString() || ''}
-                          onChange={(e) => handleAmountChange(user.userId, parseFloat(e.target.value))}
-                        />
+                        <div className="relative flex-1">
+                          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none flex items-center">
+                            <JouleIcon size={15} />
+                          </span>
+                          <input
+                            type="number"
+                            className="border border-border bg-background pl-9 pr-4 py-2 rounded-lg w-full text-foreground focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+                            placeholder="Enter amount"
+                            value={selectedAmounts.find((entry) => entry.id === user.userId)?.amount?.toString() || ''}
+                            onChange={(e) => handleAmountChange(user.userId, parseFloat(e.target.value))}
+                          />
+                        </div>
                         <Button
                           variant="outline"
                           onClick={() => handleAmountChange(user.userId, targetAmount)}
@@ -501,18 +567,19 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
                     </motion.div>
                   )}
                 </motion.div>
-              ))}
+                )
+              })}
             </div>
           )}
 
           </div>
 
           <div className="flex-shrink-0 backdrop-blur-md p-4 sm:p-5 rounded-xl border border-border mt-4 shadow-lg bg-card">
-            <div className="flex justify-between items-center mb-3">
-              <span className="text-sm text-muted-foreground">Total Allocation:</span>
+            <div className="flex justify-between items-center mb-2">
+              <span className="text-sm text-muted-foreground">Total Allocation</span>
               <div className="flex items-center gap-1.5">
                 <JouleIcon size={15} />
-                <span className={`text-lg font-bold tabular-nums ${isValidTotal ? 'text-status-success' : 'text-status-warning'}`}>
+                <span className={`text-lg font-bold tabular-nums ${isValidTotal ? 'text-status-success' : totalAmount > 0 ? 'text-status-warning' : 'text-foreground'}`}>
                   {totalAmount.toLocaleString()}
                 </span>
                 <span className="text-muted-foreground tabular-nums">/ {targetAmount.toLocaleString()}</span>
@@ -520,10 +587,30 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
               </div>
             </div>
 
+            {/* Fill progress — turns "allocate exactly the milestone total" into something visual. */}
+            <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden mb-3">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  isValidTotal ? 'bg-status-success' : totalAmount > targetAmount ? 'bg-status-danger' : 'bg-primary'
+                }`}
+                style={{ width: `${targetAmount > 0 ? Math.min(100, (totalAmount / targetAmount) * 100) : 0}%` }}
+              />
+            </div>
+
             {!isValidTotal && (
-              <p className="text-status-warning text-sm mb-4 flex items-center gap-2 bg-status-warning/10 p-2 rounded-lg">
+              <p
+                className={`text-sm mb-4 flex items-center gap-2 p-2 rounded-lg ${
+                  totalAmount > 0 ? 'text-status-warning bg-status-warning/10' : 'text-muted-foreground bg-muted/60'
+                }`}
+              >
                 <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                <span>Total must equal {targetAmount.toLocaleString()} joules</span>
+                <span>
+                  {totalAmount === 0
+                    ? `Allocate exactly ${targetAmount.toLocaleString()} joules to release this milestone`
+                    : totalAmount > targetAmount
+                      ? `Over by ${(totalAmount - targetAmount).toLocaleString()} joules`
+                      : `${(targetAmount - totalAmount).toLocaleString()} joules left to allocate`}
+                </span>
               </p>
             )}
 

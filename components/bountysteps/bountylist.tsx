@@ -76,15 +76,23 @@ function formatDeadline(dateStr?: string): string {
 // ─── Status Config ────────────────────────────────────────────────────────────
 const STATUS_CONFIG: Record<string, { label: string; badge: string; bar: string }> = {
   pending:   { label: 'Draft',    badge: 'bg-muted/80 text-muted-foreground border border-border',                   bar: 'bg-muted-foreground/30' },
-  approved:  { label: 'Live',     badge: 'bg-primary/10 text-primary border border-primary/25',                      bar: 'bg-primary' },
-  completed: { label: 'Closed',   badge: 'bg-secondary text-secondary-foreground border border-border',              bar: 'bg-secondary-foreground/50' },
-  denied:    { label: 'Rejected', badge: 'bg-destructive/10 text-destructive border border-destructive/25',          bar: 'bg-destructive' },
+  approved:  { label: 'Live',     badge: 'bg-status-info/15 text-status-info border border-status-info/30 shadow-sm shadow-status-info/20',          bar: 'bg-status-info' },
+  completed: { label: 'Completed', badge: 'bg-status-success/15 text-status-success border border-status-success/30 shadow-sm shadow-status-success/20', bar: 'bg-status-success' },
+  denied:    { label: 'Rejected', badge: 'bg-status-danger/15 text-status-danger border border-status-danger/30 shadow-sm shadow-status-danger/20',   bar: 'bg-status-danger' },
   expired:   { label: 'Expired',  badge: 'bg-muted/60 text-muted-foreground/70 border border-border/60',            bar: 'bg-muted-foreground/20' },
-  suspended: { label: 'Suspended', badge: 'bg-destructive/10 text-destructive border border-destructive/25',         bar: 'bg-destructive' },
+  suspended: { label: 'Suspended', badge: 'bg-status-danger/15 text-status-danger border border-status-danger/30 shadow-sm shadow-status-danger/20',  bar: 'bg-status-danger' },
+  // Card-badge only (see getCardStatus) — same amber treatment BountyCard.tsx uses on the
+  // public listing, so a creator doesn't see "Live" here for a bounty that reads "In
+  // Progress" everywhere else.
+  in_progress: { label: 'In Progress', badge: 'bg-status-warning/15 text-status-warning border border-status-warning/30 shadow-sm shadow-status-warning/20', bar: 'bg-status-warning' },
 }
 // The backend's corrected lifecycle stage (computeEffectiveBountyState) uses a different
 // vocabulary than this file's legacy 5 buckets — map it down so a refund-halted or
-// nobody-ever-hired bounty reads as "Expired" here instead of a stale "Live".
+// nobody-ever-hired bounty reads as "Expired" here instead of a stale "Live". in_progress
+// stays folded into 'approved' here (stats/filter still mean "still open to applicants" —
+// a bounty with one milestone already underway can still have open slots up to its
+// applicant limit, so it must keep counting as Live for those) — getCardStatus below is
+// the one place that un-folds it, for the per-card badge only.
 const EFFECTIVE_TO_LEGACY: Record<string, string> = {
   in_review: 'pending', rejected: 'denied', open: 'approved', in_progress: 'approved',
   closed_no_hire: 'expired', completed: 'completed', suspended: 'suspended',
@@ -98,6 +106,12 @@ function getStatus(s: string) {
     badge: 'bg-muted text-muted-foreground border border-border',
     bar: 'bg-muted-foreground/20',
   }
+}
+// Per-card badge: shows the finer-grained "In Progress" state distinctly, while stats and
+// the status filter above keep treating it as Live (see the comment on EFFECTIVE_TO_LEGACY).
+function getCardStatus(b: { status?: string; effectiveStatus?: string }) {
+  if (b.effectiveStatus === 'in_progress') return STATUS_CONFIG.in_progress
+  return getStatus(effectiveOrRawStatus(b))
 }
 
 // ─── Stat Cards ───────────────────────────────────────────────────────────────
@@ -193,7 +207,7 @@ const BountyToolbar = React.memo(({
               <SelectItem value="all">All Status</SelectItem>
               <SelectItem value="pending">Draft</SelectItem>
               <SelectItem value="approved">Live</SelectItem>
-              <SelectItem value="completed">Closed</SelectItem>
+              <SelectItem value="completed">Completed</SelectItem>
               <SelectItem value="denied">Rejected</SelectItem>
               <SelectItem value="expired">Expired</SelectItem>
               <SelectItem value="suspended">Suspended</SelectItem>
@@ -214,7 +228,7 @@ const BountyToolbar = React.memo(({
           </Select>
 
           {/* Create CTA */}
-          <Link href="/dashboard/bounty/create" className="flex-shrink-0">
+          <Link href="/dashboard/bounty/create?mode=manual" className="flex-shrink-0">
             <Button className="h-10 gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold px-4 rounded-xl whitespace-nowrap">
               <Plus className="w-4 h-4" />
               <span className="hidden sm:inline">Create Bounty</span>
@@ -301,7 +315,7 @@ const BountyEmptyState = ({ hasFilters }: { hasFilters: boolean }) => (
       </p>
     </div>
     {!hasFilters && (
-      <Link href="/dashboard/bounty/create">
+      <Link href="/dashboard/bounty/create?mode=manual">
         <Button className="gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold px-6 rounded-xl h-10">
           <Plus className="w-4 h-4" />
           Create Your First Bounty
@@ -321,7 +335,7 @@ const BountyCard = React.memo<{
   const [loading, setLoading] = useState(false)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
 
-  const cfg     = useMemo(() => getStatus(effectiveOrRawStatus(data)), [data.status, data.effectiveStatus])
+  const cfg     = useMemo(() => getCardStatus(data), [data.status, data.effectiveStatus])
   const timeAgo = useMemo(() => timeAgoFromDate(data.createdAt), [data.createdAt])
   const deadline = useMemo(
     () => formatDeadline(data.completionDate || data.applyExpireDate),

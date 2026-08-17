@@ -9,6 +9,8 @@ import { useARIAActions } from '@/hooks/useARIAActions'
 import { smartUpload } from '@/lib/utils/presignedUpload'
 import { renderMarkdown } from './ChatSidebar'
 import { joulesAsUSD } from '@/lib/utils/joulesAsUSD'
+import { useWithdrawableBalance, useBalanceLoaded } from '@/lib/userStore'
+import { grossToNet, computePhaseAmounts, computeChargeWithCommission } from '@/lib/utils/bountyPhaseAmounts'
 
 // ─── Category Normalizer — COMMENTED OUT ──────────────────────────────────────
 // The bounty draft category badge is not displayed in the UI. Keeping the export
@@ -986,6 +988,12 @@ export const ARIAMessageRenderer = ({
   const [customBudgetTarget, setCustomBudgetTarget] = useState('')
   const attachmentInputRef = useRef<HTMLInputElement | null>(null)
   const { handleAction } = useARIAActions(sendMessage)
+  // Proactive affordability visibility on the bounty preview card itself, ahead of the actual
+  // click — mirrors the manual-form and milestone-funding banners so a creator sees whether
+  // they're covered (or will be prompted to top up) before ever pressing Publish, not after.
+  // Reads withdrawable balance, not raw — discounted joules can't fund a bounty.
+  const withdrawableBalance = useWithdrawableBalance()
+  const balanceLoaded = useBalanceLoaded()
 
   useEffect(() => {
     const budgetComponent = payload?.components?.find((component) => component.type === 'BUDGET_OPTIONS')
@@ -1565,6 +1573,23 @@ export const ARIAMessageRenderer = ({
                    </div>
                    )}
                  </div>
+                 {/* Proactive affordability line — only for the live, actionable card; a
+                     historical message's card is read-only and can't be published anyway. */}
+                 {isLatestMessage && !isReadOnlySession && !isDraftEditMode && balanceLoaded && (() => {
+                   const price = Number(getFieldValue(comp.bounty, 'estimatedPrice') || 0)
+                   if (price <= 0) return null
+                   const milestoneOne = computePhaseAmounts(grossToNet(price))[0] ?? grossToNet(price)
+                   const dueNow = computeChargeWithCommission(milestoneOne).total
+                   const shortfall = Math.ceil(dueNow - withdrawableBalance)
+                   if (shortfall <= 0) return null
+                   return (
+                     <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-600 dark:text-amber-400">
+                       Publishing charges {dueNow.toLocaleString()} joules now (milestone 1 + platform commission).
+                       You&apos;re short by <span className="font-semibold">{shortfall.toLocaleString()} joules</span> —
+                       you&apos;ll be prompted to add them when you click Publish.
+                     </div>
+                   )
+                 })()}
                </div>
              </div>
           )

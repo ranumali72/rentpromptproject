@@ -13,9 +13,9 @@ export default function CreateBountyLayout({ user, isGuest = false, botOnlyMode 
   const searchParams = useSearchParams()
   const { openModal } = useAuthModal()
 
-  const mode = botOnlyMode
-    ? 'bot'
-    : ((searchParams?.get('mode') as 'entry' | 'manual' | 'bot') || 'entry')
+  // AI chat bounty creation is hidden — every path resolves to the manual form.
+  // Revert this line to restore the entry chooser / bot mode (left intact below).
+  const mode: 'entry' | 'manual' | 'bot' = 'manual'
   const openHistory = searchParams?.get('history') === '1'
 
   const setMode = (newMode: 'entry' | 'manual' | 'bot') => {

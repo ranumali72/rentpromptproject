@@ -268,7 +268,7 @@ text: "To view your profile, follow the below steps:\n• **Sign in** to your ac
 
   "How do I create a Bounty?": {
     text: "To create a Bounty:\n• Go to your **dashboard**.\n• Click '**Create Bounty**'.\n• Fill in the challenge details, set a reward, and publish.\n\nYou can also Click on below button.",
-    link: "https://rentprompts.com/dashboard/create/bounty",
+    link: "/dashboard/bounty/create?mode=manual",
     linkText: "Create Bounty",
     alternateQuestions: [
       

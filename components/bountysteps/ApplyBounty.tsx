@@ -541,7 +541,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
                   ? 'bg-status-success/10 border-status-success/30 text-status-success'
                   : 'bg-muted/50 border-border text-muted-foreground'
               }`}>
-                {isCompleted ? 'Completed' : 'Expired'}
+                {isCompleted ? 'Completed' : isExpired ? 'Expired' : 'Applications Closed'}
               </div>
             )}
           </>

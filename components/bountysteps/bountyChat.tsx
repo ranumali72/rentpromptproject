@@ -73,6 +73,8 @@ interface Applicant {
   relatedFile?: string[]
 }
 
+type FinalSubmission = NonNullable<Applicant['finalSubmissions']>[number]
+
 // Chat images display at a few hundred px; anything larger is bytes the viewer never sees.
 const CHAT_IMAGE_MAX_DIMENSION = 1600
 
@@ -91,6 +93,24 @@ const CHAT_SKELETON_ROWS: Array<{ align: 'start' | 'end'; width: string; lines?:
   { align: 'end', width: 'w-1/3' },
   { align: 'start', width: 'w-2/5' },
 ]
+
+const isSameCalendarDay = (a: Date, b: Date) =>
+  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+
+// WhatsApp-style separator: "Today" / "Yesterday" / weekday name within the last week,
+// otherwise a plain date — so a long-running thread stays scannable at a glance.
+function formatDateSeparator(date: Date): string {
+  const today = new Date()
+  const diffDays = Math.round(
+    (new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime() -
+      new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()) /
+      86400000,
+  )
+  if (diffDays === 0) return 'Today'
+  if (diffDays === 1) return 'Yesterday'
+  if (diffDays > 1 && diffDays < 7) return date.toLocaleDateString([], { weekday: 'long' })
+  return date.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })
+}
 
 const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const router = useRouter()
@@ -136,11 +156,20 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const [pagination, setPagination] = useState({ page: 1, limit: 20, totalPages: 1, hasMore: true })
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [loadingType, setLoadingType] = useState<null | 'accepted' | 'rejected'>(null)
+  // Which submission that loadingType actually applies to — with per-milestone Accept/Reject
+  // buttons now able to appear on screen simultaneously, a bare loadingType alone made EVERY
+  // button across every milestone show "Accepting…" the moment any one of them was clicked.
+  const [loadingSubmission, setLoadingSubmission] = useState<FinalSubmission | null>(null)
   const [initialLoadComplete, setInitialLoadComplete] = useState(false)
   const [showFinalSubmission, setShowFinalSubmission] = useState(false)
   const [previewImage, setPreviewImage] = useState<string | null>(null)
   const [showRejectionPopup, setShowRejectionPopup] = useState(false)
   const [rejectionReason, setRejectionReason] = useState('')
+  // Which submission Accept/Reject actually targets — a multi-milestone applicant can have
+  // more than one 'pending' submission at once (e.g. Milestone 1's revision still undecided
+  // when Milestone 2's work already came in), so "whichever's pending" is ambiguous. Set
+  // explicitly by whichever milestone section's buttons were clicked.
+  const [rejectionTarget, setRejectionTarget] = useState<FinalSubmission | null>(null)
   const [downloadingUrl, setDownloadingUrl] = useState<string | null>(null)
   const [chatPreview, setChatPreview] = useState<{
     messageCount: number   // unread from owner, for approved applicant view
@@ -157,6 +186,13 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const [escalationMessage, setEscalationMessage] = useState('')
   const [escalationSubmitting, setEscalationSubmitting] = useState(false)
   const [escalationSubmitted, setEscalationSubmitted] = useState(false)
+  // ─────────────────────────────────────────────────────────────────────────
+
+  // ── Report-inactive-applicant state (creator's side of the dispute system) ─
+  const [isReportingInactive, setIsReportingInactive] = useState(false)
+  const [reportInactiveMessage, setReportInactiveMessage] = useState('')
+  const [reportInactiveSubmitting, setReportInactiveSubmitting] = useState(false)
+  const [reportInactiveSubmitted, setReportInactiveSubmitted] = useState(false)
   // ─────────────────────────────────────────────────────────────────────────
 
   // ── Unread tracking helpers (localStorage) ────────────────────────────────
@@ -797,6 +833,68 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     (bounty.myEscalation.status === 'pending' || bounty.myEscalation.status === 'in_review')
   )
 
+  // ── Report-inactive-applicant eligibility (creator's side) — mirrors reportInactiveApplicant.ts ──
+  const activePhaseFundedOrLegacy = totalPhases > 0 ? disputedPhase?.status === 'escrowed' : !bounty.rewardReleased
+  const selectedApplicantHasLiveSubmission = (selectedApplicant?.finalSubmissions || []).some(
+    (s: any) =>
+      (totalPhases === 0 || (s.phaseNumber ?? 1) === activePhase) &&
+      (s.status === 'pending' || s.status === 'accepted' || !s.status),
+  )
+  const inactiveDeadlineSource = totalPhases > 0 ? disputedPhase?.dueDate || bounty.completionDate : bounty.completionDate
+  const inactiveGracePassed = Boolean(
+    inactiveDeadlineSource && Date.now() >= new Date(inactiveDeadlineSource).getTime() + GRACE_MS,
+  )
+  const canReportInactive = Boolean(
+    isOwner &&
+      selectedApplicant &&
+      selectedApplicant.applicantStatus === 'approved' &&
+      activePhaseFundedOrLegacy &&
+      !selectedApplicantHasLiveSubmission &&
+      inactiveGracePassed,
+  )
+  const alreadyReportedInactive = !!(bounty.escalations || []).some(
+    (e: any) =>
+      (e.reporterRole || 'applicant') === 'creator' &&
+      e.applicantUserId === selectedApplicant?.userId &&
+      (e.phaseNumber ?? null) === (totalPhases > 0 ? activePhase : null) &&
+      (e.status === 'pending' || e.status === 'in_review'),
+  )
+
+  // Scoped to a specific applicant, unlike escalation's single "my own dispute" state.
+  useEffect(() => {
+    setReportInactiveSubmitted(false)
+    setReportInactiveMessage('')
+  }, [selectedApplicant?.userId])
+
+  const handleReportInactive = async () => {
+    if (reportInactiveSubmitting || !selectedApplicant) return
+    try {
+      setReportInactiveSubmitting(true)
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.id}/report-inactive-applicant`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ applicantId: selectedApplicant.userId, message: reportInactiveMessage }),
+        },
+      )
+      const data = await response.json()
+      if (data.success) {
+        setReportInactiveSubmitted(true)
+        setIsReportingInactive(false)
+        setReportInactiveMessage('')
+        toast.success('Report submitted. Admins will review and respond.')
+      } else {
+        toast.error(data.message || 'Failed to submit report.')
+      }
+    } catch {
+      toast.error('Failed to submit report.')
+    } finally {
+      setReportInactiveSubmitting(false)
+    }
+  }
+
   const handleEscalate = async () => {
     if (escalationSubmitting) return
     try {
@@ -1071,94 +1169,187 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
   const renderFinalSubmissions = () => {
     if (!selectedApplicant?.finalSubmissions?.length) {
-      return <div className="p-4 text-center text-muted-foreground">No final submissions yet</div>
-    }
-    return (
-      <div className="space-y-3 p-4">
-        {selectedApplicant.finalSubmissions.map((submission, index) => (
-          <React.Fragment key={`${submission.file}-${index}`}>
-            <div className="flex items-start gap-3 p-4 bg-muted/30 border border-border/60 rounded-xl">
-              {/* File icon */}
-              <div className="mt-0.5 shrink-0 w-9 h-9 flex items-center justify-center rounded-lg bg-primary/15 border border-primary/20">
-                <File size={16} className="text-primary" />
-              </div>
-
-              {/* File info */}
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-foreground truncate">
-                  {submission.filename ? submission.filename : submission.file?.filename || `Submission ${index + 1}`}
-                </p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Submitted on {new Date(submission.submittedAt).toLocaleString()}
-                </p>
-                {/* Which deliverable this is, so multi-phase review isn't ambiguous. */}
-                {totalPhases > 1 && (
-                  <span className="inline-block mt-1.5 mr-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/25">
-                    Milestone {submission.phaseNumber ?? 1}
-                  </span>
-                )}
-                {submission.notes && (
-                  <p className="text-xs text-muted-foreground mt-1">Notes: {submission.notes}</p>
-                )}
-                <span
-                  className={`inline-block mt-2 text-[11px] font-semibold px-2.5 py-0.5 rounded-full capitalize ${
-                    submission.status === 'accepted'
-                      ? 'bg-status-success/15 text-status-success border border-status-success/30'
-                      : submission.status === 'rejected'
-                      ? 'bg-status-danger/15 text-status-danger border border-status-danger/30'
-                      : 'bg-status-warning/15 text-status-warning border border-status-warning/30'
-                  }`}
-                >
-                  {submission.status}
-                </span>
-              </div>
-
-              {/* Download */}
-              {submission.status !== 'rejected' && (
-                <Button
-                  onClick={() =>
-                    downloadFile(
-                      submission.filename || submission.file?.filename || `Submission ${index + 1}`,
-                      submission.filename || submission.file?.filename || `Submission ${index + 1}`,
-                      submission.url || submission.file?.url,
-                    )
-                  }
-                  className="shrink-0 h-8 px-3 bg-primary/90 hover:bg-primary text-primary-foreground text-xs font-semibold rounded-lg transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm"
-                >
-                  Download
-                </Button>
-              )}
-            </div>
-
-            {submission.status === 'rejected' && submission?.rejectionReason && (
-              <div className="flex items-start gap-2 px-4 py-3 rounded-xl bg-status-danger/8 border border-status-danger/20 text-sm">
-                <span className="text-status-danger shrink-0 mt-0.5">✕</span>
-                <p className="text-status-danger/90">
-                  <span className="font-semibold text-status-danger">Rejection Reason: </span>
-                  {submission.rejectionReason}
-                </p>
-              </div>
-            )}
-          </React.Fragment>
-        ))}
-
-        {isOwner && selectedApplicant.finalSubmissions?.find((sub) => sub.status === 'pending')?.status && (
-          <div className="flex gap-2.5 justify-end pt-1">
+      return (
+        <div className="p-2.5 sm:p-4 text-center">
+          <p className="text-muted-foreground">No final submissions yet</p>
+          {canReportInactive && !alreadyReportedInactive && !reportInactiveSubmitted && (
             <button
-              onClick={() => handleStatusChange('accepted')}
-              className="h-8 px-4 flex items-center gap-1.5 bg-status-success hover:bg-status-success/90 text-status-success-fg text-sm font-semibold rounded-xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-              disabled={loadingType === 'accepted' || loadingType === 'rejected'}
+              onClick={() => setIsReportingInactive(true)}
+              className="mt-3 inline-flex items-center gap-1.5 h-8 px-4 bg-status-danger/15 hover:bg-status-danger border border-status-danger/40 hover:border-status-danger text-status-danger hover:text-status-danger-fg text-sm font-semibold rounded-xl transition-all duration-200"
             >
-              {loadingType === 'accepted' ? 'Accepting…' : 'Accept'}
+              <Flag size={14} />
+              Report Inactive Applicant
             </button>
-            <button
-              onClick={() => setShowRejectionPopup(true)}
-              className="h-8 px-4 flex items-center gap-1.5 bg-status-danger/15 hover:bg-status-danger border border-status-danger/40 hover:border-status-danger text-status-danger hover:text-status-danger-fg text-sm font-semibold rounded-xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-              disabled={loadingType === 'accepted' || loadingType === 'rejected'}
+          )}
+          {(alreadyReportedInactive || reportInactiveSubmitted) && (
+            <p className="mt-3 text-xs text-muted-foreground">Report filed — admins will review and respond.</p>
+          )}
+        </div>
+      )
+    }
+    // A submission card, unchanged from before — just factored out so it can be rendered
+    // either flat (single-milestone bounty) or grouped under a milestone section header
+    // (multi-milestone), instead of duplicating this markup for both cases.
+    const renderSubmissionCard = (submission: typeof selectedApplicant.finalSubmissions[number], index: number) => (
+      <React.Fragment key={`${submission.file}-${index}`}>
+        <div className="flex items-start gap-2.5 sm:gap-3 p-2.5 sm:p-4 bg-muted/30 border border-border/60 rounded-xl">
+          {/* File icon */}
+          <div className="mt-0.5 shrink-0 w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg bg-primary/15 border border-primary/20">
+            <File size={16} className="text-primary" />
+          </div>
+
+          {/* File info */}
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-foreground truncate">
+              {submission.filename ? submission.filename : submission.file?.filename || `Submission ${index + 1}`}
+            </p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Submitted on {new Date(submission.submittedAt).toLocaleString()}
+            </p>
+            {submission.notes && (
+              <p className="text-xs text-muted-foreground mt-1">Notes: {submission.notes}</p>
+            )}
+            <span
+              className={`inline-block mt-2 text-[11px] font-semibold px-2.5 py-0.5 rounded-full capitalize ${
+                submission.status === 'accepted'
+                  ? 'bg-status-success/15 text-status-success border border-status-success/30'
+                  : submission.status === 'rejected'
+                  ? 'bg-status-danger/15 text-status-danger border border-status-danger/30'
+                  : 'bg-status-warning/15 text-status-warning border border-status-warning/30'
+              }`}
             >
-              {loadingType === 'rejected' ? 'Rejecting…' : 'Reject'}
+              {submission.status}
+            </span>
+          </div>
+
+          {/* Download */}
+          {submission.status !== 'rejected' && (
+            <Button
+              onClick={() =>
+                downloadFile(
+                  submission.filename || submission.file?.filename || `Submission ${index + 1}`,
+                  submission.filename || submission.file?.filename || `Submission ${index + 1}`,
+                  submission.url || submission.file?.url,
+                )
+              }
+              className="shrink-0 h-8 px-2.5 sm:px-3 bg-primary/90 hover:bg-primary text-primary-foreground text-xs font-semibold rounded-lg transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm"
+            >
+              Download
+            </Button>
+          )}
+        </div>
+
+        {submission.status === 'rejected' && submission?.rejectionReason && (
+          <div className="flex items-start gap-2 px-3 py-2.5 sm:px-4 sm:py-3 rounded-xl bg-status-danger/8 border border-status-danger/20 text-sm">
+            <span className="text-status-danger shrink-0 mt-0.5">✕</span>
+            <p className="text-status-danger/90">
+              <span className="font-semibold text-status-danger">Rejection Reason: </span>
+              {submission.rejectionReason}
+            </p>
+          </div>
+        )}
+      </React.Fragment>
+    )
+
+    // Accept/Reject for ONE specific submission, passed explicitly — never re-derived via a
+    // blind "whichever's pending" search, which broke the moment an applicant had more than
+    // one milestone's work pending review at once (a same-owner double-check earlier caught
+    // the cross-applicant version of this same class of bug; this is the same fix applied to
+    // the cross-milestone case within a single applicant).
+    const renderDecisionButtons = (target: FinalSubmission) => {
+      // Scoped to THIS button pair only — a different milestone's action in flight must
+      // never grey out or relabel a card it has nothing to do with.
+      const isThisTarget = loadingSubmission === target
+      const busy = isThisTarget && (loadingType === 'accepted' || loadingType === 'rejected')
+      return (
+        <div className="flex gap-2.5 justify-end pt-1">
+          <button
+            onClick={() => handleStatusChange('accepted', target)}
+            className="h-8 px-4 flex items-center gap-1.5 bg-status-success hover:bg-status-success/90 text-status-success-fg text-sm font-semibold rounded-xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+            disabled={busy}
+          >
+            {isThisTarget && loadingType === 'accepted' ? 'Accepting…' : 'Accept'}
+          </button>
+          <button
+            onClick={() => { setRejectionTarget(target); setShowRejectionPopup(true) }}
+            className="h-8 px-4 flex items-center gap-1.5 bg-status-danger/15 hover:bg-status-danger border border-status-danger/40 hover:border-status-danger text-status-danger hover:text-status-danger-fg text-sm font-semibold rounded-xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+            disabled={busy}
+          >
+            {isThisTarget && loadingType === 'rejected' ? 'Rejecting…' : 'Reject'}
+          </button>
+        </div>
+      )
+    }
+
+    // Grouped by milestone so a multi-phase bounty never mixes work from different
+    // milestones in one unlabelled scroll — same data, same cards, just sectioned. A
+    // single-milestone bounty has nothing to disambiguate, so it stays a flat list.
+    let submissionsBody: React.ReactNode
+    if (totalPhases > 1) {
+      const groups = new Map<number, Array<{ submission: FinalSubmission; index: number }>>()
+      selectedApplicant.finalSubmissions.forEach((submission, index) => {
+        const phase = submission.phaseNumber ?? 1
+        if (!groups.has(phase)) groups.set(phase, [])
+        groups.get(phase)!.push({ submission, index })
+      })
+      const sortedGroups = Array.from(groups.entries()).sort(([a], [b]) => a - b)
+      submissionsBody = (
+        <div className="space-y-4 sm:space-y-5">
+          {sortedGroups.map(([phaseNumber, items]) => {
+            // Buttons live inside THIS milestone's own section, targeting only the pending
+            // submission that actually belongs to it — not whatever's pending elsewhere.
+            const pendingInGroup = isOwner
+              ? items.find(({ submission }) => submission.status === 'pending')?.submission
+              : undefined
+            return (
+              <div key={phaseNumber}>
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="inline-flex items-center px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-xs font-bold bg-primary text-primary-foreground flex-shrink-0">
+                    Milestone {phaseNumber}
+                  </span>
+                  <span className="text-[11px] text-muted-foreground">
+                    {items.length} submission{items.length !== 1 ? 's' : ''}
+                  </span>
+                  <span className="flex-1 border-t border-border/50" />
+                </div>
+                <div className="space-y-2.5 sm:space-y-3">
+                  {items.map(({ submission, index }) => renderSubmissionCard(submission, index))}
+                </div>
+                {pendingInGroup && renderDecisionButtons(pendingInGroup)}
+              </div>
+            )
+          })}
+        </div>
+      )
+    } else {
+      const flatPending = isOwner
+        ? selectedApplicant.finalSubmissions.find((sub) => sub.status === 'pending')
+        : undefined
+      submissionsBody = (
+        <div className="space-y-2.5 sm:space-y-3">
+          {selectedApplicant.finalSubmissions.map((submission, index) => renderSubmissionCard(submission, index))}
+          {flatPending && renderDecisionButtons(flatPending)}
+        </div>
+      )
+    }
+
+    return (
+      <div className="space-y-2.5 sm:space-y-3 p-2.5 sm:p-4">
+        {submissionsBody}
+
+        {canReportInactive && !alreadyReportedInactive && !reportInactiveSubmitted && (
+          <div className="flex justify-end pt-1">
+            <button
+              onClick={() => setIsReportingInactive(true)}
+              className="h-8 px-4 flex items-center gap-1.5 bg-status-danger/15 hover:bg-status-danger border border-status-danger/40 hover:border-status-danger text-status-danger hover:text-status-danger-fg text-sm font-semibold rounded-xl transition-all duration-200"
+            >
+              <Flag size={14} />
+              Report Inactive Applicant
             </button>
           </div>
+        )}
+        {(alreadyReportedInactive || reportInactiveSubmitted) && (
+          <p className="text-xs text-muted-foreground text-right pt-1">Report filed — admins will review and respond.</p>
         )}
 
         {showRejectionPopup && (
@@ -1182,7 +1373,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               />
               <div className="flex justify-end gap-3">
                 <button
-                  onClick={() => { setShowRejectionPopup(false); setRejectionReason('') }}
+                  onClick={closeModal}
                   className="h-9 px-4 border border-border text-muted-foreground rounded-xl hover:bg-accent transition-all text-sm focus:outline-none"
                 >
                   Cancel
@@ -1205,29 +1396,32 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const closeModal = () => {
     setShowRejectionPopup(false)
     setRejectionReason('')
+    setRejectionTarget(null)
   }
 
   const confirmRejection = async () => {
     try {
       setLoading(true)
       setShowRejectionPopup(false)
-      await handleStatusChange('rejected', rejectionReason)
+      if (rejectionTarget) await handleStatusChange('rejected', rejectionTarget, rejectionReason)
       closeModal()
     } finally {
       setLoading(false)
     }
   }
 
-  const handleStatusChange = async (status: 'accepted' | 'rejected', rejectionReason?: string) => {
+  const handleStatusChange = async (
+    status: 'accepted' | 'rejected',
+    targetSubmission: FinalSubmission,
+    rejectionReason?: string,
+  ) => {
     try {
       setLoadingType(status)
+      setLoadingSubmission(targetSubmission)
       setLoading(true)
-      // The submission the Accept/Reject buttons are actually showing (also what gates
-      // whether those buttons render at all, below). Sent explicitly so the backend decides
-      // THIS phase's submission — without it, the backend falls back to "whichever phase is
-      // bounty-wide active," which can silently be a DIFFERENT applicant's phase once
-      // someone else's release has advanced past this applicant's still-open earlier work.
-      const targetSubmission = selectedApplicant?.finalSubmissions?.find((sub) => sub.status === 'pending')
+      // The exact submission whose buttons were clicked, passed in by the caller — never
+      // re-derived via "whichever's pending," which silently grabbed a DIFFERENT milestone's
+      // (or a different applicant's) pending submission once more than one was in flight.
       const response = await axios.patch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${bounty.id}/update-final-submission`,
         {
@@ -1277,6 +1471,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     } finally {
       setLoading(false)
       setLoadingType(null)
+      setLoadingSubmission(null)
     }
   }
 
@@ -1324,8 +1519,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         <button
           onClick={() => { setActiveTab('description'); goBack() }}
           className={`flex-1 py-2.5 px-4 transition-colors duration-200 text-sm font-medium border-b-2 ${
+            // text-primary reads as low-contrast murky purple on this dark background —
+            // keep the indigo as the underline accent, but the label itself needs a color
+            // that's actually legible, not the same faint one causing that.
             activeTab === 'description'
-              ? 'border-primary text-primary'
+              ? 'border-primary text-foreground'
               : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/50'
           }`}
         >
@@ -1335,7 +1533,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           onClick={() => { if (!user) return; setActiveTab('applicants'); goBack() }}
           className={`flex-1 py-2.5 px-4 flex items-center justify-center gap-2 transition-colors duration-200 text-sm font-medium border-b-2 ${
             activeTab === 'applicants'
-              ? 'border-primary text-primary'
+              ? 'border-primary text-foreground'
               : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/50'
           } ${!user ? 'cursor-not-allowed opacity-70' : ''}`}
         >
@@ -1639,8 +1837,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                       <button
                         onClick={() => setShowFinalSubmission(false)}
                         className={`flex-1 py-2.5 text-center text-xs font-semibold tracking-wide uppercase transition-all duration-200 border-b-2 ${
+                          // Same fix as the Description/Applicants tabs above: text-primary is
+                          // too low-contrast for small bold uppercase text on this background.
                           !showFinalSubmission
-                            ? 'border-primary text-primary'
+                            ? 'border-primary text-foreground'
                             : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/40'
                         }`}
                       >
@@ -1656,7 +1856,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                         }}
                         className={`flex-1 py-2.5 text-center text-xs font-semibold tracking-wide uppercase transition-all duration-200 border-b-2 ${
                           showFinalSubmission
-                            ? 'border-primary text-primary'
+                            ? 'border-primary text-foreground'
                             : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/40'
                         }`}
                       >
@@ -1674,7 +1874,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     {!isOwner && phaseNotFunded && totalPhases > 1 && (
                       <div className={`mx-3 mt-2 px-3 py-2 rounded-lg bg-status-warning/15 border border-status-warning/40 flex items-center gap-2 ${maximized ? 'shrink-0' : ''}`}>
                         <ShieldAlert size={14} className="text-status-warning flex-shrink-0" />
-                        <p className="text-xs font-semibold text-status-warning min-w-0 truncate">
+                        <p className="text-xs font-semibold text-foreground min-w-0 truncate">
                           Milestone {activePhase} isn&apos;t funded yet — don&apos;t start work.
                         </p>
                       </div>
@@ -1689,80 +1889,96 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     >
                       {showFinalSubmission ? (
                         <div className="h-full flex flex-col">
-                          <div className="flex-1 overflow-y-auto">{renderFinalSubmissions()}</div>
+                          {/* pb-28 on the applicant side only — clears the absolutely-positioned
+                              submit composer below (due-date row + input row, taller still with
+                              a file staged), which otherwise sat on top of the last card and hid
+                              its status pill. The owner has no composer here, so no extra room
+                              is needed. */}
+                          <div className={`flex-1 overflow-y-auto ${!isOwner ? 'pb-24 sm:pb-28' : ''}`}>{renderFinalSubmissions()}</div>
 
                           {!isOwner && (
-                            <div className="absolute bottom-0 w-full px-3 pt-2 pb-4 bg-card/95 backdrop-blur-md">
-                              {/* Phase due date — was computed but never shown here before,
-                                  leaving the applicant with no deadline visibility while
-                                  actually doing the work. */}
-                              {totalPhases > 1 && activePhaseObj?.dueDate && !phaseSubmitLocked && (
-                                <div className="flex items-center gap-1.5 mb-2 text-[11px] text-muted-foreground">
-                                  <Calendar size={12} className="flex-shrink-0" />
-                                  Milestone {activePhase} due {new Date(activePhaseObj.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                                </div>
-                              )}
-                              {/* File preview chip */}
-                              {finalSubmissionPreview && (
-                                <div className="flex items-center gap-2 bg-primary/10 border border-primary/20 px-3 py-2 rounded-xl mb-2">
-                                  <button onClick={clearFinalSubmissionPreview} className="p-1 hover:bg-primary/20 rounded-full transition-colors shrink-0">
-                                    <X size={14} className="text-muted-foreground" />
-                                  </button>
-                                  <File size={14} className="text-primary shrink-0" />
-                                  <span className="text-xs text-foreground truncate">{finalSubmissionPreview.filename}</span>
-                                </div>
-                              )}
-                              {/* Note for the reviewer — submissionNotes state already existed and
-                                  was already sent with every submission, but with no input bound
-                                  to it every submission silently went out with notes:'' regardless
-                                  of what the applicant might have wanted to say. */}
-                              {finalSubmissionPreview && (
-                                <textarea
-                                  value={submissionNotes}
-                                  onChange={(e) => setSubmissionNotes(e.target.value)}
-                                  placeholder="Add a note for the reviewer (optional)"
-                                  maxLength={1000}
-                                  rows={2}
-                                  className="w-full resize-none bg-muted/40 border border-border/70 rounded-xl px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 transition-all mb-2"
-                                />
-                              )}
-                              {/* Input row — same pill style as chat bar */}
-                              <div className="flex items-center gap-2 bg-muted/60 border border-border/70 rounded-2xl px-2 py-1 focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 transition-all duration-200">
-                                {/* Attach */}
-                                <button
-                                  onClick={() => finalSubmissionInputRef.current?.click()}
-                                  className="cursor-pointer p-1.5 rounded-xl transition-all duration-200 flex items-center justify-center hover:bg-accent disabled:opacity-40 shrink-0"
-                                  disabled={loading || isUploading || phaseSubmitLocked || bounty.status === 'completed'}
-                                >
-                                  <Paperclip size={18} className="text-muted-foreground" />
-                                  <input
-                                    id="final-submission-upload"
-                                    type="file"
-                                    className="hidden"
-                                    onChange={handleFinalSubmissionSelect}
-                                    ref={finalSubmissionInputRef}
-                                    accept=".pdf,.txt,.doc,.docx,.zip"
-                                    disabled={phaseSubmitLocked || bounty.status === 'completed'}
-                                  />
-                                </button>
-                                {/* Submission counter */}
-                                <span className="flex-1 py-2 text-sm text-muted-foreground/60 select-none">
+                            <div className="absolute bottom-0 w-full px-2.5 pt-1.5 pb-2.5 sm:px-3 sm:pt-2 sm:pb-4 bg-card/95 backdrop-blur-md">
+                              {/* Status line — always visible, not buried inside a row that also
+                                  has to double as the upload trigger. Split from the input below
+                                  so "why can't I submit" is never just a greyed-out row with a
+                                  hover-only tooltip (unreachable on touch, easy to miss). */}
+                              <div className="flex items-center justify-between gap-2 mb-1.5 sm:mb-2 text-[11px]">
+                                <span className="text-muted-foreground">
                                   {totalPhases > 1 && (
                                     <span className="text-primary font-medium">Milestone {activePhase} · </span>
                                   )}
-                                  {phaseSubmissionsUsed}/{SUBMISSIONS_PER_PHASE} submissions
-                                  {phaseSubmitLocked && (
-                                    <span className="ml-2 text-status-warning text-xs">
-                                      {phaseNotFunded ? '(awaiting funding)' : '(final — awaiting review)'}
-                                    </span>
-                                  )}
+                                  {phaseSubmissionsUsed}/{SUBMISSIONS_PER_PHASE} submissions used
                                 </span>
-                                {/* Submit button */}
-                                <div className="relative group shrink-0">
+                                {totalPhases > 1 && activePhaseObj?.dueDate && !phaseSubmitLocked && (
+                                  <span className="flex items-center gap-1 text-muted-foreground">
+                                    <Calendar size={12} className="flex-shrink-0" />
+                                    Due {new Date(activePhaseObj.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                                  </span>
+                                )}
+                              </div>
+
+                              {phaseSubmitLocked && (
+                                <div className="flex items-start gap-2 mb-1.5 sm:mb-2 px-2.5 py-2 sm:px-3 rounded-xl bg-status-warning/15 border border-status-warning/40">
+                                  <AlertCircle size={14} className="text-status-warning flex-shrink-0 mt-0.5" />
+                                  <p className="text-xs text-status-warning">
+                                    {phaseNotFunded
+                                      ? `Milestone ${activePhase} isn't funded yet — the bounty owner needs to fund it before you can submit.`
+                                      : `You've used all ${SUBMISSIONS_PER_PHASE} submissions for this milestone — your latest is awaiting review.`}
+                                  </p>
+                                </div>
+                              )}
+
+                              <input
+                                id="final-submission-upload"
+                                type="file"
+                                className="hidden"
+                                onChange={handleFinalSubmissionSelect}
+                                ref={finalSubmissionInputRef}
+                                accept=".pdf,.txt,.doc,.docx,.zip"
+                                disabled={phaseSubmitLocked || bounty.status === 'completed'}
+                              />
+
+                              {!finalSubmissionPreview ? (
+                                // Empty state — a small paperclip icon buried in a grey pill read as
+                                // decorative/disabled, not "click here to upload." A full-width,
+                                // explicitly-labelled dashed dropzone makes the action unmissable.
+                                !phaseSubmitLocked && bounty.status !== 'completed' && (
                                   <button
+                                    type="button"
+                                    onClick={() => finalSubmissionInputRef.current?.click()}
+                                    disabled={loading || isUploading}
+                                    className="w-full flex items-center justify-center gap-2 border-2 border-dashed border-border/70 hover:border-primary/50 rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-primary/5 transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                                  >
+                                    <Paperclip size={16} className="flex-shrink-0" />
+                                    Click to attach your submission file
+                                  </button>
+                                )
+                              ) : (
+                                <>
+                                  {/* File preview chip */}
+                                  <div className="flex items-center gap-2 bg-primary/10 border border-primary/20 px-3 py-2 rounded-xl mb-2">
+                                    <button onClick={clearFinalSubmissionPreview} className="p-1 hover:bg-primary/20 rounded-full transition-colors shrink-0">
+                                      <X size={14} className="text-muted-foreground" />
+                                    </button>
+                                    <File size={14} className="text-primary shrink-0" />
+                                    <span className="text-xs text-foreground truncate">{finalSubmissionPreview.filename}</span>
+                                  </div>
+                                  {/* Note for the reviewer — submissionNotes state already existed and
+                                      was already sent with every submission, but with no input bound
+                                      to it every submission silently went out with notes:'' regardless
+                                      of what the applicant might have wanted to say. */}
+                                  <textarea
+                                    value={submissionNotes}
+                                    onChange={(e) => setSubmissionNotes(e.target.value)}
+                                    placeholder="Add a note for the reviewer (optional)"
+                                    maxLength={1000}
+                                    rows={2}
+                                    className="w-full resize-none bg-muted/40 border border-border/70 rounded-xl px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 transition-all mb-2"
+                                  />
+                                  <Button
                                     onClick={handleSendFinalSubmission}
-                                    className="h-8 px-4 flex items-center gap-1.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm"
-                                    disabled={loading || isUploading || !finalSubmissionPreview || phaseSubmitLocked}
+                                    disabled={loading || isUploading || phaseSubmitLocked}
+                                    className="w-full h-10 flex items-center justify-center gap-1.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 shadow-sm"
                                   >
                                     {isUploading ? (
                                       <div className="flex space-x-0.5">
@@ -1771,26 +1987,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                         ))}
                                       </div>
                                     ) : (
-                                      <>
-                                        Submit
-                                        {phaseSubmitLocked && (
-                                          <AlertCircle size={13} className="text-status-warning" />
-                                        )}
-                                      </>
+                                      'Submit for review'
                                     )}
-                                  </button>
-                                  {/* Tooltip — right-anchored and wrapping so it stays inside the
-                                      panel instead of overflowing past the edge under a button
-                                      that sits flush against the right side of a narrow container. */}
-                                  <div className="absolute hidden group-hover:block bottom-full right-0 mb-2 px-2 py-1.5 text-xs bg-popover text-popover-foreground border border-border rounded-lg shadow-lg whitespace-normal w-max max-w-[220px] pointer-events-none z-50">
-                                    {phaseNotFunded
-                                      ? `Milestone ${activePhase} isn't funded yet — the bounty owner needs to fund it first`
-                                      : totalPhases > 1
-                                        ? `Up to ${SUBMISSIONS_PER_PHASE} submissions allowed per milestone`
-                                        : `Up to ${SUBMISSIONS_PER_PHASE} submissions allowed`}
-                                  </div>
-                                </div>
-                              </div>
+                                  </Button>
+                                </>
+                              )}
                             </div>
                           )}
                         </div>
@@ -1813,17 +2014,30 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                     </div>
                                   )}
 
-                                  {messages.map((message) => {
+                                  {messages.map((message, index) => {
                                     const isOwnMessage = message.sender === user?.id
-                                    const timeStr = message.timestamp instanceof Date && !isNaN(message.timestamp.getTime())
+                                    const hasValidTimestamp = message.timestamp instanceof Date && !isNaN(message.timestamp.getTime())
+                                    const timeStr = hasValidTimestamp
                                       ? message.timestamp.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true })
                                       : ''
                                     const hasAttachment = !!(message.media || message.file)
                                     const hasTextContent = (!message.media || !(message.content?.trim().startsWith('[media]') && message.content.trim().replace(/\s/g, '').toLowerCase().includes((message.media?.filename || '').replace(/\s/g, '').toLowerCase()))) && !!message.content
+                                    const prevMessage = messages[index - 1]
+                                    const showDateSeparator = hasValidTimestamp &&
+                                      (!prevMessage || !(prevMessage.timestamp instanceof Date) || isNaN(prevMessage.timestamp.getTime()) ||
+                                        !isSameCalendarDay(prevMessage.timestamp, message.timestamp))
                                     return (
                                       // ChatGPT-style: an attachment sits on its own (no bubble around it),
                                       // a caption/text gets its own bubble underneath — not one box wrapping both.
-                                      <div key={message.id} className={`flex flex-col ${isOwnMessage ? 'items-end' : 'items-start'} gap-1 mb-1.5 px-1`}>
+                                      <React.Fragment key={message.id}>
+                                        {showDateSeparator && (
+                                          <div className="flex justify-center py-2 first:pt-0">
+                                            <span className="text-[11px] font-medium text-muted-foreground bg-muted/70 border border-border/50 rounded-full px-3 py-1">
+                                              {formatDateSeparator(message.timestamp)}
+                                            </span>
+                                          </div>
+                                        )}
+                                      <div className={`flex flex-col ${isOwnMessage ? 'items-end' : 'items-start'} gap-1 mb-1.5 px-1`}>
                                         {hasAttachment && renderFileContent(message, isOwnMessage, hasTextContent ? '' : timeStr)}
                                         {hasTextContent && (
                                           <div
@@ -1851,6 +2065,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                           </div>
                                         )}
                                       </div>
+                                      </React.Fragment>
                                     )
                                   })}
                                 </>
@@ -2054,6 +2269,73 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   <>
                     <Flag size={14} />
                     Submit Escalation
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Report Inactive Applicant modal (creator's side) ─────────────────── */}
+      {isReportingInactive && selectedApplicant && (
+        <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-[150] p-4">
+          <div className="bg-card border border-border rounded-2xl shadow-xl w-full max-w-md p-5 sm:p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+                <ShieldAlert size={18} className="text-status-danger" />
+                Report Inactive Applicant
+              </h2>
+              <button
+                onClick={() => { setIsReportingInactive(false); setReportInactiveMessage('') }}
+                className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
+              {selectedApplicant.userName || 'This applicant'} hasn&apos;t submitted anything for{' '}
+              {totalPhases > 1 ? `Milestone ${activePhase}` : 'this bounty'} since its due date. Filing this
+              sends it to our admin team for review — if approved, the escrowed joules are refunded to you.
+            </p>
+            <div className="mb-4 p-3 rounded-xl bg-muted border border-border">
+              <p className="text-xs text-muted-foreground">Reporting</p>
+              <p className="text-sm font-semibold text-foreground mt-0.5">{selectedApplicant.userName || 'Applicant'}</p>
+            </div>
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
+              Message <span className="font-normal">(optional)</span>
+            </label>
+            <textarea
+              className="w-full h-28 p-3 border border-border rounded-xl resize-none bg-background text-foreground text-sm placeholder-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all"
+              placeholder="Any additional context for the admin team..."
+              value={reportInactiveMessage}
+              onChange={(e) => setReportInactiveMessage(e.target.value)}
+              maxLength={500}
+              disabled={reportInactiveSubmitting}
+            />
+            <p className="text-xs text-muted-foreground text-right mt-1 mb-4">{reportInactiveMessage.length}/500</p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => { setIsReportingInactive(false); setReportInactiveMessage('') }}
+                className="flex-1 h-10 border border-border text-muted-foreground rounded-xl hover:bg-accent transition-all text-sm disabled:opacity-50"
+                disabled={reportInactiveSubmitting}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleReportInactive}
+                className="flex-1 h-10 bg-status-danger/90 hover:bg-status-danger text-status-danger-fg rounded-xl text-sm font-semibold transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                disabled={reportInactiveSubmitting}
+              >
+                {reportInactiveSubmitting ? (
+                  <>
+                    <Loader2 size={14} className="animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  <>
+                    <Flag size={14} />
+                    Submit Report
                   </>
                 )}
               </button>

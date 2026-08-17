@@ -1913,22 +1913,33 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
     // Publishing only charges milestone 1 plus its platform commission — not the whole
     // budget. Gating on the full gross total blocked creators who could legitimately afford
     // to start, contradicting the manual form (createform.tsx) and the publish modal's copy.
+    // Discounted/non-withdrawable joules can't fund a bounty (they're for generation/listings/
+    // etc.) — the backend enforces this atomically; this must check the same figure or a
+    // creator whose raw balance looks sufficient gets a confusing backend rejection instead.
     const price = Number(formData.estimatedPrice || 0)
-    const balance = user?.coinBalance || 0
+    const balance = Math.max(0, (user?.coinBalance || 0) - ((user as any)?.nonWithdrawableBalance || 0))
     const netReward = grossToNet(price)
     const milestoneOne = computePhaseAmounts(netReward)[0] ?? netReward
     const dueNow = computeChargeWithCommission(milestoneOne).total
 
     if (balance < dueNow) {
-      // Instead of throwing an ugly toast, simulate the AI rejecting the publish
-      // so it shows up natively in the chat stream with the recharge link.
-      const errMsg = `INSUFFICIENT_BALANCE: Publishing this bounty charges ${dueNow} Joules now (milestone 1 plus platform commission), but the user only has ${balance} Joules. You must tell the user: "Publishing this bounty charges ${dueNow} Joules up front — that's milestone 1 plus the platform commission — but you have only ${balance} Joules. Either [purchase Joules](/pricing) or lower the budget."`
-      
+      const shortfall = Math.ceil(dueNow - balance)
+      // Simulate the AI rejecting the publish so the shortfall shows up natively in the
+      // chat stream instead of an isolated toast.
       const botMsgId = nextId()
       setMessages((prev) => [
         ...prev,
-        { id: botMsgId, type: 'bot', text: errMsg.replace(/^INSUFFICIENT_BALANCE: .*You must tell the user: "/, '').replace(/"$/, ''), isStreaming: false },
+        {
+          id: botMsgId,
+          type: 'bot',
+          text: `Publishing this bounty charges ${dueNow.toLocaleString()} joules up front — that's milestone 1 plus the platform commission — but you have only ${balance.toLocaleString()} withdrawable joules (discounted joules can't fund a bounty). Add the ${shortfall.toLocaleString()} joules you're short, or lower the budget.`,
+          isStreaming: false,
+        },
       ])
+      // Plain toast — the chat message above already explains the shortfall and the two
+      // ways to resolve it (top up via the normal recharge flow, or lower the budget); a
+      // real Razorpay charge doesn't belong behind a toast action button.
+      toast.error(`Short by ${shortfall.toLocaleString()} joules to publish.`)
       return
     }
 

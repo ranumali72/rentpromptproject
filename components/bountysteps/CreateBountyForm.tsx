@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useUser } from '@/app/context/UserContext'
+import { useAuthModal } from '@/components/Auth/AuthModal'
 import { Star, Trophy } from 'lucide-react'
 import Link from 'next/link'
 
@@ -18,13 +19,14 @@ const STATIC_HUNTERS = [
 const CreateBountyForm = () => {
   const router = useRouter()
   const user = useUser()?.user
+  const { openModal } = useAuthModal()
 
   const handleCreateBounty = () => {
     if (!user) {
-      router.push('/bounties/create')
+      openModal()
       return
     }
-    router.push('/dashboard/bounty/create')
+    router.push('/dashboard/bounty/create?mode=manual')
   }
 
   // ── Countdown timer ───────────────────────────────────────────────────────
