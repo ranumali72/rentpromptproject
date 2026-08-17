@@ -18,10 +18,13 @@ export function isIndiaCountry(code?: string | null): boolean {
 }
 
 /**
- * Maps a country code to the guest display currency. Anything that isn't India
- * (including an unknown/undetected country) falls back to USD.
+ * Maps a country code to the guest display currency. India → INR. A confirmed
+ * non-India country → USD. An undetected country (code is null/undefined,
+ * i.e. IP lookup hasn't resolved yet) defaults to INR rather than USD, so
+ * guests briefly see INR instead of flashing USD before detection completes.
  */
 export function guestCurrencyForCountry(code?: string | null): GuestCurrency {
+  if (code == null) return "INR";
   return isIndiaCountry(code) ? "INR" : "USD";
 }
 
