@@ -59,13 +59,20 @@ const StarRating = ({ rappId, productId, user, initialRating = 0, asOutputComp, 
         }
       );
 
+      let responseData;
+      try {
+        responseData = await result.json();
+      } catch (e) {}
+
       if (!result.ok) {
-        toast.error("Failed to submit rating.");
+        setRating(initialRating); // Revert optimistic update
+        toast.error(responseData?.error || "Failed to submit rating.");
       } else {
         toast.success("Rating submitted!");
         onRatingSubmit?.(); // Refresh the average-rating badge in the parent
       }
     } catch (error) {
+      setRating(initialRating); // Revert optimistic update
       console.error("Error submitting rating:", error);
     }
   };

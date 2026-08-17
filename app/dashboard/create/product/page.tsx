@@ -63,6 +63,20 @@ const LivePreviewCard = ({
     formData.description &&
     formData.description.replace(/<(.|\n)*?>/g, "").trim().length > 0;
 
+  const hasDiscount =
+    formData.discountedPrice !== "" &&
+    formData.discountedPrice !== null &&
+    formData.discountedPrice !== undefined &&
+    Number(formData.discountedPrice) >= 0 &&
+    Number(formData.discountedPrice) < Number(formData.price || 0);
+  const discountPercentage = hasDiscount
+    ? Math.round(
+        ((Number(formData.price) - Number(formData.discountedPrice)) /
+          Number(formData.price)) *
+          100
+      )
+    : 0;
+
   const isReadyToPublish =
     formData.name &&
     hasDescription &&
@@ -186,6 +200,19 @@ const LivePreviewCard = ({
               .live-preview-quill .ql-editor > :first-child {
                 margin-top: 0 !important;
               }
+              /* At 13px + 50%-opacity white (text-white/50 below), the
+                 browser-default weight bump for <strong>/<b> is too subtle
+                 to read as "bold" — force both a heavier weight and brighter
+                 color so formatting actually reads in the mini preview. */
+              .live-preview-quill .ql-editor strong,
+              .live-preview-quill .ql-editor b {
+                font-weight: 700 !important;
+                color: rgba(255, 255, 255, 0.9) !important;
+              }
+              .live-preview-quill .ql-editor em,
+              .live-preview-quill .ql-editor i {
+                font-style: italic !important;
+              }
               /* Fix code block overflow */
               .live-preview-quill .ql-editor pre.ql-syntax {
                 max-width: 100% !important;
@@ -215,23 +242,42 @@ const LivePreviewCard = ({
         )}
 
         <div className="flex items-center justify-between border-t border-white/5 pt-6 mt-auto">
-          <div className="flex items-center gap-2">
-            <Image
-              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-              alt="coin"
-              width={24}
-              height={24}
-              className="object-contain drop-shadow-md"
-            />
-            <span className="text-2xl font-black text-white tracking-tight">
-              {parseFloat(formData.price || 0).toLocaleString("en-US", {
-                minimumFractionDigits: 0,
-                maximumFractionDigits: 3,
-              })}
-            </span>
-            <span className="text-[10px] text-white/50 font-black tracking-widest mt-1 uppercase">
-              Credits
-            </span>
+          <div className="flex flex-col gap-1.5">
+            {hasDiscount && (
+              <span className="self-start px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-black uppercase tracking-widest">
+                {discountPercentage}% off
+              </span>
+            )}
+            <div className="flex items-end gap-2">
+              {hasDiscount && (
+                <span className="text-sm font-bold text-white/40 line-through mb-1">
+                  {parseFloat(formData.price || 0).toLocaleString("en-US", {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 3,
+                  })}
+                </span>
+              )}
+              <div className="flex items-center gap-2">
+                <Image
+                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                  alt="coin"
+                  width={24}
+                  height={24}
+                  className="object-contain drop-shadow-md"
+                />
+                <span className="text-2xl font-black text-white tracking-tight">
+                  {parseFloat(
+                    (hasDiscount ? formData.discountedPrice : formData.price) || 0
+                  ).toLocaleString("en-US", {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 3,
+                  })}
+                </span>
+                <span className="text-[10px] text-white/50 font-black tracking-widest mt-1 uppercase">
+                  Credits
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -329,6 +375,7 @@ export default function MultiStepForm() {
     bundleType: "",
     generationModel: null,
     price: 0,
+    discountedPrice: "",
     category: "",
     images: [],
     user: null,
@@ -336,8 +383,15 @@ export default function MultiStepForm() {
     needsApproval: false,
     listingCategory: "",
     product_files: null,
+    preview_file: null,
     productCategory: null,
     slug: "",
+    // eBook-only storefront extras — see steptwo.tsx's "eBook Storefront
+    // Details" section, shown only when listingCategory === "e-book".
+    pageCount: null,
+    verificationBadge: "",
+    whatsInside: [],
+    qualifiers: { forYou: [] },
   });
 
   useEffect(() => {
@@ -387,6 +441,7 @@ export default function MultiStepForm() {
             bundleType: "",
             generationModel: null,
             price: 0,
+            discountedPrice: "",
             category: "",
             images: [],
             user: currentUserId,
@@ -394,8 +449,13 @@ export default function MultiStepForm() {
             needsApproval: false,
             listingCategory: "",
             product_files: null,
+            preview_file: null,
             productCategory: null,
             slug: "",
+            pageCount: null,
+            verificationBadge: "",
+            whatsInside: [],
+            qualifiers: { forYou: [] },
           });
         } else {
           setFormData((prev) => ({ ...prev, user: currentUserId }));
@@ -441,13 +501,22 @@ export default function MultiStepForm() {
               generationModel: product.generationModel,
               description: product.description || "",
               price: product.price || 0,
+              discountedPrice:
+                typeof product.discountedPrice === "number" ? product.discountedPrice : "",
               category: product.category || "",
               images: product.images || [],
               affiliated_with: product.affiliated_with || "",
               productCategory: product.productCategory || "",
               needsApproval: product.needsApproval || false,
               product_files: product.product_files || null,
+              preview_file: product.preview_file || null,
               approvedForSale: productStatus,
+              pageCount: product.pageCount ?? null,
+              verificationBadge: product.verificationBadge || "",
+              whatsInside: Array.isArray(product.whatsInside) ? product.whatsInside : [],
+              qualifiers: {
+                forYou: Array.isArray(product.qualifiers?.forYou) ? product.qualifiers.forYou : [],
+              },
             }));
           } else {
             toast.error("Failed to fetch product data.");
@@ -526,16 +595,31 @@ export default function MultiStepForm() {
         .filter(Boolean);
 
       const productFile_id = formData.product_files?.id;
+      const previewFile_id = formData.preview_file?.id;
       const productCategory_id =
         formData.productCategory?.id || formData.productCategory;
 
       // generationType stores the prompt type (e.g. text-to-image) for bundle+prompt products
       const { generationType, bundleType, ...restFormData } = formData;
 
+      // Number input's value is always a string (same as price/discountedPrice
+      // above) — coerce here rather than sending a raw string to a Payload
+      // `number` field.
+      const parsedPageCount = parseInt(formData.pageCount, 10);
+      const pageCount =
+        formData.pageCount === "" ||
+        formData.pageCount === null ||
+        formData.pageCount === undefined ||
+        Number.isNaN(parsedPageCount)
+          ? null
+          : parsedPageCount;
+
       const dataToSend = {
         ...restFormData,
         price,
+        pageCount,
         product_files: productFile_id,
+        preview_file: previewFile_id || null,
         images: productimg,
         productCategory: productCategory_id,
         // Send generationType only when bundle type is prompts, otherwise null

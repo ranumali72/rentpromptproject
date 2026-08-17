@@ -75,6 +75,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/aboutus`,            lastModified: lastmod,  priority: 0.8 },
     { url: `${BASE_URL}/contact-us`,         lastModified: lastmod,  priority: 0.7 },
     { url: `${BASE_URL}/ai-games`,           lastModified: lastmod,  priority: 0.8 },
+    { url: `${BASE_URL}/ai-games/daily-challenge`, lastModified: lastmod, priority: 0.75 },
     { url: `${BASE_URL}/bounties`,           lastModified: lastmod,  priority: 0.8 },
     { url: `${BASE_URL}/business`,           lastModified: lastmod,  priority: 0.8 },
     // NOTE: bare /products is intentionally excluded — it 301-redirects to

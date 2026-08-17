@@ -8,6 +8,10 @@ import { Purchase } from "@/server/payload-types";
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
 
+// Single source of truth for "what did this course purchase cost" — was previously hand-copied at each of the 4 call sites.
+const getCoursePrice = (purchase: any): number | undefined =>
+  purchase?.amountPaid ?? purchase?.course?.cost;
+
 interface PurchaseCourseProps {
   user: any;
   initialPurchases: any[];
@@ -160,13 +164,13 @@ const PurchasesPage = ({
                         <GraduationCap className="h-3 w-3" />
                         Course
                       </span>
-                      {purchase?.course?.cost === 0 || !purchase?.course?.cost ? (
-                        <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-400">
-                          Free
+                      {getCoursePrice(purchase) ? (
+                        <span className="rounded-full bg-secondary/60 px-2.5 py-1 text-xs font-semibold text-foreground">
+                          ₹{getCoursePrice(purchase)}
                         </span>
                       ) : (
-                        <span className="rounded-full bg-secondary/60 px-2.5 py-1 text-xs font-semibold text-foreground">
-                          ₹{purchase.course.cost}
+                        <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-400">
+                          Free
                         </span>
                       )}
                     </div>
@@ -290,9 +294,9 @@ const PurchasesPage = ({
               <p className="text-muted-foreground">
                 <span className="font-semibold">Price:</span>{" "}
                 <span className="text-primary font-bold text-lg">
-                  {showAlldescription?.course?.cost === 0 || !showAlldescription?.course?.cost
-                    ? "Free"
-                    : `₹${showAlldescription.course.cost}`}
+                  {getCoursePrice(showAlldescription)
+                    ? `₹${getCoursePrice(showAlldescription)}`
+                    : "Free"}
                 </span>
               </p>
               <p className="text-muted-foreground">

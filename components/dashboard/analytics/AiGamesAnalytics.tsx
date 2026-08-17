@@ -44,10 +44,11 @@ function extractDocs(payload: any, mode: 'guests' | 'logged-in'): PlayerRow[] {
   return docs.map(normalizePlayer)
 }
 
-type GameKey = 'all' | 'say-what-you-see' | 'prompt-debugger'
+type GameKey = 'all' | 'say-what-you-see' | 'prompt-debugger' | 'daily-challenge'
 const GAME_OPTIONS: { key: GameKey; label: string }[] = [
   { key: 'all', label: 'All Games' },
   { key: 'say-what-you-see', label: 'Say What You See' },
+  { key: 'daily-challenge', label: 'One Image Challenge' },
   { key: 'prompt-debugger', label: 'Prompt Debugger' },
 ]
 
@@ -216,7 +217,7 @@ export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) 
             <PlayersTable rows={guestRows} isLoading={false} />
             {!isLoading && (
               <div className="border-t bg-muted/20 p-2 text-center">
-                <Link href={`/dashboard/analytics/admin/view/top-gamers?range=${dateRange}&playerType=guests`} className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline">
+                <Link href={`/dashboard/analytics/admin/view/top-gamers?range=${dateRange}&playerType=guests&game=${activeGame}`} className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline">
                   See Full List →
                 </Link>
               </div>
@@ -226,7 +227,7 @@ export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) 
             <PlayersTable rows={loggedRows} isLoading={false} />
             {!isLoading && (
               <div className="border-t bg-muted/20 p-2 text-center">
-                <Link href={`/dashboard/analytics/admin/view/top-gamers?range=${dateRange}&playerType=logged-in`} className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline">
+                <Link href={`/dashboard/analytics/admin/view/top-gamers?range=${dateRange}&playerType=logged-in&game=${activeGame}`} className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline">
                   See Full List →
                 </Link>
               </div>
