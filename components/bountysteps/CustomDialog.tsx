@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import Image from 'next/image'
 import { X, ChevronDown, Lock, PencilLine, ArrowRight, ShieldCheck, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -54,6 +54,9 @@ export const CustomDialogWithDash = ({
   insufficientBalance = null,
 }: CustomDialogProps) => {
   const [showDetails, setShowDetails] = useState(false)
+
+  const hasConfirmedRef = useRef(false)
+  useEffect(() => { if (isOpen) hasConfirmedRef.current = false }, [isOpen])
 
   // Progressive escrow: publishing only charges milestone 1. A single-milestone bounty
   // charges its full price. Either way, the platform commission is added on top — the
@@ -329,7 +332,11 @@ export const CustomDialogWithDash = ({
                 </Button>
               ) : (
                 <Button
-                  onClick={() => { onClose(); onConfirm() }}
+                  onClick={() => {
+                    if (hasConfirmedRef.current) return
+                    hasConfirmedRef.current = true
+                    onClose(); onConfirm()
+                  }}
                   className="px-3 sm:px-5 h-9 sm:h-10 text-xs sm:text-sm font-semibold"
                 >
                   {isPublish ? 'Publish Bounty' : 'Save Draft'}

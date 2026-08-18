@@ -491,7 +491,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
               bounty={bounty}
               index={0}
               user={user}
-              bountyStatus={bounty.status}
+              bountyStatus={bounty.effectiveState?.lifecycleStage || bounty.status}
               isApplicantsLimitReached={isApplicantsLimitReached}
             />
           </div>

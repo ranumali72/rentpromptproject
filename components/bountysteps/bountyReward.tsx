@@ -432,7 +432,7 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border flex-shrink-0 ${pillCls}`}>
                           {phase.status === 'released' && <CheckCircle className="h-2.5 w-2.5" />}
                           {needsFunding && <ShieldAlert className="h-2.5 w-2.5" />}
-                          {phase.status === 'released' ? 'Released' : needsFunding ? 'Needs funding' : isNext ? 'Next' : 'Pending'}
+                          {phase.status === 'released' ? 'Released' : needsFunding ? 'Needs funding' : isNext ? 'Current' : 'Pending'}
                         </span>
                       </span>
                     </div>

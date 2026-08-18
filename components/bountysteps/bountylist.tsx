@@ -348,8 +348,10 @@ const BountyCard = React.memo<{
     return clean.length > 200 ? clean.slice(0, 200) + '…' : clean || 'No description provided.'
   }, [data.content])
 
+  const allPhasesReleased =
+    Array.isArray(data.phases) && data.phases.length > 0 && data.phases.every((p: any) => p?.status === 'released')
   const canDelete = data.status === 'pending' || data.status === 'denied'
-  const canEdit   = data.status !== 'completed'
+  const canEdit   = data.status !== 'completed' && !allPhasesReleased
   const applicantCount = Array.isArray(data.applicants) ? data.applicants.length : (data.applicants ?? 0)
 
   const deleteBounty = useCallback(async () => {

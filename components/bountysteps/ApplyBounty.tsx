@@ -32,7 +32,7 @@ interface PageProps {
   isApplicantsLimitReached: boolean
 }
 
-const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) => {
+const ApplyBounty: React.FC<PageProps> = ({ bounty, bountyStatus, isApplicantsLimitReached }) => {
   const router = useRouter()
   // All hooks must be called unconditionally before any early return (React rules of hooks)
   const userContext = useUser()
@@ -261,14 +261,25 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, isApplicantsLimitReached }) 
   const applyExpireDay = getDateOnly(applyExpireDate)
   const completionDay = getDateOnly(completionDate)
   const isApplyExpired = today > applyExpireDay
-  const isCompleted = bounty.status === 'completed'
-  const isExpired = today > completionDay
-  // Released = a team is already locked in; refunded = progress halted — either closes applications.
+  // Released = a team is already locked in; refunded = progress halted — either closes
+  // applications. Computed before isCompleted/isExpired below so their bountyStatus fallback
+  // can defer to this more specific reason instead of collapsing a halted bounty to a bare
+  // "Expired" label.
   const hasReleasedPhase =
     Array.isArray(bounty.phases) && bounty.phases.some((p: any) => p.status === 'released')
   const isHalted =
     Array.isArray(bounty.phases) && bounty.phases.some((p: any) => p.status === 'refunded')
   const applicationsClosed = hasReleasedPhase || isHalted
+  // bountyStatus carries the page's corrected effectiveState.lifecycleStage
+  // (bountyEffectiveState.ts) — bounty.status alone only advances lazily, as a side effect of
+  // some OTHER write touching the document, so a bounty whose apply window closed with nobody
+  // ever hired can sit showing a stale 'approved' status indefinitely. Without this fallback,
+  // the page's own status badge (driven by the same effectiveState) could show "Expired" or
+  // "Completed" right next to an Apply button that stayed fully live. isExpired excludes the
+  // halted case (!isHalted) — that's already caught below with a more specific "halted at a
+  // refunded milestone" message than the generic "Expired" this fallback would otherwise show.
+  const isCompleted = bounty.status === 'completed' || bountyStatus === 'completed'
+  const isExpired = today > completionDay || (bountyStatus === 'closed_no_hire' && !isHalted)
   const closeModal = () => setISDialogOpen(false)
 
   const myApplicant = isApplied ? bounty?.applicants?.find((a: any) => a.userId === user?.id) : null
