@@ -767,8 +767,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />
               )}
-              {/* Rating and Likes Badge - Show together when both exist, or individually */}
-              {rating && rating > 0 ? (
+              {/* Rating and Likes Badge - Show together when both exist, or individually. Hidden for products. */}
+              {rating && rating > 0 && !isProd ? (
                 <Badge
                   data-nprogress-disable
                   className={cn(
@@ -788,34 +788,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   <span className="font-medium text-white text-xs">
                     {rating.toFixed(1)}
                   </span>
-                  {/* Show likes inside rating badge when both exist */}
-                  {isProd && (
-                    <button
-                      data-nprogress-disable
-                      onClick={handleLike}
-                      disabled={loading}
-                      className={cn(
-                        "z-10 flex items-center bg-transparent rounded-full text-xs font-medium transition-all duration-200",
-                        "backdrop-blur-sm hover:bg-black/80",
-                        isLiked ? "text-red-500" : "text-white",
-                        loading && "opacity-50 cursor-not-allowed",
-                        likeCount === 0 ? "p-1 gap-0 ml-1" : "gap-1 px-2 py-1"
-                      )}
-                    >
-                      <Heart
-                        className={cn("w-3 h-3", isLiked && "fill-red-500 text-red-500")}
-                      />
-                      {likeCount > 0 && (
-                        <span className="font-medium text-white text-xs">
-                          {likeCount}
-                        </span>
-                      )}
-                    </button>
-                  )}
                 </Badge>
               ) : (
-                /* Show likes button alone when no rating but likes > 0, or always for blogs/products */
-                (isProd || isBlog) && (
+                /* Show likes button alone when no rating but likes > 0, or always for blogs */
+                isBlog && (
                   <button
                     data-nprogress-disable
                     onClick={handleLike}
@@ -895,7 +871,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   className={`absolute z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm ${
                     showFeaturedBadge && isFeatured
                       ? "top-11 left-2"
-                      : profilecard || productCard
+                      : productCard
+                      ? "top-2 left-2"
+                      : profilecard
                       ? "top-8 left-7 md:top-2 md:left-2"
                       : "top-4 left-4 sm:top-2 sm:left-2"
                   }`}
