@@ -70,6 +70,8 @@ interface CreatorGameStats {
     bestScoreEasy: number
     bestScoreMedium: number
     bestScoreHard: number
+    dailyChallengePlays?: number
+    dailyChallengeBestScore?: number
     currentStreak: number
     longestStreak: number
     rank: string
@@ -325,18 +327,23 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
         // the level currently reached and total earned from it.
         const hasPdPlay = Boolean(pdStats && (pdStats.unlockedLevel > 1 || pdStats.totalCoins > 0))
         const overallEarning = (gameStats?.totalCoins || 0) + (pdStats?.totalCoins || 0)
+        
+        // One Image Challenge Earnings are implicitly the remainder of totalCoins after subtracting SWYS tiers
+        const swysTotalEarned = (gameStats?.earningsEasy || 0) + (gameStats?.earningsMedium || 0) + (gameStats?.earningsHard || 0)
+        const dailyChallengeEarned = (gameStats?.totalCoins || 0) - swysTotalEarned
+        const hasDailyChallengePlay = dailyChallengeEarned > 0
 
         return (
             <div className="space-y-5">
                 <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
                     {gameStatsLoading ? (
                         <div className="p-6 text-sm text-muted-foreground">Loading AI game stats...</div>
-                    ) : !gameStats && !hasPdPlay ? (
+                    ) : !gameStats && !hasPdPlay && !hasDailyChallengePlay ? (
                         <div className="p-12 text-center text-muted-foreground flex flex-col items-center justify-center gap-2">
                             <Box className="w-8 h-8 opacity-20" />
                             <p>No AI games stats available yet.</p>
                         </div>
-                    ) : levels.length === 0 && !hasPdPlay ? (
+                    ) : levels.length === 0 && !hasPdPlay && !hasDailyChallengePlay ? (
                         <div className="p-12 text-center text-muted-foreground flex flex-col items-center justify-center gap-2">
                             <Box className="w-8 h-8 opacity-20" />
                             <p>No played AI game levels found yet.</p>
@@ -377,6 +384,20 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                                             <td className="p-4 text-right font-medium">
                                                 <div className="flex items-center justify-end gap-1 text-green-600 font-bold">
                                                     {pdStats!.totalCoins.toLocaleString()}
+                                                    <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
+                                    {hasDailyChallengePlay && (
+                                        <tr className="transition-colors">
+                                            <td className="p-4 font-medium">One Image Challenge</td>
+                                            <td className="p-4">Daily</td>
+                                            <td className="p-4 text-right font-medium">{gameStats?.dailyChallengePlays || 0}</td>
+                                            <td className="p-4 text-right font-medium">{gameStats?.dailyChallengeBestScore ? `${gameStats.dailyChallengeBestScore}%` : '—'}</td>
+                                            <td className="p-4 text-right font-medium">
+                                                <div className="flex items-center justify-end gap-1 text-green-600 font-bold">
+                                                    {dailyChallengeEarned.toLocaleString()}
                                                     <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
                                                 </div>
                                             </td>

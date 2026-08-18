@@ -17,7 +17,15 @@ interface ImageSliderProps {
   selectedIndex?: number; // New prop for selected image
   onArrowClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   onImageClick?: (index: number) => void;
+  // Fires for ANY slide change the swiper itself drives — the hover
+  // chevrons, a swipe/drag, or the pagination dots — none of which go
+  // through the `selectedIndex` prop. Callers that derive layout (e.g. an
+  // aspect-ratio box) from "which image is showing" need this, or they go
+  // stale the moment navigation happens via anything other than the
+  // parent-controlled `selectedIndex`.
+  onSlideChange?: (index: number) => void;
   rounded?: boolean; // Control rounded corners (default: true)
+  objectFit?: "cover" | "contain"; // Control image fit
 }
 
 const ImageSlider = ({
@@ -27,7 +35,9 @@ const ImageSlider = ({
   selectedIndex = 0,
   onArrowClick,
   onImageClick,
+  onSlideChange,
   rounded = true,
+  objectFit = "contain",
 }: ImageSliderProps) => {
   const [swiper, setSwiper] = useState<null | SwiperType>(null);
   const [activeIndex, setActiveIndex] = useState(selectedIndex);
@@ -43,8 +53,9 @@ const ImageSlider = ({
         isBeginning: activeIndex === 0,
         isEnd: activeIndex === (urls?.length ?? 0) - 1,
       });
+      onSlideChange?.(activeIndex);
     });
-  }, [swiper, urls]);
+  }, [swiper, urls, onSlideChange]);
 
   // Update swiper when selectedIndex changes
   useEffect(() => {
@@ -144,40 +155,61 @@ const ImageSlider = ({
               return (
                 <SwiperSlide
                   key={i}
-                  className="-z-10 relative h-full w-full overflow-hidden"
+                  className="-z-10 relative h-full w-full overflow-hidden flex items-center justify-center bg-black/5 dark:bg-white/5"
                 >
-                  {/* object-contain: show the whole image un-distorted. Any
-                      leftover space (aspect ratio mismatch with this fixed-
-                      height box) is left transparent, showing the parent
-                      panel's own background instead of a cropped/stretched
-                      or artificially-filled image. */}
-                  <Image
-                    fill
-                    src={resolvedSrc}
-                    alt="Product image"
-                    className="object-contain"
-                    loading="eager"
-                    priority={i === 0}
-                    draggable={false}
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  />
+                  {/* Blurred Background Layer to fill empty space for non-matching aspect ratios */}
+                  <div className="absolute inset-0 z-0">
+                    <Image
+                      fill
+                      src={resolvedSrc}
+                      alt=""
+                      className="object-cover opacity-50 blur-2xl scale-125 pointer-events-none"
+                      loading="eager"
+                      priority={i === 0}
+                      draggable={false}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    />
+                  </div>
+                  
+                  {/* Foreground Image (Uncropped) */}
+                  <div className="absolute inset-0 z-10">
+                    <Image
+                      fill
+                      src={resolvedSrc}
+                      alt="Product image"
+                      className={`${objectFit === "cover" ? "object-cover" : "object-contain"} drop-shadow-2xl`}
+                      loading="eager"
+                      priority={i === 0}
+                      draggable={false}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    />
+                  </div>
                 </SwiperSlide>
               );
             })}
           </>
         ) : (
-          <Image
-            //loader={( url) => `https://dev.rentprompts.com/${url}`}
-            fill
-            loading="eager"
-            priority
-            draggable={false}
-            className="-z-10 h-full w-full object-contain object-center"
-            src={
-              "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
-            }
-            alt="Product image"
-          />
+          <div className="-z-10 relative h-full w-full overflow-hidden flex items-center justify-center bg-black/5 dark:bg-white/5">
+            <div className="absolute inset-0 z-0">
+              <Image
+                fill
+                className="object-cover opacity-50 blur-2xl scale-125 pointer-events-none"
+                src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
+                alt=""
+              />
+            </div>
+            <div className="absolute inset-0 z-10">
+              <Image
+                fill
+                loading="eager"
+                priority
+                draggable={false}
+                className={`object-center drop-shadow-2xl ${objectFit === "cover" ? "object-cover" : "object-contain"}`}
+                src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
+                alt="Product image"
+              />
+            </div>
+          </div>
         )}
       </Swiper>
     </div>

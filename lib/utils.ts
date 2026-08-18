@@ -52,6 +52,27 @@ export const getStatusColorClass = (
   }
 };
 
+// Product descriptions are stored as raw HTML in a plain textarea (sellers are
+// told they "can use markup"). Meta/OG/Twitter descriptions and JSON-LD need
+// plain text, so strip tags, collapse whitespace, and cap to a sane length —
+// otherwise platforms render the literal <p>/<br> markup in share previews.
+export const stripHtml = (html: string, maxLength?: number): string => {
+  if (!html) return "";
+  const text = html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!maxLength || text.length <= maxLength) return text;
+  return `${text.slice(0, maxLength - 1).trimEnd()}…`;
+};
+
 export const getProfileImageUrl = (profileImage: any): string => {
   const defaultImage = "https://assets.rentprompts.com/rentprompts_avatar_fixed-98dbc2dd294e.webp";
   if (!profileImage) return defaultImage;

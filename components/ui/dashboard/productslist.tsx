@@ -4,7 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { BellRing, Pencil } from "lucide-react";
-import { DotsHorizontalIcon } from "@heroicons/react/outline";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 // import ActionBtn from "./actionbtn";
@@ -84,7 +83,6 @@ const ProductCard = memo(
     onProductClick: (slug: string) => void;
     onDeleteSuccess?: (id: string) => void;
   }) => {
-    const [isOpen, setIsOpen] = useState(false);
     // Memoize computed values
     const formattedDate = useMemo(() => {
       return new Date(product.createdAt).toLocaleDateString("en-US", {
@@ -150,11 +148,6 @@ const ProductCard = memo(
       [product.adminReview, product.approvedForSale, onBellClick],
     );
 
-    const OpenThreeDots = (e) => {
-      e.stopPropagation();
-      setIsOpen((prev) => !prev); // toggle true/false
-    };
-
     return (
       <article
         className="flex flex-col md:flex-row items-stretch bg-card border card-border rounded-lg shadow-md overflow-hidden md:h-60 cursor-pointer w-full"
@@ -174,42 +167,29 @@ const ProductCard = memo(
           <div className="flex justify-between items-center text-xs text-muted-foreground mb-1">
             <span>{formattedDate}</span>
 
-            <div className="flex gap-2 items-center">
-              {/* Dropdown Actions */}
-              <div className="relative group">
-                <button
-                  className="p-2 text-card-foreground hover:bg-accent/40 rounded-full focus:outline-none"
-                  onClick={(e) => OpenThreeDots(e)}
-                >
-                  <DotsHorizontalIcon className="h-5 w-5 text-muted-foreground" />
-                </button>
-                {isOpen && (
-                  <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-popover text-popover-foreground rounded-lg shadow-lg z-20 border border-border">
-                    <Link
-                      prefetch
-                      href={`/dashboard/create/product?Id=${product.id}`}
-                      className="flex items-center p-2 hover:bg-accent/30 rounded-t-lg"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <Pencil className="text-muted-foreground h-4 w-4 mr-2" />
-                      Edit
-                    </Link>
-                    {product.approvedForSale !== "approved" && (
-                      <div className="flex items-center space-x-2 hover:bg-accent/30 rounded-b-lg">
-                        {/* <Trash className="text-gray-400 h-4" />  */}
-                        <ActionBtn
-                          slug={product.id}
-                          collectionName="products"
-                          pageName="product"
-                          className="flex gap-2 items-center .prevent-navigation w-full p-2"
-                          onClick={(e) => e.stopPropagation()}
-                          onDeleteSuccess={() => onDeleteSuccess(product.id)}
-                        />
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
+            <div className="flex gap-1 items-center">
+              {/* Edit / Delete — direct icon buttons instead of a "..." menu. */}
+              <Link
+                prefetch
+                href={`/dashboard/create/product?Id=${product.id}`}
+                className="prevent-navigation p-2 rounded-full text-muted-foreground hover:bg-accent/40 hover:text-foreground transition-colors focus:outline-none"
+                onClick={(e) => e.stopPropagation()}
+                aria-label="Edit product"
+                title="Edit"
+              >
+                <Pencil className="h-4 w-4" />
+              </Link>
+              {product.approvedForSale !== "approved" && (
+                <ActionBtn
+                  slug={product.id}
+                  collectionName="products"
+                  pageName="product"
+                  iconOnly
+                  className="prevent-navigation p-2 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors focus:outline-none"
+                  onClick={(e) => e.stopPropagation()}
+                  onDeleteSuccess={() => onDeleteSuccess(product.id)}
+                />
+              )}
               {/* Admin Review Notification */}
               {/* {product.adminReview && (
                 <button
