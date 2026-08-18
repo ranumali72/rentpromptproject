@@ -2421,6 +2421,7 @@ const RentForm = ({
                         mediaType="image"
                         sourceType="ai-apps"
                         modelName={rapp?.name}
+                        user={activeUser}
                         onDownload={handleDownloadImage}
                         onShare={handleShareImage}
                       />
@@ -2467,6 +2468,7 @@ const RentForm = ({
                         mediaType="video"
                         sourceType="ai-apps"
                         modelName={rapp?.name}
+                        user={activeUser}
                         onDownload={handleDownloadVideo}
                         onShare={handleShareVideo}
                       />
@@ -2489,6 +2491,7 @@ const RentForm = ({
                         mediaType="audio"
                         sourceType="ai-apps"
                         modelName={rapp?.name}
+                        user={activeUser}
                         onDownload={handleDownloadAudio}
                         onShare={handleShareAudio}
                       />

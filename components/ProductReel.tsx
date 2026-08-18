@@ -5,6 +5,9 @@ import { Product, User } from "@/server/payload-types";
 import GlobalCard from "@/app/card";
 import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
 import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
+import { useUser } from "@/app/context/UserContext";
+import { useGuestCountry } from "@/app/hooks/use-guest-country";
+import { guestCurrencyForCountry } from "@/lib/utils/guestCurrency";
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 
@@ -28,6 +31,15 @@ const FALLBACK_LIMIT = 8; // Show 8 products for landing page
 const ProductReel = (props: ProductReelProps) => {
   const { title, subtitle, href, query, filters, user, mobileSingleCard } =
     props;
+
+  // Guest price localization (display-only): same mechanism as the Product
+  // Slug Page (lib/utils/guestCurrency.ts) — India → INR, elsewhere → USD,
+  // logged-in users keep the Joule price.
+  const { user: contextUser } = useUser();
+  const isGuest = !(contextUser || user);
+  const visitorCountry = useGuestCountry(isGuest);
+  const guestCurrency = guestCurrencyForCountry(visitorCountry);
+
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(true); // Start with true to prevent flash
   const [error, setError] = useState(null);
@@ -217,7 +229,7 @@ const ProductReel = (props: ProductReelProps) => {
                   // className="flex-none w-[calc(0.7*(100vw))] min-w-[calc(0.7*(100vw-2rem))] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item overflow-hidden"
                   className={`flex-none ${
                     mobileSingleCard
-                      ? "w-[calc(100vw-2rem)] min-w-[calc(100vw-2rem)]" // 👈 1 full card per view
+                      ? "w-[80vw] min-w-[80vw] max-w-[300px]" // mobile-friendly card, same size as desktop
                       : "w-[calc(0.7*(100vw))] min-w-[calc(0.7*(100vw-2rem))]" // default multiple cards
                   } sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item`}
                 >
@@ -238,6 +250,8 @@ const ProductReel = (props: ProductReelProps) => {
                     rating={product.rating}
                     href={`/product/${product.slug}`}
                     user={user}
+                    isGuest={isGuest}
+                    guestCurrency={guestCurrency}
                     creator={creatorData}
                     createdAt={product.createdAt}
                     productUserId={product?.user_id}

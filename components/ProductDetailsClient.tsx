@@ -396,7 +396,7 @@ const ProductDetailsClient = ({
                                 )}
                               </div>
                               <div className="flex items-center gap-1.5">
-                                <span className="text-xl text-white font-semibold line-through opacity-90 leading-none mb-1">
+                                <span className="text-xl text-muted-foreground font-normal line-through opacity-70 leading-none mb-1">
                                   {isGuest ? formatGuestPrice(product.price, guestCurrency) : product.price}
                                 </span>
                                 {!isGuest && (
@@ -405,7 +405,7 @@ const ProductDetailsClient = ({
                                     alt="Coin"
                                     width={20}
                                     height={20}
-                                    className="opacity-80 mb-1"
+                                    className="opacity-50 mb-1"
                                   />
                                 )}
                               </div>
@@ -607,7 +607,7 @@ const ProductDetailsClient = ({
                               </div>
                             )}
                             <div className="flex items-center justify-center gap-1">
-                              <span className="text-lg text-white font-semibold line-through opacity-90">
+                              <span className="text-lg text-muted-foreground font-normal line-through opacity-70">
                                 {isGuest ? formatGuestPrice(product.price, guestCurrency) : product.price}
                               </span>
                               {!isGuest && (
@@ -616,7 +616,7 @@ const ProductDetailsClient = ({
                                   alt="Coin"
                                   width={18}
                                   height={18}
-                                  className="opacity-80"
+                                  className="opacity-50"
                                 />
                               )}
                             </div>
