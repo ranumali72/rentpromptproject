@@ -391,6 +391,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
       {isEbook ? (
         <EbookProductDetailsClient
+          key={product.id}
           product={product}
           user={user}
           validUrls={validUrls}

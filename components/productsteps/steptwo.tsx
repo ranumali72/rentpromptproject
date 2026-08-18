@@ -655,13 +655,38 @@ export const Step2 = ({
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
+                maxLength={55}
                 placeholder="e.g., Cinematic Sci-Fi Character Prompts"
                 className="w-full px-5 py-4 h-14 border border-white/10 rounded-2xl bg-white/[0.03] text-white focus:bg-white/10 focus:border-white/20 focus:outline-none focus:ring-4 focus:ring-[hsl(var(--primary))]/20 transition-all text-lg font-bold placeholder:text-white/30 shadow-inner"
               />
+              <p className="text-xs text-white/40 mt-2">
+                {(formData.name || "").length}/55 — short and scannable beats descriptive.
+              </p>
               {errors.name && (
                 <p className="text-xs text-red-500 mt-2 font-bold">{errors.name}</p>
               )}
             </div>
+            {formData.listingCategory === "e-book" && (
+              // Only the ebook product page currently renders `tagline` — hide the field for every
+              // other listing type so sellers can't fill in a value that's silently stored and never shown.
+              <div className="group">
+                <label className="block text-xs font-bold tracking-widest mb-3 text-white/70 uppercase">
+                  Tagline <span className="text-white/40 normal-case font-medium">(optional)</span>
+                </label>
+                <Input
+                  type="text"
+                  name="tagline"
+                  value={formData.tagline || ""}
+                  onChange={handleChange}
+                  maxLength={100}
+                  placeholder="A punchy one-line hook shown under the title on the product page"
+                  className="w-full px-5 py-4 h-14 border border-white/10 rounded-2xl bg-white/[0.03] text-white focus:bg-white/10 focus:border-white/20 focus:outline-none focus:ring-4 focus:ring-[hsl(var(--primary))]/20 transition-all text-base font-medium placeholder:text-white/30 shadow-inner"
+                />
+                <p className="text-xs text-white/40 mt-2">
+                  {(formData.tagline || "").length}/100 — shown as-is, not derived from the description below.
+                </p>
+              </div>
+            )}
             <div className="group">
               <label className="block text-xs font-bold tracking-widest mb-3 text-white/70 uppercase">
                 {formData.listingCategory === "e-book" ? "Description" : "Describe your product"} <span className="text-red-500">*</span>
