@@ -9,6 +9,8 @@ export interface Applicant {
   userId: string
   userName: string
   userImage?: string
+  // No 'withdrawn' status — withdrawing is only offered while pending, and it deletes the
+  // applicant entry outright, so a withdrawn applicant simply never appears in this list.
   applicantStatus: 'pending' | 'approved' | 'rejected'
   approach?: string
 }
@@ -36,6 +38,7 @@ export default function ApplicantList({
     <ul className="divide-y divide-border">
       {(applicants || []).map((applicant) => {
         const unread = unreadCounts[applicant.userId] ?? 0
+        const hasChatRoom = applicant.applicantStatus === 'approved'
         return (
           <li
             key={applicant.userId}
@@ -47,7 +50,7 @@ export default function ApplicantList({
               }
               setSelectedApplicant(applicant)
               setViewChat(true)
-              setChatOpen(applicant.applicantStatus === 'approved')
+              setChatOpen(hasChatRoom)
             }}
           >
             {/* Avatar with unread dot */}
@@ -82,7 +85,7 @@ export default function ApplicantList({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              {applicant.applicantStatus === 'approved' && (
+              {hasChatRoom && (
                 <span className="bg-muted text-muted-foreground hover:text-foreground p-1 rounded h-7">
                   <List
                     onClick={(e) => {

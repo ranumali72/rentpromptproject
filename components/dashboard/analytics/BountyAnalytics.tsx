@@ -15,24 +15,38 @@ const CF = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || ''
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
 
+// `status` may be either the legacy raw vocabulary (approved/pending/denied/expired) or the
+// corrected lifecycle vocabulary (open/in_progress/in_review/rejected/closed_no_hire) — both
+// call sites below now send the latter via `effectiveStatus` when available, but this map
+// still covers both so a stale caller never falls through to a wrong "Expired" default.
 function StatusBadge({ status }: { status: string }) {
   const cls: Record<string, string> = {
     approved: 'bg-status-success/15 text-status-success border-status-success/25',
+    open: 'bg-status-success/15 text-status-success border-status-success/25',
+    in_progress: 'bg-status-warning/15 text-status-warning border-status-warning/25',
     completed: 'bg-primary/15 text-primary border-primary/25',
     pending: 'bg-status-warning/15 text-status-warning border-status-warning/25',
+    in_review: 'bg-status-warning/15 text-status-warning border-status-warning/25',
     denied: 'bg-status-danger/15 text-status-danger border-status-danger/25',
-    expired: 'bg-muted text-muted-foreground border-border',
-    accepted: 'bg-status-success/15 text-status-success border-status-success/25',
     rejected: 'bg-status-danger/15 text-status-danger border-status-danger/25',
+    expired: 'bg-muted text-muted-foreground border-border',
+    closed_no_hire: 'bg-muted text-muted-foreground border-border',
+    suspended: 'bg-status-warning/15 text-status-warning border-status-warning/25',
+    accepted: 'bg-status-success/15 text-status-success border-status-success/25',
   }
   const label: Record<string, string> = {
     approved: 'Live',
+    open: 'Live',
+    in_progress: 'In Progress',
     completed: 'Completed',
     pending: 'Pending',
+    in_review: 'Pending',
     denied: 'Denied',
+    rejected: 'Denied',
     expired: 'Expired',
+    closed_no_hire: 'Expired',
+    suspended: 'Suspended',
     accepted: 'Accepted',
-    rejected: 'Rejected',
   }
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${cls[status] ?? cls.expired}`}>
@@ -71,10 +85,23 @@ function StatCard({ icon: Icon, label, value, sub, color = 'text-foreground', bg
 interface CreatorStats {
   bountiesCreated: number
   completedOwned: number
-  statusBreakdown: { pending: number; approved: number; completed: number; denied: number; expired: number }
+  statusBreakdown: { pending: number; approved: number; completed: number; denied: number; expired: number; suspended: number }
   totalBurned: number
   pendingRewards: number
   distributedRewards: number
+  phaseSummary?: {
+    phasedBounties: number
+    fullyReleased: number
+    partiallyReleased: number
+    awaitingFirstRelease: number
+    remainingToPay: number
+  }
+  phaseProgress?: {
+    bountyId: string; bountyTitle: string; bountySlug: string; bountyStatus: string
+    totalPhases: number; releasedPhases: number; releasedAmount: number
+    nextPhaseNumber: number | null; nextPhaseAmount: number | null; remainingAmount: number
+    halted: boolean
+  }[]
   totalWins: number
   totalEarned: number
   applicants: { total: number; approved: number; rejected: number; pending: number; approvalRate: number }
@@ -287,6 +314,67 @@ export const BountyPerformanceTable = ({
         ))}
       </div>
 
+      {/* Phase payout progress — only for bounties actually split into phases */}
+      {stats.phaseProgress && stats.phaseProgress.length > 0 && (
+        <div className="rounded-xl border border-border overflow-hidden">
+          <div className="bg-muted/40 px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Target className="w-4 h-4 text-primary" /> Milestone Payout Progress
+            </h3>
+            {stats.phaseSummary && stats.phaseSummary.remainingToPay > 0 && (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-status-warning">
+                {stats.phaseSummary.remainingToPay.toLocaleString()}
+                <JouleIcon /> still to pay
+              </span>
+            )}
+          </div>
+          <div className="divide-y divide-border">
+            {stats.phaseProgress.map((p) => (
+              <div key={p.bountyId} className="px-4 py-3 flex flex-wrap items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <Link
+                    href={`/bounties/${p.bountySlug}`}
+                    className="text-sm font-medium text-foreground hover:text-primary transition-colors truncate block"
+                  >
+                    {p.bountyTitle}
+                  </Link>
+                  <p className={`text-xs mt-0.5 ${p.halted ? 'text-status-danger' : 'text-muted-foreground'}`}>
+                    {p.releasedPhases} of {p.totalPhases} milestones paid
+                    {p.halted
+                      ? ` · halted at Milestone ${p.nextPhaseNumber} (refunded) — no later milestone will be funded`
+                      : p.nextPhaseNumber
+                        ? ` · next: Milestone ${p.nextPhaseNumber} (${Number(p.nextPhaseAmount || 0).toLocaleString()} J)`
+                        : ' · all milestones paid'}
+                  </p>
+                </div>
+                {/* Progress bar */}
+                <div className="w-full sm:w-28 flex-shrink-0">
+                  <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className="h-full bg-status-success rounded-full transition-all"
+                      style={{
+                        width: `${p.totalPhases > 0 ? (p.releasedPhases / p.totalPhases) * 100 : 0}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+                <div className="text-right flex-shrink-0">
+                  <div className="flex items-center gap-1 text-sm font-bold text-status-success justify-end">
+                    {p.releasedAmount.toLocaleString()}
+                    <JouleIcon />
+                  </div>
+                  {p.remainingAmount > 0 && (
+                    <p className="text-[10px] text-muted-foreground tabular-nums">
+                      {p.remainingAmount.toLocaleString()} left
+                    </p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Winners table */}
       {stats.winners && stats.winners.length > 0 && (
         <div className="rounded-xl border border-border overflow-hidden">
@@ -430,7 +518,7 @@ export const BountyPerformanceTable = ({
                         }
                       </td>
                       <td className="p-3 text-center">
-                        <StatusBadge status={b.status} />
+                        <StatusBadge status={b.effectiveStatus || b.status} />
                       </td>
                     </tr>
                   ))}
@@ -559,6 +647,9 @@ export const BountyAdminSection = () => {
                           </span>
                         </td>
                         <td className="p-3 text-center">
+                          {/* getAllBounty.ts already sends the corrected lifecycle-stage
+                              vocabulary as `status` for this endpoint, unlike the stats
+                              endpoint's raw `status` above — no separate field needed here. */}
                           <StatusBadge status={b.status} />
                         </td>
                       </tr>

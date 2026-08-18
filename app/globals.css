@@ -352,6 +352,11 @@
     --status-success-fg:  0   0%  100%;
     --status-warning:     38  92% 50%;   /* pending / in-review  */
     --status-warning-fg:  0   0%  100%;
+    --status-info:        253 100% 72%;  /* live / open — brand hue, lightened for
+                                             legibility as small badge text on the near-black
+                                             theme (raw --primary at 58% lightness reads as
+                                             ~3:1 contrast here, below the ~4.5:1 AA target) */
+    --status-info-fg:     0   0%  100%;
     --status-danger:      0   72% 56%;   /* rejected / expired   */
     --status-danger-fg:   0   0%  100%;
     --radius: 1.5rem;

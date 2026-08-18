@@ -99,12 +99,17 @@ export interface BountyRewardPayload {
   winnerCount: number
   totalJoules: number
   releasedBy: 'owner' | 'admin'
+  // Phased releases only — absent on single-phase and legacy bounties.
+  phaseNumber?: number
+  totalPhases?: number
+  isFinalPhase?: boolean
 }
 
 export interface BountyEscalatedPayload {
   bountyId: string
   bountyTitle?: string
   bountyStatus?: string
+  phaseNumber?: number
 }
 
 export interface BountyAgentSessionPayload {
@@ -211,13 +216,23 @@ export function useBountyTracking() {
       winner_count: p.winnerCount,
       total_joules_distributed: p.totalJoules,
       released_by: p.releasedBy,
+      phase_number: p.phaseNumber,
+      total_phases: p.totalPhases,
+      is_final_phase: p.isFinalPhase,
+      is_phased: typeof p.phaseNumber === 'number',
     })
     clarityEvent('bounty_reward_distributed')
+    if (typeof p.phaseNumber === 'number') {
+      claritySet('bounty_release_phase', `${p.phaseNumber}/${p.totalPhases ?? '?'}`)
+    }
     gtmPush('bounty_reward_distributed', {
       bounty_id: p.bountyId,
       winner_count: p.winnerCount,
       total_joules_distributed: p.totalJoules,
       released_by: p.releasedBy,
+      phase_number: p.phaseNumber,
+      total_phases: p.totalPhases,
+      is_final_phase: p.isFinalPhase,
     })
   }, [])
 
@@ -227,12 +242,14 @@ export function useBountyTracking() {
       bounty_id: p.bountyId,
       bounty_title: p.bountyTitle,
       bounty_status: p.bountyStatus,
+      phase_number: p.phaseNumber,
     })
     claritySet('bounty_id', p.bountyId)
     clarityEvent('bounty_escalated')
     gtmPush('bounty_escalated', {
       bounty_id: p.bountyId,
       bounty_status: p.bountyStatus ?? '',
+      phase_number: p.phaseNumber,
     })
   }, [])
 

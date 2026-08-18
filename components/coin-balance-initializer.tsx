@@ -1,16 +1,19 @@
 'use client';
 
 import { useEffect } from "react";
-import { useSetCoinBalance } from "@/lib/userStore";
+import { useSetCoinBalance, useSetNonWithdrawableBalance } from "@/lib/userStore";
 
 export function CoinBalanceProvider({
   initialBalance,
+  initialNonWithdrawableBalance,
   children,
 }: {
   initialBalance: number | null | undefined;
+  initialNonWithdrawableBalance?: number | null | undefined;
   children: React.ReactNode;
 }) {
   const setCoinBalance = useSetCoinBalance();
+  const setNonWithdrawableBalance = useSetNonWithdrawableBalance();
 
   // Only seed when we actually have a server-provided balance. The root layout
   // renders from the JWT cookie seed, which carries no coinBalance, so it passes
@@ -22,6 +25,12 @@ export function CoinBalanceProvider({
       setCoinBalance(initialBalance);
     }
   }, [initialBalance, setCoinBalance]);
+
+  useEffect(() => {
+    if (typeof initialNonWithdrawableBalance === "number") {
+      setNonWithdrawableBalance(initialNonWithdrawableBalance);
+    }
+  }, [initialNonWithdrawableBalance, setNonWithdrawableBalance]);
 
   return <>{children}</>;
 }
