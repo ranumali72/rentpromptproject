@@ -442,11 +442,16 @@ export async function GET(req: Request) {
       const relevanceScore = scoreResult({ ...doc, _collection: collectionName }, query);
 
       // --- Extra metadata for richer UI ---
-      const price: number | undefined = typeof doc.price === 'number' ? doc.price : undefined;
+      const rawPrice: number | undefined = typeof doc.price === 'number' ? doc.price : undefined;
+      const rawDiscountedPrice: number | undefined = typeof doc.discountedPrice === 'number' ? doc.discountedPrice : undefined;
+      // Show the discounted price (matches marketplace card logic) when it's a valid discount.
+      const price: number | undefined = (rawDiscountedPrice !== undefined && rawDiscountedPrice > 0 && rawPrice !== undefined && rawDiscountedPrice < rawPrice)
+        ? rawDiscountedPrice
+        : rawPrice;
       const salesCount: number | undefined = typeof doc.salesCount === 'number' ? doc.salesCount
         : typeof doc.sales === 'number' ? doc.sales
           : Array.isArray(doc.purchases) ? doc.purchases.length : undefined;
-      const coinsPerRun: number | undefined = typeof doc.totalCost === 'number' ? doc.totalCost
+      const coinsPerRun: number | undefined = typeof doc.totalCost === 'number' ? doc.totalCost + (typeof doc.price === 'number' ? doc.price : 0)
         : typeof doc.coinsPerRun === 'number' ? doc.coinsPerRun
           : typeof doc.cost === 'number' ? doc.cost : undefined;
       const usesCount: number | undefined = typeof doc.usesCount === 'number' ? doc.usesCount
@@ -609,8 +614,10 @@ export async function GET(req: Request) {
                      uiDisplayType: config.uiTypeLabel,
                      _score: 1000, // Force to the top
                      _collection: doc._collection,
-                     price: doc.price,
-                     coinsPerRun: doc.totalCost || doc.coinsPerRun || doc.cost,
+                     price: (typeof doc.discountedPrice === 'number' && doc.discountedPrice > 0 && typeof doc.price === 'number' && doc.discountedPrice < doc.price)
+                       ? doc.discountedPrice
+                       : doc.price,
+                     coinsPerRun: typeof doc.totalCost === 'number' ? doc.totalCost + (doc.price || 0) : (doc.coinsPerRun || doc.cost),
                      salesCount: doc.salesCount || doc.sales || (Array.isArray(doc.purchases) ? doc.purchases.length : 0),
                      usesCount: doc.usesCount || doc.uses || doc.runCount || (Array.isArray(doc.purchases) ? doc.purchases.length : 0),
                    };

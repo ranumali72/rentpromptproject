@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CheckCircleIcon, DownloadIcon } from "@heroicons/react/outline";
+import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useAuthModal } from "@/components/Auth/AuthModal";
@@ -29,8 +30,8 @@ const ProductSuccessPage = () => {
     }, [orderId]);
 
     const handleDownload = async () => {
-        if (!orderId || !productId) {
-            toast.error("Download information not available");
+        if (!orderId || !productId || downloading) {
+            if (!downloading) toast.error("Download information not available");
             return;
         }
 
@@ -39,14 +40,33 @@ const ProductSuccessPage = () => {
             const dtParam = dt ? `?dt=${encodeURIComponent(dt)}` : '';
             const downloadUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/download-guest-product/${orderId}/${productId}${dtParam}`;
 
+            const response = await fetch(downloadUrl, { credentials: "include" });
+
+            if (!response.ok) {
+                let message = "Failed to download. Please try the email link.";
+                try {
+                    const err = await response.json();
+                    message = err?.error || message;
+                } catch {
+                    /* non-JSON error body — keep the generic message */
+                }
+                toast.error(message);
+                return;
+            }
+
+            const blob = await response.blob();
+            const disposition = response.headers.get("Content-Disposition") || "";
+            const filenameMatch = disposition.match(/filename="?([^"]+)"?/);
+            const filename = filenameMatch?.[1] || "download";
+
+            const objectUrl = window.URL.createObjectURL(blob);
             const link = document.createElement('a');
-            link.href = downloadUrl;
-            link.download = '';
+            link.href = objectUrl;
+            link.download = filename;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-
-            toast.success("Download started!");
+            window.URL.revokeObjectURL(objectUrl);
         } catch (error) {
             console.error("Download error:", error);
             toast.error("Failed to download. Please try the email link.");
@@ -99,7 +119,11 @@ const ProductSuccessPage = () => {
                         disabled={downloading}
                         className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold rounded-lg hover:from-green-600 hover:to-emerald-700 transition disabled:opacity-50"
                     >
-                        <DownloadIcon className="w-4 h-4" />
+                        {downloading ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                            <DownloadIcon className="w-4 h-4" />
+                        )}
                         {downloading ? "Downloading..." : "Download Your Product"}
                     </button>
                 )}

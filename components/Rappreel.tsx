@@ -11,6 +11,9 @@ import GlobalCard from "@/app/card";
 import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
 import { Badge } from "./ui/badge";
 import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
+import { useUser } from "@/app/context/UserContext";
+import { useGuestCountry } from "@/app/hooks/use-guest-country";
+import { guestCurrencyForCountry } from "@/lib/utils/guestCurrency";
 
 interface RappReelProps {
   title: string;
@@ -27,6 +30,15 @@ const FALLBACK_LIMIT = 4;
 const RappReel = (props: RappReelProps) => {
   const { title, subtitle, href, query, user, description, mobileSingleCard } =
     props;
+
+  // Guest price localization (display-only): same mechanism as the Product
+  // Slug Page (lib/utils/guestCurrency.ts) — India → INR, elsewhere → USD,
+  // logged-in users keep the Joule price.
+  const { user: contextUser } = useUser();
+  const isGuest = !(contextUser || user);
+  const visitorCountry = useGuestCountry(isGuest);
+  const guestCurrency = guestCurrencyForCountry(visitorCountry);
+
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -318,7 +330,7 @@ const RappReel = (props: RappReelProps) => {
                   // className="flex-none w-[calc(0.7*(100vw-2rem))] min-w-[calc(0.7*(100vw-2rem))] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item"
                   className={`flex-none ${
                     mobileSingleCard
-                      ? "w-[calc(100vw-2rem)] min-w-[calc(100vw-2rem)]" // 👈 1 full card per view
+                      ? "w-[80vw] min-w-[80vw] max-w-[300px]" // mobile-friendly card, same size as desktop
                       : "w-[calc(0.7*(100vw))] min-w-[calc(0.7*(100vw-2rem))]" // default multiple cards
                   } sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item `}
                 >
@@ -343,6 +355,8 @@ const RappReel = (props: RappReelProps) => {
                     rating={derivedRating}
                     href={`/ai-apps/${rapp.slug}`}
                     user={user}
+                    isGuest={isGuest}
+                    guestCurrency={guestCurrency}
                     creator={creatorData}
                     createdAt={rapp.createdAt}
                     tags={tagsData}

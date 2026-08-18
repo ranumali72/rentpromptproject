@@ -24,6 +24,7 @@ import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import { useRedirectToSignIn } from "./utils/redirectToSignIn";
 import { useUser } from "@/app/context/UserContext";
 import { setCachedLike, setCachedLikeCount } from "@/hooks/useMyLikes";
+import { formatGuestPrice, GuestCurrency } from "@/lib/utils/guestCurrency";
 
 interface GlobalCardProps {
   // Common fields
@@ -101,6 +102,14 @@ interface GlobalCardProps {
   showDateOnHover?: boolean;
   votes?: number;
   hideInfoIcon?: boolean;
+
+  // Guest price localization (display-only): when the caller has already
+  // detected the visitor's country (see lib/utils/guestCurrency.ts, same
+  // mechanism as the Product Slug Page), pass it down so the Joule price
+  // badge renders in the guest's local currency instead of raw Joules.
+  // Logged-in users / callers that don't pass these keep the Joule display.
+  isGuest?: boolean;
+  guestCurrency?: GuestCurrency;
 }
 interface WorkshopSchedule {
   id: string;
@@ -203,6 +212,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   showDateOnHover = false,
   votes = 0,
   hideInfoIcon = false,
+  isGuest = false,
+  guestCurrency,
 }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isLiked, setIsLiked] = useState(initialIsLiked);
@@ -269,7 +280,13 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
     ? productCategory[0]?.label
     : productCategory?.label || category || listingCategory || "";
   const categoryLabel =
-    rawCategoryLabel?.toLowerCase() === "code" ? "Workflow" : rawCategoryLabel;
+    rawCategoryLabel?.toLowerCase() === "code"
+      ? "Workflow"
+      : rawCategoryLabel?.toLowerCase() === "course or guide"
+        ? "Guide"
+        : rawCategoryLabel?.toLowerCase() === "other digital products"
+          ? "Other"
+          : rawCategoryLabel;
 
   const imageArray = Array.isArray(images) ? images : [images];
   // Process images
@@ -585,7 +602,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
           <Card
             key={id}
             className={cn(
-              "grid border-1",
+              "grid border-1 !p-0 !m-0",
               fullHeightImage
                 ? "h-full block"
                 : "grid-rows-[auto_auto_1fr_auto]",
@@ -598,7 +615,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                 "relative overflow-hidden",
                 fullHeightImage
                   ? "h-full min-h-[396px] rounded-[inherit]"
-                  : "h-48 sm:h-60",
+                  : isAIApp
+                    ? "aspect-square sm:aspect-auto sm:h-60"
+                    : "h-48 sm:h-60",
               )}
             >
               <Tooltip>
@@ -748,8 +767,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />
               )}
-              {/* Rating and Likes Badge - Show together when both exist, or individually */}
-              {rating && rating > 0 ? (
+              {/* Rating and Likes Badge - Show together when both exist, or individually. Hidden for products. */}
+              {rating && rating > 0 && !isProd ? (
                 <Badge
                   data-nprogress-disable
                   className={cn(
@@ -769,34 +788,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   <span className="font-medium text-white text-xs">
                     {rating.toFixed(1)}
                   </span>
-                  {/* Show likes inside rating badge when both exist */}
-                  {isProd && (
-                    <button
-                      data-nprogress-disable
-                      onClick={handleLike}
-                      disabled={loading}
-                      className={cn(
-                        "z-10 flex items-center bg-transparent rounded-full text-xs font-medium transition-all duration-200",
-                        "backdrop-blur-sm hover:bg-black/80",
-                        isLiked ? "text-red-500" : "text-white",
-                        loading && "opacity-50 cursor-not-allowed",
-                        likeCount === 0 ? "p-1 gap-0 ml-1" : "gap-1 px-2 py-1"
-                      )}
-                    >
-                      <Heart
-                        className={cn("w-3 h-3", isLiked && "fill-red-500 text-red-500")}
-                      />
-                      {likeCount > 0 && (
-                        <span className="font-medium text-white text-xs">
-                          {likeCount}
-                        </span>
-                      )}
-                    </button>
-                  )}
                 </Badge>
               ) : (
-                /* Show likes button alone when no rating but likes > 0, or always for blogs/products */
-                (isProd || isBlog) && (
+                /* Show likes button alone when no rating but likes > 0, or always for blogs */
+                isBlog && (
                   <button
                     data-nprogress-disable
                     onClick={handleLike}
@@ -876,7 +871,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   className={`absolute z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm ${
                     showFeaturedBadge && isFeatured
                       ? "top-11 left-2"
-                      : profilecard || productCard
+                      : productCard
+                      ? "top-2 left-2"
+                      : profilecard
                       ? "top-8 left-7 md:top-2 md:left-2"
                       : "top-4 left-4 sm:top-2 sm:left-2"
                   }`}
@@ -927,14 +924,23 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                         {finalPrice === 0 ? (
                             <span className="text-green-200 mr-1">Free</span>
                           ) : isWorkshop || rupee ? (
-                            <span className="inline-flex items-center gap-1 rounded text-sm font-bold">
+                            <span className="inline-flex items-center gap-1 rounded text-sm font-bold text-white">
                               ₹{finalPrice}
                               {resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice && (
-                                <span className="line-through text-white font-semibold ml-1 text-xs opacity-90">₹{resolvedPrice}</span>
+                                <span className="line-through text-muted-foreground font-normal ml-1 text-xs opacity-70">₹{resolvedPrice}</span>
+                              )}
+                            </span>
+                          ) : isGuest && guestCurrency ? (
+                            <span className="inline-flex justify-center items-center gap-1.5 rounded text-sm font-bold text-white">
+                              <span>{formatGuestPrice(finalPrice, guestCurrency)}</span>
+                              {resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice && (
+                                <span className="line-through text-muted-foreground font-normal text-xs opacity-70">
+                                  {formatGuestPrice(resolvedPrice, guestCurrency)}
+                                </span>
                               )}
                             </span>
                           ) : (
-                            <span className="inline-flex justify-center items-center gap-1.5 rounded text-sm font-bold ">
+                            <span className="inline-flex justify-center items-center gap-1.5 rounded text-sm font-bold text-white">
                               <span className="inline-flex items-center gap-1">
                                 <span>
                                   {finalPrice % 1 !== 0 &&
@@ -951,7 +957,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                               </span>
                               {resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice && (
                                 <span className="inline-flex items-center gap-1">
-                                  <span className="line-through text-white font-semibold text-xs opacity-90">
+                                  <span className="line-through text-muted-foreground font-normal text-xs opacity-70">
                                     {resolvedPrice}
                                   </span>
                                   <Image
@@ -959,7 +965,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                                     alt="Coin"
                                     width={12}
                                     height={12}
-                                    className="opacity-80"
+                                    className="opacity-50"
                                   />
                                 </span>
                               )}
@@ -1017,7 +1023,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                                 <Compass size={16} />
                               </span>
                               <span className="relative z-10 flex items-center gap-2">
-                                Explore
+                                Buy Now
                               </span>
                               {/* <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> */}
                             </Badge>

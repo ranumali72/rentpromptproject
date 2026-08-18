@@ -1,6 +1,6 @@
 "use client";
 
-import { useAuth } from "@/app/context/AuthContext";
+import { useUser } from "@/app/context/UserContext";
 import Link from "next/link";
 import { Button } from "../ui/button";
 import { ArrowRight } from "lucide-react";
@@ -10,9 +10,9 @@ import CurvedLoop from "./CurvedLoop";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 
 export default function Cta({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
-  const { isAuthenticated } = useAuth();
+  const { user } = useUser();
   const { openModal } = useAuthModal();
-  const loggedIn = isLoggedIn || isAuthenticated;
+  const loggedIn = isLoggedIn || !!user;
 
   return (
     <div className="relative mx-auto flex flex-col items-center">
