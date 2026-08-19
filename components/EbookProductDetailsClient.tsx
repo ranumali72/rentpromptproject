@@ -1,6 +1,6 @@
 "use client";
 // Ebook-only PDP — other categories use the untouched shared template (see isEbook in product/[slug]/page.tsx).
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Star, X, Download, FileText, BookOpen, PenTool, FolderOpen, Calendar, Link2, Package, ShieldCheck } from "lucide-react";
 import { CheckCircleIcon } from "@heroicons/react/outline";
 import Image from "next/image";
@@ -401,19 +401,9 @@ const EbookProductDetailsClient = ({
   const [ratingInfo, setRatingInfo] = useState(() => calculateRating(product));
   const [relatedItems, setRelatedItems] = useState<RelatedProduct[]>([]);
   const [relatedLoaded, setRelatedLoaded] = useState(false);
-  // Legacy titles saved before the 55-char cap can still exceed 2 lines. The hover `title=`
-  // tooltip only reaches desktop/mouse visitors — this gives touch users a way to see the
-  // rest too. isTitleClamped is measured (not assumed), so short titles never show a button
-  // that would do nothing.
-  const [isTitleExpanded, setIsTitleExpanded] = useState(false);
-  const [isTitleClamped, setIsTitleClamped] = useState(false);
-  const titleRef = useRef<HTMLHeadingElement | null>(null);
 
-  useEffect(() => {
-    const el = titleRef.current;
-    if (!el) return;
-    setIsTitleClamped(el.scrollHeight > el.clientHeight + 1);
-  }, [product?.name]);
+  const [isTitleExpanded, setIsTitleExpanded] = useState(false);
+  const isTitleTooLong = (product?.name?.length ?? 0) > 55;
 
   const isGuest = !user;
   const visitorCountry = useGuestCountry(isGuest, guestCountry);
@@ -711,10 +701,9 @@ const EbookProductDetailsClient = ({
 
               {/* Title: line-clamp is a safety net for titles saved before the 55-char cap was added.
                   The "Show full title" button is the mobile-reachable equivalent of the hover
-                  tooltip below — only rendered when the title is actually clamped. */}
+                  tooltip below — only rendered when the title is actually over the cap. */}
               <div className="mb-6">
                 <h1
-                  ref={titleRef}
                   className={`text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight text-foreground [text-wrap:balance] ${
                     isTitleExpanded ? "" : "line-clamp-2"
                   }`}
@@ -722,7 +711,7 @@ const EbookProductDetailsClient = ({
                 >
                   {capitalizeFirstLetter(product?.name)}
                 </h1>
-                {isTitleClamped && (
+                {isTitleTooLong && (
                   <button
                     onClick={() => setIsTitleExpanded((v) => !v)}
                     className="mt-2 text-sm font-semibold text-muted-foreground underline underline-offset-2 hover:text-foreground"
