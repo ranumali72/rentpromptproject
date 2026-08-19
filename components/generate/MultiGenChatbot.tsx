@@ -55,6 +55,7 @@ import {
   Menu,
   FileText,
   CheckCircle2,
+  FolderOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -72,6 +73,7 @@ import axios from "axios";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { MultiGenHistorySidebar } from "./MultiGenHistorySidebar";
+import ChatShareButton from "./ChatShareButton";
 import {
   getMultiGenChats,
   getMultiGenChatById,
@@ -369,6 +371,7 @@ export const MultiGenChatbot = ({
   // Chat History State
   const [chats, setChats] = useState<MultiGenChat[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
+  const [activeChatIsPublic, setActiveChatIsPublic] = useState(false);
   const [isLoadingChats, setIsLoadingChats] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -498,6 +501,7 @@ export const MultiGenChatbot = ({
           if (chat) {
             setActiveChatId(chat.id);
             setMessages(chat.messages || []);
+            setActiveChatIsPublic(!!chat.isPublic);
           }
         } catch (err) {
           console.error("Failed to load initial chat:", err);
@@ -830,6 +834,7 @@ export const MultiGenChatbot = ({
     setActiveChatId(chat.id);
     // Optimistic set from list if available, otherwise sets to empty while loading
     setMessages(chat.messages || []);
+    setActiveChatIsPublic(!!chat.isPublic);
     setIsLoadingMessages(true);
 
     // Fetch full details to ensure all content (especially deep nested or large fields) matches
@@ -838,6 +843,7 @@ export const MultiGenChatbot = ({
       if (fullChat?.messages) {
         setMessages(fullChat.messages);
       }
+      setActiveChatIsPublic(!!fullChat?.isPublic);
     } catch (err) {
       console.error("Failed to fetch full chat details", err);
     } finally {
@@ -850,6 +856,7 @@ export const MultiGenChatbot = ({
 
   const handleNewChat = () => {
     setActiveChatId(null);
+    setActiveChatIsPublic(false);
     setMessages([]);
     setPrompt("");
     clearAllMedia();
@@ -3390,6 +3397,7 @@ export const MultiGenChatbot = ({
     setWebSearchEnabled,
     fileInputRef,
     onFileChange,
+    onPasteImages: (files: File[]) => addImages(files, selectedModel),
     videoFileInputRef,
     onVideoFileChange,
     attachedVideos,
@@ -3480,7 +3488,22 @@ export const MultiGenChatbot = ({
               </div>
             )}
         </div>
-        <ChatInputArea {...chatInputAreaProps} className="mb-4 md:mb-0" />
+        <div className="relative max-w-3xl mx-auto">
+          {/* My Chats — jumps to the dedicated AI chat page (signed-in users only) */}
+          {checkUser?.id && (
+            <button
+              type="button"
+              onClick={() => router.push("/generate/ai-chat")}
+              aria-label="Open my chats"
+              className="group/chats absolute bottom-full left-2 mb-1 z-30 flex items-center gap-1.5 h-8 md:h-9 pl-2.5 pr-3 md:pr-3.5 rounded-full bg-primary text-primary-foreground text-xs font-semibold border border-white/15 shadow-lg shadow-primary/40 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/60 active:scale-95 active:translate-y-0"
+            >
+              <span className="pointer-events-none absolute -inset-1.5 -z-10 rounded-full bg-primary/40 blur-md opacity-70 animate-pulse group-hover/chats:opacity-100" />
+              <FolderOpen className="w-3.5 h-3.5 shrink-0 transition-transform duration-300 group-hover/chats:-rotate-6 group-hover/chats:scale-110" />
+              <span className="hidden sm:inline">My Chats</span>
+            </button>
+          )}
+          <ChatInputArea {...chatInputAreaProps} className="mb-4 md:mb-0" />
+        </div>
 
         {/* Desktop Free tier strip — black bar below the input */}
         {showFreeTierStrip ? (
@@ -3769,6 +3792,34 @@ export const MultiGenChatbot = ({
                 >
                   <SquarePen className="w-4 h-4" />
                 </button>
+              </div>
+            )}
+
+            {/* Share Button — top-right, mirrors Back button's styling */}
+            {handleFullLayout && checkUser?.id && activeChatId && (
+              <div className="absolute top-3 sm:top-4 right-3 sm:right-4 z-50 flex items-center gap-2">
+                {/* Mobile — icon only, matches the Menu/New Chat buttons on the left */}
+                <div className="sm:hidden">
+                  <ChatShareButton
+                    chatId={activeChatId}
+                    title={chats.find((c) => c.id === activeChatId)?.title}
+                    isPublic={activeChatIsPublic}
+                    onShared={() => setActiveChatIsPublic(true)}
+                    variant="icon"
+                    triggerClassName="flex items-center justify-center w-9 h-9 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-xl transition-colors shadow-xl backdrop-blur-md border border-border/50"
+                  />
+                </div>
+                {/* Desktop — icon + label pill */}
+                <div className="hidden sm:block">
+                  <ChatShareButton
+                    chatId={activeChatId}
+                    title={chats.find((c) => c.id === activeChatId)?.title}
+                    isPublic={activeChatIsPublic}
+                    onShared={() => setActiveChatIsPublic(true)}
+                    label="Share"
+                    triggerClassName="flex items-center gap-2 px-4 py-2 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-full text-sm font-medium transition-colors shadow-xl backdrop-blur-md border border-border/50"
+                  />
+                </div>
               </div>
             )}
 
@@ -4892,7 +4943,7 @@ export const MultiGenChatbot = ({
             {/* Chat History Area - Skeleton, Discover (empty state), or MessageList */}
             {handleFullLayout &&
               (isLoadingMessages ? (
-                <div className="flex-1 overflow-y-auto no-scrollbar px-3 md:px-4 pt-20 md:pt-4 pb-4 space-y-6 w-full max-w-5xl mx-auto z-10 animate-pulse">
+                <div className="flex-1 overflow-y-auto no-scrollbar px-3 md:px-4 pt-20 pb-4 space-y-6 w-full max-w-5xl mx-auto z-10 animate-pulse">
                   {[1, 2, 3].map((i) => (
                     <div
                       key={i}

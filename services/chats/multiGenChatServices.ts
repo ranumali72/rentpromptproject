@@ -25,6 +25,18 @@ export interface MultiGenChat {
   model?: string;
   messages: Message[];
   isPinned?: boolean;
+  isPublic?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Sanitized shape returned by the public (no-auth) share endpoint — no `user` field.
+export interface PublicMultiGenChat {
+  id: string;
+  title?: string;
+  model?: string;
+  source?: string;
+  messages: Message[];
   createdAt: string;
   updatedAt: string;
 }
@@ -40,6 +52,7 @@ interface UpdateChatPayload {
   messages?: Message[]; // We typically append, but payload replaces array. Frontend must send full array.
   title?: string;
   isPinned?: boolean;
+  isPublic?: boolean;
 }
 
 export const getMultiGenChats = async (
@@ -97,6 +110,24 @@ export const getMultiGenChatById = async (id: string) => {
     return (await res.json()) as MultiGenChat;
   } catch (error) {
     console.error("Error fetching chat:", error);
+    return null;
+  }
+};
+
+// Fetch a publicly shared chat — no auth/cookies needed, works for signed-out visitors.
+export const getPublicMultiGenChat = async (id: string) => {
+  try {
+    const res = await fetch(`${API_URL}/api/multigen-chats/public/${id}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as PublicMultiGenChat;
+  } catch (error) {
+    console.error("Error fetching public chat:", error);
     return null;
   }
 };

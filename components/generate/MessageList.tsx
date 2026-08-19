@@ -219,6 +219,9 @@ interface MessageListProps {
   selectedModel?: any; // For image pinning validation
   fullWidth?: boolean; // Allow full width output
   hideActionBar?: boolean; // Hide action bar for text messages
+  // Skip the large top padding reserved for MultiGenChatbot's absolutely-positioned
+  // floating header — use when the caller already has an in-flow header above this list.
+  compactTopPad?: boolean;
 }
 
 const MediaLoadingPlaceholder = ({
@@ -416,6 +419,7 @@ export const MessageList = memo(function MessageList({
   selectedModel,
   fullWidth = false,
   hideActionBar = false,
+  compactTopPad = false,
 }: MessageListProps) {
   const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
   // Set alongside fullscreenImage only when opening from a multi-output
@@ -458,7 +462,13 @@ export const MessageList = memo(function MessageList({
       <div 
       className={cn(
         "flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar px-3 md:px-4 space-y-6 w-full mx-auto z-10",
-        fullWidth ? "py-0 max-w-full" : "pt-20 md:pt-4 pb-4 md:max-w-5xl"
+        fullWidth
+          ? "py-0 max-w-full"
+          : compactTopPad
+            ? "pt-4 pb-4 md:max-w-5xl"
+            // Clears the floating Back/Share buttons, which are absolutely positioned
+            // over this scroll area rather than reserving their own layout space.
+            : "pt-20 pb-4 md:max-w-5xl"
       )}
     >
       {(messages || []).map((msg, idx) => (

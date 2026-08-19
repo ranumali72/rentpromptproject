@@ -115,6 +115,8 @@ interface ChatInputAreaProps {
   setWebSearchEnabled: (enabled: boolean) => void;
   fileInputRef: React.RefObject<HTMLInputElement>;
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  /** Images pasted directly into the textarea (Ctrl/Cmd+V) — same upload path as onFileChange. */
+  onPasteImages?: (files: File[]) => void;
   videoFileInputRef: React.RefObject<HTMLInputElement>;
   onVideoFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   isUploadingVideo: boolean;
@@ -418,6 +420,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   setWebSearchEnabled,
   fileInputRef,
   onFileChange,
+  onPasteImages,
   videoFileInputRef,
   onVideoFileChange,
   isUploadingVideo,
@@ -502,6 +505,22 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   }, [prompt, adjustTextareaHeight, isExpanded]);
 
   const handleDirectUpload = () => fileInputRef.current?.click();
+
+  // Paste an image straight from the clipboard (Ctrl/Cmd+V) — same upload path as
+  // picking a file, matching ChatGPT/Grok. Only intercepts when the clipboard actually
+  // carries image data; plain text paste falls through untouched.
+  const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    if (!onPasteImages) return;
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    const imageFiles = Array.from(items)
+      .filter((item) => item.kind === "file" && item.type.startsWith("image/"))
+      .map((item) => item.getAsFile())
+      .filter((file): file is File => file !== null);
+    if (imageFiles.length === 0) return;
+    e.preventDefault();
+    onPasteImages(imageFiles);
+  };
 
   const startFrameRef = useRef<HTMLInputElement>(null);
   const endFrameRef = useRef<HTMLInputElement>(null);
@@ -1522,6 +1541,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     setIsOverflowing(overflow);
                   }}
                   onChange={(e) => setPrompt(e.target.value)}
+                  onPaste={handlePaste}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();
@@ -2431,13 +2451,13 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                           hasAnyFailed
                         }
                         className={cn(
-                          "flex items-center justify-center w-8 h-8 rounded-full transition-all duration-200 shrink-0",
+                          "flex items-center justify-center w-8 h-8 rounded-full transition-[transform,box-shadow,filter] duration-75 active:duration-75 shrink-0",
                           !prompt.trim() ||
                             !selectedModel ||
                             isAnyUploading ||
                             hasAnyFailed
                             ? "bg-white/[0.04] text-white/20 border border-white/5 cursor-not-allowed"
-                            : "bg-primary text-primary-foreground shadow-md shadow-primary/30 hover:shadow-primary/50 hover:brightness-110 active:scale-95",
+                            : "bg-primary text-primary-foreground shadow-md shadow-primary/30 hover:shadow-primary/50 hover:brightness-110 active:scale-90 active:brightness-[0.82] active:shadow-none",
                         )}
                       >
                         <ArrowUp className="w-4 h-4" />
@@ -3008,6 +3028,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                       setIsOverflowing(overflow);
                     }}
                     onChange={(e) => setPrompt(e.target.value)}
+                    onPaste={handlePaste}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && !e.shiftKey) {
                         e.preventDefault();
@@ -3054,10 +3075,10 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     onClick={handleGenerateWrapper}
                     disabled={isAnyUploading || hasAnyFailed}
                     className={cn(
-                      "flex items-center justify-center w-12 h-12 rounded-full active:scale-90 transition-all shrink-0 mb-0.5 mr-0.5 shadow-lg shadow-primary/25",
+                      "flex items-center justify-center w-12 h-12 rounded-full transition-[transform,box-shadow,filter] duration-75 active:duration-75 shrink-0 mb-0.5 mr-0.5 shadow-lg shadow-primary/25",
                       isAnyUploading || hasAnyFailed
                         ? "bg-white/10 text-white/30 cursor-not-allowed shadow-none"
-                        : "bg-primary text-primary-foreground hover:brightness-110",
+                        : "bg-primary text-primary-foreground hover:brightness-110 active:scale-[0.88] active:brightness-[0.82] active:shadow-none",
                     )}
                   >
                     <ArrowUp className="w-7 h-7" />

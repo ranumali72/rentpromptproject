@@ -3720,12 +3720,12 @@ const MultiModelInterface = () => {
                             (!prompt.trim() || selectedModels.length === 0)
                           }
                           className={cn(
-                            "flex items-center justify-center min-h-0 p-0 w-7 h-7 rounded-full transition-all duration-200 shrink-0",
+                            "flex items-center justify-center min-h-0 p-0 w-7 h-7 rounded-full transition-[transform,box-shadow,filter] duration-75 active:duration-75 shrink-0",
                             isGenerating
-                              ? "flex items-center justify-center w-7 h-7 rounded-lg transition-all duration-200 shrink-0 bg-red-500 text-white shadow-md shadow-red-500/25 hover:bg-red-600 active:scale-95"
+                              ? "flex items-center justify-center w-7 h-7 rounded-lg transition-[transform,filter] duration-75 active:duration-75 shrink-0 bg-red-500 text-white shadow-md shadow-red-500/25 hover:bg-red-600 active:scale-90 active:brightness-[0.82]"
                               : !prompt.trim() || selectedModels.length === 0
                                 ? "bg-secondary/50 text-muted-foreground/50 cursor-not-allowed"
-                                : "bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:scale-105 active:scale-95",
+                                : "bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:scale-105 active:scale-90 active:brightness-[0.82] active:shadow-none",
                           )}
                         >
                           {isGenerating ? (
