@@ -7,7 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 
-import { calculateRating, stripHtml } from "@/lib/utils";
+import { calculateRating } from "@/lib/utils";
 import { getRelativeTime } from "@/lib/getRelativeTime";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { useGuestCountry } from "@/app/hooks/use-guest-country";
@@ -44,6 +44,7 @@ const FAQSection = dynamic(() => import("./FAQSection"), { ssr: false });
 
 // The generated Product type predates these fields — cast locally instead of hand-editing it.
 type EbookExtras = {
+  tagline?: string | null;
   pageCount?: number | null;
   verificationBadge?: string | null;
   whatsInside?: ({ item?: string | null; id?: string | null } | null)[] | null;
@@ -401,6 +402,9 @@ const EbookProductDetailsClient = ({
   const [relatedItems, setRelatedItems] = useState<RelatedProduct[]>([]);
   const [relatedLoaded, setRelatedLoaded] = useState(false);
 
+  const [isTitleExpanded, setIsTitleExpanded] = useState(false);
+  const isTitleTooLong = (product?.name?.length ?? 0) > 55;
+
   const isGuest = !user;
   const visitorCountry = useGuestCountry(isGuest, guestCountry);
   const guestCurrency = guestCurrencyForCountry(visitorCountry);
@@ -695,16 +699,32 @@ const EbookProductDetailsClient = ({
                 </div>
               )}
 
-              {/* Title */}
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight text-foreground [text-wrap:balance] mb-6">
-                {capitalizeFirstLetter(product?.name)}
-              </h1>
+              {/* Title: line-clamp is a safety net for titles saved before the 55-char cap was added.
+                  The "Show full title" button is the mobile-reachable equivalent of the hover
+                  tooltip below — only rendered when the title is actually over the cap. */}
+              <div className="mb-6">
+                <h1
+                  className={`text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight text-foreground [text-wrap:balance] ${
+                    isTitleExpanded ? "" : "line-clamp-2"
+                  }`}
+                  title={capitalizeFirstLetter(product?.name)}
+                >
+                  {capitalizeFirstLetter(product?.name)}
+                </h1>
+                {isTitleTooLong && (
+                  <button
+                    onClick={() => setIsTitleExpanded((v) => !v)}
+                    className="mt-2 text-sm font-semibold text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                  >
+                    {isTitleExpanded ? "Show less" : "Show full title"}
+                  </button>
+                )}
+              </div>
 
-              {/* Subtitle / Description Excerpt */}
-              {product?.description && (
-                <div className="text-lg text-muted-foreground max-w-2xl mx-auto mb-12 [text-wrap:balance]">
-                  {/* Fallback to first 140 chars of description as subtitle if no dedicated field */}
-                  {stripHtml(product.description, 140)}
+              {/* Subtitle: only the dedicated tagline field, never derived from the description */}
+              {extras.tagline && (
+                <div className="text-xl sm:text-2xl leading-snug text-foreground/80 max-w-2xl mx-auto mb-10 [text-wrap:balance]">
+                  {extras.tagline}
                 </div>
               )}
 
@@ -824,7 +844,8 @@ const EbookProductDetailsClient = ({
                   </div>
 
                   {/* About */}
-                  <div>
+                  {/* 72px matches TOP_OFFSET in BlogTableOfContents.tsx — the codebase's existing "clear the sticky header" value */}
+                  <div id="about-ebook" className="scroll-mt-[72px]">
                     <h3 className="text-lg font-semibold text-foreground mb-3">About this eBook</h3>
                     <DescriptionToggle description={product?.description} />
                   </div>

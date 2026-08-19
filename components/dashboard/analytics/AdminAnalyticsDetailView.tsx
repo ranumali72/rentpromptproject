@@ -774,18 +774,28 @@ function fmt(date: string | null): string {
   catch { return '—' }
 }
 
-const STATUS_STYLES: Record<string, string> = {
-  approved:  'bg-emerald-500/15 text-emerald-600 border-emerald-500/25',
-  completed: 'bg-blue-500/15 text-blue-600 border-blue-500/25',
-  pending:   'bg-amber-500/15 text-amber-600 border-amber-500/25',
-  denied:    'bg-red-500/15 text-red-500 border-red-500/25',
-  expired:   'bg-muted text-muted-foreground border-border',
+// Keyed on the corrected `effectiveStatus` (see computeEffectiveBountyState on the backend),
+// not the possibly-stale raw `status` — closed_no_hire needs its own label so an admin can
+// tell "refund-halted / never hired" apart from an ordinary date-expired listing.
+const EFFECTIVE_STATUS_STYLES: Record<string, string> = {
+  open:           'bg-emerald-500/15 text-emerald-600 border-emerald-500/25',
+  in_progress:    'bg-emerald-500/15 text-emerald-600 border-emerald-500/25',
+  completed:      'bg-blue-500/15 text-blue-600 border-blue-500/25',
+  in_review:      'bg-amber-500/15 text-amber-600 border-amber-500/25',
+  rejected:       'bg-red-500/15 text-red-500 border-red-500/25',
+  closed_no_hire: 'bg-muted text-muted-foreground border-border',
+  suspended:      'bg-amber-500/15 text-amber-600 border-amber-500/25',
+}
+const EFFECTIVE_STATUS_LABELS: Record<string, string> = {
+  open: 'Live', in_progress: 'Live', completed: 'Completed', in_review: 'Pending',
+  rejected: 'Denied', closed_no_hire: 'Closed (no hire)', suspended: 'Suspended',
 }
 
-function StatusBadge({ status }: { status: string }) {
+function StatusBadge({ status, effectiveStatus }: { status: string; effectiveStatus?: string }) {
+  const key = effectiveStatus || status
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border capitalize ${STATUS_STYLES[status] ?? STATUS_STYLES.expired}`}>
-      {status}
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${EFFECTIVE_STATUS_STYLES[key] ?? EFFECTIVE_STATUS_STYLES.closed_no_hire}`}>
+      {EFFECTIVE_STATUS_LABELS[key] ?? (status.charAt(0).toUpperCase() + status.slice(1))}
     </span>
   )
 }
@@ -1113,7 +1123,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
                           <ArrowUpDown className={`w-3 h-3 flex-shrink-0 transition-colors ${listingSort?.key === 'price' ? 'text-primary opacity-100' : 'opacity-30'}`} />
                         </button>
                       </th>
-                      <th className="px-4 py-3 font-medium text-center">Reward Released</th>
+                      <th className="px-4 py-3 font-medium text-center">Escrow Breakdown</th>
                       <th className="px-4 py-3 font-medium text-center">
                         <button type="button" onClick={() => handleListingSort('completionDate')} className="flex items-center justify-center gap-1 w-full no-underline outline-none hover:text-foreground transition-colors font-medium">
                           Deadline
@@ -1156,7 +1166,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
                           </div>
                         </td>
                         <td className="px-4 py-3 text-center">
-                          <StatusBadge status={row.status} />
+                          <StatusBadge status={row.status} effectiveStatus={row.effectiveStatus} />
                         </td>
                         <td className="px-4 py-3 text-center">
                           <div className="flex flex-col items-center gap-0.5">
@@ -1182,22 +1192,33 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
                             <img src={`${CLOUDFLARE_URL}/coin-png.webp`} className="w-3.5 h-3.5 flex-shrink-0" alt="J" />
                           </div>
                         </td>
+                        {/* Escrow Breakdown — per-bounty split of price into released/escrowed/pending. */}
                         <td className="px-4 py-3 text-center">
-                          {row.rewardReleased ? (
-                            <div className="flex flex-col items-center gap-0.5">
-                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-2 py-0.5">
-                                <CheckCircle2 className="w-2.5 h-2.5" /> Released
+                          <div className="flex flex-col items-center gap-0.5 text-[10px] font-semibold">
+                            {row.releasedJoules > 0 && (
+                              <span className="inline-flex items-center gap-1 text-emerald-600">
+                                <CheckCircle2 className="w-2.5 h-2.5" />{row.releasedJoules.toLocaleString()} released
                               </span>
-                              {row.rewardReleasedBy && (
-                                <span className="text-[10px] text-muted-foreground capitalize">by {row.rewardReleasedBy}</span>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-muted-foreground bg-muted border border-border rounded-full px-2 py-0.5">
-                              <Clock className="w-2.5 h-2.5" />
-                              {row.status === 'completed' ? 'Pending Release' : 'Not Released'}
-                            </span>
-                          )}
+                            )}
+                            {row.escrowedJoules > 0 && (
+                              <span className="inline-flex items-center gap-1 text-primary">
+                                <Wallet className="w-2.5 h-2.5" />{row.escrowedJoules.toLocaleString()} escrowed
+                              </span>
+                            )}
+                            {row.pendingJoules > 0 && (
+                              <span className="inline-flex items-center gap-1 text-amber-500">
+                                <Clock className="w-2.5 h-2.5" />{row.pendingJoules.toLocaleString()} awaiting funding
+                              </span>
+                            )}
+                            {row.refundedJoules > 0 && (
+                              <span className="inline-flex items-center gap-1 text-muted-foreground">
+                                {row.refundedJoules.toLocaleString()} refunded
+                              </span>
+                            )}
+                            {!row.releasedJoules && !row.escrowedJoules && !row.pendingJoules && !row.refundedJoules && (
+                              <span className="text-muted-foreground">—</span>
+                            )}
+                          </div>
                         </td>
                         <td className="px-4 py-3 text-center">
                           <div className="flex flex-col items-center gap-0.5">
@@ -1205,7 +1226,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
                               <Calendar className="w-3 h-3" />
                               {fmt(row.completionDate)}
                             </span>
-                            {row.completionDate && new Date(row.completionDate) < new Date() && row.status !== 'completed' && (
+                            {row.isOverdue && row.effectiveStatus !== 'completed' && (
                               <span className="text-[10px] text-red-400">Overdue</span>
                             )}
                           </div>

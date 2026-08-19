@@ -24,21 +24,84 @@ interface ConfirmUploadResponse {
   message?: string
 }
 
+// The token is identical for every upload in a session, but this used to be re-fetched on
+// each one — a full round trip before any bytes could start moving. Cached in-module and
+// de-duplicated so concurrent uploads share a single request.
+//
+// resetUploadAuthCache() is called explicitly on sign-out (profilenav.tsx), but sign-in
+// can happen through more than one entry point (email/password, OAuth, magic link) and a
+// cache reset was easy to miss on any path that doesn't call it — logout is a client-side
+// navigation, not a hard reload, so a stale cached token would otherwise silently survive
+// into a second user's session in the same tab. A short TTL bounds that exposure to a
+// known worst case even if some login path is never wired up to call the reset directly.
+let cachedTokenPromise: Promise<string | null> | null = null
+let cachedTokenAt = 0
+const TOKEN_CACHE_TTL_MS = 2 * 60_000
+
 async function getAuthToken(): Promise<string | null> {
-  try {
-    const res = await fetch('/api/auth/token', { method: 'GET', credentials: 'include' })
-    if (!res.ok) return null
-    const data = await res.json()
-    return data.token || null
-  } catch {
-    return null
-  }
+  if (cachedTokenPromise && Date.now() - cachedTokenAt < TOKEN_CACHE_TTL_MS) return cachedTokenPromise
+  cachedTokenAt = Date.now()
+  cachedTokenPromise = (async () => {
+    try {
+      const res = await fetch('/api/auth/token', { method: 'GET', credentials: 'include' })
+      if (!res.ok) return null
+      const data = await res.json()
+      return data.token || null
+    } catch {
+      return null
+    }
+  })()
+  const token = await cachedTokenPromise
+  // A null result may just mean the session wasn't ready yet — don't cache the failure.
+  if (!token) cachedTokenPromise = null
+  return token
+}
+
+/** Call after login/logout so the next upload re-authenticates. */
+export function resetUploadAuthCache() {
+  cachedTokenPromise = null
+  cachedTokenAt = 0
+}
+
+export interface UploadOptions {
+  onProgress?: (percent: number) => void
+  /** Longest-edge cap for images, in px. Omit to upload at original resolution. */
+  maxDimension?: number
+}
+
+// fetch() has no upload-progress API, so the direct-to-R2 PUT — the slowest part of any
+// upload — used to report nothing between the 20% and 80% checkpoints, making the bar
+// look frozen and then jump. XHR's upload.onprogress gives real byte-level progress.
+function putWithProgress(
+  url: string,
+  body: Blob,
+  contentType: string,
+  onProgress?: (percent: number) => void,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('PUT', url, true)
+    xhr.setRequestHeader('Content-Type', contentType)
+    xhr.upload.onprogress = (event) => {
+      if (!event.lengthComputable) return
+      // Real transfer progress mapped into the 20–80% band (conversion/presign own
+      // 0–20%, confirm-upload owns 80–100%).
+      onProgress?.(20 + Math.round((event.loaded / event.total) * 60))
+    }
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) resolve()
+      else reject(new Error(`Direct upload failed: ${xhr.statusText || xhr.status}`))
+    }
+    xhr.onerror = () => reject(new Error('Direct upload failed: network error'))
+    xhr.send(body)
+  })
 }
 
 export async function uploadWithPresignedUrl(
   file: File,
   collection: 'media' | 'product_files' = 'media',
   onProgress?: (percent: number) => void,
+  maxDimension?: number,
 ): Promise<UploadResult> {
   let fileToUpload: Blob = file
   let filename = file.name
@@ -47,7 +110,7 @@ export async function uploadWithPresignedUrl(
   if (collection === 'media' && isImageFile(file)) {
     onProgress?.(5)
     try {
-      const converted = await convertToWebP(file, 0.8)
+      const converted = await convertToWebP(file, 0.8, maxDimension)
       fileToUpload = converted.blob
       filename = converted.filename
       mimeType = 'image/webp'
@@ -67,25 +130,24 @@ export async function uploadWithPresignedUrl(
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', ...authHeaders },
-      body: JSON.stringify({ filename, contentType: mimeType, collection }),
+      body: JSON.stringify({ filename, contentType: mimeType, collection, fileSize: fileToUpload.size }),
     },
   )
 
-  if (!presignedRes.ok) throw new Error(`Failed to get upload URL: ${presignedRes.statusText}`)
+  if (!presignedRes.ok) {
+    if (presignedRes.status === 400) {
+      const errBody = await presignedRes.json().catch(() => null)
+      throw new Error(errBody?.message || `Failed to get upload URL: ${presignedRes.statusText}`)
+    }
+    throw new Error(`Failed to get upload URL: ${presignedRes.statusText}`)
+  }
 
   const presignedData: PresignedUrlResponse = await presignedRes.json()
   if (!presignedData.success) throw new Error(presignedData.message || 'Failed to get presigned URL')
 
   onProgress?.(20)
 
-  const uploadRes = await fetch(presignedData.presignedUrl, {
-    method: 'PUT',
-    mode: 'cors',
-    headers: { 'Content-Type': mimeType },
-    body: fileToUpload,
-  })
-
-  if (!uploadRes.ok) throw new Error(`Direct upload failed: ${uploadRes.statusText}`)
+  await putWithProgress(presignedData.presignedUrl, fileToUpload, mimeType, onProgress)
 
   onProgress?.(80)
 
@@ -154,9 +216,10 @@ export async function smartUpload(
   file: File,
   collection: 'media' | 'product_files' = 'media',
   onProgress?: (percent: number) => void,
+  maxDimension?: number,
 ): Promise<UploadResult> {
   const usePresigned = file.size > 1 * 1024 * 1024 || isImageFile(file)
-  if (usePresigned) return uploadWithPresignedUrl(file, collection, onProgress)
+  if (usePresigned) return uploadWithPresignedUrl(file, collection, onProgress, maxDimension)
   return uploadLegacy(file, collection)
 }
 
@@ -196,12 +259,12 @@ export async function batchUpload(
 
   // 3. Request all presigned URLs in parallel
   const presignedResults = await Promise.all(
-    prepared.map(({ filename, mimeType }) =>
+    prepared.map(({ filename, mimeType, blob }) =>
       fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/get-presigned-url`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json', ...authHeaders },
-        body: JSON.stringify({ filename, contentType: mimeType, collection }),
+        body: JSON.stringify({ filename, contentType: mimeType, collection, fileSize: blob.size }),
       }).then(async (res) => {
         if (!res.ok) throw new Error(`Failed to get upload URL: ${res.statusText}`)
         const data: PresignedUrlResponse = await res.json()

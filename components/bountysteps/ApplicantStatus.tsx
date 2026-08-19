@@ -11,7 +11,10 @@ const ApplicationStatusMessage: React.FC<ApplicationStatusMessageProps> = ({ app
   useEffect(() => {
     if (!applicant) return
 
-    const toastKey = `toast-${applicant.id}-${applicant.applicantStatus}`
+    // Keyed on totalRewardJoules (cumulative, strictly increasing per release), not
+    // rewardJoules (the per-release amount) — two phases paying the same amount would
+    // otherwise produce an identical key and silently suppress the second toast.
+    const toastKey = `toast-${applicant.id}-${applicant.applicantStatus}-${applicant.totalRewardJoules ?? applicant.rewardJoules}`
     if (localStorage.getItem(toastKey)) return
 
     if (applicant.winner) {

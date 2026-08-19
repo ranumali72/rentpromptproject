@@ -4,6 +4,9 @@ import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Product, User } from "@/server/payload-types";
 import GlobalCard from "@/app/card";
 import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
+import { useUser } from "@/app/context/UserContext";
+import { useGuestCountry } from "@/app/hooks/use-guest-country";
+import { guestCurrencyForCountry } from "@/lib/utils/guestCurrency";
 import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { ArrowRight, Loader2 } from "lucide-react";
@@ -30,7 +33,7 @@ interface ProductReelProps {
 
 const FALLBACK_LIMIT = 10;
 const HORIZONTAL_PRODUCT_CARD_CLASSNAME =
-  "horizontal-scroll-item flex-none w-[var(--marketplace-track-width)] min-w-[var(--marketplace-track-width)] max-w-[var(--marketplace-track-width)] sm:w-[calc((var(--marketplace-track-width)-0.75rem)/2)] sm:min-w-[calc((var(--marketplace-track-width)-0.75rem)/2)] sm:max-w-[calc((var(--marketplace-track-width)-0.75rem)/2)] md:w-[calc((var(--marketplace-track-width)-1.5rem)/3)] md:min-w-[calc((var(--marketplace-track-width)-1.5rem)/3)] md:max-w-[calc((var(--marketplace-track-width)-1.5rem)/3)] xl:w-[calc((var(--marketplace-track-width)-2.25rem)/4)] xl:min-w-[calc((var(--marketplace-track-width)-2.25rem)/4)] xl:max-w-[calc((var(--marketplace-track-width)-2.25rem)/4)]";
+  "horizontal-scroll-item flex-none w-[80vw] min-w-[80vw] max-w-[300px] sm:w-[calc((var(--marketplace-track-width)-0.75rem)/2)] sm:min-w-[calc((var(--marketplace-track-width)-0.75rem)/2)] sm:max-w-[calc((var(--marketplace-track-width)-0.75rem)/2)] md:w-[calc((var(--marketplace-track-width)-1.5rem)/3)] md:min-w-[calc((var(--marketplace-track-width)-1.5rem)/3)] md:max-w-[calc((var(--marketplace-track-width)-1.5rem)/3)] xl:w-[calc((var(--marketplace-track-width)-2.25rem)/4)] xl:min-w-[calc((var(--marketplace-track-width)-2.25rem)/4)] xl:max-w-[calc((var(--marketplace-track-width)-2.25rem)/4)]";
 const VIEW_ALL_BUTTON_CLASSNAME =
   "h-8 gap-1.5 border-white/15 bg-transparent px-3 text-xs !text-white hover:border-white/30 hover:bg-white/5 hover:!text-white [&_svg]:text-white";
 
@@ -62,6 +65,14 @@ const ProductReel = (props: ProductReelProps) => {
     hideWhenEmpty = false,
     viewAllHref,
   } = props;
+
+  // Guest price localization (display-only): same mechanism as the Product
+  // Slug Page (lib/utils/guestCurrency.ts) — India → INR, elsewhere → USD,
+  // logged-in users keep the Joule price.
+  const { user: contextUser } = useUser();
+  const isGuest = !(contextUser || user);
+  const visitorCountry = useGuestCountry(isGuest);
+  const guestCurrency = guestCurrencyForCountry(visitorCountry);
 
   const [data, setData] = useState<{ items: Product[] } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -299,10 +310,11 @@ const ProductReel = (props: ProductReelProps) => {
               !product ? (
                 <div
                   key={`placeholder-${i}`}
-                  className={`${HORIZONTAL_PRODUCT_CARD_CLASSNAME} h-[350px] bg-secondary/20 animate-pulse rounded-lg`}
+                  className={`${HORIZONTAL_PRODUCT_CARD_CLASSNAME} h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50`}
+                  style={{ minWidth: 0 }}
                 />
               ) : (
-                <div key={product.id} className={HORIZONTAL_PRODUCT_CARD_CLASSNAME}>
+                <div key={product.id} className={HORIZONTAL_PRODUCT_CARD_CLASSNAME} style={{ minWidth: 0 }}>
                   <GlobalCard
                     id={product.id}
                     isProd
@@ -319,6 +331,8 @@ const ProductReel = (props: ProductReelProps) => {
                     rating={product.rating}
                     href={`/product/${product.slug}`}
                     user={user}
+                    isGuest={isGuest}
+                    guestCurrency={guestCurrency}
                     buybtn
                     creator={resolveCreatorData(product)}
                     createdAt={product.createdAt}
@@ -356,7 +370,7 @@ const ProductReel = (props: ProductReelProps) => {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full min-w-0 sm:px-0 place-items-center sm:place-items-start">
             {productsToRender.map((product, i) =>
               !product ? (
-                <div key={`placeholder-${i}`} className="h-[350px] w-full bg-secondary/20 animate-pulse rounded-lg" />
+                <div key={`placeholder-${i}`} className="h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50" />
               ) : (
                 <GlobalCard
                   key={product.id}
@@ -375,6 +389,8 @@ const ProductReel = (props: ProductReelProps) => {
                   rating={product.rating}
                   href={`/product/${product.slug}`}
                   user={user}
+                  isGuest={isGuest}
+                  guestCurrency={guestCurrency}
                   buybtn
                   creator={resolveCreatorData(product)}
                   createdAt={product.createdAt}
@@ -389,7 +405,7 @@ const ProductReel = (props: ProductReelProps) => {
 
             {paginate && isLoading && page > 1 && (
               Array.from({ length: 4 }).map((_, i) => (
-                <div key={`skeleton-grid-${i}`} className="h-[350px] w-full bg-secondary/20 animate-pulse rounded-lg" />
+                <div key={`skeleton-grid-${i}`} className="h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50" />
               ))
             )}
 

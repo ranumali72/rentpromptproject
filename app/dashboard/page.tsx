@@ -105,7 +105,7 @@ const CardData = [
     title: "Create Bounty",
     description: "Set up bounties and reward users for contributions.",
     Icon: "Speaker",
-    href: "/dashboard/bounty/create",
+    href: "/dashboard/bounty/create?mode=manual",
     disabled: false,
   },
 ];

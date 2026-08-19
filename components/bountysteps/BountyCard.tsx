@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { joulesAsUSD } from '@/lib/utils/joulesAsUSD'
+import { richTextToPlainText } from '@/lib/utils/richText'
 import { Users, Clock, Tag, Star } from 'lucide-react'
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -29,17 +30,21 @@ function timeAgo(dateStr: string): string {
   return 'Today'
 }
 
-function getStatusConfig(status: string, isExpired: boolean) {
-  if (isExpired && status !== 'completed') {
-    return { label: 'Expired', cls: 'bg-muted/60 text-muted-foreground border-border/60', dot: 'bg-muted-foreground/50', bar: 'bg-muted-foreground/20' }
-  }
+// `status` here is the CORRECTED lifecycle label the backend already derived
+// (computeEffectiveBountyState via getAllBounty.ts/top.ts) — trust it directly rather than
+// re-deriving "expired" locally from completionDate alone, which can't see a refund-halted
+// or nobody-ever-hired bounty (closed for reasons unrelated to the deadline).
+function getStatusConfig(status: string) {
   const map: Record<string, { label: string; cls: string; dot: string; bar: string }> = {
-    approved:  { label: 'Live',     cls: 'bg-primary/10 text-primary border-primary/25',             dot: 'bg-primary',              bar: 'bg-primary' },
-    completed: { label: 'Closed',   cls: 'bg-secondary text-secondary-foreground border-border',     dot: 'bg-secondary-foreground/50', bar: 'bg-secondary-foreground/40' },
-    pending:   { label: 'Draft',    cls: 'bg-muted/80 text-muted-foreground border-border',          dot: 'bg-muted-foreground/30',  bar: 'bg-muted-foreground/20' },
-    denied:    { label: 'Rejected', cls: 'bg-destructive/10 text-destructive border-destructive/25', dot: 'bg-destructive',          bar: 'bg-destructive' },
+    open:        { label: 'Live',        cls: 'bg-status-info/15 text-status-info border-status-info/30 shadow-sm shadow-status-info/20',       dot: 'bg-status-info animate-pulse',    bar: 'bg-status-info' },
+    in_progress: { label: 'In Progress', cls: 'bg-status-warning/15 text-status-warning border-status-warning/30 shadow-sm shadow-status-warning/20', dot: 'bg-status-warning animate-pulse', bar: 'bg-status-warning' },
+    completed:   { label: 'Completed',   cls: 'bg-status-success/15 text-status-success border-status-success/30 shadow-sm shadow-status-success/20', dot: 'bg-status-success',              bar: 'bg-status-success' },
+    pending:     { label: 'Draft',       cls: 'bg-muted/80 text-muted-foreground border-border',          dot: 'bg-muted-foreground/30',     bar: 'bg-muted-foreground/20' },
+    denied:      { label: 'Rejected',    cls: 'bg-status-danger/15 text-status-danger border-status-danger/30 shadow-sm shadow-status-danger/20', dot: 'bg-status-danger',                  bar: 'bg-status-danger' },
+    expired:     { label: 'Expired',     cls: 'bg-muted/60 text-muted-foreground border-border/60',       dot: 'bg-muted-foreground/50',     bar: 'bg-muted-foreground/20' },
+    suspended:   { label: 'Suspended',   cls: 'bg-status-danger/15 text-status-danger border-status-danger/30 shadow-sm shadow-status-danger/20', dot: 'bg-status-danger',                  bar: 'bg-status-danger' },
   }
-  return map[status] ?? { label: 'Open', cls: 'bg-primary/10 text-primary border-primary/25', dot: 'bg-primary', bar: 'bg-primary' }
+  return map[status] ?? { label: 'Open', cls: 'bg-status-info/15 text-status-info border-status-info/30 shadow-sm shadow-status-info/20', dot: 'bg-status-info animate-pulse', bar: 'bg-status-info' }
 }
 
 // ── Props ─────────────────────────────────────────────────────────────────────
@@ -64,12 +69,13 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
   const isCompleted = bounty?.status === 'completed'
 
   const statusCfg = useMemo(
-    () => getStatusConfig(bounty?.status || 'approved', isExpired),
-    [bounty?.status, isExpired],
+    () => getStatusConfig(bounty?.status || 'open'),
+    [bounty?.status],
   )
 
   const preview = useMemo(() => {
-    const clean = stripMarkdown(bounty?.content || '')
+    // Descriptions may be rich-text HTML or older plain/markdown text — flatten either.
+    const clean = richTextToPlainText(bounty?.content) || stripMarkdown(bounty?.content || '')
     return clean.length > 150 ? clean.slice(0, 150) + '…' : clean || 'No description provided.'
   }, [bounty?.content])
 

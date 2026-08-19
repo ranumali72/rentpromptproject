@@ -16,7 +16,8 @@ const CACHE_KEY = "rp_guest_country";
  *
  * Only runs when `enabled` is true (i.e. for guests). Logged-in users keep the
  * Joule price and never trigger detection. Returns `null` until resolved; the
- * caller treats `null` as "outside India" (USD).
+ * caller treats `null` as "India" (INR) so guests default to INR until IP
+ * tracking confirms otherwise.
  */
 export function useGuestCountry(
   enabled: boolean,

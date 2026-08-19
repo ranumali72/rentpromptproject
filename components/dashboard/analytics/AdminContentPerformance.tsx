@@ -6,6 +6,7 @@ import { ShoppingCart, Zap, Cpu, ArrowRight, Image, Info, Box, Terminal, Graduat
 import Link from 'next/link'
 import { AiGamesAnalytics } from './AiGamesAnalytics'
 import { BountyAnalyticsAdmin } from './BountyAnalyticsAdmin'
+import { BountyDisputeQueue } from './BountyDisputeQueue'
 import {
     Tooltip,
     TooltipContent,
@@ -228,7 +229,8 @@ export const AdminContentPerformance = ({ stats, dateRange }: { stats?: AdminSta
                 <TabsContent value="ai-games" className="animate-in fade-in-50 mt-0">
                     <AiGamesAnalytics dateRange={dateRange} />
                 </TabsContent>
-                <TabsContent value="bounties" className="animate-in fade-in-50 mt-0">
+                <TabsContent value="bounties" className="animate-in fade-in-50 mt-0 space-y-4">
+                    <BountyDisputeQueue />
                     <BountyAnalyticsAdmin dateRange={dateRange} />
                 </TabsContent>
             </Tabs>

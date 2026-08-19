@@ -299,7 +299,7 @@ export default function RootLayout({
         {process.env.SERVER_ENV === "prod" && <PostHogProvider userId={user?.id} />}
 
         <TopLoadingBar />
-        <CoinBalanceProvider initialBalance={user?.coinBalance ?? null}>
+        <CoinBalanceProvider initialBalance={user?.coinBalance ?? null} initialNonWithdrawableBalance={(user as any)?.nonWithdrawableBalance ?? null}>
           <Providers initialUser={user}>
             <LayoutWrapper user={user}>
               {children}

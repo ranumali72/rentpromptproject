@@ -92,6 +92,10 @@ module.exports = {
           DEFAULT: "hsl(var(--status-warning) / <alpha-value>)",
           fg: "hsl(var(--status-warning-fg) / <alpha-value>)",
         },
+        "status-info": {
+          DEFAULT: "hsl(var(--status-info) / <alpha-value>)",
+          fg: "hsl(var(--status-info-fg) / <alpha-value>)",
+        },
         "status-danger": {
           DEFAULT: "hsl(var(--status-danger) / <alpha-value>)",
           fg: "hsl(var(--status-danger-fg) / <alpha-value>)",

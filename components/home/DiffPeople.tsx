@@ -254,7 +254,7 @@ const panelData = {
       "Unbiased conflict resolution protect your money"
     ],
     cta: { label: "Talk to our team →", className: "bg-gradient-to-tr from-violet-500 to-primary to-40% hover:bg-violet-500 text-white", href: "/business"},
-    cta2: { label: "Post your first bounty", href: "/dashboard/bounty/create" },
+    cta2: { label: "Post your first bounty", href: "/dashboard/bounty/create?mode=manual" },
     cardTitle: "Enterprise capabilities",
     cards: [
       { icon: Target,       title: "Post Bounties",             sub: "Define a task, set a reward, get deliverables",  color: "text-rose-400" },

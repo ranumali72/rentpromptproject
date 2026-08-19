@@ -56,6 +56,7 @@ export default function ProductMultiStepForm() {
   const { user } = useUser();
   const [formData, setFormData] = useState({
     name: "",
+    tagline: "",
     description: "",
     generationType: "",
     generationModel: null,
@@ -128,6 +129,7 @@ export default function ProductMultiStepForm() {
               listingCategory: product.listingCategory || "",
               slug: product.slug || "",
               name: product.name || "",
+              tagline: product.tagline || "",
               generationType: product.generationType,
               generationModel: product.generationModel,
               description: product.description || "",
