@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, X, Star } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, X, Star, ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { calculateRating } from "@/lib/utils";
@@ -13,7 +13,7 @@ import ScrollAnimations from "./ScrollAnimations";
 import { getRelativeTime } from "@/lib/getRelativeTime";
 import { CheckCircleIcon } from "@heroicons/react/outline";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
-import { BackButton } from "./ui/helper/backbutton";
+
 import dynamic from "next/dynamic";
 import { useTrackView } from "@/app/hooks/use-track-view";
 import { metaViewContent } from "@/lib/analytics";
@@ -277,10 +277,13 @@ const ProductDetailsClient = ({
       />
       <div className="flex flex-col pt-20 mx-auto max-w-7xl md:pt-24 overflow-hidden">
         <div className="px-4 sm:px-6 ">
-          <BackButton
-            className="mb-0 sm:mb-2"
-            fallbackUrl="/marketplace?displayProducts=true"
-          />
+          <Link
+            href="/marketplace?displayProducts=true"
+            className="inline-flex items-center gap-1.5 py-1 text-muted-foreground hover:text-foreground transition-colors duration-200 mb-0 sm:mb-2"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span className="font-medium text-sm">Back to Marketplace</span>
+          </Link>
         </div>
         <div className="min-h-screen bg-background ">
           {/* Hero Section */}
@@ -297,7 +300,6 @@ const ProductDetailsClient = ({
                           selectedIndex={selectedImageIndex}
                           onImageClick={(index) => {
                             setSelectedImageIndex(index);
-                            setIsFullImageOpen(true);
                           }}
                         />
                       </div>
@@ -367,7 +369,7 @@ const ProductDetailsClient = ({
                           </div>
 
                           <div
-                            className="px-3 py-1 bg-accent text-accent-foreground rounded-full text-xs sm:text-sm font-medium w-fit max-w-full sm:max-w-[260px] leading-tight shrink-0 text-center truncate"
+                            className="hidden md:block px-3 py-1 bg-accent text-accent-foreground rounded-full text-xs sm:text-sm font-medium w-fit max-w-full sm:max-w-[260px] leading-tight shrink-0 text-center truncate"
                             title={primaryCategory}
                           >
                             {primaryCategory}

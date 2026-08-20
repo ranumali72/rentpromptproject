@@ -11,6 +11,7 @@ interface BuyNowProductWrapperProps {
   size?: BuyNowButtonSize;
   className?: string;
   icon?: Boolean;
+  mobileLabel?: string;
 }
 
 const BuyNowProductWrapper = ({
@@ -19,6 +20,7 @@ const BuyNowProductWrapper = ({
   size = "lg",
   className,
   icon,
+  mobileLabel,
 }: BuyNowProductWrapperProps) => {
   return (
     <BuyNowProducts
@@ -27,6 +29,7 @@ const BuyNowProductWrapper = ({
       size={size}
       className={className}
       icon
+      mobileLabel={mobileLabel}
     />
   );
 };

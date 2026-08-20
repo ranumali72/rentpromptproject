@@ -323,7 +323,7 @@ const Navbar = ({ user: serverUser }) => {
               animate="animate"
               exit="exit"
               transition={{ duration: 0.1 }}
-              className={`fixed "top-[60px]" left-0 w-full bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50 overflow-y-auto whitespace-nowrap no-scrollbar`}
+              className={`fixed top-[60px] left-0 w-full h-[calc(100dvh-60px)] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50 overflow-y-auto whitespace-nowrap no-scrollbar`}
             >
               <ul className="text-lg space-y-6 px-4 py-6 mb-10">
                 {/* Home - Always visible */}

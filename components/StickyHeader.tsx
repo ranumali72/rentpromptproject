@@ -90,8 +90,36 @@ const StickyHeader = ({
   }, [isInitiallyLiked]);
   if (!isSticky) return null;
 
+  // Build the price label to embed inside the mobile Buy Now button
+  const mobilePriceLabel = (() => {
+    const hasDiscount =
+      typeof product?.discountedPrice === "number" &&
+      product.discountedPrice >= 0 &&
+      product.discountedPrice < (product?.price || 0);
+    const effectivePrice = hasDiscount
+      ? product!.discountedPrice!
+      : displayPrice;
+
+    if (Number(effectivePrice ?? 0) === 0) return "FREE";
+    if (showGuestPrice)
+      return formatGuestPrice(effectivePrice!, guestCurrency!);
+    return `₹${Number(effectivePrice).toLocaleString()}`;
+  })();
+
   return (
     <header className="fixed inset-x-0 bottom-0 z-50 w-full bg-[hsl(var(--background))] backdrop-blur-md md:top-0 md:bottom-auto">
+      <style jsx global>{`
+        @keyframes shake {
+          0%, 90%, 100% { transform: rotate(0deg); }
+          92% { transform: rotate(3deg); }
+          94% { transform: rotate(-3deg); }
+          96% { transform: rotate(3deg); }
+          98% { transform: rotate(-3deg); }
+        }
+        .btn-shake {
+          animation: shake 3s infinite;
+        }
+      `}</style>
       <div
         className={`${
           isScrolled ? "md:py-3 py-2.5" : "md:py-4 py-3"
@@ -104,8 +132,29 @@ const StickyHeader = ({
         md:border-b md:border-t-0 md:rounded-t-none md:rounded-b-[var(--radius)]
         `}
       >
-        {/* Right side - Desktop & Mobile combined */}
-        <div className="flex items-center justify-between gap-2 sm:gap-3 w-full min-h-[52px] sm:min-h-[64px]">
+        {/* ── Mobile: full-width Buy Now button with price ── */}
+        <div className="md:hidden flex items-center w-full min-h-[52px]">
+          {showBuy && product ? (
+            <BuyNowProductWrapper
+              product={product}
+              user={buyer ?? null}
+              size="xl"
+              className="btn-shake w-full"
+              mobileLabel={`Buy Now - ${mobilePriceLabel}`}
+            />
+          ) : (
+            <BuyNowProductWrapper
+              product={product}
+              user={buyer ?? null}
+              size="xl"
+              className="btn-shake w-full"
+              mobileLabel={`Buy Now - ${mobilePriceLabel}`}
+            />
+          )}
+        </div>
+
+        {/* ── Desktop: original layout with image, name, price, actions ── */}
+        <div className="hidden md:flex items-center justify-between gap-2 sm:gap-3 w-full min-h-[52px] sm:min-h-[64px]">
           <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0">
             <div className="relative flex-shrink-0 w-9 h-9 sm:w-12 sm:h-12 bg-accent rounded-lg overflow-hidden">
               {productImage && (
@@ -175,8 +224,7 @@ const StickyHeader = ({
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-2 flex-shrink-0">
-            {/* Like & Share are desktop-only; on mobile the docked header keeps
-                just the Buy Now action to save space. */}
+            {/* Like & Share are desktop-only */}
             <div className="hidden md:flex items-center gap-2">
               <ProductLikeButton
                 productId={productId}
