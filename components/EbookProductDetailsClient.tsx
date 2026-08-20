@@ -784,8 +784,7 @@ const EbookProductDetailsClient = ({
                     <span className="text-sm font-medium text-muted-foreground">No ratings yet</span>
                   )}
                 </div>
-                {/* Border-l only from sm: — on a wrapped mobile row it'd show as a stray floating line. */}
-                <div className="flex items-center gap-2 sm:gap-4 sm:border-l sm:border-border sm:pl-6">
+                <div className="flex items-center gap-2">
                   <ProductLikeButton
                     productId={product.id}
                     initialLikes={likeCount}

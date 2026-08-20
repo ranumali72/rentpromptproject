@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { useUser } from "@/app/context/UserContext";
 import { setCachedLike, setCachedLikeCount } from "@/hooks/useMyLikes";
 import { track } from "@/lib/analytics";
+import { cn } from "@/lib/utils";
 
 interface LikeButtonProps {
   productId: string;
@@ -14,6 +15,7 @@ interface LikeButtonProps {
   isInitiallyLiked: boolean;
   userId: string | null;
   onLikeChange?: (likeCount: number, isLiked: boolean) => void;
+  className?: string;
 }
 
 const LikeButton = ({
@@ -22,6 +24,7 @@ const LikeButton = ({
   isInitiallyLiked,
   userId,
   onLikeChange,
+  className,
 }: LikeButtonProps) => {
   const [likes, setLikes] = useState(initialLikes);
   const [isLike, setIsLike] = useState(isInitiallyLiked);
@@ -99,17 +102,21 @@ const LikeButton = ({
   return (
     <div
       data-nprogress-disable
-      className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border bg-transparent px-4 sm:h-9 sm:px-3 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 cursor-pointer"
+      className={cn(
+        "inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-border bg-transparent px-3 text-sm font-medium transition hover:border-primary/60 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 cursor-pointer select-none",
+        className
+      )}
       onClick={handleLikeClick}
     >
       <Heart
         data-nprogress-disable
-        className={`h-4 w-4 sm:h-5 sm:w-5 ${isLike ? "fill-red-500 text-red-500" : "text-muted-foreground"
-          } ${loading ? "animate-pulse" : ""}`}
+        className={`h-4 w-4 shrink-0 ${
+          isLike ? "fill-red-500 text-red-500" : "text-muted-foreground"
+        } ${loading ? "animate-pulse" : ""}`}
       />
-      <p className="text-base font-semibold text-foreground sm:text-sm">
+      <span className="text-sm font-semibold text-foreground">
         {likes}
-      </p>
+      </span>
     </div>
   );
 };

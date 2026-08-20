@@ -279,7 +279,7 @@ const ProductDetailsClient = ({
         <div className="px-4 sm:px-6 ">
           <Link
             href="/marketplace?displayProducts=true"
-            className="inline-flex items-center gap-1.5 py-1 text-muted-foreground hover:text-foreground transition-colors duration-200 mb-0 sm:mb-2"
+            className="inline-flex items-center  py-1 text-muted-foreground hover:text-foreground transition-colors duration-200 mb-0 sm:mb-2"
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="font-medium text-sm">Back to Marketplace</span>
@@ -535,18 +535,31 @@ const ProductDetailsClient = ({
                         What&apos;s included:
                       </h3>
                       <ul className="space-y-2 text-muted-foreground">
-                        <li className="flex items-center gap-2">
-                          <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
-                          <span>Full access to all features</span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
-                          <span>Lifetime updates</span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
-                          <span>24/7 support</span>
-                        </li>
+                        {Array.isArray(productAny?.whatsInside) && productAny.whatsInside.some((i: any) => i?.item) ? (
+                          (productAny.whatsInside as { item?: string; id?: string }[])
+                            .filter((i) => i?.item)
+                            .map((entry, idx) => (
+                              <li key={entry.id ?? idx} className="flex items-center gap-2">
+                                <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
+                                <span>{entry.item}</span>
+                              </li>
+                            ))
+                        ) : (
+                          <>
+                            <li className="flex items-center gap-2">
+                              <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
+                              <span>Full access to all features</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                              <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
+                              <span>Lifetime updates</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                              <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
+                              <span>24/7 support</span>
+                            </li>
+                          </>
+                        )}
                       </ul>
                     </div>
                   </div>
@@ -667,6 +680,19 @@ const ProductDetailsClient = ({
                     Product Details
                   </h3>
                   <dl className="mt-4 space-y-3 text-sm text-muted-foreground">
+                    {userName && (
+                      <div className="flex justify-between">
+                        <dt>Creator:</dt>
+                        <dd className="ml-1">
+                          <Link
+                            href={`/users/${userName}`}
+                            className="text-primary hover:underline font-medium"
+                          >
+                            @{userName}
+                          </Link>
+                        </dd>
+                      </div>
+                    )}
                     <div className="flex justify-between">
                       <dt>Category:</dt>
                       <dd className="text-foreground font-medium uppercase ml-1">

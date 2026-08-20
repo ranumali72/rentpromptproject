@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Share2, X, Link2, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import {
   FaSquareXTwitter,
   FaLinkedin,
@@ -20,6 +21,9 @@ interface ShareButtonProps {
   headerText?: string;
   /** Text prepended to the title in social share links. Defaults to "Check out:". */
   shareText?: string;
+  className?: string;
+  /** Whether to show the text label on mobile screens. Defaults to false (icon-only on mobile). */
+  showTextOnMobile?: boolean;
 }
 
 // ─── Social Options Config ─────────────────────────────────────────────────────
@@ -138,6 +142,8 @@ const ShareButton = ({
   label = "Share",
   headerText = "Share",
   shareText = "Check out:",
+  className,
+  showTextOnMobile = false,
 }: ShareButtonProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -170,8 +176,8 @@ const ShareButton = ({
     const handleGlobalClose = (e: CustomEvent) => {
       if (e.detail !== idRef.current) setIsOpen(false);
     };
-    window.addEventListener("closeAllSharePopups", handleGlobalClose as EventListener);
-    return () => window.removeEventListener("closeAllSharePopups", handleGlobalClose as EventListener);
+    window.addEventListener("closeAllSharePopups" as any, handleGlobalClose);
+    return () => window.removeEventListener("closeAllSharePopups" as any, handleGlobalClose);
   }, []);
 
   useEffect(() => {
@@ -260,10 +266,15 @@ const ShareButton = ({
         aria-expanded={isOpen}
         aria-haspopup="true"
         aria-label={label}
-        className="inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-4 py-2 sm:px-3 sm:py-1.5 transition-all duration-200 hover:border-primary/60 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        className={cn(
+          "inline-flex h-9 w-9 sm:w-auto items-center justify-center gap-1.5 rounded-full border border-border bg-transparent p-0 sm:px-3 transition-all duration-200 hover:border-primary/60 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 cursor-pointer select-none",
+          className
+        )}
       >
-        <Share2 className="h-4 w-4" />
-        <span className="text-sm font-medium">{label}</span>
+        <Share2 className="h-4 w-4 shrink-0" />
+        <span className={cn("text-sm font-medium", showTextOnMobile ? "inline" : "hidden sm:inline")}>
+          {label}
+        </span>
       </button>
 
       {isOpen && (
