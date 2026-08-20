@@ -223,8 +223,8 @@ export const Step2 = ({
   );
   const [productCategories, setProductCategories] = useState([]);
 
-  // eBook-only storefront extras: "What's inside" bullets and "for you"
-  // qualifiers. Each is a short-text array on the backend ({item}[] /
+  // "What's inside" bullets (all products) and "for you" qualifiers
+  // (eBook-only). Each is a short-text array on the backend ({item}[] /
   // {text}[]) — these hold the text currently being typed into each list's
   // "add" input before it's committed to formData.
   const [whatsInsideDraft, setWhatsInsideDraft] = useState("");
@@ -1711,41 +1711,49 @@ export const Step2 = ({
           </div>
         </section>
 
-        {/* SECTION 4: Premium eBook Listing (Optional but Highly Recommended) */}
-        {formData.listingCategory === "e-book" && (
+        {/* SECTION 4: Storefront Extras — "What You'll Get" is available for every
+            product (it's what the product page's "What's included" list renders
+            from); the preview file and "Who is this for?" qualifiers stay eBook-only
+            since only the eBook detail page consumes them. */}
+        {(() => {
+          const isEbook = formData.listingCategory === "e-book";
+          const completedCount = [
+            !isEbook || !!formData.preview_file,
+            !!(formData.whatsInside?.length > 0),
+            !isEbook || !!(formData.qualifiers?.forYou?.length > 0),
+          ].filter(Boolean).length;
+          const totalCount = isEbook ? 3 : 1;
+          return (
           <section className="bg-white/[0.02] p-6 md:p-8 rounded-[2rem] border border-white/5 shadow-2xl relative overflow-hidden backdrop-blur-xl group mt-8">
             <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-violet-400 to-fuchsia-500/50" />
             <div className="flex items-center justify-between mb-4 flex-wrap gap-4">
               <h3 className="text-xl font-black text-white flex items-center gap-3 tracking-wide uppercase">
-                <BookOpen className="w-5 h-5 text-violet-400" /> Help Buyers Decide
+                {isEbook ? (
+                  <BookOpen className="w-5 h-5 text-violet-400" />
+                ) : (
+                  <ListChecks className="w-5 h-5 text-violet-400" />
+                )} Help Buyers Decide
               </h3>
               <div className="flex items-center gap-2">
                 <div className="h-2 w-24 bg-white/10 rounded-full overflow-hidden">
-                  <div 
-                    className="h-full bg-violet-500 transition-all duration-300" 
-                    style={{ width: `${([
-                      !!formData.preview_file,
-                      !!(formData.whatsInside?.length > 0),
-                      !!(formData.qualifiers?.forYou?.length > 0)
-                    ].filter(Boolean).length / 3) * 100}%` }}
+                  <div
+                    className="h-full bg-violet-500 transition-all duration-300"
+                    style={{ width: `${(completedCount / totalCount) * 100}%` }}
                   />
                 </div>
                 <span className="text-xs font-bold text-violet-400">
-                  {[
-                    !!formData.preview_file,
-                    !!(formData.whatsInside?.length > 0),
-                    !!(formData.qualifiers?.forYou?.length > 0)
-                  ].filter(Boolean).length}/3 Completed
+                  {completedCount}/{totalCount} Completed
                 </span>
               </div>
             </div>
-            
+
             <p className="text-sm text-white/50 mb-8 font-medium max-w-2xl leading-relaxed break-words whitespace-normal w-full">
-              Add a few details to help buyers understand your eBook before purchasing. <strong className="text-white/80">Optional.</strong>
+              Add a few details to help buyers understand your {isEbook ? "eBook" : "product"} before purchasing. <strong className="text-white/80">Optional.</strong>
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-8 relative z-10">
               {/* PREVIEW FILE */}
+              {isEbook && (
               <div className="md:col-span-2 group min-w-0">
                 <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-2 flex-wrap">
                   Free Preview File (Optional)
@@ -1867,16 +1875,17 @@ export const Step2 = ({
                   </motion.div>
                 )}
               </div>
+              )}
 
               {/* WHATS INSIDE */}
-              <div className="md:col-span-2 group min-w-0 border-t border-white/10 pt-8 mt-2">
+              <div className={`md:col-span-2 group min-w-0 ${isEbook ? "border-t border-white/10 pt-8 mt-2" : ""}`}>
                 <div className="flex flex-col md:flex-row gap-8">
                   <div className="flex-1 min-w-0 w-full">
                     <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-2 flex-wrap">
                       What You'll Get
                     </label>
                     <p className="text-xs text-white/40 mb-4 leading-relaxed break-words whitespace-normal w-full">
-                      Highlight 3-4 things buyers will get from this eBook.
+                      Highlight 3-4 things buyers will get from this {isEbook ? "eBook" : "product"}.
                     </p>
                     
                     {renderChipList(formData.whatsInside, removeWhatsInsideItem, "", "violet")}
@@ -1906,6 +1915,7 @@ export const Step2 = ({
                   </div>
                   
                   {/* FOR YOU IF */}
+                  {isEbook && (
                   <div className="flex-1 min-w-0 w-full">
                     <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-2 flex-wrap">
                       Who is this for?
@@ -1939,11 +1949,13 @@ export const Step2 = ({
                       </button>
                     </div>
                   </div>
+                  )}
                 </div>
               </div>
             </div>
           </section>
-        )}
+          );
+        })()}
       </div>
     </motion.div>
   );
