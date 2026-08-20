@@ -404,6 +404,10 @@ const EbookProductDetailsClient = ({
 
   const [isTitleExpanded, setIsTitleExpanded] = useState(false);
   const isTitleTooLong = (product?.name?.length ?? 0) > 55;
+  const displayTitle = capitalizeFirstLetter(product?.name);
+  const truncatedTitle = isTitleTooLong
+    ? `${displayTitle.slice(0, 55).replace(/\s+\S*$/, "")}…`
+    : displayTitle;
 
   const isGuest = !user;
   const visitorCountry = useGuestCountry(isGuest, guestCountry);
@@ -699,17 +703,13 @@ const EbookProductDetailsClient = ({
                 </div>
               )}
 
-              {/* Title: line-clamp is a safety net for titles saved before the 55-char cap was added.
-                  The "Show full title" button is the mobile-reachable equivalent of the hover
-                  tooltip below — only rendered when the title is actually over the cap. */}
+              {/* Title truncated to a string, not CSS line-clamp — line-clamp's per-line clipping cut descenders at this size/weight. */}
               <div className="mb-6">
                 <h1
-                  className={`text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight text-foreground [text-wrap:balance] ${
-                    isTitleExpanded ? "" : "line-clamp-2"
-                  }`}
-                  title={capitalizeFirstLetter(product?.name)}
+                  className="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.4] tracking-tight text-foreground [text-wrap:balance] pb-1"
+                  title={displayTitle}
                 >
-                  {capitalizeFirstLetter(product?.name)}
+                  {isTitleExpanded ? displayTitle : truncatedTitle}
                 </h1>
                 {isTitleTooLong && (
                   <button
