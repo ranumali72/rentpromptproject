@@ -26,7 +26,7 @@ import {
   Play,
   Swords,
   LayoutGrid,
-  MoreHorizontal,
+  MoreVertical,
 } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -88,17 +88,6 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
   const [mounted, setMounted] = useState(false);
   const editInputRef = useRef<HTMLInputElement>(null);
 
-  // `chats` is a prop — sourced from a list endpoint that's fast precisely because it's
-  // sparse, and it isn't re-fetched after a share. Rather than plumbing a callback all
-  // the way up to refresh it, track "made public this session" locally and OR it into
-  // isPublic below, so a chat just shared here (or reopened in the mobile menu, which
-  // fully unmounts/remounts ChatShareButton on every close) skips ChatShareButton's
-  // publish round-trip on every later click instead of just the very first one.
-  const [locallyPublicIds, setLocallyPublicIds] = useState<Set<string>>(
-    new Set(),
-  );
-  const markLocallyPublic = (chatId: string) =>
-    setLocallyPublicIds((prev) => new Set(prev).add(chatId));
 
   useEffect(() => {
     setMounted(true);
@@ -630,68 +619,31 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                             {chat.title || "Untitled"}
                           </span>
 
-                          {/* Desktop — hover-revealed icon row */}
-                          <div className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 items-center gap-0.5 transition-opacity pl-14 bg-gradient-to-l from-accent from-60% to-transparent opacity-0 group-hover:opacity-100">
-                            <div
-                              className="shrink-0"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <ChatShareButton
-                                chatId={chat.id}
-                                title={chat.title}
-                                isPublic={chat.isPublic || locallyPublicIds.has(chat.id)}
-                                onShared={() => markLocallyPublic(chat.id)}
-                                variant="icon"
-                                triggerClassName="flex items-center justify-center h-6 w-6 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-                              />
-                            </div>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-6 w-6 shrink-0"
-                              onClick={(e) => handleStartEdit(chat, e)}
-                              title="Edit title"
-                            >
-                              <Pencil
-                                size={13}
-                                className="text-muted-foreground hover:text-foreground"
-                              />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-6 w-6 shrink-0"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setChatToDelete({
-                                  id: chat.id,
-                                  title: chat.title || "Untitled",
-                                });
-                              }}
-                              title="Delete chat"
-                            >
-                              <Trash2 size={13} className="text-destructive" />
-                            </Button>
-                          </div>
-
-                          {/* Mobile — single ⋯ trigger; the menu itself is portaled
-                              to <body> below (see note there) so it isn't at the
-                              mercy of this row's stacking order vs. its siblings */}
-                          <div className="md:hidden absolute right-0 top-1/2 -translate-y-1/2">
+                          {/* One trigger for both breakpoints — opens the portaled
+                              action menu below. Always visible on touch (no hover
+                              state to reveal it); hover-revealed on desktop so the
+                              list stays clean until you reach for a row. */}
+                          <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pl-8 bg-gradient-to-l from-accent from-60% to-transparent opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
                             <Button
                               variant="ghost"
                               size="icon"
                               className="h-7 w-7 shrink-0"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                const rect = e.currentTarget.getBoundingClientRect();
+                                const rect =
+                                  e.currentTarget.getBoundingClientRect();
                                 setActionMenu((prev) =>
-                                  prev?.chat.id === chat.id ? null : { chat, rect },
+                                  prev?.chat.id === chat.id
+                                    ? null
+                                    : { chat, rect },
                                 );
                               }}
                               title="More options"
                             >
-                              <MoreHorizontal size={16} className="text-muted-foreground" />
+                              <MoreVertical
+                                size={16}
+                                className="text-muted-foreground"
+                              />
                             </Button>
                           </div>
                         </div>
@@ -745,23 +697,6 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                 ),
               }}
             >
-              {/* Deliberately doesn't close this menu on click — ChatShareButton's own
-                  popup is a separate top-level portal (like this menu), so closing here
-                  would unmount it mid-flight and abort its publish step. Its own opaque
-                  backdrop covers this menu once open; closing that leaves this menu
-                  visible again, one extra tap to dismiss — an acceptable trade-off for
-                  not needing an open/close bridge between two independent portals. */}
-              <ChatShareButton
-                chatId={actionMenu.chat.id}
-                title={actionMenu.chat.title}
-                isPublic={
-                  actionMenu.chat.isPublic ||
-                  locallyPublicIds.has(actionMenu.chat.id)
-                }
-                onShared={() => markLocallyPublic(actionMenu.chat.id)}
-                label="Share"
-                triggerClassName="w-full flex items-center gap-2 px-3 py-2.5 text-sm text-foreground hover:bg-accent transition-colors text-left"
-              />
               <button
                 type="button"
                 className="w-full flex items-center gap-2 px-3 py-2.5 text-sm text-foreground hover:bg-accent transition-colors text-left"
@@ -773,6 +708,13 @@ export const MultiGenHistorySidebar: React.FC<MultiGenHistorySidebarProps> = ({
                 <Pencil size={14} />
                 Edit title
               </button>
+              {/* Opens ShareChatModal (z-[120]) which layers above this menu. */}
+              <ChatShareButton
+                chatId={actionMenu.chat.id}
+                title={actionMenu.chat.title}
+                label="Share"
+                triggerClassName="w-full flex items-center gap-2 px-3 py-2.5 text-sm text-foreground hover:bg-accent transition-colors text-left"
+              />
               <button
                 type="button"
                 className="w-full flex items-center gap-2 px-3 py-2.5 text-sm text-destructive hover:bg-accent transition-colors text-left"

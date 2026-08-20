@@ -364,6 +364,8 @@ export const MultiGenChatbot = ({
   const isCancelledRef = useRef(false); // Track if user cancelled generation
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
+  // Covers the window between the send click and isGenerating / navigation taking over.
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [checkUser, setCheckUser] = useState<any>(null);
   const { user: ctxUser, isLoadingUser } = useUser();
   const { requireAuth } = useAuthGuard();
@@ -371,7 +373,6 @@ export const MultiGenChatbot = ({
   // Chat History State
   const [chats, setChats] = useState<MultiGenChat[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
-  const [activeChatIsPublic, setActiveChatIsPublic] = useState(false);
   const [isLoadingChats, setIsLoadingChats] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -400,6 +401,9 @@ export const MultiGenChatbot = ({
   // held Enter key can fire it twice, producing two redirected navigations and, in turn,
   // two independent auto-gen effect runs (duplicate prompt bubble + duplicate request).
   const isRedirectingToChatRef = useRef(false);
+  // True only for the /generate → /generate/ai-chat hand-off, so the send button's
+  // spinner survives until this component unmounts with the page.
+  const navigatingToChatRef = useRef(false);
   const intendedModelSlugRef = useRef<string | null>(null);
   const pendingRedirectSettingsRef = useRef<Record<string, any> | null>(null);
 
@@ -501,7 +505,6 @@ export const MultiGenChatbot = ({
           if (chat) {
             setActiveChatId(chat.id);
             setMessages(chat.messages || []);
-            setActiveChatIsPublic(!!chat.isPublic);
           }
         } catch (err) {
           console.error("Failed to load initial chat:", err);
@@ -834,7 +837,6 @@ export const MultiGenChatbot = ({
     setActiveChatId(chat.id);
     // Optimistic set from list if available, otherwise sets to empty while loading
     setMessages(chat.messages || []);
-    setActiveChatIsPublic(!!chat.isPublic);
     setIsLoadingMessages(true);
 
     // Fetch full details to ensure all content (especially deep nested or large fields) matches
@@ -843,7 +845,6 @@ export const MultiGenChatbot = ({
       if (fullChat?.messages) {
         setMessages(fullChat.messages);
       }
-      setActiveChatIsPublic(!!fullChat?.isPublic);
     } catch (err) {
       console.error("Failed to fetch full chat details", err);
     } finally {
@@ -856,7 +857,6 @@ export const MultiGenChatbot = ({
 
   const handleNewChat = () => {
     setActiveChatId(null);
-    setActiveChatIsPublic(false);
     setMessages([]);
     setPrompt("");
     clearAllMedia();
@@ -3100,7 +3100,27 @@ export const MultiGenChatbot = ({
   // Use external prop control if provided, otherwise fallback to local message state
   const handleFullLayout = isChatActive;
 
+  // Immediate click feedback. runGenerateFlow has two very different tails: in-chat
+  // it hands off to handleGenerate (which flips isGenerating), but on /generate it
+  // router.push()es to /generate/ai-chat and returns — nothing ever set isGenerating,
+  // so the button sat completely inert for the whole client-side navigation and the
+  // click read as "didn't register". isSubmitting covers both gaps from the first tick.
   const handleGenerateWrapper = async () => {
+    if (isSubmitting) return;
+    navigatingToChatRef.current = false;
+    setIsSubmitting(true);
+    try {
+      await runGenerateFlow();
+    } finally {
+      // On the navigation path this component unmounts with the page — clearing here
+      // would blank the spinner mid-navigation, which is the exact dead air we're
+      // fixing. Every other path (validation reject, or handoff to isGenerating)
+      // releases it.
+      if (!navigatingToChatRef.current) setIsSubmitting(false);
+    }
+  };
+
+  const runGenerateFlow = async () => {
     if (isListening) stopListening();
     // Block generation if any upload is still in progress or has failed
     if (isAnyUploading) {
@@ -3285,6 +3305,9 @@ export const MultiGenChatbot = ({
         params.set("hasEndFrame", "true");
       }
 
+      // Keeps the send button's spinner alive across the navigation (see the note
+      // in handleGenerateWrapper) — this component unmounts with the page.
+      navigatingToChatRef.current = true;
       router.push(`/generate/ai-chat?${params.toString()}`);
       return;
     }
@@ -3344,6 +3367,7 @@ export const MultiGenChatbot = ({
     activeTab,
     setActiveTab,
     isGenerating,
+    isSubmitting,
     handleGenerateWrapper,
     handleStopGeneration,
     handleMagicPrompt,
@@ -3795,16 +3819,17 @@ export const MultiGenChatbot = ({
               </div>
             )}
 
-            {/* Share Button — top-right, mirrors Back button's styling */}
-            {handleFullLayout && checkUser?.id && activeChatId && (
+            {/* Share Button — top-right, mirrors Back button's styling.
+                Disabled mid-generation / mid-stream so a link can't be minted from a
+                half-written answer, and hidden entirely until there's a saved chat. */}
+            {handleFullLayout && checkUser?.id && activeChatId && messages.length > 0 && (
               <div className="absolute top-3 sm:top-4 right-3 sm:right-4 z-50 flex items-center gap-2">
                 {/* Mobile — icon only, matches the Menu/New Chat buttons on the left */}
                 <div className="sm:hidden">
                   <ChatShareButton
                     chatId={activeChatId}
                     title={chats.find((c) => c.id === activeChatId)?.title}
-                    isPublic={activeChatIsPublic}
-                    onShared={() => setActiveChatIsPublic(true)}
+                    disabled={isGenerating || isStreaming}
                     variant="icon"
                     triggerClassName="flex items-center justify-center w-9 h-9 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-xl transition-colors shadow-xl backdrop-blur-md border border-border/50"
                   />
@@ -3814,8 +3839,7 @@ export const MultiGenChatbot = ({
                   <ChatShareButton
                     chatId={activeChatId}
                     title={chats.find((c) => c.id === activeChatId)?.title}
-                    isPublic={activeChatIsPublic}
-                    onShared={() => setActiveChatIsPublic(true)}
+                    disabled={isGenerating || isStreaming}
                     label="Share"
                     triggerClassName="flex items-center gap-2 px-4 py-2 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-full text-sm font-medium transition-colors shadow-xl backdrop-blur-md border border-border/50"
                   />

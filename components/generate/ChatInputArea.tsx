@@ -58,6 +58,8 @@ interface ChatInputAreaProps {
   activeTab: GenerationType;
   setActiveTab: (tab: GenerationType) => void;
   isGenerating: boolean;
+  /** Send was clicked but generation/navigation hasn't taken over yet — show a spinner. */
+  isSubmitting?: boolean;
   handleGenerateWrapper: () => void;
   handleStopGeneration?: () => void;
   handleMagicPrompt: () => void;
@@ -370,6 +372,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   activeTab,
   setActiveTab,
   isGenerating,
+  isSubmitting = false,
   handleGenerateWrapper,
   handleStopGeneration,
   handleMagicPrompt,
@@ -2448,7 +2451,8 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                           !prompt.trim() ||
                           !selectedModel ||
                           isAnyUploading ||
-                          hasAnyFailed
+                          hasAnyFailed ||
+                          isSubmitting
                         }
                         className={cn(
                           "flex items-center justify-center w-8 h-8 rounded-full transition-[transform,box-shadow,filter] duration-75 active:duration-75 shrink-0",
@@ -2458,9 +2462,14 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                             hasAnyFailed
                             ? "bg-white/[0.04] text-white/20 border border-white/5 cursor-not-allowed"
                             : "bg-primary text-primary-foreground shadow-md shadow-primary/30 hover:shadow-primary/50 hover:brightness-110 active:scale-90 active:brightness-[0.82] active:shadow-none",
+                          isSubmitting && "cursor-wait",
                         )}
                       >
-                        <ArrowUp className="w-4 h-4" />
+                        {isSubmitting ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <ArrowUp className="w-4 h-4" />
+                        )}
                       </button>
                     </TooltipTrigger>
                     <TooltipContent side="top" sideOffset={8}>
@@ -3073,15 +3082,20 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                 ) : prompt.trim() ? (
                   <button
                     onClick={handleGenerateWrapper}
-                    disabled={isAnyUploading || hasAnyFailed}
+                    disabled={isAnyUploading || hasAnyFailed || isSubmitting}
                     className={cn(
                       "flex items-center justify-center w-12 h-12 rounded-full transition-[transform,box-shadow,filter] duration-75 active:duration-75 shrink-0 mb-0.5 mr-0.5 shadow-lg shadow-primary/25",
                       isAnyUploading || hasAnyFailed
                         ? "bg-white/10 text-white/30 cursor-not-allowed shadow-none"
                         : "bg-primary text-primary-foreground hover:brightness-110 active:scale-[0.88] active:brightness-[0.82] active:shadow-none",
+                      isSubmitting && "cursor-wait",
                     )}
                   >
-                    <ArrowUp className="w-7 h-7" />
+                    {isSubmitting ? (
+                      <Loader2 className="w-6 h-6 animate-spin" />
+                    ) : (
+                      <ArrowUp className="w-7 h-7" />
+                    )}
                   </button>
                 ) : (
                   <button
