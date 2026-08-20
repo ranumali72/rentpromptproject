@@ -18,6 +18,7 @@ import dynamic from "next/dynamic";
 import { useTrackView } from "@/app/hooks/use-track-view";
 import { metaViewContent } from "@/lib/analytics";
 import { useGuestCountry } from "@/app/hooks/use-guest-country";
+import { BackButton } from "./ui/helper/backbutton";
 import {
   formatGuestPrice,
   guestCurrencyForCountry,
@@ -275,21 +276,18 @@ const ProductDetailsClient = ({
         user={user}
         guestCurrency={guestCurrency}
       />
-      <div className="flex flex-col pt-20 mx-auto max-w-7xl md:pt-24 overflow-hidden">
-        <div className="px-4 sm:px-6 ">
-          <Link
-            href="/marketplace?displayProducts=true"
-            className="inline-flex items-center  py-1 text-muted-foreground hover:text-foreground transition-colors duration-200 mb-0 sm:mb-2"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="font-medium text-sm">Back to Marketplace</span>
-          </Link>
+      <div className="flex flex-col pt-20 sm:pt-20 md:pt-24 mx-auto max-w-7xl overflow-hidden">
+        <div className="px-4 sm:px-6 pb-3 sm:pb-5">
+          <BackButton
+            label="Back to Marketplace"
+            fallbackUrl="/marketplace?displayProducts=true"
+          />
         </div>
-        <div className="min-h-screen bg-background ">
+        <div className="min-h-screen bg-background">
           {/* Hero Section */}
 
           <div className="bg-card border-b border-border w-full">
-            <div className="mx-auto max-w-7xl px-4 sm:px-4 pb-10 ">
+            <div className="mx-auto max-w-7xl px-3 sm:px-4 pt-0 sm:pt-4 pb-10">
               {/* Combined Hero Section: image + product info inside a single wrapper */}
               <div className="flex flex-col lg:flex-row items-start gap-6 sm:gap-8 px-0 sm:px-4">
                 <div className="w-full lg:w-1/2">

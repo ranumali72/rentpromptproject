@@ -91,7 +91,7 @@ const StickyHeader = ({
   if (!isSticky) return null;
 
   // Build the price label to embed inside the mobile Buy Now button
-  const mobilePriceLabel = (() => {
+  const renderMobileLabel = () => {
     const hasDiscount =
       typeof product?.discountedPrice === "number" &&
       product.discountedPrice >= 0 &&
@@ -100,11 +100,23 @@ const StickyHeader = ({
       ? product!.discountedPrice!
       : displayPrice;
 
-    if (Number(effectivePrice ?? 0) === 0) return "FREE";
+    if (Number(effectivePrice ?? 0) === 0) return "Buy Now - FREE";
     if (showGuestPrice)
-      return formatGuestPrice(effectivePrice!, guestCurrency!);
-    return `₹${Number(effectivePrice).toLocaleString()}`;
-  })();
+      return `Buy Now - ${formatGuestPrice(effectivePrice!, guestCurrency!)}`;
+
+    return (
+      <span className="inline-flex items-center justify-center gap-1.5">
+        <span>Buy Now - {Number(effectivePrice).toLocaleString()}</span>
+        <Image
+          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+          alt="Coin"
+          width={18}
+          height={18}
+          className="inline-block shrink-0"
+        />
+      </span>
+    );
+  };
 
   return (
     <header className="fixed inset-x-0 bottom-0 z-50 w-full bg-[hsl(var(--background))] backdrop-blur-md md:top-0 md:bottom-auto">
@@ -134,23 +146,13 @@ const StickyHeader = ({
       >
         {/* ── Mobile: full-width Buy Now button with price ── */}
         <div className="md:hidden flex items-center w-full min-h-[52px]">
-          {showBuy && product ? (
-            <BuyNowProductWrapper
-              product={product}
-              user={buyer ?? null}
-              size="xl"
-              className="btn-shake w-full"
-              mobileLabel={`Buy Now - ${mobilePriceLabel}`}
-            />
-          ) : (
-            <BuyNowProductWrapper
-              product={product}
-              user={buyer ?? null}
-              size="xl"
-              className="btn-shake w-full"
-              mobileLabel={`Buy Now - ${mobilePriceLabel}`}
-            />
-          )}
+          <BuyNowProductWrapper
+            product={product}
+            user={buyer ?? null}
+            size="xl"
+            className="btn-shake w-full"
+            mobileLabel={renderMobileLabel()}
+          />
         </div>
 
         {/* ── Desktop: original layout with image, name, price, actions ── */}

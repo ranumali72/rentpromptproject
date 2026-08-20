@@ -29,7 +29,7 @@ interface BuyNowProductsProps {
   size?: BuyNowButtonSize;
   className?: string;
   icon?: Boolean;
-  mobileLabel?: string;
+  mobileLabel?: React.ReactNode;
 }
 interface Product {
   price?: number;

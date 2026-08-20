@@ -2,6 +2,7 @@
 
 import { Product, User } from "@/server/payload-types";
 import BuyNowProducts from "./BuyNowProducts";
+import React from "react";
 
 export type BuyNowButtonSize = "xl" | "lg" | "md" | "sm" | "fit";
 
@@ -11,7 +12,7 @@ interface BuyNowProductWrapperProps {
   size?: BuyNowButtonSize;
   className?: string;
   icon?: Boolean;
-  mobileLabel?: string;
+  mobileLabel?: React.ReactNode;
 }
 
 const BuyNowProductWrapper = ({

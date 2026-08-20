@@ -692,7 +692,11 @@ const EbookProductDetailsClient = ({
       <div className="bg-background text-foreground pt-12 pb-32">
         <div className="max-w-6xl mx-auto">
           <div className="px-4 sm:px-6 lg:px-8 py-6">
-            <BackButton className="mb-4" fallbackUrl="/marketplace?displayProducts=true" />
+            <BackButton
+              label="Back to Marketplace"
+              fallbackUrl="/marketplace?displayProducts=true"
+              className="mb-4"
+            />
 
             <div className="flex flex-col items-center max-w-4xl mx-auto text-center mt-8">
               
