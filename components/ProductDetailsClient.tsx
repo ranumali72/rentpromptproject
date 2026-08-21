@@ -277,22 +277,23 @@ const ProductDetailsClient = ({
         guestCurrency={guestCurrency}
       />
       <div className="flex flex-col pt-20 sm:pt-20 md:pt-24 mx-auto max-w-7xl overflow-hidden">
-        <div className="px-4 sm:px-6 pb-3 sm:pb-5">
+        <div className="px-4 sm:px-6 pb-0 sm:pb-5">
           <BackButton
             label="Back to Marketplace"
             fallbackUrl="/marketplace?displayProducts=true"
+            className="py-0 sm:py-1"
           />
         </div>
         <div className="min-h-screen bg-background">
           {/* Hero Section */}
 
           <div className="bg-card border-b border-border w-full">
-            <div className="mx-auto max-w-7xl px-3 sm:px-4 pt-0 sm:pt-4 pb-10">
+            <div className="mx-auto max-w-7xl px-3 sm:px-4 pt-0 sm:pt-4 pb-4 sm:pb-10">
               {/* Combined Hero Section: image + product info inside a single wrapper */}
-              <div className="flex flex-col lg:flex-row items-start gap-6 sm:gap-8 px-0 sm:px-4">
+              <div className="flex flex-col lg:flex-row items-start gap-3 sm:gap-8 px-0 sm:px-4">
                 <div className="w-full lg:w-1/2">
                     <div className="bg-background rounded-sm overflow-hidden shadow-lg">
-                      <div className="w-full max-w-full mx-auto aspect-square sm:max-w-[380px] sm:max-h-[380px] md:max-w-[440px] md:max-h-[440px] rounded-lg overflow-hidden bg-background shadow-lg">
+                      <div className="w-full max-w-full mx-auto aspect-[4/3] sm:aspect-square sm:max-w-[380px] sm:max-h-[380px] md:max-w-[440px] md:max-h-[440px] rounded-lg overflow-hidden bg-background shadow-lg">
                         <ImageSlider
                           urls={validUrls}
                           selectedIndex={selectedImageIndex}
@@ -304,13 +305,13 @@ const ProductDetailsClient = ({
                     </div>
 
                     {validUrls.length > 1 && (
-                      <div className="flex gap-3 justify-start items-center mt-2">
+                      <div className="flex gap-2 sm:gap-3 justify-start items-center mt-1.5 sm:mt-2">
                         {validUrls.slice(0, 4).map((url, i) => (
                           <div
                             key={i}
                             // type="button"
                             onClick={() => setSelectedImageIndex(i)}
-                            className={`w-16 h-16 bg-accent rounded overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 ${
+                            className={`w-12 h-12 sm:w-16 sm:h-16 bg-accent rounded overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 ${
                               selectedImageIndex === i
                                 ? "ring-2 ring-primary/20"
                                 : ""
@@ -329,10 +330,10 @@ const ProductDetailsClient = ({
                     )}
                   </div>
 
-                  <div className="lg:w-1/2 w-full space-y-6">
+                  <div className="lg:w-1/2 w-full space-y-3 sm:space-y-6">
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                       <div className="flex-1">
-                        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-2 text-[hsl(var(--card-foreground))]">
+                        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 sm:mb-2 text-[hsl(var(--card-foreground))]">
                           {capitalizeFirstLetter(product?.name)}
                         </h2>
                         <div className="mt-1 flex flex-col items-start gap-3 sm:mt-0 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4 sm:gap-y-2">
@@ -376,7 +377,7 @@ const ProductDetailsClient = ({
                       </div>
                     </div>
 
-                    <div className="space-y-4 my-2 sm:my-0">
+                    <div className="space-y-2 sm:space-y-4 my-0">
                       {/* Price + Like/Share row */}
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-1.5">
@@ -528,7 +529,7 @@ const ProductDetailsClient = ({
                       </div>
                     </div> */}
 
-                    <div className="space-y-2.5 rounded-xl border border-border/60 bg-background/40 p-4 sm:border-0 sm:bg-transparent sm:p-0">
+                    <div className="space-y-2 rounded-xl border border-border/60 bg-background/40 p-3 sm:border-0 sm:bg-transparent sm:p-0">
                       <h3 className="font-semibold text-foreground text-lg sm:text-xl">
                         What&apos;s included:
                       </h3>
