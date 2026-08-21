@@ -65,11 +65,12 @@ type RelatedProduct = {
   images?: { url?: string; sizes?: { thumbnail?: string; card?: string } }[];
 };
 
+
 const EBOOK_FAQS = [
   {
     question: "What format will I get?",
     answer:
-      "Ebooks are delivered as downloadable files you can access instantly once your purchase is confirmed.",
+      "Downloadable PDF, EPUB, or ZIP file — available instantly once your purchase is confirmed.",
   },
   {
     question: "How do I access my purchase?",
@@ -605,6 +606,34 @@ const EbookProductDetailsClient = ({
     setIsFullImageOpen(true);
   }, []);
 
+  // Rendered twice with different wrappers — its own rail row on desktop, folded into the
+  // Item details card on mobile — so the markup lives here instead of being duplicated below.
+  const creatorTag = (
+    <>
+      {userImage ? (
+        <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-accent border border-border shrink-0 shadow-sm">
+          <Image src={userImage} alt={userName || "Creator"} fill sizes="48px" className="object-cover" />
+        </div>
+      ) : (
+        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-primary/10 text-white flex items-center justify-center shrink-0 border border-primary/20 shadow-sm">
+          <PenTool className="w-4 h-4 sm:w-5 sm:h-5" />
+        </div>
+      )}
+      <div className="min-w-0 flex-1">
+        <span className="text-muted-foreground text-[10px] sm:text-[11px] font-black uppercase tracking-wider block mb-0.5">
+          Created by
+        </span>
+        <Link
+          href={`/users/${userName}`}
+          className="font-bold text-foreground hover:text-primary transition-colors hover:underline text-sm sm:text-base truncate block"
+          title={userName || "Anonymous"}
+        >
+          {userName || "Anonymous"}
+        </Link>
+      </div>
+    </>
+  );
+
   return (
     <>
       {isFullImageOpen && (
@@ -739,7 +768,7 @@ const EbookProductDetailsClient = ({
                 />
                 {validUrls.length > 1 && (
                   <div className="flex justify-center gap-2 items-center mt-4">
-                    {validUrls.slice(0, 4).map((url, i) => (
+                    {validUrls.slice(0, 5).map((url, i) => (
                       <div
                         key={i}
                         onClick={() => setSelectedImageIndex(i)}
@@ -817,33 +846,8 @@ const EbookProductDetailsClient = ({
                 
                 {/* Left Column: Main Reading Content */}
                 <div className="flex flex-col gap-10">
-                  
-                  {/* Creator Tag */}
-                  <div className="flex items-center gap-2.5 sm:gap-3">
-                    {userImage ? (
-                      <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-accent border border-border shrink-0 shadow-sm">
-                        <Image src={userImage} alt={userName || "Creator"} fill sizes="48px" className="object-cover" />
-                      </div>
-                    ) : (
-                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-primary/10 text-white flex items-center justify-center shrink-0 border border-primary/20 shadow-sm">
-                        <PenTool className="w-4 h-4 sm:w-5 sm:h-5" />
-                      </div>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <span className="text-muted-foreground text-[10px] sm:text-[11px] font-black uppercase tracking-wider block mb-0.5">
-                        Created by
-                      </span>
-                      <Link
-                        href={`/users/${userName}`}
-                        className="font-bold text-foreground hover:text-primary transition-colors hover:underline text-sm sm:text-base truncate block"
-                        title={userName || "Anonymous"}
-                      >
-                        {userName || "Anonymous"}
-                      </Link>
-                    </div>
-                  </div>
 
-                  {/* About */}
+                  {/* About — starts the left column; the creator tag now lives in the right column */}
                   {/* 72px matches TOP_OFFSET in BlogTableOfContents.tsx — the codebase's existing "clear the sticky header" value */}
                   <div id="about-ebook" className="scroll-mt-[72px]">
                     <h3 className="text-lg font-semibold text-foreground mb-3">About this eBook</h3>
@@ -899,12 +903,22 @@ const EbookProductDetailsClient = ({
                   )}
                 </div>
 
-                {/* Right Column: Details & TrustBlock */}
+                {/* Right Column: Creator, Details & TrustBlock */}
                 <div className="flex flex-col gap-8 mt-10 lg:mt-0">
+                  {/* Desktop only — unbordered, since a lone attribution row in card chrome reads as an empty stub next to the dense panel below. */}
+                  <div className="hidden lg:flex items-center gap-2.5 sm:gap-3">
+                    {creatorTag}
+                  </div>
+
                   {/* Product details */}
                   <div className="bg-card rounded-lg border border-border p-6">
                     <h3 className="text-lg font-semibold text-foreground mb-4">Item details</h3>
-                    
+
+                    {/* Mobile only — the rail stacks below the content there, so the creator rides inside this card instead of floating above it. */}
+                    <div className="flex lg:hidden items-center gap-2.5 sm:gap-3 pb-5 mb-5 border-b border-border">
+                      {creatorTag}
+                    </div>
+
                     <h4 className="font-semibold text-foreground text-sm mb-3">Highlights</h4>
                     <ul className="space-y-3 text-sm text-muted-foreground mb-6">
                       <li className="flex items-center gap-3">
