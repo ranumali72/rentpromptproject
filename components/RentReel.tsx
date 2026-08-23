@@ -10,6 +10,9 @@ import { cn } from "@/lib/utils";
 
 import GlobalCard from "@/app/card"; // New global card component
 import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
+import { useUser } from "@/app/context/UserContext";
+import { useGuestCountry } from "@/app/hooks/use-guest-country";
+import { guestCurrencyForCountry } from "@/lib/utils/guestCurrency";
 
 interface RentReelProps {
   href?: string;
@@ -47,6 +50,14 @@ const RentReel: React.FC<RentReelProps> = ({
   preserveWrapperSizing = false,
   onDataLoad,
 }) => {
+  // Guest price localization (display-only): same mechanism as the Product
+  // Slug Page (lib/utils/guestCurrency.ts) — India → INR, elsewhere → USD,
+  // logged-in users keep the Joule price.
+  const { user: contextUser } = useUser();
+  const isGuest = !(contextUser || user);
+  const visitorCountry = useGuestCountry(isGuest);
+  const guestCurrency = guestCurrencyForCountry(visitorCountry);
+
   const [isLoading, setIsLoading] = useState(true);
   const [data, setData] = useState<{ items: any[] } | null>(null);
   const [page, setPage] = useState(1);
@@ -475,6 +486,8 @@ const RentReel: React.FC<RentReelProps> = ({
                   : `/ai-apps/${rentProduct.slug}`
               }
               user={user}
+              isGuest={isGuest}
+              guestCurrency={guestCurrency}
               creator={creatorData}
               createdAt={rentProduct.createdAt}
               tags={tagsData}

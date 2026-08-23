@@ -451,7 +451,23 @@ const RentForm = ({
     }
   };
 
-  const pollForVideo = async (predictionId: string): Promise<string | null> => {
+  /**
+   * Poll an async task to completion. Originally video-only (the only async
+   * modality at the time — hence the toast copy and the name), but Kie also
+   * runs image and audio generation as tasks, so both are widened here: the
+   * label follows the app's real modality, and every URL the provider
+   * returned is surfaced (not just the first) so multi-output image models
+   * aren't silently truncated.
+   */
+  const pollAsyncResult = async (
+    predictionId: string,
+  ): Promise<{ url: string; urls: string[] } | null> => {
+    const label =
+      rapp.modelType === "audio"
+        ? "Audio"
+        : rapp.modelType === "video"
+          ? "Video"
+          : "Image";
     // Behaviour identical to the previous inline loop, via the shared poller:
     // wait-first 5s × 240, parse the body unconditionally (no response.ok check),
     // tolerate up to 3 consecutive not-found/expired or network errors (the
@@ -470,28 +486,29 @@ const RentForm = ({
     if (!outcome.ok) {
       switch (outcome.reason) {
         case "failed":
-          toast.error(outcome.error || "Video generation failed.");
+          toast.error(outcome.error || `${label} generation failed.`);
           break;
         case "expired":
           toast.error(
-            "Video generation failed: prediction expired. Please try again.",
+            `${label} generation failed: prediction expired. Please try again.`,
           );
           break;
         case "jsonError":
-          toast.error(`Video generation failed: ${outcome.error}`);
+          toast.error(`${label} generation failed: ${outcome.error}`);
           break;
         case "networkError":
           toast.error(
-            "Network error while waiting for video. Please try again.",
+            `Network error while waiting for ${label.toLowerCase()}. Please try again.`,
           );
           break;
         case "timedOut":
-          toast.error("Video generation timed out. Please try again.");
+          toast.error(`${label} generation timed out. Please try again.`);
           break;
       }
       return null;
     }
-    return outcome.url ?? null;
+    const url = outcome.url as string;
+    return { url, urls: outcome.urls?.length ? outcome.urls : [url] };
   };
 
   const handleOnSubmit = async (e: any) => {
@@ -677,15 +694,18 @@ const RentForm = ({
         return;
       }
 
-      // ── ASYNC PATH: Replicate video models return predictionId immediately ──
+      // ── ASYNC PATH: Replicate video, or any Kie modality (image/audio/video
+      // are all task-based on Kie) — returns a predictionId immediately ──
       let finalPolledUrl: string | null = null;
+      let finalPolledUrls: string[] = [];
       if (runResponse.async && runResponse.predictionId) {
-        const polledUrl = await pollForVideo(runResponse.predictionId);
-        if (!polledUrl) {
+        const resolved = await pollAsyncResult(runResponse.predictionId);
+        if (!resolved) {
           setSpinLoading(false);
           return;
         }
-        finalPolledUrl = polledUrl;
+        finalPolledUrl = resolved.url;
+        finalPolledUrls = resolved.urls;
       } else {
         //audio generation model or sync models
         const { output } = runResponse;
@@ -741,8 +761,42 @@ const RentForm = ({
       onRunCompleted?.(sessionDuration);
 
       if (finalPolledUrl) {
-        setVideoOutput(finalPolledUrl);
-        setOutput(finalPolledUrl);
+        // Async result resolved — route by the app's ACTUAL modality. Async
+        // used to mean video exclusively, so unconditionally calling
+        // setVideoOutput was safe; Kie makes image and audio async too, so the
+        // target state must follow rapp.modelType or the output silently never
+        // appears (the render below is itself gated on rapp.modelType).
+        if (rapp.modelType === "audio") {
+          setAudioFile(null);
+          setAudioFile(finalPolledUrl);
+          setAudioKey((prevKey) => prevKey + 1);
+          setOutput(finalPolledUrl);
+        } else if (rapp.modelType === "video") {
+          setVideoOutput(finalPolledUrl);
+          setOutput(finalPolledUrl);
+        } else {
+          // Image (default) — same blob-conversion + multi-output handling as
+          // the sync image branch below, over every URL Kie returned; billing
+          // already charged for all of them, so none should go undisplayed.
+          setSelectedOutputIndex(0);
+          const converted = await Promise.all(
+            finalPolledUrls.map(async (u) => {
+              try {
+                const b = await (await fetch(u)).blob();
+                return await new Promise<string>((resolve) => {
+                  const r = new FileReader();
+                  r.onloadend = () => resolve(r.result as string);
+                  r.readAsDataURL(b);
+                });
+              } catch {
+                return u;
+              }
+            }),
+          );
+          setOutputs(converted);
+          setOutput(converted[0]);
+          setData(finalPolledUrl);
+        }
       } else {
         if (rapp.modelType === "text" || rapp.modelType === "vision") {
           if (rapp?.modelName.toLowerCase() === "deepseek-r1") {
@@ -2367,6 +2421,7 @@ const RentForm = ({
                         mediaType="image"
                         sourceType="ai-apps"
                         modelName={rapp?.name}
+                        user={activeUser}
                         onDownload={handleDownloadImage}
                         onShare={handleShareImage}
                       />
@@ -2413,6 +2468,7 @@ const RentForm = ({
                         mediaType="video"
                         sourceType="ai-apps"
                         modelName={rapp?.name}
+                        user={activeUser}
                         onDownload={handleDownloadVideo}
                         onShare={handleShareVideo}
                       />
@@ -2435,6 +2491,7 @@ const RentForm = ({
                         mediaType="audio"
                         sourceType="ai-apps"
                         modelName={rapp?.name}
+                        user={activeUser}
                         onDownload={handleDownloadAudio}
                         onShare={handleShareAudio}
                       />

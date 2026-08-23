@@ -304,13 +304,13 @@ const ProductDetailsClient = ({
                     </div>
 
                     {validUrls.length > 1 && (
-                      <div className="flex gap-3 justify-start items-center mt-2">
-                        {validUrls.slice(0, 4).map((url, i) => (
+                      <div className="flex flex-wrap gap-3 justify-start items-center mt-2">
+                        {validUrls.slice(0, 5).map((url, i) => (
                           <div
                             key={i}
                             // type="button"
                             onClick={() => setSelectedImageIndex(i)}
-                            className={`w-16 h-16 bg-accent rounded overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 ${
+                            className={`w-16 h-16 shrink-0 bg-accent rounded overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 ${
                               selectedImageIndex === i
                                 ? "ring-2 ring-primary/20"
                                 : ""
@@ -396,7 +396,7 @@ const ProductDetailsClient = ({
                                 )}
                               </div>
                               <div className="flex items-center gap-1.5">
-                                <span className="text-xl text-white font-semibold line-through opacity-90 leading-none mb-1">
+                                <span className="text-xl text-muted-foreground font-normal line-through opacity-70 leading-none mb-1">
                                   {isGuest ? formatGuestPrice(product.price, guestCurrency) : product.price}
                                 </span>
                                 {!isGuest && (
@@ -405,7 +405,7 @@ const ProductDetailsClient = ({
                                     alt="Coin"
                                     width={20}
                                     height={20}
-                                    className="opacity-80 mb-1"
+                                    className="opacity-50 mb-1"
                                   />
                                 )}
                               </div>
@@ -607,7 +607,7 @@ const ProductDetailsClient = ({
                               </div>
                             )}
                             <div className="flex items-center justify-center gap-1">
-                              <span className="text-lg text-white font-semibold line-through opacity-90">
+                              <span className="text-lg text-muted-foreground font-normal line-through opacity-70">
                                 {isGuest ? formatGuestPrice(product.price, guestCurrency) : product.price}
                               </span>
                               {!isGuest && (
@@ -616,7 +616,7 @@ const ProductDetailsClient = ({
                                   alt="Coin"
                                   width={18}
                                   height={18}
-                                  className="opacity-80"
+                                  className="opacity-50"
                                 />
                               )}
                             </div>

@@ -8,6 +8,8 @@ import {
   AlertCircle,
   CheckCircle2,
   Timer,
+  RefreshCw,
+  Layers,
 } from 'lucide-react'
 import { BackButton } from '@/components/ui/helper/backbutton'
 import { cookies } from 'next/headers'
@@ -23,6 +25,10 @@ import ShareButton from '@/components/ui/ShareButton'
 import ApplyBounty from '@/components/bountysteps/ApplyBounty'
 import BountyViewTracker from '@/components/bountysteps/BountyViewTracker'
 import { generatePageMetadata } from '@/app/utils/metadataforslug'
+import BountySchema from '@/components/seo/BountySchema'
+import BountyMilestones from '@/components/bountysteps/BountyMilestones'
+import FundMilestoneBanner from '@/components/bountysteps/FundMilestoneBanner'
+import { joulesAsUSD } from '@/lib/utils/joulesAsUSD'
 
 interface PageProps {
   params: { slug: string }
@@ -32,10 +38,11 @@ async function fetchBountyData(url: string, token?: string) {
   let response = await fetch(url, {
     method: 'GET',
     headers: token ? { Authorization: `Bearer ${token}` } : {},
+    cache: 'no-store',
   })
 
   if (!response.ok) {
-    response = await fetch(url, { method: 'GET', credentials: 'include' })
+    response = await fetch(url, { method: 'GET', credentials: 'include', cache: 'no-store' })
   }
 
   if (!response.ok) {
@@ -92,17 +99,21 @@ function StatRow({
 }
 
 // ── Status config ───────────────────────────────────────────────────────────
-function getStatusConfig(status: string, isExpired: boolean) {
-  if (isExpired && status !== 'completed') {
-    return { label: 'Expired', badge: 'bg-muted/60 text-muted-foreground border border-border/60', dot: 'bg-muted-foreground/50' }
-  }
+// Keyed on the corrected lifecycle stage (computeEffectiveBountyState, via
+// bounty.effectiveState) — not raw status re-derived locally, which couldn't see a
+// refund-halted or nobody-ever-hired bounty and could disagree with the list/homepage
+// badges (both of which already use this same single source of truth) for the same bounty.
+function getStatusConfig(lifecycleStage: string) {
   const map: Record<string, { label: string; badge: string; dot: string }> = {
-    approved:  { label: 'Live',      badge: 'bg-primary/10 text-primary border border-primary/25',            dot: 'bg-primary' },
-    completed: { label: 'Completed', badge: 'bg-secondary text-secondary-foreground border border-border',    dot: 'bg-secondary-foreground/50' },
-    pending:   { label: 'Draft',     badge: 'bg-muted/80 text-muted-foreground border border-border',         dot: 'bg-muted-foreground/30' },
-    denied:    { label: 'Rejected',  badge: 'bg-destructive/10 text-destructive border border-destructive/25', dot: 'bg-destructive' },
+    open:           { label: 'Live',         badge: 'bg-status-info/15 text-status-info border border-status-info/30 shadow-sm shadow-status-info/20',       dot: 'bg-status-info animate-pulse' },
+    in_progress:    { label: 'In Progress',  badge: 'bg-status-warning/15 text-status-warning border border-status-warning/30 shadow-sm shadow-status-warning/20', dot: 'bg-status-warning animate-pulse' },
+    completed:      { label: 'Completed',    badge: 'bg-status-success/15 text-status-success border border-status-success/30 shadow-sm shadow-status-success/20', dot: 'bg-status-success' },
+    in_review:      { label: 'Draft',        badge: 'bg-muted/80 text-muted-foreground border border-border',         dot: 'bg-muted-foreground/30' },
+    rejected:       { label: 'Rejected',     badge: 'bg-status-danger/15 text-status-danger border border-status-danger/30 shadow-sm shadow-status-danger/20', dot: 'bg-status-danger' },
+    suspended:      { label: 'Suspended',    badge: 'bg-status-danger/15 text-status-danger border border-status-danger/30 shadow-sm shadow-status-danger/20', dot: 'bg-status-danger' },
+    closed_no_hire: { label: 'Expired',      badge: 'bg-muted/60 text-muted-foreground border border-border/60',      dot: 'bg-muted-foreground/50' },
   }
-  return map[status] ?? { label: status, badge: 'bg-muted text-muted-foreground border border-border', dot: 'bg-muted-foreground/30' }
+  return map[lifecycleStage] ?? { label: 'Open', badge: 'bg-status-info/15 text-status-info border border-status-info/30 shadow-sm shadow-status-info/20', dot: 'bg-status-info animate-pulse' }
 }
 
 // ── Page ────────────────────────────────────────────────────────────────────
@@ -154,7 +165,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const applicantsCount   = bounty.applicantStats?.total || 0
   const isApplicantsLimitReached = applicantsCount >= (bounty.applicantsLimit as number)
 
-  const statusCfg = getStatusConfig(bounty.status, isExpired)
+  const statusCfg = getStatusConfig(bounty.effectiveState?.lifecycleStage || 'open')
 
   const postedAgo = (() => {
     const created = new Date(bounty.createdAt as any)
@@ -177,13 +188,27 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const bountyOwnerId = typeof bounty.user === 'string' ? bounty.user : (bounty.user as any)?.id
   const isOwner = user?.id && bountyOwnerId && user.id === bountyOwnerId
 
+  // Only an approved applicant can ever act on a milestone, so only they need this warning.
+  const myApplicant = applicants.find((a: any) => a?.userId === user?.id)
+  const isApprovedApplicant = myApplicant?.applicantStatus === 'approved'
+  const sortedPhases = Array.isArray(bounty.phases)
+    ? [...(bounty.phases as any[])].sort((a: any, b: any) => (a.phaseNumber ?? 0) - (b.phaseNumber ?? 0))
+    : []
+  // First not-yet-released phase — never skips past a refunded one (matches the backend).
+  const nextPhase = sortedPhases.find((p: any) => p?.status !== 'released')
+  const isHalted = nextPhase?.status === 'refunded'
+  const showUnfundedWarning =
+    isApprovedApplicant && sortedPhases.length > 1 && nextPhase?.status === 'pending'
+  const showHaltedNotice = isApprovedApplicant && sortedPhases.length > 1 && isHalted
+
   return (
     <Container>
+      <BountySchema bounty={bounty} />
       <BountyViewTracker
         bountyId={bounty.id}
         bountySlug={bounty.slug}
         bountyTitle={bounty.title}
-        bountyStatus={bounty.status}
+        bountyStatus={bounty.effectiveState?.lifecycleStage || bounty.status}
         estimatedPrice={bounty.estimatedPrice}
         isOwner={!!isOwner}
       />
@@ -199,6 +224,43 @@ const Page = async ({ params: { slug } }: PageProps) => {
       <div className="pt-20 pb-4 px-1">
         <BackButton fallbackUrl="/bounties" />
       </div>
+
+      {/* Halted notice — progress permanently stopped at a refunded milestone. */}
+      {showHaltedNotice && nextPhase && (
+        <div className="mb-5 rounded-2xl border-2 border-border bg-muted/40 px-4 sm:px-5 py-3.5 sm:py-4 flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-muted-foreground flex-shrink-0 mt-0.5" />
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-foreground">
+              Milestone {nextPhase.phaseNumber} was refunded — progress halted here
+            </p>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
+              This bounty's progress stopped at Milestone {nextPhase.phaseNumber}. No later milestone will be funded or accept submissions.
+            </p>
+          </div>
+        </div>
+      )}
+      {/* Unfunded-milestone warning — owner and applicant versions are mutually exclusive. */}
+      {showUnfundedWarning && nextPhase && (
+        <div className="mb-5 rounded-2xl border-2 border-status-warning/40 bg-status-warning/10 px-4 sm:px-5 py-3.5 sm:py-4 flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-status-warning flex-shrink-0 mt-0.5" />
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-foreground">
+              Milestone {nextPhase.phaseNumber} isn&apos;t funded yet — don&apos;t start work
+            </p>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
+              You&apos;re approved on this bounty, but the creator hasn&apos;t put Milestone {nextPhase.phaseNumber}&apos;s joules in escrow yet. Nothing can be submitted for it until they do, so any work done before then isn&apos;t protected or guaranteed payment. You&apos;ll be notified the moment it&apos;s funded.
+            </p>
+          </div>
+        </div>
+      )}
+      {/* Owner side — the landing spot every "fund the next milestone" email/notification links to. */}
+      {isOwner && nextPhase?.status === 'pending' && sortedPhases.length > 1 && (
+        <FundMilestoneBanner
+          bountyId={bounty.id}
+          phaseNumber={nextPhase.phaseNumber}
+          amount={Number(nextPhase.amount) || 0}
+        />
+      )}
 
       {/* ── Main layout ────────────────────────────────────────────── */}
       <div className="flex flex-col lg:flex-row gap-5 lg:gap-7 pb-12 items-start">
@@ -260,9 +322,25 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   <p className="text-xs text-foreground/50 uppercase tracking-wide font-medium leading-none mb-1">
                     Reward
                   </p>
-                  <p className="text-xs text-foreground/70 font-medium">Earn up to this</p>
+                  <p className="text-xs text-foreground/70 font-medium">
+                    {joulesAsUSD(bounty.estimatedPrice) ? `≈ ${joulesAsUSD(bounty.estimatedPrice)} USD` : 'Earn up to this'}
+                  </p>
                 </div>
               </div>
+
+              {/* Milestone count — the full schedule lives in the right column */}
+              {Array.isArray(bounty.phases) && (bounty.phases as any[]).length > 1 && (
+                <div className="flex items-center gap-2 rounded-xl border border-foreground/10 bg-foreground/[0.03] px-3.5 py-2.5">
+                  <Layers className="w-3.5 h-3.5 text-foreground/60 flex-shrink-0" />
+                  <p className="text-xs text-foreground/70">
+                    Paid in{' '}
+                    <span className="font-semibold text-foreground">
+                      {(bounty.phases as any[]).length} milestones
+                    </span>{' '}
+                    — see the schedule below.
+                  </p>
+                </div>
+              )}
 
               {/* Tags */}
               {Array.isArray(bounty?.tags) && bounty.tags.length > 0 && (
@@ -349,13 +427,24 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 value={formatDate(bounty?.completionDate)}
                 dimmed={isExpired && !isCompleted}
               />
+              {/* Multi-phase bounties can vary revisions per phase — shown in the
+                  breakdown above instead of one number here. */}
+              {(!Array.isArray(bounty.phases) || bounty.phases.length <= 1) && (
+                <StatRow
+                  icon={<RefreshCw className="w-4 h-4" />}
+                  label="Revisions Allowed"
+                  value={String(bounty?.phases?.[0]?.revisionLimit ?? 3)}
+                />
+              )}
             </div>
 
             {/* Time remaining / status footer */}
             {isCompleted ? (
               <div className="px-4 py-3 border-t border-border bg-secondary/20 flex items-center justify-center gap-2">
+                {/* text-primary reads as low-contrast murky purple as plain text on this dark
+                    background — icon keeps the accent color, label switches to something legible. */}
                 <CheckCircle2 className="w-4 h-4 text-primary flex-shrink-0" />
-                <span className="text-xs font-semibold text-primary uppercase tracking-wide">
+                <span className="text-xs font-semibold text-foreground uppercase tracking-wide">
                   Bounty Completed
                 </span>
               </div>
@@ -372,7 +461,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   <Timer className="w-3.5 h-3.5" />
                   <span className="text-xs">Time remaining</span>
                 </div>
-                <span className={`text-sm font-bold tabular-nums ${daysLeft <= 3 ? 'text-destructive' : 'text-primary'}`}>
+                <span className={`text-sm font-bold tabular-nums ${daysLeft <= 3 ? 'text-destructive' : 'text-foreground'}`}>
                   {daysLeft} day{daysLeft !== 1 ? 's' : ''} left
                 </span>
               </div>
@@ -380,8 +469,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
           </div>
 
           {/* ── Actions Card ── */}
-          <div className="rounded-2xl border border-border bg-secondary/30 p-4">
-            <div className="flex items-center gap-2 flex-wrap">
+          <div className="rounded-2xl border border-border bg-secondary/30 p-4 space-y-3">
+            <div className="flex items-center gap-2">
               <Link
                 href="https://discord.gg/kPkYbzMvN3"
                 target="_blank"
@@ -391,30 +480,33 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 <Users className="w-4 h-4" />
                 <span className="text-xs font-medium">Discord</span>
               </Link>
-              <ShareButton 
-                title={bounty.title as string} 
-                url={`${process.env.NEXT_PUBLIC_SERVER_URL || ""}/bounties/${bounty.slug}`} 
-                headerText="Share this bounty" 
-                shareText="Check out this bounty:" 
+              <ShareButton
+                title={bounty.title as string}
+                url={`${process.env.NEXT_PUBLIC_SERVER_URL || ""}/bounties/${bounty.slug}`}
+                headerText="Share this bounty"
+                shareText="Check out this bounty:"
               />
-              <div className="ml-auto">
-                <ApplyBounty
-                  bounty={bounty}
-                  index={0}
-                  user={user}
-                  bountyStatus={bounty.status}
-                  isApplicantsLimitReached={isApplicantsLimitReached}
-                />
-              </div>
             </div>
+            <ApplyBounty
+              bounty={bounty}
+              index={0}
+              user={user}
+              bountyStatus={bounty.effectiveState?.lifecycleStage || bounty.status}
+              isApplicantsLimitReached={isApplicantsLimitReached}
+            />
           </div>
         </aside>
 
         {/* ═══════════════════════════════════════════════════════════
             RIGHT: Tabs content
             ═══════════════════════════════════════════════════════════ */}
-        <div className="flex-1 min-w-0 w-full">
+        <div className="flex-1 min-w-0 w-full space-y-5">
           <ApplicationTabs bounty={bounty} user={user} />
+          <BountyMilestones
+            phases={(bounty.phases as any[]) || []}
+            estimatedPrice={bounty.estimatedPrice as number}
+            bountyTitle={bounty.title as string}
+          />
         </div>
       </div>
     </Container>

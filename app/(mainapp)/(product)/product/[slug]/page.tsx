@@ -1,13 +1,12 @@
-import React, { Suspense, cache } from "react";
+import React, { cache } from "react";
 import dynamic from "next/dynamic";
 import { cookies, headers } from "next/headers";
 import { getServerSideUser } from "../../../../../lib/payload-utils";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Metadata } from "next";
 import Container from "@/components/ui/container";
-import { getProfileImageUrl } from "@/lib/utils";
+import { getProfileImageUrl, stripHtml } from "@/lib/utils";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
-import DetailPageSkeleton from "@/components/DetailPageSkeleton";
 
 const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://assets.rentprompts.com";
 
@@ -26,13 +25,18 @@ const CARD_IMAGES: Record<string, string> = {
   "talent": "https://assets.rentprompts.com/talent-186fe0278166.webp",
 };
 
-// SSR restored — real content in the initial HTML instead of an empty shell that only fills in after hydration. Still code-split via dynamic().
-const ProductDetailsClient = dynamic(
-  () => import("@/components/ProductDetailsClient"),
-  {
-    loading: () => <DetailPageSkeleton variant="product" />,
-  }
-);
+// Loaded directly inside Page() (see below) instead of via next/dynamic's `loading`
+// option. dynamic()/React.lazy wraps every render in its own Suspense boundary that
+// shows a fallback on the FIRST render pass no matter how fast the import resolves —
+// so nesting it inside the already-Suspense-wrapped Page (loading.tsx) meant every
+// load flashed a second, differently-shaped skeleton (EbookDetailSkeleton vs the
+// generic DetailPageSkeleton the outer boundary shows) right after the first one.
+// Calling the loader ourselves and rendering the resolved component directly means
+// there's only ever ONE loading state — loading.tsx — for the whole page. Still
+// code-split into its own chunk (that's determined by this import() call site, same
+// as it was under dynamic()); the difference is purely whether React re-suspends on it.
+const loadProductDetailsClient = () => import("@/components/ProductDetailsClient");
+const loadEbookProductDetailsClient = () => import("@/components/EbookProductDetailsClient");
 
 // Stays ssr:false — data loads client-side anyway (ProductReel.tsx), so SSR would only emit empty skeletons.
 const ProductReel = dynamic(() => import("@/components/ProductReel"), {
@@ -118,10 +122,15 @@ export async function generateMetadata({
 
     const validUrls = firstImage ? [firstImage] : [fallbackImage];
 
+    // `meta.description` is the SEO-specific field; `description` is the raw
+    // product body (sellers can type HTML into it), so strip tags before it's
+    // ever used as a fallback meta/OG/Twitter description.
+    const plainDescription = stripHtml(product?.description || "", 160);
+
     if (process.env.SERVER_ENV !== "prod") {
       return {
         title: product?.name || "Product",
-        description: product?.description || "",
+        description: plainDescription,
       };
     }
 
@@ -129,7 +138,7 @@ export async function generateMetadata({
       title: product?.meta?.title || product?.name || "Product",
       description:
         product?.meta?.description ||
-        product?.description ||
+        plainDescription ||
         "Explore product details on Rentprompts.",
 
       alternates: {
@@ -140,7 +149,7 @@ export async function generateMetadata({
         title: product?.name || "Product",
         description:
           product?.meta?.description ||
-          product?.description ||
+          plainDescription ||
           "Product details on Rentprompts.",
         url: productUrl,
         siteName: "Rentprompts.com",
@@ -157,9 +166,7 @@ export async function generateMetadata({
         title: product?.name || "Product",
         description:
           product?.meta?.description ||
-          (typeof product?.description === "string"
-            ? product.description
-            : "") ||
+          plainDescription ||
           "Product details on Rentprompts.",
         images: validUrls.map((url) =>
           url.startsWith("/") ? `${baseUrl}${url}` : url
@@ -181,6 +188,13 @@ export async function generateMetadata({
 }
 
 const Page = async ({ params: { slug } }: PageProps) => {
+  // Kicked off alongside the data fetch below (not gated on it) so both chunks are
+  // already loading before we know which one we need.
+  const clientModulesLoading = Promise.all([
+    loadProductDetailsClient(),
+    loadEbookProductDetailsClient(),
+  ]);
+
   // Performance: Parallel data fetching
   const [userResponse, product] = await Promise.all([
     getServerSideUser(cookies()),
@@ -188,6 +202,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
   ]);
   const { user } = userResponse;
   if (!product) return notFound();
+
+  const [{ default: ProductDetailsClient }, { default: EbookProductDetailsClient }] =
+    await clientModulesLoading;
 
   // Guest price localization (display-only, Product Slug Page): detect the
   // visitor's country from CDN geo headers when available. Guests in India see
@@ -267,6 +284,13 @@ const Page = async ({ params: { slug } }: PageProps) => {
   // `product.category` doesn't exist on this response shape — was silently breaking category everywhere (breadcrumb, JSON-LD, "Similar products").
   const label = product.productCategory?.label || undefined;
   const categoryValue = product.productCategory?.value;
+  // `listingCategory` is the fixed Product_Type enum ('bundle' | 'course or guide' |
+  // 'e-book' | 'code' | 'dataset' | 'other digital products') set via the creator
+  // wizard's Step 1 tiles — distinct from productCategory above (an admin-managed
+  // taxonomy relationship). The generated Product type predates this enum's real
+  // values, hence the cast (same pre-existing gap as `product.discountedPrice` below).
+  const isEbook =
+    (product as unknown as { listingCategory?: string })?.listingCategory === "e-book";
   const overrideImage = CARD_IMAGES[product.slug];
   // Perf: the hero slider renders at well under the original upload's
   // resolution — use the pre-generated "card" size (768×1024 webp, already
@@ -292,7 +316,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const seoDescription =
     (typeof product?.meta?.description === "string" &&
       product.meta.description) ||
-    (typeof product?.description === "string" && product.description) ||
+    stripHtml(typeof product?.description === "string" ? product.description : "") ||
     `Explore ${product.name} on RentPrompts — generative AI prompts, apps and digital assets.`;
   const canonicalProductUrl = `https://rentprompts.com/product/${product.slug}`;
   const jsonLdImages =
@@ -365,33 +389,57 @@ const Page = async ({ params: { slug } }: PageProps) => {
       <h1 className="sr-only">{product.name}</h1>
       <p className="sr-only">{seoDescription}</p>
 
-      <ProductDetailsClient
-        product={product}
-        user={user}
-        validUrls={validUrls}
-        label={label}
-        likes={likes}
-        isInitiallyLiked={isInitiallyLiked}
-        userName={userName}
-        userImage={userImage}
-        createdAt={product.createdAt}
-        initialUserRating={userRating}
-        guestCountry={guestCountry}
-      />
+      {isEbook ? (
+        <EbookProductDetailsClient
+          key={product.id}
+          product={product}
+          user={user}
+          validUrls={validUrls}
+          label={label}
+          likes={likes}
+          isInitiallyLiked={isInitiallyLiked}
+          userName={userName}
+          userImage={userImage}
+          createdAt={product.createdAt}
+          initialUserRating={userRating}
+          guestCountry={guestCountry}
+          categoryValue={categoryValue}
+        />
+      ) : (
+        <ProductDetailsClient
+          product={product}
+          user={user}
+          validUrls={validUrls}
+          label={label}
+          likes={likes}
+          isInitiallyLiked={isInitiallyLiked}
+          userName={userName}
+          userImage={userImage}
+          createdAt={product.createdAt}
+          initialUserRating={userRating}
+          guestCountry={guestCountry}
+        />
+      )}
 
-      {/* Similar Products - shown to all users including the product creator */}
-      <div className="bg-muted/30 py-12">
-        <Container>
-          <ProductReel
-            href="/products"
-            query={{ category: categoryValue, limit: 8, excludeId: product.id }}
-            title="Similar products"
-            subtitle={`Browse similar products just like '${product.name}'`}
-            user={user}
-            mobileSingleCard
-          />
-        </Container>
-      </div>
+      {/* Similar Products - shown to all users including the product creator.
+          Ebooks render their own "More from RentPrompts" reel inside
+          EbookProductDetailsClient (positioned mid-page, next to the price
+          card) — skip this generic bottom-of-page one for them to avoid a
+          duplicate reel. */}
+      {!isEbook && (
+        <div className="bg-muted/30 py-12">
+          <Container>
+            <ProductReel
+              href="/products"
+              query={{ category: categoryValue, limit: 8, excludeId: product.id }}
+              title="Similar products"
+              subtitle={`Browse similar products just like '${product.name}'`}
+              user={user}
+              mobileSingleCard
+            />
+          </Container>
+        </div>
+      )}
     </>
   );
 };

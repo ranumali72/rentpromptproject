@@ -51,6 +51,8 @@ export default async function BountyDashboardPage() {
     )
   }
 
+  // Server-side only. Never forwarded to <BountyList> — a token prop on a client component
+  // serialises the session JWT into the page HTML. The client uses credentials:'include'.
   const token = nextCookies.get('payload-token')?.value || ''
   const limit = 10
   const { docs, totalDocs } = await fetchInitialBounties(user.id, token, limit)
@@ -69,7 +71,6 @@ export default async function BountyDashboardPage() {
           initialBounty={docs}
           totalDocs={totalDocs}
           userId={user.id}
-          token={token}
           limit={limit}
         />
       </div>

@@ -1,3 +1,5 @@
+import { sanitizePhasesForSubmit } from '@/lib/utils/bountyPhaseAmounts'
+
 export const submitBounty = async ({
   formData,
   id,
@@ -91,6 +93,11 @@ export const submitBounty = async ({
       product_files: singleFileId || null,
       tags: formData.tags?.length ? formData.tags : null,
       agentCreated: Boolean(formData.agentCreated),
+      chatSessionId: sessionId || null,
+      // No amount — the chat flow has no per-milestone editor, so a stale value would fail validation instead of self-healing.
+      phases: Array.isArray(formData.phases)
+        ? sanitizePhasesForSubmit(formData.phases).map(({ amount, ...rest }) => rest)
+        : undefined,
     }
 
     let bountyResponse

@@ -26,7 +26,7 @@ export const applicantStatusUpdateTemplate = ({
             <img src="${logoUrl}" alt="Company Logo" style="height: 60px;" />
           </div>
   
-          <div style="padding: 30px;">
+          <div style="padding: 26px 24px;">
             <p style="font-size: 16px;">Hello <strong>${userName}</strong>,</p>
             
             <p style="font-size: 16px;">

@@ -104,7 +104,7 @@ const AiAppStickyHeader = ({
               ) : null}
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-sm font-semibold text-foreground sm:text-lg">
+              <h1 className="truncate text-xs font-medium leading-snug text-muted-foreground sm:text-sm">
                 {appName}
               </h1>
               <div className="flex items-center gap-2">
@@ -129,23 +129,27 @@ const AiAppStickyHeader = ({
           </div>
 
           <div className="flex flex-shrink-0 items-center gap-1 sm:gap-2">
-            <LikeButton
-              productId={appId}
-              initialLikes={likeCount}
-              isInitiallyLiked={liked}
-              userId={userId}
-              onLikeChange={(nextLikes, nextLiked) => {
-                setLikeCount(nextLikes);
-                setLiked(nextLiked);
-                onLikeChange?.(nextLikes, nextLiked);
-              }}
-            />
-            <ShareButton
-              title={appName}
-              url={shareUrl}
-              headerText="Share this app"
-              shareText="Check out this AI app:"
-            />
+            {/* Like & Share are desktop-only; on mobile the docked header keeps
+                just the Try Now action to save space. */}
+            <div className="hidden md:flex items-center gap-2">
+              <LikeButton
+                productId={appId}
+                initialLikes={likeCount}
+                isInitiallyLiked={liked}
+                userId={userId}
+                onLikeChange={(nextLikes, nextLiked) => {
+                  setLikeCount(nextLikes);
+                  setLiked(nextLiked);
+                  onLikeChange?.(nextLikes, nextLiked);
+                }}
+              />
+              <ShareButton
+                title={appName}
+                url={shareUrl}
+                headerText="Share this app"
+                shareText="Check out this AI app:"
+              />
+            </div>
             <button
               type="button"
               onClick={handleTryNowClick}

@@ -295,6 +295,26 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         </p>
       </div>
 
+      {formData.tagline && (
+        <div className="mb-6">
+          <label className="block text-sm font-medium mb-1 text-[hsl(var(--card-foreground))]">
+            Tagline
+          </label>
+          <input
+            type="text"
+            name="tagline"
+            value={formData.tagline}
+            onChange={handleChange}
+            readOnly
+            aria-disabled="true"
+            className="w-full p-3 border rounded-lg text-[hsl(var(--card-foreground))] focus:outline-none cursor-not-allowed opacity-50 bg-[hsl(var(--card))] border-[hsl(var(--border))]"
+          />
+          <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
+            Shown under the title on the product page.
+          </p>
+        </div>
+      )}
+
       <div className="mb-6">
         <label className="block text-sm font-medium mb-1 text-[hsl(var(--card-foreground))]">
           Product Description

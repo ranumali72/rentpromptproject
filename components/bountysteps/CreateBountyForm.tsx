@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useUser } from '@/app/context/UserContext'
+import { useAuthModal } from '@/components/Auth/AuthModal'
 import { Star, Trophy } from 'lucide-react'
 import Link from 'next/link'
 
@@ -18,13 +19,14 @@ const STATIC_HUNTERS = [
 const CreateBountyForm = () => {
   const router = useRouter()
   const user = useUser()?.user
+  const { openModal } = useAuthModal()
 
   const handleCreateBounty = () => {
     if (!user) {
-      router.push('/bounties/create')
+      openModal()
       return
     }
-    router.push('/dashboard/bounty/create')
+    router.push('/dashboard/bounty/create?mode=manual')
   }
 
   // ── Countdown timer ───────────────────────────────────────────────────────
@@ -194,7 +196,7 @@ const CreateBountyForm = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-1.5 sm:gap-2.5">
                     {[
                       { label: 'DAYS', value: timeLeft.days },
                       { label: 'HRS',  value: timeLeft.hours },
@@ -203,10 +205,10 @@ const CreateBountyForm = () => {
                     ].map((item, i) => (
                       <div key={i} className="flex flex-col items-center gap-1.5">
                         <div
-                          className="rounded-xl w-[62px] h-[60px] flex items-center justify-center"
+                          className="rounded-xl w-[50px] h-[48px] sm:w-[62px] sm:h-[60px] flex items-center justify-center"
                           style={{ background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.08)', backdropFilter: 'blur(4px)' }}
                         >
-                          <span className="text-[28px] font-extrabold text-foreground leading-none">
+                          <span className="text-[22px] sm:text-[28px] font-extrabold text-foreground leading-none">
                             {item.value.toString().padStart(2, '0')}
                           </span>
                         </div>

@@ -6,6 +6,7 @@ import {
   CreditCard,
   LayoutDashboard,
   LogOut,
+  MessageSquare,
   ShoppingBag,
   User,
   TrendingUp,
@@ -18,6 +19,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useUser } from "@/app/context/UserContext";
 import { useCoinBalance, useSetCoinBalance, useBalanceLoaded } from "@/lib/userStore";
+import { resetUploadAuthCache } from "@/lib/utils/presignedUpload";
 import { useCounterAnimation } from "@/app/hooks/use-counter-animation";
 
 const AccountDropdown4 = ({ user: serverUser }) => {
@@ -99,6 +101,7 @@ const AccountDropdown4 = ({ user: serverUser }) => {
     setDropdownOpen(false);
     await signOut();
     localStorage.removeItem("token");
+    resetUploadAuthCache();
     router.push("/");
   };
 
@@ -309,6 +312,17 @@ const AccountDropdown4 = ({ user: serverUser }) => {
               <span className="flex items-center gap-2">
                 <LayoutDashboard className="h-5 w-5" />
                 Dashboard
+              </span>
+            </Link>
+            <Link
+              prefetch={true}
+              href="/generate/ai-chat"
+              onClick={() => setDropdownOpen(false)}
+              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:text-indigo-300 transition-colors"
+            >
+              <span className="flex items-center gap-2">
+                <MessageSquare className="h-5 w-5" />
+                Chat
               </span>
             </Link>
             <Link

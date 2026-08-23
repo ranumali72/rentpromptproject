@@ -8,6 +8,7 @@ import Image from 'next/image'
 
 import { Button } from '@/components/ui/button'
 import { CustomDialogWithDash } from '@/components/bountysteps/CustomDialog'
+import { computePhaseAmounts, grossToNet, computeChargeWithCommission } from '@/lib/utils/bountyPhaseAmounts'
 import ConfirmationModal from '@/components/ui/dashboard/confirmdelete'
 
 import { useUser } from '@/app/context/UserContext'
@@ -1908,20 +1909,37 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
       toast.error('This session is completed. Start a new chat.')
       return
     }
-    // 1. Client-side balance check before hitting the API
+    // 1. Client-side balance check before hitting the API.
+    // Publishing only charges milestone 1 plus its platform commission — not the whole
+    // budget. Gating on the full gross total blocked creators who could legitimately afford
+    // to start, contradicting the manual form (createform.tsx) and the publish modal's copy.
+    // Discounted/non-withdrawable joules can't fund a bounty (they're for generation/listings/
+    // etc.) — the backend enforces this atomically; this must check the same figure or a
+    // creator whose raw balance looks sufficient gets a confusing backend rejection instead.
     const price = Number(formData.estimatedPrice || 0)
-    const balance = user?.coinBalance || 0
+    const balance = Math.max(0, (user?.coinBalance || 0) - ((user as any)?.nonWithdrawableBalance || 0))
+    const netReward = grossToNet(price)
+    const milestoneOne = computePhaseAmounts(netReward)[0] ?? netReward
+    const dueNow = computeChargeWithCommission(milestoneOne).total
 
-    if (balance < price) {
-      // Instead of throwing an ugly toast, simulate the AI rejecting the publish
-      // so it shows up natively in the chat stream with the recharge link.
-      const errMsg = `INSUFFICIENT_BALANCE: The bounty price is ${price} Joules, but the user only has ${balance} Joules. You must tell the user: "The bounty price is ${price} Joules but you have only ${balance} Joules. We can't proceed with this amount. Either you can handle it by [purchasing Joules](/pricing) or creating with a lower price, but this is not a sufficient amount for this bounty."`
-      
+    if (balance < dueNow) {
+      const shortfall = Math.ceil(dueNow - balance)
+      // Simulate the AI rejecting the publish so the shortfall shows up natively in the
+      // chat stream instead of an isolated toast.
       const botMsgId = nextId()
       setMessages((prev) => [
         ...prev,
-        { id: botMsgId, type: 'bot', text: errMsg.replace(/^INSUFFICIENT_BALANCE: .*You must tell the user: "/, '').replace(/"$/, ''), isStreaming: false },
+        {
+          id: botMsgId,
+          type: 'bot',
+          text: `Publishing this bounty charges ${dueNow.toLocaleString()} joules up front — that's milestone 1 plus the platform commission — but you have only ${balance.toLocaleString()} withdrawable joules (discounted joules can't fund a bounty). Add the ${shortfall.toLocaleString()} joules you're short, or lower the budget.`,
+          isStreaming: false,
+        },
       ])
+      // Plain toast — the chat message above already explains the shortfall and the two
+      // ways to resolve it (top up via the normal recharge flow, or lower the budget); a
+      // real Razorpay charge doesn't belong behind a toast action button.
+      toast.error(`Short by ${shortfall.toLocaleString()} joules to publish.`)
       return
     }
 
@@ -3248,7 +3266,10 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
         <CustomDialogWithDash
           isOpen={showPublishConfirm}
           isPublish={true}
-          joules={Number(formData?.estimatedPrice) || 0}
+          // CustomDialog's props are NET; estimatedPrice is GROSS. Passing it raw double-counted
+          // the commission (~17.6% high) and could show the wrong milestone tier.
+          joules={grossToNet(Number(formData?.estimatedPrice) || 0)}
+          phaseAmounts={computePhaseAmounts(grossToNet(Number(formData?.estimatedPrice) || 0))}
           onClose={() => setShowPublishConfirm(false)}
           onConfirm={() => {
             setShowPublishConfirm(false)

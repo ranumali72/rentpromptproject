@@ -182,6 +182,7 @@ export interface BountyDraftState {
   conversationPhase?: 'WELCOME' | 'DISCOVERY' | 'ANALYSIS_SHOWN' | 'BUDGET_SHOWN' | 'DRAFT_READY' | 'REFINING'
   aiHumanSplit?: { aiPercent: number; humanPercent: number; aiTasks: string[]; humanTasks: string[]; priceImpactNote: string }
   detectedScript?: 'devanagari' | 'hinglish' | 'english'
+  phases?: { description: string; dueDate?: string; revisionLimit: number; amount: number; status?: string }[]
 }
 
 export type BountyField = keyof Omit<BountyDraftState, 'id' | 'status' | 'version'>

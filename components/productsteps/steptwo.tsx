@@ -121,6 +121,13 @@ import {
   Coins,
   Paintbrush,
   ChevronLeft,
+  Plus,
+  BookOpen,
+  Lightbulb,
+  Sparkles,
+  ShieldCheck,
+  ListChecks,
+  Target,
 } from "lucide-react";
 
 const listingCategoryOptions = [
@@ -198,17 +205,114 @@ export const Step2 = ({
   const [images, setImages] = useState(formData.images || []);
   const [loading, setLoading] = useState(false);
   const [fileLoading, setFileLoading] = useState(false);
+  const [previewFileLoading, setPreviewFileLoading] = useState(false);
   const [productFile, setProductFile] = useState(
     formData?.product_files || null,
   );
+  const [previewFile, setPreviewFile] = useState(
+    formData?.preview_file || null,
+  );
   const fileInputRef = useRef(null);
+  const previewFileInputRef = useRef(null);
   const ImageRef = useRef(null);
   const [isDragImg, setIsDragImg] = useState(false);
   const [isDragFile, setIsDragFile] = useState(false);
+  const [isDragPreviewFile, setIsDragPreviewFile] = useState(false);
   const [productCategory, setProductCategory] = useState(
     formData.productCategory || [],
   );
   const [productCategories, setProductCategories] = useState([]);
+
+  // eBook-only storefront extras: "What's inside" bullets and "for you"
+  // qualifiers. Each is a short-text array on the backend ({item}[] /
+  // {text}[]) — these hold the text currently being typed into each list's
+  // "add" input before it's committed to formData.
+  const [whatsInsideDraft, setWhatsInsideDraft] = useState("");
+  const [forYouDraft, setForYouDraft] = useState("");
+
+  const addWhatsInsideItem = () => {
+    const value = whatsInsideDraft.trim();
+    if (!value) return;
+    setFormData((prev) => ({
+      ...prev,
+      whatsInside: [...(prev.whatsInside || []), { item: value }],
+    }));
+    setWhatsInsideDraft("");
+  };
+
+  const removeWhatsInsideItem = (index) => {
+    setFormData((prev) => ({
+      ...prev,
+      whatsInside: (prev.whatsInside || []).filter((_, i) => i !== index),
+    }));
+  };
+
+  const addForYouItem = () => {
+    const value = forYouDraft.trim();
+    if (!value) return;
+    setFormData((prev) => ({
+      ...prev,
+      qualifiers: {
+        ...prev.qualifiers,
+        forYou: [...(prev.qualifiers?.forYou || []), { text: value }],
+      },
+    }));
+    setForYouDraft("");
+  };
+
+  const removeForYouItem = (index) => {
+    setFormData((prev) => ({
+      ...prev,
+      qualifiers: {
+        ...prev.qualifiers,
+        forYou: (prev.qualifiers?.forYou || []).filter((_, i) => i !== index),
+      },
+    }));
+  };
+
+  // Each list gets its own accent (violet for "what's inside", matching the
+  // section's own header bar; emerald for "for you", matching its label) so
+  // the two lists read as distinct, designed elements rather than one flat
+  // gray style reused everywhere.
+  const CHIP_TONES = {
+    violet: {
+      chip: "bg-violet-500/10 border-violet-500/25 text-violet-100",
+      remove: "hover:bg-violet-500/20 text-violet-300/60 hover:text-red-400",
+    },
+    emerald: {
+      chip: "bg-emerald-500/10 border-emerald-500/25 text-emerald-100",
+      remove: "hover:bg-emerald-500/20 text-emerald-300/60 hover:text-red-400",
+    },
+  };
+
+  // Renders committed entries as removable chips. `entry.item` (whatsInside)
+  // or `entry.text` (qualifiers) — whichever is present — is the label shown.
+  const renderChipList = (items, onRemove, emptyHint, tone = "violet") => {
+    const t = CHIP_TONES[tone] ?? CHIP_TONES.violet;
+    return (
+      <div className="flex flex-wrap gap-2 mb-3">
+        {(!items || items.length === 0) && (
+          <p className="text-xs text-white/30 italic">{emptyHint}</p>
+        )}
+        {(items || []).map((entry, i) => (
+          <span
+            key={i}
+            className={`inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-full border text-sm font-medium shadow-sm transition-colors ${t.chip}`}
+          >
+            {entry.item ?? entry.text}
+            <button
+              type="button"
+              onClick={() => onRemove(i)}
+              className={`p-0.5 rounded-full transition-colors ${t.remove}`}
+              aria-label={`Remove "${entry.item ?? entry.text}"`}
+            >
+              <X size={12} strokeWidth={3} />
+            </button>
+          </span>
+        ))}
+      </div>
+    );
+  };
 
   const adjustTextareaHeight = () => {
     const textarea = textareaRef.current;
@@ -445,13 +549,13 @@ export const Step2 = ({
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    if (formData?.images?.length >= 4) {
-      setErrors({ images: "You have already uploaded 4 images." });
+    if (formData?.images?.length >= 5) {
+      setErrors({ images: "You have already uploaded 5 images." });
       if (e.target.value !== undefined) e.target.value = "";
       return;
     }
-    if (formData?.images?.length + files.length > 4) {
-      setErrors({ images: "You can only upload up to 4 images in total." });
+    if (formData?.images?.length + files.length > 5) {
+      setErrors({ images: "You can only upload up to 5 images in total." });
       if (e.target.value !== undefined) e.target.value = "";
       return;
     }
@@ -544,23 +648,48 @@ export const Step2 = ({
           <div className="space-y-8">
             <div className="group">
               <label className="block text-xs font-bold tracking-widest mb-3 text-white/70 uppercase">
-                Give it a catchy title <span className="text-red-500">*</span>
+                {formData.listingCategory === "e-book" ? "eBook Title" : "Give it a catchy title"} <span className="text-red-500">*</span>
               </label>
               <Input
                 type="text"
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
+                maxLength={55}
                 placeholder="e.g., Cinematic Sci-Fi Character Prompts"
                 className="w-full px-5 py-4 h-14 border border-white/10 rounded-2xl bg-white/[0.03] text-white focus:bg-white/10 focus:border-white/20 focus:outline-none focus:ring-4 focus:ring-[hsl(var(--primary))]/20 transition-all text-lg font-bold placeholder:text-white/30 shadow-inner"
               />
+              <p className="text-xs text-white/40 mt-2">
+                {(formData.name || "").length}/55 — short and scannable beats descriptive.
+              </p>
               {errors.name && (
                 <p className="text-xs text-red-500 mt-2 font-bold">{errors.name}</p>
               )}
             </div>
+            {formData.listingCategory === "e-book" && (
+              // Only the ebook product page currently renders `tagline` — hide the field for every
+              // other listing type so sellers can't fill in a value that's silently stored and never shown.
+              <div className="group">
+                <label className="block text-xs font-bold tracking-widest mb-3 text-white/70 uppercase">
+                  Tagline <span className="text-white/40 normal-case font-medium">(optional)</span>
+                </label>
+                <Input
+                  type="text"
+                  name="tagline"
+                  value={formData.tagline || ""}
+                  onChange={handleChange}
+                  maxLength={100}
+                  placeholder="A punchy one-line hook shown under the title on the product page"
+                  className="w-full px-5 py-4 h-14 border border-white/10 rounded-2xl bg-white/[0.03] text-white focus:bg-white/10 focus:border-white/20 focus:outline-none focus:ring-4 focus:ring-[hsl(var(--primary))]/20 transition-all text-base font-medium placeholder:text-white/30 shadow-inner"
+                />
+                <p className="text-xs text-white/40 mt-2">
+                  {(formData.tagline || "").length}/100 — shown as-is, not derived from the description below.
+                </p>
+              </div>
+            )}
             <div className="group">
               <label className="block text-xs font-bold tracking-widest mb-3 text-white/70 uppercase">
-                Describe your product <span className="text-red-500">*</span>
+                {formData.listingCategory === "e-book" ? "Description" : "Describe your product"} <span className="text-red-500">*</span>
               </label>
               <div className="rounded-2xl border border-white/10 bg-white/[0.03] focus-within:bg-white/10 focus-within:border-white/20 focus-within:ring-4 focus-within:ring-[hsl(var(--primary))]/20 transition-all font-medium quill-custom-editor">
                 <style>{`
@@ -716,7 +845,7 @@ export const Step2 = ({
                   modules={quillModules}
                   formats={quillFormats}
                   scrollingContainer="#dashboard-scroll-container"
-                  placeholder="What makes this product unique? Who is it for? Include key features..."
+                  placeholder={formData.listingCategory === "e-book" ? "Tell buyers what this eBook is about, what they'll learn, and why it's useful." : "What makes this product unique? Who is it for? Include key features..."}
                   theme="snow"
                   className="text-white text-base [&>.ql-container]:min-h-[120px] [&>.ql-container]:!border-none [&>.ql-container]:rounded-b-2xl [&_button]:!text-white [&_button:hover]:!text-[hsl(var(--primary))]"
                 />
@@ -1251,7 +1380,7 @@ export const Step2 = ({
               <div className="flex-1 min-w-0">
                 <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-1.5 flex-wrap">
                   <span className="min-w-0 break-words text-wrap">
-                    Discounted Price (Optional)
+                    {formData.listingCategory === "e-book" ? "Sale Price (Optional)" : "Discounted Price (Optional)"}
                   </span>
                 </label>
                 <div className="relative w-full">
@@ -1280,8 +1409,11 @@ export const Step2 = ({
                     {errors.discountedPrice}
                   </p>
                 )}
-                <p className="text-xs text-white/50 mt-3 font-bold tracking-wide uppercase flex items-center gap-1.5">
-                  {parseFloat(formData.discountedPrice) > 0 && parseFloat(formData.discountedPrice) >= 15 ? (
+                <p className="text-xs text-white/40 mt-2">
+                  Must be less than the original price.
+                </p>
+                {parseFloat(formData.discountedPrice) > 0 && parseFloat(formData.discountedPrice) >= 15 && (
+                  <p className="text-xs text-white/50 mt-3 font-bold tracking-wide uppercase flex items-center gap-1.5">
                     <span className="text-emerald-400">
                       ≈ $
                       {(parseFloat(formData.discountedPrice) * 0.012).toLocaleString(
@@ -1290,10 +1422,8 @@ export const Step2 = ({
                       )}{" "}
                       USD
                     </span>
-                  ) : (
-                    <span>Must be less than original price.</span>
-                  )}
-                </p>
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -1312,12 +1442,17 @@ export const Step2 = ({
             <div className="group flex flex-col min-w-0 w-full">
               <div className="flex justify-between items-end mb-4">
                 <label className="block text-xs font-bold tracking-widest text-white/70 uppercase">
-                  Product Visuals <span className="text-red-500">*</span>
+                  {formData.listingCategory === "e-book" ? (
+                    <>Book Cover & Additional Images <span className="text-red-500">*</span></>
+                  ) : (
+                    <>Product Visuals <span className="text-red-500">*</span></>
+                  )}
                 </label>
                 <span className="text-[10px] uppercase font-bold text-emerald-500/80 bg-emerald-500/10 px-2 py-1 rounded-md">
-                  Max 4 items
+                  Max 5 items
                 </span>
               </div>
+
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -1356,7 +1491,9 @@ export const Step2 = ({
                         or drag and drop
                       </p>
                       <p className="text-[11px] text-white/40 mt-2 font-bold tracking-wide w-full px-2 break-words text-balance text-center">
-                        JPEG, PNG, WEBP — 16:9 landscape recommended (e.g. 1280×720), Max 10MB
+                        {formData.listingCategory === "e-book"
+                          ? "JPEG, PNG, WEBP — portrait book-cover shape recommended (e.g. 1000×1500px, 2:3), Max 10MB"
+                          : "JPEG, PNG, WEBP — 16:9 landscape recommended (e.g. 1280×720), Max 10MB"}
                       </p>
                     </div>
                   </>
@@ -1370,6 +1507,15 @@ export const Step2 = ({
                   className="hidden"
                 />
               </div>
+
+              {formData.listingCategory === "e-book" && (
+                <p className="w-full text-wrap break-words text-[11px] text-white/50 mt-4 font-medium leading-relaxed opacity-80 pl-2">
+                  Your first image becomes the book cover shown on the product
+                  page — it renders in a tall portrait frame, so a landscape
+                  photo will show boxed-in with empty space rather than
+                  filling it.
+                </p>
+              )}
 
               {formData?.images?.length > 0 && (
                 <div className="mt-5 flex flex-wrap gap-3 bg-white/[0.02] p-3 rounded-2xl border border-white/5">
@@ -1469,24 +1615,54 @@ export const Step2 = ({
                           or drag and drop
                         </p>
                         <p className="text-[11px] text-white/40 mt-2 font-bold tracking-wide w-full px-2 break-words text-balance text-center">
-                          ZIP, PDF, JSON or Code Files (Max 500MB)
+                          {formData.listingCategory === "e-book" ? "PDF, EPUB, or ZIP (Max 500MB)" : "ZIP, PDF, JSON or Code Files (Max 500MB)"}
                         </p>
                       </div>
                     </>
                   )}
                   <input
                     type="file"
-                    accept=".zip,.pdf,.json,.txt,.js,.ts,.py,.html,.css,.md,.csv,.sql"
+                    accept=".zip,.pdf,.epub,.json,.txt,.js,.ts,.py,.html,.css,.md,.csv,.sql"
                     ref={fileInputRef}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file && file.type === "application/pdf") {
+                        const reader = new FileReader();
+                        reader.readAsArrayBuffer(file);
+                        reader.onload = () => {
+                          try {
+                            const arr = new Uint8Array(reader.result as ArrayBuffer);
+                            const decoder = new TextDecoder("utf-8", { fatal: false });
+                            let str = "";
+                            // Read up to 5MB to handle most PDFs (catalogs are usually at the end)
+                            if (arr.length < 5000000) {
+                              str = decoder.decode(arr);
+                            } else {
+                              str = decoder.decode(arr.slice(0, 1000000)) + decoder.decode(arr.slice(arr.length - 1000000));
+                            }
+                            
+                            const match = str.match(/\/Type\s*\/Pages[\s\S]*?\/Count\s+(\d+)/);
+                            if (match && parseInt(match[1]) > 0) {
+                              setFormData(prev => ({...prev, pageCount: parseInt(match[1])}));
+                            } else {
+                              const pageMatches = str.match(/\/Type\s*\/Page\b/g);
+                              if (pageMatches && pageMatches.length > 0) {
+                                setFormData(prev => ({...prev, pageCount: pageMatches.length}));
+                              }
+                            }
+                          } catch (err) {
+                            console.error("PDF auto-extract failed", err);
+                          }
+                        };
+                      }
                       handleUploadFile({
                         event: e,
                         updateFileState: setProductFile,
                         setLoading: setFileLoading,
                         updateFormData: setFormData,
                         updateErrors: setErrors,
-                      })
-                    }
+                      });
+                    }}
                     className="hidden"
                   />
                 </div>
@@ -1534,6 +1710,240 @@ export const Step2 = ({
             </div>
           </div>
         </section>
+
+        {/* SECTION 4: Premium eBook Listing (Optional but Highly Recommended) */}
+        {formData.listingCategory === "e-book" && (
+          <section className="bg-white/[0.02] p-6 md:p-8 rounded-[2rem] border border-white/5 shadow-2xl relative overflow-hidden backdrop-blur-xl group mt-8">
+            <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-violet-400 to-fuchsia-500/50" />
+            <div className="flex items-center justify-between mb-4 flex-wrap gap-4">
+              <h3 className="text-xl font-black text-white flex items-center gap-3 tracking-wide uppercase">
+                <BookOpen className="w-5 h-5 text-violet-400" /> Help Buyers Decide
+              </h3>
+              <div className="flex items-center gap-2">
+                <div className="h-2 w-24 bg-white/10 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-violet-500 transition-all duration-300" 
+                    style={{ width: `${([
+                      !!formData.preview_file,
+                      !!(formData.whatsInside?.length > 0),
+                      !!(formData.qualifiers?.forYou?.length > 0)
+                    ].filter(Boolean).length / 3) * 100}%` }}
+                  />
+                </div>
+                <span className="text-xs font-bold text-violet-400">
+                  {[
+                    !!formData.preview_file,
+                    !!(formData.whatsInside?.length > 0),
+                    !!(formData.qualifiers?.forYou?.length > 0)
+                  ].filter(Boolean).length}/3 Completed
+                </span>
+              </div>
+            </div>
+            
+            <p className="text-sm text-white/50 mb-8 font-medium max-w-2xl leading-relaxed break-words whitespace-normal w-full">
+              Add a few details to help buyers understand your eBook before purchasing. <strong className="text-white/80">Optional.</strong>
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-8 relative z-10">
+              {/* PREVIEW FILE */}
+              <div className="md:col-span-2 group min-w-0">
+                <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-2 flex-wrap">
+                  Free Preview File (Optional)
+                </label>
+                <p className="text-xs text-white/40 mb-4 leading-relaxed break-words whitespace-normal w-full">
+                  Upload a 3–10 page preview so buyers can preview your eBook before purchasing.
+                </p>
+                
+                {!previewFile && !formData?.preview_file?.url ? (
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsDragPreviewFile(true);
+                    }}
+                    onDragLeave={() => setIsDragPreviewFile(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setIsDragPreviewFile(false);
+                      const file = e.dataTransfer.files?.[0];
+                      if (!file) return;
+                      if (file.size > 10 * 1024 * 1024) {
+                        toast.error("Preview file must be less than 10MB");
+                        return;
+                      }
+                      handleUploadFile({
+                        event: { target: { files: e.dataTransfer.files } },
+                        updateFileState: setPreviewFile,
+                        setLoading: setPreviewFileLoading,
+                        updateFormData: (fn) => setFormData((prev) => ({ ...prev, preview_file: fn(prev).product_files })), // Hijack updateFormData to save to preview_file instead
+                        updateErrors: (fn) => { const next = fn({}); if (next?.product_files) toast.error(next.product_files); },
+                        allowedFileTypes: ["application/pdf"],
+                      });
+                    }}
+                    onClick={() => previewFileInputRef.current?.click()}
+                    className={`relative flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-2xl cursor-pointer transition-all duration-300 ${
+                      isDragPreviewFile
+                        ? "border-violet-500 bg-violet-500/10 scale-[1.02]"
+                        : "border-white/10 bg-white/[0.03] hover:bg-white/[0.08]"
+                    }`}
+                  >
+                    {previewFileLoading ? (
+                      <div className="flex flex-col items-center space-y-4">
+                        <span className="loader border-4 border-t-violet-500 border-[hsl(var(--muted))] rounded-full w-8 h-8 animate-spin"></span>
+                        <span className="text-violet-500 font-bold uppercase tracking-widest text-xs">
+                          Uploading...
+                        </span>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex flex-col items-center justify-center text-center px-2 sm:px-6 w-full min-w-0">
+                          <p className="text-sm font-bold text-white break-words w-full">
+                            <span className="text-violet-400 hover:underline">
+                              Click to upload preview
+                            </span>{" "}
+                            or drag and drop
+                          </p>
+                          <p className="text-[11px] text-white/40 mt-1 font-bold tracking-wide w-full px-2 break-words text-balance text-center">
+                            PDF only (Max 10MB)
+                          </p>
+                        </div>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept=".pdf"
+                      ref={previewFileInputRef}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          if (file.size > 10 * 1024 * 1024) {
+                            toast.error("Preview file must be less than 10MB");
+                            if (previewFileInputRef.current) previewFileInputRef.current.value = "";
+                            return;
+                          }
+                          handleUploadFile({
+                            event: e,
+                            updateFileState: setPreviewFile,
+                            setLoading: setPreviewFileLoading,
+                            updateFormData: (fn) => setFormData((prev) => ({ ...prev, preview_file: fn(prev).product_files })),
+                            updateErrors: (fn) => { const next = fn({}); if (next?.product_files) toast.error(next.product_files); },
+                            allowedFileTypes: ["application/pdf"],
+                          });
+                          if (previewFileInputRef.current) previewFileInputRef.current.value = "";
+                        }
+                      }}
+                      className="hidden"
+                    />
+                  </div>
+                ) : (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="h-24 px-6 rounded-2xl border border-violet-500/30 bg-violet-500/5 flex items-center justify-between relative overflow-hidden group/file"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="bg-violet-500/20 p-3 rounded-xl text-violet-400 ring-1 ring-violet-500/30">
+                        <BookOpen className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <p className="font-bold text-sm text-white truncate max-w-[200px] mb-1">
+                          {formData?.preview_file?.filename ||
+                            previewFile?.filename ||
+                            previewFile?.name}
+                        </p>
+                        <p className="text-[9px] uppercase tracking-widest text-violet-400 font-black flex items-center gap-1.5">
+                          <CheckCircle2 size={10} strokeWidth={3} /> Uploaded
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setPreviewFile(null);
+                        setFormData(prev => ({ ...prev, preview_file: null }));
+                      }}
+                      className="p-2 bg-white/10 hover:bg-red-500 hover:text-white text-white/50 rounded-full transition-colors shadow-sm ring-1 ring-white/10 border-none"
+                    >
+                      <X size={16} strokeWidth={3} />
+                    </button>
+                  </motion.div>
+                )}
+              </div>
+
+              {/* WHATS INSIDE */}
+              <div className="md:col-span-2 group min-w-0 border-t border-white/10 pt-8 mt-2">
+                <div className="flex flex-col md:flex-row gap-8">
+                  <div className="flex-1 min-w-0 w-full">
+                    <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-2 flex-wrap">
+                      What You'll Get
+                    </label>
+                    <p className="text-xs text-white/40 mb-4 leading-relaxed break-words whitespace-normal w-full">
+                      Highlight 3-4 things buyers will get from this eBook.
+                    </p>
+                    
+                    {renderChipList(formData.whatsInside, removeWhatsInsideItem, "", "violet")}
+                    
+                    <div className="flex gap-2 mt-2">
+                      <Input
+                        type="text"
+                        value={whatsInsideDraft}
+                        onChange={(e) => setWhatsInsideDraft(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            addWhatsInsideItem();
+                          }
+                        }}
+                        placeholder="e.g. 50+ Printable Worksheets"
+                        className="flex-1 min-w-0 px-4 py-2.5 h-11 border border-white/10 rounded-xl bg-white/[0.03] text-white focus:bg-white/10 focus:border-violet-400/40 focus:outline-none focus:ring-4 focus:ring-violet-500/20 transition-all"
+                      />
+                      <button
+                        type="button"
+                        onClick={addWhatsInsideItem}
+                        className="shrink-0 flex items-center gap-1.5 px-4 h-11 rounded-xl bg-violet-500/15 border border-violet-500/25 hover:bg-violet-500/25 hover:border-violet-400/40 text-violet-100 font-bold text-sm transition-all hover:-translate-y-0.5 active:translate-y-0"
+                      >
+                        <Plus size={16} strokeWidth={3} /> Add
+                      </button>
+                    </div>
+                  </div>
+                  
+                  {/* FOR YOU IF */}
+                  <div className="flex-1 min-w-0 w-full">
+                    <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-2 flex-wrap">
+                      Who is this for?
+                    </label>
+                    <p className="text-xs text-white/40 mb-4 leading-relaxed break-words whitespace-normal w-full">
+                      Help buyers qualify themselves quickly.
+                    </p>
+                    
+                    {renderChipList(formData.qualifiers?.forYou, removeForYouItem, "", "emerald")}
+                    
+                    <div className="flex gap-2 mt-2">
+                      <Input
+                        type="text"
+                        value={forYouDraft}
+                        onChange={(e) => setForYouDraft(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            addForYouItem();
+                          }
+                        }}
+                        placeholder="e.g. Beginners, content creators, students, marketers..."
+                        className="flex-1 min-w-0 px-4 py-2.5 h-11 border border-white/10 rounded-xl bg-white/[0.03] text-white focus:bg-white/10 focus:border-emerald-400/40 focus:outline-none focus:ring-4 focus:ring-emerald-500/20 transition-all"
+                      />
+                      <button
+                        type="button"
+                        onClick={addForYouItem}
+                        className="shrink-0 flex items-center gap-1.5 px-4 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/25 hover:bg-emerald-500/25 hover:border-emerald-400/40 text-emerald-100 font-bold text-sm transition-all hover:-translate-y-0.5 active:translate-y-0"
+                      >
+                        <Plus size={16} strokeWidth={3} /> Add
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
       </div>
     </motion.div>
   );
