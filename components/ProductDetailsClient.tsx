@@ -304,13 +304,13 @@ const ProductDetailsClient = ({
                     </div>
 
                     {validUrls.length > 1 && (
-                      <div className="flex gap-3 justify-start items-center mt-2">
-                        {validUrls.slice(0, 4).map((url, i) => (
+                      <div className="flex flex-wrap gap-3 justify-start items-center mt-2">
+                        {validUrls.slice(0, 5).map((url, i) => (
                           <div
                             key={i}
                             // type="button"
                             onClick={() => setSelectedImageIndex(i)}
-                            className={`w-16 h-16 bg-accent rounded overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 ${
+                            className={`w-16 h-16 shrink-0 bg-accent rounded overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 ${
                               selectedImageIndex === i
                                 ? "ring-2 ring-primary/20"
                                 : ""
