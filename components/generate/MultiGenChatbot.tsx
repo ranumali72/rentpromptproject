@@ -450,6 +450,16 @@ export const MultiGenChatbot = ({
     }
   }, [checkUser]);
 
+  // Latched from searchParams, NOT window.location: on a client-side router.push()
+  // (which is how "Pin as input" arrives here from a shared chat) window.location can
+  // still hold the previous URL while this route first renders, so reading it at mount
+  // saw no ?hasImages and let the reset below wipe the hand-off. useSearchParams is
+  // always correct for the route being rendered. Latched during render — before any
+  // effect runs — and sticky, so the guard survives the flag later disappearing.
+  const hasMediaHandoffParam = searchParams?.get("hasImages") === "true";
+  const arrivedWithMediaHandoffRef = useRef(false);
+  if (hasMediaHandoffParam) arrivedWithMediaHandoffRef.current = true;
+
   // Reset to new chat state when entering from landing page (not in chat mode)
   // BUT don't reset if we have an initialChatId from URL, and preserve urlPrompt if present
   useEffect(() => {
@@ -457,7 +467,10 @@ export const MultiGenChatbot = ({
       setActiveChatId(null);
       setMessages([]);
       // setPrompt(""); // Don't clear to preserve suggested prompts
-      clearAllMedia();
+      // ...but never wipe media handed over from another page ("Pin as input" on a
+      // shared chat). StrictMode re-fires this effect on the dev remount, i.e. AFTER
+      // the restore below has run, so without this the composer comes up empty.
+      if (!arrivedWithMediaHandoffRef.current) clearAllMedia();
       setPinnedContexts([]);
     }
   }, [isChatActive, initialChatId]);
@@ -529,6 +542,32 @@ export const MultiGenChatbot = ({
       }
     }
   }, [searchParams]);
+
+  // Landing-bar media restore. The big effect below only runs when isChatActive,
+  // so media handed to /generate (e.g. "Pin as input" from a shared chat) was
+  // written to sessionStorage and then never picked up — the composer looked empty
+  // despite the success toast. This restores it into the landing composer, using
+  // the same already-uploaded-URL contract as the chat-page path.
+  const landingRestoreDoneRef = useRef(false);
+  useEffect(() => {
+    if (isChatActive || landingRestoreDoneRef.current) return;
+    if (!arrivedWithMediaHandoffRef.current) return;
+
+
+    const pending = sessionStorage.getItem("pendingChatImages");
+    if (!pending) return;
+    // Latch before restoring: StrictMode invokes this twice in dev, and without the
+    // synchronous flip both passes run before state flushes and the image lands twice.
+    landingRestoreDoneRef.current = true;
+    try {
+      const urls: string[] = JSON.parse(pending);
+      if (urls.length > 0) restoreImages(urls);
+    } catch (e) {
+      console.error("Failed to parse pending images on /generate:", e);
+    }
+    // One-shot: a refresh shouldn't silently re-attach media the user removed.
+    sessionStorage.removeItem("pendingChatImages");
+  }, [isChatActive, restoreImages, hasMediaHandoffParam]);
 
   useEffect(() => {
     if (

@@ -192,8 +192,14 @@ export default function ShareChatModal({
     try {
       const ok = await revokeChatShare(status.shareId);
       if (ok) {
-        setStatus({ shared: false });
         toast.success("Link revoked — it no longer works for anyone");
+        // Close rather than fall back to the no-share state: this modal auto-creates
+        // a link on open, so staying put would either immediately re-mint the link
+        // the user just revoked, or (since that effect only runs on open) strand them
+        // on the "couldn't create a link" error branch. Reopening Share is the
+        // explicit way to make a new one.
+        setStatus(null);
+        onClose();
       } else {
         toast.error("Couldn't revoke the link");
       }

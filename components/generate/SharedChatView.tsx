@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useCallback, useRef } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+import { useAuthGuard } from "@/app/hooks/use-auth-guard";
 import { Sparkles } from "lucide-react";
 import { MessageList } from "./MessageList";
 import ShareButton from "@/components/ui/ShareButton";
@@ -16,6 +18,53 @@ interface SharedChatViewProps {
 
 export default function SharedChatView({ chat, shareUrl }: SharedChatViewProps) {
   const scrollToBottomRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const { requireAuth, isLoadingUser } = useAuthGuard();
+
+  // Gate for the media actions that need an account (regenerate, pin, edit,
+  // publish, save). Download / copy / share stay open to everyone — they're pure
+  // client-side operations on already-public media, so there's nothing to gate.
+  // requireAuth opens the existing sign-in modal and, on success, lands the user on
+  // /generate where these actions actually live.
+  const mediaAuthGuard = useCallback(
+    (retry: () => void) => {
+      // Replay the exact action the user clicked once they're signed in, instead of
+      // sending everything to /generate. That keeps each action's own behaviour and
+      // destination: Regenerate/Pin still hand their prompt+media to the generator,
+      // while Save completes right here — saving never needed to leave this page.
+      if (requireAuth("signin", retry)) return true;
+      // requireAuth also returns false while the session is still resolving, and
+      // deliberately opens no modal then — telling someone to sign in when they may
+      // already be signed in would be wrong, so just swallow the click.
+      if (!isLoadingUser) {
+        toast.error("Sign in to use this — it needs an account");
+      }
+      return false;
+    },
+    [requireAuth, isLoadingUser],
+  );
+
+  // This page has no composer, so "load into input" can't happen here. Carry the
+  // context to /generate instead and let the real composer pick it up — the prompt
+  // via ?prompt= and any images via the same sessionStorage key the
+  // /generate → /generate/ai-chat hand-off already uses.
+  const sendToGenerate = useCallback(
+    (prompt?: string, images?: string[]) => {
+      const params = new URLSearchParams();
+      if (prompt) params.set("prompt", prompt);
+      if (images?.length) {
+        try {
+          sessionStorage.setItem("pendingChatImages", JSON.stringify(images));
+          params.set("hasImages", "true");
+        } catch {
+          // Over quota — proceed with the prompt alone rather than failing outright.
+        }
+      }
+      const qs = params.toString();
+      router.push(qs ? `/generate?${qs}` : "/generate");
+    },
+    [router],
+  );
 
   const handleMessageDownload = async (msg: Message) => {
     const url =
@@ -47,9 +96,10 @@ export default function SharedChatView({ chat, shareUrl }: SharedChatViewProps) 
     }
   };
 
-  const handlePublishClick = () => {
-    toast.info("Sign in to RentPrompts to publish or remix creations");
-  };
+  // Publish is hidden on this page (hidePublish below) — you can't meaningfully
+  // publish someone else's shared media. Required by the prop contract, so it stays
+  // as a no-op rather than pretending to do something.
+  const handlePublishClick = () => {};
 
   return (
     <div className="fixed inset-x-0 bottom-0 top-[4rem] z-40 bg-background flex flex-col">
@@ -108,9 +158,14 @@ export default function SharedChatView({ chat, shareUrl }: SharedChatViewProps) 
         messages={chat.messages}
         isGenerating={false}
         isStreaming={false}
-        setPrompt={() => {}}
-        setAttachedImages={() => {}}
+        setPrompt={(p) => sendToGenerate(p)}
+        setAttachedImages={(imgs) =>
+          sendToGenerate(undefined, Array.isArray(imgs) ? imgs : undefined)
+        }
         setPinnedContexts={() => {}}
+        mediaAuthGuard={mediaAuthGuard}
+        hidePublish
+        hidePinToContext
         handlePublishClick={handlePublishClick}
         handleMessageDownload={handleMessageDownload}
         scrollToBottomRef={scrollToBottomRef}
