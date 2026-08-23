@@ -8,7 +8,7 @@ import DescriptionToggle from "@/components/DescriptionToggle";
 import StarRating from "@/components/RatingStar";
 import ShareButton from "@/components/ui/ShareButton";
 import ScrollAnimations from "@/components/ScrollAnimations";
-import { cn, calculateRating } from "@/lib/utils";
+import { cn, calculateRating, safeExternalUrl } from "@/lib/utils";
 import AiAppCommentsSection from "@/components/AiAppCommentsSection";
 import LikeButton from "@/components/RappLikeButton";
 import GetPrompt from "@/components/ui/GetPrompt";
@@ -88,11 +88,8 @@ interface AiAppDetailsClientProps {
   isInitiallyLiked: boolean;
   promptCost: number | null;
   totalPrice: number;
-  overviewContent: string;
   reviewsContent: string;
   reviewsArray: any[];
-  faqItems: any[];
-  faqFallback: string;
   createdTimeLabel: string;
   initialUserRating: number;
 }
@@ -105,11 +102,8 @@ const AiAppDetailsClient = ({
   isInitiallyLiked,
   promptCost,
   totalPrice,
-  overviewContent,
   reviewsContent,
   reviewsArray,
-  faqItems,
-  faqFallback,
   createdTimeLabel,
   initialUserRating,
 }: AiAppDetailsClientProps) => {
@@ -258,6 +252,9 @@ const AiAppDetailsClient = ({
     creator?.user_name ?? creator?.slug ?? rapp.creatorName ?? null;
   const creatorProfilePath = creatorSlug ? `/users/${creatorSlug}` : null;
 
+  // Free-text field: normalise to http(s) or drop it (blocks `javascript:`).
+  const affiliatedUrl = safeExternalUrl(rapp.affiliated_with);
+
   const creatorApps = useMemo(() => {
     const rawApps = creator?.rapps ?? rapp.creatorApps ?? [];
     if (!Array.isArray(rawApps)) {
@@ -303,7 +300,9 @@ const AiAppDetailsClient = ({
 
   // Lazy load creator details when section becomes visible
   useEffect(() => {
-    if (hasLoadedCreator || !rapp.creatorId) return;
+    // Guard on every identifier the fetch accepts, not creatorId alone.
+    if (hasLoadedCreator) return;
+    if (!rapp.creatorId && !rapp.userId && !rapp.creatorName && !rapp.user) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -570,9 +569,11 @@ const AiAppDetailsClient = ({
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex-1 space-y-3">
                       <div className="flex items-start justify-between gap-2 sm:block">
-                        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground leading-tight">
+                        {/* Not an <h1> (server component owns it). Size + letter-spacing
+                            pinned to match the old h1 exactly — see globals.css. */}
+                        <div className="text-3xl md:text-4xl font-bold text-foreground leading-tight [letter-spacing:calc(var(--tracking-normal)_-_0.02em)]">
                           {rapp.name}
-                        </h1>
+                        </div>
                         <div className="flex flex-col items-end gap-1 sm:hidden">
                           <span className="rounded-full bg-accent px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-accent-foreground whitespace-nowrap sm:px-3 sm:text-xs">
                             {rapp.modelType}
@@ -597,13 +598,20 @@ const AiAppDetailsClient = ({
                               }}
                             />
                           </div>
-                          <Link
-                            prefetch={true}
-                            href={`/users/${rapp.creatorName}`}
-                            className="text-muted-foreground transition-colors hover:text-foreground first-letter:uppercase"
-                          >
-                            {rapp.creatorName ?? "Anonymous"}
-                          </Link>
+                          {/* Guarded: used to link to the literal /users/undefined. */}
+                          {creatorProfilePath ? (
+                            <Link
+                              prefetch={true}
+                              href={creatorProfilePath}
+                              className="text-muted-foreground transition-colors hover:text-foreground first-letter:uppercase"
+                            >
+                              {rapp.creatorName ?? creatorSlug}
+                            </Link>
+                          ) : (
+                            <span className="text-muted-foreground first-letter:uppercase">
+                              Anonymous
+                            </span>
+                          )}
                           <div className="flex items-center gap-1 text-green-500">
                             <Check className="h-4 w-4" />
                             <span className="text-xs uppercase tracking-wide">
@@ -755,34 +763,13 @@ const AiAppDetailsClient = ({
                 />
               </ScrollAnimations>
 
-              {/* <ScrollAnimations animation="slideUp" delay={350}>
-              <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg md:mx-0 md:border md:border-border/60">
-                <h2 className="text-2xl font-semibold text-foreground">FAQ</h2>
-                {faqItems.length > 0 ? (
-                  <div className="mt-4 space-y-4">
-                    {faqItems.map((faq, index) => (
-                      <div key={faq.id ?? index} className="rounded-xl border-2 border-border bg-background/60 p-4 md:border md:border-border/60">
-                        <h4 className="text-base font-semibold text-card-foreground">
-                          {faq.question ?? `FAQ ${index + 1}`}
-                        </h4>
-                        <p className="mt-2 text-sm text-muted-foreground whitespace-pre-wrap">
-                          {faq.answer ?? faq.response ?? faq.description ?? "We will add the response soon."}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                ) : faqFallback && faqFallback.toString().trim().length > 0 ? (
-                  <p className="mt-4 text-sm text-muted-foreground whitespace-pre-wrap">{faqFallback}</p>
-                ) : (
-                  <p className="mt-4 text-sm text-muted-foreground">No FAQs have been added for this app yet.</p>
-                )}
-              </div>
-            </ScrollAnimations> */}
+              {/* FAQ block removed: `rapps` has no faq fields to render. */}
             </div>
 
             <div className="space-y-6">
               <ScrollAnimations animation="slideLeft" delay={200}>
                 <div className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg md:mx-0 md:border md:border-border/60">
+                  {/* Stays h3: globals.css resizes h2 on mobile. Outline is valid. */}
                   <h3 className="text-lg font-semibold text-foreground">
                     App Details
                   </h3>
@@ -798,14 +785,14 @@ const AiAppDetailsClient = ({
                         </dd>
                       </div>
                     ))}
-                    {rapp.affiliated_with && (
+                    {affiliatedUrl && (
                       <div className="flex items-center justify-between">
                         <dt>Affiliated</dt>
                         <dd>
                           <a
-                            href={rapp.affiliated_with}
+                            href={affiliatedUrl}
                             target="_blank"
-                            rel="noopener noreferrer"
+                            rel="noopener noreferrer nofollow"
                             className="text-primary underline"
                           >
                             Visit

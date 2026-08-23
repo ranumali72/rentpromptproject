@@ -8,6 +8,7 @@ import { getServerSideUser } from "../../../../lib/payload-utils";
 import { getRelativeTime } from "@/lib/getRelativeTime";
 import { generatePageMetadata } from "@/app/utils/metadataforslug";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
+import { stripHtml } from "@/lib/utils";
 const AiAppDetailsClient = dynamic(
   () => import("@/components/AiAppDetailsClient"),
   {
@@ -115,22 +116,10 @@ const Page = async ({ params: { slug } }: PageProps) => {
     creatorAbout: null, // Will be loaded on client
   };
 
-  const overviewContent =
-    rapp.overviewContent ||
-    rapp.overview ||
-    rapp.description ||
-    "Overview coming soon.";
-  const howToContent =
-    rapp.howToContent ||
-    rapp.howTo ||
-    rapp.how_to ||
-    rapp.instructions ||
-    "How-to guide will be added shortly.";
   const reviewsContent =
     rapp.reviewsContent ||
     rapp.reviewsDescription ||
     "No reviews have been shared yet.";
-  const rawFaqContent = rapp.faqContent || rapp.faqs || [];
 
   const rawPromptCost = (rapp as any).promptcost ?? (rapp as any).promptCost;
   const promptCost =
@@ -142,8 +131,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const totalPrice = Number(rapp.totalCost ?? 0) + Number(rapp.price ?? 0);
 
   const reviewsArray = Array.isArray(rapp.reviews) ? rapp.reviews : [];
-  const faqItems = Array.isArray(rawFaqContent) ? rawFaqContent : [];
-  const faqFallback = !Array.isArray(rawFaqContent) ? rawFaqContent : "";
   const createdTimeLabel = getRelativeTime(rapp.approvedDate ?? rapp.createdAt);
 
   const validUrls = (rapp.images || [])
@@ -216,9 +203,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
   // The interactive app UI ships as a client-only island (ssr:false), so the
   // indexable name/description + JSON-LD are rendered here in the server HTML.
   const appName = rapp.name || "AI App";
+
   const seoDescription =
-    (typeof rapp.description === "string" && rapp.description) ||
-    (typeof overviewContent === "string" && overviewContent) ||
+    stripHtml(typeof rapp.description === "string" ? rapp.description : "", 300) ||
     `Use ${appName} on RentPrompts — a ready-to-run generative AI app.`;
   const canonicalAppUrl = `https://rentprompts.com/ai-apps/${rapp.slug}`;
   const jsonLdImages =
@@ -227,7 +214,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
       : ["https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"];
   const creatorName = (rapp.creator as any)?.user_name;
   const ratingValue = Number((rapp as any).rating);
-  const ratingCount = reviewsArray.length;
+
+  const ratingCount =
+    Number((rapp as any).ratingCount ?? reviewsArray.length) || 0;
 
   const softwareAppJsonLd: Record<string, any> = {
     "@context": "https://schema.org",
@@ -281,7 +270,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
       />
 
       {/* Crawlable SEO content — the interactive UI below is a client-only island,
-          so the canonical H1 + description are rendered here in the server HTML. */}
+          so the canonical H1 + description are rendered here in the server HTML.
+          The visible <h1> inside AiAppDetailsClient was demoted to a <div> so this
+          stays the page's only H1 once the island hydrates. */}
       <h1 className="sr-only">{appName}</h1>
       <p className="sr-only">{seoDescription}</p>
 
@@ -293,11 +284,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
         isInitiallyLiked={isInitiallyLiked}
         promptCost={promptCost}
         totalPrice={totalPrice}
-        overviewContent={overviewContent}
         reviewsContent={reviewsContent}
         reviewsArray={reviewsArray}
-        faqItems={faqItems}
-        faqFallback={faqFallback}
         createdTimeLabel={createdTimeLabel}
         initialUserRating={userRating}
       />

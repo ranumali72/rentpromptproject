@@ -7,7 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 
-import { calculateRating } from "@/lib/utils";
+import { calculateRating, safeExternalUrl } from "@/lib/utils";
 import { getRelativeTime } from "@/lib/getRelativeTime";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { useGuestCountry } from "@/app/hooks/use-guest-country";
@@ -65,7 +65,6 @@ type RelatedProduct = {
   images?: { url?: string; sizes?: { thumbnail?: string; card?: string } }[];
 };
 
-
 const EBOOK_FAQS = [
   {
     question: "What format will I get?",
@@ -86,9 +85,10 @@ const EBOOK_FAQS = [
     answer: "Yes, all purchases go through a secure checkout flow.",
   },
   {
+    // Must match /refundpolicy: no unconditional refund promise.
     question: "What if something's wrong with my purchase?",
     answer:
-      "We offer a 30-day money-back guarantee — contact support and we'll help sort it out.",
+      "Contact support and we'll help sort it out. Refunds are handled under the RentPrompts Refund Policy — where a purchase is eligible, support will arrange it.",
   },
 ];
 
@@ -235,8 +235,10 @@ function TrustBlock({ className = "" }: { className?: string }) {
         <h4 className="flex items-center gap-2 font-semibold text-foreground text-sm mb-1.5">
           <ShieldCheck className="w-4 h-4 text-white" /> Purchase Protection
         </h4>
+        {/* Must match /refundpolicy: support always, refund only if eligible. */}
         <p className="text-xs text-muted-foreground leading-relaxed">
-          Shop confidently. This item is fully protected by the RentPrompts 30-day money-back guarantee.
+          Shop confidently. If anything&apos;s wrong with your purchase, our support
+          team will help sort it out.
         </p>
       </div>
     </div>
@@ -397,6 +399,9 @@ const EbookProductDetailsClient = ({
   const [isFullImageOpen, setIsFullImageOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [likeCount, setLikeCount] = useState(likes);
+
+  // Free-text field: normalise to http(s) or drop it (blocks `javascript:`).
+  const affiliatedUrl = safeExternalUrl((product as any)?.affiliated_with);
   const [isLiked, setIsLiked] = useState(isInitiallyLiked);
   // useState, not useMemo — refreshRating (below) writes a fresh average back in after rating.
   const [ratingInfo, setRatingInfo] = useState(() => calculateRating(product));
@@ -734,12 +739,14 @@ const EbookProductDetailsClient = ({
 
               {/* Title truncated to a string, not CSS line-clamp — line-clamp's per-line clipping cut descenders at this size/weight. */}
               <div className="mb-6">
-                <h1
-                  className="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.4] tracking-tight text-foreground [text-wrap:balance] pb-1"
+                {/* Not an <h1> (server component owns it). text-3xl == the 1.875rem
+                    globals.css forced on mobile, so sizing is unchanged. */}
+                <div
+                  className="text-3xl md:text-5xl lg:text-6xl font-black leading-[1.4] tracking-tight text-foreground [text-wrap:balance] pb-1"
                   title={displayTitle}
                 >
                   {isTitleExpanded ? displayTitle : truncatedTitle}
-                </h1>
+                </div>
                 {isTitleTooLong && (
                   <button
                     onClick={() => setIsTitleExpanded((v) => !v)}
@@ -951,16 +958,16 @@ const EbookProductDetailsClient = ({
                         <Calendar className="w-4 h-4 shrink-0" />
                         <span suppressHydrationWarning>Published: <span className="text-foreground">{getRelativeTime(createdAt)}</span></span>
                       </li>
-                      {product?.affiliated_with && (
+                      {affiliatedUrl && (
                         <li className="flex items-center gap-3">
                           <Link2 className="w-4 h-4 shrink-0" />
                           <span>
                             Affiliated:{" "}
                             <Link
-                              href={product.affiliated_with}
+                              href={affiliatedUrl}
                               className="text-primary hover:underline font-medium"
                               target="_blank"
-                              rel="noopener noreferrer"
+                              rel="noopener noreferrer nofollow"
                             >
                               View Link
                             </Link>
@@ -996,7 +1003,7 @@ const EbookProductDetailsClient = ({
                   </div>
                   
                   <p className="text-sm font-medium text-muted-foreground mt-8 relative z-10">
-                    Instant Download &middot; Lifetime Access &middot; 30-Day Guarantee
+                    Instant Download &middot; Lifetime Access &middot; Buyer Support
                   </p>
                 </div>
               </div>
@@ -1016,7 +1023,7 @@ const EbookProductDetailsClient = ({
                     <FAQSection faqs={EBOOK_FAQS} />
                   </div>
                 </ScrollAnimations>
-                
+
                 <EbookRelatedList
                   items={relatedItems}
                   loaded={relatedLoaded}
