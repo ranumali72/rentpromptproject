@@ -139,8 +139,8 @@ const nextConfig = {
         port: "3001",
       },
     ],
-    // Prefer AVIF → WebP — Next.js serves best format the browser supports
-    formats: ['image/avif', 'image/webp'],
+
+    formats: ['image/webp'],
     // Cache optimized images server-side for 7 days (Cloudflare CDN caches further)
     minimumCacheTTL: 60 * 60 * 24 * 7,
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
