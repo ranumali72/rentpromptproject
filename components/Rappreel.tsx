@@ -8,7 +8,6 @@ import axios from "axios";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHeader, SectionDivider } from "./ui/typography";
 import GlobalCard from "@/app/card";
-import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
 import { Badge } from "./ui/badge";
 import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
 import { useUser } from "@/app/context/UserContext";
@@ -198,48 +197,22 @@ const RappReel = (props: RappReelProps) => {
           titleLevel={2}
           titleVariant="default"
           className="space-y-1 max-md:pl-3"
-          action={
-            href && (
-              <Link href={href}>
-                <>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-transparent px-2.5 py-1 text-[13px] font-medium text-white/75 shadow-none transition-colors hover:text-white sm:hidden">
-                    View all <ChevronRight className="h-4 w-4" />
-                  </span>
-                  <Badge
-                    className="hidden items-center gap-1 px-4 py-1.5 text-sm font-medium shadow-sm sm:flex"
-                    variant="default"
-                  >
-                    View all <ChevronRight className="h-4 w-4" />
-                  </Badge>
-                </>
-              </Link>
-            )
-          }
         />
       </div>
 
-      {/* Redesigned Horizontal Scroller */}
-      <div className="mt-4">
-        <div className="relative bg-background">
-          <HorizontalScrollContainer
-            cardWidth={320}
-            gap={16}
-            showGradients={true}
-            autoScroll={true}
-            autoScrollSpeed={0.8}
-            pauseOnHover={true}
-            infiniteScroll={true}
-            className="relative"
-          >
-            {map.map((rapp, i) => {
-              if (!rapp) {
-                return (
-                  <div
-                    key={`rapp-placeholder-${i}`}
-                    className="flex-none w-[calc(100vw-2rem)] min-w-[calc(100vw-2rem)] sm:w-[300px] sm:min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
-                  />
-                );
-              }
+      {/* Card grid with faded bottom row + overlapping "View all" button */}
+      <div className="max-w-7xl mx-auto max-md:px-12 sm:px-6">
+        <div className="relative">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+            {map.slice(0, 8).map((rapp, i) => {
+            if (!rapp) {
+              return (
+                <div
+                  key={`rapp-placeholder-${i}`}
+                  className="h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50"
+                />
+              );
+            }
 
               // Process rapp images
               const validUrls = (rapp?.images ?? [])
@@ -325,52 +298,60 @@ const RappReel = (props: RappReelProps) => {
               })();
 
               return (
-                <div
+                <GlobalCard
                   key={`rapp-${i}`}
-                  // className="flex-none w-[calc(0.7*(100vw-2rem))] min-w-[calc(0.7*(100vw-2rem))] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item"
-                  className={`flex-none ${
-                    mobileSingleCard
-                      ? "w-[80vw] min-w-[80vw] max-w-[300px]" // mobile-friendly card, same size as desktop
-                      : "w-[calc(0.7*(100vw))] min-w-[calc(0.7*(100vw-2rem))]" // default multiple cards
-                  } sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item `}
-                >
-                  <GlobalCard
-                    id={rapp.id}
-                    name={rapp.name}
-                    isProd={true}
-                    isAiApp={true}
-                    description={rapp.description}
-                    totalCost={rapp.totalCost}
-                    price={rapp.price}
-                    costPerSecond={rapp.costPerSecond}
-                    commission={rapp.commission}
-                    settings={rapp.settings}
-                    appCost={rapp.appCost}
-                    images={validUrls}
-                    modelType={rapp.modelType}
-                    modelName={modelNameValue}
-                    isFeatured={rapp.isFeatured}
-                    likes={getCachedLikeCount("rapps", rapp.id) ?? resolvedLikesCount}
-                    isLiked={likedSet.has(String(rapp.id))}
-                    rating={derivedRating}
-                    href={`/ai-apps/${rapp.slug}`}
-                    user={user}
-                    isGuest={isGuest}
-                    guestCurrency={guestCurrency}
-                    creator={creatorData}
-                    createdAt={rapp.createdAt}
-                    tags={tagsData}
-                    onClick={() => handleItemClick(rapp)}
-                    className="h-full"
-                    profilecard={true}
-                    useCompactBadgeLayout
-                    useLegacyMetaBadge
-                    footerClass="pb-0"
-                  />
-                </div>
+                  id={rapp.id}
+                  name={rapp.name}
+                  isProd={true}
+                  isAiApp={true}
+                  description={rapp.description}
+                  totalCost={rapp.totalCost}
+                  price={rapp.price}
+                  costPerSecond={rapp.costPerSecond}
+                  commission={rapp.commission}
+                  settings={rapp.settings}
+                  appCost={rapp.appCost}
+                  images={validUrls}
+                  modelType={rapp.modelType}
+                  modelName={modelNameValue}
+                  isFeatured={rapp.isFeatured}
+                  likes={getCachedLikeCount("rapps", rapp.id) ?? resolvedLikesCount}
+                  isLiked={likedSet.has(String(rapp.id))}
+                  rating={derivedRating}
+                  href={`/ai-apps/${rapp.slug}`}
+                  user={user}
+                  isGuest={isGuest}
+                  guestCurrency={guestCurrency}
+                  creator={creatorData}
+                  createdAt={rapp.createdAt}
+                  tags={tagsData}
+                  onClick={() => handleItemClick(rapp)}
+                  className="h-full"
+                  profilecard={true}
+                  useCompactBadgeLayout
+                  useLegacyMetaBadge
+                  footerClass="pb-0"
+                  disableHoverLift
+                />
               );
             })}
-          </HorizontalScrollContainer>
+          </div>
+
+          {href && (
+            <>
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 sm:h-52 bg-gradient-to-t from-background via-background/85 to-transparent" />
+              <div className="absolute inset-x-0 bottom-4 sm:bottom-6 flex justify-center">
+                <Link href={href}>
+                  <Badge
+                    className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium shadow-sm"
+                    variant="default"
+                  >
+                    View All Apps <ChevronRight className="h-4 w-4" />
+                  </Badge>
+                </Link>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </section>

@@ -4,7 +4,6 @@ import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Product, User } from "@/server/payload-types";
 import GlobalCard from "@/app/card";
 import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
-import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
 import { useUser } from "@/app/context/UserContext";
 import { useGuestCountry } from "@/app/hooks/use-guest-country";
 import { guestCurrencyForCountry } from "@/lib/utils/guestCurrency";
@@ -162,45 +161,19 @@ const ProductReel = (props: ProductReelProps) => {
           titleLevel={2}
           titleVariant="default"
           className="space-y-1 max-md:pl-3"
-          action={
-            href && (
-              <Link href={href}>
-                <>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-transparent px-2.5 py-1 text-[13px] font-medium text-white/75 shadow-none transition-colors hover:text-white sm:hidden">
-                    View all <ChevronRight className="h-4 w-4" />
-                  </span>
-                  <Badge
-                    className="hidden items-center gap-1 px-4 py-1.5 text-sm font-medium shadow-sm sm:flex"
-                    variant="default"
-                  >
-                    View all <ChevronRight className="h-4 w-4" />
-                  </Badge>
-                </>
-              </Link>
-            )
-          }
         />
       </div>
 
-      {/* Redesigned Horizontal Scroller */}
-      <div className="mt-4">
-        <div className="relative bg-background">
-          <HorizontalScrollContainer
-            cardWidth={320}
-            gap={16}
-            showGradients={true}
-            autoScroll={true}
-            autoScrollSpeed={0.8}
-            pauseOnHover={true}
-            infiniteScroll={true}
-            className="relative"
-          >
-            {map.map((product, i) => {
+      {/* Card grid with faded bottom row + overlapping "View all" button */}
+      <div className="max-w-7xl mx-auto max-md:px-12 sm:px-6">
+        <div className="relative">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+            {map.slice(0, 8).map((product, i) => {
               if (!product) {
                 return (
                   <div
                     key={`product-placeholder-${i}`}
-                    className="flex-none w-[calc((100vw-2rem)/2)] min-w-[calc((100vw-2rem)/2)] sm:w-[300px] sm:min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item justify-center"
+                    className="h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50"
                   />
                 );
               }
@@ -224,50 +197,57 @@ const ProductReel = (props: ProductReelProps) => {
                   .filter(Boolean) as string[]) || [];
 
               return (
-                <div
+                <GlobalCard
                   key={`product-${i}`}
-                  // className="flex-none w-[calc(0.7*(100vw))] min-w-[calc(0.7*(100vw-2rem))] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item overflow-hidden"
-                  className={`flex-none ${
-                    mobileSingleCard
-                      ? "w-[80vw] min-w-[80vw] max-w-[300px]" // mobile-friendly card, same size as desktop
-                      : "w-[calc(0.7*(100vw))] min-w-[calc(0.7*(100vw-2rem))]" // default multiple cards
-                  } sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item`}
-                >
-                  <GlobalCard
-                    id={product.id}
-                    isProd={true}
-                    name={product.name}
-                    description={product.description}
-                    price={product.price}
-                    discountedPrice={product.discountedPrice}
-                    discountedPrice={(product as any).discountedPrice}
-                    images={product.images}
-                    listingCategory={product.listingCategory}
-                    productCategory={product.productCategory}
-                    isFeatured={product.isFeatured}
-                    likes={getCachedLikeCount("products", product.id) ?? product?.likes_length}
-                    isLiked={likedSet.has(String(product.id))}
-                    rating={product.rating}
-                    href={`/product/${product.slug}`}
-                    user={user}
-                    isGuest={isGuest}
-                    guestCurrency={guestCurrency}
-                    creator={creatorData}
-                    createdAt={product.createdAt}
-                    productUserId={product?.user_id}
-                    buybtn={true}
-                    tags={tagsData}
-                    className="h-full"
-                    profilecard={false} 
-                    isAiApp={true}
-                    useCompactBadgeLayout
-                    useLegacyMetaBadge
-                    productCard={true}
-                  />
-                </div>
+                  id={product.id}
+                  isProd={true}
+                  name={product.name}
+                  description={product.description}
+                  price={product.price}
+                  discountedPrice={(product as any).discountedPrice}
+                  images={product.images}
+                  listingCategory={product.listingCategory}
+                  productCategory={product.productCategory}
+                  isFeatured={product.isFeatured}
+                  likes={getCachedLikeCount("products", product.id) ?? product?.likes_length}
+                  isLiked={likedSet.has(String(product.id))}
+                  rating={product.rating}
+                  href={`/product/${product.slug}`}
+                  user={user}
+                  isGuest={isGuest}
+                  guestCurrency={guestCurrency}
+                  creator={creatorData}
+                  createdAt={product.createdAt}
+                  productUserId={product?.user_id}
+                  buybtn={true}
+                  tags={tagsData}
+                  className="h-full"
+                  profilecard={false}
+                  isAiApp={true}
+                  useCompactBadgeLayout
+                  useLegacyMetaBadge
+                  productCard={true}
+                  disableHoverLift
+                />
               );
             })}
-          </HorizontalScrollContainer>
+          </div>
+
+          {href && (
+            <>
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 sm:h-52 bg-gradient-to-t from-background via-background/85 to-transparent" />
+              <div className="absolute inset-x-0 bottom-4 sm:bottom-6 flex justify-center">
+                <Link href={href}>
+                  <Badge
+                    className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium shadow-sm"
+                    variant="default"
+                  >
+                    View All Products <ChevronRight className="h-4 w-4" />
+                  </Badge>
+                </Link>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </section>
