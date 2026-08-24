@@ -6,6 +6,8 @@ import Hero from "@/components/home/hero";
 import { BentoGridSecond } from "@/components/home/FeaturesSection";
 import Herobg from "@/components/main/background/herobg";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
+import ExploreTabsSection from "@/components/home/ExploreTabsSection";
+import SignupDiscountBanner from "@/components/home/SignupDiscountBanner";
 
 // ── Below-fold: dynamic imports (code-split, reduces initial JS bundle / TBT)
 // Each import becomes its own chunk — Framer Motion for each section is NOT
@@ -13,6 +15,7 @@ import { fetchSeoData } from "@/services/seo/fetchSeoData";
 const Steps = dynamic(() => import("@/components/home/Steps"), { ssr: false });
 const RappReel = dynamic(() => import("@/components/Rappreel"), { ssr: false });
 const ProductReel = dynamic(() => import("@/components/ProductReel"), { ssr: false });
+const LatestModelsReel = dynamic(() => import("@/components/home/LatestModelsReel"), { ssr: false });
 const ProblemSection = dynamic(() => import("@/components/home/ProblemSection"), { ssr: false });
 const FloatingIconsSection = dynamic(() => import("@/components/home/providers"), { ssr: false });
 const FixesSection = dynamic(() => import("@/components/home/FixesSection"), { ssr: false });
@@ -224,31 +227,42 @@ const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://testass
 const Home = () => {
   return (
     <>
-      <div className="relative isolate container mx-auto w-full pt-32 pb-[38px] md:pt-32 md:pb-20 lg:pt-40 lg:pb-24">
-        <Herobg className="absolute left-0 top-[21.5rem] sm:top-64 lg:top-24 w-full -z-20" />
-        <Hero />
-      </div>
-      <div className="my-[38px] md:my-14">
-        <BentoGridSecond />
-      </div>
-      
       <div className="my-[38px] md:my-14 w-full space-y-4">
         <div className="relative space-y-4">
-            <Steps />
+         
+         
+
+          <ExploreTabsSection />
+           <SignupDiscountBanner />
+
+           <div className="my-[38px] md:my-14">
+        <Counter
+          value={286743}
+          places={[100000, 10000, 1000, 100, 10, 1]}
+          fontSize={150}
+          padding={5}
+          gap={10}
+          textColor="white"
+          fontWeight={900}
+        />
+      </div>
+
+
           <RappReel
-            query={{ limit: 12, sort: "likes" }}
+            query={{ limit: 12, sort: "trending" }}
             href="/marketplace"
             title="Trending AI Apps"
             subtitle="Save time and costs with optimized AI apps designed for impactful content generation."
             mobileSingleCard
           />
           <ProductReel
-            query={{ sort: "-likes", limit: 12 }}
+            query={{ sort: "trending", limit: 12 }}
             href="/products"
             title="Trending Products"
             subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
             mobileSingleCard
           />
+          <LatestModelsReel />
         </div>
       </div>
      
@@ -272,17 +286,7 @@ const Home = () => {
       {/* <YourMoveSection /> */}
       {/* <Testimonial /> */}
 
-      <div className="my-[38px] md:my-14">
-        <Counter
-          value={286743}
-          places={[100000, 10000, 1000, 100, 10, 1]}
-          fontSize={150}
-          padding={5}
-          gap={10}
-          textColor="white"
-          fontWeight={900}
-        />
-      </div>
+      
 
       <div className="my-[38px] md:my-14">
         <Cta isLoggedIn={false} />
