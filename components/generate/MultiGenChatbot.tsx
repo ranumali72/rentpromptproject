@@ -385,6 +385,12 @@ export const MultiGenChatbot = ({
     }
   }, []);
 
+  // ...unless we arrived from "My Chats", whose whole purpose is to land on the
+  // history list. Runs after the mobile-close effect above, so it wins on mobile too.
+  useEffect(() => {
+    if (searchParams?.get("sidebar") === "open") setIsSidebarOpen(true);
+  }, [searchParams]);
+
   // Background Generation Store Hooks
   const startBackgroundGeneration = useStartGeneration();
   const completeBackgroundGeneration = useCompleteGeneration();
@@ -3556,7 +3562,7 @@ export const MultiGenChatbot = ({
           {checkUser?.id && (
             <button
               type="button"
-              onClick={() => router.push("/generate/ai-chat")}
+              onClick={() => router.push("/generate/ai-chat?sidebar=open")}
               aria-label="Open my chats"
               className="group/chats absolute bottom-full left-2 mb-1 z-30 flex items-center gap-1.5 h-8 md:h-9 pl-2.5 pr-3 md:pr-3.5 rounded-full bg-primary text-primary-foreground text-xs font-semibold border border-white/15 shadow-lg shadow-primary/40 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/60 active:scale-95 active:translate-y-0"
             >

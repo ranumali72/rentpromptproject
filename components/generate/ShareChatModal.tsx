@@ -220,7 +220,7 @@ export default function ShareChatModal({
   const title = chatTitle || "AI Chat";
 
   return createPortal(
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[120] flex items-center justify-center p-2 sm:p-4">
       <div
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
         onClick={onClose}
@@ -230,7 +230,7 @@ export default function ShareChatModal({
         aria-label="Share chat"
         className="relative w-full max-w-md rounded-2xl border border-border/50 bg-card shadow-2xl overflow-hidden animate-in fade-in-0 zoom-in-95 duration-150"
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border/50">
+        <div className="flex items-center justify-between px-3 sm:px-5 py-3 sm:py-4 border-b border-border/50">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
               <Globe className="w-4 h-4 text-primary" />
@@ -253,7 +253,7 @@ export default function ShareChatModal({
           </button>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="p-3 sm:p-5 space-y-3 sm:space-y-4">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center gap-3 py-8 text-muted-foreground">
               <Loader2 className="w-5 h-5 animate-spin" />

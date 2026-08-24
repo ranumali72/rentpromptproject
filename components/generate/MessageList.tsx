@@ -1301,13 +1301,14 @@ export const MessageList = memo(function MessageList({
           {msg.role === "assistant" &&
             msg.type === "text" &&
             !isStreaming &&
-            msg.content &&
-            !hideActionBar && (
+            msg.content && (
               <div className="flex items-center gap-1 mt-2">
                 {/* Model Name - Subtle label */}
+                {!hideActionBar && (
                 <span className="text-[10px] text-muted-foreground hover:text-white/40 uppercase tracking-[0.2em] font-bold mr-3">
                   {msg.modelName || "AI Assistant"}
                 </span>
+                )}
 
                 {/* Copy Button */}
                 <button
@@ -1326,6 +1327,7 @@ export const MessageList = memo(function MessageList({
                 </button>
 
                 {/* Pin Button */}
+                {!hideActionBar && (
                 <button
                   onClick={() => {
                     const content =
@@ -1345,9 +1347,10 @@ export const MessageList = memo(function MessageList({
                 >
                   <Pin className="w-3.5 h-3.5" />
                 </button>
+                )}
 
                 {/* Regenerate Button */}
-                {idx > 0 && (
+                {!hideActionBar && idx > 0 && (
                   <button
                     onClick={guarded(() => {
                       const prevUserMsg = messages[idx - 1];

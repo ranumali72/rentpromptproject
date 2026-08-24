@@ -37,17 +37,23 @@ interface ShareButtonProps {
 // Icons are Font Awesome 6's actual brand glyphs (react-icons/fa6), not hand-approximated
 // paths — each is a single badge-shaped glyph coloured via the `color` prop to match the
 // platform's real brand colour.
+// ─── Social Options Config ─────────────────────────────────────────────────────
+// Icons are Font Awesome 6's actual brand glyphs (react-icons/fa6), not hand-approximated
+// paths — each is a single badge-shaped glyph coloured via the `color` prop to match the
+// platform's real brand colour.
 // ─── Brand Icons ──────────────────────────────────────────────────────────────
 
 // Twitter/X — plain icon, adapts to text color
 const XLogo = ({ className }: { className?: string }) => (
-  <svg
-    className={className}
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    aria-hidden="true"
-  >
-    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z" />
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+    {/* Black badge + white glyph — the real X mark, and unlike a bare currentColor
+        path it stays visible whatever the surrounding theme resolves to. */}
+    <rect width="24" height="24" rx="5" fill="#000" />
+    <path
+      fill="#fff"
+      transform="translate(2.4 2.4) scale(0.8)"
+      d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"
+    />
   </svg>
 );
 
@@ -111,7 +117,10 @@ const getSocialOptions = (title: string, url: string, shareText: string) => [
     id: "twitter",
     label: "Twitter / X",
     Icon: FaSquareXTwitter,
-    color: "#000000",
+    // currentColor, not a fixed hex: X's mark is monochrome, so a hardcoded black
+    // disappeared against the dark panel. Inheriting the panel's own text colour
+    // keeps it legible in either theme.
+    color: "currentColor",
     href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(`${shareText} ${title}`)}&url=${encodeURIComponent(url)}`,
   },
   {

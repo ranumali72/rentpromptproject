@@ -108,14 +108,14 @@ export default function SharedChatView({ chat, shareUrl }: SharedChatViewProps) 
           of a phone viewport and left a dead strip the conversation could never scroll
           under; this way the content runs the full height and passes beneath them.
           MessageList's default pt-20 is what keeps the first message clear of these. */}
-      <div className="absolute top-3 sm:top-4 left-3 sm:left-4 z-30 max-w-[45%] sm:max-w-[50%]">
-        <div className="inline-flex flex-col rounded-xl bg-secondary/95 backdrop-blur-md border border-border/50 shadow-xl px-3 py-1.5">
+      <div className="absolute top-3 sm:top-4 left-3 sm:left-4 right-28 sm:right-auto z-30 sm:max-w-[50%]">
+        <div className="flex flex-col min-w-0 rounded-xl bg-secondary/95 backdrop-blur-md border border-border/50 shadow-xl px-3 py-1.5">
           <span className="text-[9px] font-bold uppercase tracking-widest text-primary/80 leading-tight">
             Shared · read-only
           </span>
-          <h1 className="text-xs sm:text-sm font-semibold text-foreground truncate leading-tight">
+          <p className="text-[11px] sm:text-sm font-semibold text-foreground truncate leading-tight">
             {chat.title || "AI Chat"}
-          </h1>
+          </p>
         </div>
       </div>
 

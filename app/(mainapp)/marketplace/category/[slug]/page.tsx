@@ -2,13 +2,16 @@ import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import { Metadata } from "next";
 import fetchUser from "../../fetchUser";
-import Loader from "@/components/Loader";
+import MarketplaceSkeleton from "@/components/MarketplaceSkeleton";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 
+// See the note on the marketplace route: `loading` is server-rendered even with
+// ssr:false, so it reserves the grid's height and keeps the footer below the fold.
 const RentPlace = dynamic(() => import("@/components/ui/rentplace"), {
   ssr: false,
+  loading: () => <MarketplaceSkeleton />,
 });
 
 /** Safely percent-decode a single category slug segment (e.g. "ai%2Fml" → "ai/ml"). */
@@ -166,7 +169,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
       <Breadcrumbs items={breadcrumbItems} />
 
-      <Suspense fallback={<Loader />}>
+      <Suspense fallback={<MarketplaceSkeleton />}>
         <RentPlace user={user} initialCategory={initialCategory} />
       </Suspense>
     </>
