@@ -4,12 +4,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, X, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { calculateRating } from "@/lib/utils";
+import { calculateRating, safeExternalUrl } from "@/lib/utils";
 
 import StickyHeader from "./StickyHeader";
 import { Product, User } from "@/server/payload-types";
 
 import ScrollAnimations from "./ScrollAnimations";
+import DescriptionToggleSkeleton from "./DescriptionToggleSkeleton";
 import { getRelativeTime } from "@/lib/getRelativeTime";
 import { CheckCircleIcon } from "@heroicons/react/outline";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
@@ -29,6 +30,7 @@ const ProductShareButton = dynamic(() => import("./ProductShareButton"), {
 // Confirmed SSR blocker: sanitizeRichText's isomorphic-dompurify/jsdom fallback throws ENOENT server-side (no serverComponentsExternalPackages entry for it in next.config.js) — reproduced live.
 const DescriptionToggle = dynamic(() => import("./DescriptionToggle"), {
   ssr: false,
+  loading: () => <DescriptionToggleSkeleton />,
 });
 const ProductCommentsSection = dynamic(
   () => import("./ProductCommentsSection"),
@@ -91,6 +93,9 @@ const ProductDetailsClient = ({
   const [likeCount, setLikeCount] = useState(likes);
   const [isLiked, setIsLiked] = useState(isInitiallyLiked);
   const [ratingInfo, setRatingInfo] = useState(() => calculateRating(product));
+
+  // Free-text field: normalise to http(s) or drop it (blocks `javascript:`).
+  const affiliatedUrl = safeExternalUrl((product as any)?.affiliated_with);
 
   // Guest price localization (display-only): logged-out visitors see the price
   // in INR (India) or USD (elsewhere); logged-in users keep the Joule price.
@@ -648,9 +653,10 @@ const ProductDetailsClient = ({
                           <Check className="h-4 w-4 text-green-500" />
                           Instant access after purchase
                         </p>
+                        {/* Must match /refundpolicy: support, not a refund promise. */}
                         <p className="flex gap-2">
                           <Check className="h-4 w-4 text-green-500" />
-                          30-day money-back guarantee
+                          Support for purchase issues
                         </p>
                         <p className="flex gap-2">
                           <Check className="h-4 w-4 text-green-500" />
@@ -661,6 +667,7 @@ const ProductDetailsClient = ({
                   </div>
                 {/* Product Info */}
                 <div className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow">
+                  {/* Stays h3: globals.css resizes h2 on mobile. Outline is valid. */}
                   <h3 className="text-xl font-semibold text-foreground">
                     Product Details
                   </h3>
@@ -686,17 +693,17 @@ const ProductDetailsClient = ({
                         {getRelativeTime(createdAt)}
                       </span>
                     </div>
-                    {product?.affiliated_with && (
+                    {affiliatedUrl && (
                       <div className="flex justify-between">
                         <dt className="font-medium text-foreground">
                           Affiliated:
                         </dt>
                         <dd>
                           <Link
-                            href={product?.affiliated_with}
+                            href={affiliatedUrl}
                             className="text-primary hover:underline"
                             target="_blank"
-                            rel="noopener noreferrer"
+                            rel="noopener noreferrer nofollow"
                           >
                             View
                           </Link>

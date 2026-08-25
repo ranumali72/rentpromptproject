@@ -14,7 +14,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { BackButton } from "@/components/ui/helper/backbutton";
 import BlogPostSchema from "@/components/seo/BlogPostSchema";
 import { BlogViewTracker } from "@/components/BlogViewTracker";
-import { getProfileImageUrl } from "@/lib/utils";
+import { getProfileImageUrl, stripHtml } from "@/lib/utils";
 import DescriptionToggle from "@/components/DescriptionToggle";
 import BlogLikeButton from "@/components/BlogLikeButton";
 import ShareButton from "@/components/ui/ShareButton";
@@ -114,31 +114,32 @@ export async function generateMetadata({
     const blogimg =
       blogData?.meta?.image?.url || blogData?.images?.[0]?.image?.url || FALLBACK_BLOG_IMAGE;
 
+    const blogTitle =
+      blogData?.meta?.title ?? blogData?.title ?? "RentPrompts Blog";
+
+    // `content` is the full article body as HTML — strip and cap it.
+    const blogDescription =
+      stripHtml(
+        blogData?.meta?.description ?? blogData?.content ?? "",
+        155,
+      ) || "Explore insights from RentPrompts.";
+
     const baseMetadata: Metadata = {
-      title: blogData?.meta?.title ?? blogData?.title ?? "RentPrompts Blog",
-      description:
-        blogData?.meta?.description ??
-        blogData?.content ??
-        "Explore insights from RentPrompts.",
+      title: blogTitle,
+      description: blogDescription,
       alternates: {
         canonical: `/blog/${blogData?.slug ?? params.slug}`,
       },
       openGraph: {
-        title: blogData?.meta?.title ?? blogData?.title ?? "RentPrompts Blog",
-        description:
-          blogData?.meta?.description ??
-          blogData?.content ??
-          "Explore insights from RentPrompts.",
+        title: blogTitle,
+        description: blogDescription,
         url: blogUrl,
         siteName: "Rentprompt.com",
         images: [blogimg],
       },
       twitter: {
-        title: blogData?.meta?.title ?? blogData?.title ?? "RentPrompts Blog",
-        description:
-          blogData?.meta?.description ??
-          blogData?.content ??
-          "Explore insights from RentPrompts.",
+        title: blogTitle,
+        description: blogDescription,
         images: [blogimg],
       },
     };

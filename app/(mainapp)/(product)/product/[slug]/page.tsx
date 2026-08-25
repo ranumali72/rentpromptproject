@@ -5,7 +5,7 @@ import { getServerSideUser } from "../../../../../lib/payload-utils";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Metadata } from "next";
 import Container from "@/components/ui/container";
-import { getProfileImageUrl, stripHtml } from "@/lib/utils";
+import { getProfileImageUrl, productOfferPrice, stripHtml } from "@/lib/utils";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 
 const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://assets.rentprompts.com";
@@ -65,9 +65,11 @@ const fetchProductData = cache(async (slug: string) => {
       cache: "no-store",
     }
   );
-  const data = await response.json();
+
+  if (!response.ok) return null;
+  const data = await response.json().catch(() => null);
   const product = data?.data;
-  return product;
+  return product ?? null;
 });
 
 interface PageProps {
@@ -314,11 +316,14 @@ const Page = async ({ params: { slug } }: PageProps) => {
   // The interactive product UI ships as a client-only island (ssr:false), so we
   // render the indexable name/description here in the server HTML, plus JSON-LD.
   const seoDescription =
-    (typeof product?.meta?.description === "string" &&
-      product.meta.description) ||
-    stripHtml(typeof product?.description === "string" ? product.description : "") ||
+    stripHtml(
+      (typeof product?.meta?.description === "string" && product.meta.description) ||
+        (typeof product?.description === "string" ? product.description : ""),
+      300,
+    ) ||
     `Explore ${product.name} on RentPrompts — generative AI prompts, apps and digital assets.`;
   const canonicalProductUrl = `https://rentprompts.com/product/${product.slug}`;
+  const offerPrice = productOfferPrice(product);
   const jsonLdImages =
     validUrls.length > 0
       ? validUrls
@@ -335,11 +340,21 @@ const Page = async ({ params: { slug } }: PageProps) => {
     ...(label ? { category: label } : {}),
     ...(userName ? { author: { "@type": "Person", name: userName } } : {}),
     url: canonicalProductUrl,
+
+    ...(offerPrice !== null
+      ? {
+          offers: {
+            "@type": "Offer",
+            price: offerPrice.toFixed(2),
+            priceCurrency: "INR",
+            availability: "https://schema.org/InStock",
+            url: canonicalProductUrl,
+            seller: { "@type": "Organization", name: "RentPrompts" },
+          },
+        }
+      : {}),
     // aggregateRating is only emitted when there is at least one real rating, so
-    // we never ship an unverifiable/empty rating (which Google rejects). NOTE:
-    // `offers` is intentionally omitted — product price is in platform credits
-    // (joules), not a fiat ISO-4217 currency, so a USD Offer would misrepresent
-    // the price shown on-page and risk a structured-data penalty.
+    // we never ship an unverifiable/empty rating (which Google rejects).
     ...((product as any).rating > 0 && (product as any).ratingCount > 0
       ? {
           aggregateRating: {
@@ -371,6 +386,42 @@ const Page = async ({ params: { slug } }: PageProps) => {
     })),
   };
 
+  const ebookFaqJsonLd = isEbook
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: [
+          {
+            question: "What format will I get?",
+            answer:
+              "Downloadable PDF, EPUB, or ZIP file — available instantly once your purchase is confirmed.",
+          },
+          {
+            question: "How do I access my purchase?",
+            answer:
+              "Once your purchase is confirmed, the file becomes available from your account — no separate download link needed.",
+          },
+          {
+            question: "Can I use it on multiple devices?",
+            answer: "Yes — download the file to any device you use. There's no device limit.",
+          },
+          {
+            question: "Is checkout secure?",
+            answer: "Yes, all purchases go through a secure checkout flow.",
+          },
+          {
+            question: "What if something's wrong with my purchase?",
+            answer:
+              "Contact support and we'll help sort it out. Refunds are handled under the RentPrompts Refund Policy — where a purchase is eligible, support will arrange it.",
+          },
+        ].map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
+      }
+    : null;
+
   return (
     <>
       {/* Structured data — Product + breadcrumb (server-rendered, in initial HTML) */}
@@ -382,10 +433,17 @@ const Page = async ({ params: { slug } }: PageProps) => {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbJsonLd) }}
       />
+      {ebookFaqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdHtml(ebookFaqJsonLd) }}
+        />
+      )}
 
       {/* Crawlable SEO content — the interactive UI below is a client-only island,
           so the canonical H1 + description are rendered here in the server HTML.
-          Visually hidden (sr-only) to avoid duplicating the styled UI heading. */}
+          The ebook island's styled title was demoted to a <div> so this stays the
+          page's only H1 once the island hydrates. */}
       <h1 className="sr-only">{product.name}</h1>
       <p className="sr-only">{seoDescription}</p>
 
