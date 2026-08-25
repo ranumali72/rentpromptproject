@@ -204,7 +204,7 @@ const RappReel = (props: RappReelProps) => {
       <div className="max-w-7xl mx-auto max-md:px-12 sm:px-6">
         <div className="relative">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-            {map.slice(0, 8).map((rapp, i) => {
+            {map.slice(0, 12).map((rapp, i) => {
             if (!rapp) {
               return (
                 <div

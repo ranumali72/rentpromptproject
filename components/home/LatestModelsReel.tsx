@@ -20,7 +20,7 @@ interface ModelItem {
   createdAt?: string;
 }
 
-const FALLBACK_LIMIT = 10;
+const FALLBACK_LIMIT = 12;
 
 const LatestModelsReel = () => {
   const [models, setModels] = useState<ModelItem[]>([]);
@@ -77,7 +77,7 @@ const LatestModelsReel = () => {
       <div className="max-w-7xl mx-auto max-md:px-12 sm:px-6">
         <div className="relative">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-            {map.slice(0, 8).map((model, i) => {
+            {map.slice(0, 12).map((model, i) => {
               if (!model) {
                 return (
                   <div

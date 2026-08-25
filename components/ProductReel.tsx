@@ -128,10 +128,10 @@ const ProductReel = (props: ProductReelProps) => {
   let map: (Product | null)[] = [];
 
   if (products && products.length) {
-    // Force limit to 8 for landing page
-    map = products.slice(0, 8);
+    // Force limit to 12 for landing page
+    map = products.slice(0, 12);
   } else if (isLoading) {
-    map = new Array<null>(8).fill(null);
+    map = new Array<null>(12).fill(null);
   }
   if (!isLoading && hasInitiallyLoaded && products.length === 0) {
     return (
@@ -168,7 +168,7 @@ const ProductReel = (props: ProductReelProps) => {
       <div className="max-w-7xl mx-auto max-md:px-12 sm:px-6">
         <div className="relative">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-            {map.slice(0, 8).map((product, i) => {
+            {map.slice(0, 12).map((product, i) => {
               if (!product) {
                 return (
                   <div

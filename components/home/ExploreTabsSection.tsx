@@ -1,17 +1,7 @@
+"use client";
+
 import Link from "next/link";
-import {
-  ChevronRight,
-  Sparkles,
-  Wand2,
-  Bot,
-  Video,
-  ImageIcon,
-  Music4,
-  Boxes,
-  ShoppingBag,
-  BookOpen,
-  Palette,
-} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import HorizontalScrollContainer from "@/components/ui/HorizontalScrollContainer";
 
@@ -23,10 +13,10 @@ type ShowcaseItem = {
   title: string;
   description: string;
   tag?: string;
-  icon: React.ElementType;
   gradient: string;
   href: string;
   videoUrl: string;
+  poster?: string;
 };
 
 // Placeholder background video — swap per item with real clips once available.
@@ -39,7 +29,6 @@ const GENERATE_ITEMS: ShowcaseItem[] = [
     title: "Faceless Studio",
     description: "A complete faceless channel from a single topic.",
     tag: "NEW",
-    icon: Video,
     gradient: "from-primary/30 via-primary/10 to-transparent",
     href: "/ai-apps",
     videoUrl: PLACEHOLDER_VIDEO_URL,
@@ -48,7 +37,6 @@ const GENERATE_ITEMS: ShowcaseItem[] = [
     id: "gen-2",
     title: "Image Generator",
     description: "Turn a simple prompt into studio-quality images.",
-    icon: ImageIcon,
     gradient: "from-chart-1/30 via-chart-1/10 to-transparent",
     href: "/ai-apps",
     videoUrl: PLACEHOLDER_VIDEO_URL,
@@ -58,7 +46,6 @@ const GENERATE_ITEMS: ShowcaseItem[] = [
     title: "AI Voiceover",
     description: "Generate natural sounding voiceovers in seconds.",
     tag: "40% OFF",
-    icon: Music4,
     gradient: "from-chart-2/30 via-chart-2/10 to-transparent",
     href: "/ai-apps",
     videoUrl: PLACEHOLDER_VIDEO_URL,
@@ -67,7 +54,6 @@ const GENERATE_ITEMS: ShowcaseItem[] = [
     id: "gen-4",
     title: "Auto Video Editor",
     description: "Script to edited video, fully automated.",
-    icon: Wand2,
     gradient: "from-chart-3/30 via-chart-3/10 to-transparent",
     href: "/ai-apps",
     videoUrl: PLACEHOLDER_VIDEO_URL,
@@ -77,7 +63,6 @@ const GENERATE_ITEMS: ShowcaseItem[] = [
     title: "AI Agent Builder",
     description: "Build and deploy custom AI agents, no code needed.",
     tag: "NEW",
-    icon: Bot,
     gradient: "from-chart-4/30 via-chart-4/10 to-transparent",
     href: "/ai-apps",
     videoUrl: PLACEHOLDER_VIDEO_URL,
@@ -89,7 +74,6 @@ const MODELS_PRODUCTS_ITEMS: ShowcaseItem[] = [
     id: "mp-1",
     title: "All AI Models",
     description: "Explore every generation model available on the platform.",
-    icon: Boxes,
     gradient: "from-chart-5/30 via-chart-5/10 to-transparent",
     href: "/marketplace",
     videoUrl: PLACEHOLDER_VIDEO_URL,
@@ -99,7 +83,6 @@ const MODELS_PRODUCTS_ITEMS: ShowcaseItem[] = [
     title: "Trending Prompts",
     description: "Hand picked prompts from top creators this week.",
     tag: "HOT",
-    icon: Sparkles,
     gradient: "from-primary/30 via-primary/10 to-transparent",
     href: "/marketplace",
     videoUrl: PLACEHOLDER_VIDEO_URL,
@@ -108,7 +91,6 @@ const MODELS_PRODUCTS_ITEMS: ShowcaseItem[] = [
     id: "mp-3",
     title: "Digital Products",
     description: "Templates, presets and assets ready to use today.",
-    icon: ShoppingBag,
     gradient: "from-chart-1/30 via-chart-1/10 to-transparent",
     href: "/products",
     videoUrl: PLACEHOLDER_VIDEO_URL,
@@ -118,7 +100,6 @@ const MODELS_PRODUCTS_ITEMS: ShowcaseItem[] = [
     title: "AI Academy Courses",
     description: "Learn to build and sell with AI, step by step.",
     tag: "40% OFF",
-    icon: BookOpen,
     gradient: "from-chart-2/30 via-chart-2/10 to-transparent",
     href: "/ai-academy",
     videoUrl: PLACEHOLDER_VIDEO_URL,
@@ -127,7 +108,6 @@ const MODELS_PRODUCTS_ITEMS: ShowcaseItem[] = [
     id: "mp-5",
     title: "Design Presets",
     description: "Curated style presets for consistent, on-brand output.",
-    icon: Palette,
     gradient: "from-chart-3/30 via-chart-3/10 to-transparent",
     href: "/products",
     videoUrl: PLACEHOLDER_VIDEO_URL,
@@ -137,25 +117,57 @@ const MODELS_PRODUCTS_ITEMS: ShowcaseItem[] = [
 const ALL_ITEMS: ShowcaseItem[] = [...GENERATE_ITEMS, ...MODELS_PRODUCTS_ITEMS];
 
 const ShowcaseCard = ({ item }: { item: ShowcaseItem }) => {
-  const Icon = item.icon;
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isVideoReady, setIsVideoReady] = useState(false);
+
+  // Only play the video once its card is actually visible — with ~9 cards
+  // sharing the same clip, autoplaying all of them at once on load stalls
+  // decode/bandwidth and some never render a frame. Off-screen cards stay
+  // paused (and never fetch more than metadata) until scrolled into view.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      },
+      // 200px rootMargin so the video starts loading/playing a little before
+      // it actually scrolls into view, instead of popping in late.
+      { threshold: 0.3, rootMargin: "200px" }
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <Link
       href={item.href}
-      className="group/card block h-full overflow-hidden rounded-2xl border border-border/60 bg-card transition-colors hover:border-border"
+      className="group/card block h-full overflow-hidden bg-card transition-opacity hover:opacity-90"
     >
       <div
-        className={`relative flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br ${item.gradient} sm:h-48`}
+        className={`relative aspect-[16/9] w-full overflow-hidden rounded-lg bg-gradient-to-br ${item.gradient}`}
       >
+        {/* The video stays opacity-0 (instead of relying on the gradient
+            showing "through" it) because an unloaded <video> paints an opaque
+            black frame by default — it would otherwise hide the gradient
+            placeholder rather than let it show behind. */}
         <video
+          ref={videoRef}
           src={item.videoUrl}
-          autoPlay
+          poster={item.poster}
           muted
           loop
           playsInline
           preload="metadata"
-          className="absolute inset-0 h-full w-full object-cover"
+          onLoadedData={() => setIsVideoReady(true)}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+            isVideoReady ? "opacity-100" : "opacity-0"
+          }`}
         />
-        <div className="absolute inset-0 bg-black/40" />
 
         {item.tag && (
           <Badge
@@ -165,46 +177,43 @@ const ShowcaseCard = ({ item }: { item: ShowcaseItem }) => {
             {item.tag}
           </Badge>
         )}
-        <Icon className="relative h-12 w-12 text-white/90 transition-transform duration-300 group-hover/card:scale-110" />
       </div>
 
-      <div className="space-y-1 p-4">
-        <h3 className="text-sm font-bold uppercase tracking-wide text-foreground">
+      <div className="space-y-1 bg-card p-4">
+        <h3 className="text-sm font-bold uppercase tracking-wide text-foreground transition-colors duration-200 group-hover/card:text-primary">
           {item.title}
         </h3>
         <p className="line-clamp-2 text-sm text-muted-foreground">
           {item.description}
         </p>
-        <span className="inline-flex items-center gap-1 pt-1 text-xs font-medium text-primary opacity-0 transition-opacity duration-200 group-hover/card:opacity-100">
-          Try now <ChevronRight className="h-3.5 w-3.5" />
-        </span>
       </div>
     </Link>
   );
 };
 
 // Card width is tuned so exactly 3 cards sit inside the max-w-7xl row on
-// desktop (3 * 370 + 2 * 16 gap ≈ 1142px), with a peek of the 4th card
-// hinting there's more to scroll.
-const CARD_WIDTH = 370;
+// desktop (3 * 420 + 2 * 8 gap ≈ 1276px), edge to edge with a thin gutter
+// instead of rounded, spaced-out tiles.
+const CARD_WIDTH = 420;
 
 const ExploreTabsSection = () => {
   return (
-    <section className="py-8 sm:py-16 md:py-20">
+    <section className="pt-4 sm:pt-8 md:pt-10 pb-0">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         
 
         <HorizontalScrollContainer
           cardWidth={CARD_WIDTH}
-          gap={16}
+          gap={8}
           showGradients
           showScrollButtons
+          matchMarketplaceGridCardWidth
           className="relative"
         >
           {ALL_ITEMS.map((item) => (
             <div
               key={item.id}
-              className="flex-none w-[85vw] max-w-[300px] sm:w-[370px] sm:max-w-none"
+              className="flex-none w-[85vw] max-w-[340px] sm:w-[420px] sm:max-w-none"
             >
               <ShowcaseCard item={item} />
             </div>

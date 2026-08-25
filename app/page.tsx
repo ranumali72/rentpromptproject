@@ -227,10 +227,10 @@ const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://testass
 const Home = () => {
   return (
     <>
-      <div className="my-[38px] md:my-14 w-full space-y-4">
+      <div className="mt-3 md:mt-5 mb-[38px] md:mb-14 w-full space-y-4">
         <div className="relative space-y-4">
-         
-         
+
+
 
           <ExploreTabsSection />
            <SignupDiscountBanner />
