@@ -549,13 +549,13 @@ export const Step2 = ({
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    if (formData?.images?.length >= 4) {
-      setErrors({ images: "You have already uploaded 4 images." });
+    if (formData?.images?.length >= 5) {
+      setErrors({ images: "You have already uploaded 5 images." });
       if (e.target.value !== undefined) e.target.value = "";
       return;
     }
-    if (formData?.images?.length + files.length > 4) {
-      setErrors({ images: "You can only upload up to 4 images in total." });
+    if (formData?.images?.length + files.length > 5) {
+      setErrors({ images: "You can only upload up to 5 images in total." });
       if (e.target.value !== undefined) e.target.value = "";
       return;
     }
@@ -1449,7 +1449,7 @@ export const Step2 = ({
                   )}
                 </label>
                 <span className="text-[10px] uppercase font-bold text-emerald-500/80 bg-emerald-500/10 px-2 py-1 rounded-md">
-                  Max 4 items
+                  Max 5 items
                 </span>
               </div>
 

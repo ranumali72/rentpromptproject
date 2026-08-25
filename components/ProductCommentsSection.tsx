@@ -191,7 +191,7 @@ const ProductCommentsSection = ({
     // text-left pinned explicitly: this section gets embedded inside the
     // ebook PDP's `text-center` hero wrapper, and text-align inherits — without
     // this every review reads centered instead of left-aligned next to its avatar.
-    <div className="mt-10 rounded-lg border border-border p-6 text-left">
+    <div className="rounded-lg border border-border p-6 text-left">
       <h2 className="text-xl font-bold text-foreground mb-6">
         {comments.length} {comments.length === 1 ? "Review" : "Reviews"}
       </h2>
