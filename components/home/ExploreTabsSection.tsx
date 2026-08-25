@@ -20,8 +20,7 @@ type ShowcaseItem = {
 };
 
 // Placeholder background video — swap per item with real clips once available.
-const PLACEHOLDER_VIDEO_URL =
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
+const PLACEHOLDER_VIDEO_URL ="https://assets.rentprompts.com/seedance_2_5_explore_image-e11df8090a9a.mp4"
 
 const GENERATE_ITEMS: ShowcaseItem[] = [
   {
@@ -149,7 +148,7 @@ const ShowcaseCard = ({ item }: { item: ShowcaseItem }) => {
       className="group/card block h-full overflow-hidden bg-card transition-opacity hover:opacity-90"
     >
       <div
-        className={`relative aspect-[16/9] w-full overflow-hidden rounded-lg bg-gradient-to-br ${item.gradient}`}
+        className={`relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-gradient-to-br ${item.gradient}`}
       >
         {/* The video stays opacity-0 (instead of relying on the gradient
             showing "through" it) because an unloaded <video> paints an opaque
@@ -208,6 +207,7 @@ const ExploreTabsSection = () => {
           showGradients
           showScrollButtons
           matchMarketplaceGridCardWidth
+          scrollButtonTopClass="top-[92px] sm:top-[118px]"
           className="relative"
         >
           {ALL_ITEMS.map((item) => (

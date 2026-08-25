@@ -1,20 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Check, Search } from "lucide-react";
-import { useUser } from "@/app/context/UserContext";
+import { Search } from "lucide-react";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { Button } from "@/components/ui/button";
 import SearchWrapper from "@/components/SearchWrapper";
-
-const USER_BENEFITS = [
-  "Track your Joule balance in real time",
-  "Get early access to new AI models",
-  "Manage all your apps from one dashboard",
-];
 
 type GuestCta = { label: string; action: "signup" } | { label: string; action: "link"; href: string };
 
@@ -24,6 +16,13 @@ const GUEST_CTAS: GuestCta[] = [
   { label: "Start Earning", action: "link", href: "/bounties" },
 ];
 
+const HEADLINES = [
+  { line1: "Become a Creator.", line2: "Start Earning." },
+  { line1: "Explore. Create.", line2: "Earn." },
+  { line1: "Turn Your Ideas", line2: "Into Income." },
+  { line1: "Can't Build It?", line2: "Let Me Help You." },
+];
+
 const overlayVariants = {
   initial: { opacity: 0, y: -20 },
   animate: { opacity: 1, y: 0 },
@@ -31,21 +30,21 @@ const overlayVariants = {
 };
 
 const SignupDiscountBanner = () => {
-  const { user } = useUser();
   const { openModal } = useAuthModal();
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [ctaIndex, setCtaIndex] = useState(0);
+  const [headlineIndex, setHeadlineIndex] = useState(0);
   const [isVideoReady, setIsVideoReady] = useState(false);
 
   useEffect(() => {
-    if (user) return;
     const interval = setInterval(() => {
       setCtaIndex((index) => (index + 1) % GUEST_CTAS.length);
+      setHeadlineIndex((index) => (index + 1) % HEADLINES.length);
     }, 2500);
     return () => clearInterval(interval);
-  }, [user]);
+  }, []);
 
   const handleCtaClick = () => {
     const cta = GUEST_CTAS[ctaIndex];
@@ -85,7 +84,7 @@ const SignupDiscountBanner = () => {
         <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-gradient-to-br from-secondary via-card to-background">
           <video
             ref={videoRef}
-            src="https://assets.rentpromptsss.com/seedance_2_5_explore_image-e11df8090a9a.mp4"
+            src="https://assets.rentprompts.com/seedance_2_5_explore_image-e11df8090a9a.mp4"
             muted
             loop
             playsInline
@@ -99,75 +98,58 @@ const SignupDiscountBanner = () => {
           <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/30 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-accent/40 blur-3xl" />
 
-          <div className="relative flex flex-col items-center gap-5 p-6 text-center sm:gap-6 sm:p-10 md:p-14">
-            {user ? (
-              <>
-                <h2 className="text-3xl font-extrabold uppercase leading-tight text-foreground sm:text-4xl md:text-5xl">
-                  Welcome back,{" "}
-                  <span className="text-primary">
-                    {user.user_name ?? "creator"}
-                  </span>
-                </h2>
-
-                <ul className="space-y-2">
-                  {USER_BENEFITS.map((benefit) => (
-                    <li
-                      key={benefit}
-                      className="flex items-center gap-2 text-sm text-muted-foreground sm:text-base"
-                    >
-                      <Check className="h-4 w-4 flex-none text-primary" />
-                      {benefit}
-                    </li>
-                  ))}
-                </ul>
-
-                <Link href="/dashboard">
-                  <Button size="lg" className="gap-2 rounded-full px-6">
-                    Go to your dashboard
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </Link>
-              </>
-            ) : (
-              <>
-                <h2 className="text-3xl font-extrabold uppercase leading-tight text-foreground sm:text-4xl md:text-5xl">
-                  Your AI search
-                  <br />
-                  <span className="text-primary">agent is ready</span>
-                </h2>
-
-                <button
-                  type="button"
-                  onClick={() => setSearchOpen(true)}
-                  className="group flex w-full max-w-md items-center gap-3 rounded-full border border-border/60 bg-background/60 px-5 py-3.5 text-left backdrop-blur-sm transition-colors hover:border-primary/50 hover:bg-background/80"
+          <div className="relative flex flex-col items-center gap-3 p-10 text-center sm:gap-5 sm:p-14 md:p-20">
+            <h2
+              className="flex min-h-[4.5rem] items-center justify-center overflow-hidden text-3xl font-extrabold uppercase leading-tight text-foreground sm:min-h-[5rem] sm:text-4xl md:min-h-[6rem] md:text-5xl"
+              style={{ perspective: 600 }}
+            >
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={headlineIndex}
+                  initial={{ rotateX: 90, opacity: 0 }}
+                  animate={{ rotateX: 0, opacity: 1 }}
+                  exit={{ rotateX: -90, opacity: 0 }}
+                  transition={{ duration: 0.35 }}
+                  className="inline-block"
                 >
-                  <Search className="h-5 w-5 flex-none text-primary" />
-                  <span className="text-sm text-muted-foreground sm:text-base">
-                    Ask our AI search agent anything...
-                  </span>
-                </button>
+                  <span className="block text-foreground">{HEADLINES[headlineIndex].line1}</span>
+                  <span className="block text-primary">{HEADLINES[headlineIndex].line2}</span>
+                </motion.span>
+              </AnimatePresence>
+            </h2>
 
-                <Button
-                  size="lg"
-                  onClick={handleCtaClick}
-                  className="min-w-[220px] overflow-hidden rounded-full px-8"
-                  style={{ perspective: 600 }}
-                >
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={ctaIndex}
-                      initial={{ rotateX: 90, opacity: 0 }}
-                      animate={{ rotateX: 0, opacity: 1 }}
-                      exit={{ rotateX: -90, opacity: 0 }}
-                      transition={{ duration: 0.35 }}
-                      className="inline-block"
-                    >
-                      {GUEST_CTAS[ctaIndex].label}
-                    </motion.span>
-                  </AnimatePresence>
-                </Button>
-              </>
-            )}
+            <div className="flex w-full max-w-2xl flex-col items-center gap-3 sm:flex-row sm:justify-center">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className="group flex w-full flex-1 items-center gap-3 rounded-full border border-border/60 bg-background/60 px-5 py-3.5 text-left backdrop-blur-sm transition-colors hover:border-primary/50 hover:bg-background/80"
+              >
+                <Search className="h-5 w-5 flex-none text-primary" />
+                <span className="text-sm text-muted-foreground sm:text-base">
+                  Ask our AI search agent anything...
+                </span>
+              </button>
+
+              <Button
+                size="lg"
+                onClick={handleCtaClick}
+                className="min-w-[220px] flex-none overflow-hidden rounded-full px-8"
+                style={{ perspective: 600 }}
+              >
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={ctaIndex}
+                    initial={{ rotateX: 90, opacity: 0 }}
+                    animate={{ rotateX: 0, opacity: 1 }}
+                    exit={{ rotateX: -90, opacity: 0 }}
+                    transition={{ duration: 0.35 }}
+                    className="inline-block"
+                  >
+                    {GUEST_CTAS[ctaIndex].label}
+                  </motion.span>
+                </AnimatePresence>
+              </Button>
+            </div>
           </div>
         </div>
       </div>
