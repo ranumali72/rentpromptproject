@@ -76,13 +76,15 @@ const LatestModelsReel = () => {
       {/* Card grid with faded bottom row + overlapping "View all" button */}
       <div className="max-w-7xl mx-auto max-md:px-12 sm:px-6">
         <div className="relative">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {map.slice(0, 12).map((model, i) => {
               if (!model) {
                 return (
                   <div
                     key={`model-placeholder-${i}`}
-                    className="h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50"
+                    className={`h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50 ${
+                      i >= 8 ? "hidden sm:block" : ""
+                    }`}
                   />
                 );
               }
@@ -102,7 +104,7 @@ const LatestModelsReel = () => {
                   href={`/generate/${model.type}/${model.slug}`}
                   footerClass="pb-0"
                   productCard
-                  className="h-full"
+                  className={`h-full ${i >= 8 ? "hidden sm:block" : ""}`}
                   disableHoverLift
                 />
               );
