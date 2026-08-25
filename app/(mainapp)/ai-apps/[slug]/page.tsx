@@ -12,11 +12,6 @@ import { stripHtml } from "@/lib/utils";
 const AiAppDetailsClient = dynamic(
   () => import("@/components/AiAppDetailsClient"),
   {
-    ssr: false,
-    // Shows a layout-matching skeleton while the client-only bundle downloads,
-    // instead of nothing. Previously a `<Loader />` overlay sat here that
-    // disappeared after a fixed 100ms regardless of actual readiness — removed
-    // in favor of this real, load-state-driven fallback.
     loading: () => <DetailPageSkeleton variant="ai-app" />,
   }
 );

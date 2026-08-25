@@ -4,10 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, X, ChevronLeft, ChevronRight, Star } from "lucide-react";
-import DescriptionToggle from "@/components/DescriptionToggle";
 import StarRating from "@/components/RatingStar";
 import ShareButton from "@/components/ui/ShareButton";
 import ScrollAnimations from "@/components/ScrollAnimations";
+import DescriptionToggleSkeleton from "@/components/DescriptionToggleSkeleton";
 import { cn, calculateRating, safeExternalUrl } from "@/lib/utils";
 import AiAppCommentsSection from "@/components/AiAppCommentsSection";
 import LikeButton from "@/components/RappLikeButton";
@@ -76,8 +76,16 @@ const RentForm = dynamic(() => import("@/components/rent/RentForm"), {
   ssr: false,
   loading: () => <RentFormSkeleton />,
 });
+
 const ImageSlider = dynamic(() => import("@/components/ImageSlider"), {
+  loading: () => (
+    <div className="h-full w-full animate-pulse rounded-lg bg-muted" />
+  ),
+});
+
+const DescriptionToggle = dynamic(() => import("@/components/DescriptionToggle"), {
   ssr: false,
+  loading: () => <DescriptionToggleSkeleton />,
 });
 
 interface AiAppDetailsClientProps {

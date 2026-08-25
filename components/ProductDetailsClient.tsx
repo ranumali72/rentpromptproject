@@ -10,6 +10,7 @@ import StickyHeader from "./StickyHeader";
 import { Product, User } from "@/server/payload-types";
 
 import ScrollAnimations from "./ScrollAnimations";
+import DescriptionToggleSkeleton from "./DescriptionToggleSkeleton";
 import { getRelativeTime } from "@/lib/getRelativeTime";
 import { CheckCircleIcon } from "@heroicons/react/outline";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
@@ -29,6 +30,7 @@ const ProductShareButton = dynamic(() => import("./ProductShareButton"), {
 // Confirmed SSR blocker: sanitizeRichText's isomorphic-dompurify/jsdom fallback throws ENOENT server-side (no serverComponentsExternalPackages entry for it in next.config.js) — reproduced live.
 const DescriptionToggle = dynamic(() => import("./DescriptionToggle"), {
   ssr: false,
+  loading: () => <DescriptionToggleSkeleton />,
 });
 const ProductCommentsSection = dynamic(
   () => import("./ProductCommentsSection"),

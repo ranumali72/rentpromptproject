@@ -20,6 +20,7 @@ import { useTrackView } from "@/app/hooks/use-track-view";
 import { metaViewContent } from "@/lib/analytics";
 import StickyHeader from "./StickyHeader";
 import ScrollAnimations from "./ScrollAnimations";
+import DescriptionToggleSkeleton from "./DescriptionToggleSkeleton";
 import { BackButton } from "./ui/helper/backbutton";
 import type { Product, User } from "@/server/payload-types";
 
@@ -38,7 +39,10 @@ const ProductShareButton = dynamic(() => import("./ProductShareButton"), { ssr: 
 const BuyNowProductWrapper = dynamic(() => import("@/components/BuyNowProductWrapper"), {
   loading: () => <div className="w-32 h-10 bg-muted rounded animate-pulse" />,
 });
-const DescriptionToggle = dynamic(() => import("./DescriptionToggle"), { ssr: false });
+const DescriptionToggle = dynamic(() => import("./DescriptionToggle"), {
+  ssr: false,
+  loading: () => <DescriptionToggleSkeleton />,
+});
 const ProductCommentsSection = dynamic(() => import("./ProductCommentsSection"), { ssr: false });
 const FAQSection = dynamic(() => import("./FAQSection"), { ssr: false });
 
