@@ -27,9 +27,9 @@ import {
 const ProductShareButton = dynamic(() => import("./ProductShareButton"), {
   ssr: false,
 });
-// Confirmed SSR blocker: sanitizeRichText's isomorphic-dompurify/jsdom fallback throws ENOENT server-side (no serverComponentsExternalPackages entry for it in next.config.js) — reproduced live.
+
 const DescriptionToggle = dynamic(() => import("./DescriptionToggle"), {
-  ssr: false,
+  ssr: true,
   loading: () => <DescriptionToggleSkeleton />,
 });
 const ProductCommentsSection = dynamic(

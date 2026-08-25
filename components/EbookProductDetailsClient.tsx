@@ -39,8 +39,9 @@ const ProductShareButton = dynamic(() => import("./ProductShareButton"), { ssr: 
 const BuyNowProductWrapper = dynamic(() => import("@/components/BuyNowProductWrapper"), {
   loading: () => <div className="w-32 h-10 bg-muted rounded animate-pulse" />,
 });
+// SSR restored — see ProductDetailsClient.tsx / next.config.js for the fix (isomorphic-dompurify/jsdom externalized via config.externals).
 const DescriptionToggle = dynamic(() => import("./DescriptionToggle"), {
-  ssr: false,
+  ssr: true,
   loading: () => <DescriptionToggleSkeleton />,
 });
 const ProductCommentsSection = dynamic(() => import("./ProductCommentsSection"), { ssr: false });

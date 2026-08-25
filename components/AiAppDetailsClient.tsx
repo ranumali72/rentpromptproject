@@ -83,8 +83,9 @@ const ImageSlider = dynamic(() => import("@/components/ImageSlider"), {
   ),
 });
 
+// SSR restored — see ProductDetailsClient.tsx / next.config.js for the fix (isomorphic-dompurify/jsdom externalized via config.externals).
 const DescriptionToggle = dynamic(() => import("@/components/DescriptionToggle"), {
-  ssr: false,
+  ssr: true,
   loading: () => <DescriptionToggleSkeleton />,
 });
 
