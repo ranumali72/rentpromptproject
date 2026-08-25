@@ -4,6 +4,8 @@ const nextConfig = {
   transpilePackages: ['@radix-ui/react-slider'],
   experimental: {
     esmExternals: 'loose',
+
+    serverComponentsExternalPackages: ['isomorphic-dompurify', 'jsdom'],
     optimizePackageImports: [
       'lucide-react',
       'date-fns',
@@ -40,6 +42,8 @@ const nextConfig = {
         'onnxruntime-web',
         'canvas',
         'undici',
+        'isomorphic-dompurify',
+        'jsdom',
       ];
     }
     return config;

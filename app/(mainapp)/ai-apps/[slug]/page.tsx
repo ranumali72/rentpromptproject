@@ -223,6 +223,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
     operatingSystem: "Web",
     url: canonicalAppUrl,
     brand: { "@type": "Brand", name: "RentPrompts" },
+    ...(rapp.createdAt ? { datePublished: rapp.createdAt } : {}),
+    ...(rapp.updatedAt ? { dateModified: rapp.updatedAt } : {}),
     ...(creatorName ? { author: { "@type": "Person", name: creatorName } } : {}),
     // aggregateRating is only emitted when there is at least one real review,
     // so we never ship an unverifiable / empty rating (which Google rejects).

@@ -340,6 +340,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
     ...(label ? { category: label } : {}),
     ...(userName ? { author: { "@type": "Person", name: userName } } : {}),
     url: canonicalProductUrl,
+    ...(product.createdAt ? { datePublished: product.createdAt } : {}),
+    ...(product.updatedAt ? { dateModified: product.updatedAt } : {}),
 
     ...(offerPrice !== null
       ? {
