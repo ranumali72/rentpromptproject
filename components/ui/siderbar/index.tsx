@@ -1,7 +1,7 @@
 "use client";
 
 import Link, { LinkProps } from "next/link";
-import React, { useState, createContext, useContext } from "react";
+import React, { useState, useEffect, createContext, useContext } from "react";
 import { AnimatePresence, motion, type MotionProps } from "framer-motion";
 import { IconMenu2, IconX } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
@@ -157,6 +157,9 @@ export const MobileSidebar = ({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) => {
   const { open, setOpen } = useSidebar();
+
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   return (
     <div
       className={cn(
@@ -178,7 +181,7 @@ export const MobileSidebar = ({
         />
       </div>
       <AnimatePresence>
-        {open && (
+        {mounted && open && (
           <MotionDiv
             initial={{ x: "-100%", opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
