@@ -179,7 +179,7 @@ const ShowcaseCard = ({ item }: { item: ShowcaseItem }) => {
       </div>
 
       <div className="space-y-1 bg-card p-4">
-        <h3 className="text-sm font-bold uppercase tracking-wide text-foreground transition-colors duration-200 group-hover/card:text-primary">
+        <h3 className="text-sm font-bold uppercase tracking-wide text-foreground transition-colors duration-200 group-hover/card:text-foreground/80">
           {item.title}
         </h3>
         <p className="line-clamp-2 text-sm text-muted-foreground">
