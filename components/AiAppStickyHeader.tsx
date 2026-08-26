@@ -104,9 +104,11 @@ const AiAppStickyHeader = ({
               ) : null}
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-xs font-medium leading-snug text-muted-foreground sm:text-sm">
+              {/* Not an <h1>: globals.css forced it to 30px on mobile. text-xs was
+                  never actually rendered, so it was never validated. */}
+              <p className="truncate text-sm font-medium leading-snug text-muted-foreground sm:text-base">
                 {appName}
-              </h1>
+              </p>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-bold text-white sm:text-xl">
                   {totalPrice === 0 ? (

@@ -22,8 +22,9 @@ const defaultFAQs: FAQItem[] = [
     answer: "You get full access to all features mentioned in the description, lifetime updates, and 24/7 support. No hidden fees or additional costs."
   },
   {
-    question: "Is there a money-back guarantee?",
-    answer: "Yes! We offer a 30-day money-back guarantee. If you're not completely satisfied, contact us for a full refund, no questions asked."
+    // Must match /refundpolicy: no unconditional refund promise.
+    question: "What if there's a problem with my purchase?",
+    answer: "Contact RentPrompts support and we'll help put it right. Refunds are handled under the RentPrompts Refund Policy — where a purchase is eligible, support will arrange it."
   },
   {
     question: "How can I get help or support?",

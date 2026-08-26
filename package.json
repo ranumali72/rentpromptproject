@@ -15,7 +15,8 @@
     "build:rag": "npx tsx lib/rag/vector-index.ts",
     "build": "npm run build:rag && next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "verify:sharp": "node scripts/verify-sharp.js"
   },
   "dependencies": {
     "-": "^0.0.1",
@@ -107,6 +108,7 @@
     "rehype-sanitize": "^6.0.0",
     "remark-gfm": "^4.0.0",
     "resend": "^6.1.0",
+    "sharp": "0.33.5",
     "showdown": "^2.1.0",
     "simplex-noise": "^4.0.1",
     "slate": "^0.118.0",

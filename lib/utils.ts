@@ -73,6 +73,49 @@ export const stripHtml = (html: string, maxLength?: number): string => {
   return `${text.slice(0, maxLength - 1).trimEnd()}…`;
 };
 
+// Creator-supplied link fields are free text — an unvalidated href is stored XSS.
+// Returns a normalised http(s) URL, or null so callers can fall back to plain text.
+export const safeExternalUrl = (value: unknown): string | null => {
+  if (typeof value !== "string") return null;
+  const raw = value.trim();
+  if (!raw) return null;
+  // Bare domains ("example.com") are common in these fields — assume https.
+  const candidate = /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`;
+  try {
+    const url = new URL(candidate);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
+};
+
+// Strict coercion: Number(null) and Number("") are both 0, which would read as free.
+const toNumber = (value: unknown): number | null => {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+};
+
+/**
+ * Effective price in credits — null, never 0, so an unparseable price is not
+ * published as "free". Discount rule mirrors the price components. 1 credit = 1 INR.
+ */
+export const productOfferPrice = (product: any): number | null => {
+  const base = toNumber(product?.price);
+  const discounted = toNumber(product?.discountedPrice);
+  if (base !== null && discounted !== null && discounted >= 0 && discounted < base) {
+    return discounted;
+  }
+  if (base !== null && base >= 0) return base;
+  if (discounted !== null && discounted >= 0) return discounted;
+  return null;
+};
+
 export const getProfileImageUrl = (profileImage: any): string => {
   const defaultImage = "https://assets.rentprompts.com/rentprompts_avatar_fixed-98dbc2dd294e.webp";
   if (!profileImage) return defaultImage;
