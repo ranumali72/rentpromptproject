@@ -191,7 +191,7 @@ const ProductReel = (props: ProductReelProps) => {
                     key={`product-placeholder-${i}`}
                     className={`h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50 ${
                       i >= 8 ? "hidden sm:block" : ""
-                    }`}
+                    } ${mobileSingleCard ? "max-md:max-w-[320px] max-md:mx-auto" : ""}`}
                   />
                 );
               }
@@ -239,7 +239,9 @@ const ProductReel = (props: ProductReelProps) => {
                   productUserId={product?.user_id}
                   buybtn={true}
                   tags={tagsData}
-                  className={`h-full ${i >= 8 ? "hidden sm:block" : ""}`}
+                  className={`h-full ${i >= 8 ? "hidden sm:block" : ""} ${
+                    mobileSingleCard ? "max-md:max-w-[320px] max-md:mx-auto" : ""
+                  }`}
                   profilecard={false}
                   isAiApp={true}
                   useCompactBadgeLayout

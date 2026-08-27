@@ -217,7 +217,7 @@ const RappReel = (props: RappReelProps) => {
                   key={`rapp-placeholder-${i}`}
                   className={`h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50 ${
                     i >= 8 ? "hidden sm:block" : ""
-                  }`}
+                  } ${mobileSingleCard ? "max-md:max-w-[320px] max-md:mx-auto" : ""}`}
                 />
               );
             }
@@ -334,7 +334,9 @@ const RappReel = (props: RappReelProps) => {
                   createdAt={rapp.createdAt}
                   tags={tagsData}
                   onClick={() => handleItemClick(rapp)}
-                  className={`h-full ${i >= 8 ? "hidden sm:block" : ""}`}
+                  className={`h-full ${i >= 8 ? "hidden sm:block" : ""} ${
+                    mobileSingleCard ? "max-md:max-w-[320px] max-md:mx-auto" : ""
+                  }`}
                   profilecard={true}
                   useCompactBadgeLayout
                   useLegacyMetaBadge
