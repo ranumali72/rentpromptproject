@@ -190,7 +190,7 @@ const RappReel = (props: RappReelProps) => {
 
   return (
     <section className="py-8 sm:py-16 md:py-20">
-      <div className="max-w-7xl mx-auto max-md:px-12 sm:px-6 mb-6 sm:mb-8">
+      <div className="max-w-[80rem] mx-auto max-md:px-4 sm:px-6 mb-6 sm:mb-8">
         <PageHeader
           title={title}
           subtitle={subtitle}
@@ -201,7 +201,7 @@ const RappReel = (props: RappReelProps) => {
       </div>
 
       {/* Card grid with faded bottom row + overlapping "View all" button */}
-      <div className="max-w-7xl mx-auto max-md:px-12 sm:px-6">
+      <div className="max-w-[80rem] mx-auto max-md:px-4 sm:px-6">
         <div className="relative">
           <div
             className={`grid gap-4 sm:gap-6 ${
@@ -217,7 +217,7 @@ const RappReel = (props: RappReelProps) => {
                   key={`rapp-placeholder-${i}`}
                   className={`h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50 ${
                     i >= 8 ? "hidden sm:block" : ""
-                  } ${mobileSingleCard ? "max-md:max-w-[320px] max-md:mx-auto" : ""}`}
+                  }`}
                 />
               );
             }
@@ -334,9 +334,8 @@ const RappReel = (props: RappReelProps) => {
                   createdAt={rapp.createdAt}
                   tags={tagsData}
                   onClick={() => handleItemClick(rapp)}
-                  className={`h-full ${i >= 8 ? "hidden sm:block" : ""} ${
-                    mobileSingleCard ? "max-md:max-w-[320px] max-md:mx-auto" : ""
-                  }`}
+                  className={`h-full ${i >= 8 ? "hidden sm:block" : ""}`}
+                  imageFillMode="blur"
                   profilecard={true}
                   useCompactBadgeLayout
                   useLegacyMetaBadge

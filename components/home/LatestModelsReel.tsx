@@ -63,7 +63,7 @@ const LatestModelsReel = () => {
 
   return (
     <section className="py-8 sm:py-16 md:py-20">
-      <div className="max-w-7xl mx-auto max-md:px-12 sm:px-6 mb-6 sm:mb-8">
+      <div className="max-w-[80rem] mx-auto max-md:px-4 sm:px-6 mb-6 sm:mb-8">
         <PageHeader
           title="Latest AI Models"
           subtitle="Freshly added models, ready to power your next AI app."
@@ -74,7 +74,7 @@ const LatestModelsReel = () => {
       </div>
 
       {/* Card grid with faded bottom row + overlapping "View all" button */}
-      <div className="max-w-7xl mx-auto max-md:px-12 sm:px-6">
+      <div className="max-w-[80rem] mx-auto max-md:px-4 sm:px-6">
         <div className="relative">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {map.slice(0, 12).map((model, i) => {
@@ -82,7 +82,7 @@ const LatestModelsReel = () => {
                 return (
                   <div
                     key={`model-placeholder-${i}`}
-                    className={`h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50 max-md:max-w-[320px] max-md:mx-auto ${
+                    className={`h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50 ${
                       i >= 8 ? "hidden sm:block" : ""
                     }`}
                   />
@@ -104,9 +104,8 @@ const LatestModelsReel = () => {
                   href={`/generate/${model.type}/${model.slug}`}
                   footerClass="pb-0"
                   productCard
-                  className={`h-full max-md:max-w-[320px] max-md:mx-auto ${
-                    i >= 8 ? "hidden sm:block" : ""
-                  }`}
+                  className={`h-full ${i >= 8 ? "hidden sm:block" : ""}`}
+                  imageFillMode="blur"
                   disableHoverLift
                 />
               );
