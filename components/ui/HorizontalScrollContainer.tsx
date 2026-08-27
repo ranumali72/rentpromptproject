@@ -8,6 +8,7 @@ interface HorizontalScrollContainerProps {
   className?: string;
   cardWidth?: number; // Width of each card in pixels
   gap?: number; // Gap between cards in pixels
+  mobileGap?: number; // Gap between cards in pixels below the sm breakpoint (defaults to gap)
   showGradients?: boolean; // Show fade gradients on hover
   autoScroll?: boolean; // Enable continuous marquee-style auto scroll
   autoScrollSpeed?: number; // Pixels per frame at ~60fps
@@ -26,6 +27,7 @@ const HorizontalScrollContainer = ({
   className = "",
   cardWidth = 300,
   gap = 16,
+  mobileGap,
   showGradients = true,
   autoScroll = false,
   autoScrollSpeed = 0.8,
@@ -197,7 +199,14 @@ const HorizontalScrollContainer = ({
             ["--marketplace-track-width" as string]: `${trackWidth || 0}px`,
           }}
         >
-          <div ref={contentRef} className="flex" style={{ gap: `${gap}px` }}>
+          <div
+            ref={contentRef}
+            className="flex explore-track"
+            style={{
+              ["--track-gap" as string]: `${mobileGap ?? gap}px`,
+              ["--track-gap-sm" as string]: `${gap}px`,
+            }}
+          >
             {/*
              * display:contents wrappers are invisible to flex layout so the gap
              * applies uniformly across all three sets. Each wrapper also scopes
@@ -218,6 +227,14 @@ const HorizontalScrollContainer = ({
       <style jsx>{`
         .scrollbar-hide::-webkit-scrollbar {
           display: none;
+        }
+        .explore-track {
+          gap: var(--track-gap);
+        }
+        @media (min-width: 640px) {
+          .explore-track {
+            gap: var(--track-gap-sm);
+          }
         }
       `}</style>
     </div>

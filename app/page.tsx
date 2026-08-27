@@ -247,7 +247,13 @@ const Home = () => {
         />
       </div>
 
-
+ <ProductReel
+            query={{ sort: "trending", limit: 12 }}
+            href="/products"
+            title="Trending Products"
+            subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
+            mobileSingleCard
+          />
           <RappReel
             query={{ limit: 12, sort: "trending" }}
             href="/marketplace"
@@ -255,13 +261,7 @@ const Home = () => {
             subtitle="Save time and costs with optimized AI apps designed for impactful content generation."
             mobileSingleCard
           />
-          <ProductReel
-            query={{ sort: "trending", limit: 12 }}
-            href="/products"
-            title="Trending Products"
-            subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
-            mobileSingleCard
-          />
+          <FloatingIconsSection />
           <LatestModelsReel />
         </div>
       </div>
@@ -270,9 +270,9 @@ const Home = () => {
 
  {/* <HowSection /> */}
 
-      <ProblemSection />
+      {/* <ProblemSection /> */}
       {/* <Testimonials /> */}
-      <FloatingIconsSection />
+     
 
      
       <FixesSection videoUrls={{
@@ -281,8 +281,8 @@ const Home = () => {
         card4: `${R2_BASE}/download (14)-7782c56f0844.mp4`,
       }} />
     
-      <DiffPeople />
-      <UnfairAdvantageSection />
+      {/* <DiffPeople /> */}
+      {/* <UnfairAdvantageSection /> */}
       {/* <YourMoveSection /> */}
       {/* <Testimonial /> */}
 

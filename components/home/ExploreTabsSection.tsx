@@ -204,6 +204,7 @@ const ExploreTabsSection = () => {
         <HorizontalScrollContainer
           cardWidth={CARD_WIDTH}
           gap={8}
+          mobileGap={0}
           showGradients
           showScrollButtons
           matchMarketplaceGridCardWidth

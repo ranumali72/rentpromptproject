@@ -36,15 +36,33 @@ const SignupDiscountBanner = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [ctaIndex, setCtaIndex] = useState(0);
   const [headlineIndex, setHeadlineIndex] = useState(0);
+  const [visibleWordCount, setVisibleWordCount] = useState(0);
   const [isVideoReady, setIsVideoReady] = useState(false);
 
   useEffect(() => {
     const interval = setInterval(() => {
       setCtaIndex((index) => (index + 1) % GUEST_CTAS.length);
-      setHeadlineIndex((index) => (index + 1) % HEADLINES.length);
     }, 2500);
     return () => clearInterval(interval);
   }, []);
+
+  // Types the current headline out word by word, holds it, then hands off to
+  // the next headline in HEADLINES — replaces the old flip-swap animation.
+  useEffect(() => {
+    const current = HEADLINES[headlineIndex];
+    const wordCount = current.line1.split(" ").length + current.line2.split(" ").length;
+
+    if (visibleWordCount < wordCount) {
+      const timer = setTimeout(() => setVisibleWordCount((count) => count + 1), 180);
+      return () => clearTimeout(timer);
+    }
+
+    const pause = setTimeout(() => {
+      setVisibleWordCount(0);
+      setHeadlineIndex((index) => (index + 1) % HEADLINES.length);
+    }, 1400);
+    return () => clearTimeout(pause);
+  }, [visibleWordCount, headlineIndex]);
 
   const handleCtaClick = () => {
     const cta = GUEST_CTAS[ctaIndex];
@@ -74,14 +92,21 @@ const SignupDiscountBanner = () => {
     return () => observer.disconnect();
   }, []);
 
+  const currentHeadline = HEADLINES[headlineIndex];
+  const words1 = currentHeadline.line1.split(" ");
+  const words2 = currentHeadline.line2.split(" ");
+  const line1Done = visibleWordCount >= words1.length;
+  const line1Shown = words1.slice(0, Math.min(visibleWordCount, words1.length)).join(" ");
+  const line2Shown = words2.slice(0, Math.max(0, visibleWordCount - words1.length)).join(" ");
+
   return (
     <section className="pt-0 pb-8 sm:pb-12">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="mx-auto max-w-7xl px-6">
         {/* The video stays opacity-0 (instead of relying on the gradient
             showing "through" it) because an unloaded <video> paints an opaque
             black frame by default — it would otherwise hide the gradient
             placeholder rather than let it show behind. */}
-        <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-gradient-to-br from-secondary via-card to-background">
+        <div className="relative overflow-hidden rounded-3xl border border-primary/30 shadow-lg shadow-primary/10 bg-gradient-to-br from-secondary via-card to-background">
           <video
             ref={videoRef}
             src="https://assets.rentprompts.com/seedance_2_5_explore_image-e11df8090a9a.mp4"
@@ -99,33 +124,28 @@ const SignupDiscountBanner = () => {
           <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-accent/40 blur-3xl" />
 
           <div className="relative flex flex-col items-center gap-3 p-10 text-center sm:gap-5 sm:p-14 md:p-20">
-            <h2
-              className="flex min-h-[4.5rem] items-center justify-center overflow-hidden text-3xl font-extrabold uppercase leading-tight text-foreground sm:min-h-[5rem] sm:text-4xl md:min-h-[6rem] md:text-5xl"
-              style={{ perspective: 600 }}
-            >
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={headlineIndex}
-                  initial={{ rotateX: 90, opacity: 0 }}
-                  animate={{ rotateX: 0, opacity: 1 }}
-                  exit={{ rotateX: -90, opacity: 0 }}
-                  transition={{ duration: 0.35 }}
-                  className="inline-block"
-                >
-                  <span className="block text-foreground">{HEADLINES[headlineIndex].line1}</span>
-                  <span className="block text-primary">{HEADLINES[headlineIndex].line2}</span>
-                </motion.span>
-              </AnimatePresence>
+            <h2 className="flex min-h-[4.5rem] items-center justify-center overflow-hidden text-3xl font-extrabold uppercase leading-tight text-foreground sm:min-h-[5rem] sm:text-4xl md:min-h-[6rem] md:text-5xl">
+              <span className="inline-block">
+                <span className="block text-foreground">
+                  {line1Shown}
+                  {!line1Done && <span className="typewriter-cursor" />}
+                </span>
+                <span className="block text-secondary-foreground">
+                  {line2Shown}
+                  {line1Done && <span className="typewriter-cursor" />}
+                </span>
+              </span>
             </h2>
 
-            <div className="flex w-full max-w-2xl flex-col items-center gap-3 sm:flex-row sm:justify-center">
+            {/* Mobile: original stacked search bar + separate button, icon included */}
+            <div className="flex w-full max-w-2xl flex-col items-center gap-3 sm:hidden">
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                className="group flex w-full flex-1 items-center gap-3 rounded-full border border-border/60 bg-background/60 px-5 py-3.5 text-left backdrop-blur-sm transition-colors hover:border-primary/50 hover:bg-background/80"
+                className="group flex w-full items-center gap-3 rounded-full border border-border/60 bg-background/60 px-5 py-3.5 text-left backdrop-blur-sm transition-colors hover:border-primary/50 hover:bg-background/80"
               >
                 <Search className="h-5 w-5 flex-none text-primary" />
-                <span className="text-sm text-muted-foreground sm:text-base">
+                <span className="text-sm text-muted-foreground">
                   Ask our AI search agent anything...
                 </span>
               </button>
@@ -134,6 +154,39 @@ const SignupDiscountBanner = () => {
                 size="lg"
                 onClick={handleCtaClick}
                 className="min-w-[220px] flex-none overflow-hidden rounded-full px-8"
+                style={{ perspective: 600 }}
+              >
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={ctaIndex}
+                    initial={{ rotateX: 90, opacity: 0 }}
+                    animate={{ rotateX: 0, opacity: 1 }}
+                    exit={{ rotateX: -90, opacity: 0 }}
+                    transition={{ duration: 0.35 }}
+                    className="inline-block"
+                  >
+                    {GUEST_CTAS[ctaIndex].label}
+                  </motion.span>
+                </AnimatePresence>
+              </Button>
+            </div>
+
+            {/* Desktop: single merged bar, no search icon */}
+            <div className="hidden w-full max-w-3xl items-center rounded-full border border-border/60 bg-background/60 pr-2 backdrop-blur-sm transition-colors hover:border-primary/50 hover:bg-background/80 sm:flex">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className="group flex flex-1 items-center px-6 py-3.5 text-left"
+              >
+                <span className="text-base text-muted-foreground">
+                  Ask our AI search agent anything...
+                </span>
+              </button>
+
+              <Button
+                size="lg"
+                onClick={handleCtaClick}
+                className="min-w-[200px] flex-none overflow-hidden rounded-full px-8"
                 style={{ perspective: 600 }}
               >
                 <AnimatePresence mode="wait">
@@ -177,6 +230,28 @@ const SignupDiscountBanner = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <style jsx>{`
+        .typewriter-cursor {
+          display: inline-block;
+          width: 3px;
+          height: 0.85em;
+          margin-left: 4px;
+          vertical-align: -0.1em;
+          background: currentColor;
+          animation: typewriter-blink 0.8s step-end infinite;
+        }
+        @keyframes typewriter-blink {
+          0%,
+          49% {
+            opacity: 1;
+          }
+          50%,
+          100% {
+            opacity: 0;
+          }
+        }
+      `}</style>
     </section>
   );
 };
