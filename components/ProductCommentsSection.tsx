@@ -71,8 +71,13 @@ const ProductCommentsSection = ({
     }
   };
 
+  // NOT viewport-gated, deliberately. The heading renders `{comments.length} Reviews`,
+  // so deferring this fetch makes the page state a wrong review count ("0 Reviews") for
+  // anyone who jumps straight to the bottom and never scrolls back up through it.
+  // The response is ~1 KB — not worth trading a visibly incorrect count for.
   useEffect(() => {
     fetchComments();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [productId]);
 
   const sortedComments = [...comments].sort((a, b) => {
@@ -200,7 +205,17 @@ const ProductCommentsSection = ({
       <div className="mb-10 flex gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary">
           {userAvatar ? (
-            <img src={userAvatar} alt="Your Profile" className="h-full w-full object-cover" />
+            // next/image (not a raw <img>) so the avatar is served at display size —
+            // the default placeholder avatar is a 2720x2720 source, which this 40px
+            // slot was downloading in full (259 KB, the single largest asset on the
+            // product page). Matches how comment-author avatars are rendered below.
+            <Image
+              width={40}
+              height={40}
+              src={userAvatar}
+              alt="Your Profile"
+              className="h-full w-full object-cover"
+            />
           ) : (
             <UserIcon className="h-5 w-5 text-muted-foreground" />
           )}
