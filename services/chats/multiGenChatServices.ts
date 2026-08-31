@@ -101,6 +101,7 @@ export const getMultiGenChatById = async (id: string) => {
   }
 };
 
+
 export const createMultiGenChat = async (payload: CreateChatPayload) => {
   try {
     // Use secure endpoint that returns minimal response

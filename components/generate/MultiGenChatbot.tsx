@@ -55,6 +55,7 @@ import {
   Menu,
   FileText,
   CheckCircle2,
+  FolderOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -72,6 +73,7 @@ import axios from "axios";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { MultiGenHistorySidebar } from "./MultiGenHistorySidebar";
+import ChatShareButton from "./ChatShareButton";
 import {
   getMultiGenChats,
   getMultiGenChatById,
@@ -362,6 +364,8 @@ export const MultiGenChatbot = ({
   const isCancelledRef = useRef(false); // Track if user cancelled generation
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
+  // Covers the window between the send click and isGenerating / navigation taking over.
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [checkUser, setCheckUser] = useState<any>(null);
   const { user: ctxUser, isLoadingUser } = useUser();
   const { requireAuth } = useAuthGuard();
@@ -381,6 +385,12 @@ export const MultiGenChatbot = ({
     }
   }, []);
 
+  // ...unless we arrived from "My Chats", whose whole purpose is to land on the
+  // history list. Runs after the mobile-close effect above, so it wins on mobile too.
+  useEffect(() => {
+    if (searchParams?.get("sidebar") === "open") setIsSidebarOpen(true);
+  }, [searchParams]);
+
   // Background Generation Store Hooks
   const startBackgroundGeneration = useStartGeneration();
   const completeBackgroundGeneration = useCompleteGeneration();
@@ -397,6 +407,9 @@ export const MultiGenChatbot = ({
   // held Enter key can fire it twice, producing two redirected navigations and, in turn,
   // two independent auto-gen effect runs (duplicate prompt bubble + duplicate request).
   const isRedirectingToChatRef = useRef(false);
+  // True only for the /generate → /generate/ai-chat hand-off, so the send button's
+  // spinner survives until this component unmounts with the page.
+  const navigatingToChatRef = useRef(false);
   const intendedModelSlugRef = useRef<string | null>(null);
   const pendingRedirectSettingsRef = useRef<Record<string, any> | null>(null);
 
@@ -443,6 +456,16 @@ export const MultiGenChatbot = ({
     }
   }, [checkUser]);
 
+  // Latched from searchParams, NOT window.location: on a client-side router.push()
+  // (which is how "Pin as input" arrives here from a shared chat) window.location can
+  // still hold the previous URL while this route first renders, so reading it at mount
+  // saw no ?hasImages and let the reset below wipe the hand-off. useSearchParams is
+  // always correct for the route being rendered. Latched during render — before any
+  // effect runs — and sticky, so the guard survives the flag later disappearing.
+  const hasMediaHandoffParam = searchParams?.get("hasImages") === "true";
+  const arrivedWithMediaHandoffRef = useRef(false);
+  if (hasMediaHandoffParam) arrivedWithMediaHandoffRef.current = true;
+
   // Reset to new chat state when entering from landing page (not in chat mode)
   // BUT don't reset if we have an initialChatId from URL, and preserve urlPrompt if present
   useEffect(() => {
@@ -450,7 +473,10 @@ export const MultiGenChatbot = ({
       setActiveChatId(null);
       setMessages([]);
       // setPrompt(""); // Don't clear to preserve suggested prompts
-      clearAllMedia();
+      // ...but never wipe media handed over from another page ("Pin as input" on a
+      // shared chat). StrictMode re-fires this effect on the dev remount, i.e. AFTER
+      // the restore below has run, so without this the composer comes up empty.
+      if (!arrivedWithMediaHandoffRef.current) clearAllMedia();
       setPinnedContexts([]);
     }
   }, [isChatActive, initialChatId]);
@@ -522,6 +548,32 @@ export const MultiGenChatbot = ({
       }
     }
   }, [searchParams]);
+
+  // Landing-bar media restore. The big effect below only runs when isChatActive,
+  // so media handed to /generate (e.g. "Pin as input" from a shared chat) was
+  // written to sessionStorage and then never picked up — the composer looked empty
+  // despite the success toast. This restores it into the landing composer, using
+  // the same already-uploaded-URL contract as the chat-page path.
+  const landingRestoreDoneRef = useRef(false);
+  useEffect(() => {
+    if (isChatActive || landingRestoreDoneRef.current) return;
+    if (!arrivedWithMediaHandoffRef.current) return;
+
+
+    const pending = sessionStorage.getItem("pendingChatImages");
+    if (!pending) return;
+    // Latch before restoring: StrictMode invokes this twice in dev, and without the
+    // synchronous flip both passes run before state flushes and the image lands twice.
+    landingRestoreDoneRef.current = true;
+    try {
+      const urls: string[] = JSON.parse(pending);
+      if (urls.length > 0) restoreImages(urls);
+    } catch (e) {
+      console.error("Failed to parse pending images on /generate:", e);
+    }
+    // One-shot: a refresh shouldn't silently re-attach media the user removed.
+    sessionStorage.removeItem("pendingChatImages");
+  }, [isChatActive, restoreImages, hasMediaHandoffParam]);
 
   useEffect(() => {
     if (
@@ -3093,7 +3145,27 @@ export const MultiGenChatbot = ({
   // Use external prop control if provided, otherwise fallback to local message state
   const handleFullLayout = isChatActive;
 
+  // Immediate click feedback. runGenerateFlow has two very different tails: in-chat
+  // it hands off to handleGenerate (which flips isGenerating), but on /generate it
+  // router.push()es to /generate/ai-chat and returns — nothing ever set isGenerating,
+  // so the button sat completely inert for the whole client-side navigation and the
+  // click read as "didn't register". isSubmitting covers both gaps from the first tick.
   const handleGenerateWrapper = async () => {
+    if (isSubmitting) return;
+    navigatingToChatRef.current = false;
+    setIsSubmitting(true);
+    try {
+      await runGenerateFlow();
+    } finally {
+      // On the navigation path this component unmounts with the page — clearing here
+      // would blank the spinner mid-navigation, which is the exact dead air we're
+      // fixing. Every other path (validation reject, or handoff to isGenerating)
+      // releases it.
+      if (!navigatingToChatRef.current) setIsSubmitting(false);
+    }
+  };
+
+  const runGenerateFlow = async () => {
     if (isListening) stopListening();
     // Block generation if any upload is still in progress or has failed
     if (isAnyUploading) {
@@ -3278,6 +3350,9 @@ export const MultiGenChatbot = ({
         params.set("hasEndFrame", "true");
       }
 
+      // Keeps the send button's spinner alive across the navigation (see the note
+      // in handleGenerateWrapper) — this component unmounts with the page.
+      navigatingToChatRef.current = true;
       router.push(`/generate/ai-chat?${params.toString()}`);
       return;
     }
@@ -3337,6 +3412,7 @@ export const MultiGenChatbot = ({
     activeTab,
     setActiveTab,
     isGenerating,
+    isSubmitting,
     handleGenerateWrapper,
     handleStopGeneration,
     handleMagicPrompt,
@@ -3390,6 +3466,7 @@ export const MultiGenChatbot = ({
     setWebSearchEnabled,
     fileInputRef,
     onFileChange,
+    onPasteImages: (files: File[]) => addImages(files, selectedModel),
     videoFileInputRef,
     onVideoFileChange,
     attachedVideos,
@@ -3480,7 +3557,22 @@ export const MultiGenChatbot = ({
               </div>
             )}
         </div>
-        <ChatInputArea {...chatInputAreaProps} className="mb-4 md:mb-0" />
+        <div className="relative max-w-3xl mx-auto">
+          {/* My Chats — jumps to the dedicated AI chat page (signed-in users only) */}
+          {checkUser?.id && (
+            <button
+              type="button"
+              onClick={() => router.push("/generate/ai-chat?sidebar=open")}
+              aria-label="Open my chats"
+              className="group/chats absolute bottom-full left-2 mb-1 z-30 flex items-center gap-1.5 h-8 md:h-9 pl-2.5 pr-3 md:pr-3.5 rounded-full bg-primary text-primary-foreground text-xs font-semibold border border-white/15 shadow-lg shadow-primary/40 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/60 active:scale-95 active:translate-y-0"
+            >
+              <span className="pointer-events-none absolute -inset-1.5 -z-10 rounded-full bg-primary/40 blur-md opacity-70 animate-pulse group-hover/chats:opacity-100" />
+              <FolderOpen className="w-3.5 h-3.5 shrink-0 transition-transform duration-300 group-hover/chats:-rotate-6 group-hover/chats:scale-110" />
+              <span className="hidden sm:inline">My Chats</span>
+            </button>
+          )}
+          <ChatInputArea {...chatInputAreaProps} className="mb-4 md:mb-0" />
+        </div>
 
         {/* Desktop Free tier strip — black bar below the input */}
         {showFreeTierStrip ? (
@@ -3769,6 +3861,34 @@ export const MultiGenChatbot = ({
                 >
                   <SquarePen className="w-4 h-4" />
                 </button>
+              </div>
+            )}
+
+            {/* Share Button — top-right, mirrors Back button's styling.
+                Disabled mid-generation / mid-stream so a link can't be minted from a
+                half-written answer, and hidden entirely until there's a saved chat. */}
+            {handleFullLayout && checkUser?.id && activeChatId && messages.length > 0 && (
+              <div className="absolute top-3 sm:top-4 right-3 sm:right-4 z-50 flex items-center gap-2">
+                {/* Mobile — icon only, matches the Menu/New Chat buttons on the left */}
+                <div className="sm:hidden">
+                  <ChatShareButton
+                    chatId={activeChatId}
+                    title={chats.find((c) => c.id === activeChatId)?.title}
+                    disabled={isGenerating || isStreaming}
+                    variant="icon"
+                    triggerClassName="flex items-center justify-center w-9 h-9 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-xl transition-colors shadow-xl backdrop-blur-md border border-border/50"
+                  />
+                </div>
+                {/* Desktop — icon + label pill */}
+                <div className="hidden sm:block">
+                  <ChatShareButton
+                    chatId={activeChatId}
+                    title={chats.find((c) => c.id === activeChatId)?.title}
+                    disabled={isGenerating || isStreaming}
+                    label="Share"
+                    triggerClassName="flex items-center gap-2 px-4 py-2 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-full text-sm font-medium transition-colors shadow-xl backdrop-blur-md border border-border/50"
+                  />
+                </div>
               </div>
             )}
 
@@ -4892,7 +5012,7 @@ export const MultiGenChatbot = ({
             {/* Chat History Area - Skeleton, Discover (empty state), or MessageList */}
             {handleFullLayout &&
               (isLoadingMessages ? (
-                <div className="flex-1 overflow-y-auto no-scrollbar px-3 md:px-4 pt-20 md:pt-4 pb-4 space-y-6 w-full max-w-5xl mx-auto z-10 animate-pulse">
+                <div className="flex-1 overflow-y-auto no-scrollbar px-3 md:px-4 pt-20 pb-4 space-y-6 w-full max-w-5xl mx-auto z-10 animate-pulse">
                   {[1, 2, 3].map((i) => (
                     <div
                       key={i}

@@ -9,6 +9,7 @@ import { useUser } from "@/app/context/UserContext";
 import { useGuestCountry } from "@/app/hooks/use-guest-country";
 import { guestCurrencyForCountry } from "@/lib/utils/guestCurrency";
 import { useEffect, useRef, useState } from "react";
+import { useInViewOnce } from "@/hooks/useInViewOnce";
 import axios from "axios";
 
 import { PageHeader, SectionDivider } from "./ui/typography";
@@ -44,6 +45,14 @@ const ProductReel = (props: ProductReelProps) => {
   const [isLoading, setIsLoading] = useState(true); // Start with true to prevent flash
   const [error, setError] = useState(null);
   const [hasInitiallyLoaded, setHasInitiallyLoaded] = useState(false); // Track if first load attempted
+
+  // This reel sits well below the fold (~1.7 screens down on the product page), but it
+  // used to fetch on mount, competing with above-the-fold work for bandwidth and backend
+  // capacity on every page view — including the majority that never scroll to it.
+  // Deferred until the user approaches it; the skeleton below still reserves the row's
+  // height from first paint, so nothing shifts when the data lands.
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const shouldLoad = useInViewOnce(sectionRef);
   const scrollRef = useRef(null);
 
   // const handleItemClick = (data) => {
@@ -61,6 +70,7 @@ const ProductReel = (props: ProductReelProps) => {
   };
 
   useEffect(() => {
+    if (!shouldLoad) return;
     setIsLoading(true);
     const fetchProducts = async () => {
       try {
@@ -116,7 +126,7 @@ const ProductReel = (props: ProductReelProps) => {
       }
     };
     fetchProducts();
-  }, [query, filters]);
+  }, [query, filters, shouldLoad]);
 
   const products = data ? data?.items : [];
 
@@ -154,7 +164,7 @@ const ProductReel = (props: ProductReelProps) => {
   }
 
   return (
-    <section className="py-8 sm:py-16 md:py-20">
+    <section ref={sectionRef} className="py-8 sm:py-16 md:py-20">
       <div className="max-w-7xl mx-auto max-md:px-12 sm:px-6 mb-6 sm:mb-8">
         <PageHeader
           title={title}

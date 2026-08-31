@@ -1,6 +1,14 @@
 import { Metadata } from "next";
+import { stripHtml } from "@/lib/utils";
+
 const FALLBACK_BLOG_IMAGE =
   "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
+
+// Only runs in prod (see early return), so the canonical host is known.
+const SITE_URL = "https://rentprompts.com";
+
+// Google truncates near 160; leave room for the ellipsis.
+const META_DESCRIPTION_MAX = 155;
 
 export async function generatePageMetadata({
   data,
@@ -11,7 +19,7 @@ export async function generatePageMetadata({
   type: string;
   slug: string;
 }): Promise<Metadata> {
-  if (process.env.SERVER_ENV !=="prod") {
+  if (process.env.SERVER_ENV !== "prod") {
     return {
       title: "Preview Mode | Rentprompts Studio",
       description: "SEO metadata is disabled outside production.",
@@ -24,45 +32,49 @@ export async function generatePageMetadata({
       data?.images?.[0]?.image?.url ||
       FALLBACK_BLOG_IMAGE;
 
-    const url = `${process.env.NEXT_PUBLIC_SERVER_URL}/${type}/${slug}`;
+    // Canonicalise on the resolved slug, not the request slug (case/history).
+    const canonicalSlug =
+      (typeof data?.slug === "string" && data.slug) || slug;
+    const path = `/${type}/${encodeURIComponent(canonicalSlug)}`;
+    const url = `${SITE_URL}${path}`;
 
-    const title = data?.meta?.title || data?.title || data?.name || ` `;
+    // Omit the key entirely so the layout default applies (was a literal " ").
+    const title: string | undefined =
+      data?.meta?.title || data?.title || data?.name || undefined;
 
+    // Creator-authored rich text — strip markup and cap before it hits meta tags.
     const description =
-      data?.meta?.description ||
-      data?.excerpt ||
-      data?.content ||
-      data?.description ||
-      ``;
+      stripHtml(
+        data?.meta?.description ||
+          data?.excerpt ||
+          data?.description ||
+          data?.content ||
+          "",
+        META_DESCRIPTION_MAX,
+      ) || `Explore ${title ?? "generative AI apps and prompts"} on RentPrompts.`;
 
-    const baseMetadata: Metadata = {
-      title,
+    return {
+      ...(title ? { title } : {}),
       description,
       alternates: {
-        canonical: `/${type}/${slug}`,
+        canonical: path,
       },
       openGraph: {
-        title,
+        ...(title ? { title } : {}),
         description,
         url,
         siteName: "Rentprompt.com",
         images: [img],
       },
       twitter: {
-        title,
+        ...(title ? { title } : {}),
         description,
         images: [img],
       },
-    };
-
-    // Add Google verification only for production
-    if (process.env.SERVER_ENV === "prod") {
-      baseMetadata.verification = {
+      verification: {
         google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-      };
-    }
-
-    return baseMetadata;
+      },
+    };
   } catch (error) {
     return {
       title: `${type} Not Found`,

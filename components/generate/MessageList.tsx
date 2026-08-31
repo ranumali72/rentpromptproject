@@ -1,4 +1,4 @@
-import React, { useState, useEffect, memo } from "react";
+import React, { useState, useEffect, useRef, memo } from "react";
 import { cn } from "@/lib/utils";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -37,52 +37,53 @@ import axios from "axios";
 
 async function shareMediaFile(
   url: string,
-  filename: string,
+  _filename: string,
   title: string,
   text: string,
 ): Promise<void> {
+  // navigator.share() requires *transient user activation*, and every await burns
+  // it. The old order fetched the file first, so by the time share() was called the
+  // activation was gone and it rejected with NotAllowedError — then returned without
+  // a toast, which is why the button felt dead. So: attempt the richest share that
+  // still holds activation FIRST, and guarantee feedback on every remaining path.
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text, url });
+      return;
+    } catch (e: any) {
+      // A real cancel is the user's decision — stay quiet.
+      if (e?.name === "AbortError") return;
+    }
+  }
+
+  // Richer file/image share is best-effort only; activation is already spent here.
   try {
-    const isExternal = url.startsWith("http") && !url.includes(window.location.host);
+    const isExternal =
+      url.startsWith("http") && !url.includes(window.location.host);
     const proxyUrl = isExternal
       ? `/api/download-proxy?url=${encodeURIComponent(url)}`
       : url;
     const response = await fetch(proxyUrl);
     const blob = await response.blob();
-    const file = new File([blob], filename, { type: blob.type });
-    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title, text });
-      } catch (e: any) {
-        if (e?.name !== "AbortError") {
-          // File share failed for non-cancel reason, try image clipboard fallback
-          if (blob.type.startsWith("image/") && navigator.clipboard?.write) {
-            await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
-            toast.success("Image copied to clipboard!");
-          }
-        }
-      }
-      return;
-    }
     if (blob.type.startsWith("image/") && navigator.clipboard?.write) {
-      await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
+      await navigator.clipboard.write([
+        new ClipboardItem({ [blob.type]: blob }),
+      ]);
       toast.success("Image copied to clipboard!");
       return;
     }
   } catch {
-    // file fetch failed, fall through to URL share
+    // fall through to the link copy
   }
-  if (navigator.share) {
-    try {
-      await navigator.share({ title, text, url });
-    } catch {
-      // user cancelled or share failed — no toast
-    }
-    return;
-  }
-  if (navigator.clipboard) {
+
+  try {
     await navigator.clipboard.writeText(url);
     toast.success("Link copied!");
+    return;
+  } catch {
+    // fall through
   }
+  toast.error("Couldn't share this — use the download button instead");
 }
 
 const DownloadButton = ({ onDownload }: { onDownload: () => void }) => {
@@ -219,7 +220,52 @@ interface MessageListProps {
   selectedModel?: any; // For image pinning validation
   fullWidth?: boolean; // Allow full width output
   hideActionBar?: boolean; // Hide action bar for text messages
+  /**
+   * Gate for media actions that need a signed-in user (regenerate, pin, save).
+   * Return false to abort — the guard is responsible for telling the user why
+   * (login modal / toast). It receives the action itself so it can re-run it once
+   * the user signs in, which is what preserves each action's own context and
+   * destination instead of forcing everything down one generic path.
+   * Omitted in the normal chat, where being here already implies a session.
+   */
+  mediaAuthGuard?: (retry: () => void) => boolean;
+  /** Hide the "Publish to community" CTA — publishing someone else's shared media
+   *  isn't a meaningful action, so the read-only shared page opts out. */
+  hidePublish?: boolean;
+  /** Hide "Pin to context" on user messages. Pinned context only means something
+   *  to a live composer, which the read-only shared page doesn't have. */
+  hidePinToContext?: boolean;
 }
+
+// SaveMediaButton owns its own click handler, so gate it in the capture phase rather
+// than threading a prop through it. Module scope (not inline in the render body) so it
+// isn't a fresh component type every render, which would remount it mid-save.
+const SaveMediaButtonGuarded = ({
+  guard,
+  ...props
+}: { guard?: (retry: () => void) => boolean } & React.ComponentProps<
+  typeof SaveMediaButton
+>) => {
+  const ref = useRef<HTMLSpanElement>(null);
+  return (
+    <span
+      ref={ref}
+      className="inline-flex"
+      onClickCapture={(e) => {
+        if (!guard) return;
+        // Retry = click the real button again; by then the session exists and the
+        // guard passes through, so the save completes right here on the page.
+        const retry = () => ref.current?.querySelector("button")?.click();
+        if (!guard(retry)) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+    >
+      <SaveMediaButton {...props} />
+    </span>
+  );
+};
 
 const MediaLoadingPlaceholder = ({
   type,
@@ -416,6 +462,9 @@ export const MessageList = memo(function MessageList({
   selectedModel,
   fullWidth = false,
   hideActionBar = false,
+  mediaAuthGuard,
+  hidePublish = false,
+  hidePinToContext = false,
 }: MessageListProps) {
   const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
   // Set alongside fullscreenImage only when opening from a multi-output
@@ -436,13 +485,26 @@ export const MessageList = memo(function MessageList({
     setMounted(true);
   }, []);
 
+  // Wraps an action behind mediaAuthGuard when one is supplied. No guard (normal
+  // chat) → runs straight through, so existing behaviour is untouched.
+  const guarded = (fn: () => void) => () => {
+    // Hand `fn` over as the retry: after a successful sign-in the guard replays this
+    // exact action, so Regenerate still carries its prompt and Save still saves in
+    // place — rather than every action collapsing into the same redirect.
+    if (mediaAuthGuard && !mediaAuthGuard(fn)) return;
+    fn();
+  };
+
   // Helper function to handle image pinning with model validation
   const handlePinImage = (imageContent: string) => {
     // Check if model supports image input
     const modelSupportsImages =
       selectedModel?.mediaCapabilities?.image?.acceptsInput || selectedModel?.mediaCapabilities?.image?.optional;
 
-    if (!modelSupportsImages) {
+    // Only meaningful when a model is actually selected. Hosts without a composer
+    // (the read-only shared page) hand setAttachedImages off elsewhere, and would
+    // otherwise trip this check on every pin.
+    if (selectedModel && !modelSupportsImages) {
       toast.error(
         "This model does not support image input. Please change to a vision-enabled model to use pinned images.",
       );
@@ -458,7 +520,11 @@ export const MessageList = memo(function MessageList({
       <div 
       className={cn(
         "flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar px-3 md:px-4 space-y-6 w-full mx-auto z-10",
-        fullWidth ? "py-0 max-w-full" : "pt-20 md:pt-4 pb-4 md:max-w-5xl"
+        fullWidth
+          ? "py-0 max-w-full"
+          // Clears the floating Back/Share buttons, which are absolutely positioned
+          // over this scroll area rather than reserving their own layout space.
+          : "pt-20 pb-4 md:max-w-5xl"
       )}
     >
       {(messages || []).map((msg, idx) => (
@@ -873,7 +939,7 @@ export const MessageList = memo(function MessageList({
                       {/* Regenerate */}
                       {idx > 0 && (
                         <button
-                          onClick={() => {
+                          onClick={guarded(() => {
                             const prevUserMsg = messages[idx - 1];
                             if (prevUserMsg && prevUserMsg.role === "user") {
                               const content =
@@ -894,7 +960,7 @@ export const MessageList = memo(function MessageList({
                               }
                               toast.success("Prompt loaded!");
                             }
-                          }}
+                          })}
                           className="p-1.5 rounded-lg hover:bg-primary/10 text-muted-foreground hover:text-primary transition-all"
                           title="Regenerate"
                         >
@@ -904,7 +970,7 @@ export const MessageList = memo(function MessageList({
 
                       {/* Pin */}
                       <button
-                        onClick={() => handlePinImage(activeContent)}
+                        onClick={guarded(() => handlePinImage(activeContent))}
                         className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
                         title="Pin as input"
                       >
@@ -935,7 +1001,8 @@ export const MessageList = memo(function MessageList({
                       </button>
 
                       {/* Save */}
-                      <SaveMediaButton
+                      <SaveMediaButtonGuarded
+                        guard={mediaAuthGuard}
                         output={activeContent}
                         mediaType="image"
                         sourceType="model"
@@ -948,14 +1015,16 @@ export const MessageList = memo(function MessageList({
                       />
 
                       {/* Publish – highlighted CTA */}
+                      {!hidePublish && (
                       <button
-                        onClick={() => handlePublishClick(msg)}
+                        onClick={guarded(() => handlePublishClick(msg))}
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white text-xs font-semibold transition-all shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 ml-1"
                         title="Publish to community"
                       >
                         <Globe className="w-3.5 h-3.5" />
                         Publish
                       </button>
+                      )}
                     </div>
                   </div>
                   );
@@ -1058,7 +1127,8 @@ export const MessageList = memo(function MessageList({
                       </button>
 
                       {/* Save */}
-                      <SaveMediaButton
+                      <SaveMediaButtonGuarded
+                        guard={mediaAuthGuard}
                         output={msg.content}
                         mediaType="video"
                         sourceType="model"
@@ -1190,7 +1260,8 @@ export const MessageList = memo(function MessageList({
                       </button>
 
                       {/* Save */}
-                      <SaveMediaButton
+                      <SaveMediaButtonGuarded
+                        guard={mediaAuthGuard}
                         output={msg.content}
                         mediaType="audio"
                         sourceType="model"
@@ -1230,13 +1301,14 @@ export const MessageList = memo(function MessageList({
           {msg.role === "assistant" &&
             msg.type === "text" &&
             !isStreaming &&
-            msg.content &&
-            !hideActionBar && (
+            msg.content && (
               <div className="flex items-center gap-1 mt-2">
                 {/* Model Name - Subtle label */}
+                {!hideActionBar && (
                 <span className="text-[10px] text-muted-foreground hover:text-white/40 uppercase tracking-[0.2em] font-bold mr-3">
                   {msg.modelName || "AI Assistant"}
                 </span>
+                )}
 
                 {/* Copy Button */}
                 <button
@@ -1255,6 +1327,7 @@ export const MessageList = memo(function MessageList({
                 </button>
 
                 {/* Pin Button */}
+                {!hideActionBar && (
                 <button
                   onClick={() => {
                     const content =
@@ -1274,11 +1347,12 @@ export const MessageList = memo(function MessageList({
                 >
                   <Pin className="w-3.5 h-3.5" />
                 </button>
+                )}
 
                 {/* Regenerate Button */}
-                {idx > 0 && (
+                {!hideActionBar && idx > 0 && (
                   <button
-                    onClick={() => {
+                    onClick={guarded(() => {
                       const prevUserMsg = messages[idx - 1];
                       if (prevUserMsg && prevUserMsg.role === "user") {
                         const content =
@@ -1299,7 +1373,7 @@ export const MessageList = memo(function MessageList({
                         }
                         toast.success("Prompt loaded!");
                       }
-                    }}
+                    })}
                     className="p-1 rounded-md hover:bg-white/5 text-muted-foreground hover:text-foreground transition-all"
                     title="Regenerate"
                   >
@@ -1314,7 +1388,7 @@ export const MessageList = memo(function MessageList({
             <div className="flex items-center gap-1 mt-0.5">
               {/* Edit Button */}
               <button
-                onClick={() => {
+                onClick={guarded(() => {
                   const content =
                     typeof msg.content === "object"
                       ? msg.content.prompt
@@ -1329,7 +1403,7 @@ export const MessageList = memo(function MessageList({
                     setAttachedImages(msg.content.images);
                   }
                   toast.success("Loaded to input for editing");
-                }}
+                })}
                 className="p-1 rounded-md hover:bg-white/5 text-muted-foreground hover:text-foreground transition-all"
                 title="Edit prompt"
               >
@@ -1353,8 +1427,9 @@ export const MessageList = memo(function MessageList({
               </button>
 
               {/* Pin Button */}
+              {!hidePinToContext && (
               <button
-                onClick={() => {
+                onClick={guarded(() => {
                   const content =
                     typeof msg.content === "object"
                       ? msg.content.prompt
@@ -1374,12 +1449,13 @@ export const MessageList = memo(function MessageList({
                   };
                   setPinnedContexts((prev) => [...prev, pinnedItem]);
                   toast.success("Pinned to context");
-                }}
+                })}
                 className="p-1.5 rounded-lg hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-all"
                 title="Pin to context"
               >
                 <Pin className="w-3.5 h-3.5" />
               </button>
+              )}
             </div>
           )}
         </div>

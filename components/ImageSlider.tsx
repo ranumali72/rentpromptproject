@@ -164,13 +164,14 @@ const ImageSlider = ({
                       src={resolvedSrc}
                       alt=""
                       className="object-cover opacity-50 blur-2xl scale-125 pointer-events-none"
-                      loading="eager"
+
+                      loading={i <= 1 ? "eager" : "lazy"}
                       priority={i === 0}
                       draggable={false}
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     />
                   </div>
-                  
+
                   {/* Foreground Image (Uncropped) */}
                   <div className="absolute inset-0 z-10">
                     <Image
@@ -178,7 +179,7 @@ const ImageSlider = ({
                       src={resolvedSrc}
                       alt="Product image"
                       className={`${objectFit === "cover" ? "object-cover" : "object-contain"} drop-shadow-2xl`}
-                      loading="eager"
+                      loading={i <= 1 ? "eager" : "lazy"}
                       priority={i === 0}
                       draggable={false}
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
