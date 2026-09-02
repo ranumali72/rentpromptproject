@@ -233,6 +233,10 @@ export const Step2 = ({
   const addWhatsInsideItem = () => {
     const value = whatsInsideDraft.trim();
     if (!value) return;
+    if ((formData.whatsInside || []).length >= 4) {
+      toast.error("Maximum 4 items allowed for What You'll Get.");
+      return;
+    }
     setFormData((prev) => ({
       ...prev,
       whatsInside: [...(prev.whatsInside || []), { item: value }],
@@ -250,6 +254,10 @@ export const Step2 = ({
   const addForYouItem = () => {
     const value = forYouDraft.trim();
     if (!value) return;
+    if ((formData.qualifiers?.forYou || []).length >= 4) {
+      toast.error("Maximum 4 items allowed for Who is this for.");
+      return;
+    }
     setFormData((prev) => ({
       ...prev,
       qualifiers: {
@@ -504,7 +512,7 @@ export const Step2 = ({
       if (!isNaN(num) && num > 0 && num < 15) {
         setErrors((prev) => ({
           ...prev,
-          [name]: `${name === 'price' ? 'Price' : 'Discounted price'} must be 0 (free) or at least 15 joules. Values between 1 and 14 are not allowed.`,
+          [name]: `${name === 'price' ? 'Price' : 'Discounted price'} must be 0 (free) or at least 15 credits.`,
         }));
       } else {
         setErrors((prev) => ({ ...prev, [name]: "" }));
@@ -1327,8 +1335,8 @@ export const Step2 = ({
                 </div>
               )}
 
-            <div className="group lg:col-span-2 border-t border-white/10 pt-8 mt-2 min-w-0 flex flex-col md:flex-row gap-8">
-              <div className="flex-1 min-w-0">
+            <div className="group lg:col-span-2 border-t border-white/10 pt-8 mt-2 min-w-0 grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="min-w-0">
                 <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-1.5 flex-wrap">
                   <span className="min-w-0 break-words text-wrap">
                     Set your price (In Credits)
@@ -1356,28 +1364,30 @@ export const Step2 = ({
                   </div>
                 </div>
                 {errors.price && (
-                  <p className="text-xs text-red-400 mt-2 font-semibold flex items-center gap-1.5">
-                    <span>⚠</span>
-                    {errors.price}
+                  <p className="text-xs text-red-400 mt-2 font-semibold flex items-start gap-1.5 break-words">
+                    <span className="shrink-0 mt-0.5">⚠</span>
+                    <span className="flex-1 min-w-0 break-words">{errors.price}</span>
                   </p>
                 )}
-                <p className="text-xs text-white/50 mt-3 font-bold tracking-wide uppercase flex items-center gap-1.5">
-                  {parseFloat(formData.price) > 0 && parseFloat(formData.price) >= 15 ? (
-                    <span className="text-emerald-400">
-                      ≈ $
-                      {(parseFloat(formData.price) * 0.012).toLocaleString(
-                        "en-US",
-                        { minimumFractionDigits: 2, maximumFractionDigits: 3 },
-                      )}{" "}
-                      USD
-                    </span>
-                  ) : (
-                    <span>Set 0 for free · or min 15 joules to sell.</span>
-                  )}
-                </p>
+                {!errors.price && (
+                  <p className="text-xs text-white/50 mt-3 font-bold tracking-wide uppercase flex items-center gap-1.5">
+                    {parseFloat(formData.price) > 0 && parseFloat(formData.price) >= 15 ? (
+                      <span className="text-emerald-400">
+                        ≈ $
+                        {(parseFloat(formData.price) * 0.012).toLocaleString(
+                          "en-US",
+                          { minimumFractionDigits: 2, maximumFractionDigits: 3 },
+                        )}{" "}
+                        USD
+                      </span>
+                    ) : (
+                      <span>Set 0 for free · or min 15 joules to sell.</span>
+                    )}
+                  </p>
+                )}
               </div>
 
-              <div className="flex-1 min-w-0">
+              <div className="min-w-0">
                 <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-1.5 flex-wrap">
                   <span className="min-w-0 break-words text-wrap">
                     {formData.listingCategory === "e-book" ? "Sale Price (Optional)" : "Discounted Price (Optional)"}
@@ -1404,25 +1414,30 @@ export const Step2 = ({
                   </div>
                 </div>
                 {errors.discountedPrice && (
-                  <p className="text-xs text-red-400 mt-2 font-semibold flex items-center gap-1.5">
-                    <span>⚠</span>
-                    {errors.discountedPrice}
+                  <p className="text-xs text-red-400 mt-2 font-semibold flex items-start gap-1.5 break-words">
+                    <span className="shrink-0 mt-0.5">⚠</span>
+                    <span className="flex-1 min-w-0 break-words">{errors.discountedPrice}</span>
                   </p>
                 )}
-                <p className="text-xs text-white/40 mt-2">
-                  Must be less than the original price.
-                </p>
-                {parseFloat(formData.discountedPrice) > 0 && parseFloat(formData.discountedPrice) >= 15 && (
-                  <p className="text-xs text-white/50 mt-3 font-bold tracking-wide uppercase flex items-center gap-1.5">
-                    <span className="text-emerald-400">
-                      ≈ $
-                      {(parseFloat(formData.discountedPrice) * 0.012).toLocaleString(
-                        "en-US",
-                        { minimumFractionDigits: 2, maximumFractionDigits: 3 },
-                      )}{" "}
-                      USD
-                    </span>
-                  </p>
+                {!errors.discountedPrice && (
+                  <>
+                    {parseFloat(formData.discountedPrice) > 0 && parseFloat(formData.discountedPrice) >= 15 ? (
+                      <p className="text-xs text-white/50 mt-3 font-bold tracking-wide uppercase flex items-center gap-1.5">
+                        <span className="text-emerald-400">
+                          ≈ $
+                          {(parseFloat(formData.discountedPrice) * 0.012).toLocaleString(
+                            "en-US",
+                            { minimumFractionDigits: 2, maximumFractionDigits: 3 },
+                          )}{" "}
+                          USD
+                        </span>
+                      </p>
+                    ) : (
+                      <p className="text-xs text-white/40 mt-2">
+                        Must be less than the original price.
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -1555,7 +1570,7 @@ export const Step2 = ({
               )}
               {formData?.images?.length > 0 && (
                 <p className="text-right text-[10px] text-white/30 font-black uppercase tracking-widest mt-2 mr-1">
-                  100MB Limit per image
+                  10MB Limit per image
                 </p>
               )}
               {errors.images && (
@@ -1872,9 +1887,14 @@ export const Step2 = ({
               <div className="md:col-span-2 group min-w-0 border-t border-white/10 pt-8 mt-2">
                 <div className="flex flex-col md:flex-row gap-8">
                   <div className="flex-1 min-w-0 w-full">
-                    <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-2 flex-wrap">
-                      What You'll Get
-                    </label>
+                    <div className="flex justify-between items-end mb-3">
+                      <label className="text-xs font-bold tracking-widest text-white/70 uppercase flex items-center gap-2 flex-wrap">
+                        What You'll Get
+                      </label>
+                      <span className="text-[10px] uppercase font-bold text-violet-400 bg-violet-500/10 px-2 py-0.5 rounded-md">
+                        {(formData.whatsInside || []).length}/4 Max
+                      </span>
+                    </div>
                     <p className="text-xs text-white/40 mb-4 leading-relaxed break-words whitespace-normal w-full">
                       Highlight 3-4 things buyers will get from this eBook.
                     </p>
@@ -1886,19 +1906,25 @@ export const Step2 = ({
                         type="text"
                         value={whatsInsideDraft}
                         onChange={(e) => setWhatsInsideDraft(e.target.value)}
+                        disabled={(formData.whatsInside || []).length >= 4}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
                             e.preventDefault();
                             addWhatsInsideItem();
                           }
                         }}
-                        placeholder="e.g. 50+ Printable Worksheets"
-                        className="flex-1 min-w-0 px-4 py-2.5 h-11 border border-white/10 rounded-xl bg-white/[0.03] text-white focus:bg-white/10 focus:border-violet-400/40 focus:outline-none focus:ring-4 focus:ring-violet-500/20 transition-all"
+                        placeholder={
+                          (formData.whatsInside || []).length >= 4
+                            ? "Maximum 4 items added"
+                            : "e.g. 50+ Printable Worksheets"
+                        }
+                        className="flex-1 min-w-0 px-4 py-2.5 h-11 border border-white/10 rounded-xl bg-white/[0.03] text-white focus:bg-white/10 focus:border-violet-400/40 focus:outline-none focus:ring-4 focus:ring-violet-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                       />
                       <button
                         type="button"
                         onClick={addWhatsInsideItem}
-                        className="shrink-0 flex items-center gap-1.5 px-4 h-11 rounded-xl bg-violet-500/15 border border-violet-500/25 hover:bg-violet-500/25 hover:border-violet-400/40 text-violet-100 font-bold text-sm transition-all hover:-translate-y-0.5 active:translate-y-0"
+                        disabled={(formData.whatsInside || []).length >= 4}
+                        className="shrink-0 flex items-center gap-1.5 px-4 h-11 rounded-xl bg-violet-500/15 border border-violet-500/25 hover:bg-violet-500/25 hover:border-violet-400/40 text-violet-100 font-bold text-sm transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:bg-violet-500/15"
                       >
                         <Plus size={16} strokeWidth={3} /> Add
                       </button>
@@ -1907,9 +1933,14 @@ export const Step2 = ({
                   
                   {/* FOR YOU IF */}
                   <div className="flex-1 min-w-0 w-full">
-                    <label className="text-xs font-bold tracking-widest mb-3 text-white/70 uppercase flex items-center gap-2 flex-wrap">
-                      Who is this for?
-                    </label>
+                    <div className="flex justify-between items-end mb-3">
+                      <label className="text-xs font-bold tracking-widest text-white/70 uppercase flex items-center gap-2 flex-wrap">
+                        Who is this for?
+                      </label>
+                      <span className="text-[10px] uppercase font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md">
+                        {(formData.qualifiers?.forYou || []).length}/4 Max
+                      </span>
+                    </div>
                     <p className="text-xs text-white/40 mb-4 leading-relaxed break-words whitespace-normal w-full">
                       Help buyers qualify themselves quickly.
                     </p>
@@ -1921,19 +1952,25 @@ export const Step2 = ({
                         type="text"
                         value={forYouDraft}
                         onChange={(e) => setForYouDraft(e.target.value)}
+                        disabled={(formData.qualifiers?.forYou || []).length >= 4}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
                             e.preventDefault();
                             addForYouItem();
                           }
                         }}
-                        placeholder="e.g. Beginners, content creators, students, marketers..."
-                        className="flex-1 min-w-0 px-4 py-2.5 h-11 border border-white/10 rounded-xl bg-white/[0.03] text-white focus:bg-white/10 focus:border-emerald-400/40 focus:outline-none focus:ring-4 focus:ring-emerald-500/20 transition-all"
+                        placeholder={
+                          (formData.qualifiers?.forYou || []).length >= 4
+                            ? "Maximum 4 items added"
+                            : "e.g. Beginners, content creators, students, marketers..."
+                        }
+                        className="flex-1 min-w-0 px-4 py-2.5 h-11 border border-white/10 rounded-xl bg-white/[0.03] text-white focus:bg-white/10 focus:border-emerald-400/40 focus:outline-none focus:ring-4 focus:ring-emerald-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                       />
                       <button
                         type="button"
                         onClick={addForYouItem}
-                        className="shrink-0 flex items-center gap-1.5 px-4 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/25 hover:bg-emerald-500/25 hover:border-emerald-400/40 text-emerald-100 font-bold text-sm transition-all hover:-translate-y-0.5 active:translate-y-0"
+                        disabled={(formData.qualifiers?.forYou || []).length >= 4}
+                        className="shrink-0 flex items-center gap-1.5 px-4 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/25 hover:bg-emerald-500/25 hover:border-emerald-400/40 text-emerald-100 font-bold text-sm transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:bg-emerald-500/15"
                       >
                         <Plus size={16} strokeWidth={3} /> Add
                       </button>

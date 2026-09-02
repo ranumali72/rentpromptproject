@@ -156,9 +156,15 @@ function ProductResultClient() {
             </button>
             <button
               onClick={() => router.push(`/dashboard/products`)}
-              className="mt-6 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700"
+              className="mt-6 bg-indigo-600 text-white px-4 py-2 mr-2 rounded-lg hover:bg-indigo-700"
             >
               Go to listing
+            </button>
+            <button
+              onClick={() => router.push(`/contact-us`)}
+              className="mt-6 bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700"
+            >
+              Contact Support
             </button>
           </div>
         ) : (

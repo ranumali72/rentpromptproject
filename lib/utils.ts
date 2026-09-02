@@ -32,23 +32,23 @@ export const getStatusColorClass = (
 ): string => {
   const formattedValue = value?.toLowerCase();
 
+  // Uses the app-wide --status-success/warning/danger tokens (see globals.css)
+  // so product/blog badges match the ones on the AI-app dashboard and elsewhere.
   switch (formattedValue) {
     case 'pending':
-      return 'bg-amber-500/20 text-amber-300 border border-amber-400/40 ring-1 ring-amber-400/20 hover:bg-amber-500/30 active:scale-95 shadow-sm transition-colors';
+      return 'bg-status-warning/10 text-status-warning border border-status-warning/25 hover:bg-status-warning/20 active:scale-95 transition-colors';
 
     case 'completed':
-      return 'bg-green-600 text-white hover:bg-green-700 active:scale-95 shadow-md transition-all';
-
     case 'approved':
-      return 'bg-blue-600 text-white hover:bg-blue-700 active:scale-95 shadow-md transition-all';
+      return 'bg-status-success/10 text-status-success border border-status-success/25 hover:bg-status-success/20 active:scale-95 transition-colors';
 
     case 'rejected':
-      case 'expired':
-        case 'denied':
-          return 'bg-red-600 text-white hover:bg-red-700 active:scale-95 shadow-md transition-all';
+    case 'expired':
+    case 'denied':
+      return 'bg-status-danger/10 text-status-danger border border-status-danger/25 hover:bg-status-danger/20 active:scale-95 transition-colors';
 
     default:
-      return 'bg-indigo-500 text-white hover:bg-indigo-600 active:scale-95 shadow-md transition-all';
+      return 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80 transition-colors';
   }
 };
 
