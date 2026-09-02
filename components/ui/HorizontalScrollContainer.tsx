@@ -1,7 +1,19 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+
+// Measure before the browser paints. useLayoutEffect would warn during SSR, and
+// ProductReelExplore renders this on server-rendered routes, so fall back there.
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 interface HorizontalScrollContainerProps {
   children: ReactNode;
@@ -81,7 +93,7 @@ const HorizontalScrollContainer = ({
     }
   };
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const scrollContainer = scrollRef.current;
     if (!scrollContainer) return;
 
@@ -189,7 +201,14 @@ const HorizontalScrollContainer = ({
             scrollbarWidth: 'none',
             msOverflowStyle: 'none',
             WebkitOverflowScrolling: 'touch',
-            ["--marketplace-track-width" as string]: `${trackWidth || 0}px`,
+            // NEVER emit 0px here. The card classes size themselves with
+            // max-w-[calc((var(--marketplace-track-width) - 0.75rem)/2)]; at 0px that
+            // calc goes negative and max-width clamps every card to zero width, so the
+            // whole row collapsed into thin vertical slivers on the first paint (most
+            // visible during the skeleton phase, before data arrives). 100% is a valid
+            // stand-in until the real measurement lands one tick later.
+            ["--marketplace-track-width" as string]:
+              trackWidth > 0 ? `${trackWidth}px` : "100%",
           }}
         >
           <div ref={contentRef} className="flex" style={{ gap: `${gap}px` }}>
