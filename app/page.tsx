@@ -222,8 +222,6 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://testassets.rentprompts.com";
-
 const Home = () => {
   return (
     <>
@@ -275,11 +273,7 @@ const Home = () => {
      
 
      
-      <FixesSection videoUrls={{
-        card2: `${R2_BASE}/2ndvideohomepage-18bc5587322c.mp4`,
-        card3: `${R2_BASE}/3rdvideohomepage-2877a0b00e1f.mp4`,
-        card4: `${R2_BASE}/download (14)-7782c56f0844.mp4`,
-      }} />
+      <FixesSection />
     
       {/* <DiffPeople /> */}
       {/* <UnfairAdvantageSection /> */}

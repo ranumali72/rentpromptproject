@@ -240,7 +240,6 @@ const ProductReel = (props: ProductReelProps) => {
                   buybtn={true}
                   tags={tagsData}
                   className={`h-full ${i >= 8 ? "hidden sm:block" : ""}`}
-                  imageFillMode="blur"
                   profilecard={false}
                   isAiApp={true}
                   useCompactBadgeLayout
