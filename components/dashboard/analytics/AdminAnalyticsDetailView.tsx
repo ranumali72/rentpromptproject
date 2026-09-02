@@ -1801,10 +1801,15 @@ function formatConsentDate(iso: string): string {
 
 function ConsentAnalyticsInlineView({
   range,
+  actionFilter,
+  onActionFilterChange,
   searchTerm,
   onSearchChange,
 }: {
   range: string
+  /** 'all' | 'accept_all' | 'reject_all' | 'custom' — lifted for the same reason as searchTerm. */
+  actionFilter: string
+  onActionFilterChange: (v: string) => void
   /** Lifted to the parent so ConsentExportButton (rendered in the toolbar, outside this component) can export exactly what's currently searched — see matchesConsentSearch. */
   searchTerm: string
   onSearchChange: (v: string) => void
@@ -1813,29 +1818,35 @@ function ConsentAnalyticsInlineView({
   const [summary, setSummary] = useState<any>(null)
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
+  // The find() result's own totalDocs — unlike summary.total (always the full,
+  // action-unfiltered breakdown for the range), this reflects actionFilter too,
+  // so "Showing X of Y" is accurate when a filter is active.
+  const [listTotal, setListTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const LIMIT = 20
 
   useEffect(() => {
     setPage(1)
     setDocs([])
-  }, [range])
+  }, [range, actionFilter])
 
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    fetch(`${BACKEND_URL}/api/analytics/consent/list?range=${range}&page=${page}&limit=${LIMIT}&sort=recent`, { credentials: 'include' })
+    const actionParam = actionFilter && actionFilter !== 'all' ? `&action=${actionFilter}` : ''
+    fetch(`${BACKEND_URL}/api/analytics/consent/list?range=${range}${actionParam}&page=${page}&limit=${LIMIT}&sort=recent`, { credentials: 'include' })
       .then(r => (r.ok ? r.json() : {}))
       .then((d: any) => {
         if (cancelled) return
         setSummary(d?.summary || null)
         setTotalPages(d?.totalPages ?? 1)
+        setListTotal(d?.totalDocs ?? 0)
         setDocs(prev => (page === 1 ? (d?.docs || []) : [...prev, ...(d?.docs || [])]))
       })
       .catch(() => {})
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [range, page])
+  }, [range, actionFilter, page])
 
   /**
    * Logged-in visitor: username links out to their public profile (new tab)
@@ -1888,24 +1899,34 @@ function ConsentAnalyticsInlineView({
   const hasMore = page < totalPages
 
   const summaryCards = [
-    { icon: Cookie, label: 'Total Decisions', value: summary?.total ?? 0, color: 'text-amber-500' },
-    { icon: ShieldCheck, label: 'Accept All', value: summary?.acceptAll ?? 0, color: 'text-emerald-600' },
-    { icon: ShieldX, label: 'Reject All', value: summary?.rejectAll ?? 0, color: 'text-red-500' },
-    { icon: SlidersHorizontal, label: 'Custom', value: summary?.custom ?? 0, color: 'text-blue-500' },
+    { icon: Cookie, label: 'Total Decisions', value: summary?.total ?? 0, color: 'text-amber-500', filterValue: 'all' },
+    { icon: ShieldCheck, label: 'Accept All', value: summary?.acceptAll ?? 0, color: 'text-emerald-600', filterValue: 'accept_all' },
+    { icon: ShieldX, label: 'Reject All', value: summary?.rejectAll ?? 0, color: 'text-red-500', filterValue: 'reject_all' },
+    { icon: SlidersHorizontal, label: 'Custom', value: summary?.custom ?? 0, color: 'text-blue-500', filterValue: 'custom' },
   ]
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      {/* Summary cards */}
+      {/* Summary cards — always reflect the full date-range breakdown regardless
+          of actionFilter (so "41% rejected" stays visible while drilling into
+          just those rows); clicking one is a shortcut to set that same filter. */}
       <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
-        {summaryCards.map(({ icon: Icon, label, value, color }) => (
-          <div key={label} className="rounded-xl border bg-card p-4">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Icon className={`w-4 h-4 ${color}`} /> {label}
-            </div>
-            <div className={`mt-2 text-xl font-bold ${color}`}>{value.toLocaleString()}</div>
-          </div>
-        ))}
+        {summaryCards.map(({ icon: Icon, label, value, color, filterValue }) => {
+          const isActive = actionFilter === filterValue
+          return (
+            <button
+              key={label}
+              type="button"
+              onClick={() => onActionFilterChange(filterValue)}
+              className={`text-left rounded-xl border bg-card p-4 transition-colors hover:bg-muted/40 ${isActive ? 'ring-2 ring-primary border-primary/50' : ''}`}
+            >
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Icon className={`w-4 h-4 ${color}`} /> {label}
+              </div>
+              <div className={`mt-2 text-xl font-bold ${color}`}>{value.toLocaleString()}</div>
+            </button>
+          )
+        })}
       </div>
 
       {/* Header + search */}
@@ -1914,6 +1935,11 @@ function ConsentAnalyticsInlineView({
           <h3 className="text-lg font-semibold">Cookie Consent Decisions</h3>
           <p className="text-sm text-muted-foreground">
             Every visitor decision on the cookie banner in the selected period — for GDPR/CCPA accountability records.
+            {actionFilter !== 'all' && (
+              <> Showing <span className="font-medium text-foreground">{CONSENT_ACTION_LABEL[actionFilter] ?? actionFilter}</span> only —{' '}
+                <button type="button" className="underline hover:text-foreground" onClick={() => onActionFilterChange('all')}>clear filter</button>.
+              </>
+            )}
           </p>
         </div>
         <div className="relative w-full sm:w-64">
@@ -1992,12 +2018,12 @@ function ConsentAnalyticsInlineView({
           </Button>
         </div>
       )}
-      <div className="text-xs text-muted-foreground text-center">Showing {filtered.length} of {summary?.total ?? 0} decisions</div>
+      <div className="text-xs text-muted-foreground text-center">Showing {filtered.length} of {listTotal} decisions</div>
     </div>
   )
 }
 
-function ConsentExportButton({ range, searchTerm }: { range: string; searchTerm: string }) {
+function ConsentExportButton({ range, actionFilter, searchTerm }: { range: string; actionFilter: string; searchTerm: string }) {
   const [exporting, setExporting] = useState(false)
 
   const handleExport = async () => {
@@ -2009,7 +2035,8 @@ function ConsentExportButton({ range, searchTerm }: { range: string; searchTerm:
       // The search box's filter is then re-applied client-side (same
       // matchesConsentSearch predicate the visible table uses), so the
       // export always matches exactly what's on screen — searched or not.
-      const res = await fetch(`${BACKEND_URL}/api/analytics/consent/list?range=${range}&page=1&limit=10000&sort=recent`, { credentials: 'include' })
+      const actionParam = actionFilter && actionFilter !== 'all' ? `&action=${actionFilter}` : ''
+      const res = await fetch(`${BACKEND_URL}/api/analytics/consent/list?range=${range}${actionParam}&page=1&limit=10000&sort=recent`, { credentials: 'include' })
       const d = await res.json()
       const docs: any[] = (d?.docs || []).filter((c: any) => matchesConsentSearch(c, searchTerm))
       if (!docs.length) return
@@ -2075,6 +2102,9 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     // Cookie Consent search term lifted here for the same reason — ConsentExportButton
     // (toolbar) needs it so "Export CSV" exports exactly what's currently searched.
     const [consentSearchTerm, setConsentSearchTerm] = useState('')
+    // Cookie Consent action filter ('all' | 'accept_all' | 'reject_all' | 'custom') —
+    // lifted for the same reason: the toolbar's export button needs it too.
+    const [consentActionFilter, setConsentActionFilter] = useState<string>('all')
     const [hasBountyData, setHasBountyData] = useState(false)
 
     // Game Stats filters
@@ -2188,7 +2218,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
             case 'coupons':
                 return <CouponAnalyticsInlineView range={dateRange} />
             case 'cookie_consents':
-                return <ConsentAnalyticsInlineView range={dateRange} searchTerm={consentSearchTerm} onSearchChange={setConsentSearchTerm} />
+                return <ConsentAnalyticsInlineView range={dateRange} actionFilter={consentActionFilter} onActionFilterChange={setConsentActionFilter} searchTerm={consentSearchTerm} onSearchChange={setConsentSearchTerm} />
             case 'contact_queries':
                 const queries = contactQueriesData?.pages.flatMap(p => p.docs) || []
                 return (
@@ -2382,6 +2412,24 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                 </div>
                             )}
 
+                            {/* Consent Action Filter (Only for Cookie Consent tab) */}
+                            {activeTab === 'cookie_consents' && (
+                                <div className="hidden md:block w-[180px]">
+                                    <Select value={consentActionFilter} onValueChange={setConsentActionFilter}>
+                                        <SelectTrigger className="h-12 bg-card text-base font-medium border border-border/50 ring-0 focus:ring-0 focus:ring-offset-0 outline-none">
+                                            <ShieldCheck className="w-4 h-4 mr-2 opacity-50" />
+                                            <SelectValue placeholder="All Decisions" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="all">All Decisions</SelectItem>
+                                            <SelectItem value="accept_all">Accept All</SelectItem>
+                                            <SelectItem value="reject_all">Reject All</SelectItem>
+                                            <SelectItem value="custom">Custom</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            )}
+
                             {/* Export Button */}
                             {activeTab === 'bounties' ? (
                                 <BountyExportButton subTab={bountySubTab} range={dateRange} hasData={hasBountyData} />
@@ -2390,7 +2438,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                             ) : activeTab === 'gamers' ? (
                                 <GameStatsExportButton rows={gameRows} playerType={gamePlayerType} range={dateRange} />
                             ) : activeTab === 'cookie_consents' ? (
-                                <ConsentExportButton range={dateRange} searchTerm={consentSearchTerm} />
+                                <ConsentExportButton range={dateRange} actionFilter={consentActionFilter} searchTerm={consentSearchTerm} />
                             ) : (activeTab !== 'search' && activeTab !== 'coupons') ? (
                                 <ExportAnalyticsButton type={activeTab} dateRange={dateRange} />
                             ) : null}
