@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import Footer from "@/components/Footer";
+import { isFullViewportRoute } from "@/lib/fullViewportRoutes";
 
 export default function ConditionalFooter() {
   const pathname = usePathname();
@@ -23,7 +24,10 @@ export default function ConditionalFooter() {
     pathname?.startsWith("/ai-game") ||
     pathname?.startsWith("/ai-games") ||
     pathname?.startsWith("/business") ||
-    pathname?.startsWith("/aboutus");
+    pathname?.startsWith("/aboutus") ||
+    // Full-viewport routes size themselves to the viewport; a footer below them
+    // is unreachable without making the whole body scroll.
+    isFullViewportRoute(pathname);
 
   if (isHiddenPage) return null;
 

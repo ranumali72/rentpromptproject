@@ -1,6 +1,7 @@
 import Link from "next/link";
 import React from "react";
 import { Icons } from "./Icons";
+import CookiePreferencesLink from "./consent/CookiePreferencesLink";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -290,6 +291,7 @@ const Footer = () => {
                 >
                   Privacy
                 </Link>
+                <CookiePreferencesLink className="text-muted-foreground hover:text-secondary-foreground " />
                 <Link
                   prefetch={true}
                   className="text-muted-foreground hover:text-secondary-foreground "

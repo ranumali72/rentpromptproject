@@ -119,38 +119,42 @@ export default async function Dashboard() {
   return <DashboardContent user={response.user} />;
 }
 
-function DashboardContent({ user }: { user: any }) {
-  // Import EarningsCards dynamically since it's a client component
-  const EarningsCards = dynamic(
-    () => import("@/components/ui/dashboard/EarningsCards"),
-    {
-      ssr: false,
-      loading: () => (
-        <div className="grid grid-cols-1 w-full md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {["Balance", "Last 7 Days", "Last 28 Days", "Total Earnings"].map((title) => (
-            <div
-              key={title}
-              className="rounded-lg p-4 bg-[hsl(var(--card))] w-full relative border border-[hsl(var(--border))]"
-            >
-              <div className="flex items-center space-x-1">
-                <span className="text-[hsl(var(--muted-foreground))] font-medium">{title}</span>
-              </div>
-              <div className="flex items-center mt-2 gap-1">
-                <div className="h-9 w-9 rounded-full bg-muted-foreground/20 animate-pulse" />
-                <div className="h-7 w-16 bg-muted-foreground/20 rounded animate-pulse" />
-              </div>
-            </div>
-          ))}
+function EarningsCardsSkeleton() {
+  return (
+    <div className="grid grid-cols-1 w-full md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {["Balance", "Last 7 Days", "Last 28 Days", "Total Earnings"].map((title) => (
+        <div
+          key={title}
+          className="rounded-lg p-4 bg-[hsl(var(--card))] w-full relative border border-[hsl(var(--border))]"
+        >
+          <div className="flex items-center space-x-1">
+            <span className="text-[hsl(var(--muted-foreground))] font-medium">{title}</span>
+          </div>
+          <div className="flex items-center mt-2 gap-1">
+            <div className="h-9 w-9 rounded-full bg-muted-foreground/20 animate-pulse" />
+            <div className="h-7 w-16 bg-muted-foreground/20 rounded animate-pulse" />
+          </div>
         </div>
-      ),
-    }
+      ))}
+    </div>
   );
+}
+
+// Hoisted to module scope. These two were previously created by calling dynamic()
+// INSIDE DashboardContent's body, which mints a brand-new lazy component type on every
+// render instead of once per module — defeating the chunk dedup/preload that the four
+// dynamic() calls above already get.
+const EarningsCards = dynamic(
+  () => import("@/components/ui/dashboard/EarningsCards"),
+  { ssr: false, loading: () => <EarningsCardsSkeleton /> }
+);
 
 const ReferralBanner = dynamic(
-    () => import("@/components/ui/dashboard/ReferralBanner"),
-    { ssr: false }
-  );
+  () => import("@/components/ui/dashboard/ReferralBanner"),
+  { ssr: false }
+);
 
+function DashboardContent({ user }: { user: any }) {
   return (
     <div className="w-full max-w-full overflow-x-hidden">
       <TopHeader user={user} title={"Dashboard"} />

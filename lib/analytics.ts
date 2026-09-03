@@ -25,6 +25,7 @@
  */
 
 import { phCapture, phIdentify, phReset } from './posthog'
+import { getConsent } from './consent/store'
 
 type Props = Record<string, string | number | boolean | undefined | null>
 
@@ -135,6 +136,11 @@ function toMetaParams(
 
 function toGtag(event: string, props: Record<string, string | number | boolean>): void {
   try {
+    // app/layout.tsx's Consent Mode default script defines a `gtag`/`dataLayer`
+    // stub unconditionally (that's required — it must run before GTM loads),
+    // so `typeof window.gtag === 'function'` is no longer a safe proxy for
+    // "the visitor has consented." Check the real consent state explicitly.
+    if (!getConsent().analytics) return
     ;(window as any).gtag?.('event', event, props)
   } catch {
     /* never break the UI */
@@ -168,9 +174,13 @@ function toClarity(event: string): void {
 function toDataLayer(event: string, props: Record<string, string | number | boolean>): void {
   try {
     const w = window as any
-    // Only push when GTM has actually loaded (production-only, gated in layout.tsx).
-    // On local the GTM container never loads, so we skip rather than create an
-    // orphan dataLayer — guarantees GA4/GTM stay fully inert outside production.
+    // GTM's container is opaque to this codebase (could hold analytics or
+    // marketing tags — see ConsentGatedScripts.tsx), so only push once the
+    // visitor has granted at least one of those categories. `dataLayer`
+    // itself exists unconditionally in prod (Consent Mode's default script),
+    // so its mere presence is no longer a safe "GTM has loaded" proxy.
+    const consent = getConsent()
+    if (!consent.analytics && !consent.marketing) return
     if (!Array.isArray(w.dataLayer)) return
     w.dataLayer.push({ event, ...props })
   } catch {

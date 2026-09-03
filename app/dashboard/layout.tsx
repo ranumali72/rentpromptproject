@@ -2,13 +2,7 @@ import type { Metadata } from "next";
 import React from "react";
 import "../globals.css";
 // import { Toaster } from 'sonner'
-import DashFooter from "@/components/ui/dashboard/dashFooter";
 import { SidebarComponent } from "@/components/ui/Dsidebar";
-import { SidebarProvider } from "@/components/ui/siderbar";
-import TopHeader from "@/components/ui/topheader";
-import { cookies } from "next/headers";
-import { getServerSideUser } from "@/lib/payload-utils";
-import { useAutoCloseSidebar } from "@/lib/store/sidebarStore";
 
 export default async function DashboardLayout({
   children,

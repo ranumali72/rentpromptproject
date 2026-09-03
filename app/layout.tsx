@@ -18,6 +18,8 @@ import Script from "next/script";
 import MetaPixel from "@/components/MetaPixel";
 import dynamic from "next/dynamic";
 const PostHogProvider = dynamic(() => import("@/components/PostHogProvider"), { ssr: false });
+const ConsentGatedScripts = dynamic(() => import("@/components/consent/ConsentGatedScripts"), { ssr: false });
+const CookieConsentBanner = dynamic(() => import("@/components/consent/CookieConsentBanner"), { ssr: false });
 import GoogleOneTap from "@/components/Auth/GoogleOneTap";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 
@@ -230,46 +232,21 @@ export default function RootLayout({
         />
 
         {process.env.SERVER_ENV === "prod" && (
-          <>
-            {/* ✅ Google Analytics (GA4) - gtag.js */}
-            <Script
-              strategy="afterInteractive"
-              src="https://www.googletagmanager.com/gtag/js?id=G-HZRRNVRFNF"
-            />
-            <Script id="ga4-gtag" strategy="afterInteractive">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', 'G-HZRRNVRFNF');
-              `}
-            </Script>
-            {/* End GA4 */}
-
-            {/* ✅ Google Tag Manager (Head) */}
-            <Script id="gtm-script" strategy="afterInteractive">
-              {`
-                (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-                new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-                j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-                'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-                })(window,document,'script','dataLayer','GTM-NSDT23HR');
-              `}
-            </Script>
-            {/* End Google Tag Manager */}
-
-            {/* ✅ Microsoft Clarity */}
-            <Script id="microsoft-clarity" strategy="afterInteractive">
-              {`
-                (function(c,l,a,r,i,t,y){
-                    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-                    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-                    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-                })(window, document, "clarity", "script", "wekbpk0mzc");
-              `}
-            </Script>
-
-          </>
+          <Script id="consent-mode-default" strategy="beforeInteractive">
+            {`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('consent', 'default', {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+                wait_for_update: 500
+              });
+            `}
+          </Script>
         )}
 
         {/* ✅ Facebook Pixel with advanced matching — own gate, independent of
@@ -282,21 +259,11 @@ export default function RootLayout({
       </head>
 
       <body className={cabin.className}>
-      {/* ✅ Google Tag Manager (noscript) — MUST be first inside body */}
-        {process.env.SERVER_ENV === "prod" && (
-          <noscript>
-            <iframe
-              src="https://www.googletagmanager.com/ns.html?id=GTM-NSDT23HR"
-              height="0"
-              width="0"
-              style={{ display: "none", visibility: "hidden" }}
-            ></iframe>
-          </noscript>
-        )}
-        {/* End Google Tag Manager (noscript) */}
-
         {/* ✅ PostHog — PRODUCTION ONLY. Single gate, no override flag. */}
         {process.env.SERVER_ENV === "prod" && <PostHogProvider userId={user?.id} />}
+        {/* ✅ GA4 / GTM / Clarity — gated on the visitor's actual consent choice,
+            not just SERVER_ENV. See ConsentGatedScripts.tsx's own header comment. */}
+        {process.env.SERVER_ENV === "prod" && <ConsentGatedScripts />}
 
         <TopLoadingBar />
         <CoinBalanceProvider initialBalance={user?.coinBalance ?? null} initialNonWithdrawableBalance={(user as any)?.nonWithdrawableBalance ?? null}>
@@ -305,6 +272,10 @@ export default function RootLayout({
               {children}
             </LayoutWrapper>
             {!user && <GoogleOneTap />}
+            {/* Rendered in every environment (unlike the trackers above) so the
+                banner UI itself is testable without SERVER_ENV=prod — see
+                CookieConsentBanner.tsx's header comment. */}
+            <CookieConsentBanner />
           </Providers>
         </CoinBalanceProvider>
         {/* <AssistantBubble /> */}
