@@ -23,6 +23,7 @@
 
 import { useCallback } from 'react'
 import { phCapture, phIdentify } from '@/lib/posthog'
+import { getConsent } from '@/lib/consent/store'
 
 // ── Clarity helpers ───────────────────────────────────────────────────────────
 // Clarity is loaded globally in layout.tsx. TypeScript doesn't know about it.
@@ -50,10 +51,12 @@ function clarityIdentify(userId: string): void {
 
 function gtmPush(event: string, props: Record<string, string | number | boolean | undefined>): void {
   try {
-    if (typeof window !== 'undefined') {
-      window.dataLayer = window.dataLayer ?? []
-      window.dataLayer.push({ event, ...props })
-    }
+    if (typeof window === 'undefined') return
+
+    const consent = getConsent()
+    if (!consent.analytics && !consent.marketing) return
+    window.dataLayer = window.dataLayer ?? []
+    window.dataLayer.push({ event, ...props })
   } catch {}
 }
 

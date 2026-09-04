@@ -14,6 +14,7 @@ import TopHeader from '@/components/ui/topheader'
 import { useUser } from '@/app/context/UserContext'
 import { useAuthModal } from '@/components/Auth/AuthModal'
 import ConfirmationModal from '@/components/ui/dashboard/confirmdelete'
+import { getStatusColorClass } from '@/lib/utils'
 
 const BACKEND   = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
 const PAGE_SIZE = 10
@@ -52,10 +53,10 @@ function timeAgo(dateStr: string): string {
 
 // ── Status config ─────────────────────────────────────────────────────────────
 const STATUS: Record<string, { label: string; badge: string; bar: string; icon: React.ReactNode }> = {
-  approved: { label: 'Approved', badge: 'bg-status-success/10 text-status-success border-status-success/25',   bar: 'bg-status-success',      icon: <CheckCircle2 className="w-2.5 h-2.5" /> },
-  pending:  { label: 'Pending',  badge: 'bg-status-warning/10 text-status-warning border-status-warning/25',   bar: 'bg-status-warning',      icon: <Clock className="w-2.5 h-2.5" /> },
-  denied:   { label: 'Denied',   badge: 'bg-status-danger/10  text-status-danger  border-status-danger/25',    bar: 'bg-status-danger',       icon: <XCircle className="w-2.5 h-2.5" /> },
-  draft:    { label: 'Draft',    badge: 'bg-secondary text-muted-foreground border-border',                    bar: 'bg-muted-foreground/30', icon: <AlertCircle className="w-2.5 h-2.5" /> },
+  approved: { label: 'Approved', badge: getStatusColorClass('approved', 'status'), bar: 'bg-status-success',      icon: <CheckCircle2 className="w-2.5 h-2.5" /> },
+  pending:  { label: 'Pending',  badge: getStatusColorClass('pending', 'status'),  bar: 'bg-status-warning',      icon: <Clock className="w-2.5 h-2.5" /> },
+  denied:   { label: 'Denied',   badge: getStatusColorClass('denied', 'status'),   bar: 'bg-status-danger',       icon: <XCircle className="w-2.5 h-2.5" /> },
+  draft:    { label: 'Draft',    badge: 'bg-secondary text-muted-foreground border-border',                      bar: 'bg-muted-foreground/30', icon: <AlertCircle className="w-2.5 h-2.5" /> },
 }
 function getStatusConfig(s: string, needsApproval: boolean) {
   if (!needsApproval && (!s || s === 'pending')) return STATUS.draft

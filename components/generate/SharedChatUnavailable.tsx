@@ -23,7 +23,7 @@ export default function SharedChatUnavailable({
   }[reason];
 
   return (
-    <div className="fixed inset-x-0 bottom-0 top-[4rem] z-40 bg-background flex items-center justify-center px-6">
+    <div className="relative flex-1 min-h-0 bg-background flex items-center justify-center px-6">
       <div className="max-w-sm text-center">
         <div className="w-14 h-14 rounded-2xl bg-secondary/60 border border-border/50 flex items-center justify-center mx-auto mb-5">
           <LinkIcon className="w-6 h-6 text-muted-foreground" />

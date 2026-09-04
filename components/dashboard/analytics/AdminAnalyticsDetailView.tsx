@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback, Fragment } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Search, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet, MessageSquare, Mail, Gamepad2, Gift, Download, Bot, Box, CheckCircle2, Trophy, AlertTriangle, Clock, XCircle, ExternalLink, Ticket, Percent, ChevronDown, ChevronRight } from 'lucide-react'
+import { ArrowLeft, Search, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet, MessageSquare, Mail, Gamepad2, Gift, Download, Bot, Box, CheckCircle2, Trophy, AlertTriangle, Clock, XCircle, ExternalLink, Ticket, Percent, ChevronDown, ChevronRight, Cookie, ShieldCheck, ShieldX, SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -310,9 +310,10 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'contact-queries': 'contact_queries',
     'bounties': 'bounties',
     'coupons': 'coupons',
+    'cookie-consents': 'cookie_consents',
 }
 
-type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries' | 'bounties' | 'coupons'
+type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries' | 'bounties' | 'coupons' | 'cookie_consents'
 type SortKey = 'value' | 'name' | 'views' | 'price' | 'earnings' | 'battles'
 
 const TABS = [
@@ -338,6 +339,7 @@ const TABS = [
     { key: 'contact_queries', label: 'Contact Inquiries', icon: MessageSquare, color: 'text-blue-500', bgColor: 'bg-blue-500/10', description: 'User inquiries from the Contact Us form' },
     { key: 'bounties', label: 'Bounties', icon: Gift, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'Platform-wide bounty analytics — bot sessions, hunters, creators and distribution' },
     { key: 'coupons', label: 'Coupons', icon: Ticket, color: 'text-pink-500', bgColor: 'bg-pink-500/10', description: 'Discount coupons — who used them, redemptions, total discount given, config and status' },
+    { key: 'cookie_consents', label: 'Cookie Consent', icon: Cookie, color: 'text-amber-500', bgColor: 'bg-amber-500/10', description: 'Every visitor decision on the cookie banner — action, categories, page, and whether they were logged in' },
 ]
 
 const AdminPerformanceList = ({ 
@@ -1752,6 +1754,336 @@ function CouponAnalyticsInlineView({ range }: { range: string }) {
   )
 }
 
+// ── Cookie Consent Inline View ───────────────────────────────────────────────
+
+const CONSENT_ACTION_STYLES: Record<string, string> = {
+  accept_all: 'bg-emerald-500/15 text-emerald-600 border-emerald-500/25',
+  reject_all: 'bg-red-500/15 text-red-500 border-red-500/25',
+  custom: 'bg-blue-500/15 text-blue-600 border-blue-500/25',
+}
+const CONSENT_ACTION_LABEL: Record<string, string> = {
+  accept_all: 'Accept All',
+  reject_all: 'Reject All',
+  custom: 'Custom',
+}
+
+/** Plain-text version for search/CSV — same precedence as VisitorCell's rendering. Module-level so both the table view and the export button share one definition. */
+function consentVisitorLabel(c: any): string {
+  if (!c.user) return `Guest (${(c.anonymousConsentId || '').slice(0, 12)})`
+  if (typeof c.user === 'string') return c.user // unpopulated id fallback
+  return c.user.user_name || c.user.email || 'Registered user'
+}
+
+/** Same predicate the visible table's search box filters by — shared with the export button so "Export CSV" always exports exactly what's currently on screen, not the unfiltered range. */
+function matchesConsentSearch(c: any, query: string): boolean {
+  if (!query) return true
+  const q = query.toLowerCase()
+  return (
+    String(c.page || '').toLowerCase().includes(q) ||
+    String(c.anonymousConsentId || '').toLowerCase().includes(q) ||
+    String(c.user?.email || '').toLowerCase().includes(q) ||
+    consentVisitorLabel(c).toLowerCase().includes(q)
+  )
+}
+
+/** Explicit hour12 — toLocaleString()'s bare form follows the browser/OS locale, which can silently render 24-hour time; this table should always show a 12-hour clock with AM/PM regardless. */
+function formatConsentDate(iso: string): string {
+  return new Date(iso).toLocaleString('en-US', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true,
+  })
+}
+
+function ConsentAnalyticsInlineView({
+  range,
+  actionFilter,
+  onActionFilterChange,
+  searchTerm,
+  onSearchChange,
+}: {
+  range: string
+  /** 'all' | 'accept_all' | 'reject_all' | 'custom' — lifted for the same reason as searchTerm. */
+  actionFilter: string
+  onActionFilterChange: (v: string) => void
+  /** Lifted to the parent so ConsentExportButton (rendered in the toolbar, outside this component) can export exactly what's currently searched — see matchesConsentSearch. */
+  searchTerm: string
+  onSearchChange: (v: string) => void
+}) {
+  const [docs, setDocs] = useState<any[]>([])
+  const [summary, setSummary] = useState<any>(null)
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  // The find() result's own totalDocs — unlike summary.total (always the full,
+  // action-unfiltered breakdown for the range), this reflects actionFilter too,
+  // so "Showing X of Y" is accurate when a filter is active.
+  const [listTotal, setListTotal] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const LIMIT = 20
+
+  useEffect(() => {
+    setPage(1)
+    setDocs([])
+  }, [range, actionFilter])
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    const actionParam = actionFilter && actionFilter !== 'all' ? `&action=${actionFilter}` : ''
+    fetch(`${BACKEND_URL}/api/analytics/consent/list?range=${range}${actionParam}&page=${page}&limit=${LIMIT}&sort=recent`, { credentials: 'include' })
+      .then(r => (r.ok ? r.json() : {}))
+      .then((d: any) => {
+        if (cancelled) return
+        setSummary(d?.summary || null)
+        setTotalPages(d?.totalPages ?? 1)
+        setListTotal(d?.totalDocs ?? 0)
+        setDocs(prev => (page === 1 ? (d?.docs || []) : [...prev, ...(d?.docs || [])]))
+      })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setLoading(false) })
+    return () => { cancelled = true }
+  }, [range, actionFilter, page])
+
+  /**
+   * Logged-in visitor: username links out to their public profile (new tab)
+   * with email shown underneath. Guest: no raw IP is ever stored (only a
+   * one-way ipHash — see CookieConsents.ts) so there's nothing to show
+   * there by design; the anonymousConsentId is shown instead — it's already
+   * safely stored, non-reversible to any real identity, and lets an admin
+   * tell two different guest visitors' decisions apart.
+   */
+  const VisitorCell = ({ c }: { c: any }) => {
+    if (!c.user || typeof c.user === 'string') {
+      return (
+        <div className="min-w-0">
+          <span className="text-muted-foreground">Guest</span>
+          {c.anonymousConsentId && (
+            <div className="text-[10px] text-muted-foreground/70 font-mono truncate max-w-[160px]" title={c.anonymousConsentId}>
+              {c.anonymousConsentId.slice(0, 14)}…
+            </div>
+          )}
+        </div>
+      )
+    }
+    const name = c.user.user_name || c.user.email || 'Registered user'
+    return (
+      <div className="min-w-0">
+        {c.user.user_name ? (
+          <Link
+            href={`/users/${c.user.user_name}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-secondary-foreground hover:text-primary hover:underline transition-colors truncate max-w-[160px] block"
+          >
+            {name}
+          </Link>
+        ) : (
+          <span className="font-medium truncate max-w-[160px] block">{name}</span>
+        )}
+        {c.user.email && (
+          <div className="text-[10px] text-muted-foreground truncate max-w-[180px]">{c.user.email}</div>
+        )}
+      </div>
+    )
+  }
+
+  const filtered = useMemo(
+    () => docs.filter((c: any) => matchesConsentSearch(c, searchTerm)),
+    [docs, searchTerm],
+  )
+
+  const hasMore = page < totalPages
+
+  const summaryCards = [
+    { icon: Cookie, label: 'Total Decisions', value: summary?.total ?? 0, color: 'text-amber-500', filterValue: 'all' },
+    { icon: ShieldCheck, label: 'Accept All', value: summary?.acceptAll ?? 0, color: 'text-emerald-600', filterValue: 'accept_all' },
+    { icon: ShieldX, label: 'Reject All', value: summary?.rejectAll ?? 0, color: 'text-red-500', filterValue: 'reject_all' },
+    { icon: SlidersHorizontal, label: 'Custom', value: summary?.custom ?? 0, color: 'text-blue-500', filterValue: 'custom' },
+  ]
+
+  return (
+    <div className="space-y-6 animate-in fade-in duration-500">
+      {/* Summary cards — always reflect the full date-range breakdown regardless
+          of actionFilter (so "41% rejected" stays visible while drilling into
+          just those rows); clicking one is a shortcut to set that same filter. */}
+      <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
+        {summaryCards.map(({ icon: Icon, label, value, color, filterValue }) => {
+          const isActive = actionFilter === filterValue
+          return (
+            <button
+              key={label}
+              type="button"
+              onClick={() => onActionFilterChange(filterValue)}
+              className={`text-left rounded-xl border bg-card p-4 transition-colors hover:bg-muted/40 ${isActive ? 'ring-2 ring-primary border-primary/50' : ''}`}
+            >
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Icon className={`w-4 h-4 ${color}`} /> {label}
+              </div>
+              <div className={`mt-2 text-xl font-bold ${color}`}>{value.toLocaleString()}</div>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Header + search */}
+      <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+        <div className="space-y-1">
+          <h3 className="text-lg font-semibold">Cookie Consent Decisions</h3>
+          <p className="text-sm text-muted-foreground">
+            Every visitor decision on the cookie banner in the selected period — for GDPR/CCPA accountability records.
+            {actionFilter !== 'all' && (
+              <> Showing <span className="font-medium text-foreground">{CONSENT_ACTION_LABEL[actionFilter] ?? actionFilter}</span> only —{' '}
+                <button type="button" className="underline hover:text-foreground" onClick={() => onActionFilterChange('all')}>clear filter</button>.
+              </>
+            )}
+          </p>
+        </div>
+        <div className="relative w-full sm:w-64">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search page / visitor / id…"
+            className="pl-9 h-9 text-sm"
+            value={searchTerm}
+            onChange={(e) => onSearchChange(e.target.value)}
+          />
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="rounded-xl border bg-card shadow-sm overflow-x-auto">
+        <table className="w-full text-sm text-left align-middle min-w-[800px]">
+          <thead className="bg-muted/50 text-[10px] uppercase text-muted-foreground tracking-wide">
+            <tr>
+              <th className="px-4 py-3 font-medium">Decision</th>
+              <th className="px-4 py-3 font-medium text-center">Analytics</th>
+              <th className="px-4 py-3 font-medium text-center">Marketing</th>
+              <th className="px-4 py-3 font-medium">Visitor</th>
+              <th className="px-4 py-3 font-medium">Page</th>
+              <th className="px-4 py-3 font-medium text-right">Date</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {loading && docs.length === 0 ? (
+              Array.from({ length: 6 }).map((_, i) => (
+                <tr key={i}>
+                  <td className="px-4 py-3" colSpan={6}>
+                    <div className="h-5 w-full bg-muted rounded animate-pulse" />
+                  </td>
+                </tr>
+              ))
+            ) : filtered.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="h-56 text-center text-muted-foreground">
+                  <div className="flex flex-col items-center justify-center gap-2">
+                    <Cookie className="w-8 h-8 opacity-20" />
+                    <p className="font-medium">No consent decisions found for this period</p>
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              filtered.map((c: any) => (
+                <tr key={c.id} className="hover:bg-muted/30 transition-colors">
+                  <td className="px-4 py-3">
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${CONSENT_ACTION_STYLES[c.action] ?? CONSENT_ACTION_STYLES.custom}`}>
+                      {CONSENT_ACTION_LABEL[c.action] ?? c.action}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    {c.analytics ? <CheckCircle2 className="w-4 h-4 text-emerald-600 inline" /> : <XCircle className="w-4 h-4 text-muted-foreground/40 inline" />}
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    {c.marketing ? <CheckCircle2 className="w-4 h-4 text-emerald-600 inline" /> : <XCircle className="w-4 h-4 text-muted-foreground/40 inline" />}
+                  </td>
+                  <td className="px-4 py-3"><VisitorCell c={c} /></td>
+                  <td className="px-4 py-3 text-muted-foreground truncate max-w-[180px]" title={c.page}>{c.page || '—'}</td>
+                  <td className="px-4 py-3 text-right text-[11px] text-muted-foreground whitespace-nowrap">
+                    {c.createdAt ? formatConsentDate(c.createdAt) : '—'}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Load more */}
+      {hasMore && !searchTerm && (
+        <div className="flex justify-center">
+          <Button variant="outline" onClick={() => setPage(p => p + 1)} disabled={loading}>
+            {loading ? 'Loading…' : 'Load More'}
+          </Button>
+        </div>
+      )}
+      <div className="text-xs text-muted-foreground text-center">Showing {filtered.length} of {listTotal} decisions</div>
+    </div>
+  )
+}
+
+function ConsentExportButton({ range, actionFilter, searchTerm }: { range: string; actionFilter: string; searchTerm: string }) {
+  const [exporting, setExporting] = useState(false)
+
+  const handleExport = async () => {
+    setExporting(true)
+    try {
+      // A dedicated fetch at export time, not whatever's already paginated
+      // into view — the visible list only holds "Load More"-loaded pages,
+      // but an export should cover every matching record for the range.
+      // The search box's filter is then re-applied client-side (same
+      // matchesConsentSearch predicate the visible table uses), so the
+      // export always matches exactly what's on screen — searched or not.
+      const actionParam = actionFilter && actionFilter !== 'all' ? `&action=${actionFilter}` : ''
+      const res = await fetch(`${BACKEND_URL}/api/analytics/consent/list?range=${range}${actionParam}&page=1&limit=10000&sort=recent`, { credentials: 'include' })
+      const d = await res.json()
+      const docs: any[] = (d?.docs || []).filter((c: any) => matchesConsentSearch(c, searchTerm))
+      if (!docs.length) return
+
+      const headers = ['Date', 'Action', 'Analytics', 'Marketing', 'Username', 'Email', 'Page', 'Policy Version', 'Anonymous ID']
+      const csvRows = docs.map((c: any) => [
+        c.createdAt ? new Date(c.createdAt).toISOString() : '',
+        CONSENT_ACTION_LABEL[c.action] ?? c.action,
+        c.analytics ? 'Yes' : 'No',
+        c.marketing ? 'Yes' : 'No',
+        `"${(c.user?.user_name || 'Guest').replace(/"/g, '""')}"`,
+        `"${(c.user?.email || '').replace(/"/g, '""')}"`,
+        `"${(c.page || '').replace(/"/g, '""')}"`,
+        c.policyVersion ?? '',
+        c.anonymousConsentId || '',
+      ])
+      const csvContent = [headers, ...csvRows].map(row => row.join(',')).join('\n')
+      const blob = new Blob(["﻿" + csvContent], { type: 'text/csv;charset=utf-8;' })
+      const link = document.createElement('a')
+      const url = URL.createObjectURL(blob)
+      link.href = url
+      const filterSuffix = searchTerm ? '_filtered' : ''
+      link.download = `cookie_consent_${range}${filterSuffix}_${new Date().toISOString().slice(0, 10)}.csv`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      URL.revokeObjectURL(url)
+    } catch {
+      /* never break the page over a failed export */
+    } finally {
+      setExporting(false)
+    }
+  }
+
+  return (
+    <Button
+      variant="outline"
+      onClick={handleExport}
+      disabled={exporting}
+      className="flex items-center gap-2 h-12 bg-card text-base font-medium border border-border/50 hover:bg-muted/50 transition-colors"
+      title={searchTerm ? `Exports only rows matching "${searchTerm}"` : 'Exports every row in the selected date range'}
+    >
+      <Download className="w-4 h-4" /> {exporting ? 'Exporting…' : searchTerm ? 'Export CSV (filtered)' : 'Export CSV'}
+    </Button>
+  )
+}
+
 export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; user?: any }) => {
     const router = useRouter()
     const searchParams = useSearchParams()
@@ -1766,6 +2098,13 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
 
     // Bounties sub tab state lifted here to show export button next to date filter
     const [bountySubTab, setBountySubTab] = useState<'listings' | 'hunters' | 'guests' | 'logged-in'>('listings')
+
+    // Cookie Consent search term lifted here for the same reason — ConsentExportButton
+    // (toolbar) needs it so "Export CSV" exports exactly what's currently searched.
+    const [consentSearchTerm, setConsentSearchTerm] = useState('')
+    // Cookie Consent action filter ('all' | 'accept_all' | 'reject_all' | 'custom') —
+    // lifted for the same reason: the toolbar's export button needs it too.
+    const [consentActionFilter, setConsentActionFilter] = useState<string>('all')
     const [hasBountyData, setHasBountyData] = useState(false)
 
     // Game Stats filters
@@ -1878,6 +2217,8 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                 return <BountyAdminInlineView range={dateRange} subTab={bountySubTab} setSubTab={setBountySubTab} onHasDataChange={setHasBountyData} />
             case 'coupons':
                 return <CouponAnalyticsInlineView range={dateRange} />
+            case 'cookie_consents':
+                return <ConsentAnalyticsInlineView range={dateRange} actionFilter={consentActionFilter} onActionFilterChange={setConsentActionFilter} searchTerm={consentSearchTerm} onSearchChange={setConsentSearchTerm} />
             case 'contact_queries':
                 const queries = contactQueriesData?.pages.flatMap(p => p.docs) || []
                 return (
@@ -2071,6 +2412,24 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                 </div>
                             )}
 
+                            {/* Consent Action Filter (Only for Cookie Consent tab) */}
+                            {activeTab === 'cookie_consents' && (
+                                <div className="hidden md:block w-[180px]">
+                                    <Select value={consentActionFilter} onValueChange={setConsentActionFilter}>
+                                        <SelectTrigger className="h-12 bg-card text-base font-medium border border-border/50 ring-0 focus:ring-0 focus:ring-offset-0 outline-none">
+                                            <ShieldCheck className="w-4 h-4 mr-2 opacity-50" />
+                                            <SelectValue placeholder="All Decisions" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="all">All Decisions</SelectItem>
+                                            <SelectItem value="accept_all">Accept All</SelectItem>
+                                            <SelectItem value="reject_all">Reject All</SelectItem>
+                                            <SelectItem value="custom">Custom</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            )}
+
                             {/* Export Button */}
                             {activeTab === 'bounties' ? (
                                 <BountyExportButton subTab={bountySubTab} range={dateRange} hasData={hasBountyData} />
@@ -2078,6 +2437,8 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                 <ExportOrdersButton dateRange={dateRange} isAdmin={true} />
                             ) : activeTab === 'gamers' ? (
                                 <GameStatsExportButton rows={gameRows} playerType={gamePlayerType} range={dateRange} />
+                            ) : activeTab === 'cookie_consents' ? (
+                                <ConsentExportButton range={dateRange} actionFilter={consentActionFilter} searchTerm={consentSearchTerm} />
                             ) : (activeTab !== 'search' && activeTab !== 'coupons') ? (
                                 <ExportAnalyticsButton type={activeTab} dateRange={dateRange} />
                             ) : null}
