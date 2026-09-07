@@ -122,6 +122,8 @@ const RentForm = ({
   const [isAudioUploading, setIsAudioUploading] = useState(false);
   const [audioError, setAudioError] = useState<string | null>(null);
   const documentFileInputRef = useRef<HTMLInputElement>(null);
+  const imageFileInputRef = useRef<HTMLInputElement>(null);
+  const audioFileInputRef = useRef<HTMLInputElement>(null);
   const [showWarning, setShowWarning] = useState(true);
 
   // ── Pre-upload image/video/audio state (uploads immediately on selection) ──
@@ -1879,6 +1881,22 @@ const RentForm = ({
                       )}
                     </label>
                     {/* Show upload status or preview if already uploaded */}
+                    <input
+                      ref={imageFileInputRef}
+                      type="file"
+                      name="image"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || []);
+                        if (files.length) {
+                          if (hookImages.length > 0) clearImages();
+                          addImages(files, rapp);
+                          setImageError(null);
+                        }
+                        e.target.value = "";
+                      }}
+                      className="hidden"
+                    />
                     {hookImages.length > 0 ? (
                       <div className="flex flex-col gap-2">
                         {hookImages.map((img, idx) => (
@@ -1913,42 +1931,27 @@ const RentForm = ({
                             </button>
                           </div>
                         ))}
-                        <Input
-                          type="file"
-                          name="image"
-                          accept="image/*"
-                          onChange={(e) => {
-                            const files = Array.from(e.target.files || []);
-                            if (files.length) {
-                              clearImages();
-                              addImages(files, rapp);
-                              setImageError(null);
-                            }
-                            e.target.value = "";
-                          }}
-                          className="w-full rounded-lg border border-dashed border-border/60 bg-background/40 px-3 py-2 text-sm text-muted-foreground"
-                          placeholder="Replace image"
-                        />
+                        <button
+                          type="button"
+                          onClick={() => imageFileInputRef.current?.click()}
+                          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-white transition-all"
+                        >
+                          <Upload className="w-3.5 h-3.5 text-white" />
+                          Replace image
+                        </button>
                       </div>
                     ) : (
-                      <Input
-                        type="file"
-                        name="image"
-                        accept="image/*"
-                        onChange={(e) => {
-                          const files = Array.from(e.target.files || []);
-                          if (files.length) {
-                            addImages(files, rapp);
-                            setImageError(null);
-                          }
-                          e.target.value = "";
-                        }}
+                      <button
+                        type="button"
+                        onClick={() => imageFileInputRef.current?.click()}
                         className={cn(
-                          "w-full rounded-lg border px-3 py-2 text-sm text-foreground bg-background/40",
-                          imageError ? "border-red-500" : "border-border/60",
+                          "w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed bg-background text-xs text-white transition-all hover:border-primary/50",
+                          imageError ? "border-red-500" : "border-border",
                         )}
-                        placeholder="Add image"
-                      />
+                      >
+                        <Upload className="w-3.5 h-3.5 text-white" />
+                        Add image
+                      </button>
                     )}
                   </div>
                 )}
@@ -2075,17 +2078,26 @@ const RentForm = ({
                         <span className="text-red-500">*</span>
                       )}
                     </label>
-                    <Input
+                    <input
+                      ref={audioFileInputRef}
                       type="file"
                       name="audio"
                       accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/x-m4a"
                       onChange={handleAudioFileChange}
-                      className={cn(
-                        "w-full rounded-lg border px-3 py-2 text-sm text-foreground bg-background/40",
-                        audioError ? "border-red-500" : "border-border/60"
-                      )}
-                      placeholder="Add audio"
+                      className="hidden"
                     />
+                    <button
+                      type="button"
+                      onClick={() => audioFileInputRef.current?.click()}
+                      disabled={isAudioUploading}
+                      className={cn(
+                        "w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed bg-background text-xs text-white transition-all hover:border-primary/50",
+                        audioError ? "border-red-500" : "border-border",
+                      )}
+                    >
+                      <Upload className="w-3.5 h-3.5 text-white" />
+                      {uploadedAudioFileName ? "Replace audio" : "Add audio"}
+                    </button>
                     {isAudioUploading ? (
                       <p className="text-xs text-muted-foreground mt-1">Uploading audio...</p>
                     ) : uploadedAudioFileName ? (
@@ -2216,7 +2228,7 @@ const RentForm = ({
                         type="button"
                         onClick={() => documentFileInputRef.current?.click()}
                         disabled={isFileUploading}
-                        className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-dashed border-border hover:border-primary/50 text-xs text-muted-foreground transition-all"
+                        className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-dashed border-border hover:border-primary/50 text-xs text-white transition-all"
                       >
                         + Add Document
                       </button>
@@ -2227,9 +2239,9 @@ const RentForm = ({
                     type="button"
                     onClick={() => documentFileInputRef.current?.click()}
                     disabled={isFileUploading}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-white transition-all"
                   >
-                    <Upload className="w-3.5 h-3.5" />
+                    <Upload className="w-3.5 h-3.5 text-white" />
                     Upload document{isMultiFile ? "s" : ""}
                   </button>
                 )}
