@@ -20,7 +20,14 @@ export interface UploadResult {
  * @param alt - Optional alt text for the image
  * @returns The permanent URL for the uploaded image
  */
-export const uploadChatImage = async (base64: string, alt?: string): Promise<UploadResult> => {
+export const uploadChatImage = async (
+    base64: string,
+    alt?: string,
+    timeoutMs = 60000
+): Promise<UploadResult> => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
     try {
         const response = await fetch(`${API_URL}/api/upload-from-base64`, {
             method: 'POST',
@@ -32,24 +39,36 @@ export const uploadChatImage = async (base64: string, alt?: string): Promise<Upl
                 alt: alt || 'Chat input image',
             }),
             credentials: 'include',
+            signal: controller.signal,
         });
 
+        clearTimeout(timeoutId);
+
         if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || 'Failed to upload image');
+            const error = await response.json().catch(() => ({}));
+            throw new Error(error.message || `Upload failed (Status ${response.status})`);
         }
 
         const data = await response.json();
-        return {
-            success: true,
-            url: data.url,
-            mediaId: data.mediaId,
-        };
+        if (data.success && data.url) {
+            return {
+                success: true,
+                url: data.url,
+                mediaId: data.mediaId,
+            };
+        }
+        throw new Error(data.message || 'Upload failed — no URL returned');
     } catch (error: any) {
-        console.error('[ChatImageUpload] Error:', error.message);
+        clearTimeout(timeoutId);
+        const isTimeout = error.name === 'AbortError' || error.message?.includes('aborted');
+        const errorMessage = isTimeout
+            ? 'Upload timed out. Please try uploading the image again.'
+            : (error.message || 'Failed to upload image');
+
+        console.error('[ChatImageUpload] Error:', errorMessage);
         return {
             success: false,
-            error: error.message,
+            error: errorMessage,
         };
     }
 };
