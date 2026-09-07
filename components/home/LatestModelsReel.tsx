@@ -70,50 +70,64 @@ const LatestModelsReel = () => {
           titleLevel={2}
           titleVariant="default"
           className="space-y-1 max-md:pl-3"
+          action={
+            <Link href="/generate" className="sm:hidden">
+              <Badge
+                className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium shadow-sm"
+                variant="default"
+              >
+                View All <ChevronRight className="h-3.5 w-3.5" />
+              </Badge>
+            </Link>
+          }
         />
       </div>
 
       {/* Card grid with faded bottom row + overlapping "View all" button */}
       <div className="max-w-[80rem] mx-auto max-md:px-4 sm:px-6">
         <div className="relative">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide -mx-4 px-4 pb-1 gap-4 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6">
             {map.slice(0, 12).map((model, i) => {
               if (!model) {
                 return (
                   <div
                     key={`model-placeholder-${i}`}
-                    className={`h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50 ${
-                      i >= 8 ? "hidden sm:block" : ""
-                    }`}
-                  />
+                    className="shrink-0 w-[78%] max-w-[320px] snap-start sm:w-auto sm:max-w-none sm:shrink"
+                  >
+                    <div className="h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50" />
+                  </div>
                 );
               }
 
               return (
-                <GlobalCard
+                <div
                   key={`model-${model.id}-${i}`}
-                  id={model.id}
-                  isModel
-                  showCostInfo={false}
-                  isFeatured={model.isFeatured}
-                  name={model.name}
-                  description={model.description}
-                  images={model.modelImage}
-                  modelType={model.type}
-                  modelName={model.organization}
-                  href={`/generate/${model.type}/${model.slug}`}
-                  footerClass="pb-0"
-                  productCard
-                  className={`h-full ${i >= 8 ? "hidden sm:block" : ""}`}
-                  imageFillMode="blur"
-                  disableHoverLift
-                />
+                  className="shrink-0 w-[78%] max-w-[320px] snap-start sm:w-auto sm:max-w-none sm:shrink"
+                >
+                  <GlobalCard
+                    id={model.id}
+                    isModel
+                    showCostInfo={false}
+                    isFeatured={model.isFeatured}
+                    name={model.name}
+                    description={model.description}
+                    images={model.modelImage}
+                    modelType={model.type}
+                    modelName={model.organization}
+                    href={`/generate/${model.type}/${model.slug}`}
+                    footerClass="pb-0"
+                    productCard
+                    className="h-full"
+                    imageFillMode="blur"
+                    disableHoverLift
+                  />
+                </div>
               );
             })}
           </div>
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 sm:h-52 bg-gradient-to-t from-background via-background/85 to-transparent" />
-          <div className="absolute inset-x-0 bottom-4 sm:bottom-6 flex justify-center">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 sm:h-52 bg-gradient-to-t from-background via-background/85 to-transparent hidden sm:block" />
+          <div className="absolute inset-x-0 bottom-4 sm:bottom-6 hidden sm:flex justify-center">
             <Link href="/generate">
               <Badge
                 className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium shadow-sm"

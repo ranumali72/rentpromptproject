@@ -7,6 +7,7 @@ import { Search } from "lucide-react";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { Button } from "@/components/ui/button";
 import SearchWrapper from "@/components/SearchWrapper";
+import RotatingText from "@/components/main/RotatingText";
 
 type GuestCta = { label: string; action: "signup" } | { label: string; action: "link"; href: string };
 
@@ -17,10 +18,10 @@ const GUEST_CTAS: GuestCta[] = [
 ];
 
 const HEADLINES = [
-  { line1: "Become a Creator.", line2: "Start Earning." },
+  //{ line1: "Become a Creator.", line2: "Start Earning." },
   { line1: "Explore. Create.", line2: "Earn." },
-  { line1: "Turn Your Ideas", line2: "Into Income." },
-  { line1: "Can't Build It?", line2: "Let Me Help You." },
+  // { line1: "Turn Your Ideas", line2: "Into Income." },
+  // { line1: "Can't Build It?", line2: "Let Me Help You." },
 ];
 
 const overlayVariants = {
@@ -35,8 +36,7 @@ const SignupDiscountBanner = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [ctaIndex, setCtaIndex] = useState(0);
-  const [headlineIndex, setHeadlineIndex] = useState(0);
-  const [visibleWordCount, setVisibleWordCount] = useState(0);
+  const [headlineCycle, setHeadlineCycle] = useState(0);
   const [isVideoReady, setIsVideoReady] = useState(false);
 
   useEffect(() => {
@@ -46,23 +46,15 @@ const SignupDiscountBanner = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // Types the current headline out word by word, holds it, then hands off to
-  // the next headline in HEADLINES — replaces the old flip-swap animation.
+  // Bumping this remounts the RotatingText lines below, replaying their
+  // per-character stagger-in — the same animation as the rotating word in
+  // the homepage hero (Cta.tsx) — even while HEADLINES only has one entry.
   useEffect(() => {
-    const current = HEADLINES[headlineIndex];
-    const wordCount = current.line1.split(" ").length + current.line2.split(" ").length;
-
-    if (visibleWordCount < wordCount) {
-      const timer = setTimeout(() => setVisibleWordCount((count) => count + 1), 180);
-      return () => clearTimeout(timer);
-    }
-
-    const pause = setTimeout(() => {
-      setVisibleWordCount(0);
-      setHeadlineIndex((index) => (index + 1) % HEADLINES.length);
-    }, 1400);
-    return () => clearTimeout(pause);
-  }, [visibleWordCount, headlineIndex]);
+    const interval = setInterval(() => {
+      setHeadlineCycle((cycle) => cycle + 1);
+    }, 3500);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleCtaClick = () => {
     const cta = GUEST_CTAS[ctaIndex];
@@ -92,12 +84,7 @@ const SignupDiscountBanner = () => {
     return () => observer.disconnect();
   }, []);
 
-  const currentHeadline = HEADLINES[headlineIndex];
-  const words1 = currentHeadline.line1.split(" ");
-  const words2 = currentHeadline.line2.split(" ");
-  const line1Done = visibleWordCount >= words1.length;
-  const line1Shown = words1.slice(0, Math.min(visibleWordCount, words1.length)).join(" ");
-  const line2Shown = words2.slice(0, Math.max(0, visibleWordCount - words1.length)).join(" ");
+  const currentHeadline = HEADLINES[headlineCycle % HEADLINES.length];
 
   return (
     <section className="pt-0 pb-8 sm:pb-12">
@@ -124,17 +111,33 @@ const SignupDiscountBanner = () => {
           <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-accent/40 blur-3xl" />
 
           <div className="relative flex flex-col items-center gap-3 p-10 text-center sm:gap-5 sm:p-14 md:p-20">
-            <h2 className="flex min-h-[4.5rem] items-center justify-center overflow-hidden text-3xl font-extrabold uppercase leading-tight text-foreground sm:min-h-[5rem] sm:text-4xl md:min-h-[6rem] md:text-5xl">
-              <span className="inline-block">
-                <span className="block text-foreground">
-                  {line1Shown}
-                  {!line1Done && <span className="typewriter-cursor" />}
-                </span>
-                <span className="block text-secondary-foreground">
-                  {line2Shown}
-                  {line1Done && <span className="typewriter-cursor" />}
-                </span>
-              </span>
+            <h2 className="flex min-h-[4.5rem] flex-col items-center justify-center overflow-hidden text-3xl font-extrabold uppercase leading-tight text-foreground sm:min-h-[5rem] sm:text-4xl md:min-h-[6rem] md:text-5xl">
+              <RotatingText
+                key={`line1-${headlineCycle}`}
+                texts={[currentHeadline.line1]}
+                mainClassName="justify-center text-foreground"
+                staggerFrom="center"
+                initial={{ y: "100%", opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: "-120%", opacity: 0 }}
+                staggerDuration={0.03}
+                transition={{ type: "spring", damping: 30, stiffness: 400 }}
+                auto={false}
+                animatePresenceInitial
+              />
+              <RotatingText
+                key={`line2-${headlineCycle}`}
+                texts={[currentHeadline.line2]}
+                mainClassName="justify-center text-secondary-foreground"
+                staggerFrom="center"
+                initial={{ y: "100%", opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: "-120%", opacity: 0 }}
+                staggerDuration={0.03}
+                transition={{ type: "spring", damping: 30, stiffness: 400 }}
+                auto={false}
+                animatePresenceInitial
+              />
             </h2>
 
             {/* Mobile: original stacked search bar + separate button, icon included */}
@@ -230,28 +233,6 @@ const SignupDiscountBanner = () => {
           </motion.div>
         )}
       </AnimatePresence>
-
-      <style jsx>{`
-        .typewriter-cursor {
-          display: inline-block;
-          width: 3px;
-          height: 0.85em;
-          margin-left: 4px;
-          vertical-align: -0.1em;
-          background: currentColor;
-          animation: typewriter-blink 0.8s step-end infinite;
-        }
-        @keyframes typewriter-blink {
-          0%,
-          49% {
-            opacity: 1;
-          }
-          50%,
-          100% {
-            opacity: 0;
-          }
-        }
-      `}</style>
     </section>
   );
 };

@@ -197,6 +197,18 @@ const RappReel = (props: RappReelProps) => {
           titleLevel={2}
           titleVariant="default"
           className="space-y-1 max-md:pl-3"
+          action={
+            href ? (
+              <Link href={href} className="sm:hidden">
+                <Badge
+                  className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium shadow-sm"
+                  variant="default"
+                >
+                  View All <ChevronRight className="h-3.5 w-3.5" />
+                </Badge>
+              </Link>
+            ) : undefined
+          }
         />
       </div>
 
@@ -204,21 +216,26 @@ const RappReel = (props: RappReelProps) => {
       <div className="max-w-[80rem] mx-auto max-md:px-4 sm:px-6">
         <div className="relative">
           <div
-            className={`grid gap-4 sm:gap-6 ${
+            className={`gap-4 sm:gap-6 ${
               mobileSingleCard
-                ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
-                : "grid-cols-2 lg:grid-cols-4"
+                ? "flex overflow-x-auto snap-x snap-mandatory scrollbar-hide -mx-4 px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4"
+                : "grid grid-cols-2 lg:grid-cols-4"
             }`}
           >
             {map.slice(0, 12).map((rapp, i) => {
+            const itemWrapperClass = mobileSingleCard
+              ? "shrink-0 w-[78%] max-w-[320px] snap-start sm:w-auto sm:max-w-none sm:shrink"
+              : "";
+            const hiddenClass =
+              !mobileSingleCard && i >= 8 ? "hidden sm:block" : "";
             if (!rapp) {
               return (
                 <div
                   key={`rapp-placeholder-${i}`}
-                  className={`h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50 ${
-                    i >= 8 ? "hidden sm:block" : ""
-                  }`}
-                />
+                  className={`${itemWrapperClass} ${hiddenClass}`}
+                >
+                  <div className="h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50" />
+                </div>
               );
             }
 
@@ -306,50 +323,54 @@ const RappReel = (props: RappReelProps) => {
               })();
 
               return (
-                <GlobalCard
+                <div
                   key={`rapp-${i}`}
-                  id={rapp.id}
-                  name={rapp.name}
-                  isProd={true}
-                  isAiApp={true}
-                  description={rapp.description}
-                  totalCost={rapp.totalCost}
-                  price={rapp.price}
-                  costPerSecond={rapp.costPerSecond}
-                  commission={rapp.commission}
-                  settings={rapp.settings}
-                  appCost={rapp.appCost}
-                  images={validUrls}
-                  modelType={rapp.modelType}
-                  modelName={modelNameValue}
-                  isFeatured={rapp.isFeatured}
-                  likes={getCachedLikeCount("rapps", rapp.id) ?? resolvedLikesCount}
-                  isLiked={likedSet.has(String(rapp.id))}
-                  rating={derivedRating}
-                  href={`/ai-apps/${rapp.slug}`}
-                  user={user}
-                  isGuest={isGuest}
-                  guestCurrency={guestCurrency}
-                  creator={creatorData}
-                  createdAt={rapp.createdAt}
-                  tags={tagsData}
-                  onClick={() => handleItemClick(rapp)}
-                  className={`h-full ${i >= 8 ? "hidden sm:block" : ""}`}
-                  imageFillMode="blur"
-                  profilecard={true}
-                  useCompactBadgeLayout
-                  useLegacyMetaBadge
-                  footerClass="pb-0"
-                  disableHoverLift
-                />
+                  className={`${itemWrapperClass} ${hiddenClass}`}
+                >
+                  <GlobalCard
+                    id={rapp.id}
+                    name={rapp.name}
+                    isProd={true}
+                    isAiApp={true}
+                    description={rapp.description}
+                    totalCost={rapp.totalCost}
+                    price={rapp.price}
+                    costPerSecond={rapp.costPerSecond}
+                    commission={rapp.commission}
+                    settings={rapp.settings}
+                    appCost={rapp.appCost}
+                    images={validUrls}
+                    modelType={rapp.modelType}
+                    modelName={modelNameValue}
+                    isFeatured={rapp.isFeatured}
+                    likes={getCachedLikeCount("rapps", rapp.id) ?? resolvedLikesCount}
+                    isLiked={likedSet.has(String(rapp.id))}
+                    rating={derivedRating}
+                    href={`/ai-apps/${rapp.slug}`}
+                    user={user}
+                    isGuest={isGuest}
+                    guestCurrency={guestCurrency}
+                    creator={creatorData}
+                    createdAt={rapp.createdAt}
+                    tags={tagsData}
+                    onClick={() => handleItemClick(rapp)}
+                    className="h-full"
+                    imageFillMode="blur"
+                    profilecard={true}
+                    useCompactBadgeLayout
+                    useLegacyMetaBadge
+                    footerClass="pb-0"
+                    disableHoverLift
+                  />
+                </div>
               );
             })}
           </div>
 
           {href && (
             <>
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 sm:h-52 bg-gradient-to-t from-background via-background/85 to-transparent" />
-              <div className="absolute inset-x-0 bottom-4 sm:bottom-6 flex justify-center">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 sm:h-52 bg-gradient-to-t from-background via-background/85 to-transparent hidden sm:block" />
+              <div className="absolute inset-x-0 bottom-4 sm:bottom-6 hidden sm:flex justify-center">
                 <Link href={href}>
                   <Badge
                     className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium shadow-sm"
