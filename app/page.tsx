@@ -22,7 +22,7 @@ const ReelSkeleton = () => (
       <div className="h-7 w-56 bg-card/30 animate-pulse rounded-md" />
     </div>
     <div className="max-w-[80rem] mx-auto max-md:px-4 sm:px-6">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
@@ -293,6 +293,7 @@ const Home = () => {
             title="Trending Products"
             subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
             mobileSingleCard
+            compactGap
           />
           <RappReel
             query={{ limit: 12, sort: "trending" }}
@@ -300,6 +301,7 @@ const Home = () => {
             title="Trending AI Apps"
             subtitle="Save time and costs with optimized AI apps designed for impactful content generation."
             mobileSingleCard
+            compactGap
           />
           <FloatingIconsSection />
           <LatestModelsReel />

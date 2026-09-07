@@ -22,12 +22,13 @@ interface RappReelProps {
   user: User;
   description?: string;
   mobileSingleCard?: boolean;
+  compactGap?: boolean;
 }
 
 const FALLBACK_LIMIT = 4;
 
 const RappReel = (props: RappReelProps) => {
-  const { title, subtitle, href, query, user, description, mobileSingleCard } =
+  const { title, subtitle, href, query, user, description, mobileSingleCard, compactGap } =
     props;
 
   // Guest price localization (display-only): same mechanism as the Product
@@ -216,7 +217,7 @@ const RappReel = (props: RappReelProps) => {
       <div className="max-w-[80rem] mx-auto max-md:px-4 sm:px-6">
         <div className="relative">
           <div
-            className={`gap-4 sm:gap-6 ${
+            className={`${compactGap ? "gap-2.5 sm:gap-3.5" : "gap-4 sm:gap-6"} ${
               mobileSingleCard
                 ? "flex overflow-x-auto snap-x snap-mandatory scrollbar-hide -mx-4 px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4"
                 : "grid grid-cols-2 lg:grid-cols-4"

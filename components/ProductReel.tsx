@@ -24,12 +24,13 @@ interface ProductReelProps {
   query: TQueryValidator;
   user: User;
   mobileSingleCard?: boolean;
+  compactGap?: boolean;
 }
 
 const FALLBACK_LIMIT = 8; // Show 8 products for landing page
 
 const ProductReel = (props: ProductReelProps) => {
-  const { title, subtitle, href, query, filters, user, mobileSingleCard } =
+  const { title, subtitle, href, query, filters, user, mobileSingleCard, compactGap } =
     props;
 
   // Guest price localization (display-only): same mechanism as the Product
@@ -190,7 +191,7 @@ const ProductReel = (props: ProductReelProps) => {
       <div className="max-w-[80rem] mx-auto max-md:px-4 sm:px-6">
         <div className="relative">
           <div
-            className={`gap-4 sm:gap-6 ${
+            className={`${compactGap ? "gap-2.5 sm:gap-3.5" : "gap-4 sm:gap-6"} ${
               mobileSingleCard
                 ? "flex overflow-x-auto snap-x snap-mandatory scrollbar-hide -mx-4 px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4"
                 : "grid grid-cols-2 lg:grid-cols-4"
