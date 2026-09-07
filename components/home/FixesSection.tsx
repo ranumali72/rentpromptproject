@@ -4,8 +4,6 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { useAuthModal } from "@/components/Auth/AuthModal";
 
 // ─── Reusable 3D Tilt Card ────────────────────────────────────────────────────
 function TiltCard({
@@ -234,7 +232,6 @@ const JOULES_STEP = {
 
 // ─── Main Section ─────────────────────────────────────────────────────────────
 export default function FixesSection() {
-  const { openModal } = useAuthModal();
   const [activeFeatureIndex, setActiveFeatureIndex] = useState(0);
 
   const FEATURE_STEPS = [JOULES_STEP];
@@ -277,22 +274,9 @@ export default function FixesSection() {
           style={{ overflowAnchor: "none" }}
         >
           <motion.div
-            className="relative origin-top pt-12 md:pt-20"
+            className="relative origin-top"
             style={{ transformOrigin: "50% 0%", overflowAnchor: "none" }}
           >
-            <div className="pointer-events-none absolute left-1/2 top-0 z-20 -translate-x-1/2">
-              <div className="relative inline-flex w-full max-w-[calc(100vw-2.5rem)] items-center justify-center rounded-full border border-white/12 bg-[linear-gradient(180deg,rgba(12,14,30,0.94),rgba(23,12,46,0.88)_100%)] px-4 py-2.5 text-center text-[10px] font-semibold leading-tight text-white/78 shadow-[0_24px_60px_-36px_rgba(124,58,237,0.45)] sm:max-w-none sm:px-5 sm:text-xs md:px-7 md:py-3 md:text-sm">
-                <div className="absolute inset-0 rounded-full bg-gradient-to-b from-white/[0.05] to-transparent" />
-                <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
-                <span className="relative z-10 whitespace-nowrap text-[8.5px] tracking-[-0.02em] md:hidden">
-                  Buy in Joules Spend in Joules Earn in Joules Cash out in your currency
-                </span>
-                <span className="relative z-10 hidden whitespace-nowrap md:inline">
-                  Buy in Joules · Spend in Joules · Earn in Joules · Cash out in your currency.
-                </span>
-              </div>
-            </div>
-
             <TiltCard
               glowColor={activeFeature.glow}
               floatDelay={0.15}
@@ -322,17 +306,11 @@ export default function FixesSection() {
                     <div className="pointer-events-none absolute inset-0 bg-black/60" />
                     <div className="relative z-10 text-center">
                       <h4 className="text-[1.15rem] font-semibold leading-tight text-white md:text-[1.7rem]">
-                        Sign up to unlock everything.
+                        One currency for everything: Joules.
                       </h4>
                       <p className="mx-auto mt-2 max-w-sm text-[12px] leading-relaxed text-white/60 md:text-sm">
-                        Access every tool, create in one place, and get paid for your best work.
+                        Buy in Joules, spend in Joules, earn in Joules — then cash out straight to your currency.
                       </p>
-                      <Button
-                        onClick={() => openModal("signup")}
-                        className="mt-4 rounded-full bg-primary px-8 font-semibold text-primary-foreground hover:bg-primary/90"
-                      >
-                        Sign up
-                      </Button>
                     </div>
                   </motion.div>
 
