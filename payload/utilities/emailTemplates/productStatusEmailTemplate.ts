@@ -21,6 +21,12 @@ export const getProductStatusEmailHTML = ({
   const statusBg = status === "approved" ? "#ECFDF5" : "#FEF2F2";
   const borderColor = status === "approved" ? "#10B981" : "#EF4444";
 
+  const host =
+    baseUrl ||
+    process.env.NEXT_PUBLIC_MARKETPLACE_FRONTEND_URL ||
+    process.env.NEXT_PUBLIC_SERVER_URL ||
+    "https://rentprompts.com";
+
   return `
     <div style="font-family: 'Segoe UI', sans-serif; background-color: #f9fafb; padding: 30px;">
       <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); overflow: hidden;">
@@ -38,7 +44,7 @@ export const getProductStatusEmailHTML = ({
 
           <p style="font-size: 16px; color: #4B5563;">
             Your product
-            <a href="${baseUrl}/products/${slug}" style="color: #2563EB; font-weight: 600; text-decoration: none;">
+            <a href="${host}/product/${slug}" style="color: #2563EB; font-weight: 600; text-decoration: none;">
               "${productName}"
             </a> has been reviewed.
           </p>
@@ -71,7 +77,7 @@ export const getProductStatusEmailHTML = ({
               </div>
 
               <div style="margin-top: 24px;">
-                <a href="${baseUrl}/dashboard/create/product?Id=${id}/edit"
+                <a href="${host}/dashboard/create/product?Id=${id}"
                   style="display: inline-block; background-color: #F59E0B; color: #fff; padding: 12px 20px; border-radius: 6px; text-decoration: none; font-weight: 600;">
                   Edit & Resubmit
                 </a>
@@ -80,7 +86,7 @@ export const getProductStatusEmailHTML = ({
               : `
               <!-- CTA Button (If Approved) -->
               <div style="text-align: center; margin: 32px 0;">
-                <a href="${baseUrl}/products/${slug}" 
+                <a href="${host}/product/${slug}" 
                    style="display: inline-block; background-color: #2563EB; color: #fff; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: bold;">
                   View Product Page
                 </a>

@@ -1,6 +1,8 @@
 // Analytics events are queued and flushed in batches via sendBeacon
 // to never block the gameplay thread.
 
+import { getConsent } from './consent/store'
+
 const SESSION_ID =
   typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
     ? crypto.randomUUID()
@@ -53,9 +55,9 @@ function flush() {
   if (typeof window === 'undefined' || _queue.length === 0) return
   const batch = _queue.splice(0)
 
-  // gtag — fire individually (non-blocking, no await)
+
   const w = window as any
-  if (typeof w.gtag === 'function') {
+  if (typeof w.gtag === 'function' && getConsent().analytics) {
     batch.forEach(e => w.gtag('event', e.event, e))
   }
   if (w.mixpanel?.track) {

@@ -7,6 +7,7 @@ import { HiOutlineCpuChip } from "react-icons/hi2";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AccountDropdown4 from "./header/profilenav";
+import { isFullViewportRoute } from "@/lib/fullViewportRoutes";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import NavLoginButtonWrapper from "./NavLoginButtonWrapper";
 import { Button } from "../ui/button";
@@ -115,7 +116,9 @@ const ShortcutHint = () => {
 const Navbar = ({ user: serverUser }) => {
   const router = useRouter();
   const pathname = usePathname();
-  const isAiChat = pathname.startsWith("/generate/ai-chat");
+  // Compact header: these routes give the rest of the viewport to a single pane,
+  // so the taller multi-row variant would overlap it.
+  const isAiChat = isFullViewportRoute(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
   const searchParams = useSearchParams();
   const [searchOpen, setSearchOpen] = useState(false);

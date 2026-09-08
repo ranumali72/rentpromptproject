@@ -10,12 +10,16 @@ import StickyHeader from "./StickyHeader";
 import { Product, User } from "@/server/payload-types";
 
 import ScrollAnimations from "./ScrollAnimations";
-import DescriptionToggleSkeleton from "./DescriptionToggleSkeleton";
 import { getRelativeTime } from "@/lib/getRelativeTime";
 import { CheckCircleIcon } from "@heroicons/react/outline";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 
 import dynamic from "next/dynamic";
+import ImageSlider from "@/components/ImageSlider";
+import DescriptionToggle from "./DescriptionToggle";
+import ProductLikeButton from "@/components/ProductLikeButton";
+import StarRating from "@/components/RatingStar";
+import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import { useTrackView } from "@/app/hooks/use-track-view";
 import { metaViewContent } from "@/lib/analytics";
 import { useGuestCountry } from "@/app/hooks/use-guest-country";
@@ -29,38 +33,9 @@ const ProductShareButton = dynamic(() => import("./ProductShareButton"), {
   ssr: false,
 });
 
-const DescriptionToggle = dynamic(() => import("./DescriptionToggle"), {
-  ssr: true,
-  loading: () => <DescriptionToggleSkeleton />,
-});
 const ProductCommentsSection = dynamic(
   () => import("./ProductCommentsSection"),
   { ssr: false },
-);
-// Above-the-fold / LCP-relevant — SSR restored, still code-split via dynamic().
-const ImageSlider = dynamic(() => import("@/components/ImageSlider"), {
-  loading: () => (
-    <div className="h-[300px] w-full bg-gray-200 animate-pulse rounded-lg" />
-  ),
-});
-const ProductLikeButton = dynamic(
-  () => import("@/components/ProductLikeButton"),
-  {
-    loading: () => (
-      <div className="w-24 h-8 bg-gray-300 rounded animate-pulse" />
-    ),
-  },
-);
-const StarRating = dynamic(() => import("@/components/RatingStar"), {
-  loading: () => <div className="w-32 h-6 bg-gray-300 rounded animate-pulse" />,
-});
-const BuyNowProductWrapper = dynamic(
-  () => import("@/components/BuyNowProductWrapper"),
-  {
-    loading: () => (
-      <div className="w-32 h-10 bg-gray-300 rounded animate-pulse" />
-    ),
-  },
 );
 interface ProductDetailsClientProps {
   product: Product;

@@ -122,9 +122,15 @@ const page = async ({ params }: PageProps) => {
       ? portfolioUser.coverImage
       : (portfolioUser?.coverImage as any)?.url ?? null;
   const hasCoverImage = !!coverImage;
-  const followers = (portfolioUser?.followers as string[])?.length ?? 0;
-  const following = (portfolioUser?.following as string[])?.length ?? 0;
-  const likes = (portfolioUser?.likes as string[])?.length ?? 0;
+  // Counts now come pre-computed from find-by-name (a $size aggregation in Mongo).
+  // The `?? array.length` fallbacks keep this correct if a stale/cached response from
+  // before that change is still in flight — they can be dropped once that has rolled out.
+  const followers =
+    portfolioUser?.followersCount ?? (portfolioUser?.followers as string[])?.length ?? 0;
+  const following =
+    portfolioUser?.followingCount ?? (portfolioUser?.following as string[])?.length ?? 0;
+  const likes =
+    portfolioUser?.likesCount ?? (portfolioUser?.likes as string[])?.length ?? 0;
   const interests =
     typeof portfolioUser?.genInfo?.interests === "string"
       ? portfolioUser.genInfo.interests.split(",")

@@ -454,6 +454,47 @@ function isProductTab(tab: TabValue): tab is ProductTabValue {
   return PRODUCT_TAB_VALUES.includes(tab as ProductTabValue);
 }
 
+// Query-string keys this page actually treats as filters. Anything else in the
+// URL (e.g. `displayProducts`, which only the legacy /products view consumed, or
+// utm_* / gclid tracking params) is inert here and must NOT be counted as an
+// active filter: it would render a bogus filter chip AND — because the reel
+// wrapper is keyed on the active-filter count — tear down and remount the whole
+// marketplace grid, re-firing every list request. `/marketplace?displayProducts=true`
+// (where /products redirects, and what Search / purchase flows link to) hit exactly
+// that path and paid for a full duplicate round of API calls on every load.
+const FILTER_PARAM_KEYS = new Set<string>([
+  "sort",
+  "name",
+  "category",
+  "generationType",
+  "model",
+  "tags",
+  "price",
+  "listingCategory",
+]);
+
+/** Parse the URL's search params into filter state, dropping non-filter keys. */
+function parseFilterParams(source: URLSearchParams): QueryParamsState {
+  const nextParams: QueryParamsState = {};
+
+  source.forEach((value, key) => {
+    if (key === "tab" || !FILTER_PARAM_KEYS.has(key)) return;
+
+    const values = uniqueValues(
+      value
+        .split(",")
+        .map((entry) => entry.trim())
+        .filter((entry) => entry && entry !== "all")
+    );
+
+    if (values.length > 0) {
+      nextParams[key] = values;
+    }
+  });
+
+  return nextParams;
+}
+
 function normalizeTabValue(rawTab: string | null): TabValue {
   if (rawTab === "prompts") {
     return "bundles";
@@ -649,8 +690,16 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
 
-  const [tab, setTab] = useState<TabValue>("all");
-  const [queryParams, setQueryParams] = useState<QueryParamsState>({});
+  // Seeded from the URL on the FIRST render. Previously both started empty and an
+  // effect corrected them after mount; that state transition changed the reel
+  // wrapper's `key`, remounting the entire grid and firing every list request a
+  // second time before the first round had even returned.
+  const [tab, setTab] = useState<TabValue>(() =>
+    normalizeTabValue(searchParams.get("tab"))
+  );
+  const [queryParams, setQueryParams] = useState<QueryParamsState>(() =>
+    parseFilterParams(searchParams)
+  );
   const [categoryOptions, setCategoryOptions] = useState<FilterOption[]>([]);
   const [tagOptions, setTagOptions] = useState<FilterOption[]>([]);
   const [modelOptions, setModelOptions] = useState<FilterOption[]>([]);
@@ -778,24 +827,18 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
     fetchFilterOptions();
   }, [fetchFilterOptions]);
 
+  // Keeps state in sync with back/forward navigation and router.replace calls.
+  // Bails out when the URL parses to the state we already hold, so a no-op
+  // navigation can't churn `queryParams` into a new object identity (which the
+  // reel wrapper's key would read as a filter change and remount on).
   useEffect(() => {
-    const nextTab = searchParams.get("tab");
-    const parsedTab = normalizeTabValue(nextTab);
+    const parsedTab = normalizeTabValue(searchParams.get("tab"));
+    const nextParams = parseFilterParams(searchParams);
 
-    const nextParams: QueryParamsState = {};
-
-    searchParams.forEach((value, key) => {
-      if (key === "tab") return;
-      nextParams[key] = uniqueValues(
-        value
-          .split(",")
-          .map((entry) => entry.trim())
-          .filter((entry) => entry && entry !== "all")
-      );
-    });
-
-    setTab(parsedTab);
-    setQueryParams(nextParams);
+    setTab((previous) => (previous === parsedTab ? previous : parsedTab));
+    setQueryParams((previous) =>
+      JSON.stringify(previous) === JSON.stringify(nextParams) ? previous : nextParams
+    );
   }, [searchParams]);
 
   const routeCategories = useMemo(

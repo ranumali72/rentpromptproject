@@ -6,10 +6,11 @@ import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useUser } from "@/app/context/UserContext";
 
 // ─── Like Button ──────────────────────────────────────────────────────────────
-function LikeButtonInner({ userPortfolio, loginUser, onLikesChange }: {
+function LikeButtonInner({ userPortfolio, loginUser, onLikesChange, relation }: {
   userPortfolio: any;
   loginUser: any;
   onLikesChange: (n: number) => void;
+  relation: { isFollowing: boolean; isLiked: boolean } | null;
 }) {
   const [loading, setLoading] = useState(false);
   const [isLike, setIsLike] = useState(false);
@@ -17,11 +18,12 @@ function LikeButtonInner({ userPortfolio, loginUser, onLikesChange }: {
   const { user: ctxUser } = useUser();
   const activeUser = ctxUser || loginUser;
 
+  // Seeded from the shared relation-status fetch below rather than from a `likes` array
+  // on the profile payload — that array is no longer shipped (see findByUserName).
   useEffect(() => {
     if (!activeUser) { setIsLike(false); return; }
-    const likedBy = userPortfolio?.likes?.map((l: any) => l?.user) ?? [];
-    setIsLike(likedBy.includes(activeUser?.id));
-  }, [userPortfolio?.id, activeUser]);
+    setIsLike(Boolean(relation?.isLiked));
+  }, [activeUser, relation?.isLiked]);
 
   const handleLike = async () => {
     if (!activeUser) { openModal("signin"); return; }
@@ -57,10 +59,11 @@ function LikeButtonInner({ userPortfolio, loginUser, onLikesChange }: {
 }
 
 // ─── Follow Button ────────────────────────────────────────────────────────────
-function FollowButtonInner({ userPortfolio, loginUser, onFollowersChange }: {
+function FollowButtonInner({ userPortfolio, loginUser, onFollowersChange, relation }: {
   userPortfolio: any;
   loginUser: any;
   onFollowersChange: (n: number) => void;
+  relation: { isFollowing: boolean; isLiked: boolean } | null;
 }) {
   const [loading, setLoading] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
@@ -70,9 +73,8 @@ function FollowButtonInner({ userPortfolio, loginUser, onFollowersChange }: {
 
   useEffect(() => {
     if (!activeUser) { setIsFollowing(false); return; }
-    const list = userPortfolio?.followers?.map((f: any) => f?.user) ?? [];
-    setIsFollowing(list.includes(activeUser?.id));
-  }, [userPortfolio?.id, activeUser]);
+    setIsFollowing(Boolean(relation?.isFollowing));
+  }, [activeUser, relation?.isFollowing]);
 
   const handleFollow = async () => {
     if (!activeUser) { openModal("signin"); return; }
@@ -138,6 +140,41 @@ const ProfileInteractiveSection: React.FC<ProfileInteractiveSectionProps> = ({
   const [followersCount, setFollowersCount] = useState(initialFollowers);
   const [likesCount, setLikesCount] = useState(initialLikes);
 
+  // "Do I follow / have I liked this creator" — one small, never-cached request, fired
+  // only for signed-in visitors. This replaces reading the creator's full followers and
+  // likes arrays out of the page payload, which is what made a large creator's PUBLIC
+  // profile slow for every visitor (see findByUserName on the backend).
+  const { user: currentUser } = useUser();
+  const viewer = currentUser || loginUser;
+  const targetId = userPortfolio?.id;
+  const [relation, setRelation] = useState<{ isFollowing: boolean; isLiked: boolean } | null>(null);
+
+  useEffect(() => {
+    if (!viewer?.id || !targetId) {
+      setRelation(null);
+      return;
+    }
+    let cancelled = false;
+    fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/relation-status/${targetId}`,
+      { credentials: "include", cache: "no-store" }
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body) => {
+        if (cancelled || !body) return;
+        setRelation({
+          isFollowing: Boolean(body.isFollowing),
+          isLiked: Boolean(body.isLiked),
+        });
+      })
+      .catch(() => {
+        // Fail soft — buttons simply start in their "not yet" state.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [viewer?.id, targetId]);
+
   const handleFollowersChange = useCallback((n: number) => setFollowersCount(n), []);
   const handleLikesChange = useCallback((n: number) => setLikesCount(n), []);
 
@@ -172,6 +209,7 @@ const ProfileInteractiveSection: React.FC<ProfileInteractiveSectionProps> = ({
           {/* Like Button overlay on avatar border */}
           <div className="absolute bottom-2 -right-1 md:bottom-4 md:-right-2 z-30 bg-[#0c051a] rounded-full p-0.5">
             <LikeButtonInner
+              relation={relation}
               userPortfolio={userPortfolio}
               loginUser={loginUser}
               onLikesChange={handleLikesChange}
@@ -233,6 +271,7 @@ const ProfileInteractiveSection: React.FC<ProfileInteractiveSectionProps> = ({
             </button>
   
             <FollowButtonInner
+              relation={relation}
               userPortfolio={userPortfolio}
               loginUser={loginUser}
               onFollowersChange={handleFollowersChange}

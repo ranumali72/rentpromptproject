@@ -10,6 +10,7 @@ import { Users, ShoppingCart, Activity, ShieldCheck, TrendingUp, DollarSign, Boo
 import Link from 'next/link'
 
 import { AdminContentPerformance } from './AdminContentPerformance'
+import { ConsentStatsCard } from './ConsentStatsCard'
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -55,6 +56,21 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
         setCouponSummary(d?.summary || null)
       })
       .catch(() => {})
+    return () => { cancelled = true }
+  }, [dateRange])
+
+  // Cookie Consent — accept/reject/custom breakdown + opt-in rates, sourced
+  // from CookieConsents (see payload-backend/src/endpoints/Analytics/consent.ts).
+  const [consentStats, setConsentStats] = useState<any>(null)
+  const [consentLoading, setConsentLoading] = useState(true)
+  useEffect(() => {
+    let cancelled = false
+    setConsentLoading(true)
+    fetch(`${BACKEND_URL}/api/analytics/consent/admin-stats?range=${dateRange || 'all'}`, { credentials: 'include' })
+      .then(r => r.ok ? r.json() : null)
+      .then((d: any) => { if (!cancelled) setConsentStats(d) })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setConsentLoading(false) })
     return () => { cancelled = true }
   }, [dateRange])
 
@@ -874,6 +890,11 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                         )}
                     </CardContent>
                 </Card>
+            </div>
+
+            {/* SECTION 5.6: COOKIE CONSENT */}
+            <div className="mt-8">
+                <ConsentStatsCard stats={consentStats} isLoading={consentLoading} dateRange={dateRange} />
             </div>
 
             {/* SECTION 6: Order table */}

@@ -15,7 +15,7 @@
 
 import { useState, useCallback, useRef } from "react";
 import { compressImage } from "@/lib/imageUtils";
-import { uploadChatImages } from "@/services/chats/chatImageService";
+import { uploadChatImage, uploadChatImages } from "@/services/chats/chatImageService";
 import { toast } from "sonner";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -25,6 +25,8 @@ export type UploadStatus = "pending" | "uploading" | "uploaded" | "failed";
 export interface MediaUploadEntry {
   /** base64 or object-URL used for immediate local preview */
   localPreview: string;
+  /** Original file name if available */
+  fileName?: string;
   /** Permanent R2 URL returned by the server after upload */
   uploadedUrl: string | null;
   status: UploadStatus;
@@ -70,25 +72,38 @@ const PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL;
 async function uploadBinaryFile(
   file: File,
   type: "video" | "audio" | "file",
+  timeoutMs = 60000,
 ): Promise<string> {
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("type", type);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-  const response = await fetch(`${PAYLOAD_URL}/api/media/upload`, {
-    method: "POST",
-    body: formData,
-    credentials: "include",
-  });
+  try {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("type", type);
 
-  if (!response.ok) {
-    const err = await response.json().catch(() => ({}));
-    throw new Error((err as any).message || "Upload failed");
+    const response = await fetch(`${PAYLOAD_URL}/api/media/upload`, {
+      method: "POST",
+      body: formData,
+      credentials: "include",
+      signal: controller.signal,
+    });
+
+    clearTimeout(timer);
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error((err as any).message || `Upload failed with status ${response.status}`);
+    }
+
+    const data = await response.json();
+    if (data.success && data.url) return data.url;
+    throw new Error("Upload failed — no URL returned");
+  } catch (error: any) {
+    clearTimeout(timer);
+    const isTimeout = error.name === "AbortError" || error.message?.includes("aborted");
+    throw new Error(isTimeout ? `Upload timed out after ${timeoutMs / 1000}s. Please try again.` : (error.message || "Upload failed"));
   }
-
-  const data = await response.json();
-  if (data.success && data.url) return data.url;
-  throw new Error("Upload failed — no URL returned");
 }
 
 // ─── Hook ────────────────────────────────────────────────────────────────────
@@ -134,13 +149,13 @@ export function useMediaUploadState() {
           return;
         }
 
-        const urls = await uploadChatImages([preview]);
-        const url = urls[0];
-
-        if (!url) throw new Error("Upload returned empty URL");
+        const res = await uploadChatImage(preview);
+        if (!res.success || !res.url) {
+          throw new Error(res.error || "Upload failed");
+        }
 
         if (activeKeysRef.current.has(key)) {
-          onSuccess(key, url);
+          onSuccess(key, res.url);
         }
       } catch (err: any) {
         if (activeKeysRef.current.has(key)) {
@@ -269,6 +284,7 @@ export function useMediaUploadState() {
       // Insert entries in 'uploading' status immediately so UI shows spinners
       const entries: MediaUploadEntry[] = previews.map((preview, i) => ({
         localPreview: preview,
+        fileName: toProcess[i]?.name,
         uploadedUrl: null,
         status: "uploading" as UploadStatus,
         _abortKey: keys[i],
@@ -285,15 +301,16 @@ export function useMediaUploadState() {
         const preview = previews[i];
         activeKeysRef.current.add(key);
 
-        uploadChatImages([preview])
-          .then((urls) => {
-            const url = urls[0];
-            if (!url) throw new Error("Empty URL");
+        uploadChatImage(preview)
+          .then((res) => {
+            if (!res.success || !res.url) {
+              throw new Error(res.error || "Upload failed");
+            }
             if (activeKeysRef.current.has(key)) {
               setImages((prev) =>
                 prev.map((e) =>
                   e._abortKey === key
-                    ? { ...e, uploadedUrl: url, status: "uploaded" }
+                    ? { ...e, uploadedUrl: res.url!, status: "uploaded" }
                     : e,
                 ),
               );
@@ -508,6 +525,7 @@ export function useMediaUploadState() {
 
       const entries: MediaUploadEntry[] = previews.map((preview, i) => ({
         localPreview: preview,
+        fileName: toProcess[i]?.name,
         uploadedUrl: null,
         status: "uploading" as UploadStatus,
         _abortKey: keys[i],
@@ -634,6 +652,7 @@ export function useMediaUploadState() {
 
       const entries: MediaUploadEntry[] = previews.map((preview, i) => ({
         localPreview: preview,
+        fileName: toProcess[i]?.name,
         uploadedUrl: null,
         status: "uploading" as UploadStatus,
         _abortKey: keys[i],
@@ -898,14 +917,15 @@ export function useMediaUploadState() {
     ) => {
       activeKeysRef.current.add(key);
 
-      uploadChatImages([preview])
-        .then((urls) => {
-          const url = urls[0];
-          if (!url) throw new Error("Empty URL");
+      uploadChatImage(preview)
+        .then((res) => {
+          if (!res.success || !res.url) {
+            throw new Error(res.error || "Upload failed");
+          }
           if (activeKeysRef.current.has(key)) {
             setter((prev) =>
               prev && prev._abortKey === key
-                ? { ...prev, uploadedUrl: url, status: "uploaded" }
+                ? { ...prev, uploadedUrl: res.url!, status: "uploaded" }
                 : prev,
             );
           }

@@ -15,6 +15,7 @@
 import { Suspense, useEffect, useRef } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { initPostHog, isPostHogReady, phIdentify, phCaptureException, phCapture, getPostHog } from '@/lib/posthog'
+import { useConsentStore } from '@/lib/consent/store'
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY ?? ''
 const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? '/ingest'
@@ -156,6 +157,19 @@ function PostHogCore({ userId }: { userId?: string }) {
 }
 
 export default function PostHogProvider({ userId }: { userId?: string }) {
+  // Requires analytics consent (lib/consent/store.ts) on top of the existing
+  // SERVER_ENV==="prod" gate in app/layout.tsx — PostHogCore's init/identify/
+  // pageview logic below is unchanged; this just controls whether it mounts.
+  const hydrated = useConsentStore((s) => s.hydrated)
+  const analyticsConsent = useConsentStore((s) => s.categories.analytics)
+  const hydrate = useConsentStore((s) => s.hydrate)
+
+  useEffect(() => {
+    hydrate()
+  }, [hydrate])
+
+  if (!hydrated || !analyticsConsent) return null
+
   // useSearchParams() requires a Suspense boundary in the App Router.
   return (
     <Suspense fallback={null}>

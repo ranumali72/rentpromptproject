@@ -247,7 +247,7 @@ const BlogItem = React.memo<{
             </Badge>
           </div>
           <Badge
-            className={`${statusBadgeClass} text-gray-200 px-3 py-1 rounded-md cursor-default`}
+            className={`${statusBadgeClass} px-3 py-1 rounded-md cursor-default`}
           >
             {capitalizeFirstLetter(data.status || "Unknown Status")}
           </Badge>

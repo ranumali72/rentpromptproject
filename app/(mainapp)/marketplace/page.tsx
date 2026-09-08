@@ -2,15 +2,20 @@ import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import { Metadata } from "next";
 import fetchUser from "./fetchUser";
-import Loader from "@/components/Loader";
+import MarketplaceSkeleton from "@/components/MarketplaceSkeleton";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import CrawlableLinks, {
   humanizeSlug,
   type CrawlLink,
 } from "@/components/seo/CrawlableLinks";
 
+// `loading` is rendered on the server even with ssr:false, so it reserves the grid's
+// height in the initial HTML. Without it the document had no visible content at all
+// (the h1, intro and CrawlableLinks are all sr-only) and the footer painted directly
+// under the header until the client chunk mounted.
 const RentPlace = dynamic(() => import("@/components/ui/rentplace"), {
   ssr: false,
+  loading: () => <MarketplaceSkeleton />,
 });
 
 // Server-side crawl path: the marketplace grid is a client-only island, so we
@@ -137,7 +142,7 @@ export default async function ExplorePage() {
         heading="Browse AI apps and products"
         links={crawlLinks}
       />
-      <Suspense fallback={<Loader />}>
+      <Suspense fallback={<MarketplaceSkeleton />}>
         <RentPlace user={user} />
       </Suspense>
     </>
