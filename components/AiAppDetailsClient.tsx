@@ -7,7 +7,6 @@ import { ArrowLeft, Check, X, ChevronLeft, ChevronRight, Star } from "lucide-rea
 import StarRating from "@/components/RatingStar";
 import ShareButton from "@/components/ui/ShareButton";
 import ScrollAnimations from "@/components/ScrollAnimations";
-import DescriptionToggleSkeleton from "@/components/DescriptionToggleSkeleton";
 import { cn, calculateRating, safeExternalUrl } from "@/lib/utils";
 import AiAppCommentsSection from "@/components/AiAppCommentsSection";
 import LikeButton from "@/components/RappLikeButton";
@@ -16,6 +15,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 // import AiAppWishlistButton from "@/components/AiAppWishlistButton";
 import AiAppStickyHeader from "@/components/AiAppStickyHeader";
 import dynamic from "next/dynamic";
+import ImageSlider from "@/components/ImageSlider";
+import DescriptionToggle from "@/components/DescriptionToggle";
 import BuyPrompt from "@/components/ui/GetPrompt";
 import { BackButton } from "./ui/helper/backbutton";
 import { useTrackView } from "@/app/hooks/use-track-view";
@@ -75,18 +76,6 @@ const RentFormSkeleton = () => (
 const RentForm = dynamic(() => import("@/components/rent/RentForm"), {
   ssr: false,
   loading: () => <RentFormSkeleton />,
-});
-
-const ImageSlider = dynamic(() => import("@/components/ImageSlider"), {
-  loading: () => (
-    <div className="h-full w-full animate-pulse rounded-lg bg-muted" />
-  ),
-});
-
-// SSR restored — see ProductDetailsClient.tsx / next.config.js for the fix (isomorphic-dompurify/jsdom externalized via config.externals).
-const DescriptionToggle = dynamic(() => import("@/components/DescriptionToggle"), {
-  ssr: true,
-  loading: () => <DescriptionToggleSkeleton />,
 });
 
 interface AiAppDetailsClientProps {
