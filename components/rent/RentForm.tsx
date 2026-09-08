@@ -17,6 +17,8 @@ import {
   Upload,
   X,
   Loader2,
+  Music,
+  Video,
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -123,6 +125,7 @@ const RentForm = ({
   const [audioError, setAudioError] = useState<string | null>(null);
   const documentFileInputRef = useRef<HTMLInputElement>(null);
   const imageFileInputRef = useRef<HTMLInputElement>(null);
+  const videoFileInputRef = useRef<HTMLInputElement>(null);
   const audioFileInputRef = useRef<HTMLInputElement>(null);
   const [showWarning, setShowWarning] = useState(true);
 
@@ -149,6 +152,8 @@ const RentForm = ({
     trimAudios,
   } = useMediaUploadState();
 
+  const isAnyVideoUploading = isVideoUploading || hookVideos.some((v) => v.status === "uploading");
+  const isAnyAudioUploading = isAudioUploading || hookAudios.some((a) => a.status === "uploading");
   const isFileUploading = documentFiles.some((f) => f.status === "uploading");
 
   const setCoinBalance = useSetCoinBalance();
@@ -1905,40 +1910,41 @@ const RentForm = ({
                             className="flex items-center gap-2.5 bg-secondary/30 rounded-lg p-2 text-xs"
                           >
                             {img.status === "uploading" ? (
-                              <span className="text-muted-foreground animate-pulse">
-                                Uploading…
-                              </span>
-                            ) : img.status === "uploaded" && img.uploadedUrl ? (
+                              <div className="h-10 w-10 rounded bg-secondary flex items-center justify-center shrink-0">
+                                <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                              </div>
+                            ) : img.status === "uploaded" && (img.uploadedUrl || img.localPreview) ? (
                               <img
-                                src={img.uploadedUrl}
+                                src={img.uploadedUrl || img.localPreview}
                                 alt="preview"
                                 className="h-10 w-10 rounded object-cover shrink-0"
                               />
                             ) : (
-                              <span className="text-red-400">
-                                Upload failed
-                              </span>
+                              <div className="h-10 w-10 rounded bg-red-500/10 flex items-center justify-center shrink-0">
+                                <span className="text-red-400 text-xs">!</span>
+                              </div>
                             )}
-                            <span className="truncate flex-1 text-muted-foreground">
-                              {img.uploadedUrl ? "Image ready" : "..."}
+                            <span
+                              className={cn(
+                                "truncate flex-1 font-medium",
+                                img.status === "uploading"
+                                  ? "text-muted-foreground animate-pulse"
+                                  : "text-foreground",
+                              )}
+                            >
+                              {img.status === "uploading"
+                                ? "Uploading…"
+                                : img.fileName || "Image uploaded"}
                             </span>
                             <button
                               type="button"
                               onClick={() => removeImage(idx)}
-                              className="text-red-500 hover:text-red-600 transition-colors px-1"
+                              className="text-red-500 hover:text-red-600 transition-colors px-1 text-xs shrink-0"
                             >
                               Remove
                             </button>
                           </div>
                         ))}
-                        <button
-                          type="button"
-                          onClick={() => imageFileInputRef.current?.click()}
-                          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-white transition-all"
-                        >
-                          <Upload className="w-3.5 h-3.5 text-white" />
-                          Replace image
-                        </button>
                       </div>
                     ) : (
                       <button
@@ -2023,17 +2029,91 @@ const RentForm = ({
             const showSingleVid = !showMultiVid;
 
             return (
-              <div className="space-y-1">
+              <div className="space-y-2">
                 {showSingleVid && (
-                  <VideoUploader
-                    model={rapp}
-                    base64Video={base64Video}
-                    setBase64Video={(val) => {
-                      setBase64Video(val);
-                      setVideoError(null);
-                    }}
-                    variant="RentForm"
-                  />
+                  <div className="space-y-2">
+                    <label className="card-title text-card-foreground font-bold mb-2 block">
+                      Video{" "}
+                      {isVidRequiredUI && (
+                        <span className="text-red-500">*</span>
+                      )}
+                    </label>
+                    <input
+                      ref={videoFileInputRef}
+                      type="file"
+                      name="video"
+                      accept="video/*"
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || []);
+                        if (files.length) {
+                          if (hookVideos.length > 0) trimVideos(0);
+                          addVideos(files, rapp);
+                          setVideoError(null);
+                        }
+                        e.target.value = "";
+                      }}
+                      className="hidden"
+                    />
+                    {hookVideos.length > 0 ? (
+                      <div className="flex flex-col gap-2">
+                        {hookVideos.map((vid, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-center gap-2.5 bg-secondary/30 rounded-lg p-2 text-xs"
+                          >
+                            {vid.status === "uploading" ? (
+                              <div className="h-10 w-10 rounded bg-secondary flex items-center justify-center shrink-0">
+                                <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                              </div>
+                            ) : vid.status === "uploaded" && (vid.uploadedUrl || vid.localPreview) ? (
+                              <div className="h-10 w-10 rounded overflow-hidden bg-secondary shrink-0 relative">
+                                <video
+                                  src={vid.localPreview || vid.uploadedUrl || ""}
+                                  className="h-full w-full object-cover"
+                                  muted
+                                />
+                              </div>
+                            ) : (
+                              <div className="h-10 w-10 rounded bg-red-500/10 flex items-center justify-center shrink-0">
+                                <span className="text-red-400 text-xs">!</span>
+                              </div>
+                            )}
+                            <span
+                              className={cn(
+                                "truncate flex-1 font-medium",
+                                vid.status === "uploading"
+                                  ? "text-muted-foreground animate-pulse"
+                                  : "text-foreground",
+                              )}
+                            >
+                              {vid.status === "uploading"
+                                ? "Uploading…"
+                                : vid.fileName || "Video uploaded"}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => removeVideo(idx)}
+                              className="text-red-500 hover:text-red-600 transition-colors px-1 text-xs shrink-0"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => videoFileInputRef.current?.click()}
+                        className={cn(
+                          "w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed bg-background text-xs text-white transition-all hover:border-primary/50",
+                          videoError ? "border-red-500" : "border-border",
+                        )}
+                      >
+                        <Upload className="w-3.5 h-3.5 text-white" />
+                        Add video
+                      </button>
+                    )}
+                  </div>
                 )}
                 {showMultiVid && (
                   <MultiVideoUploader
@@ -2071,7 +2151,7 @@ const RentForm = ({
             return (
               <div className="space-y-2">
                 {showSingleAud && (
-                  <>
+                  <div className="space-y-2">
                     <label className="card-title text-card-foreground font-bold mb-2 block">
                       Audio{" "}
                       {isAudRequiredUI && (
@@ -2083,29 +2163,73 @@ const RentForm = ({
                       type="file"
                       name="audio"
                       accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/x-m4a"
-                      onChange={handleAudioFileChange}
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || []);
+                        if (files.length) {
+                          if (hookAudios.length > 0) trimAudios(0);
+                          addAudios(files, rapp);
+                          setAudioError(null);
+                        }
+                        e.target.value = "";
+                      }}
                       className="hidden"
                     />
-                    <button
-                      type="button"
-                      onClick={() => audioFileInputRef.current?.click()}
-                      disabled={isAudioUploading}
-                      className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed bg-background text-xs text-white transition-all hover:border-primary/50",
-                        audioError ? "border-red-500" : "border-border",
-                      )}
-                    >
-                      <Upload className="w-3.5 h-3.5 text-white" />
-                      {uploadedAudioFileName ? "Replace audio" : "Add audio"}
-                    </button>
-                    {isAudioUploading ? (
-                      <p className="text-xs text-muted-foreground mt-1">Uploading audio...</p>
-                    ) : uploadedAudioFileName ? (
-                      <p className="text-xs text-green-500 mt-1">
-                        Uploaded: {uploadedAudioFileName}
-                      </p>
-                    ) : null}
-                  </>
+                    {hookAudios.length > 0 ? (
+                      <div className="flex flex-col gap-2">
+                        {hookAudios.map((aud, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-center gap-2.5 bg-secondary/30 rounded-lg p-2 text-xs"
+                          >
+                            {aud.status === "uploading" ? (
+                              <div className="h-10 w-10 rounded bg-secondary flex items-center justify-center shrink-0">
+                                <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                              </div>
+                            ) : aud.status === "uploaded" && (aud.uploadedUrl || aud.localPreview) ? (
+                              <div className="h-10 w-10 rounded bg-secondary/50 flex items-center justify-center shrink-0">
+                                <Music className="w-5 h-5 text-muted-foreground" />
+                              </div>
+                            ) : (
+                              <div className="h-10 w-10 rounded bg-red-500/10 flex items-center justify-center shrink-0">
+                                <span className="text-red-400 text-xs">!</span>
+                              </div>
+                            )}
+                            <span
+                              className={cn(
+                                "truncate flex-1 font-medium",
+                                aud.status === "uploading"
+                                  ? "text-muted-foreground animate-pulse"
+                                  : "text-foreground",
+                              )}
+                            >
+                              {aud.status === "uploading"
+                                ? "Uploading…"
+                                : aud.fileName || "Audio uploaded"}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => removeAudio(idx)}
+                              className="text-red-500 hover:text-red-600 transition-colors px-1 text-xs shrink-0"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => audioFileInputRef.current?.click()}
+                        className={cn(
+                          "w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed bg-background text-xs text-white transition-all hover:border-primary/50",
+                          audioError ? "border-red-500" : "border-border",
+                        )}
+                      >
+                        <Upload className="w-3.5 h-3.5 text-white" />
+                        Add audio
+                      </button>
+                    )}
+                  </div>
                 )}
                 {showMultiAud && (
                   <MultiAudioUploader
@@ -2203,20 +2327,33 @@ const RentForm = ({
                       {documentFiles.map((file, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center gap-2.5 bg-secondary/30 rounded p-2 text-xs relative"
+                          className="flex items-center gap-2.5 bg-secondary/30 rounded-lg p-2 text-xs"
                         >
-                          {file.status === "uploading" && (
-                            <div className="absolute inset-0 bg-background/50 flex items-center justify-center rounded">
-                              <Loader2 className="w-4 h-4 animate-spin" />
+                          {file.status === "uploading" ? (
+                            <div className="h-10 w-10 rounded bg-secondary flex items-center justify-center shrink-0">
+                              <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                            </div>
+                          ) : (
+                            <div className="h-10 w-10 rounded bg-secondary/50 flex items-center justify-center shrink-0">
+                              <FileText className="w-5 h-5 text-muted-foreground" />
                             </div>
                           )}
-                          <span className="truncate flex-1 font-medium">
-                            {file.name}
+                          <span
+                            className={cn(
+                              "truncate flex-1 font-medium",
+                              file.status === "uploading"
+                                ? "text-muted-foreground animate-pulse"
+                                : "text-foreground",
+                            )}
+                          >
+                            {file.status === "uploading"
+                              ? "Uploading…"
+                              : file.name}
                           </span>
                           <button
                             type="button"
                             onClick={() => removeFile(idx)}
-                            className="text-red-500 hover:text-red-600 transition-colors px-1 shrink-0"
+                            className="text-red-500 hover:text-red-600 transition-colors px-1 text-xs shrink-0"
                           >
                             Remove
                           </button>
@@ -2228,8 +2365,9 @@ const RentForm = ({
                         type="button"
                         onClick={() => documentFileInputRef.current?.click()}
                         disabled={isFileUploading}
-                        className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-dashed border-border hover:border-primary/50 text-xs text-white transition-all"
+                        className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-white transition-all"
                       >
+                        <Upload className="w-3.5 h-3.5 text-white" />
                         + Add Document
                       </button>
                     )}
@@ -2254,16 +2392,16 @@ const RentForm = ({
               type="submit"
               disabled={
                 spinLoading ||
-                isVideoUploading ||
-                isAudioUploading ||
+                isAnyVideoUploading ||
+                isAnyAudioUploading ||
                 isAnyImageUploading ||
                 isFileUploading
               }
               className={cn(
                 "group inline-flex w-full items-center justify-center gap-2 rounded-xl border bg-primary text-primary-foreground px-6 py-3 text-base font-semibold shadow-lg transition min-w-[120px]",
                 spinLoading ||
-                  isVideoUploading ||
-                  isAudioUploading ||
+                  isAnyVideoUploading ||
+                  isAnyAudioUploading ||
                   isAnyImageUploading ||
                   isFileUploading
                   ? "opacity-50 cursor-not-allowed"
@@ -2272,10 +2410,12 @@ const RentForm = ({
             >
               {isAnyImageUploading ? (
                 <span>Uploading image…</span>
-              ) : isVideoUploading ? (
+              ) : isAnyVideoUploading ? (
                 <span>Uploading video…</span>
-              ) : isAudioUploading ? (
+              ) : isAnyAudioUploading ? (
                 <span>Uploading audio…</span>
+              ) : isFileUploading ? (
+                <span>Uploading document…</span>
               ) : spinLoading ? (
                 <span>Generating…</span>
               ) : (

@@ -25,6 +25,8 @@ export type UploadStatus = "pending" | "uploading" | "uploaded" | "failed";
 export interface MediaUploadEntry {
   /** base64 or object-URL used for immediate local preview */
   localPreview: string;
+  /** Original file name if available */
+  fileName?: string;
   /** Permanent R2 URL returned by the server after upload */
   uploadedUrl: string | null;
   status: UploadStatus;
@@ -282,6 +284,7 @@ export function useMediaUploadState() {
       // Insert entries in 'uploading' status immediately so UI shows spinners
       const entries: MediaUploadEntry[] = previews.map((preview, i) => ({
         localPreview: preview,
+        fileName: toProcess[i]?.name,
         uploadedUrl: null,
         status: "uploading" as UploadStatus,
         _abortKey: keys[i],
@@ -522,6 +525,7 @@ export function useMediaUploadState() {
 
       const entries: MediaUploadEntry[] = previews.map((preview, i) => ({
         localPreview: preview,
+        fileName: toProcess[i]?.name,
         uploadedUrl: null,
         status: "uploading" as UploadStatus,
         _abortKey: keys[i],
@@ -648,6 +652,7 @@ export function useMediaUploadState() {
 
       const entries: MediaUploadEntry[] = previews.map((preview, i) => ({
         localPreview: preview,
+        fileName: toProcess[i]?.name,
         uploadedUrl: null,
         status: "uploading" as UploadStatus,
         _abortKey: keys[i],
