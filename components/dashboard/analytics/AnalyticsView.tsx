@@ -11,8 +11,9 @@ import { CreatorPerformance } from './CreatorPerformance'
 import { useAnalyticsStats } from '@/app/hooks/use-analytics'
 import TopHeader from "@/components/ui/topheader"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Sparkles, ShieldAlert, PieChart, Calendar } from "lucide-react"
+import { Sparkles, ShieldAlert, PieChart, Calendar, Activity } from "lucide-react"
 import { AdminAnalyticsView } from './AdminAnalyticsView'
+import { HealthDashboard } from './health/HealthDashboard'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { OrderHistoryTable } from './OrderHistoryTable'
 
@@ -91,12 +92,19 @@ export default function AnalyticsView({ user }: { user: any }) {
                         <Sparkles className="w-4 h-4" />
                         Creator Portal
                     </TabsTrigger>
-                    <TabsTrigger 
-                        value="admin" 
+                    <TabsTrigger
+                        value="admin"
                         className="flex items-center gap-2 px-4 py-3 md:px-6 min-w-[120px] justify-center rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none transition-none"
                     >
                         <ShieldAlert className="w-4 h-4" />
                         Admin Portal
+                    </TabsTrigger>
+                    <TabsTrigger
+                        value="health"
+                        className="flex items-center gap-2 px-4 py-3 md:px-6 min-w-[120px] justify-center rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none transition-none"
+                    >
+                        <Activity className="w-4 h-4" />
+                        System Health
                     </TabsTrigger>
                 </TabsList>
             </div>
@@ -145,6 +153,14 @@ export default function AnalyticsView({ user }: { user: any }) {
             {user?.role === 'admin' && (
                 <TabsContent value="admin" className="space-y-6 outline-none">
                     <AdminAnalyticsView dateRange={dateRange} />
+                </TabsContent>
+            )}
+
+            {/* SYSTEM HEALTH CONTENT — independent of dateRange; the health
+                dashboard has its own 1h/24h/7d range selector (see OBSERVABILITY.md). */}
+            {user?.role === 'admin' && (
+                <TabsContent value="health" className="space-y-6 outline-none animate-in fade-in-50 duration-500">
+                    <HealthDashboard />
                 </TabsContent>
             )}
 
