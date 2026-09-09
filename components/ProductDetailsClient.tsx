@@ -256,24 +256,24 @@ const ProductDetailsClient = ({
         user={user}
         guestCurrency={guestCurrency}
       />
-      <div className="flex flex-col pt-20 sm:pt-20 md:pt-24 mx-auto max-w-7xl overflow-hidden">
-        <div className="px-4 sm:px-6 pb-0 sm:pb-5">
-          <BackButton
-            label="Back to Marketplace"
-            fallbackUrl="/marketplace?displayProducts=true"
-            className="py-0 sm:py-1"
-          />
-        </div>
+      <div className="flex flex-col pt-16 sm:pt-20 md:pt-24 mx-auto max-w-7xl overflow-hidden">
         <div className="min-h-screen bg-background">
           {/* Hero Section */}
 
           <div className="bg-card border-b border-border w-full">
-            <div className="mx-auto max-w-7xl px-3 sm:px-4 pt-0 sm:pt-4 pb-4 sm:pb-10">
+            <div className="mx-auto max-w-7xl px-3 sm:px-4 pt-3 sm:pt-5 pb-4 sm:pb-10">
               {/* Combined Hero Section: image + product info inside a single wrapper */}
               <div className="flex flex-col lg:flex-row items-start gap-3 sm:gap-8 px-0 sm:px-4">
                 <div className="w-full lg:w-1/2">
-                    <div className="bg-background rounded-sm overflow-hidden shadow-lg">
-                      <div className="w-full max-w-full mx-auto aspect-[4/3] sm:aspect-square sm:max-w-[380px] sm:max-h-[380px] md:max-w-[440px] md:max-h-[440px] rounded-lg overflow-hidden bg-background shadow-lg">
+                  <div className="mb-2 sm:mb-3 flex justify-start">
+                    <BackButton
+                      label="Back to Marketplace"
+                      fallbackUrl="/marketplace?displayProducts=true"
+                      className="py-0 sm:py-1"
+                    />
+                  </div>
+                  <div className="bg-background rounded-sm overflow-hidden shadow-lg">
+                    <div className="w-full max-w-full mx-auto aspect-[4/3] sm:aspect-square sm:max-w-[380px] sm:max-h-[380px] md:max-w-[440px] md:max-h-[440px] rounded-lg overflow-hidden bg-background shadow-lg">
                         <ImageSlider
                           urls={validUrls}
                           selectedIndex={selectedImageIndex}
