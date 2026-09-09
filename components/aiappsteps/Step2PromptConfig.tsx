@@ -628,11 +628,18 @@ const Step2PromptConfig: React.FC<Props> = ({
                     key={i}
                     type="button"
                     onClick={() => {
-                      const updated = active
-                        ? curArr.filter((x) => x !== opt)
-                        : allowMultiple
-                          ? [...curArr, opt]
-                          : [opt];
+                      // Only genuinely multi-value settings (allowMultiple) should ever
+                      // be stored as an array — a single-select must store the bare
+                      // scalar value, matching ModelSettings.tsx's shape, since every
+                      // downstream consumer (provider clients, Replicate/Fal.ai schemas)
+                      // expects e.g. output_format/aspect_ratio as a plain string.
+                      const updated = allowMultiple
+                        ? active
+                          ? curArr.filter((x) => x !== opt)
+                          : [...curArr, opt]
+                        : active
+                          ? null
+                          : opt;
                       setFormData((p: any) => ({
                         ...p,
                         settings: { ...p.settings, [name]: updated },
