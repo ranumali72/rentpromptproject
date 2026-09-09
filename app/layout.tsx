@@ -22,6 +22,7 @@ const ConsentGatedScripts = dynamic(() => import("@/components/consent/ConsentGa
 const CookieConsentBanner = dynamic(() => import("@/components/consent/CookieConsentBanner"), { ssr: false });
 import GoogleOneTap from "@/components/Auth/GoogleOneTap";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
+import { CHUNK_RECOVERY_SCRIPT } from "@/app/chunk-recovery";
 
 const metadataBaseUrl =
   process.env.SERVER_ENV === "prod"
@@ -123,6 +124,14 @@ export default function RootLayout({
   return (
     <html lang="en" className="no-scrollbar">
       <head>
+        {/* ── Stale-deploy chunk recovery — FIRST thing in <head>, deliberately.
+            Must be installed before any /_next/static bundle starts loading so
+            it can catch a 404'd chunk's resource error, which never reaches
+            app/error.tsx (that boundary ships inside the bundle that failed).
+            See app/chunk-recovery.ts for the full rationale and the reload
+            guards. ── */}
+        <script dangerouslySetInnerHTML={{ __html: CHUNK_RECOVERY_SCRIPT }} />
+
         {/* ── Critical inline styles — applied before ANY external CSS or JS loads.
             1. Dark background + text: prevents white-background FOUC.
             2. CSS variables (--border, --input, --background): Tailwind uses
