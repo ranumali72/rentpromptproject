@@ -56,25 +56,24 @@ export default function DetailPageSkeleton({ variant }: DetailPageSkeletonProps)
             : "flex flex-col pt-16 md:pt-20 mx-auto max-w-7xl overflow-hidden"
         }
       >
-        {isProduct && (
-          <div className="px-4 sm:px-6 py-3">
-            <Shimmer className="h-[42px] w-[52px] rounded-lg" />
-          </div>
-        )}
-
         <div className="min-h-screen bg-background">
           {/* Hero section */}
           <div className="bg-card border-b border-border w-full">
             <div
               className={
                 isProduct
-                  ? "mx-auto max-w-7xl px-4 sm:px-6 pb-10"
+                  ? "mx-auto max-w-7xl px-4 sm:px-6 pt-3 sm:pt-5 pb-10"
                   : "mx-auto max-w-7xl px-4 py-8 md:py-10 lg:pl-14 lg:pr-8"
               }
             >
               <div className="flex flex-col lg:flex-row items-start gap-6 sm:gap-8 px-0 sm:px-4">
                 {/* Left: main image (+ thumbnails on product) */}
                 <div className="w-full lg:w-1/2">
+                  {isProduct && (
+                    <div className="mb-2 sm:mb-3 flex justify-start">
+                      <Shimmer className="h-[28px] w-[140px] rounded-md" />
+                    </div>
+                  )}
                   <Shimmer className="w-full h-[280px] sm:h-[380px] md:h-[440px] rounded-lg" />
                   {isProduct && (
                     <div className="flex gap-3 mt-2">

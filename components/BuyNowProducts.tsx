@@ -29,6 +29,7 @@ interface BuyNowProductsProps {
   size?: BuyNowButtonSize;
   className?: string;
   icon?: Boolean;
+  mobileLabel?: React.ReactNode;
 }
 interface Product {
   price?: number;
@@ -58,6 +59,7 @@ const BuyNowProducts = ({
   size = "lg",
   className,
   icon,
+  mobileLabel,
 }: BuyNowProductsProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isGuestModalOpen, setIsGuestModalOpen] = useState(false);
@@ -210,7 +212,7 @@ const BuyNowProducts = ({
           } ${className ?? ""}`}
       >
         {/* {icon && <ShoppingCart className="w-4 h-4" />} */}
-        <span className="relative z-10 flex items-center gap-2">Buy Now</span>
+        <span className="relative z-10 flex items-center gap-2">{mobileLabel || "Buy Now"}</span>
         {/* <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> */}
       </button>
 
