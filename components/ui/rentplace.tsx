@@ -1943,6 +1943,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "bundles" })}
+                  compactPriceBadge={true}
                 />
 
                 <ProductReelExplore
@@ -2099,6 +2100,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   title={currentProductTitle}
                   user={user}
                   component="marketplace"
+                  compactPriceBadge={tab === "bundles"}
                 />
               </div>
             )}
