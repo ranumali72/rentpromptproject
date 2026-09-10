@@ -52,8 +52,7 @@ function EndpointDetail({ endpoint, recentErrors }: { endpoint: EndpointHealthRo
         />
         <StatTile
           label="Class budget"
-          value={endpoint.class}
-          capitalize
+          value={DOMAIN_LABELS[endpoint.class] ?? endpoint.class}
           info="Which latency/error-rate bar this route is judged against — a payment endpoint and a plain read have different budgets, since a slow payment matters more than a slow listing page."
         />
       </div>
