@@ -2,10 +2,11 @@ import NextAuth from 'next-auth';
 import GoogleProvider from 'next-auth/providers/google';
 import GitHubProvider from 'next-auth/providers/github';
 import axios from 'axios';
+import { withPagesObservability } from '@/lib/observability/withObservability';
 
 // Authentication options
 // Wrapper to access request cookies
-export default async function auth(req: any, res: any) {
+async function auth(req: any, res: any) {
   const referralCode = req.cookies.referralCode || req.cookies?.get?.('referralCode') || '';
 
   return await NextAuth(req, res, {
@@ -132,3 +133,5 @@ export default async function auth(req: any, res: any) {
     },
   });
 }
+
+export default withPagesObservability(auth, '/api/auth/[...nextauth]')

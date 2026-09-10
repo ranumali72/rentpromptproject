@@ -19,6 +19,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { HealthStatusBadge } from './HealthStatusBadge'
+import { KpiTile, KpiTileSkeleton } from './KpiTile'
 import { timeAgo } from './timeAgo'
 import { useFilterChangeSkeleton } from '@/app/hooks/use-filter-change-skeleton'
 import { useHealthTasks, useHealthJobLog, type TaskQueueRow, type JobLogRow, type JobLogStatus } from '@/app/hooks/use-health-tasks'
@@ -31,23 +32,10 @@ const QUEUE_LABELS: Record<string, string> = {
   default: 'Default',
 }
 
-/** Mirrors the top KPI tiles' layout — label + icon-circle row above a value — so the loading state reads as these exact tiles loading. */
-function KpiTileSkeleton() {
-  return (
-    <div className="rounded-xl border bg-card/50 p-4 shadow-sm">
-      <div className="flex items-center justify-between mb-1.5">
-        <Skeleton className="h-3.5 w-16" />
-        <Skeleton className="h-6 w-6 rounded-full" />
-      </div>
-      <Skeleton className="h-7 w-12" />
-    </div>
-  )
-}
-
 /** Mirrors QueueCard's layout — title/badge row, the 4-column pending/running/done/failed grid, and the footer line — so the loading state reads as these exact cards loading. */
 function QueueCardSkeleton() {
   return (
-    <div className="rounded-xl border bg-card/50 p-4 shadow-sm space-y-3">
+    <div className="rounded border bg-card/50 p-4 space-y-3">
       <div className="flex items-center justify-between">
         <Skeleton className="h-4 w-28" />
         <Skeleton className="h-5 w-16 rounded-full" />
@@ -75,22 +63,22 @@ function QueueCard({ queue }: { queue: TaskQueueRow }) {
   return (
     <div
       className={cn(
-        'rounded-xl border bg-card/50 p-4 shadow-sm space-y-3 transition-colors',
+        'rounded border bg-card/50 p-4 space-y-3 transition-colors',
         state === 'unhealthy' && 'border-status-danger/30 bg-status-danger/5',
         state === 'degraded' && 'border-status-warning/30 bg-status-warning/5',
       )}
     >
       <div className="flex items-center justify-between">
-        <h4 className="text-sm font-medium text-secondary-foreground">{QUEUE_LABELS[queue.queue] ?? queue.queue}</h4>
+        <h4 className="text-sm font-medium text-foreground">{QUEUE_LABELS[queue.queue] ?? queue.queue}</h4>
         <HealthStatusBadge state={state} size="sm" />
       </div>
       <div className="grid grid-cols-4 gap-2 text-center">
         <div>
-          <p className="text-lg font-bold tabular-nums text-secondary-foreground">{queue.pending}</p>
+          <p className="text-lg font-bold tabular-nums text-foreground">{queue.pending}</p>
           <p className="text-[10px] text-muted-foreground">pending</p>
         </div>
         <div>
-          <p className="text-lg font-bold tabular-nums text-status-info">{queue.processing}</p>
+          <p className="text-lg font-bold tabular-nums text-muted-foreground">{queue.processing}</p>
           <p className="text-[10px] text-muted-foreground">running</p>
         </div>
         <div>
@@ -98,14 +86,14 @@ function QueueCard({ queue }: { queue: TaskQueueRow }) {
           <p className="text-[10px] text-muted-foreground">done</p>
         </div>
         <div>
-          <p className={cn('text-lg font-bold tabular-nums', queue.failed > 0 ? 'text-status-danger' : 'text-secondary-foreground')}>
+          <p className={cn('text-lg font-bold tabular-nums', queue.failed > 0 ? 'text-status-danger' : 'text-foreground')}>
             {queue.failed}
           </p>
           <p className="text-[10px] text-muted-foreground">failed</p>
         </div>
       </div>
       {queue.stuck > 0 && (
-        <p className="flex items-start gap-1.5 text-[11px] text-status-danger bg-status-danger/5 border border-status-danger/20 rounded-lg px-2.5 py-1.5">
+        <p className="flex items-start gap-1.5 text-[11px] text-status-danger bg-status-danger/5 border border-status-danger/20 rounded px-2.5 py-1.5">
           <AlertTriangle className="h-3 w-3 shrink-0 mt-0.5" />
           <span className="min-w-0 flex-1 break-words">
             {queue.stuck} job{queue.stuck === 1 ? '' : 's'} stuck processing for over 30 minutes
@@ -129,10 +117,29 @@ const JOB_STATUS_OPTIONS: Array<{ value: JobLogStatus; label: string }> = [
 
 const JOB_STATUS_STYLE: Record<JobLogStatus | 'stuck', { icon: typeof CheckCircle2; className: string }> = {
   pending: { icon: Layers, className: 'text-muted-foreground' },
-  processing: { icon: Loader2, className: 'text-status-info' },
+  processing: { icon: Loader2, className: 'text-muted-foreground' },
   succeeded: { icon: CheckCircle2, className: 'text-status-success' },
   failed: { icon: XCircle, className: 'text-status-danger' },
   stuck: { icon: AlertTriangle, className: 'text-status-danger' },
+}
+
+/** Best-effort one-line summary of an arbitrary error payload — never assumes a shape beyond trying `.message`. */
+function attemptErrorMessage(error: unknown): string {
+  if (error == null) return '(no error payload recorded)'
+  if (typeof error === 'string') return error
+  if (typeof error === 'object' && typeof (error as { message?: unknown }).message === 'string') {
+    return (error as { message: string }).message
+  }
+  return 'Failed (no message recorded)'
+}
+
+/** Wall-clock duration between two ISO timestamps, compact form (e.g. "45m", "2h 10m"). */
+function durationBetween(fromIso: string, toIso: string): string {
+  const ms = Math.max(0, Date.parse(toIso) - Date.parse(fromIso))
+  const minutes = Math.floor(ms / 60_000)
+  if (minutes < 60) return `${minutes}m`
+  const hours = Math.floor(minutes / 60)
+  return `${hours}h ${minutes % 60}m`
 }
 
 /**
@@ -141,6 +148,10 @@ const JOB_STATUS_STYLE: Record<JobLogStatus | 'stuck', { icon: typeof CheckCircl
  * the task itself threw is preserved as-is (arbitrary JSON), so this
  * renders it pretty-printed with a copy button rather than assuming a
  * particular structure beyond trying `.message` for the one-line summary.
+ *
+ * Also carries `input` (what the job was invoked with) and `attempts` (every
+ * PAST try's outcome) — the actual answer to "why is this stuck / why does
+ * it keep failing," not just the current state.
  */
 function JobRow({ job }: { job: JobLogRow }) {
   const [open, setOpen] = useState(false)
@@ -160,12 +171,12 @@ function JobRow({ job }: { job: JobLogRow }) {
   }
 
   return (
-    <li className="rounded-lg border bg-card/50 overflow-hidden transition-colors">
+    <li className="overflow-hidden transition-colors">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="w-full flex items-center justify-between gap-3 px-2.5 py-2 text-left text-xs hover:bg-muted/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        className="w-full flex items-center justify-between gap-3 py-2 text-left text-xs rounded hover:bg-muted/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
         <div className="flex items-center gap-2 min-w-0">
           {open ? (
@@ -175,7 +186,7 @@ function JobRow({ job }: { job: JobLogRow }) {
           )}
           <Icon className={cn('h-3.5 w-3.5 shrink-0', className, job.status === 'processing' && 'animate-spin')} aria-hidden="true" />
           <div className="min-w-0">
-            <p className="font-medium text-secondary-foreground truncate">
+            <p className="font-medium text-foreground truncate">
               {job.taskSlug || '(no task slug)'}
               <span className="text-muted-foreground font-normal"> · {QUEUE_LABELS[job.queue] ?? job.queue}</span>
             </p>
@@ -193,31 +204,59 @@ function JobRow({ job }: { job: JobLogRow }) {
       </button>
 
       {open && (
-        <div className="border-t px-3 py-3 space-y-3 bg-muted/10 text-xs">
+        <div className="rounded px-3 py-3 mb-1 space-y-3 bg-muted/10 text-xs">
           <div className="grid grid-cols-2 gap-x-4 gap-y-2">
             <div>
               <p className="text-[10px] text-muted-foreground mb-0.5">Status</p>
-              <p className="text-secondary-foreground capitalize">{job.stuck ? 'Stuck (processing > 30m)' : job.status}</p>
+              <p className="text-foreground capitalize">{job.stuck ? 'Stuck (processing > 30m)' : job.status}</p>
             </div>
             <div>
               <p className="text-[10px] text-muted-foreground mb-0.5">Attempts</p>
-              <p className="text-secondary-foreground">{job.totalTried}</p>
+              <p className="text-foreground">{job.totalTried}</p>
             </div>
             <div>
               <p className="text-[10px] text-muted-foreground mb-0.5">Created</p>
-              <p className="text-secondary-foreground">{new Date(job.createdAt).toLocaleString()}</p>
+              <p className="text-foreground">{new Date(job.createdAt).toLocaleString()}</p>
             </div>
             <div>
               <p className="text-[10px] text-muted-foreground mb-0.5">{job.completedAt ? 'Completed' : 'Last updated'}</p>
-              <p className="text-secondary-foreground">{new Date(job.completedAt ?? job.updatedAt).toLocaleString()}</p>
+              <p className="text-foreground">{new Date(job.completedAt ?? job.updatedAt).toLocaleString()}</p>
             </div>
             {job.waitUntil && (
               <div>
                 <p className="text-[10px] text-muted-foreground mb-0.5">Scheduled for</p>
-                <p className="text-secondary-foreground">{new Date(job.waitUntil).toLocaleString()}</p>
+                <p className="text-foreground">{new Date(job.waitUntil).toLocaleString()}</p>
               </div>
             )}
           </div>
+
+          {job.stuck && (
+            <div className="rounded border border-status-danger/30 bg-status-danger/5 px-3 py-2.5 text-[11px] text-foreground space-y-1">
+              <p className="font-medium text-status-danger flex items-center gap-1.5">
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                Running for {durationBetween(job.updatedAt, new Date().toISOString())} with no result
+              </p>
+              <p className="text-muted-foreground">
+                Payload's Jobs Queue doesn't record progress within a single attempt — there's nothing more specific
+                than "still processing" available. Most likely: the worker process handling it crashed or restarted
+                without marking it failed, or it's waiting on a call to a dependency that never times out.
+                {(job.attempts?.length ?? 0) > 0
+                  ? ' Check whether the attempt history below shows the same failure repeating — that points at a real bug in the task, not a one-off crash.'
+                  : ' This is its first attempt — no prior tries to compare against yet.'}
+              </p>
+            </div>
+          )}
+
+          {job.input !== undefined && job.input !== null && (
+            <div>
+              <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground mb-1">
+                Input
+              </p>
+              <pre className="text-[10px] text-foreground bg-card border rounded p-2 max-h-32 overflow-auto whitespace-pre-wrap break-words">
+                {JSON.stringify(job.input, null, 2)}
+              </pre>
+            </div>
+          )}
 
           {job.error !== undefined && (
             <div>
@@ -226,14 +265,50 @@ function JobRow({ job }: { job: JobLogRow }) {
                 <button
                   type="button"
                   onClick={handleCopyError}
-                  className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-secondary-foreground transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   {copied ? <Check className="h-3 w-3 text-status-success" /> : <Copy className="h-3 w-3" />} Copy
                 </button>
               </div>
-              <pre className="text-[10px] text-status-danger bg-card border rounded-md p-2 max-h-40 overflow-auto whitespace-pre-wrap break-words">
+              <pre className="text-[10px] text-status-danger bg-card border rounded p-2 max-h-40 overflow-auto whitespace-pre-wrap break-words">
                 {job.error === null ? '(no error payload recorded)' : JSON.stringify(job.error, null, 2)}
               </pre>
+            </div>
+          )}
+
+          {(job.attempts?.length ?? 0) > 0 && (
+            <div>
+              <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground mb-1">
+                Attempt history ({job.attempts.length})
+              </p>
+              <ul className="space-y-1">
+                {job.attempts.map((attempt, i) => (
+                  <li
+                    key={i}
+                    className={cn(
+                      'rounded border px-2 py-1.5',
+                      attempt.state === 'failed' ? 'border-status-danger/20 bg-status-danger/5' : 'border-status-success/20 bg-status-success/5',
+                    )}
+                  >
+                    <div className="flex items-center gap-1.5">
+                      {attempt.state === 'failed' ? (
+                        <XCircle className="h-3 w-3 text-status-danger shrink-0" />
+                      ) : (
+                        <CheckCircle2 className="h-3 w-3 text-status-success shrink-0" />
+                      )}
+                      <span className="text-foreground tabular-nums">
+                        {new Date(attempt.executedAt).toLocaleString()}
+                      </span>
+                      <span className="text-muted-foreground">
+                        · ran {durationBetween(attempt.executedAt, attempt.completedAt)}
+                      </span>
+                    </div>
+                    {attempt.state === 'failed' && (
+                      <p className="text-status-danger mt-0.5 break-words">{attemptErrorMessage(attempt.error)}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
@@ -245,7 +320,7 @@ function JobRow({ job }: { job: JobLogRow }) {
 /** Mirrors JobRow's collapsed layout so the loading state reads as "this exact list is loading," not a generic placeholder. */
 function JobRowSkeleton() {
   return (
-    <li className="flex items-center justify-between gap-3 rounded-lg border bg-card/50 px-2.5 py-2">
+    <li className="flex items-center justify-between gap-3 py-2">
       <div className="flex items-center gap-2 min-w-0 flex-1">
         <Skeleton className="h-3 w-3 rounded-sm shrink-0" />
         <Skeleton className="h-3.5 w-3.5 rounded-full shrink-0" />
@@ -279,7 +354,7 @@ function JobLogSection() {
   const isUpdating = logQuery.isFetching && !logQuery.isLoading && !isFilterChanging
 
   return (
-    <div className="rounded-xl border bg-card p-4 sm:p-6 shadow-sm space-y-3">
+    <div className="rounded border bg-card p-4 sm:p-6 space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground mr-1 flex items-center gap-1.5">
           Recent jobs
@@ -314,7 +389,7 @@ function JobLogSection() {
       </div>
 
       {showLogSkeleton ? (
-        <ul className="space-y-1.5">
+        <ul className="divide-y">
           {[...Array(4)].map((_, i) => (
             <JobRowSkeleton key={i} />
           ))}
@@ -325,7 +400,7 @@ function JobLogSection() {
         <p className="text-xs text-muted-foreground py-2">No jobs match this filter.</p>
       ) : (
         <>
-          <ul className={cn('space-y-1.5 max-h-80 overflow-y-auto transition-opacity', isUpdating && 'opacity-50')}>
+          <ul className={cn('divide-y max-h-80 overflow-y-auto transition-opacity', isUpdating && 'opacity-50')}>
             {logQuery.data.jobs.map((job) => (
               <JobRow key={job.id} job={job} />
             ))}
@@ -347,9 +422,9 @@ export function TasksTab() {
 
   if (isError) {
     return (
-      <div className="rounded-xl border border-status-danger/20 bg-status-danger/5 p-6 text-center space-y-2">
+      <div className="rounded border border-status-danger/20 bg-status-danger/5 p-6 text-center space-y-2">
         <XCircle className="h-6 w-6 text-status-danger mx-auto" />
-        <p className="text-sm font-medium text-secondary-foreground">Could not load task queue health.</p>
+        <p className="text-sm font-medium text-foreground">Could not load task queue health.</p>
         <button onClick={() => refetch()} className="text-xs text-primary hover:underline inline-flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
           <RotateCcw className="h-3 w-3" /> Try again
         </button>
@@ -364,48 +439,40 @@ export function TasksTab() {
           [...Array(4)].map((_, i) => <KpiTileSkeleton key={i} />)
         ) : (
           <>
-            <div className="rounded-xl border bg-card/50 p-4 shadow-sm">
-              <div className="flex items-center justify-between mb-1.5">
-                <p className="text-xs font-medium text-muted-foreground">Overall</p>
-                <div className="p-1.5 rounded-full bg-status-info/10 text-status-info">
-                  <ListChecks className="h-3.5 w-3.5" />
-                </div>
-              </div>
-              <HealthStatusBadge state={data.state} size="md" />
-            </div>
-            <div className="rounded-xl border bg-card/50 p-4 shadow-sm">
-              <div className="flex items-center justify-between mb-1.5">
-                <p className="text-xs font-medium text-muted-foreground">Running now</p>
-                <div className="p-1.5 rounded-full bg-status-info/10 text-status-info">
-                  <Clock className="h-3.5 w-3.5" />
-                </div>
-              </div>
-              <h2 className="text-2xl font-bold text-secondary-foreground tabular-nums">{data.totals.processing}</h2>
-            </div>
-            <div className="rounded-xl border bg-card/50 p-4 shadow-sm">
-              <div className="flex items-center justify-between mb-1.5">
-                <p className="text-xs font-medium text-muted-foreground">Pending</p>
-                <div className="p-1.5 rounded-full bg-muted text-muted-foreground">
-                  <Layers className="h-3.5 w-3.5" />
-                </div>
-              </div>
-              <h2 className="text-2xl font-bold text-secondary-foreground tabular-nums">{data.totals.pending}</h2>
-            </div>
-            <div className="rounded-xl border bg-card/50 p-4 shadow-sm">
-              <div className="flex items-center justify-between mb-1.5">
-                <p className="text-xs font-medium text-muted-foreground">Failed (sampled)</p>
-                <div className={cn('p-1.5 rounded-full', data.totals.failed > 0 ? 'bg-status-danger/10 text-status-danger' : 'bg-status-success/10 text-status-success')}>
-                  {data.totals.failed > 0 ? <XCircle className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
-                </div>
-              </div>
-              <h2 className="text-2xl font-bold text-secondary-foreground tabular-nums">{data.totals.failed}</h2>
-            </div>
+            <KpiTile
+              label="Overall"
+              icon={ListChecks}
+              color="bg-muted text-muted-foreground"
+              content={<HealthStatusBadge state={data.state} size="md" />}
+              info="Unhealthy means a job is stuck processing for over 30 minutes — a real problem, since a wedged job silently stops doing its work with no error anywhere to notice. Degraded just means some recent attempts failed while the queue keeps moving."
+            />
+            <KpiTile
+              label="Running now"
+              value={data.totals.processing}
+              icon={Clock}
+              color="bg-muted text-muted-foreground"
+              info="Jobs actively processing right now, summed across every queue's sampled records."
+            />
+            <KpiTile
+              label="Pending"
+              value={data.totals.pending}
+              icon={Layers}
+              color="bg-muted text-muted-foreground"
+              info="Jobs queued and waiting to run. A high number alone isn't necessarily a problem — check whether it's actually moving (Running now) or stuck."
+            />
+            <KpiTile
+              label="Failed (sampled)"
+              value={data.totals.failed}
+              icon={data.totals.failed > 0 ? XCircle : CheckCircle2}
+              color={data.totals.failed > 0 ? 'bg-status-danger/10 text-status-danger' : 'bg-status-success/10 text-status-success'}
+              info="Failed jobs within each queue's most recently updated 300 records (see the note below) — a sample of recent activity, not full lifetime history. Expand a row in the log below to see the actual error."
+            />
           </>
         )}
       </div>
 
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold text-secondary-foreground px-1">Queues</h3>
+        <h3 className="text-sm font-semibold text-foreground px-1">Queues</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {isLoading || !data
             ? [...Array(4)].map((_, i) => <QueueCardSkeleton key={i} />)

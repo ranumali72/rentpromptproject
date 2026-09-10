@@ -1,12 +1,13 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { setAuthCookie, buildUserResponseData } from "@/lib/authCookie";
 import { createIpRateLimiter, getClientIp } from "@/lib/ipRateLimit";
+import { withPagesObservability } from "@/lib/observability/withObservability";
 
 const PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL!;
 
 const isLoginRateLimited = createIpRateLimiter(20, 5 * 60_000);
 
-export default async function handler(
+async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
@@ -126,3 +127,5 @@ export default async function handler(
     });
   }
 }
+
+export default withPagesObservability(handler, "/api/auth/login")

@@ -78,21 +78,21 @@ export function HealthBanner({
   const worst = worstOf(candidates)
 
   const config: Record<Severity, { icon: typeof CheckCircle2; className: string }> = {
-    critical: { icon: AlertOctagon, className: 'border-status-danger/30 bg-status-danger/5 text-status-danger' },
+    critical: { icon: AlertOctagon, className: 'border-status-danger/30 bg-status-danger/10 text-status-danger shadow-sm shadow-status-danger/5 backdrop-blur-md' },
     warning: {
       icon: AlertTriangle,
-      className: 'border-status-warning/30 bg-status-warning/5 text-status-warning',
+      className: 'border-status-warning/30 bg-status-warning/10 text-status-warning shadow-sm shadow-status-warning/5 backdrop-blur-md',
     },
     ok: {
       icon: CheckCircle2,
-      className: 'border-status-success/30 bg-status-success/5 text-status-success',
+      className: 'border-status-success/30 bg-status-success/10 text-status-success shadow-sm shadow-status-success/5 backdrop-blur-md',
     },
   }
   const { icon: Icon, className } = config[worst.severity]
 
   return (
-    <div className={cn('flex items-start gap-3 rounded-xl border px-4 py-3', className)}>
-      <Icon className="h-4 w-4 shrink-0 mt-0.5" />
+    <div className={cn('flex items-center gap-3.5 rounded-xl border px-5 py-4 transition-all duration-300 ease-in-out', className)}>
+      <Icon className="h-5 w-5 shrink-0" />
       {/* min-w-0 is load-bearing: a flex child defaults to min-width:auto, which
           refuses to shrink below its content and pushes the text past the
           container instead of wrapping. break-words handles route names and

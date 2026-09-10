@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import axios from 'axios'
+import { HEALTH_POLL_INTERVAL_MS } from '@/components/dashboard/analytics/health/healthRange'
 
 const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
 
@@ -20,6 +21,8 @@ export interface ErrorGroupRow {
   status: number
   errorType: string
   message: string
+  /** Sanitized, up to 20 frames — from this group's most recent occurrence. Undefined when the handler caught its own failure and there was no real Error to take a stack from. */
+  stack?: string
   timedOut: boolean
   count: number
   firstSeenAt: string
@@ -61,7 +64,7 @@ export const useHealthErrors = (
       })
       return data
     },
-    { retry: false, refetchInterval: 30_000 },
+    { retry: false, refetchInterval: HEALTH_POLL_INTERVAL_MS },
   )
 }
 

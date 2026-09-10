@@ -12,6 +12,9 @@ import { DependencyTable } from './DependencyTable'
 import { DependencyPanel } from './DependencyPanel'
 import { EndpointHealthTable } from './EndpointHealthTable'
 import { RecentErrorsList } from './RecentErrorsList'
+import { RecentSlowRequestsList } from './RecentSlowRequestsList'
+import { HealthActionItems } from './HealthActionItems'
+import { MetricInfo } from './MetricInfo'
 
 /**
  * The Health sub-tab: request traffic, latency, dependency history, and
@@ -20,11 +23,7 @@ import { RecentErrorsList } from './RecentErrorsList'
  */
 export function HealthOverviewTab({ range }: { range: HealthRange }) {
   const [selectedDomain, setSelectedDomain] = useState<string | null>(null)
-  // Independent from the tab-wide `range` above — see the comment on
-  // DependencyRangePills in DependencyTable.tsx for why: useHealthMetrics
-  // can't go past 7d, but dependency history genuinely supports 30d, and
-  // tying the two together would make that permanently unreachable.
-  const [dependencyRange, setDependencyRange] = useState<DependencyHistoryRange>('24h')
+
   const endpointsRef = useRef<HTMLDivElement>(null)
 
   // Selecting a domain filters the Endpoints table well below the fold — with
@@ -41,22 +40,22 @@ export function HealthOverviewTab({ range }: { range: HealthRange }) {
   }
 
   const { data, isLoading, isError, error, dataUpdatedAt, refetch, isFetching } = useHealthMetrics(range)
-  const dependenciesQuery = useHealthDependencies(dependencyRange)
+  const dependenciesQuery = useHealthDependencies(range as DependencyHistoryRange)
   // True right after the shared range filter changes, until this settles —
   // renders the KPI row, trend chart, and endpoint table as skeletons
   // instead of quietly revalidating the previous range's numbers underneath
   // a spinner. Deliberately excludes dependenciesQuery — that section has
   // its own independent range control and its own skeleton trigger below.
   const isFilterChanging = useFilterChangeSkeleton(range, isFetching)
-  const isDependencyRangeChanging = useFilterChangeSkeleton(dependencyRange, dependenciesQuery.isFetching)
+
 
   const isForbidden = (error as any)?.response?.status === 403
 
   if (isError) {
     return (
-      <div className="rounded-xl border border-status-danger/20 bg-status-danger/5 p-6 text-center space-y-2">
+      <div className="rounded-xl border border-status-danger/30 bg-status-danger/10 p-6 text-center space-y-2 shadow-sm shadow-status-danger/5 backdrop-blur-md">
         <AlertTriangle className="h-6 w-6 text-status-danger mx-auto" />
-        <p className="text-sm font-medium text-secondary-foreground">
+        <p className="text-sm font-medium text-foreground">
           {isForbidden ? 'Admin access required.' : 'Could not load health data.'}
         </p>
         {!isForbidden && (
@@ -74,22 +73,30 @@ export function HealthOverviewTab({ range }: { range: HealthRange }) {
   const redisNote = data && data.timeseries.length === 0 && range !== '1h'
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+    <div className="space-y-8">
+      <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/30 w-fit px-3 py-1.5 rounded-full border border-border/50">
         <Clock className="h-3.5 w-3.5" />
         {dataUpdatedAt ? <span>Updated {new Date(dataUpdatedAt).toLocaleTimeString()}</span> : 'Loading…'}
       </div>
 
       <HealthKpiRow data={data} isLoading={isLoading || isFilterChanging} />
 
-      <div className="space-y-3">
+      {!isLoading && !isFilterChanging && <HealthActionItems data={data} />}
+
+      <div className="space-y-4">
         <div className="flex items-center justify-between gap-2 px-1">
-          <h3 className="text-sm font-semibold text-secondary-foreground">Service status</h3>
+          <h3 className="text-base font-semibold text-foreground flex items-center gap-1.5">
+            Service status
+            <MetricInfo label="Service status">
+              Endpoints grouped by platform area (Identity, Commerce, AI Runtime, …), each card showing its worst
+              endpoint's state. Click a domain to filter the endpoint table below to just that area.
+            </MetricInfo>
+          </h3>
           {selectedDomain && (
             <button
               type="button"
               onClick={() => handleSelectDomain(null)}
-              className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-medium text-primary hover:bg-primary/15"
+              className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-medium text-primary hover:bg-primary/15 transition-colors"
             >
               Filtering endpoints by {DOMAIN_LABELS[selectedDomain] ?? selectedDomain}
               <X className="h-3 w-3" />
@@ -106,39 +113,56 @@ export function HealthOverviewTab({ range }: { range: HealthRange }) {
       <HealthTrendChart data={data?.timeseries} range={range} isLoading={isLoading || isFilterChanging} />
 
       {redisNote && (
-        <div className="rounded-lg border border-status-warning/20 bg-status-warning/5 px-4 py-3 text-xs text-status-warning flex items-start gap-2">
-          <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-          <span className="min-w-0 flex-1 break-words">
+        <div className="rounded-xl border border-status-warning/30 bg-status-warning/10 px-5 py-4 text-xs text-status-warning flex items-start gap-3 shadow-sm shadow-status-warning/5 backdrop-blur-md">
+          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+          <span className="min-w-0 flex-1 break-words leading-relaxed">
             No historical data for this range. This usually means Redis — the rollup job's only data
-            source — isn't reachable. Check the <code className="font-mono">redisSink</code> field on{' '}
-            <code className="font-mono">GET /api/health</code>, or switch to "Last hour" for live data.
+            source — isn't reachable. Check the <code className="font-mono bg-status-warning/20 px-1 rounded">redisSink</code> field on{' '}
+            <code className="font-mono bg-status-warning/20 px-1 rounded">GET /api/health</code>, or switch to "Last hour" for live data.
           </span>
         </div>
       )}
 
       <DependencyTable
         data={dependenciesQuery.data}
-        isLoading={dependenciesQuery.isLoading || isDependencyRangeChanging}
-        range={dependencyRange}
-        onRangeChange={setDependencyRange}
+        isLoading={dependenciesQuery.isLoading || isFilterChanging}
+        range={range as DependencyHistoryRange}
       />
 
       <DependencyPanel providers={data?.providers} isLoading={isLoading || isFilterChanging} range={range} />
 
-      <div ref={endpointsRef} className="scroll-mt-4">
+      <div ref={endpointsRef} className="scroll-mt-6">
         <EndpointHealthTable
           endpoints={data?.endpoints}
           recentErrors={data?.recentErrors ?? []}
           isLoading={isLoading || isFilterChanging}
           domainFilter={selectedDomain}
+          onDomainFilterChange={handleSelectDomain}
         />
       </div>
 
-      <div className="rounded-xl border bg-card p-4 sm:p-6 shadow-sm">
-        <h3 className="text-sm font-semibold text-secondary-foreground mb-3">
-          Recent errors {data?.recentErrors?.length ? `(${data.recentErrors.length})` : ''}
-        </h3>
-        <RecentErrorsList errors={data?.recentErrors ?? []} />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <div className="rounded-xl border bg-card/40 backdrop-blur-md shadow-sm p-5 sm:p-6">
+          <h3 className="text-base font-semibold text-foreground mb-4 flex items-center gap-1.5">
+            Recent errors {data?.recentErrors?.length ? `(${data.recentErrors.length})` : ''}
+            <MetricInfo label="Recent errors">
+              The most recent individual error events across every endpoint in this range — a live feed, not grouped.
+              For deduplicated, resolvable error groups with full debug detail, see the Errors tab.
+            </MetricInfo>
+          </h3>
+          <RecentErrorsList errors={data?.recentErrors ?? []} />
+        </div>
+
+        <div className="rounded-xl border bg-card/40 backdrop-blur-md shadow-sm p-5 sm:p-6">
+          <h3 className="text-base font-semibold text-foreground mb-4 flex items-center gap-1.5">
+            Recent slow requests {data?.recentSlowRequests?.length ? `(${data.recentSlowRequests.length})` : ''}
+            <MetricInfo label="Recent slow requests">
+              The most recent individual requests that exceeded their latency budget. 
+              Useful for debugging exactly when and why an endpoint became degraded.
+            </MetricInfo>
+          </h3>
+          <RecentSlowRequestsList requests={data?.recentSlowRequests ?? []} />
+        </div>
       </div>
     </div>
   )

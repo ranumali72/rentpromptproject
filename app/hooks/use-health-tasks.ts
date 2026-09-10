@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import axios from 'axios'
+import { HEALTH_POLL_INTERVAL_MS } from '@/components/dashboard/analytics/health/healthRange'
 
 const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
 
@@ -31,11 +32,19 @@ export const useHealthTasks = () => {
       const { data } = await axios.get(`${API_URL}/api/health-tasks`, { withCredentials: true })
       return data
     },
-    { retry: false, refetchInterval: 30_000 },
+    { retry: false, refetchInterval: HEALTH_POLL_INTERVAL_MS },
   )
 }
 
 export type JobLogStatus = 'pending' | 'processing' | 'succeeded' | 'failed'
+
+export interface JobAttempt {
+  taskSlug?: string
+  executedAt: string
+  completedAt: string
+  state: 'failed' | 'succeeded'
+  error?: unknown
+}
 
 export interface JobLogRow {
   id: string
@@ -52,6 +61,10 @@ export interface JobLogRow {
   errorMessage?: string
   /** The raw error Payload's Jobs Queue recorded — whatever shape the task itself threw. Only present when status is 'failed'. */
   error?: unknown
+  /** What this job was invoked with. */
+  input?: unknown
+  /** Every PAST attempt's outcome, newest first — empty for a job still on its first, unfinished try. */
+  attempts: JobAttempt[]
 }
 
 export interface JobLogResponse {

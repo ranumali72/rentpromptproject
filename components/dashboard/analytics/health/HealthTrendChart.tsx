@@ -10,6 +10,7 @@ import {
   YAxis,
 } from 'recharts'
 import { Skeleton } from '@/components/ui/skeleton'
+import { MetricInfo } from './MetricInfo'
 import type { TimeseriesPoint } from '@/app/hooks/use-health-metrics'
 
 function formatBucketLabel(iso: string, range: string): string {
@@ -23,7 +24,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null
   const point = payload[0]?.payload
   return (
-    <div className="bg-popover border text-popover-foreground shadow-md rounded-lg p-3 text-sm space-y-1">
+    <div className="bg-popover border text-popover-foreground rounded p-3 text-sm space-y-1">
       <p className="font-semibold">{label}</p>
       <div className="flex items-center gap-2">
         <span className="text-muted-foreground">Requests:</span>
@@ -54,7 +55,7 @@ export function HealthTrendChart({
 }) {
   if (isLoading || !data) {
     return (
-      <div className="w-full rounded-xl border bg-card p-4 sm:p-6 shadow-sm">
+      <div className="w-full rounded border bg-card p-4 sm:p-6">
         <div className="flex items-center justify-between mb-4">
           <Skeleton className="h-4 w-48" />
           <div className="flex items-center gap-3">
@@ -62,7 +63,7 @@ export function HealthTrendChart({
             <Skeleton className="h-3 w-16" />
           </div>
         </div>
-        <Skeleton className="h-[260px] w-full rounded-lg" />
+        <Skeleton className="h-[260px] w-full rounded" />
       </div>
     )
   }
@@ -71,9 +72,16 @@ export function HealthTrendChart({
   const hasTraffic = chartData.some((d) => d.requestCount > 0)
 
   return (
-    <div className="w-full rounded-xl border bg-card p-4 sm:p-6 shadow-sm">
+    <div className="w-full rounded border bg-card p-4 sm:p-6">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-semibold text-secondary-foreground">Request volume &amp; error rate</h3>
+        <h3 className="text-sm font-semibold text-foreground flex items-center gap-1">
+          Request volume &amp; error rate
+          <MetricInfo label="Request volume and error rate">
+            Two lines, two different scales overlaid on one chart: Requests (left axis) is total traffic per bucket;
+            5xx errors (right axis) is server-error count per bucket, always a much smaller number. They don't share
+            a scale — compare shape and timing between them, not the raw heights.
+          </MetricInfo>
+        </h3>
         <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-primary" /> Requests

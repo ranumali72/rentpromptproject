@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import axios from 'axios'
+import { HEALTH_POLL_INTERVAL_MS } from '@/components/dashboard/analytics/health/healthRange'
 
 const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
 
@@ -36,6 +37,8 @@ export interface HealthDeliveryResponse {
   unopened: number
   openRate: number
   medianTimeToOpenMs?: number
+  /** What triggered each notification, sorted by volume descending — same shape as email.byCategory. */
+  byCategory: Array<{ category: string; count: number }>
   email: EmailDeliverySummary
 }
 
@@ -50,7 +53,7 @@ export const useHealthDelivery = (range: DeliveryRange = '24h') => {
       })
       return data
     },
-    { retry: false, refetchInterval: 60_000 },
+    { retry: false, refetchInterval: HEALTH_POLL_INTERVAL_MS },
   )
 }
 
@@ -125,11 +128,14 @@ export interface NotificationLogRow {
   readAt?: string
   recipient?: NotificationLogUser
   sender?: NotificationLogUser
+  /** What triggered this notification (bounty-reward, blog-moderation, referral-signup, …) — "uncategorized" for rows created before this field existed. */
+  category: string
 }
 
 export interface NotificationLogResponse {
   range: string
   read: boolean | null
+  category: string | null
   truncated: boolean
   totalInRange: number
   notifications: NotificationLogRow[]
@@ -139,14 +145,18 @@ export interface NotificationLogResponse {
  * The filterable "recent notifications" list behind `useHealthDelivery`'s
  * in-app aggregate — see GET /api/health-notification-log. Deliberately
  * thinner than useHealthEmailLog: no external provider, no multi-stage
- * pipeline, just who/what/when/read.
+ * pipeline, just who/what/when/read/category.
  */
-export const useHealthNotificationLog = (range: DeliveryRange, filters: { read?: boolean }, enabled = true) => {
+export const useHealthNotificationLog = (
+  range: DeliveryRange,
+  filters: { read?: boolean; category?: string },
+  enabled = true,
+) => {
   return useQuery<NotificationLogResponse>(
-    ['health-notification-log', range, filters.read],
+    ['health-notification-log', range, filters.read, filters.category],
     async () => {
       const { data } = await axios.get(`${API_URL}/api/health-notification-log`, {
-        params: { range, read: filters.read === undefined ? undefined : String(filters.read) },
+        params: { range, read: filters.read === undefined ? undefined : String(filters.read), category: filters.category },
         withCredentials: true,
       })
       return data

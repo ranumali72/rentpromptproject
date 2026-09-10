@@ -1,3 +1,14 @@
+/**
+ * Shared auto-refresh cadence for every health-* query. Was 30s/60s per hook;
+ * measured load from that was already negligible (admin-only, paused whenever
+ * the tab isn't focused, unmounts entirely off this page) — 5 minutes trades
+ * a little live-monitoring immediacy for meaningfully fewer background
+ * requests, on the explicit understanding that the manual refresh button
+ * (HealthDashboard.tsx's handleRefresh) still forces an immediate refetch
+ * any time an admin actually wants the current state, regardless of this timer.
+ */
+export const HEALTH_POLL_INTERVAL_MS = 5 * 60_000
+
 export type HealthDashboardRange = '1h' | '24h' | '7d' | '30d' | 'all'
 
 export type HealthDashboardTab = 'errors' | 'tasks' | 'delivery' | 'health'

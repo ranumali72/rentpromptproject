@@ -102,12 +102,12 @@ const DEPENDENCY_CONFIG: Record<
     className: 'bg-muted text-muted-foreground border-border',
   },
   // "Not checked"/"gathering data" is an epistemic state (we don't know yet),
-  // not a severity — status-info reads as "actively being learned," distinct
-  // from both a real problem (danger/warning) and a deliberate off state.
+  // not a severity — kept neutral like `disabled`, distinct from both a real
+  // problem (danger/warning) and a deliberate off state.
   unknown: {
     label: 'Not checked',
     icon: HelpCircle,
-    className: 'bg-status-info/10 text-status-info border-status-info/20',
+    className: 'bg-muted text-muted-foreground border-muted-foreground/20',
   },
 }
 

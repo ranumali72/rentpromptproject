@@ -40,11 +40,13 @@ export function HealthDashboard() {
   const tasks = useHealthTasks()
   const errors = useHealthErrors('unresolved')
 
-  // Every health-* query polls on its own timer (30s-60s, some sub-lists not
-  // at all — see each hook's own refetchInterval), which is often too slow
-  // when an admin wants to confirm "is this still happening right now." One
-  // button forces every currently-mounted health query to refetch immediately,
-  // regardless of which tab is open.
+  // Every health-* query polls on the shared HEALTH_POLL_INTERVAL_MS (5 min,
+  // healthRange.ts) — deliberately loose, since load was already negligible
+  // and this trades a little live-monitoring immediacy for fewer background
+  // requests. Too slow when an admin actually wants to confirm "is this still
+  // happening right now," which is exactly what this button is for: forces
+  // every currently-mounted health query to refetch immediately, regardless
+  // of which tab is open or how much of the 5 minutes remains.
   const queryClient = useQueryClient()
   const refreshingCount = useIsFetching({ predicate: isHealthQuery })
   const handleRefresh = () => {
@@ -83,28 +85,47 @@ export function HealthDashboard() {
       <HealthBanner health={health.data} dependencies={dependencies.data} tasks={tasks.data} errors={errors.data} />
 
       <Tabs value={tab} onValueChange={handleTabChange} className="space-y-6">
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <TabsList>
-            <TabsTrigger value="errors" className="gap-1.5">
-              <Bug className="h-3.5 w-3.5" /> Errors
-            </TabsTrigger>
-            <TabsTrigger value="tasks" className="gap-1.5">
-              <ListChecks className="h-3.5 w-3.5" /> Tasks
-            </TabsTrigger>
-            <TabsTrigger value="delivery" className="gap-1.5">
-              <Send className="h-3.5 w-3.5" /> Delivery
-            </TabsTrigger>
-            <TabsTrigger value="health" className="gap-1.5">
-              <HeartPulse className="h-3.5 w-3.5" /> Health
-            </TabsTrigger>
-          </TabsList>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-0">
+          <div className="w-full sm:w-auto overflow-x-auto scrollbar-hide -mb-px">
+            <TabsList className="bg-transparent p-0 h-auto gap-6 rounded-none w-max min-w-full justify-start">
+              <TabsTrigger
+                value="errors"
+                className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-1 pb-3 text-sm font-medium text-muted-foreground hover:text-foreground data-[state=active]:text-foreground transition-all duration-200"
+              >
+                <Bug className="h-4 w-4" /> Errors
+              </TabsTrigger>
+              <TabsTrigger
+                value="tasks"
+                className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-1 pb-3 text-sm font-medium text-muted-foreground hover:text-foreground data-[state=active]:text-foreground transition-all duration-200"
+              >
+                <ListChecks className="h-4 w-4" /> Tasks
+              </TabsTrigger>
+              <TabsTrigger
+                value="delivery"
+                className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-1 pb-3 text-sm font-medium text-muted-foreground hover:text-foreground data-[state=active]:text-foreground transition-all duration-200"
+              >
+                <Send className="h-4 w-4" /> Delivery
+              </TabsTrigger>
+              <TabsTrigger
+                value="health"
+                className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-1 pb-3 text-sm font-medium text-muted-foreground hover:text-foreground data-[state=active]:text-foreground transition-all duration-200"
+              >
+                <HeartPulse className="h-4 w-4" /> Health
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 pb-3 sm:pb-0">
             <RangeFilterPills
               value={range}
               onChange={setRange}
               supportedValues={TAB_SUPPORTED_RANGES[tab]}
-              disabledReason={tab === 'tasks' ? 'Tasks shows current queue state, not a time range' : undefined}
+              disabledReason={
+                tab === 'tasks' ? 'Tasks shows current queue state, not a time range' :
+                tab === 'health' ? 'Health metrics require high-res telemetry (retained for 7 days to save space)' :
+                tab === 'delivery' ? 'Delivery logs are retained for a maximum of 30 days' :
+                'This range is not available for this tab'
+              }
             />
             <button
               type="button"
@@ -112,9 +133,9 @@ export function HealthDashboard() {
               disabled={refreshingCount > 0}
               aria-label="Refresh now"
               title="Refresh now"
-              className="inline-flex items-center justify-center h-7 w-7 rounded-full border text-muted-foreground hover:text-secondary-foreground hover:bg-muted/40 disabled:opacity-50 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="inline-flex items-center justify-center h-8 w-8 rounded-full border border-border/50 bg-background hover:bg-muted/50 text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <RefreshCw className={cn('h-3.5 w-3.5', refreshingCount > 0 && 'animate-spin')} />
+              <RefreshCw className={cn('h-4 w-4', refreshingCount > 0 && 'animate-spin')} />
             </button>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { streamText } from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
 import { retrieveRelevantChunks } from "@/lib/rag/vector-index";
+import { withObservability } from "@/lib/observability/withObservability";
 
 const openai = createOpenAI({
   apiKey: process.env.OPENAI_KEY || "",
@@ -10,7 +11,7 @@ const openai = createOpenAI({
 async function fetchAgentKnowledge() {
   try {
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_URL}/api/globals/agent-knowledge`,
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/globals/agent-knowledge`,
       { next: { revalidate: 300 } }
     );
     if (!res.ok) return null;
@@ -68,7 +69,7 @@ function buildCmsChunks(cms: any): any[] {
 }
 
 // ── MAIN ROUTE ────────────────────────────────────────────────────────────────
-export async function POST(req: Request) {
+async function handler(req: Request) {
   try {
     const body = await req.json();
     const {
@@ -587,3 +588,5 @@ ${suggestedButtonHints || "- No buttons applicable"}`;
     });
   }
 }
+
+export const POST = withObservability(handler, "POST")

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import axios from 'axios'
+import { HEALTH_POLL_INTERVAL_MS } from '@/components/dashboard/analytics/health/healthRange'
 
 const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
 
@@ -49,6 +50,6 @@ export const useHealthDependencies = (range: DependencyHistoryRange = '24h') => 
       })
       return data
     },
-    { retry: false, refetchInterval: 30_000 },
+    { retry: false, refetchInterval: HEALTH_POLL_INTERVAL_MS },
   )
 }

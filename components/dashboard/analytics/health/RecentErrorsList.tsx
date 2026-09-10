@@ -28,7 +28,7 @@ export function RecentErrorsList({
       {errors.map((err, i) => (
         <li
           key={`${err.requestId ?? i}-${err.at}`}
-          className={compact ? 'rounded-lg border bg-card/50 p-2.5' : 'pt-2.5 first:pt-0'}
+          className={compact ? 'rounded border bg-card/50 p-2.5' : 'pt-2.5 first:pt-0'}
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
@@ -37,7 +37,7 @@ export function RecentErrorsList({
                   {err.status}
                 </span>
                 <span className="font-mono text-[11px] text-muted-foreground">{err.method}</span>
-                <span className="font-mono text-xs text-secondary-foreground min-w-0 break-all">{err.route}</span>
+                <span className="font-mono text-xs text-foreground min-w-0 break-all">{err.route}</span>
                 {err.timedOut && (
                   <span className="inline-flex items-center gap-1 text-[10px] text-status-warning bg-status-warning/10 rounded-full px-1.5 py-0.5">
                     <Clock className="h-2.5 w-2.5" /> timeout

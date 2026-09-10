@@ -16,6 +16,7 @@
  */
 
 import { NextResponse } from 'next/server'
+import { withObservability } from '@/lib/observability/withObservability'
 
 // Always evaluated per request: a cached health response tells a prober nothing.
 export const dynamic = 'force-dynamic'
@@ -144,7 +145,7 @@ function deriveState(dependencies: DependencyReport[]): 'healthy' | 'degraded' |
   return worst
 }
 
-export async function GET(request: Request): Promise<NextResponse> {
+async function handler(request: Request): Promise<NextResponse> {
   const url = new URL(request.url)
   const deepParam = url.searchParams.get('deep')
   const deep = deepParam === '1' || deepParam === 'true'
@@ -189,3 +190,5 @@ export async function GET(request: Request): Promise<NextResponse> {
     },
   )
 }
+
+export const GET = withObservability(handler, 'GET')

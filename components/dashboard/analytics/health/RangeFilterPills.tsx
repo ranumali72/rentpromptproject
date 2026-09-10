@@ -44,7 +44,7 @@ export function RangeFilterPills({
               'px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-colors',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
               !isSupported && 'opacity-40 cursor-not-allowed',
-              isSupported && !isActive && 'text-muted-foreground hover:text-secondary-foreground hover:bg-background/80',
+              isSupported && !isActive && 'text-muted-foreground hover:text-foreground hover:bg-background/80',
               isActive && 'bg-primary text-primary-foreground shadow-sm',
             )}
           >

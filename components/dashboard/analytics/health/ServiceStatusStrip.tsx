@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import {
   Users,
   Package,
-  ShoppingCart,
+  CreditCard,
   GraduationCap,
   MessagesSquare,
   Sparkles,
@@ -24,7 +24,11 @@ import { cn } from '@/lib/utils'
 export const DOMAIN_LABELS: Record<string, string> = {
   identity: 'Identity',
   catalogue: 'Catalogue',
-  commerce: 'Commerce',
+  // Backend key is still `commerce` (budgets.ts) — kept as-is to avoid a
+  // wider rename, but every route in this class is a PhonePe/Razorpay
+  // payment-gateway call or checkout order-creation step, so "Payments" is
+  // what an admin actually looking at this card wants to see.
+  commerce: 'Payments',
   learning: 'Learning',
   community: 'Community',
   'ai-runtime': 'AI Runtime',
@@ -35,7 +39,7 @@ export const DOMAIN_LABELS: Record<string, string> = {
 const DOMAIN_ICONS: Record<string, LucideIcon> = {
   identity: Users,
   catalogue: Package,
-  commerce: ShoppingCart,
+  commerce: CreditCard,
   learning: GraduationCap,
   community: MessagesSquare,
   'ai-runtime': Sparkles,
@@ -98,7 +102,7 @@ export function ServiceStatusStrip({
 
   if (domains.length === 0) {
     return (
-      <div className="rounded-xl border bg-card/50 p-6 text-sm text-muted-foreground">
+      <div className="rounded border bg-card/50 p-6 text-sm text-muted-foreground">
         No request traffic recorded in this window yet.
       </div>
     )
@@ -129,21 +133,21 @@ export function ServiceStatusStrip({
             onClick={() => onSelectDomain(isSelected ? null : domain)}
             aria-pressed={isSelected}
             className={cn(
-              'flex flex-col gap-2 rounded-xl border bg-card/50 p-3.5 text-left transition-all hover:bg-card/80 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+              'flex flex-col gap-2 rounded border bg-card/50 p-3.5 text-left transition-colors hover:bg-card/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
               isSelected && 'ring-2 ring-primary border-primary/40 bg-card/90',
               !isSelected && isBad && 'border-status-danger/30 bg-status-danger/5',
               !isSelected && isSlow && 'border-status-warning/30 bg-status-warning/5',
             )}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-secondary-foreground truncate flex items-center gap-1.5">
+              <span className="text-xs font-semibold text-foreground truncate flex items-center gap-1.5">
                 <Icon className="h-3.5 w-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
                 {DOMAIN_LABELS[domain] ?? domain}
               </span>
             </div>
             <HealthStatusBadge state={state} size="sm" />
             <div className="flex items-baseline gap-1 text-[11px] text-muted-foreground tabular-nums">
-              <span className="font-medium text-secondary-foreground">{requestCount.toLocaleString()}</span>
+              <span className="font-medium text-foreground">{requestCount.toLocaleString()}</span>
               req
               {errorCount > 0 && (
                 <span className="text-status-danger font-medium ml-1">· {errorCount} err</span>

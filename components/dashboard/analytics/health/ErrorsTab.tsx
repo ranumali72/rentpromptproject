@@ -1,12 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import { AlertCircle, CheckCircle2, ChevronDown, ChevronRight, Clock, ExternalLink, Layers, Loader2, RotateCcw, Undo2 } from 'lucide-react'
+import { AlertCircle, Check, CheckCircle2, ChevronDown, ChevronRight, Clock, Copy, ExternalLink, Layers, Loader2, RotateCcw, Undo2 } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { timeAgo } from './timeAgo'
 import { useFilterChangeSkeleton } from '@/app/hooks/use-filter-change-skeleton'
+import { KpiTile, KpiTileSkeleton } from './KpiTile'
 import {
   useHealthErrors,
   useResolveHealthError,
@@ -21,47 +22,10 @@ function statusColor(status: number): string {
   return 'text-muted-foreground'
 }
 
-function KpiTile({
-  label,
-  value,
-  icon: Icon,
-  color,
-}: {
-  label: string
-  value: string | number
-  icon: typeof AlertCircle
-  color: string
-}) {
-  return (
-    <div className="rounded-xl border bg-card/50 p-4 shadow-sm">
-      <div className="flex items-center justify-between mb-1.5">
-        <p className="text-xs font-medium text-muted-foreground">{label}</p>
-        <div className={cn('p-1.5 rounded-full', color)}>
-          <Icon className="h-3.5 w-3.5" />
-        </div>
-      </div>
-      <h2 className="text-2xl font-bold text-secondary-foreground tabular-nums">{value}</h2>
-    </div>
-  )
-}
-
-/** Mirrors KpiTile's layout so the loading state reads as "these exact tiles are loading," not a generic gray block. */
-function KpiTileSkeleton() {
-  return (
-    <div className="rounded-xl border bg-card/50 p-4 shadow-sm">
-      <div className="flex items-center justify-between mb-1.5">
-        <Skeleton className="h-3.5 w-24" />
-        <Skeleton className="h-6 w-6 rounded-full" />
-      </div>
-      <Skeleton className="h-7 w-14" />
-    </div>
-  )
-}
-
 /** Mirrors ErrorGroupCard's layout so the loading state reads as "this exact list is loading," not a generic placeholder. */
 function ErrorGroupSkeleton() {
   return (
-    <div className="rounded-lg border bg-card/50 overflow-hidden">
+    <div className="rounded border bg-card/50 overflow-hidden">
       <div className="w-full flex items-start gap-3 px-3 py-3">
         <Skeleton className="h-3.5 w-3.5 rounded-sm mt-0.5 shrink-0" />
         <div className="min-w-0 flex-1 space-y-2">
@@ -84,25 +48,36 @@ function ErrorGroupSkeleton() {
 
 function ErrorGroupCard({ group }: { group: ErrorGroupRow }) {
   const [open, setOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
   const resolveMutation = useResolveHealthError()
   const needsAttention = !group.resolved && group.status >= 500
+
+  const handleCopyStack = async (e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (!group.stack) return
+    try {
+      await navigator.clipboard.writeText(group.stack)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch {
+      // Clipboard permission denied — the trace is still visible to select by hand, nothing to recover.
+    }
+  }
 
   return (
     <div
       className={cn(
-        'rounded-lg border bg-card/50 overflow-hidden transition-colors',
+        'rounded border bg-card/50 overflow-hidden transition-colors',
         needsAttention && 'border-status-danger/30 bg-status-danger/5',
       )}
     >
-      <div className="w-full flex items-start gap-3 px-3 py-3">
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="mt-0.5 shrink-0 text-muted-foreground hover:text-secondary-foreground rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          aria-label={open ? 'Collapse' : 'Expand'}
-        >
+      <div
+        className="w-full flex items-start gap-3 px-3 py-3 cursor-pointer hover:bg-muted/30 transition-colors"
+        onClick={() => setOpen((v) => !v)}
+      >
+        <div className="mt-0.5 shrink-0 text-muted-foreground">
           {open ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-        </button>
+        </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span className={cn('text-xs font-semibold tabular-nums', statusColor(group.status))}>{group.status}</span>
@@ -110,13 +85,16 @@ function ErrorGroupCard({ group }: { group: ErrorGroupRow }) {
             {/* break-all, not truncate: on a narrow screen an ellipsised route
                 ("/api/notificat…") hides the one detail you need to debug it.
                 The parent wraps, so let the route wrap with it. */}
-            <span className="font-mono text-xs text-secondary-foreground min-w-0 break-all">{group.route}</span>
+            <span className="font-mono text-xs text-foreground min-w-0 break-all">{group.route}</span>
+            <span className="text-[10px] font-medium text-muted-foreground bg-muted rounded-full px-1.5 py-0.5">
+              {group.errorType}
+            </span>
             {group.timedOut && (
               <span className="inline-flex items-center gap-1 text-[10px] text-status-warning bg-status-warning/10 rounded-full px-1.5 py-0.5">
                 <Clock className="h-2.5 w-2.5" /> timeout
               </span>
             )}
-            <span className="inline-flex items-center gap-1 text-[10px] text-secondary-foreground bg-muted rounded-full px-1.5 py-0.5">
+            <span className="inline-flex items-center gap-1 text-[10px] text-foreground bg-muted rounded-full px-1.5 py-0.5">
               <Layers className="h-2.5 w-2.5" /> {group.count}×
             </span>
           </div>
@@ -125,9 +103,62 @@ function ErrorGroupCard({ group }: { group: ErrorGroupRow }) {
             <span>First seen {timeAgo(group.firstSeenAt)}</span>
             <span>Last seen {timeAgo(group.lastSeenAt)}</span>
           </div>
+        </div>
+        <button
+          type="button"
+          disabled={resolveMutation.isLoading}
+          onClick={(e) => {
+            e.stopPropagation()
+            resolveMutation.mutate({ id: group.id, resolved: !group.resolved })
+          }}
+          className={cn(
+            'shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors disabled:opacity-50',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+            group.resolved
+              ? 'border-border text-muted-foreground hover:bg-muted'
+              : 'border-status-success/30 text-status-success hover:bg-status-success/10',
+          )}
+        >
+          {group.resolved ? (
+            <>
+              <Undo2 className="h-3 w-3" /> Reopen
+            </>
+          ) : (
+            <>
+              <CheckCircle2 className="h-3 w-3" /> Resolve
+            </>
+          )}
+        </button>
+      </div>
 
-          {open && (
-            <div className="mt-3 border-t pt-3 space-y-1.5">
+      {open && (
+        <div className="px-3 pb-3 ml-[26px]">
+          <div className="border-t border-border/50 pt-3 space-y-3">
+            {group.stack ? (
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                    Stack trace
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleCopyStack}
+                    className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  >
+                    {copied ? <Check className="h-3 w-3 text-status-success" /> : <Copy className="h-3 w-3" />} Copy
+                  </button>
+                </div>
+                <pre className="text-[10px] text-status-danger bg-card border rounded p-2 max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono">
+                  {group.stack}
+                </pre>
+              </div>
+            ) : (
+              <p className="text-[11px] text-muted-foreground italic">
+                No stack trace available — this route caught its own failure and returned an error response
+                directly, rather than throwing. {group.postHogUrl ? 'Check PostHog for whatever context the route itself logged.' : ''}
+              </p>
+            )}
+            <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <p className="text-[11px] font-medium text-muted-foreground">
                   Recent occurrences ({group.recentOccurrences.length})
@@ -157,31 +188,9 @@ function ErrorGroupCard({ group }: { group: ErrorGroupRow }) {
                 </p>
               )}
             </div>
-          )}
+          </div>
         </div>
-        <button
-          type="button"
-          disabled={resolveMutation.isLoading}
-          onClick={() => resolveMutation.mutate({ id: group.id, resolved: !group.resolved })}
-          className={cn(
-            'shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors disabled:opacity-50',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-            group.resolved
-              ? 'border-border text-muted-foreground hover:bg-muted'
-              : 'border-status-success/30 text-status-success hover:bg-status-success/10',
-          )}
-        >
-          {group.resolved ? (
-            <>
-              <Undo2 className="h-3 w-3" /> Reopen
-            </>
-          ) : (
-            <>
-              <CheckCircle2 className="h-3 w-3" /> Resolve
-            </>
-          )}
-        </button>
-      </div>
+      )}
     </div>
   )
 }
@@ -191,8 +200,8 @@ export function ErrorsTab({ range }: { range: ErrorRange }) {
   const { data, isLoading, isFetching, isError, refetch } = useHealthErrors(filter, 1, range)
   // True for the moment right after `filter` or `range` changes, until that
   // refetch settles — used to show a full skeleton for a deliberate filter
-  // change, as opposed to isUpdating below which covers the 30s background
-  // poll (where the stale list stays visible with just a spinner).
+  // change, as opposed to isUpdating below which covers the background poll
+  // (where the stale list stays visible with just a spinner).
   const isFilterChanging = useFilterChangeSkeleton(`${filter}|${range}`, isFetching)
   // Deliberately not gated on !isError: the KPI grid below has no error
   // branch of its own and relies on the `!data` half of this to keep it from
@@ -214,32 +223,41 @@ export function ErrorsTab({ range }: { range: ErrorRange }) {
           [...Array(4)].map((_, i) => <KpiTileSkeleton key={i} />)
         ) : (
           <>
-            <KpiTile label="Unresolved groups" value={data.kpis.groups} icon={Layers} color="bg-status-info/10 text-status-info" />
+            <KpiTile
+              label="Unresolved groups"
+              value={data.kpis.groups}
+              icon={Layers}
+              color="bg-muted text-muted-foreground"
+              info="Distinct errors, not individual events. Every occurrence of the same route + error type + message is grouped into one row here — 500 identical failures count as 1 group, not 500."
+            />
             <KpiTile
               label="Total occurrences"
               value={data.kpis.occurrences.toLocaleString()}
               icon={AlertCircle}
               color={data.kpis.occurrences > 0 ? 'bg-status-warning/10 text-status-warning' : 'bg-status-success/10 text-status-success'}
+              info="How many times, combined, the unresolved groups above have actually fired. This is the volume number — a single group can account for most of it if one thing is failing repeatedly."
             />
             <KpiTile
               label="New in last 24h"
               value={data.kpis.newLast24h}
               icon={Clock}
               color={data.kpis.newLast24h > 0 ? 'bg-status-warning/10 text-status-warning' : 'bg-status-success/10 text-status-success'}
+              info="Groups whose FIRST occurrence was within the last 24 hours — always a rolling 24h window, independent of whatever time range is selected above."
             />
             <KpiTile
               label="Server errors (5xx)"
               value={data.kpis.serverErrors}
               icon={AlertCircle}
               color={data.kpis.serverErrors > 0 ? 'bg-status-danger/10 text-status-danger' : 'bg-status-success/10 text-status-success'}
+              info="Groups with a 5xx status — a real platform bug, not a client mistake (4xx: bad input, not logged in, not found). This is the number worth treating as urgent."
             />
           </>
         )}
       </div>
 
-      <div className="rounded-xl border bg-card p-4 sm:p-6 shadow-sm space-y-3">
+      <div className="rounded border bg-card p-4 sm:p-6 space-y-3">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <h3 className="text-sm font-semibold text-secondary-foreground flex items-center gap-1.5">
+          <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
             Errors {data ? `(${data.totalDocs})` : ''}
             {isUpdating && <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" aria-label="Updating" />}
           </h3>

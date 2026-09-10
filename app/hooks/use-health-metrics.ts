@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import axios from 'axios'
+import { HEALTH_POLL_INTERVAL_MS } from '@/components/dashboard/analytics/health/healthRange'
 
 const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
 
@@ -75,6 +76,16 @@ export interface RecentErrorRow {
   postHogUrl?: string
 }
 
+export interface RecentSlowRequestRow {
+  route: string
+  method: string
+  durationMs: number
+  at: number
+  requestId?: string
+  userId?: string
+  dbLatencyMs?: number
+}
+
 export interface TimeseriesPoint {
   bucketStart: string
   requestCount: number
@@ -104,14 +115,15 @@ export interface HealthMetricsResponse {
   busiestEndpoints: Array<{ route: string; method: string; count: number; p95: number }>
   unhealthyEndpoints: Array<{ route: string; method: string; state: string; reasons: string[] }>
   recentErrors: RecentErrorRow[]
+  recentSlowRequests: RecentSlowRequestRow[]
 }
 
 /**
  * Health dashboard data. `range` follows the same convention as
  * `useAnalyticsStats` — a bare string, plus `custom` paired with `from`/`to`.
  *
- * Auto-refetches every 30s so the dashboard stays live without a manual
- * reload, matching what an on-call engineer actually needs from this surface.
+ * Auto-refetches on the shared `HEALTH_POLL_INTERVAL_MS` cadence (see
+ * healthRange.ts) so the dashboard stays live without a manual reload.
  */
 export const useHealthMetrics = (
   range: HealthRange = '1h',
@@ -128,7 +140,7 @@ export const useHealthMetrics = (
     },
     {
       retry: false,
-      refetchInterval: 30_000,
+      refetchInterval: HEALTH_POLL_INTERVAL_MS,
       enabled: options?.enabled ?? true,
     },
   )
@@ -147,10 +159,15 @@ export interface ProviderRequestRow {
   inputTokens?: number
   outputTokens?: number
   totalTokens?: number
+  /** Why this request failed — the provider's real error text, sanitized. Only present when status is 'failed'. */
+  errorMessage?: string
+  /** Which backend code path made this call — 'run-model', 'published-app-run', 'product-moderation', 'game-image', 'bounty-chat', etc. Always server-set. */
+  feature: string
 }
 
 export interface ProviderRequestsResponse {
   provider: string
+  feature: string | null
   range: string
   from: string
   to: string
@@ -168,12 +185,16 @@ export interface ProviderRequestsResponse {
  * them. Co-located here (same file, same "AI providers" feature area) since
  * this is its only consumer.
  */
-export const useHealthProviderRequests = (provider: string | null, range: HealthRange) => {
+export const useHealthProviderRequests = (
+  provider: string | null,
+  range: HealthRange,
+  feature?: string,
+) => {
   return useQuery<ProviderRequestsResponse>(
-    ['health-provider-requests', provider, range],
+    ['health-provider-requests', provider, range, feature],
     async () => {
       const { data } = await axios.get(`${API_URL}/api/health-provider-requests`, {
-        params: { provider, range },
+        params: { provider, range, feature },
         withCredentials: true,
       })
       return data

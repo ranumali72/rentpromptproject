@@ -3,10 +3,13 @@
 import { Fragment, useMemo, useState } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { HealthStatusBadge, HEALTH_CONFIG, healthRank } from './HealthStatusBadge'
+import { DOMAIN_LABELS } from './ServiceStatusStrip'
 import type { EndpointHealthRow, RecentErrorRow } from '@/app/hooks/use-health-metrics'
 import { RecentErrorsList } from './RecentErrorsList'
 import { StatTile } from './StatTile'
+import { MetricInfo } from './MetricInfo'
 import { cn } from '@/lib/utils'
 
 type SortKey = 'severity' | 'count' | 'p95'
@@ -32,23 +35,31 @@ function EndpointDetail({ endpoint, recentErrors }: { endpoint: EndpointHealthRo
         <StatTile
           label="p50 / p95 / p99"
           value={`${formatMs(endpoint.p50)} / ${formatMs(endpoint.p95)} / ${formatMs(endpoint.p99)}`}
+          info="Response time percentiles for this endpoint specifically. p50 is typical; p95 is what a real user in the slow tail waited; p99 is the worst-case most requests never see."
         />
         <StatTile
           label="Error rate"
           value={`${errorRate.toFixed(1)}%`}
           sub={`${endpoint.serverErrorCount.toLocaleString()} of ${endpoint.count.toLocaleString()} requests`}
           tone={endpoint.serverErrorCount > 0 ? 'critical' : 'neutral'}
+          info="Share of this endpoint's requests that returned a 5xx server error, judged against its class budget below."
         />
         <StatTile
           label="Timeouts"
           value={endpoint.timeoutCount.toLocaleString()}
           tone={endpoint.timeoutCount > 0 ? 'warning' : 'neutral'}
+          info="Requests that hit the outbound timeout before a response came back — the request failed to even get an answer, not just a slow one."
         />
-        <StatTile label="Class budget" value={endpoint.class} capitalize />
+        <StatTile
+          label="Class budget"
+          value={endpoint.class}
+          capitalize
+          info="Which latency/error-rate bar this route is judged against — a payment endpoint and a plain read have different budgets, since a slow payment matters more than a slow listing page."
+        />
       </div>
 
       {endpoint.reasons.length > 0 && (
-        <div className={cn('rounded-lg border px-3.5 py-3', stateConfig.className)}>
+        <div className={cn('rounded border px-3.5 py-3', stateConfig.className)}>
           <div className="flex items-center gap-1.5 text-xs font-semibold">
             <ReasonIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Why it's {endpoint.state}
@@ -65,7 +76,7 @@ function EndpointDetail({ endpoint, recentErrors }: { endpoint: EndpointHealthRo
 
       <div>
         <div className="mb-2 flex items-center gap-2">
-          <p className="text-xs font-semibold text-secondary-foreground">Recent errors</p>
+          <p className="text-xs font-semibold text-foreground">Recent errors</p>
           {scoped.length > 0 && (
             <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium tabular-nums text-muted-foreground">
               {scoped.length}
@@ -83,17 +94,40 @@ export function EndpointHealthTable({
   recentErrors,
   isLoading,
   domainFilter,
+  onDomainFilterChange,
 }: {
   endpoints?: EndpointHealthRow[]
   recentErrors: RecentErrorRow[]
   isLoading: boolean
   domainFilter: string | null
+  /** Lets this table's own filter dropdown drive the SAME selection the Service status cards above set — so either control works and they never fall out of sync. Optional: omitting it just hides the dropdown (falls back to domainFilter being read-only here). */
+  onDomainFilterChange?: (domain: string | null) => void
 }) {
   const [sortKey, setSortKey] = useState<SortKey>('severity')
   const [expandedKey, setExpandedKey] = useState<string | null>(null)
+  const [statusFilter, setStatusFilter] = useState<string | null>(null)
+
+  // Only domains that actually have traffic this window — matching what
+  // Service status shows above, so this dropdown never offers a choice that
+  // would just return an empty table with no explanation.
+  const availableDomains = useMemo(() => {
+    const set = new Set((endpoints ?? []).map((e) => e.class))
+    // Alphabetical, except 'default' ("Other") always sorts last — it's the
+    // catch-all for anything unclassified, not a real domain to browse
+    // alongside the rest.
+    return Array.from(set).sort((a, b) => {
+      if (a === 'default') return 1
+      if (b === 'default') return -1
+      return (DOMAIN_LABELS[a] ?? a).localeCompare(DOMAIN_LABELS[b] ?? b)
+    })
+  }, [endpoints])
 
   const rows = useMemo(() => {
-    const filtered = (endpoints ?? []).filter((e) => !domainFilter || e.class === domainFilter)
+    const filtered = (endpoints ?? []).filter((e) => {
+      const matchDomain = !domainFilter || e.class === domainFilter
+      const matchStatus = !statusFilter || e.state === statusFilter
+      return matchDomain && matchStatus
+    })
     const sorted = [...filtered]
     if (sortKey === 'severity') {
       sorted.sort((a, b) => healthRank(b.state) - healthRank(a.state) || b.count - a.count)
@@ -103,24 +137,24 @@ export function EndpointHealthTable({
       sorted.sort((a, b) => b.p95 - a.p95)
     }
     return sorted
-  }, [endpoints, domainFilter, sortKey])
+  }, [endpoints, domainFilter, statusFilter, sortKey])
 
   if (isLoading) {
     return (
-      <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
+      <div className="rounded border bg-card overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b">
           <Skeleton className="h-4 w-20" />
           <div className="flex items-center gap-1">
-            <Skeleton className="h-6 w-16 rounded-md" />
-            <Skeleton className="h-6 w-14 rounded-md" />
-            <Skeleton className="h-6 w-14 rounded-md" />
+            <Skeleton className="h-6 w-16 rounded" />
+            <Skeleton className="h-6 w-14 rounded" />
+            <Skeleton className="h-6 w-14 rounded" />
           </div>
         </div>
 
         {/* Desktop: mirrors the real table's column layout exactly. */}
         <div className="hidden sm:block overflow-x-auto">
           <table className="w-full text-sm">
-            <thead>
+            <thead className="bg-muted/30">
               <tr className="text-left text-xs text-muted-foreground border-b">
                 <th className="px-6 py-2.5 font-medium">Endpoint</th>
                 <th className="px-3 py-2.5 font-medium">Status</th>
@@ -177,18 +211,51 @@ export function EndpointHealthTable({
   }
 
   return (
-    <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
-      <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b">
-        <h3 className="text-sm font-semibold text-secondary-foreground">
-          Endpoints{domainFilter && <span className="text-muted-foreground font-normal capitalize"> · {domainFilter}</span>}
+    <div className="rounded border bg-card overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b">
+        <h3 className="text-sm font-semibold text-foreground">
+          Endpoints{domainFilter && <span className="text-muted-foreground font-normal"> · {DOMAIN_LABELS[domainFilter] ?? domainFilter}</span>}
         </h3>
-        <div className="flex items-center gap-1 text-xs">
+        <div className="flex items-center gap-2 text-xs">
+          {onDomainFilterChange && availableDomains.length > 1 && (
+            <Select
+              value={domainFilter ?? 'all'}
+              onValueChange={(v) => onDomainFilterChange(v === 'all' ? null : v)}
+            >
+              <SelectTrigger className="h-7 w-[140px] text-xs">
+                <SelectValue placeholder="All" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All</SelectItem>
+                {availableDomains.map((d) => (
+                  <SelectItem key={d} value={d}>
+                    {DOMAIN_LABELS[d] ?? d}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+          <Select
+            value={statusFilter ?? 'all'}
+            onValueChange={(v) => setStatusFilter(v === 'all' ? null : v)}
+          >
+            <SelectTrigger className="h-7 w-[130px] text-xs">
+              <SelectValue placeholder="Status: All" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Status: All</SelectItem>
+              <SelectItem value="healthy">Healthy</SelectItem>
+              <SelectItem value="degraded">Degraded</SelectItem>
+              <SelectItem value="unhealthy">Unhealthy</SelectItem>
+              <SelectItem value="down">Down</SelectItem>
+            </SelectContent>
+          </Select>
           {(['severity', 'count', 'p95'] as SortKey[]).map((key) => (
             <button
               key={key}
               onClick={() => setSortKey(key)}
               className={cn(
-                'px-2.5 py-1 rounded-md transition-colors',
+                'px-2.5 py-1 rounded transition-colors',
                 sortKey === key
                   ? 'bg-primary/10 text-primary font-medium'
                   : 'text-muted-foreground hover:bg-muted/50',
@@ -209,13 +276,31 @@ export function EndpointHealthTable({
           {/* Desktop: table. Hidden below sm to avoid a horizontally-cramped, hard-to-read table on phones. */}
           <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-sm">
-              <thead>
+              <thead className="bg-muted/30">
                 <tr className="text-left text-xs text-muted-foreground border-b">
                   <th className="px-6 py-2.5 font-medium">Endpoint</th>
-                  <th className="px-3 py-2.5 font-medium">Status</th>
+                  <th className="px-3 py-2.5 font-medium">
+                    <span className="inline-flex items-center gap-1">
+                      Status
+                      <MetricInfo label="Status">
+                        Worst of latency vs. p95 budget and error rate vs. budget, both judged against this route's
+                        class. Click a row for the exact reason.
+                      </MetricInfo>
+                    </span>
+                  </th>
                   <th className="px-3 py-2.5 font-medium text-right">Requests</th>
-                  <th className="px-3 py-2.5 font-medium text-right">Errors</th>
-                  <th className="px-3 py-2.5 font-medium text-right">p95</th>
+                  <th className="px-3 py-2.5 font-medium text-right">
+                    <span className="inline-flex items-center gap-1">
+                      Errors
+                      <MetricInfo label="Errors">5xx server errors only — a 4xx (bad input, not logged in) isn't a platform failure and doesn't count here.</MetricInfo>
+                    </span>
+                  </th>
+                  <th className="px-3 py-2.5 font-medium text-right">
+                    <span className="inline-flex items-center gap-1">
+                      p95
+                      <MetricInfo label="p95">95th percentile response time — 95% of this route's requests in the window were faster than this number.</MetricInfo>
+                    </span>
+                  </th>
                   <th className="px-6 py-2.5 font-medium w-8" />
                 </tr>
               </thead>
@@ -248,7 +333,7 @@ export function EndpointHealthTable({
                       >
                         <td className="px-6 py-3 font-mono text-xs">
                           <span className="text-muted-foreground mr-1.5">{ep.method}</span>
-                          <span className="text-secondary-foreground">{ep.route}</span>
+                          <span className="text-foreground">{ep.route}</span>
                         </td>
                         <td className="px-3 py-3">
                           <HealthStatusBadge state={ep.state} size="sm" />
@@ -298,7 +383,7 @@ export function EndpointHealthTable({
                     <div className="flex items-start justify-between gap-2">
                       <span className="font-mono text-xs break-all">
                         <span className="text-muted-foreground mr-1">{ep.method}</span>
-                        <span className="text-secondary-foreground">{ep.route}</span>
+                        <span className="text-foreground">{ep.route}</span>
                       </span>
                       {isOpen ? (
                         <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />

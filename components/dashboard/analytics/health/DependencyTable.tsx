@@ -6,14 +6,10 @@ import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, YAxis } from 'rechar
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { DependencyStatusBadge, dependencySeverity, type DependencyState } from './HealthStatusBadge'
+import { MetricInfo } from './MetricInfo'
 import type { DependencyHistorySummary, HealthDependenciesResponse, DependencyHistoryRange } from '@/app/hooks/use-health-dependencies'
 
-const DEPENDENCY_RANGE_OPTIONS: Array<{ value: DependencyHistoryRange; label: string }> = [
-  { value: '1h', label: '1h' },
-  { value: '24h', label: '24h' },
-  { value: '7d', label: '7d' },
-  { value: '30d', label: '30d' },
-]
+
 
 const NAME_LABELS: Record<string, string> = {
   mongodb: 'MongoDB',
@@ -33,13 +29,13 @@ const NAME_ICONS: Record<string, LucideIcon> = {
   posthog: BarChart3,
 }
 
-/** CSS custom properties (not Tailwind classes) — recharts fill/stroke props need a literal color string. Kept in sync with the --status-* tokens in app/globals.css. */
+/** CSS custom properties (not Tailwind classes) — recharts fill/stroke props need a literal color string. Kept in sync with the --status-* tokens in app/globals.css; `unknown` is neutral (no severity yet), same as `disabled`. */
 const STATE_BAR_COLOR: Record<string, string> = {
   ok: 'hsl(var(--status-success))',
   degraded: 'hsl(var(--status-warning))',
   unreachable: 'hsl(var(--status-danger))',
   disabled: 'hsl(var(--muted-foreground))',
-  unknown: 'hsl(var(--status-info))',
+  unknown: 'hsl(var(--muted-foreground))',
 }
 
 
@@ -100,7 +96,7 @@ function LatencyHistoryChart({ history }: { history: DependencyHistorySummary['h
               if (!active || !payload?.length) return null
               const p = payload[0]?.payload as (typeof chartData)[number]
               return (
-                <div className="bg-popover border text-popover-foreground shadow-md rounded-lg px-3 py-2 text-xs space-y-0.5">
+                <div className="bg-popover border text-popover-foreground rounded px-3 py-2 text-xs space-y-0.5">
                   <p className="font-medium">{new Date(p.checkedAt).toLocaleString()}</p>
                   <p className="text-muted-foreground">
                     {p.state} · {p.latencyMs}ms
@@ -130,7 +126,7 @@ function DependencyRow({ dep }: { dep: DependencyHistorySummary }) {
   return (
     <div
       className={cn(
-        'rounded-lg border bg-card/50 overflow-hidden transition-colors',
+        'rounded border bg-card/50 overflow-hidden transition-colors',
         !open && isBad && 'border-status-danger/30 bg-status-danger/5',
         !open && isSlow && 'border-status-warning/30 bg-status-warning/5',
       )}
@@ -147,11 +143,11 @@ function DependencyRow({ dep }: { dep: DependencyHistorySummary }) {
         )}
         <Icon className="h-3.5 w-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
         <div className="flex items-center gap-2 min-w-0 flex-1 flex-wrap">
-          <span className="text-xs font-medium text-secondary-foreground truncate">
+          <span className="text-xs font-medium text-foreground truncate">
             {NAME_LABELS[dep.name] ?? dep.name}
           </span>
           {dep.critical && (
-            <span className="text-[10px] font-medium text-status-info bg-status-info/10 rounded-full px-1.5 py-0.5">
+            <span className="text-[10px] font-medium text-muted-foreground bg-muted rounded-full px-1.5 py-0.5">
               Core
             </span>
           )}
@@ -178,14 +174,21 @@ function DependencyRow({ dep }: { dep: DependencyHistorySummary }) {
       {open && (
         <div className="border-t px-3 py-3 space-y-3 bg-muted/10">
           {dep.impact && (
-            <p className="text-xs text-secondary-foreground bg-status-warning/5 border border-status-warning/20 rounded-lg px-3 py-2">
+            <p className="text-xs text-foreground bg-status-warning/5 border border-status-warning/20 rounded px-3 py-2">
               {dep.impact}
             </p>
           )}
           <div>
             <div className="flex items-center justify-between gap-2 mb-1.5">
-              <p className="min-w-0 text-[11px] font-medium text-muted-foreground">
+              <p className="min-w-0 flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
                 {dep.history.some((p) => typeof p.latencyMs === 'number') ? 'Latency history' : 'State history'}
+                <MetricInfo label="uptime and flapping">
+                  Uptime % is the share of probes in this window that were OK or Degraded (not Unreachable) — probed
+                  once a minute, so 99.9% still means real downtime, just brief. "Flapping" means it toggled between
+                  up and down at least 3 times in this window — a route that broke once and is still broken shows the
+                  same 0% as one flapping constantly, but only flapping gets this label, since a single clean incident
+                  isn't the same problem as instability.
+                </MetricInfo>
               </p>
               <p className="text-[10px] text-muted-foreground tabular-nums shrink-0">{dep.totalChecks} checks</p>
             </div>
@@ -201,7 +204,7 @@ function DependencyRow({ dep }: { dep: DependencyHistorySummary }) {
 /** Mirrors DependencyRow's collapsed layout — chevron/icon/name on the left, uptime + latency + status badge on the right — so the loading state reads as these exact rows loading. */
 function DependencyRowSkeleton() {
   return (
-    <div className="rounded-lg border bg-card/50 overflow-hidden">
+    <div className="rounded border bg-card/50 overflow-hidden">
       <div className="flex items-center gap-3 px-3 py-2.5">
         <Skeleton className="h-3.5 w-3.5 rounded-sm shrink-0" />
         <Skeleton className="h-3.5 w-3.5 rounded-full shrink-0" />
@@ -218,57 +221,23 @@ function DependencyRowSkeleton() {
   )
 }
 
-/**
- * Independent from the tab-wide range filter above it — deliberately.
- * `useHealthMetrics` (which drives the rest of this tab) 400s on anything
- * past 7d, but `useHealthDependencies` supports a genuine 30-day view; tying
- * this table to the tab-wide filter would make that 30-day capability
- * permanently unreachable from the UI even though the backend already
- * serves it.
- */
-function DependencyRangePills({ value, onChange }: { value: DependencyHistoryRange; onChange: (v: DependencyHistoryRange) => void }) {
-  return (
-    <div role="radiogroup" aria-label="Dependency history range" className="inline-flex items-center gap-0.5 rounded-full border bg-muted/40 p-0.5 shrink-0">
-      {DEPENDENCY_RANGE_OPTIONS.map((opt) => (
-        <button
-          key={opt.value}
-          type="button"
-          role="radio"
-          aria-checked={value === opt.value}
-          onClick={() => onChange(opt.value)}
-          className={cn(
-            'px-2 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap transition-colors',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-            value === opt.value
-              ? 'bg-primary text-primary-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-secondary-foreground hover:bg-background/80',
-          )}
-        >
-          {opt.label}
-        </button>
-      ))}
-    </div>
-  )
-}
+
 
 export function DependencyTable({
   data,
   isLoading,
   range,
-  onRangeChange,
 }: {
   data?: HealthDependenciesResponse
   isLoading: boolean
   range: DependencyHistoryRange
-  onRangeChange: (range: DependencyHistoryRange) => void
 }) {
   if (isLoading || !data) {
     return (
-      <div className="rounded-xl border bg-card p-4 sm:p-6 shadow-sm space-y-3">
+      <div className="rounded border bg-card p-4 sm:p-6 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Skeleton className="h-4 w-24" />
-            <DependencyRangePills value={range} onChange={onRangeChange} />
           </div>
           <Skeleton className="h-3 w-28" />
         </div>
@@ -282,18 +251,23 @@ export function DependencyTable({
   }
 
   return (
-    <div className="rounded-xl border bg-card p-4 sm:p-6 shadow-sm space-y-3">
+    <div className="rounded border bg-card p-4 sm:p-6 space-y-3">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
-          <h3 className="text-sm font-semibold text-secondary-foreground">Dependencies</h3>
-          <DependencyRangePills value={range} onChange={onRangeChange} />
+          <h3 className="text-sm font-semibold text-foreground flex items-center gap-1">
+            Dependencies
+            <MetricInfo label="Dependencies">
+              Mongo, Redis, R2, Pusher, Resend and PostHog — the external services the platform relies on.
+              Dependencies are tracked and monitored across the exact same time window as the API endpoints.
+            </MetricInfo>
+          </h3>
         </div>
         <p className="text-[11px] text-muted-foreground">{data.checksInWindow} probes in this window</p>
       </div>
       {data.truncated && (
         // Never let a capped window pass as a full one — uptime % and "current"
         // state below describe only the portion actually read back.
-        <p className="flex items-start gap-1.5 text-[11px] text-status-warning bg-status-warning/5 border border-status-warning/20 rounded-lg px-2.5 py-1.5">
+        <p className="flex items-start gap-1.5 text-[11px] text-status-warning bg-status-warning/5 border border-status-warning/20 rounded px-2.5 py-1.5">
           <AlertTriangle className="h-3 w-3 shrink-0 mt-0.5" />
           <span className="min-w-0 flex-1 break-words">
             This range holds more probes than one request returns. Figures below cover{' '}
