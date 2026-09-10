@@ -1,9 +1,15 @@
 "use client"
 
 import { useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useUser } from "@/app/context/UserContext";
+import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useCoinBalance, useBalanceLoaded } from "@/lib/userStore";
+
+const formatBalance = (balance: number): string => balance?.toFixed(1) || "0.0";
 
 // ─── Reusable 3D Tilt Card ────────────────────────────────────────────────────
 function TiltCard({
@@ -233,6 +239,10 @@ const JOULES_STEP = {
 // ─── Main Section ─────────────────────────────────────────────────────────────
 export default function FixesSection() {
   const [activeFeatureIndex, setActiveFeatureIndex] = useState(0);
+  const { user } = useUser();
+  const { openModal } = useAuthModal();
+  const coinBalance = useCoinBalance();
+  const balanceLoaded = useBalanceLoaded();
 
   const FEATURE_STEPS = [JOULES_STEP];
 
@@ -311,6 +321,30 @@ export default function FixesSection() {
                       <p className="mx-auto mt-2 max-w-sm text-[12px] leading-relaxed text-white/60 md:text-sm">
                         Buy in Joules, spend in Joules, earn in Joules — then cash out straight to your currency.
                       </p>
+
+                      {user ? (
+                        <Link
+                          href="/pricing?openModal=true"
+                          className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/10"
+                        >
+                          <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                            width={18}
+                            height={18}
+                            alt="Coin"
+                            className={cn(!balanceLoaded && "animate-spin-slow")}
+                          />
+                          {balanceLoaded ? formatBalance(coinBalance) : "…"} Joules · Recharge
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => openModal("signup")}
+                          className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-accent to-primary px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/30 transition-transform hover:scale-105"
+                        >
+                          Sign up and get your 10 Joules
+                        </button>
+                      )}
                     </div>
                   </motion.div>
 

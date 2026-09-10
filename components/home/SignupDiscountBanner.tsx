@@ -17,12 +17,7 @@ const GUEST_CTAS: GuestCta[] = [
   { label: "Start Earning", action: "link", href: "/bounties" },
 ];
 
-const HEADLINES = [
-  //{ line1: "Become a Creator.", line2: "Start Earning." },
-  { line1: "Explore. Create.", line2: "Earn." },
-  // { line1: "Turn Your Ideas", line2: "Into Income." },
-  // { line1: "Can't Build It?", line2: "Let Me Help You." },
-];
+const ROTATING_WORDS = ["Explore.", "Create.", "Earn."];
 
 const overlayVariants = {
   initial: { opacity: 0, y: -20 },
@@ -36,23 +31,12 @@ const SignupDiscountBanner = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [ctaIndex, setCtaIndex] = useState(0);
-  const [headlineCycle, setHeadlineCycle] = useState(0);
   const [isVideoReady, setIsVideoReady] = useState(false);
 
   useEffect(() => {
     const interval = setInterval(() => {
       setCtaIndex((index) => (index + 1) % GUEST_CTAS.length);
     }, 2500);
-    return () => clearInterval(interval);
-  }, []);
-
-  // Bumping this remounts the RotatingText lines below, replaying their
-  // per-character stagger-in — the same animation as the rotating word in
-  // the homepage hero (Cta.tsx) — even while HEADLINES only has one entry.
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setHeadlineCycle((cycle) => cycle + 1);
-    }, 3500);
     return () => clearInterval(interval);
   }, []);
 
@@ -84,8 +68,6 @@ const SignupDiscountBanner = () => {
     return () => observer.disconnect();
   }, []);
 
-  const currentHeadline = HEADLINES[headlineCycle % HEADLINES.length];
-
   return (
     <section className="pt-0 pb-8 sm:pb-12">
       <div className="mx-auto max-w-7xl px-6">
@@ -93,7 +75,7 @@ const SignupDiscountBanner = () => {
             showing "through" it) because an unloaded <video> paints an opaque
             black frame by default — it would otherwise hide the gradient
             placeholder rather than let it show behind. */}
-        <div className="relative overflow-hidden rounded-3xl border border-primary/30 shadow-lg shadow-primary/10 bg-gradient-to-br from-secondary via-card to-background">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-secondary via-card to-background">
           <video
             ref={videoRef}
             src="https://assets.rentprompts.com/seedance_2_5_explore_image-e11df8090a9a.mp4"
@@ -113,21 +95,7 @@ const SignupDiscountBanner = () => {
           <div className="relative flex flex-col items-center gap-3 p-10 text-center sm:gap-5 sm:p-14 md:p-20">
             <h2 className="flex min-h-[4.5rem] flex-col items-center justify-center overflow-hidden text-3xl font-extrabold uppercase leading-tight text-foreground sm:min-h-[5rem] sm:text-4xl md:min-h-[6rem] md:text-5xl">
               <RotatingText
-                key={`line1-${headlineCycle}`}
-                texts={[currentHeadline.line1]}
-                mainClassName="justify-center text-foreground"
-                staggerFrom="center"
-                initial={{ y: "100%", opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: "-120%", opacity: 0 }}
-                staggerDuration={0.03}
-                transition={{ type: "spring", damping: 30, stiffness: 400 }}
-                auto={false}
-                animatePresenceInitial
-              />
-              <RotatingText
-                key={`line2-${headlineCycle}`}
-                texts={[currentHeadline.line2]}
+                texts={ROTATING_WORDS}
                 mainClassName="justify-center text-secondary-foreground"
                 staggerFrom="center"
                 initial={{ y: "100%", opacity: 0 }}
@@ -135,7 +103,7 @@ const SignupDiscountBanner = () => {
                 exit={{ y: "-120%", opacity: 0 }}
                 staggerDuration={0.03}
                 transition={{ type: "spring", damping: 30, stiffness: 400 }}
-                auto={false}
+                rotationInterval={2000}
                 animatePresenceInitial
               />
             </h2>
