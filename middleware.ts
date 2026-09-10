@@ -49,7 +49,11 @@ export function middleware(req: NextRequest) {
 
   if (isProtected && !isAuthenticated) {
     const redirectUrl = new URL("/sign-in", req.url);
-    redirectUrl.searchParams.set("from", pathname);
+    // pathname alone drops the query string — a deep link like
+    // /dashboard/analytics?tab=health (the health-alert email's link) would
+    // land back on the bare analytics page after login, not the Health tab
+    // the admin actually clicked through to.
+    redirectUrl.searchParams.set("from", pathname + req.nextUrl.search);
     const response = NextResponse.redirect(redirectUrl);
     // Drop the dead cookie so SSR renders the logged-out shell immediately
     if (token) response.cookies.delete("payload-token");
