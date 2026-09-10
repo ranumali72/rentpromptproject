@@ -224,32 +224,32 @@ export function ErrorsTab({ range }: { range: ErrorRange }) {
         ) : (
           <>
             <KpiTile
-              label="Unresolved groups"
+              label="Unique Unresolved Errors"
               value={data.kpis.groups}
               icon={Layers}
               color="bg-muted text-muted-foreground"
-              info="Distinct errors, not individual events. Every occurrence of the same route + error type + message is grouped into one row here — 500 identical failures count as 1 group, not 500."
+              info="The number of unique error types that still need to be fixed. If the same exact error happens 500 times, it only counts as 1 unique error here."
             />
             <KpiTile
-              label="Total occurrences"
+              label="Total Error Volume"
               value={data.kpis.occurrences.toLocaleString()}
               icon={AlertCircle}
               color={data.kpis.occurrences > 0 ? 'bg-status-warning/10 text-status-warning' : 'bg-status-success/10 text-status-success'}
-              info="How many times, combined, the unresolved groups above have actually fired. This is the volume number — a single group can account for most of it if one thing is failing repeatedly."
+              info="The total number of times these unresolved errors have happened. A high number usually means one specific error is happening over and over."
             />
             <KpiTile
-              label="New in last 24h"
+              label="New Errors (24h)"
               value={data.kpis.newLast24h}
               icon={Clock}
               color={data.kpis.newLast24h > 0 ? 'bg-status-warning/10 text-status-warning' : 'bg-status-success/10 text-status-success'}
-              info="Groups whose FIRST occurrence was within the last 24 hours — always a rolling 24h window, independent of whatever time range is selected above."
+              info="Brand new errors that were seen for the very first time in the last 24 hours."
             />
             <KpiTile
-              label="Server errors (5xx)"
+              label="Critical Server Crashes (5xx)"
               value={data.kpis.serverErrors}
               icon={AlertCircle}
               color={data.kpis.serverErrors > 0 ? 'bg-status-danger/10 text-status-danger' : 'bg-status-success/10 text-status-success'}
-              info="Groups with a 5xx status — a real platform bug, not a client mistake (4xx: bad input, not logged in, not found). This is the number worth treating as urgent."
+              info="Actual bugs in our code (5xx errors) that need urgent fixing. (Excludes 4xx errors like bad inputs)."
             />
           </>
         )}
@@ -258,7 +258,7 @@ export function ErrorsTab({ range }: { range: ErrorRange }) {
       <div className="rounded border bg-card p-4 sm:p-6 space-y-3">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-            Errors {data ? `(${data.totalDocs})` : ''}
+            Tracked Error Groups {data ? `(${data.totalDocs})` : ''}
             {isUpdating && <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" aria-label="Updating" />}
           </h3>
           <div className="flex items-center gap-2 flex-wrap">

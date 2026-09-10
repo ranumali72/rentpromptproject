@@ -56,8 +56,8 @@ function CriticalFixCard({ ep, slowRequests }: { ep: any; slowRequests: any[] })
                   <div className="flex items-center gap-2">
                     <span className="text-status-warning font-mono">{formatMs(req.durationMs)}</span>
                     {req.requestId && (
-                      <span className="text-muted-foreground font-mono truncate max-w-[80px]" title={req.requestId}>
-                        {req.requestId}
+                      <span className="text-muted-foreground font-mono truncate max-w-[100px]" title={req.requestId}>
+                        req:{req.requestId}
                       </span>
                     )}
                   </div>
@@ -119,8 +119,8 @@ function OptimizationCandidateCard({ ep, slowRequests }: { ep: any; slowRequests
                 <div className="flex items-center gap-2">
                   <span className="text-status-warning font-mono">{formatMs(req.durationMs)}</span>
                   {req.requestId && (
-                    <span className="text-muted-foreground font-mono truncate max-w-[80px]" title={req.requestId}>
-                      {req.requestId}
+                    <span className="text-muted-foreground font-mono truncate max-w-[100px]" title={req.requestId}>
+                      req:{req.requestId}
                     </span>
                   )}
                 </div>
@@ -160,10 +160,10 @@ export function HealthActionItems({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x">
-        {/* Critical Fixes Column */}
+        {/* Unhealthy Endpoints Column */}
         <div className="p-5">
           <div className="flex items-center gap-2 mb-4">
-            <h4 className="text-sm font-medium text-foreground">Critical Fixes</h4>
+            <h4 className="text-sm font-medium text-foreground">Unhealthy Endpoints</h4>
             <span className="bg-status-danger/10 text-status-danger text-[10px] font-bold px-2 py-0.5 rounded-full">
               {unhealthy.length}
             </span>
@@ -183,12 +183,12 @@ export function HealthActionItems({
           )}
         </div>
 
-        {/* Optimization Candidates Column */}
+        {/* Slowest Endpoints Column */}
         <div className="p-5">
           <div className="flex items-center gap-2 mb-4">
             <h4 className="text-sm font-medium text-foreground flex items-center gap-1.5">
               <TrendingDown className="h-4 w-4 text-status-warning" />
-              Optimization Candidates
+              Slowest Endpoints
             </h4>
           </div>
           <p className="text-xs text-muted-foreground mb-4">

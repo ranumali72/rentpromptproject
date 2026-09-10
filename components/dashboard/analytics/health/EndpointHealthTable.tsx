@@ -214,7 +214,7 @@ export function EndpointHealthTable({
     <div className="rounded border bg-card overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b">
         <h3 className="text-sm font-semibold text-foreground">
-          Endpoints{domainFilter && <span className="text-muted-foreground font-normal"> · {DOMAIN_LABELS[domainFilter] ?? domainFilter}</span>}
+          API Endpoints Health{domainFilter && <span className="text-muted-foreground font-normal"> · {DOMAIN_LABELS[domainFilter] ?? domainFilter}</span>}
         </h3>
         <div className="flex items-center gap-2 text-xs">
           {onDomainFilterChange && availableDomains.length > 1 && (
@@ -283,8 +283,7 @@ export function EndpointHealthTable({
                     <span className="inline-flex items-center gap-1">
                       Status
                       <MetricInfo label="Status">
-                        Worst of latency vs. p95 budget and error rate vs. budget, both judged against this route's
-                        class. Click a row for the exact reason.
+                        The endpoint's health status, based on whether it is failing its latency or error rate budgets. Click a row to see the exact reason.
                       </MetricInfo>
                     </span>
                   </th>
@@ -292,13 +291,13 @@ export function EndpointHealthTable({
                   <th className="px-3 py-2.5 font-medium text-right">
                     <span className="inline-flex items-center gap-1">
                       Errors
-                      <MetricInfo label="Errors">5xx server errors only — a 4xx (bad input, not logged in) isn't a platform failure and doesn't count here.</MetricInfo>
+                      <MetricInfo label="Errors">Number of 5xx server crashes. (We don't count 4xx errors like bad inputs or missing logins, since those aren't server failures).</MetricInfo>
                     </span>
                   </th>
                   <th className="px-3 py-2.5 font-medium text-right">
                     <span className="inline-flex items-center gap-1">
                       p95
-                      <MetricInfo label="p95">95th percentile response time — 95% of this route's requests in the window were faster than this number.</MetricInfo>
+                      <MetricInfo label="p95">95% of the requests to this endpoint were faster than this response time.</MetricInfo>
                     </span>
                   </th>
                   <th className="px-6 py-2.5 font-medium w-8" />

@@ -462,10 +462,9 @@ export function DependencyPanel({
 
   return (
     <div className="rounded border bg-card p-4 sm:p-6">
-      <h3 className="text-sm font-semibold text-foreground mb-3">AI providers</h3>
+      <h3 className="text-sm font-semibold text-foreground mb-3">AI Provider Health</h3>
       <p className="text-[11px] text-muted-foreground mb-3">
-        How each AI provider has performed on real generations in the selected time range — not a live check. Click
-        a provider for details.
+        Shows the success rate and latency of AI providers based on actual user traffic in the selected time range. Click any provider to see detailed metrics.
       </p>
       {/* A fixed grid — cards never change size or position when one is
           selected, so opening a detail never reflows the others around it.

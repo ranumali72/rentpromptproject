@@ -86,10 +86,9 @@ export function HealthOverviewTab({ range }: { range: HealthRange }) {
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-2 px-1">
           <h3 className="text-base font-semibold text-foreground flex items-center gap-1.5">
-            Service status
-            <MetricInfo label="Service status">
-              Endpoints grouped by platform area (Identity, Commerce, AI Runtime, …), each card showing its worst
-              endpoint's state. Click a domain to filter the endpoint table below to just that area.
+            System Components Health
+            <MetricInfo label="System Components Health">
+              Shows the overall health of different platform areas (like Identity, Commerce, or AI Runtime). Click any area to filter the endpoints table below and see exactly what is failing.
             </MetricInfo>
           </h3>
           {selectedDomain && (
@@ -144,10 +143,9 @@ export function HealthOverviewTab({ range }: { range: HealthRange }) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <div className="rounded-xl border bg-card/40 backdrop-blur-md shadow-sm p-5 sm:p-6">
           <h3 className="text-base font-semibold text-foreground mb-4 flex items-center gap-1.5">
-            Recent errors {data?.recentErrors?.length ? `(${data.recentErrors.length})` : ''}
-            <MetricInfo label="Recent errors">
-              The most recent individual error events across every endpoint in this range — a live feed, not grouped.
-              For deduplicated, resolvable error groups with full debug detail, see the Errors tab.
+            Recent Error Feed {data?.recentErrors?.length ? `(${data.recentErrors.length})` : ''}
+            <MetricInfo label="Recent Error Feed">
+              A live, chronological feed of the most recent API errors. For grouped, trackable errors with full stack traces, check the "Errors" tab above.
             </MetricInfo>
           </h3>
           <RecentErrorsList errors={data?.recentErrors ?? []} />
@@ -155,10 +153,9 @@ export function HealthOverviewTab({ range }: { range: HealthRange }) {
 
         <div className="rounded-xl border bg-card/40 backdrop-blur-md shadow-sm p-5 sm:p-6">
           <h3 className="text-base font-semibold text-foreground mb-4 flex items-center gap-1.5">
-            Recent slow requests {data?.recentSlowRequests?.length ? `(${data.recentSlowRequests.length})` : ''}
-            <MetricInfo label="Recent slow requests">
-              The most recent individual requests that exceeded their latency budget. 
-              Useful for debugging exactly when and why an endpoint became degraded.
+            Recent Slow API Calls {data?.recentSlowRequests?.length ? `(${data.recentSlowRequests.length})` : ''}
+            <MetricInfo label="Recent Slow API Calls">
+              A live feed of the most recent API requests that were slower than normal. Useful for spotting exactly when an endpoint started lagging.
             </MetricInfo>
           </h3>
           <RecentSlowRequestsList requests={data?.recentSlowRequests ?? []} />
