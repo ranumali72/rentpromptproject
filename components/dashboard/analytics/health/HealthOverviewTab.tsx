@@ -71,6 +71,10 @@ export function HealthOverviewTab({ range }: { range: HealthRange }) {
   }
 
   const redisNote = data && data.timeseries.length === 0 && range !== '1h'
+  // Surfaced above everything else on the page — a stale rollup means every
+  // number below except "Last hour" could be quietly out of date, which is
+  // exactly the failure mode this banner exists to make impossible to miss.
+  const rollupStale = data?.rollupStatus?.state !== 'healthy'
 
   return (
     <div className="space-y-8">
@@ -78,6 +82,21 @@ export function HealthOverviewTab({ range }: { range: HealthRange }) {
         <Clock className="h-3.5 w-3.5" />
         {dataUpdatedAt ? <span>Updated {new Date(dataUpdatedAt).toLocaleTimeString()}</span> : 'Loading…'}
       </div>
+
+      {rollupStale && (
+        <div className="rounded-xl border border-status-danger/30 bg-status-danger/10 px-5 py-4 text-xs text-status-danger flex items-start gap-3 shadow-sm shadow-status-danger/5 backdrop-blur-md">
+          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+          <span className="min-w-0 flex-1 break-words leading-relaxed">
+            <span className="font-semibold">The background job that updates this dashboard hasn't run</span>
+            {typeof data?.rollupStatus?.staleMinutes === 'number'
+              ? ` in ${data.rollupStatus.staleMinutes} minutes`
+              : ' recently'}
+            . Historical views ("Last 24 hours", "Last 7 days") may be showing stale data — "Last hour" still
+            reflects live traffic. This usually means the health-rollup cron has stopped firing or Redis is
+            unreachable.
+          </span>
+        </div>
+      )}
 
       <HealthKpiRow data={data} isLoading={isLoading || isFilterChanging} />
 

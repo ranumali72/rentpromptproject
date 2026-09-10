@@ -116,6 +116,13 @@ export interface HealthMetricsResponse {
   unhealthyEndpoints: Array<{ route: string; method: string; state: string; reasons: string[] }>
   recentErrors: RecentErrorRow[]
   recentSlowRequests: RecentSlowRequestRow[]
+  /** The health-rollup cron's own heartbeat — 'degraded' means the background job that powers the '24h'/'7d' historical views has stopped firing, not that the platform itself is unhealthy. */
+  rollupStatus: {
+    lastRunAt?: string
+    lastSuccessAt?: string
+    staleMinutes?: number
+    state: 'healthy' | 'degraded' | 'unhealthy' | 'down'
+  }
 }
 
 /**

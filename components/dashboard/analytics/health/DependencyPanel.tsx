@@ -55,9 +55,8 @@ function formatTokens(n?: number): string | null {
 function summaryLine(p: ProviderHealthSummary): string {
   if (p.total === 0) return 'No requests in this range'
   const reqWord = p.total === 1 ? 'request' : 'requests'
-  const failed = Math.round(p.failureRate * p.total)
-  if (failed === 0) return `${p.total} ${reqWord} · all succeeded`
-  return `${p.total} ${reqWord} · ${failed} failed`
+  if (p.failed === 0) return `${p.total} ${reqWord} · all succeeded`
+  return `${p.total} ${reqWord} · ${p.failed} failed`
 }
 
 /**
@@ -115,7 +114,7 @@ function RequestRow({ row }: { row: ProviderRequestRow }) {
         </div>
         <span className="font-medium text-foreground truncate">{row.model ?? 'Unknown model'}</span>
         {row.modelType && <span className="text-[10px] text-muted-foreground shrink-0">{typeLabel(row.modelType)}</span>}
-        <span className="text-[10px] text-primary bg-primary/10 rounded-full px-1.5 py-0.5 shrink truncate max-w-[140px]">
+        <span className="text-[10px] text-muted-foreground bg-muted rounded-full px-1.5 py-0.5 shrink truncate max-w-[140px]">
           {featureLabel(row.feature)}
         </span>
       </div>
@@ -328,9 +327,6 @@ function ProviderDetail({ p, range, onClose }: { p: ProviderHealthSummary; range
     )
   }
 
-  const failed = Math.round(p.failureRate * p.total)
-  const succeeded = p.total - failed
-
   return (
     <div className="rounded border bg-card/50 px-4 py-4 space-y-3">
       {header}
@@ -341,14 +337,14 @@ function ProviderDetail({ p, range, onClose }: { p: ProviderHealthSummary; range
         <StatTile
           label="Requests"
           value={p.total.toLocaleString()}
-          sub={`${succeeded} succeeded`}
+          sub={`${p.settled} succeeded`}
           info="Every settled or failed generation through this provider in the selected range — includes both direct model runs and published AI-app runs."
         />
         <StatTile
           label="Failed"
-          value={failed.toLocaleString()}
+          value={p.failed.toLocaleString()}
           sub={`${(p.failureRate * 100).toFixed(0)}% of requests`}
-          tone={failed > 0 ? 'critical' : 'neutral'}
+          tone={p.failed > 0 ? 'critical' : 'neutral'}
           info="Requests that came back as an error rather than a result. Expand a row in Recent requests below to see the actual reason."
         />
         {/* Only meaningful for a single generation type — mixed types (below) get their own per-type breakdown instead. */}

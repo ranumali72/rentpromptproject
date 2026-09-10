@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { AlertCircle, Check, CheckCircle2, ChevronDown, ChevronRight, Clock, Copy, ExternalLink, Layers, Loader2, RotateCcw, Undo2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { AlertCircle, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Clock, Copy, ExternalLink, Layers, Loader2, RotateCcw, Undo2 } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
@@ -15,6 +15,9 @@ import {
   type ErrorRange,
   type ErrorResolutionFilter,
 } from '@/app/hooks/use-health-errors'
+
+/** Kept in sync with KPI_SAMPLE_CAP in payload-backend/src/endpoints/health/getHealthErrors.ts. */
+const KPI_SAMPLE_CAP = 5_000
 
 function statusColor(status: number): string {
   if (status >= 500) return 'text-status-danger'
@@ -197,12 +200,22 @@ function ErrorGroupCard({ group }: { group: ErrorGroupRow }) {
 
 export function ErrorsTab({ range }: { range: ErrorRange }) {
   const [filter, setFilter] = useState<ErrorResolutionFilter>('unresolved')
-  const { data, isLoading, isFetching, isError, refetch } = useHealthErrors(filter, 1, range)
+  const [page, setPage] = useState(1)
+  const { data, isLoading, isFetching, isError, refetch } = useHealthErrors(filter, page, range)
   // True for the moment right after `filter` or `range` changes, until that
   // refetch settles — used to show a full skeleton for a deliberate filter
   // change, as opposed to isUpdating below which covers the background poll
   // (where the stale list stays visible with just a spinner).
-  const isFilterChanging = useFilterChangeSkeleton(`${filter}|${range}`, isFetching)
+  const isFilterChanging = useFilterChangeSkeleton(`${filter}|${range}|${page}`, isFetching)
+  // Changing the filter or range while on page 3+ must not silently keep
+  // requesting page 3 of a result set that may now only have one page — reset
+  // to page 1 whenever either changes, same as re-running the search fresh.
+  const handleFilterChange = (v: ErrorResolutionFilter) => {
+    setFilter(v)
+    setPage(1)
+  }
+  useEffect(() => setPage(1), [range])
+  const totalPages = data ? Math.max(1, Math.ceil(data.totalDocs / data.limit)) : 1
   // Deliberately not gated on !isError: the KPI grid below has no error
   // branch of its own and relies on the `!data` half of this to keep it from
   // reading `data.kpis` while errored (data stays undefined until a
@@ -218,6 +231,12 @@ export function ErrorsTab({ range }: { range: ErrorRange }) {
 
   return (
     <div className="space-y-6">
+      {!showSkeleton && data?.kpis.sampled && (
+        <p className="text-[11px] text-status-warning bg-status-warning/5 border border-status-warning/20 rounded-lg px-3 py-2">
+          Over {KPI_SAMPLE_CAP.toLocaleString()} unresolved groups exist — the tiles below are based on the most
+          recent {KPI_SAMPLE_CAP.toLocaleString()}, not the true total.
+        </p>
+      )}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {showSkeleton ? (
           [...Array(4)].map((_, i) => <KpiTileSkeleton key={i} />)
@@ -262,7 +281,7 @@ export function ErrorsTab({ range }: { range: ErrorRange }) {
             {isUpdating && <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" aria-label="Updating" />}
           </h3>
           <div className="flex items-center gap-2 flex-wrap">
-            <Select value={filter} onValueChange={(v) => setFilter(v as ErrorResolutionFilter)}>
+            <Select value={filter} onValueChange={(v) => handleFilterChange(v as ErrorResolutionFilter)}>
               <SelectTrigger className="w-[160px]">
                 <SelectValue />
               </SelectTrigger>
@@ -293,11 +312,38 @@ export function ErrorsTab({ range }: { range: ErrorRange }) {
             {filter === 'unresolved' ? 'No unresolved errors — nice.' : 'Nothing here.'}
           </p>
         ) : (
-          <div className={cn('space-y-2 transition-opacity', isUpdating && 'opacity-50')}>
-            {data.groups.map((group) => (
-              <ErrorGroupCard key={group.id} group={group} />
-            ))}
-          </div>
+          <>
+            <div className={cn('space-y-2 transition-opacity', isUpdating && 'opacity-50')}>
+              {data.groups.map((group) => (
+                <ErrorGroupCard key={group.id} group={group} />
+              ))}
+            </div>
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between gap-3 pt-2">
+                <p className="text-[11px] text-muted-foreground">
+                  Page {data.page} of {totalPages} — {data.totalDocs.toLocaleString()} total
+                </p>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    disabled={data.page <= 1}
+                    className="inline-flex items-center gap-1 rounded border px-2 py-1 text-xs text-foreground hover:bg-muted/40 disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <ChevronLeft className="h-3 w-3" /> Prev
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={data.page >= totalPages}
+                    className="inline-flex items-center gap-1 rounded border px-2 py-1 text-xs text-foreground hover:bg-muted/40 disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    Next <ChevronRight className="h-3 w-3" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

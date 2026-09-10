@@ -36,7 +36,14 @@ export interface ErrorGroupRow {
 }
 
 export interface HealthErrorsResponse {
-  kpis: { groups: number; occurrences: number; newLast24h: number; serverErrors: number }
+  kpis: {
+    groups: number
+    occurrences: number
+    newLast24h: number
+    serverErrors: number
+    /** True once unresolved groups exceed the server's sampling cap — the tiles below are a sample, not the true total. */
+    sampled: boolean
+  }
   totalDocs: number
   page: number
   limit: number
