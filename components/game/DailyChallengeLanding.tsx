@@ -360,7 +360,7 @@ export default function DailyChallengeLanding() {
   return (
     <div className="min-h-screen bg-[#070010] px-4 pb-16 pt-24 text-white">
       <div className="mx-auto max-w-5xl">
-        <BackButton fallbackUrl="/ai-games/say-what-you-see" className="mb-6 border-white/10 bg-white/5 hover:bg-white/10" />
+        <BackButton fallbackUrl="/ai-games/say-what-you-see" className="mb-6" />
 
         {/* Header */}
         <div className="mb-6 text-center">

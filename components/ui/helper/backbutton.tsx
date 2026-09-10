@@ -3,6 +3,7 @@
 import { ArrowLeft } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import React from "react";
+import { cn } from "@/lib/utils";
 
 interface BackButtonProps {
   label?: string;
@@ -14,12 +15,12 @@ interface BackButtonProps {
 }
 
 export const BackButton: React.FC<BackButtonProps> = ({
-  label,
+  label = "Back",
   className = "",
   fallbackUrl = "/", // 👈 fallback if no history
   forceUrl,
   file,
-  showBorder = true,
+  showBorder = false,
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -41,17 +42,18 @@ export const BackButton: React.FC<BackButtonProps> = ({
   };
 
   return (
-    <div
+    <button
+      type="button"
       onClick={handleClick}
-      className={`flex items-center w-fit gap-2 text-card-foreground cursor-pointer rounded-lg shadow-md
-                 hover:bg-secondary transition-all duration-200 card-title ${showBorder ? "card-border-enhanced" : ""} ${file === "image-arena" ? "py-1 px-3" : "py-2 px-4"} ${className}`}
-      style={showBorder ? { boxShadow: "0 2px 8px 0 rgba(0,0,0,0.10)" } : undefined}
-      aria-label="Back"
+      className={cn(
+        "group inline-flex items-center w-fit gap-1.5 py-0.5 sm:py-1 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-200 cursor-pointer select-none bg-transparent hover:bg-transparent active:bg-transparent focus:bg-transparent border-0 outline-none p-0 shadow-none",
+        showBorder && "border border-border/60 hover:border-border px-2.5 py-1 rounded-full",
+        className
+      )}
+      aria-label={label || "Back"}
     >
-      <ArrowLeft
-        className={`${file === "image-arena" || file === "ai-games" ? "w-4 h-4" : "w-5 h-5 sm:w-4 sm:h-4"}`}
-      />
-      {label && <span className="font-medium text-sm">{label}</span>}
-    </div>
+      <ArrowLeft className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5 shrink-0" />
+      {label && <span className="text-sm font-medium leading-none">{label}</span>}
+    </button>
   );
 };

@@ -70,7 +70,7 @@ const ImageSlider = ({
   }, [swiper, selectedIndex, urls]);
 
   const activeStyles =
-    "active:scale-[0.97] grid opacity-100 hover:scale-105 pointer-events-auto absolute top-1/2 -translate-y-1/2 aspect-square w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 z-50 place-items-center rounded-full border-2 bg-white/[0.4] border-zinc-300/[0.4] ";
+    "active:scale-[0.97] grid opacity-100 hover:scale-105 pointer-events-auto absolute top-1/2 -translate-y-1/2 aspect-square w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 z-50 place-items-center rounded-full border bg-black/60 backdrop-blur-sm border-white/10 shadow-lg ";
   const inactiveStyles = "hidden text-gray-400";
 
   return (
@@ -99,12 +99,12 @@ const ImageSlider = ({
           }}
           className={cn(activeStyles, "right-3 transition", {
             [inactiveStyles]: slideConfig.isEnd,
-            "hover:bg-primary-300 text-primary-800 opacity-100":
+            "hover:bg-white/20 text-white opacity-100":
               !slideConfig.isEnd,
           })}
           aria-label="next image"
         >
-          <ChevronRight className="h-4 w-4 text-indigo-700" />
+          <ChevronRight className="h-4 w-4 text-white" />
         </button>
         <button
           onClick={(e) => {
@@ -114,12 +114,12 @@ const ImageSlider = ({
           }}
           className={cn(activeStyles, "left-3 transition", {
             [inactiveStyles]: slideConfig.isBeginning,
-            "hover:bg-primary-300 text-primary-800 opacity-100":
+            "hover:bg-white/20 text-white opacity-100":
               !slideConfig.isBeginning,
           })}
           aria-label="previous image"
         >
-          <ChevronLeft className="h-4 w-4 text-indigo-700" />
+          <ChevronLeft className="h-4 w-4 text-white" />
         </button>
       </div>
 

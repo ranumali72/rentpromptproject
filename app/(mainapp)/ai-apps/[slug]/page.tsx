@@ -1,7 +1,5 @@
 import { cache } from "react";
-import dynamic from "next/dynamic";
 import { notFound, permanentRedirect } from "next/navigation";
-import DetailPageSkeleton from "@/components/DetailPageSkeleton";
 import { Metadata } from "next";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
@@ -9,12 +7,7 @@ import { getRelativeTime } from "@/lib/getRelativeTime";
 import { generatePageMetadata } from "@/app/utils/metadataforslug";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 import { stripHtml } from "@/lib/utils";
-const AiAppDetailsClient = dynamic(
-  () => import("@/components/AiAppDetailsClient"),
-  {
-    loading: () => <DetailPageSkeleton variant="ai-app" />,
-  }
-);
+import AiAppDetailsClient from "@/components/AiAppDetailsClient";
 
 interface PageProps {
   params: {

@@ -102,7 +102,7 @@ export default function SharedChatView({ chat, shareUrl }: SharedChatViewProps) 
   const handlePublishClick = () => {};
 
   return (
-    <div className="fixed inset-x-0 bottom-0 top-[4rem] z-40 bg-background flex flex-col">
+    <div className="relative flex-1 min-h-0 bg-background flex flex-col">
       {/* Controls float OVER the transcript rather than sitting in flow above it —
           matching /generate/ai-chat's Back button. Two stacked in-flow bars ate ~110px
           of a phone viewport and left a dead strip the conversation could never scroll

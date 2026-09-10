@@ -126,8 +126,11 @@ function AuthModalContent({
   
   // Determine current URL to return to after auth
   const isAuthPage = pathname === "/sign-in" || pathname === "/sign-up";
+  const isThankYouPage = pathname?.startsWith("/thank-you");
   const currentUrl = isAuthPage 
     ? "/" 
+    : isThankYouPage
+    ? "/purchases"
     : pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : "");
 
   const { refreshUser, setUser } = useUser();

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import {
   Dialog,
@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { CheckCircle, Clock, Loader2, XCircle, Info } from 'lucide-react'
+import { CheckCircle, Clock, Loader2, XCircle, Info, Upload } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import axios from 'axios'
 import Link from 'next/link'
@@ -134,6 +134,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, bountyStatus, isApplicantsLi
   const [linkedinError, setLinkedInError] = useState('')
   const [approachError, setApproachError] = useState('')
   const [file, setFile] = useState<File | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [termsAccepted, setTermsAccepted] = useState(false)
   const [termsError, setTermsError] = useState('')
 
@@ -490,6 +491,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, bountyStatus, isApplicantsLi
                           </Tooltip>
                         </Label>
                         <input
+                          ref={fileInputRef}
                           type="file"
                           id="relatedFile"
                           onChange={(e) => {
@@ -506,8 +508,16 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, bountyStatus, isApplicantsLi
                             }
                             setFile(selected)
                           }}
-                          className="block w-full text-xs text-muted-foreground rounded-md border border-border bg-background file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:bg-secondary file:text-secondary-foreground file:text-xs file:font-medium hover:file:bg-secondary/80 cursor-pointer"
+                          className="hidden"
                         />
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-white transition-all"
+                        >
+                          <Upload className="w-3.5 h-3.5 flex-shrink-0" />
+                          <span className="truncate">{file ? file.name : 'Upload a file'}</span>
+                        </button>
                       </div>
 
                       <div>

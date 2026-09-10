@@ -1639,9 +1639,9 @@ const TestRunPanel: React.FC<Props> = ({
                       <button
                         onClick={() => imgRef.current?.click()}
                         disabled={isAnyUploading}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-white transition-all"
                       >
-                        <Upload className="w-3.5 h-3.5" />
+                        <Upload className="w-3.5 h-3.5 text-white" />
                         Upload image input
                       </button>
                     )}
@@ -1744,9 +1744,9 @@ const TestRunPanel: React.FC<Props> = ({
                       <button
                         onClick={() => multiImgRef.current?.click()}
                         disabled={isAnyUploading}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-white transition-all"
                       >
-                        <Upload className="w-3.5 h-3.5" />
+                        <Upload className="w-3.5 h-3.5 text-white" />
                         Upload multiple images
                       </button>
                     )}
@@ -1806,9 +1806,9 @@ const TestRunPanel: React.FC<Props> = ({
                       <button
                         onClick={() => startFrameRef.current?.click()}
                         disabled={isAnyUploading}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all mt-2"
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-white transition-all mt-2"
                       >
-                        <Upload className="w-3.5 h-3.5" />
+                        <Upload className="w-3.5 h-3.5 text-white" />
                         Upload first frame
                       </button>
                     )}
@@ -1867,9 +1867,9 @@ const TestRunPanel: React.FC<Props> = ({
                       <button
                         onClick={() => endFrameRef.current?.click()}
                         disabled={isAnyUploading}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all mt-2"
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-white transition-all mt-2"
                       >
-                        <Upload className="w-3.5 h-3.5" />
+                        <Upload className="w-3.5 h-3.5 text-white" />
                         Upload last frame
                       </button>
                     )}
@@ -1952,9 +1952,9 @@ const TestRunPanel: React.FC<Props> = ({
                       <button
                         onClick={() => vidRef.current?.click()}
                         disabled={isAnyUploading}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-white transition-all"
                       >
-                        <Upload className="w-3.5 h-3.5" />
+                        <Upload className="w-3.5 h-3.5 text-white" />
                         Upload video input
                       </button>
                     )}
@@ -2014,7 +2014,7 @@ const TestRunPanel: React.FC<Props> = ({
                               )}
                               <button
                                 onClick={(e) => {
-                                  e.stopPropagation();
+                                   e.stopPropagation();
                                   removeVideo(i);
                                 }}
                                 className="absolute top-0 right-0 bg-black/60 hover:bg-black/80 rounded-bl text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center w-4 h-4"
@@ -2055,9 +2055,9 @@ const TestRunPanel: React.FC<Props> = ({
                       <button
                         onClick={() => multiVidRef.current?.click()}
                         disabled={isAnyUploading}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-white transition-all"
                       >
-                        <Upload className="w-3.5 h-3.5" />
+                        <Upload className="w-3.5 h-3.5 text-white" />
                         Upload multiple videos
                       </button>
                     )}
@@ -2149,9 +2149,9 @@ const TestRunPanel: React.FC<Props> = ({
                       <button
                         onClick={() => audioRef.current?.click()}
                         disabled={isAnyUploading}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-white transition-all"
                       >
-                        <Upload className="w-3.5 h-3.5" />
+                        <Upload className="w-3.5 h-3.5 text-white" />
                         Upload audio input
                       </button>
                     )}
@@ -2248,9 +2248,9 @@ const TestRunPanel: React.FC<Props> = ({
                       <button
                         onClick={() => multiAudRef.current?.click()}
                         disabled={isAnyUploading}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-white transition-all"
                       >
-                        <Upload className="w-3.5 h-3.5" />
+                        <Upload className="w-3.5 h-3.5 text-white" />
                         Upload multiple audio files
                       </button>
                     )}
@@ -2342,7 +2342,7 @@ const TestRunPanel: React.FC<Props> = ({
                       <button
                         onClick={() => fileRef.current?.click()}
                         disabled={isAnyUploading}
-                        className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-dashed border-border hover:border-primary/50 text-xs text-muted-foreground transition-all"
+                        className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-dashed border-border hover:border-primary/50 text-xs text-white transition-all"
                       >
                         + Add Document
                       </button>
@@ -2352,9 +2352,9 @@ const TestRunPanel: React.FC<Props> = ({
                   <button
                     onClick={() => fileRef.current?.click()}
                     disabled={isAnyUploading}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-muted-foreground transition-all"
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-white transition-all"
                   >
-                    <Upload className="w-3.5 h-3.5" />
+                    <Upload className="w-3.5 h-3.5 text-white" />
                     Upload document{isMultiFile ? "s" : ""}
                   </button>
                 )}

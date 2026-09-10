@@ -1,17 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CheckCircleIcon, DownloadIcon } from "@heroicons/react/outline";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useUser } from "@/app/context/UserContext";
 import { trackVerifiedPurchase } from "@/lib/purchaseTracking";
 
 const ProductSuccessPage = () => {
+    const router = useRouter();
     const searchParams = useSearchParams();
     const { openModal } = useAuthModal();
+    const { user } = useUser();
     const orderId = searchParams.get("orderId");
     const title = searchParams.get("title");
     const email = searchParams.get("email");
@@ -105,14 +108,7 @@ const ProductSuccessPage = () => {
                     </div>
                 )}
 
-                {/* Order ID - Moved above download button */}
-                {orderId && (
-                    <p className="text-xs text-muted-foreground">
-                        Order ID: <span className="font-mono">{orderId}</span>
-                    </p>
-                )}
-
-                {/* Download Button - Moved below Order ID */}
+                {/* Download Button */}
                 {orderId && productId && (
                     <button
                         onClick={handleDownload}
@@ -128,6 +124,13 @@ const ProductSuccessPage = () => {
                     </button>
                 )}
 
+                {/* Order ID - shown below download button */}
+                {orderId && (
+                    <p className="text-xs text-muted-foreground">
+                        Order ID: <span className="font-mono">{orderId}</span>
+                    </p>
+                )}
+
                 {/* Email Confirmation */}
                 {email && (
                     <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-2.5">
@@ -138,21 +141,35 @@ const ProductSuccessPage = () => {
                     </div>
                 )}
 
-                {/* Signup CTA */}
-                <div className="bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20 rounded-lg p-3 space-y-1">
-                    <p className="font-medium text-sm text-secondary-foreground">
-                        🎉 Get 10 Free Credits!
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                        Sign up to access your purchases anytime.
-                    </p>
-                    <button
-                        onClick={() => openModal("signup")}
-                        className="inline-block mt-1 px-5 py-1.5 bg-primary text-primary-foreground text-sm rounded-lg hover:bg-primary/90 transition border-0 cursor-pointer"
-                    >
-                        Create Account
-                    </button>
-                </div>
+                {/* Signup CTA or View Purchases */}
+                {!user ? (
+                    <div className="bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20 rounded-lg p-3 space-y-1">
+                        <p className="font-medium text-sm text-secondary-foreground">
+                            🎉 Get 10 Free Credits!
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                            Sign up to access your purchases anytime.
+                        </p>
+                        <button
+                            onClick={() => openModal("signup", () => router.push("/purchases"))}
+                            className="inline-block mt-1 px-5 py-1.5 bg-primary text-primary-foreground text-sm rounded-lg hover:bg-primary/90 transition border-0 cursor-pointer"
+                        >
+                            Create Account
+                        </button>
+                    </div>
+                ) : (
+                    <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 space-y-2">
+                        <p className="text-xs text-muted-foreground">
+                            This purchase is saved to your account.
+                        </p>
+                        <Link
+                            href="/purchases"
+                            className="inline-flex items-center justify-center px-4 py-1.5 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition"
+                        >
+                            View in My Purchases
+                        </Link>
+                    </div>
+                )}
 
                 {/* Navigation Links */}
                 <div className="flex flex-row gap-2 justify-center pt-2">
@@ -169,6 +186,14 @@ const ProductSuccessPage = () => {
                         Home
                     </Link>
                 </div>
+
+                {/* Support Link */}
+                <p className="text-xs text-muted-foreground pt-1">
+                    Facing an issue with your order?{" "}
+                    <Link href="/contact-us" className="text-primary hover:underline font-medium">
+                        Contact Support
+                    </Link>
+                </p>
             </div>
         </div>
     );

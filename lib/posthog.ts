@@ -4,7 +4,8 @@
  * Client-side PostHog wrapper.
  *
  * 🔑 PostHog is initialised by <PostHogProvider> ONLY when SERVER_ENV === 'prod'
- *    (the provider is conditionally mounted in app/layout.tsx — the single gate).
+ *    AND analytics consent has been granted (lib/consent/store.ts) — both
+ *    gates live in PostHogProvider.tsx itself, not here.
  *    Until init runs, `_ready` is false and every helper below is a silent no-op,
  *    so these functions are always safe to import and call from anywhere.
  *

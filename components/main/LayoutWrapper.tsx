@@ -5,6 +5,8 @@ import HeaderItems from "@/components/main/header/headeritems";
 import FooterItems from "@/components/main/header/footeritems";
 import { SidebarComponent } from "./sidebar";
 import { BackgroundGenerationBanner } from "@/components/ui/BackgroundGenerationBanner";
+import { cn } from "@/lib/utils";
+import { isFullViewportRoute } from "@/lib/fullViewportRoutes";
 
 export default function LayoutWrapper({
   children,
@@ -34,9 +36,16 @@ export default function LayoutWrapper({
   // the main-app header, sidebar and footer are suppressed here.
   const isAbout = pathname.startsWith("/aboutus");
   const useBareLayout = isAcademy || isDashboard || isAuth || isBusiness || isAbout;
+  const fullViewport = isFullViewportRoute(pathname);
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
+    <div
+      className={cn(
+        "flex flex-col bg-background",
+        // Pin to exactly one viewport and make the inner pane the only scroller.
+        fullViewport ? "h-[100dvh] overflow-hidden" : "min-h-screen",
+      )}
+    >
       {/* Header */}
       {!useBareLayout && (
         <div className="sticky top-0 z-[100]">
@@ -45,7 +54,7 @@ export default function LayoutWrapper({
       )}
 
       {/* Main Layout with Sidebar */}
-      <div className="flex flex-1 w-full">
+      <div className={cn("flex flex-1 w-full", fullViewport && "min-h-0")}>
         {/* Sidebar */}
         {!useBareLayout && (
           <div className="hidden lg:flex lg:shrink-0 lg:self-stretch">
@@ -55,12 +64,32 @@ export default function LayoutWrapper({
 
         {/* Main Content — shifts right to clear the fixed sidebar */}
         <div
-          className="flex flex-1 flex-col text-foreground min-h-[100dvh] overflow-hidden"
+          className={cn(
+            "flex flex-1 flex-col text-foreground overflow-hidden",
+            // min-h-0 lets this column shrink to the viewport so its child can own
+            // the scroll; min-h-[100dvh] would force it past the available height.
+            fullViewport
+              // The site header is position:fixed (Header.tsx), so it occupies no
+              // flow space and would overlap this column. Pad by its real declared
+              // height (min-h-[56px] sm:min-h-[64px]) instead of the single 4rem
+              // each full-viewport page used to hardcode — which was 8px too tall
+              // on mobile. Declared once here so the pages don't have to know.
+              ? "min-h-0 pt-14 sm:pt-16"
+              : "min-h-[100dvh]",
+          )}
         >
-          <main className="flex-1 w-full">{children}</main>
+          <main
+            className={cn(
+              "flex-1 w-full",
+              fullViewport && "min-h-0 flex flex-col",
+            )}
+          >
+            {children}
+          </main>
 
-          {/* Footer */}
-          {!useBareLayout && <FooterItems />}
+          {/* Footer — omitted on full-viewport routes, which have no room for it
+              and must not become body-scrollable just to reach it. */}
+          {!useBareLayout && !fullViewport && <FooterItems />}
         </div>
       </div>
 

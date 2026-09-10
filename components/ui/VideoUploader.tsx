@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Input } from "@/components/ui/input";
+import { Upload } from "lucide-react";
 import { MediaUploadEntry } from "@/hooks/useMediaUploadState";
 
 interface VideoUploaderProps {
@@ -139,14 +139,21 @@ function VideoUploader({
               <span className="text-red-500">*</span>
             )}
         </label>
-        <Input
+        <input
+          id="rentform-video"
           type="file"
           name={"video"}
           accept="video/*"
           onChange={handleVideoChange}
-          className="w-full rounded-lg border border-border/60 bg-background/40 p-3 text-sm text-foreground"
-          placeholder="Add video"
+          className="hidden"
         />
+        <label
+          htmlFor="rentform-video"
+          className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/50 bg-background text-xs text-white transition-all cursor-pointer"
+        >
+          <Upload className="w-3.5 h-3.5 text-white" />
+          {uploadedFileName ? "Replace video" : "Add video"}
+        </label>
         {loading ? (
           <p className="text-xs text-muted-foreground">Uploading...</p>
         ) : uploadedFileName ? (

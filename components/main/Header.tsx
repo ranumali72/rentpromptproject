@@ -7,6 +7,7 @@ import { HiOutlineCpuChip } from "react-icons/hi2";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AccountDropdown4 from "./header/profilenav";
+import { isFullViewportRoute } from "@/lib/fullViewportRoutes";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import NavLoginButtonWrapper from "./NavLoginButtonWrapper";
 import { Button } from "../ui/button";
@@ -115,7 +116,9 @@ const ShortcutHint = () => {
 const Navbar = ({ user: serverUser }) => {
   const router = useRouter();
   const pathname = usePathname();
-  const isAiChat = pathname.startsWith("/generate/ai-chat");
+  // Compact header: these routes give the rest of the viewport to a single pane,
+  // so the taller multi-row variant would overlap it.
+  const isAiChat = isFullViewportRoute(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
   const searchParams = useSearchParams();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -323,7 +326,7 @@ const Navbar = ({ user: serverUser }) => {
               animate="animate"
               exit="exit"
               transition={{ duration: 0.1 }}
-              className={`fixed "top-[60px]" left-0 w-full bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50 overflow-y-auto whitespace-nowrap no-scrollbar`}
+              className={`fixed top-[60px] left-0 w-full h-[calc(100dvh-60px)] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50 overflow-y-auto whitespace-nowrap no-scrollbar`}
             >
               <ul className="text-lg space-y-6 px-4 py-6 mb-10">
                 {/* Home - Always visible */}

@@ -20,30 +20,16 @@ import { useTrackView } from "@/app/hooks/use-track-view";
 import { metaViewContent } from "@/lib/analytics";
 import StickyHeader from "./StickyHeader";
 import ScrollAnimations from "./ScrollAnimations";
-import DescriptionToggleSkeleton from "./DescriptionToggleSkeleton";
 import { BackButton } from "./ui/helper/backbutton";
 import type { Product, User } from "@/server/payload-types";
+import ImageSlider from "@/components/ImageSlider";
+import ProductLikeButton from "@/components/ProductLikeButton";
+import StarRating from "@/components/RatingStar";
+import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
+import DescriptionToggle from "./DescriptionToggle";
 
-// Above-the-fold / LCP-relevant — SSR restored, still code-split via dynamic().
-const ImageSlider = dynamic(() => import("@/components/ImageSlider"), {
-  loading: () => <div className="h-full w-full bg-muted animate-pulse rounded-lg" />,
-});
-const ProductLikeButton = dynamic(() => import("@/components/ProductLikeButton"), {
-  loading: () => <div className="w-24 h-8 bg-muted rounded animate-pulse" />,
-});
-const StarRating = dynamic(() => import("@/components/RatingStar"), {
-  loading: () => <div className="w-32 h-6 bg-muted rounded animate-pulse" />,
-});
 // Below-the-fold / interaction-triggered — no first-paint benefit from SSR.
 const ProductShareButton = dynamic(() => import("./ProductShareButton"), { ssr: false });
-const BuyNowProductWrapper = dynamic(() => import("@/components/BuyNowProductWrapper"), {
-  loading: () => <div className="w-32 h-10 bg-muted rounded animate-pulse" />,
-});
-// SSR restored — see ProductDetailsClient.tsx / next.config.js for the fix (isomorphic-dompurify/jsdom externalized via config.externals).
-const DescriptionToggle = dynamic(() => import("./DescriptionToggle"), {
-  ssr: true,
-  loading: () => <DescriptionToggleSkeleton />,
-});
 const ProductCommentsSection = dynamic(() => import("./ProductCommentsSection"), { ssr: false });
 const FAQSection = dynamic(() => import("./FAQSection"), { ssr: false });
 
@@ -731,7 +717,11 @@ const EbookProductDetailsClient = ({
       <div className="bg-background text-foreground pt-12 pb-32">
         <div className="max-w-6xl mx-auto">
           <div className="px-4 sm:px-6 lg:px-8 py-6">
-            <BackButton className="mb-4" fallbackUrl="/marketplace?displayProducts=true" />
+            <BackButton
+              label="Back to Marketplace"
+              fallbackUrl="/marketplace?displayProducts=true"
+              className="mb-4"
+            />
 
             <div className="flex flex-col items-center max-w-4xl mx-auto text-center mt-8">
               
@@ -825,8 +815,7 @@ const EbookProductDetailsClient = ({
                     <span className="text-sm font-medium text-muted-foreground">No ratings yet</span>
                   )}
                 </div>
-                {/* Border-l only from sm: — on a wrapped mobile row it'd show as a stray floating line. */}
-                <div className="flex items-center gap-2 sm:gap-4 sm:border-l sm:border-border sm:pl-6">
+                <div className="flex items-center gap-2">
                   <ProductLikeButton
                     productId={product.id}
                     initialLikes={likeCount}
