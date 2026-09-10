@@ -558,7 +558,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
       />
 
       <div className="mx-auto max-w-5xl mb-6">
-        <BackButton fallbackUrl="/ai-games" className="border-white/10 bg-white/5 hover:bg-white/10" />
+        <BackButton fallbackUrl="/ai-games" />
       </div>
 
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-10 text-center">

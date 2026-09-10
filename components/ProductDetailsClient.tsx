@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, X, Star } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, X, Star, ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { calculateRating, safeExternalUrl } from "@/lib/utils";
@@ -13,7 +13,7 @@ import ScrollAnimations from "./ScrollAnimations";
 import { getRelativeTime } from "@/lib/getRelativeTime";
 import { CheckCircleIcon } from "@heroicons/react/outline";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
-import { BackButton } from "./ui/helper/backbutton";
+
 import dynamic from "next/dynamic";
 import ImageSlider from "@/components/ImageSlider";
 import DescriptionToggle from "./DescriptionToggle";
@@ -23,6 +23,7 @@ import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import { useTrackView } from "@/app/hooks/use-track-view";
 import { metaViewContent } from "@/lib/analytics";
 import { useGuestCountry } from "@/app/hooks/use-guest-country";
+import { BackButton } from "./ui/helper/backbutton";
 import {
   formatGuestPrice,
   guestCurrencyForCountry,
@@ -255,29 +256,29 @@ const ProductDetailsClient = ({
         user={user}
         guestCurrency={guestCurrency}
       />
-      <div className="flex flex-col pt-20 mx-auto max-w-7xl md:pt-24 overflow-hidden">
-        <div className="px-4 sm:px-6 ">
-          <BackButton
-            className="mb-0 sm:mb-2"
-            fallbackUrl="/marketplace?displayProducts=true"
-          />
-        </div>
-        <div className="min-h-screen bg-background ">
+      <div className="flex flex-col pt-16 sm:pt-20 md:pt-24 mx-auto max-w-7xl overflow-hidden">
+        <div className="min-h-screen bg-background">
           {/* Hero Section */}
 
           <div className="bg-card border-b border-border w-full">
-            <div className="mx-auto max-w-7xl px-4 sm:px-4 pb-10 ">
+            <div className="mx-auto max-w-7xl px-3 sm:px-4 pt-3 sm:pt-5 pb-4 sm:pb-10">
               {/* Combined Hero Section: image + product info inside a single wrapper */}
-              <div className="flex flex-col lg:flex-row items-start gap-6 sm:gap-8 px-0 sm:px-4">
+              <div className="flex flex-col lg:flex-row items-start gap-3 sm:gap-8 px-0 sm:px-4">
                 <div className="w-full lg:w-1/2">
-                    <div className="bg-background rounded-sm overflow-hidden shadow-lg">
-                      <div className="w-full max-w-full mx-auto aspect-square sm:max-w-[380px] sm:max-h-[380px] md:max-w-[440px] md:max-h-[440px] rounded-lg overflow-hidden bg-background shadow-lg">
+                  <div className="mb-2 sm:mb-3 flex justify-start">
+                    <BackButton
+                      label="Back to Marketplace"
+                      fallbackUrl="/marketplace?displayProducts=true"
+                      className="py-0 sm:py-1"
+                    />
+                  </div>
+                  <div className="bg-background rounded-sm overflow-hidden shadow-lg">
+                    <div className="w-full max-w-full mx-auto aspect-[4/3] sm:aspect-square sm:max-w-[380px] sm:max-h-[380px] md:max-w-[440px] md:max-h-[440px] rounded-lg overflow-hidden bg-background shadow-lg">
                         <ImageSlider
                           urls={validUrls}
                           selectedIndex={selectedImageIndex}
                           onImageClick={(index) => {
                             setSelectedImageIndex(index);
-                            setIsFullImageOpen(true);
                           }}
                         />
                       </div>
@@ -309,10 +310,10 @@ const ProductDetailsClient = ({
                     )}
                   </div>
 
-                  <div className="lg:w-1/2 w-full space-y-6">
+                  <div className="lg:w-1/2 w-full space-y-3 sm:space-y-6">
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                       <div className="flex-1">
-                        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-2 text-[hsl(var(--card-foreground))]">
+                        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 sm:mb-2 text-[hsl(var(--card-foreground))]">
                           {capitalizeFirstLetter(product?.name)}
                         </h2>
                         <div className="mt-1 flex flex-col items-start gap-3 sm:mt-0 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4 sm:gap-y-2">
@@ -347,7 +348,7 @@ const ProductDetailsClient = ({
                           </div>
 
                           <div
-                            className="px-3 py-1 bg-accent text-accent-foreground rounded-full text-xs sm:text-sm font-medium w-fit max-w-full sm:max-w-[260px] leading-tight shrink-0 text-center truncate"
+                            className="hidden md:block px-3 py-1 bg-accent text-accent-foreground rounded-full text-xs sm:text-sm font-medium w-fit max-w-full sm:max-w-[260px] leading-tight shrink-0 text-center truncate"
                             title={primaryCategory}
                           >
                             {primaryCategory}
@@ -356,7 +357,7 @@ const ProductDetailsClient = ({
                       </div>
                     </div>
 
-                    <div className="space-y-4 my-2 sm:my-0">
+                    <div className="space-y-2 sm:space-y-4 my-0">
                       {/* Price + Like/Share row */}
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-1.5">
@@ -508,23 +509,36 @@ const ProductDetailsClient = ({
                       </div>
                     </div> */}
 
-                    <div className="space-y-2.5 rounded-xl border border-border/60 bg-background/40 p-4 sm:border-0 sm:bg-transparent sm:p-0">
+                    <div className="space-y-2 rounded-xl border border-border/60 bg-background/40 p-3 sm:border-0 sm:bg-transparent sm:p-0">
                       <h3 className="font-semibold text-foreground text-lg sm:text-xl">
                         What&apos;s included:
                       </h3>
                       <ul className="space-y-2 text-muted-foreground">
-                        <li className="flex items-center gap-2">
-                          <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
-                          <span>Full access to all features</span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
-                          <span>Lifetime updates</span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
-                          <span>24/7 support</span>
-                        </li>
+                        {Array.isArray(productAny?.whatsInside) && productAny.whatsInside.some((i: any) => i?.item) ? (
+                          (productAny.whatsInside as { item?: string; id?: string }[])
+                            .filter((i) => i?.item)
+                            .map((entry, idx) => (
+                              <li key={entry.id ?? idx} className="flex items-center gap-2">
+                                <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
+                                <span>{entry.item}</span>
+                              </li>
+                            ))
+                        ) : (
+                          <>
+                            <li className="flex items-center gap-2">
+                              <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
+                              <span>Full access to all features</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                              <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
+                              <span>Lifetime updates</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                              <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
+                              <span>24/7 support</span>
+                            </li>
+                          </>
+                        )}
                       </ul>
                     </div>
                   </div>
@@ -647,6 +661,19 @@ const ProductDetailsClient = ({
                     Product Details
                   </h3>
                   <dl className="mt-4 space-y-3 text-sm text-muted-foreground">
+                    {userName && (
+                      <div className="flex justify-between">
+                        <dt>Creator:</dt>
+                        <dd className="ml-1">
+                          <Link
+                            href={`/users/${userName}`}
+                            className="text-primary hover:underline font-medium"
+                          >
+                            @{userName}
+                          </Link>
+                        </dd>
+                      </div>
+                    )}
                     <div className="flex justify-between">
                       <dt>Category:</dt>
                       <dd className="text-foreground font-medium uppercase ml-1">

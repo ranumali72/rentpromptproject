@@ -717,7 +717,11 @@ const EbookProductDetailsClient = ({
       <div className="bg-background text-foreground pt-12 pb-32">
         <div className="max-w-6xl mx-auto">
           <div className="px-4 sm:px-6 lg:px-8 py-6">
-            <BackButton className="mb-4" fallbackUrl="/marketplace?displayProducts=true" />
+            <BackButton
+              label="Back to Marketplace"
+              fallbackUrl="/marketplace?displayProducts=true"
+              className="mb-4"
+            />
 
             <div className="flex flex-col items-center max-w-4xl mx-auto text-center mt-8">
               
@@ -811,8 +815,7 @@ const EbookProductDetailsClient = ({
                     <span className="text-sm font-medium text-muted-foreground">No ratings yet</span>
                   )}
                 </div>
-                {/* Border-l only from sm: — on a wrapped mobile row it'd show as a stray floating line. */}
-                <div className="flex items-center gap-2 sm:gap-4 sm:border-l sm:border-border sm:pl-6">
+                <div className="flex items-center gap-2">
                   <ProductLikeButton
                     productId={product.id}
                     initialLikes={likeCount}
