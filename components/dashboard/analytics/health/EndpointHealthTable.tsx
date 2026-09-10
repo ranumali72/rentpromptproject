@@ -1,7 +1,7 @@
 'use client'
 
-import { Fragment, useMemo, useState } from 'react'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { HealthStatusBadge, HEALTH_CONFIG, healthRank } from './HealthStatusBadge'
@@ -13,6 +13,9 @@ import { MetricInfo } from './MetricInfo'
 import { cn } from '@/lib/utils'
 
 type SortKey = 'severity' | 'count' | 'p95'
+
+/** Client-side pagination, not server-side — the full endpoint list is already fetched in one call alongside the rest of the dashboard payload (timeseries, dependencies, providers), so paging through it here is instant with no extra network round trip. Revisit if the route catalog ever grows large enough to make the FULL list itself an expensive payload, not just an expensive render. */
+const PAGE_SIZE = 20
 
 function formatMs(ms: number): string {
   return ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${ms}ms`
@@ -105,6 +108,7 @@ export function EndpointHealthTable({
   const [sortKey, setSortKey] = useState<SortKey>('severity')
   const [expandedKey, setExpandedKey] = useState<string | null>(null)
   const [statusFilter, setStatusFilter] = useState<string | null>(null)
+  const [page, setPage] = useState(1)
 
   // Only domains that actually have traffic this window — matching what
   // Service status shows above, so this dropdown never offers a choice that
@@ -137,6 +141,17 @@ export function EndpointHealthTable({
     }
     return sorted
   }, [endpoints, domainFilter, statusFilter, sortKey])
+
+  // A filter/sort change can easily land the current page past the end of
+  // the new (usually shorter) result set — reset rather than show a blank
+  // "page 4 of 1" state.
+  useEffect(() => setPage(1), [domainFilter, statusFilter, sortKey])
+
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
+  const pagedRows = useMemo(
+    () => rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    [rows, page],
+  )
 
   if (isLoading) {
     return (
@@ -303,7 +318,7 @@ export function EndpointHealthTable({
                 </tr>
               </thead>
               <tbody>
-                {rows.map((ep) => {
+                {pagedRows.map((ep) => {
                   const key = `${ep.method} ${ep.route}`
                   const isOpen = expandedKey === key
                   const toggle = () => setExpandedKey(isOpen ? null : key)
@@ -365,7 +380,7 @@ export function EndpointHealthTable({
 
           {/* Mobile: stacked cards — a table this dense breaks below sm. */}
           <div className="sm:hidden divide-y">
-            {rows.map((ep) => {
+            {pagedRows.map((ep) => {
               const key = `${ep.method} ${ep.route}`
               const isOpen = expandedKey === key
               const isBad = ep.state === 'unhealthy' || ep.state === 'down'
@@ -405,6 +420,32 @@ export function EndpointHealthTable({
               )
             })}
           </div>
+
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-t">
+              <p className="text-[11px] text-muted-foreground">
+                Page {page} of {totalPages} — {rows.length.toLocaleString()} endpoint{rows.length === 1 ? '' : 's'}
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={page <= 1}
+                  className="inline-flex items-center gap-1 rounded border px-2 py-1 text-xs text-foreground hover:bg-muted/40 disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <ChevronLeft className="h-3 w-3" /> Prev
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={page >= totalPages}
+                  className="inline-flex items-center gap-1 rounded border px-2 py-1 text-xs text-foreground hover:bg-muted/40 disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  Next <ChevronRight className="h-3 w-3" />
+                </button>
+              </div>
+            </div>
+          )}
         </>
       )}
     </div>
