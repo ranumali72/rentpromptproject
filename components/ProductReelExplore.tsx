@@ -29,6 +29,7 @@ interface ProductReelProps {
   paginate?: boolean;
   hideWhenEmpty?: boolean;
   viewAllHref?: string;
+  compactPriceBadge?: boolean;
 }
 
 const FALLBACK_LIMIT = 10;
@@ -64,6 +65,7 @@ const ProductReel = (props: ProductReelProps) => {
     paginate = true,
     hideWhenEmpty = false,
     viewAllHref,
+    compactPriceBadge = false,
   } = props;
 
   // Guest price localization (display-only): same mechanism as the Product
@@ -340,6 +342,7 @@ const ProductReel = (props: ProductReelProps) => {
                     tags={resolveTagsData(product)}
                     className="bg-card-responsive"
                     productCard={true}
+                    compactPriceBadge={compactPriceBadge}
                   />
                 </div>
               )
@@ -367,7 +370,12 @@ const ProductReel = (props: ProductReelProps) => {
             )}
           </HorizontalScrollContainer>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-6 w-full max-w-full min-w-0 sm:px-0 place-items-center sm:place-items-start">
+          <div
+            className={cn(
+              "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 gap-y-4 mt-6 w-full max-w-full min-w-0 sm:px-0 place-items-center sm:place-items-start",
+              compactPriceBadge ? "sm:gap-x-3 sm:gap-y-8" : "sm:gap-x-6 sm:gap-y-8",
+            )}
+          >
             {productsToRender.map((product, i) =>
               !product ? (
                 <div key={`placeholder-${i}`} className="h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50" />
@@ -399,6 +407,7 @@ const ProductReel = (props: ProductReelProps) => {
                   tags={resolveTagsData(product)}
                   className="bg-card-responsive"
                   productCard={true}
+                  compactPriceBadge={compactPriceBadge}
                 />
               )
             )}

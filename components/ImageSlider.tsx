@@ -26,6 +26,8 @@ interface ImageSliderProps {
   onSlideChange?: (index: number) => void;
   rounded?: boolean; // Control rounded corners (default: true)
   objectFit?: "cover" | "contain"; // Control image fit
+  showBlurBackground?: boolean; // If false (default), background is transparent instead of blurred image
+  className?: string;
 }
 
 const ImageSlider = ({
@@ -38,6 +40,8 @@ const ImageSlider = ({
   onSlideChange,
   rounded = true,
   objectFit = "contain",
+  showBlurBackground = false,
+  className = "",
 }: ImageSliderProps) => {
   const [swiper, setSwiper] = useState<null | SwiperType>(null);
   const [activeIndex, setActiveIndex] = useState(selectedIndex);
@@ -75,7 +79,13 @@ const ImageSlider = ({
 
   return (
     <div
-      className={`group relative bg-background h-full w-full overflow-hidden ${rounded ? "rounded-t-lg" : ""} ${onImageClick ? "cursor-pointer" : ""}`}
+      className={cn(
+        "group relative h-full w-full overflow-hidden",
+        showBlurBackground ? "bg-background" : "bg-transparent",
+        rounded ? "rounded-t-lg" : "",
+        onImageClick ? "cursor-pointer" : "",
+        className
+      )}
       onClick={(e) => {
         const target = e.target as HTMLElement;
         if (target.closest("button") || target.closest(".swiper-pagination-bullet")) return;
@@ -155,22 +165,26 @@ const ImageSlider = ({
               return (
                 <SwiperSlide
                   key={i}
-                  className="-z-10 relative h-full w-full overflow-hidden flex items-center justify-center bg-black/5 dark:bg-white/5"
+                  className={cn(
+                    "-z-10 relative h-full w-full overflow-hidden flex items-center justify-center",
+                    showBlurBackground ? "bg-black/5 dark:bg-white/5" : "bg-transparent"
+                  )}
                 >
-                  {/* Blurred Background Layer to fill empty space for non-matching aspect ratios */}
-                  <div className="absolute inset-0 z-0">
-                    <Image
-                      fill
-                      src={resolvedSrc}
-                      alt=""
-                      className="object-cover opacity-50 blur-2xl scale-125 pointer-events-none"
-
-                      loading={i <= 1 ? "eager" : "lazy"}
-                      priority={i === 0}
-                      draggable={false}
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    />
-                  </div>
+                  {/* Blurred Background Layer (only if showBlurBackground is true) */}
+                  {showBlurBackground && (
+                    <div className="absolute inset-0 z-0">
+                      <Image
+                        fill
+                        src={resolvedSrc}
+                        alt=""
+                        className="object-cover opacity-50 blur-2xl scale-125 pointer-events-none"
+                        loading={i <= 1 ? "eager" : "lazy"}
+                        priority={i === 0}
+                        draggable={false}
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      />
+                    </div>
+                  )}
 
                   {/* Foreground Image (Uncropped) */}
                   <div className="absolute inset-0 z-10">
@@ -190,15 +204,22 @@ const ImageSlider = ({
             })}
           </>
         ) : (
-          <div className="-z-10 relative h-full w-full overflow-hidden flex items-center justify-center bg-black/5 dark:bg-white/5">
-            <div className="absolute inset-0 z-0">
-              <Image
-                fill
-                className="object-cover opacity-50 blur-2xl scale-125 pointer-events-none"
-                src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
-                alt=""
-              />
-            </div>
+          <div
+            className={cn(
+              "-z-10 relative h-full w-full overflow-hidden flex items-center justify-center",
+              showBlurBackground ? "bg-black/5 dark:bg-white/5" : "bg-transparent"
+            )}
+          >
+            {showBlurBackground && (
+              <div className="absolute inset-0 z-0">
+                <Image
+                  fill
+                  className="object-cover opacity-50 blur-2xl scale-125 pointer-events-none"
+                  src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
+                  alt=""
+                />
+              </div>
+            )}
             <div className="absolute inset-0 z-10">
               <Image
                 fill
