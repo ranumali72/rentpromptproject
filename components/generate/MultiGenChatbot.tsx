@@ -2261,6 +2261,25 @@ export const MultiGenChatbot = ({
         setIsGenerating(false);
         setIsStreaming(false); // Stop cursor animation
 
+        // Guard against a stream that produced no text at all (cancelled
+        // before the first token, upstream returned only tool/search events,
+        // dropped connection mid-stream). The backend's `content` field is
+        // required, so saving an empty string 500s the chat-history PATCH.
+        if (!accumulatedContent) {
+          accumulatedContent = "[No response generated. Please try again.]";
+          setMessages((prev) => {
+            const newMessages = [...prev];
+            const lastIdx = newMessages.length - 1;
+            if (lastIdx >= 0 && newMessages[lastIdx].role === "assistant") {
+              newMessages[lastIdx] = {
+                ...newMessages[lastIdx],
+                content: accumulatedContent,
+              };
+            }
+            return newMessages;
+          });
+        }
+
         // Complete background generation notification
         if (backgroundGenIdRef.current) {
           const resultMessage: Message = {
