@@ -719,6 +719,43 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
     });
   }, []);
 
+  // Lock the page behind the mobile filter sheet so scrolling inside it doesn't
+  // also scroll the marketplace grid underneath. `overflow: hidden` alone
+  // doesn't stop touch/rubber-band scrolling on mobile Safari/Chrome, so the
+  // body is taken out of the document flow entirely and its scroll position
+  // is restored on close.
+  useEffect(() => {
+    if (!showMobileFilters) return;
+
+    const scrollY = window.scrollY;
+    const { body } = document;
+    const previousStyle = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+      overflow: body.style.overflow,
+    };
+
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
+
+    return () => {
+      body.style.position = previousStyle.position;
+      body.style.top = previousStyle.top;
+      body.style.left = previousStyle.left;
+      body.style.right = previousStyle.right;
+      body.style.width = previousStyle.width;
+      body.style.overflow = previousStyle.overflow;
+      window.scrollTo(0, scrollY);
+    };
+  }, [showMobileFilters]);
+
   useEffect(() => {
     let ticking = false;
 
@@ -1597,9 +1634,10 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
       `}} />
 
       {showMobileFilters && (
-        <div 
-          className="fixed inset-0 z-[110] block lg:hidden bg-black/60 transition-opacity duration-300"
+        <div
+          className="fixed inset-0 z-[110] block lg:hidden bg-black/60 transition-opacity duration-300 overscroll-contain"
           onClick={() => setShowMobileFilters(false)}
+          onTouchMove={(e) => e.preventDefault()}
         >
           <div 
             className="absolute bottom-0 left-0 right-0 bg-sidebar rounded-t-[32px] shadow-2xl flex flex-col max-h-[65vh] animate-in slide-in-from-bottom duration-300 ease-out"
@@ -1630,7 +1668,10 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
             </div>
 
             {/* Drawer Content */}
-            <div className="flex-1 overflow-y-auto p-6 mobile-no-scrollbar">
+            <div
+              className="flex-1 overflow-y-auto p-6 mobile-no-scrollbar overscroll-contain"
+              onTouchMove={(e) => e.stopPropagation()}
+            >
               {isFilterOptionsLoaded ? (
                 <FilterComponent
                   sections={filters}
@@ -1943,6 +1984,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "bundles" })}
+                  compactPriceBadge={true}
                 />
 
                 <ProductReelExplore
@@ -2099,6 +2141,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   title={currentProductTitle}
                   user={user}
                   component="marketplace"
+                  compactPriceBadge={tab === "bundles"}
                 />
               </div>
             )}

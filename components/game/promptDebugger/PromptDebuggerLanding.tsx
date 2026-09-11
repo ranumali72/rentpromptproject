@@ -82,6 +82,13 @@ export default function PromptDebuggerLanding() {
     return templateLevel <= 3 ? "easy" : templateLevel <= 7 ? "medium" : "hard"
   }
   const creditCost = trial.creditCosts[tierForLevel(selectedLevel)]
+  // Distinct per-tier colors — the badge previously reused text-primary on a
+  // primary-tinted card background, which was too low-contrast to read.
+  const tierBadgeColor: Record<"easy" | "medium" | "hard", string> = {
+    easy: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
+    medium: "border-amber-500/30 bg-amber-500/10 text-amber-300",
+    hard: "border-red-500/30 bg-red-500/10 text-red-300",
+  }
 
   const handleStart = async () => {
     if (starting) return
@@ -338,11 +345,11 @@ export default function PromptDebuggerLanding() {
                 className="rounded-2xl border border-border/60 bg-secondary/30 p-4 md:p-6"
               >
                 <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
-                    <Sparkles className="h-3.5 w-3.5" />
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-foreground">
+                    <Sparkles className="h-3.5 w-3.5 text-primary" />
                     Level {selectedLevel} · {getLevelLabel(selectedLevel)}
                   </div>
-                  <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                  <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${tierBadgeColor[tierForLevel(selectedLevel)]}`}>
                     {tierForLevel(selectedLevel) === "easy" ? "Easy" : tierForLevel(selectedLevel) === "medium" ? "Medium" : "Hard"} · {creditCost} credit{creditCost === 1 ? "" : "s"}
                   </span>
                 </div>

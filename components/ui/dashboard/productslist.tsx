@@ -12,23 +12,31 @@ import { Badge } from "@/components/ui/badge";
 import dynamic from "next/dynamic";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { getStatusColorClass } from "@/lib/utils";
+import { ListRowsSkeleton } from "@/components/ui/dashboard/skeletons";
 
+// Chunk fallbacks below intentionally mirror the REAL layout of each piece. They used to
+// be bare `animate-pulse rounded` boxes with no background and no shape, which rendered as
+// formless grey slabs AFTER the route skeleton had already shown — so navigating here
+// looked like "a generic loader, then the real one". Matching the shapes makes the handoff
+// from the route's loading.tsx to these chunks invisible.
 const ImageSlider = dynamic(() => import("@/components/ImageSlider"), {
   ssr: false,
 });
 // const SpaceModal = dynamic(() => import("@/components/SpaceModal"), { ssr: false });
 const ActionBtn = dynamic(() => import("./actionbtn"), {
-  loading: () => <div className="w-16 h-8  animate-pulse rounded" />,
+  loading: () => <div className="h-8 w-16 animate-pulse rounded-md bg-muted-foreground/20" />,
   ssr: false,
 });
 
 const CreateNew = dynamic(() => import("./createnew"), {
-  loading: () => <div className="w-full h-32  animate-pulse rounded" />,
+  loading: () => (
+    <div className="h-32 w-full animate-pulse rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]" />
+  ),
   ssr: false,
 });
 
 const InfiniteScrollList = dynamic(() => import("./InfiniteScrollList"), {
-  loading: () => <div className="w-full h-64  animate-pulse rounded" />,
+  loading: () => <ListRowsSkeleton rows={4} />,
   ssr: false,
 });
 
@@ -38,7 +46,8 @@ const SpaceModal = dynamic(
       default: mod.SpaceModal,
     })),
   {
-    loading: () => <div className="w-full h-20  animate-pulse rounded" />,
+    // A modal reserves no space until it opens — the old 80px block pushed content down.
+    loading: () => null,
     ssr: false,
   },
 );
