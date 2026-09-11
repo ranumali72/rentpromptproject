@@ -536,7 +536,6 @@ const AiAppDetailsClient = ({
                           type="button"
                           onClick={() => {
                             setSelectedImageIndex(index);
-                            setIsFullImageOpen(true);
                           }}
                           className={cn(
                             "h-16 w-16 overflow-hidden rounded-none border transition hover:scale-105",

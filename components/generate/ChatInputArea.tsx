@@ -3020,7 +3020,7 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                     id="mobile-chat-textarea"
                     rows={1}
                     placeholder="Message…"
-                    className="w-full bg-transparent border-none outline-none focus:ring-0 text-[16px] resize-none pr-9 py-3.5 placeholder:text-muted-foreground/50 shadow-none overflow-y-auto leading-snug max-h-[120px] self-center"
+                    className="w-full bg-transparent border-none outline-none focus:ring-0 text-[16px] resize-none pr-1 py-3.5 placeholder:text-muted-foreground/50 shadow-none overflow-y-auto leading-snug max-h-[120px] self-center"
                     style={{
                       boxShadow: "none",
                       scrollbarWidth: "none" as const,
@@ -3051,69 +3051,71 @@ export const ChatInputArea: React.FC<ChatInputAreaProps> = ({
                       }
                     }}
                   />
-                  {/* ✨ Prompt enhancer — appears when typing */}
-                  {prompt.trim() && (
+                </div>
+
+                {/* Enhance ↑ Mic ↔ Send ↔ Stop */}
+                <div className="flex flex-col items-center gap-1 shrink-0 mb-0.5 mr-0.5">
+                  {/* ✨ Prompt enhancer — stacked above send, appears when typing */}
+                  {prompt.trim() && !isGenerating && (
                     <button
                       onClick={handleMagicPrompt}
                       disabled={isEnhancing}
                       className={cn(
-                        "absolute p-1.5 rounded-full transition-all",
-                        isExpanded ? "bottom-1 right-1" : "right-1 bottom-1",
+                        "flex items-center justify-center p-1 rounded-full transition-all",
                         isEnhancing
                           ? "text-violet-500"
                           : "text-muted-foreground/40 hover:text-violet-500",
                       )}
                     >
                       <Sparkles
-                        className={cn("w-6 h-6", isEnhancing && "animate-spin")}
+                        className={cn("w-5 h-5", isEnhancing && "animate-spin")}
                       />
                     </button>
                   )}
-                </div>
 
-                {/* Mic ↔ Send ↔ Stop */}
-                {isGenerating ? (
-                  <button
-                    onClick={handleStopGeneration}
-                    className="flex items-center justify-center w-12 h-12 rounded-full bg-red-500 hover:bg-red-600 text-white active:scale-90 transition-all shrink-0 mb-0.5 mr-0.5 shadow-lg shadow-red-500/25"
-                  >
-                    <Square className="w-6 h-6 fill-current" />
-                  </button>
-                ) : prompt.trim() ? (
-                  <button
-                    onClick={handleGenerateWrapper}
-                    disabled={isAnyUploading || hasAnyFailed || isSubmitting}
-                    className={cn(
-                      "flex items-center justify-center w-12 h-12 rounded-full transition-[transform,box-shadow,filter] duration-75 active:duration-75 shrink-0 mb-0.5 mr-0.5 shadow-lg shadow-primary/25",
-                      isAnyUploading || hasAnyFailed
-                        ? "bg-white/10 text-white/30 cursor-not-allowed shadow-none"
-                        : "bg-primary text-primary-foreground hover:brightness-110 active:scale-[0.88] active:brightness-[0.82] active:shadow-none",
-                      isSubmitting && "cursor-wait",
-                    )}
-                  >
-                    {isSubmitting ? (
-                      <Loader2 className="w-6 h-6 animate-spin" />
-                    ) : (
-                      <ArrowUp className="w-7 h-7" />
-                    )}
-                  </button>
-                ) : (
-                  <button
-                    onClick={handleVoiceInput}
-                    className={cn(
-                      "flex items-center justify-center w-12 h-12 rounded-full active:scale-90 transition-all shrink-0 mb-0.5 mr-0.5 border",
-                      isListening
-                        ? "bg-red-500 border-red-400/40 text-white animate-pulse shadow-lg shadow-red-500/25"
-                        : "bg-white/[0.07] border-white/10 text-foreground hover:bg-white/[0.14]",
-                    )}
-                  >
-                    {isListening ? (
-                      <Volume2 className="w-7 h-7" />
-                    ) : (
-                      <Mic className="w-7 h-7" />
-                    )}
-                  </button>
-                )}
+                  {isGenerating ? (
+                    <button
+                      onClick={handleStopGeneration}
+                      className="flex items-center justify-center w-12 h-12 rounded-full bg-red-500 hover:bg-red-600 text-white active:scale-90 transition-all shrink-0 shadow-lg shadow-red-500/25"
+                    >
+                      <Square className="w-6 h-6 fill-current" />
+                    </button>
+                  ) : prompt.trim() ? (
+                    <button
+                      onClick={handleGenerateWrapper}
+                      disabled={isAnyUploading || hasAnyFailed || isSubmitting}
+                      className={cn(
+                        "flex items-center justify-center w-10 h-10 rounded-full transition-[transform,box-shadow,filter] duration-75 active:duration-75 shrink-0 shadow-lg shadow-primary/25",
+                        isAnyUploading || hasAnyFailed
+                          ? "bg-white/10 text-white/30 cursor-not-allowed shadow-none"
+                          : "bg-primary text-primary-foreground hover:brightness-110 active:scale-[0.88] active:brightness-[0.82] active:shadow-none",
+                        isSubmitting && "cursor-wait",
+                      )}
+                    >
+                      {isSubmitting ? (
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                      ) : (
+                        <ArrowUp className="w-5 h-5" />
+                      )}
+                    </button>
+                  ) : (
+                    <button
+                      onClick={handleVoiceInput}
+                      className={cn(
+                        "flex items-center justify-center w-12 h-12 rounded-full active:scale-90 transition-all shrink-0 border",
+                        isListening
+                          ? "bg-red-500 border-red-400/40 text-white animate-pulse shadow-lg shadow-red-500/25"
+                          : "bg-white/[0.07] border-white/10 text-foreground hover:bg-white/[0.14]",
+                      )}
+                    >
+                      {isListening ? (
+                        <Volume2 className="w-7 h-7" />
+                      ) : (
+                        <Mic className="w-7 h-7" />
+                      )}
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </div>

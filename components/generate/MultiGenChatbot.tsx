@@ -1381,6 +1381,17 @@ export const MultiGenChatbot = ({
 
   // Magic Prompt Handler
   const handleMagicPrompt = async () => {
+    // Guard: still loading or localStorage token present → don't show modal
+    if (!requireAuth("signin")) return;
+
+    // requireAuth passes on a stale localStorage token even when the user context
+    // hasn't resolved. If checkUser is still null after that pass, we know the
+    // session is invalid — show the auth modal instead of enhancing.
+    if (!checkUser) {
+      if (!isLoadingUser) openModal("signin");
+      return;
+    }
+
     if (!prompt.trim()) {
       toast.error("Please enter a prompt to enhance.");
       return;
