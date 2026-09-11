@@ -286,13 +286,13 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
         </div>
         <div
           id="blog-content-row"
-          className="w-full max-w-6xl mx-auto flex flex-col lg:flex-row gap-8 items-start pt-14"
+          className="w-full max-w-6xl mx-auto flex flex-col lg:flex-row gap-8 items-start pt-10"
         >
           {/* Left Side — wrapped in TracingBeam */}
           <div className="w-full lg:flex-1 min-w-0 md:pl-12">
             <TracingBeam className="w-full">
               <div className="space-y-10">
-                <div className="mt-10 text-muted-foreground">
+                <div className="mt-2 text-muted-foreground">
                   {/* Stretch to fully fill the frame — whole image stays
                       visible (no crop) and there are no empty bars/gaps. */}
                   <Image
@@ -407,7 +407,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
 
           {/* Right Side — Sticky Table of Contents (portrait), follows scroll
               and stops at the end of the blog content. */}
-          <aside className="hidden lg:block lg:w-72 lg:shrink-0 mt-10">
+          <aside className="hidden lg:block lg:w-72 lg:shrink-0 mt-2">
             <BlogTableOfContents
               headings={tocHeadings}
               boundaryId="blog-content-row"

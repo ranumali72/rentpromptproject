@@ -30,6 +30,13 @@ const PHRASES = [
   "How do I compare models here?",
 ];
 
+// Tunable cadence: type a phrase out, hold it so it's readable, delete it,
+// pause briefly on empty, then move on to the next phrase.
+const TYPING_SPEED_MS = 130;
+const DELETING_SPEED_MS = 45;
+const PAUSE_AFTER_TYPED_MS = 1800;
+const PAUSE_AFTER_DELETED_MS = 500;
+
 const TypingPlaceholder = () => {
   const [state, setState] = useState({
     text: "",
@@ -38,46 +45,39 @@ const TypingPlaceholder = () => {
   });
   const spanRef = React.useRef<HTMLSpanElement>(null);
 
+  // Re-runs after every state change, each time computing and scheduling the
+  // ONE next transition. Every phase (typing/holding/deleting/pausing) goes
+  // through this same path, so no branch can silently fail to re-arm the loop.
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
+    const { text, isDeleting, phraseIndex } = state;
+    const currentPhrase = PHRASES[phraseIndex];
 
-    const tick = () => {
-      setState((prev) => {
-        const { text, isDeleting, phraseIndex } = prev;
-        const currentPhrase = PHRASES[phraseIndex];
-        let nextIsDeleting = isDeleting;
-        let nextPhraseIndex = phraseIndex;
-        let nextText = text;
+    let delay: number;
+    let nextState: typeof state;
 
-        if (!isDeleting && text === currentPhrase) {
-          timeout = setTimeout(() => {
-            setState((s) => ({ ...s, isDeleting: true }));
-          }, 2000);
-          return prev; 
-        } else if (isDeleting && text === "") {
-          nextIsDeleting = false;
-          nextPhraseIndex = (phraseIndex + 1) % PHRASES.length;
-        } else {
-          nextText = isDeleting
-            ? currentPhrase.slice(0, text.length - 1)
-            : currentPhrase.slice(0, text.length + 1);
-        }
+    if (!isDeleting && text === currentPhrase) {
+      delay = PAUSE_AFTER_TYPED_MS;
+      nextState = { ...state, isDeleting: true };
+    } else if (isDeleting && text === "") {
+      delay = PAUSE_AFTER_DELETED_MS;
+      nextState = {
+        text: "",
+        isDeleting: false,
+        phraseIndex: (phraseIndex + 1) % PHRASES.length
+      };
+    } else {
+      delay = isDeleting ? DELETING_SPEED_MS : TYPING_SPEED_MS;
+      nextState = {
+        ...state,
+        text: isDeleting
+          ? currentPhrase.slice(0, text.length - 1)
+          : currentPhrase.slice(0, text.length + 1)
+      };
+    }
 
-        const typingSpeed = nextIsDeleting ? 50 : 100;
-        timeout = setTimeout(tick, typingSpeed);
-
-        return {
-          text: nextText,
-          isDeleting: nextIsDeleting,
-          phraseIndex: nextPhraseIndex
-        };
-      });
-    };
-
-    timeout = setTimeout(tick, 100);
-
+    const timeout = setTimeout(() => setState(nextState), delay);
     return () => clearTimeout(timeout);
-  }, []);
+  }, [state]);
 
   useEffect(() => {
     if (spanRef.current && spanRef.current.parentElement) {
