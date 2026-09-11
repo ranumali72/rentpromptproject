@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { debounce } from "lodash";
 import dynamic from "next/dynamic";
-import { Loader2, SlidersHorizontal, Sparkles } from "lucide-react";
+import { Loader2, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import GlobalCard from "@/app/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -142,6 +142,7 @@ const BlogChild = () => {
   // Marketplace-style filter states
   const [showFilters, setShowFilters] = useState(false);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [overlayTop, setOverlayTop] = useState(64);
   const [sortingString, setSortingString] = useState("");
   const [readingTimeFilter, setReadingTimeFilter] = useState("");
   const [filters, setFilters] = useState<FilterSection[]>([
@@ -266,6 +267,40 @@ const BlogChild = () => {
       }
     };
     fetchThumbnails();
+  }, []);
+
+  // Track the real navbar height so the filter overlays sit flush against it
+  // instead of a hardcoded, easily-stale offset.
+  useEffect(() => {
+    let ticking = false;
+
+    const updateOverlayTop = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const headerElement = document.querySelector("header");
+          const nextTop =
+            headerElement instanceof HTMLElement
+              ? headerElement.getBoundingClientRect().bottom
+              : 64;
+
+          setOverlayTop((previousTop) =>
+            Math.abs(previousTop - nextTop) > 1 ? nextTop : previousTop
+          );
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    updateOverlayTop();
+
+    window.addEventListener("scroll", updateOverlayTop, { passive: true });
+    window.addEventListener("resize", updateOverlayTop);
+
+    return () => {
+      window.removeEventListener("scroll", updateOverlayTop);
+      window.removeEventListener("resize", updateOverlayTop);
+    };
   }, []);
 
   // Helper: get rotating abstract thumbnail for a blog card by index
@@ -428,8 +463,26 @@ const BlogChild = () => {
     <div className="w-full mx-auto flex min-h-screen px-0 sm:px-4 md:px-6 lg:px-8">
       {/* Filters Overlay for desktop */}
       {showFilters && (
-        <div className="fixed left-0 z-[60] hidden lg:block top-28">
-          <div className="bg-sidebar shadow-xl rounded-md h-[calc(100vh-7rem)] overflow-y-auto p-3 no-scrollbar w-56">
+        <div
+          className="fixed left-0 z-[60] hidden lg:block"
+          style={{ top: `${overlayTop}px` }}
+        >
+          <div
+            className="bg-sidebar shadow-xl rounded-md overflow-y-auto p-3 no-scrollbar w-56"
+            style={{ height: `calc(100vh - ${overlayTop}px)` }}
+          >
+            <div className="flex items-center justify-between mb-2 pb-2 border-b border-border/40">
+              <span className="text-xs font-bold tracking-widest text-foreground/90 uppercase">
+                Filters
+              </span>
+              <button
+                onClick={() => setShowFilters(false)}
+                className="p-1.5 rounded-full hover:bg-foreground/5 text-foreground/60 transition-colors"
+                aria-label="Close filters"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
             <FilterComponent
               sections={filters}
               onClearFilters={handleClearFilters}
@@ -445,17 +498,38 @@ const BlogChild = () => {
 
       {/* Mobile Filters Overlay */}
       {showMobileFilters && (
-        <div className="fixed inset-0 z-[60] block lg:hidden bg-black bg-opacity-50">
-          <div className="absolute top-4 left-4 right-4 bottom-4 bg-sidebar shadow-xl rounded-md overflow-y-auto p-3">
-            <FilterComponent
-              sections={filters}
-              onClearFilters={handleClearFilters}
-              onOptionChange={handleOptionChange}
-              displayProducts={false}
-              onToggleDisplay={() => {}}
-              showDirectly={true}
-              onClose={() => setShowMobileFilters(false)}
-            />
+        <div
+          className="fixed inset-0 z-[60] block lg:hidden bg-black/50"
+          onClick={() => setShowMobileFilters(false)}
+        >
+          <div
+            className="fixed left-0 bottom-0 w-1/2 min-w-[240px] bg-sidebar shadow-xl overflow-y-auto animate-in slide-in-from-left duration-300 ease-out"
+            style={{ top: `${overlayTop}px` }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between p-3 border-b border-border/40">
+              <span className="text-xs font-bold tracking-widest text-foreground/90 uppercase">
+                Filters
+              </span>
+              <button
+                onClick={() => setShowMobileFilters(false)}
+                className="p-1.5 rounded-full hover:bg-foreground/5 text-foreground/60 transition-colors"
+                aria-label="Close filters"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="p-3">
+              <FilterComponent
+                sections={filters}
+                onClearFilters={handleClearFilters}
+                onOptionChange={handleOptionChange}
+                displayProducts={false}
+                onToggleDisplay={() => {}}
+                showDirectly={true}
+                onClose={() => setShowMobileFilters(false)}
+              />
+            </div>
           </div>
         </div>
       )}

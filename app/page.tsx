@@ -269,7 +269,6 @@ const Home = () => {
     
       <DiffPeople />
       <UnfairAdvantageSection />
-      {/* <YourMoveSection /> */}
       {/* <Testimonial /> */}
 
       <div className="my-[38px] md:my-14">

@@ -1598,12 +1598,21 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                 <Filter className="w-3.5 h-3.5 text-foreground/40" />
                 <span className="text-[10px] font-black tracking-[0.2em] text-foreground/40 uppercase">Filters</span>
               </div>
-                <button 
+              <div className="flex items-center gap-3">
+                <button
                   onClick={handleClearFilters}
                   className="text-[11px] font-bold text-foreground/90 hover:text-foreground transition-colors tracking-widest uppercase"
                 >
                   Reset
                 </button>
+                <button
+                  onClick={() => setShowFilters(false)}
+                  className="p-1 -m-1 rounded-full hover:bg-foreground/5 text-foreground/40 hover:text-foreground/70 transition-colors"
+                  aria-label="Close filters"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
             {isFilterOptionsLoaded ? (
               <FilterComponent
