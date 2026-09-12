@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
+import { withObservability } from '@/lib/observability/withObservability'
 
-export async function GET(req: NextRequest) {
+async function handler(req: NextRequest) {
   // Guard against cross-origin token theft: the request's own host is the source of truth.
   // Using req.headers.get('host') works across all environments (dev, staging, prod)
   // without relying on NEXT_PUBLIC_SERVER_URL which may not match the current host.
@@ -35,3 +36,5 @@ export async function GET(req: NextRequest) {
     },
   )
 }
+
+export const GET = withObservability(handler, 'GET')

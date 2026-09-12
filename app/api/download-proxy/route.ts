@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withObservability } from "@/lib/observability/withObservability";
 
 // Only allow proxying from known AI provider CDNs + our own storage.
 // This prevents the proxy from being abused to fetch arbitrary internet URLs.
@@ -80,7 +81,7 @@ function guessExtension(contentType: string, fallbackUrl: string): string {
   return "download";
 }
 
-export async function GET(request: NextRequest) {
+async function handler(request: NextRequest) {
   // Abuse prevention: REQUIRE the request to originate from our own app. A
   // trusted request must carry an Origin OR Referer header whose *parsed*
   // hostname exactly matches our own host, or is (a sub-domain of)
@@ -172,3 +173,5 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+
+export const GET = withObservability(handler, "GET")

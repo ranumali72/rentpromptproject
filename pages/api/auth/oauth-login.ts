@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { setAuthCookie } from "@/lib/authCookie";
+import { withPagesObservability } from "@/lib/observability/withObservability";
 
 const PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL!;
 
@@ -8,7 +9,7 @@ const internalHeaders = {
   "x-internal-secret": process.env.INTERNAL_API_SECRET || "",
 };
 
-export default async function handler(
+async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
@@ -91,3 +92,5 @@ export default async function handler(
       .json({ success: false, message: "Internal server error" });
   }
 }
+
+export default withPagesObservability(handler, "/api/auth/oauth-login")

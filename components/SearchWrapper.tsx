@@ -2364,7 +2364,7 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
   useEffect(() => {
     async function loadCms() {
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_URL}/api/globals/agent-knowledge`);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/globals/agent-knowledge`);
         if (res.ok) {
           const data = await res.json();
           setCmsKnowledge(data);

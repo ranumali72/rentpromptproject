@@ -1,5 +1,6 @@
 // file name - app/api/search/route.ts
 import { NextResponse } from 'next/server';
+import { withObservability } from '@/lib/observability/withObservability';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,7 +16,7 @@ type CollectionConfig = {
 function normalizeMediaUrl(url?: string | null): string | undefined {
   if (!url || typeof url !== 'string') return undefined;
   if (url.startsWith('http://') || url.startsWith('https://')) return url;
-  const base = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || process.env.NEXT_PUBLIC_PAYLOAD_URL || '';
+  const base = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || '';
   if (!base) return url.startsWith('/') ? url : `/${url}`;
   return url.startsWith('/') ? `${base}${url}` : `${base}/${url}`;
 }
@@ -251,7 +252,7 @@ function scoreResult(item: any, query: string): number {
   return score;
 }
 
-export async function GET(req: Request) {
+async function handler(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const query = searchParams.get('q');
@@ -638,3 +639,5 @@ export async function GET(req: Request) {
     );
   }
 }
+
+export const GET = withObservability(handler, 'GET')

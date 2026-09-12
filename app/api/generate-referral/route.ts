@@ -2,8 +2,9 @@
 import { getServerSideUser } from "@/lib/payload-utils";
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import { withObservability } from "@/lib/observability/withObservability";
 
-export async function POST(req: NextRequest) {
+async function handler(req: NextRequest) {
   const { user } = await getServerSideUser(req.cookies);
   
   if (!user) {
@@ -46,3 +47,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Failed to update user" }, { status: 500 });
   }
 }
+
+export const POST = withObservability(handler, "POST")
