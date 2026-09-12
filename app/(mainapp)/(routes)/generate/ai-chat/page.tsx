@@ -12,10 +12,9 @@ function AIChatContent() {
 
   return (
     <div className="fixed inset-x-0 bottom-0 top-[4rem] z-40 bg-background">
-      <MultiGenChatbot 
+      <MultiGenChatbot
         isChatActive={true}
         initialChatId={chatId}
-        onBack={() => window.history.back()}
       />
     </div>
   );

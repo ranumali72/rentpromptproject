@@ -72,6 +72,7 @@ import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import axios from "axios";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { BackButton } from "@/components/ui/helper/backbutton";
 import { MultiGenHistorySidebar } from "./MultiGenHistorySidebar";
 import ChatShareButton from "./ChatShareButton";
 import {
@@ -245,7 +246,6 @@ const sanitizeMessagesForDB = (messages: Message[]): Message[] => {
 interface MultiGenChatbotProps {
   isChatActive?: boolean;
   onChatStart?: () => void;
-  onBack?: () => void;
   onTabChange?: (setTab: (tab: GenerationType) => void) => void;
   initialChatId?: string | null; // For loading specific chat from URL
   landingBar?: boolean; // Render only the fixed-bottom input bar (for /generate landing page)
@@ -255,7 +255,6 @@ interface MultiGenChatbotProps {
 export const MultiGenChatbot = ({
   isChatActive = false,
   onChatStart,
-  onBack,
   onTabChange,
   initialChatId,
   landingBar = false,
@@ -3865,16 +3864,7 @@ export const MultiGenChatbot = ({
             {/* Back Button & Mobile Sidebar Toggle */}
             {handleFullLayout && (
               <div className="absolute top-3 sm:top-4 left-3 sm:left-4 z-50 flex items-center gap-2">
-                {/* Back Button - Icon only on mobile, with text on desktop */}
-                <motion.button
-                  whileHover={{ x: -4, scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={onBack}
-                  className="flex items-center justify-center gap-2 w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-xl sm:rounded-full text-sm font-medium transition-colors shadow-xl backdrop-blur-md border border-border/50"
-                >
-                  <ChevronDown className="w-4 h-4 sm:w-4 sm:h-4 rotate-90" />
-                  <span className="hidden sm:inline">Back</span>
-                </motion.button>
+                <BackButton fallbackUrl="/generate" file="ai-chat" className="flex-shrink-0" />
 
                 <button
                   onClick={() => setIsSidebarOpen(true)}
