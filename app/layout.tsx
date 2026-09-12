@@ -197,7 +197,7 @@ export default function RootLayout({
               "contactPoint": {
                 "@type": "ContactPoint",
                 "contactType": "customer support",
-                "email": "community@rentprompts.com",
+                "email": "support@rentprompts.com",
                 "url": "https://rentprompts.com/contact-us"
               },
               "sameAs": [
