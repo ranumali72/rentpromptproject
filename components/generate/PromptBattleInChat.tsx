@@ -11,6 +11,7 @@ import {
 import { toast } from "sonner";
 import BattlePageContent from "@/components/generate/BattlePageContent";
 import { useUser } from "@/app/context/UserContext";
+import { BackButton } from "@/components/ui/helper/backbutton";
 
 export default function PromptBattleInChat({ topGenerationsLabel }: { topGenerationsLabel?: string } = {}) {
   const router = useRouter();
@@ -94,12 +95,7 @@ export default function PromptBattleInChat({ topGenerationsLabel }: { topGenerat
 
         {/* Mobile Top Bar: Back + Sidebar Toggle (shown only on mobile) */}
         <div className="flex md:hidden items-center gap-2 pt-4 px-3 pb-2">
-          <button
-            onClick={() => router.back()}
-            className="flex items-center justify-center w-12 h-12 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-2xl transition-colors shadow-xl backdrop-blur-md border border-border/50"
-          >
-            <svg className="w-6 h-6 rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 9l-7 7-7-7"/></svg>
-          </button>
+          <BackButton fallbackUrl="/generate/ai-chat" />
           <button
             onClick={() => setIsSidebarOpen(true)}
             className="flex items-center justify-center w-12 h-12 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-2xl transition-colors shadow-xl backdrop-blur-md border border-border/50"
@@ -110,13 +106,7 @@ export default function PromptBattleInChat({ topGenerationsLabel }: { topGenerat
 
         {/* Desktop Back Button - absolute positioned (hidden on mobile) */}
         <div className="hidden md:flex absolute top-8 left-4 z-50 items-center gap-2">
-          <button
-            onClick={() => router.back()}
-            className="flex items-center justify-center gap-2 px-4 py-2 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-full text-sm font-medium transition-colors shadow-xl backdrop-blur-md border border-border/50"
-          >
-            <svg className="w-4 h-4 rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 9l-7 7-7-7"/></svg>
-            Back
-          </button>
+          <BackButton fallbackUrl="/generate/ai-chat" />
         </div>
 
         <BattlePageContent topGenerationsLabel={topGenerationsLabel} />
