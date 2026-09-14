@@ -676,7 +676,6 @@ export function useMediaUploadState() {
                 e._abortKey === k ? { ...e, uploadedUrl: url, status: "uploaded" } : e,
               ),
             );
-            toast.success("Audio uploaded!");
           },
           (k, err) => {
             setAudios((prev) =>

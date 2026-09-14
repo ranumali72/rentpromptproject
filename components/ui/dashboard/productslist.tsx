@@ -223,7 +223,7 @@ const ProductCard = memo(
           {/* Category, Price & Status */}
           <div className="flex justify-between items-center gap-4 text-base font-medium text-muted-foreground">
             <div className="flex items-center gap-3">
-              <Badge className="text-lg bg-secondary text-secondary-foreground flex items-center gap-1 py-0.5 px-2 rounded-lg">
+              <Badge variant="secondary" className="text-lg hover:bg-secondary flex items-center gap-1 py-0.5 px-2 rounded-lg">
                 <Image
                   src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                   alt="Coin"
@@ -244,7 +244,7 @@ const ProductCard = memo(
               </Badge>
 
               {product.category && (
-                <Badge className="bg-secondary text-secondary-foreground text-sm font-medium py-1 px-2 rounded-lg">
+                <Badge variant="secondary" className="hover:bg-secondary text-sm font-medium py-1 px-2 rounded-lg">
                   {capitalizeFirstLetter(product.category)}
                 </Badge>
               )}
