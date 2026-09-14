@@ -194,7 +194,6 @@ export default function DifficultySelector() {
         username: entry.username,
         rank: entry.rank,
         totalEarned: entry.totalEarned,
-        gamesCount: entry.gamesCount,
       })
 
       if (!shared) {
@@ -202,7 +201,6 @@ export default function DifficultySelector() {
           username: entry.username,
           rank: entry.rank,
           totalEarned: entry.totalEarned,
-          gamesCount: entry.gamesCount,
         })
         toast.success("Share message copied")
       }
@@ -212,7 +210,6 @@ export default function DifficultySelector() {
           username: entry.username,
           rank: entry.rank,
           totalEarned: entry.totalEarned,
-          gamesCount: entry.gamesCount,
         })
         toast.success("Share message copied")
       } catch {
@@ -227,7 +224,6 @@ export default function DifficultySelector() {
         username: entry.username,
         rank: entry.rank,
         totalEarned: entry.totalEarned,
-        gamesCount: entry.gamesCount,
       })
       toast.success("link copied!")
     } catch {

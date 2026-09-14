@@ -159,7 +159,7 @@ const ProductCard = memo(
 
     return (
       <article
-        className="flex flex-col md:flex-row items-stretch bg-card border card-border rounded-lg shadow-md overflow-hidden md:h-60 cursor-pointer w-full"
+        className="flex flex-col md:flex-row items-stretch bg-card border-2 border-[#2f2c45] rounded-lg shadow-md overflow-hidden md:h-60 cursor-pointer w-full"
         onClick={handleClick}
       >
         {/* Left Image Section */}

@@ -44,7 +44,7 @@ export default function GameLeaderboardPreview({
             rank: idx + 1,
             username: u.name || u.username || 'Anon',
             totalEarned: u.earnings || 0,
-            gamesCount: 0,
+            gamesCount: u.games || 0,
             profileImage: typeof u.avatar === 'string' ? u.avatar : u.avatar?.url
           }))
           setEntries(mapped)
