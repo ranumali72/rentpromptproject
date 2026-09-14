@@ -521,6 +521,7 @@ const AiAppDetailsClient = ({
                       <ImageSlider
                         urls={validUrls}
                         selectedIndex={selectedImageIndex}
+                        unoptimized
                         onImageClick={(index) => {
                           setSelectedImageIndex(index);
                           setIsFullImageOpen(true);

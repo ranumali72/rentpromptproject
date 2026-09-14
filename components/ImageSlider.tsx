@@ -28,6 +28,11 @@ interface ImageSliderProps {
   objectFit?: "cover" | "contain"; // Control image fit
   showBlurBackground?: boolean; // If false (default), background is transparent instead of blurred image
   className?: string;
+  // Skip Next's image optimizer and fetch the raw URL instead. Set this when
+  // a caller opens the same image in an unoptimized full-screen viewer
+  // afterwards — matching URLs means the browser reuses the cached bytes
+  // instead of fetching the image a second time.
+  unoptimized?: boolean;
 }
 
 const ImageSlider = ({
@@ -42,6 +47,7 @@ const ImageSlider = ({
   objectFit = "contain",
   showBlurBackground = false,
   className = "",
+  unoptimized = false,
 }: ImageSliderProps) => {
   const [swiper, setSwiper] = useState<null | SwiperType>(null);
   const [activeIndex, setActiveIndex] = useState(selectedIndex);
@@ -181,6 +187,7 @@ const ImageSlider = ({
                         loading={i <= 1 ? "eager" : "lazy"}
                         priority={i === 0}
                         draggable={false}
+                        unoptimized={unoptimized}
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       />
                     </div>
@@ -196,6 +203,7 @@ const ImageSlider = ({
                       loading={i <= 1 ? "eager" : "lazy"}
                       priority={i === 0}
                       draggable={false}
+                      unoptimized={unoptimized}
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     />
                   </div>
