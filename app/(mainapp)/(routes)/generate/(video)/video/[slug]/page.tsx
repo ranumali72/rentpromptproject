@@ -48,7 +48,7 @@ export default async function Page({ params }: Props) {
   return (
     <>
       {data?.data && <ModelSchema model={data.data} type="video" />}
-      <VideoModelDetails />
+      <VideoModelDetails initialModel={data?.data ?? null} />
     </>
   );
 }

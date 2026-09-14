@@ -43,7 +43,7 @@ export default async function Page({ params }: Props) {
   return (
     <>
       {data?.data && <ModelSchema model={data.data} type="image" />}
-      <ImageModelDetails />
+      <ImageModelDetails initialModel={data?.data ?? null} />
     </>
   );
 }
