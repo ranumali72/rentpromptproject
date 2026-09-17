@@ -1,0 +1,34 @@
+#!/bin/sh
+# malware-guard pre-commit hook — blocks a commit that stages the Shai-Hulud payload (Sep 2026 incident).
+# On an infected machine the worm `git add`s itself into every clone; this stops it before it is committed.
+#
+# Enable once per clone:   git config core.hooksPath .githooks
+# It only reads the staged changes; it never modifies or deletes anything.
+
+bad=0
+
+# 1. staged config files must not carry a padded payload line
+for f in $(git diff --cached --name-only --diff-filter=ACM | grep -E 'config\.(js|mjs|cjs|ts)$|\.(eslintrc|babelrc)\.js$'); do
+  n=$(git show ":$f" | awk '{ if (length($0) > m) m = length($0) } END { print m+0 }')
+  if [ "$n" -gt 2000 ]; then
+    echo "BLOCKED: $f has a $n-character line — injected payload."; bad=1
+  fi
+done
+
+# 2. no run of 100+ tab characters in the staged changes
+tabs=$(printf '\t%.0s' $(seq 100))
+if git diff --cached -U0 | grep -F -q "$tabs"; then
+  echo "BLOCKED: staged change contains a run of 100+ tab characters — worm padding."; bad=1
+fi
+
+# 3. known marker strings (written split so this file does not match itself)
+m1='q4FZ''kxX'; m2='A8-7''384'; m3='A8-7''728'; m4='app-discord''-eval'; m5='app-vscode''-eval'
+if git diff --cached -U0 | grep -F -q -e "$m1" -e "$m2" -e "$m3" -e "$m4" -e "$m5"; then
+  echo "BLOCKED: staged change contains a malware marker string."; bad=1
+fi
+
+if [ "$bad" = 1 ]; then
+  echo "Your machine is probably infected. Do NOT commit. Run the machine check in DEVELOPER-INSTRUCTIONS.md and tell the lead."
+  exit 1
+fi
+exit 0
