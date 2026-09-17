@@ -1,0 +1,54 @@
+#!/bin/sh
+# malware-guard pre-push hook (Sep 2026 incident). From this clone it refuses:
+#   1. deleting a branch on the remote
+#   2. force-pushes — any push that is not a fast-forward of what the remote has
+#   3. direct pushes to production branches (master, main, dev, Prod-backup-1) — open a pull request
+#   4. pushes whose commit carries the Shai-Hulud payload in a build/config file
+# The worm pushes with plain `git push --force` from an infected clone, so it hits this hook too.
+#
+# Enable once per clone:   git config core.hooksPath .githooks
+# It only reads; it never modifies or deletes anything.
+
+remote="$1"
+protected='^(master|main|dev|Prod-backup-1)$'
+zero=0000000000000000000000000000000000000000
+tabs=$(printf '\t%.0s' $(seq 100))
+m1='q4FZ''kxX'; m2='A8-7''384'; m3='A8-7''728'
+bad=0
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -n "$remote_ref" ] || continue
+  br=${remote_ref#refs/heads/}
+
+  if [ "$local_sha" = "$zero" ]; then
+    echo "BLOCKED: deleting branch '$br' on the remote is not allowed from a clone."; bad=1; continue
+  fi
+
+  if echo "$br" | grep -Eq "$protected"; then
+    echo "BLOCKED: direct push to '$br'. Push a feature branch and open a pull request."; bad=1; continue
+  fi
+
+  if [ "$remote_sha" != "$zero" ]; then
+    git cat-file -e "$remote_sha^{commit}" 2>/dev/null || git fetch -q "$remote" "$remote_sha" 2>/dev/null
+    if ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+      echo "BLOCKED: cannot see the remote's current commit for '$br'. Run 'git fetch $remote' and push again."; bad=1; continue
+    fi
+    if ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+      echo "BLOCKED: push to '$br' is not a fast-forward (force-push). Push to a new branch name instead."; bad=1; continue
+    fi
+  fi
+
+  for f in $(git ls-tree -r --name-only "$local_sha" | grep -E 'config\.(js|mjs|cjs|ts)$|\.(eslintrc|babelrc)\.js$'); do
+    if git show "$local_sha:$f" | awk -v t="$tabs" -v a="$m1" -v b="$m2" -v c="$m3" \
+         'length($0) > 2000 || index($0, t) || index($0, a) || index($0, b) || index($0, c) { found = 1; exit } END { exit !found }'; then
+      echo "BLOCKED: '$f' in the commit being pushed to '$br' carries the injected payload."
+      echo "         Your machine is probably infected. Do NOT push. See DEVELOPER-INSTRUCTIONS.md and tell the lead."; bad=1
+    fi
+  done
+done
+
+if [ "$bad" = 1 ]; then
+  echo "push refused by .githooks/pre-push"
+  exit 1
+fi
+exit 0
