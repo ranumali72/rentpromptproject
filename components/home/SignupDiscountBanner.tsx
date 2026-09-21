@@ -52,14 +52,45 @@ const SignupDiscountBanner = () => {
     setSearchOpen(true);
   };
   const [ctaIndex, setCtaIndex] = useState(0);
+  const [typedLength, setTypedLength] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [isVideoReady, setIsVideoReady] = useState(false);
 
+  // Typewriter: type the label, hold, delete it, then move to the next one.
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCtaIndex((index) => (index + 1) % GUEST_CTAS.length);
-    }, 2500);
-    return () => clearInterval(interval);
-  }, []);
+    const label = GUEST_CTAS[ctaIndex].label;
+    let delay: number;
+    let step: () => void;
+
+    if (!isDeleting && typedLength < label.length) {
+      delay = 75;
+      step = () => setTypedLength((n) => n + 1);
+    } else if (!isDeleting) {
+      delay = 1600;
+      step = () => setIsDeleting(true);
+    } else if (typedLength > 0) {
+      delay = 40;
+      step = () => setTypedLength((n) => n - 1);
+    } else {
+      delay = 300;
+      step = () => {
+        setIsDeleting(false);
+        setCtaIndex((index) => (index + 1) % GUEST_CTAS.length);
+      };
+    }
+
+    const timeout = setTimeout(step, delay);
+    return () => clearTimeout(timeout);
+  }, [ctaIndex, typedLength, isDeleting]);
+
+  const typedCtaLabel = (
+    <span className="inline-flex items-center" aria-label={GUEST_CTAS[ctaIndex].label}>
+      <span aria-hidden="true" className="whitespace-pre">
+        {GUEST_CTAS[ctaIndex].label.slice(0, typedLength)}
+      </span>
+      <span aria-hidden="true" className="cta-typewriter-caret ml-0.5 inline-block h-[1.1em] w-[2px] bg-current" />
+    </span>
+  );
 
   const handleCtaClick = () => {
     const cta = GUEST_CTAS[ctaIndex];
@@ -135,20 +166,8 @@ const SignupDiscountBanner = () => {
                 size="lg"
                 onClick={handleCtaClick}
                 className="min-w-[220px] flex-none overflow-hidden rounded-full px-8"
-                style={{ perspective: 600 }}
               >
-                <AnimatePresence mode="wait">
-                  <motion.span
-                    key={ctaIndex}
-                    initial={{ rotateX: 90, opacity: 0 }}
-                    animate={{ rotateX: 0, opacity: 1 }}
-                    exit={{ rotateX: -90, opacity: 0 }}
-                    transition={{ duration: 0.35 }}
-                    className="inline-block"
-                  >
-                    {GUEST_CTAS[ctaIndex].label}
-                  </motion.span>
-                </AnimatePresence>
+                {typedCtaLabel}
               </Button>
             </div>
 
@@ -168,20 +187,8 @@ const SignupDiscountBanner = () => {
                 size="lg"
                 onClick={handleCtaClick}
                 className="min-w-[200px] flex-none overflow-hidden rounded-full px-8"
-                style={{ perspective: 600 }}
               >
-                <AnimatePresence mode="wait">
-                  <motion.span
-                    key={ctaIndex}
-                    initial={{ rotateX: 90, opacity: 0 }}
-                    animate={{ rotateX: 0, opacity: 1 }}
-                    exit={{ rotateX: -90, opacity: 0 }}
-                    transition={{ duration: 0.35 }}
-                    className="inline-block"
-                  >
-                    {GUEST_CTAS[ctaIndex].label}
-                  </motion.span>
-                </AnimatePresence>
+                {typedCtaLabel}
               </Button>
             </div>
           </div>
@@ -226,6 +233,13 @@ const SignupDiscountBanner = () => {
         }
         .banner-tags-marquee:hover .banner-tags-marquee-track {
           animation-play-state: paused;
+        }
+        @keyframes cta-typewriter-blink {
+          0%, 50% { opacity: 1; }
+          50.01%, 100% { opacity: 0; }
+        }
+        .cta-typewriter-caret {
+          animation: cta-typewriter-blink 0.9s step-end infinite;
         }
         @media (prefers-reduced-motion: reduce) {
           .banner-tags-marquee-track { animation: none; }
