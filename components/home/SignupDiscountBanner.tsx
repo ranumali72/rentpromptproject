@@ -7,7 +7,7 @@ import { Search } from "lucide-react";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { Button } from "@/components/ui/button";
 import SearchWrapper from "@/components/SearchWrapper";
-import RotatingText from "@/components/main/RotatingText";
+import MorphingText from "@/components/main/MorphingText";
 
 type GuestCta = { label: string; action: "signup" } | { label: string; action: "link"; href: string };
 
@@ -17,7 +17,22 @@ const GUEST_CTAS: GuestCta[] = [
   { label: "Start Earning", action: "link", href: "/bounties" },
 ];
 
-const ROTATING_WORDS = ["Explore.", "Create.", "Earn."];
+const ROTATING_WORDS = ["Create.", "Earn.", "Explore."];
+
+const MARQUEE_TAGS = [
+  "AI Agents",
+  "Image Prompts",
+  "Video Generation",
+  "ChatGPT",
+  "Midjourney",
+  "Automation",
+  "Marketing",
+  "Coding",
+  "Copywriting",
+  "Bounties",
+  "Workflows",
+  "Design",
+];
 
 const overlayVariants = {
   initial: { opacity: 0, y: -20 },
@@ -30,6 +45,12 @@ const SignupDiscountBanner = () => {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState<string | undefined>();
+
+  const openSearch = (query?: string) => {
+    setSearchQuery(query);
+    setSearchOpen(true);
+  };
   const [ctaIndex, setCtaIndex] = useState(0);
   const [isVideoReady, setIsVideoReady] = useState(false);
 
@@ -92,27 +113,16 @@ const SignupDiscountBanner = () => {
           <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/30 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-accent/40 blur-3xl" />
 
-          <div className="relative flex flex-col items-center gap-3 p-10 text-center sm:gap-5 sm:p-14 md:p-20">
-            <h2 className="flex min-h-[4.5rem] flex-col items-center justify-center overflow-hidden text-3xl font-extrabold uppercase leading-tight text-foreground sm:min-h-[5rem] sm:text-4xl md:min-h-[6rem] md:text-5xl">
-              <RotatingText
-                texts={ROTATING_WORDS}
-                mainClassName="justify-center text-secondary-foreground"
-                staggerFrom="center"
-                initial={{ y: "100%", opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: "-120%", opacity: 0 }}
-                staggerDuration={0.03}
-                transition={{ type: "spring", damping: 30, stiffness: 400 }}
-                rotationInterval={2000}
-                animatePresenceInitial
-              />
+          <div className="relative flex flex-col items-center gap-1 px-10 pb-20 pt-10 text-center sm:gap-2 sm:px-14 sm:pb-24 sm:pt-14 md:px-20 md:pb-28 md:pt-20">
+            <h2 className="flex min-h-[3rem] w-full flex-col items-center justify-center overflow-hidden text-3xl font-extrabold uppercase leading-tight text-foreground sm:min-h-[3.5rem] sm:text-4xl md:min-h-[4rem] md:text-5xl">
+              <MorphingText texts={ROTATING_WORDS} className="text-secondary-foreground" />
             </h2>
 
             {/* Mobile: original stacked search bar + separate button, icon included */}
             <div className="flex w-full max-w-2xl flex-col items-center gap-3 sm:hidden">
               <button
                 type="button"
-                onClick={() => setSearchOpen(true)}
+                onClick={() => openSearch()}
                 className="group flex w-full items-center gap-3 rounded-full border border-border/60 bg-background/60 px-5 py-3.5 text-left backdrop-blur-sm transition-colors hover:border-primary/50 hover:bg-background/80"
               >
                 <Search className="h-5 w-5 flex-none text-primary" />
@@ -146,7 +156,7 @@ const SignupDiscountBanner = () => {
             <div className="hidden w-full max-w-3xl items-center rounded-full border border-border/60 bg-background/60 pr-2 backdrop-blur-sm transition-colors hover:border-primary/50 hover:bg-background/80 sm:flex">
               <button
                 type="button"
-                onClick={() => setSearchOpen(true)}
+                onClick={() => openSearch()}
                 className="group flex flex-1 items-center px-6 py-3.5 text-left"
               >
                 <span className="text-base text-muted-foreground">
@@ -175,8 +185,52 @@ const SignupDiscountBanner = () => {
               </Button>
             </div>
           </div>
+
+          {/* Auto-scrolling tag strip along the bottom of the banner. The list
+              is rendered twice so translating by -50% loops seamlessly. */}
+          <div
+            className="banner-tags-marquee absolute inset-x-0 bottom-4 overflow-hidden sm:bottom-5"
+            style={{
+              maskImage: "linear-gradient(to right, transparent, black 8%, black 92%, transparent)",
+              WebkitMaskImage: "linear-gradient(to right, transparent, black 8%, black 92%, transparent)",
+            }}
+          >
+            <div className="banner-tags-marquee-track flex w-max gap-3">
+              {[...MARQUEE_TAGS, ...MARQUEE_TAGS].map((tag, index) => {
+                const isDuplicate = index >= MARQUEE_TAGS.length;
+                return (
+                  <button
+                    type="button"
+                    key={`${tag}-${index}`}
+                    onClick={() => openSearch(tag)}
+                    aria-hidden={isDuplicate}
+                    tabIndex={isDuplicate ? -1 : undefined}
+                    className="flex-none whitespace-nowrap rounded-full border border-border/60 bg-background/50 px-4 py-1.5 text-sm text-muted-foreground backdrop-blur-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border"
+                  >
+                    {tag}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
+
+      <style jsx global>{`
+        @keyframes banner-tags-marquee {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(calc(-50% - 0.375rem)); }
+        }
+        .banner-tags-marquee-track {
+          animation: banner-tags-marquee 30s linear infinite;
+        }
+        .banner-tags-marquee:hover .banner-tags-marquee-track {
+          animation-play-state: paused;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .banner-tags-marquee-track { animation: none; }
+        }
+      `}</style>
 
       <AnimatePresence>
         {searchOpen && (
@@ -195,7 +249,7 @@ const SignupDiscountBanner = () => {
             />
             <div className="relative flex w-full justify-center pointer-events-none mt-0 lg:mt-6">
               <div className="flex w-full justify-center pointer-events-auto md:w-1/2 lg:max-w-[763px] max-md:max-w-none">
-                <SearchWrapper onClose={() => setSearchOpen(false)} />
+                <SearchWrapper initialQuery={searchQuery} onClose={() => setSearchOpen(false)} />
               </div>
             </div>
           </motion.div>

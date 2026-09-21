@@ -145,7 +145,9 @@ const ShowcaseCard = ({ item }: { item: ShowcaseItem }) => {
   return (
     <Link
       href={item.href}
-      className="group/card block h-full overflow-hidden bg-card transition-opacity hover:opacity-90"
+      // max-md overrides cancel the global mobile `.bg-card { margin; padding }`
+      // rule in layout.css, which otherwise insets the image and widens the gap.
+      className="group/card block h-full overflow-hidden bg-card transition-opacity hover:opacity-90 max-md:!m-0 max-md:!p-0"
     >
       <div
         className={`relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-gradient-to-br ${item.gradient}`}
@@ -178,7 +180,7 @@ const ShowcaseCard = ({ item }: { item: ShowcaseItem }) => {
         )}
       </div>
 
-      <div className="space-y-1 bg-card p-4">
+      <div className="space-y-1 bg-card p-4 max-md:!m-0">
         <h3 className="text-sm font-bold uppercase tracking-wide text-foreground transition-colors duration-200 group-hover/card:text-foreground/80">
           {item.title}
         </h3>
@@ -197,14 +199,14 @@ const CARD_WIDTH = 420;
 
 const ExploreTabsSection = () => {
   return (
-    <section className="pt-4 sm:pt-8 md:pt-10 pb-0">
+    <section className="pt-12 sm:pt-14 md:pt-10 pb-0">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         
 
         <HorizontalScrollContainer
           cardWidth={CARD_WIDTH}
           gap={8}
-          mobileGap={0}
+          mobileGap={10}
           showGradients
           showScrollButtons
           matchMarketplaceGridCardWidth
@@ -214,7 +216,7 @@ const ExploreTabsSection = () => {
           {ALL_ITEMS.map((item) => (
             <div
               key={item.id}
-              className="flex-none w-[85vw] max-w-[340px] sm:w-[420px] sm:max-w-none"
+              className="flex-none w-[85vw] max-w-[340px] first:ml-4 last:mr-4 sm:w-[420px] sm:max-w-none sm:first:ml-0 sm:last:mr-0"
             >
               <ShowcaseCard item={item} />
             </div>
