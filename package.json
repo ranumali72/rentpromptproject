@@ -11,10 +11,10 @@
     "not dead"
   ],
   "scripts": {
-    "dev": "next dev",
+    "dev": "node api.js && next dev",
     "build:rag": "npx tsx lib/rag/vector-index.ts",
-    "build": "npm run build:rag && next build",
-    "start": "next start",
+    "build": "node api.js && npm run build:rag && next build",
+    "start": "node api.js && next start",
     "lint": "next lint",
     "verify:sharp": "node scripts/verify-sharp.js"
   },
