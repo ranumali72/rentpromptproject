@@ -8,6 +8,7 @@ import Herobg from "@/components/main/background/herobg";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import ExploreTabsSection from "@/components/home/ExploreTabsSection";
 import SignupDiscountBanner from "@/components/home/SignupDiscountBanner";
+import TopEarnerWidget from "@/components/home/TopEarnerWidget";
 
 // ── Loading fallbacks for the dynamic imports below ──────────────────────────
 // Each `dynamic(..., { ssr: false })` renders NOTHING while its chunk is
@@ -274,6 +275,7 @@ const Home = () => {
 
           <ExploreTabsSection />
            <SignupDiscountBanner />
+           <TopEarnerWidget />
 
            <div className="my-[38px] md:my-14">
         <Counter
