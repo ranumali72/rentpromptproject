@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useLayoutEffect, useRef } from
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { User, Rocket, Trophy, ShieldCheck } from "lucide-react";
+import { useUser } from "@/app/context/UserContext";
 
 const AUTO_ADVANCE_MS = 3000;
 
@@ -17,6 +18,8 @@ const STEPS = [
     desc: "No credit card. No commitments. Create your free account and receive starter Joules instantly.",
     highlight: "In seconds, no card needed",
     href: "/sign-up",
+    // Already have an account — sending them to sign-up just bounces them to sign-in.
+    loggedInHref: "/pricing",
     Icon: User,
   },
   // {
@@ -55,6 +58,7 @@ const STEPS = [
 ];
 
 export default function FourStepsSection() {
+  const { user } = useUser();
   const [current, setCurrent] = useState(0);
   const [progress, setProgress] = useState(0);
   const [cardHeight, setCardHeight] = useState<number | null>(null);
@@ -132,7 +136,7 @@ export default function FourStepsSection() {
         </p>
 
         <Link
-          href={item.href}
+          href={user && item.loggedInHref ? item.loggedInHref : item.href}
           className="mt-6 inline-flex w-fit max-w-full items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold leading-tight text-white transition-opacity hover:opacity-80 sm:px-5 sm:py-2.5 sm:text-sm"
           style={{ backgroundColor: `${item.color}dd` }}
         >

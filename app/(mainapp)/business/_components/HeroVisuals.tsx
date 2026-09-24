@@ -406,7 +406,7 @@ function PrepOwlScene() {
 function AIStudioScene() {
   return (
     <div className="relative w-full max-w-[300px] text-center">
-      <BigStat value="63" label="MODELS · ONE KEY" size="xl" countTo={63} />
+      <BigStat value="100" label="MODELS · ONE KEY" size="xl" countTo={100} />
 
       {/* Beautiful centered physical key (CSS + SVG for premium feel) */}
       <div className="mx-auto mt-5 flex justify-center">

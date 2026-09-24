@@ -108,9 +108,10 @@ const ProductCard = memo(
     }, [product.images]);
 
     const truncatedName = useMemo(() => {
-      return product.name
+      if (!product.name) return "No name Available";
+      return product.name.length > 45
         ? `${product.name.substring(0, 45)}...`
-        : "No name Available";
+        : product.name;
     }, [product.name]);
 
     const truncatedDescription = useMemo(() => {
