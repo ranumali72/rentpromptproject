@@ -2007,6 +2007,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "code" })}
+                  compactPriceBadge={true}
                 />
 
                 <ProductReelExplore
@@ -2020,6 +2021,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "courses" })}
+                  compactPriceBadge={true}
                 />
 
                 <ProductReelExplore
@@ -2033,6 +2035,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "ebook" })}
+                  compactPriceBadge={true}
                 />
 
                 <ProductReelExplore
@@ -2046,6 +2049,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "other" })}
+                  compactPriceBadge={true}
                 />
               </div>
             ) : tab === "ai-apps" ? (

@@ -937,7 +937,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     <>
                       <Badge
                         className={cn(
-                          "py-1.5 border-1 text-sm font-medium shadow-sm",
+                          "py-1.5 border-1 text-sm font-medium shadow-sm whitespace-nowrap",
                           compactPriceBadge ? "p-2" : "px-4",
                         )}
                         variant="secondary"
@@ -1045,9 +1045,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                             {/* <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> */}
                           </Badge>
                         ) : (
-                          <div onClick={(e) => e.stopPropagation()}>
+                          <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
                             <Badge
-                              className="px-2 py-1 text-sm font-semibold shadow-sm rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90"
+                              className="px-2 py-1 text-sm font-semibold whitespace-nowrap shadow-sm rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90"
                               variant="default"
                             >
                               <span className="text-ring mr-1">
