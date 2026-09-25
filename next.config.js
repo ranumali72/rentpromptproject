@@ -4,6 +4,12 @@ const nextConfig = {
   transpilePackages: ['@radix-ui/react-slider'],
   experimental: {
     esmExternals: 'loose',
+    // Next 14.1+ fails the build when useSearchParams() runs outside a <Suspense>
+    // boundary on a static page; 13.5 silently client-rendered those pages instead.
+    // The root-layout Header calls useSearchParams(), so every static page trips it.
+    // Keeps the 13.5 behaviour for the 13.5 → 14.2 upgrade. Remove once Header's
+    // useSearchParams() is wrapped in <Suspense> — this flag no longer exists in Next 15.
+    missingSuspenseWithCSRBailout: false,
 
     serverComponentsExternalPackages: ['isomorphic-dompurify', 'jsdom'],
     optimizePackageImports: [

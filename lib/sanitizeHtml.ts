@@ -1,4 +1,13 @@
-import DOMPurify from 'isomorphic-dompurify'
+// require(), not `import`: isomorphic-dompurify is a server external (next.config.js)
+// that ships an ESM entry, and Next 14 emits an ESM `import` for it as an async
+// `import()` external. That turns this module — and every client component that
+// imports it (RichText, DescriptionToggle, …) — into an async module, which the SSR
+// renderer then sees as `undefined` ("Element type is invalid"). require() makes Next
+// resolve the CommonJS entry as a synchronous external, as Next 13.5 did.
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const purifyModule = require('isomorphic-dompurify')
+const DOMPurify: typeof import('isomorphic-dompurify').default =
+  purifyModule.default ?? purifyModule
 
 // DOMPurify strips the `target` attribute by default, which would make
 // rich-text links that were authored to open in a new tab open in the same tab

@@ -200,7 +200,10 @@ function extractTocHeadings(richText: any): TocHeading[] {
 
 const BlogDetails = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();
-  const { user } = await getServerSideUser(nextCookies);
+  // Started here, awaited below: meapi is slow for logged-in users, so it runs in
+  // parallel with the blog fetch instead of in front of it. It never rejects, so
+  // leaving it un-awaited on the notFound/redirect/error paths is safe.
+  const userPromise = getServerSideUser(nextCookies);
 
   let blogData: BlogResponse | undefined;
   let abstractThumbnails: string[] = [];
@@ -226,6 +229,8 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
 
     return <p>An error occurred while fetching the blog.</p>;
   }
+
+  const { user } = await userPromise;
 
   const userName = blogData?.user?.user_name ?? null;
   const userEmailName = blogData?.user?.email?.split("@")[0] ?? null;
