@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import Image from "next/image";
-import { Check, Search } from "lucide-react";
+import { Check, Image as ImageIcon, Search } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { PopoverContent } from "@/components/ui/popover";
+import { getImageInputMode } from "./imageInputRequirement";
 
 interface Model {
   id: string;
@@ -94,6 +95,7 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({
               const supportsImage =
                 model?.mediaCapabilities?.image?.acceptsInput ||
                 model?.mediaCapabilities?.image?.optional;
+              const imageMode = getImageInputMode(model);
               const isImageDisabled = base64Image && !supportsImage;
               const isFreeTrialLocked =
                 freeGenerationsRemaining > 0 && effectiveCost(model) > 5;
@@ -156,6 +158,22 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({
                               height={10}
                               className="inline"
                             />
+                          </>
+                        )}
+                        {imageMode !== "none" && (
+                          <>
+                            <span aria-hidden>·</span>
+                            <span
+                              className={cn(
+                                "flex items-center gap-0.5",
+                                imageMode === "required" && "text-amber-500",
+                              )}
+                            >
+                              <ImageIcon className="w-3 h-3" />
+                              {imageMode === "required"
+                                ? "Needs image"
+                                : "Image optional"}
+                            </span>
                           </>
                         )}
                       </span>

@@ -2171,12 +2171,18 @@ export const MultiGenChatbot = ({
           [];
 
         if (reader) {
+          // A network read can end mid-line, so keep the trailing partial line
+          // and prepend it to the next read. Parsing each read on its own
+          // silently dropped any SSE event split across two chunks (lost text,
+          // or a lost `done`/`error` event).
+          let sseLineBuffer = "";
           while (true) {
             const { done, value } = await reader.read();
             if (done) break;
 
-            const chunk = decoder.decode(value, { stream: true });
-            const lines = chunk.split("\n");
+            sseLineBuffer += decoder.decode(value, { stream: true });
+            const lines = sseLineBuffer.split("\n");
+            sseLineBuffer = lines.pop() ?? "";
 
             for (const line of lines) {
               if (line.startsWith("data: ")) {
@@ -2245,6 +2251,14 @@ export const MultiGenChatbot = ({
 
                   if (data.done) {
                     setIsGenerating(false);
+
+                    // The answer was cut off by the token limit, not finished.
+                    if (data.truncated) {
+                      toast.warning(
+                        "The response was cut off because it reached the Max Tokens limit. Increase Max Tokens in the model settings to get the full answer.",
+                        { duration: 8000 },
+                      );
+                    }
 
                     // Handle purchase in background
                     handlePurchase(selectedModel, data.usage || {});
