@@ -111,6 +111,11 @@ interface GlobalCardProps {
   // Logged-in users / callers that don't pass these keep the Joule display.
   isGuest?: boolean;
   guestCurrency?: GuestCurrency;
+
+  // Disable the on-hover lift/shadow/z-index pop (translate-y + shadow-2xl).
+  // Needed in tight grids (e.g. the home page single-row sections) where the
+  // gap isn't wide enough for the pop to avoid visually overlapping neighbors.
+  disableHoverLift?: boolean;
 }
 interface WorkshopSchedule {
   id: string;
@@ -216,6 +221,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   hideInfoIcon = false,
   isGuest = false,
   guestCurrency,
+  disableHoverLift = false,
 }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isLiked, setIsLiked] = useState(initialIsLiked);
@@ -589,16 +595,14 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       <div
         ref={cardRef}
         className={cn(
-          "group relative overflow-hidden rounded-md transition-all duration-200 cursor-pointer will-change-transform w-full max-w-full min-w-0 sm:max-w-none",
+          "group relative overflow-hidden rounded-md transition-all duration-200 cursor-pointer will-change-transform w-full max-w-full min-w-0",
           profilecard || productCard ? "" : "bg-card",
-          // Force mobile constraints
-          "max-w-[calc(100vw-2rem)] sm:max-w-none",
           // Default border for non-featured cards
           !isFeatured && "border-1 ",
           // Featured border styling that matches the featured tag colors
           getFeaturedBorderClass(),
           // Hover expansion effect - reduced scale to prevent overflow
-          isHovered
+          isHovered && !disableHoverLift
             ? "transform:translate -translate-y-[5px] z-10 shadow-2xl"
             : "",
           className,

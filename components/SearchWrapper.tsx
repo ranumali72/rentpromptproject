@@ -2287,7 +2287,7 @@ const PLACEHOLDER_TEXTS = [
   'Ask me anything about RentPrompts...',
 ];
 
-const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
+const Autocomplete = ({ onClose, initialQuery }: { onClose?: () => void; initialQuery?: string }) => {
   const { user } = useUser();
   const router = useRouter();
   const pathname = usePathname();
@@ -2310,6 +2310,15 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
       router.replace(`${pathname}${params.toString() ? `?${params.toString()}` : ''}`, { scroll: false });
     }
   }, [urlQuery, pathname, router, searchParams]);
+
+  // Prefill and run a search when opened with a query (e.g. from a banner tag)
+  useEffect(() => {
+    if (initialQuery) {
+      setQuery(initialQuery);
+      setDebouncedQuery(initialQuery);
+      setIsDropdownOpen(true);
+    }
+  }, [initialQuery]);
 
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);

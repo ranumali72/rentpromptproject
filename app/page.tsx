@@ -5,11 +5,14 @@ import Hero from "@/components/home/hero";
 import { BentoGridSecond } from "@/components/home/FeaturesSection";
 import Herobg from "@/components/main/background/herobg";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
+import ExploreTabsSection from "@/components/home/ExploreTabsSection";
+import SignupDiscountBanner from "@/components/home/SignupDiscountBanner";
+import TopEarnerWidget from "@/components/home/TopEarnerWidget";
 
-// ── Below-fold: dynamic imports (code-split, reduces initial JS bundle / TBT)
-// Each import becomes its own chunk — Framer Motion for each section is NOT
-// parsed until React renders that component, so the main thread stays free.
-import { Steps, RappReel, ProductReel, ProblemSection, FloatingIconsSection, FixesSection, DiffPeople, UnfairAdvantageSection, Counter, Cta } from "./page.islands";
+// ── Below-fold: client-only, code-split sections with loading skeletons.
+// Declared in ./page.islands because `dynamic(..., { ssr: false })` must live in a
+// Client Component since Next 15.
+import { Steps, RappReel, ProductReel, LatestModelsReel, ProblemSection, FloatingIconsSection, FixesSection, DiffPeople, UnfairAdvantageSection, Counter, Cta } from "./page.islands";
 
 // export async function generateMetadata(): Promise<Metadata> {
 //   process.env.SERVER_ENV === "prod"
@@ -209,59 +212,19 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://testassets.rentprompts.com";
-
 const Home = () => {
   return (
     <>
-      <div className="relative isolate container mx-auto w-full pt-32 pb-[38px] md:pt-32 md:pb-20 lg:pt-40 lg:pb-24">
-        <Herobg className="absolute left-0 top-[21.5rem] sm:top-64 lg:top-24 w-full -z-20" />
-        <Hero />
-      </div>
-      <div className="my-[38px] md:my-14">
-        <BentoGridSecond />
-      </div>
-      
-      <div className="my-[38px] md:my-14 w-full space-y-4">
+      <div className="mt-3 md:mt-5 mb-[38px] md:mb-14 w-full space-y-4">
         <div className="relative space-y-4">
-            <Steps />
-          <RappReel
-            query={{ limit: 12, sort: "likes" }}
-            href="/marketplace"
-            title="Trending AI Apps"
-            subtitle="Save time and costs with optimized AI apps designed for impactful content generation."
-            mobileSingleCard
-          />
-          <ProductReel
-            query={{ sort: "-likes", limit: 12 }}
-            href="/products"
-            title="Trending Products"
-            subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
-            mobileSingleCard
-          />
-        </div>
-      </div>
-     
 
 
- {/* <HowSection /> */}
 
-      <ProblemSection />
-      {/* <Testimonials /> */}
-      <FloatingIconsSection />
+          <ExploreTabsSection />
+           <SignupDiscountBanner />
+           
 
-     
-      <FixesSection videoUrls={{
-        card2: `${R2_BASE}/2ndvideohomepage-18bc5587322c.mp4`,
-        card3: `${R2_BASE}/3rdvideohomepage-2877a0b00e1f.mp4`,
-        card4: `${R2_BASE}/download (14)-7782c56f0844.mp4`,
-      }} />
-    
-      <DiffPeople />
-      <UnfairAdvantageSection />
-      {/* <Testimonial /> */}
-
-      <div className="my-[38px] md:my-14">
+           <div className="my-[38px] md:my-14">
         <Counter
           value={286743}
           places={[100000, 10000, 1000, 100, 10, 1]}
@@ -272,6 +235,46 @@ const Home = () => {
           fontWeight={900}
         />
       </div>
+
+ <ProductReel
+            query={{ sort: "trending", limit: 12 }}
+            href="/products"
+            title="Trending Products"
+            subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
+            mobileSingleCard
+            compactGap
+          />
+          <TopEarnerWidget />
+          <RappReel
+            query={{ limit: 12, sort: "trending" }}
+            href="/marketplace"
+            title="Trending AI Apps"
+            subtitle="Save time and costs with optimized AI apps designed for impactful content generation."
+            mobileSingleCard
+            compactGap
+          />
+          <FloatingIconsSection />
+          <LatestModelsReel />
+        </div>
+      </div>
+     
+
+
+ {/* <HowSection /> */}
+
+      {/* <ProblemSection /> */}
+      {/* <Testimonials /> */}
+     
+
+     
+      <FixesSection />
+    
+      {/* <DiffPeople /> */}
+      {/* <UnfairAdvantageSection /> */}
+      {/* <YourMoveSection /> */}
+      {/* <Testimonial /> */}
+
+      
 
       <div className="my-[38px] md:my-14">
         <Cta isLoggedIn={false} />
