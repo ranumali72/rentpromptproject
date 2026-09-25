@@ -1,8 +1,8 @@
 # Stage 1: Base image
-FROM node:20-alpine AS base
+FROM node:24-alpine AS base
 RUN apk add --no-cache libc6-compat git
 
-# Enable corepack (comes with Node 20)
+# Enable corepack (bundled with Node 24; Node 25+ no longer ships it)
 RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 
 # Stage 2: Build stage
