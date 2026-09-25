@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": "^22.22.2 || >=24.15.0"
+  },
   "browserslist": [
     "last 2 Chrome versions",
     "last 2 Firefox versions",
@@ -20,7 +23,7 @@
   },
   "dependencies": {
     "-": "^0.0.1",
-    "@ai-sdk/openai": "^3.0.115",
+    "@ai-sdk/openai": "^4.0.72",
     "@ai-sdk/react": "^1.2.12",
     "@emoji-mart/data": "^1.2.1",
     "@emoji-mart/react": "^1.1.1",
@@ -58,7 +61,7 @@
     "@types/react-dom": "19.3.0",
     "@uiw/react-color": "^2.10.3",
     "@use-gesture/react": "^10.3.1",
-    "ai": "^6.0.287",
+    "ai": "^7.0.108",
     "autoprefixer": "^10.6.1",
     "axios": "^1.20.0",
     "canvas-confetti": "^1.9.4",
@@ -72,10 +75,10 @@
     "file-saver": "^2.0.5",
     "framer-motion": "13.4.0",
     "fuse.js": "^7.5.0",
-    "google-auth-library": "^10.9.1",
+    "google-auth-library": "^11.1.0",
     "html2pdf.js": "^0.14.0",
     "i18next": "^26.4.2",
-    "isomorphic-dompurify": "^3.19.0",
+    "isomorphic-dompurify": "^4.3.0",
     "jspdf": "^4.2.1",
     "jwt-decode": "4.0.0",
     "lodash": "^4.18.1",

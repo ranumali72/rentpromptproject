@@ -22,9 +22,9 @@ import type { LanguageModelUsage, TextStreamPart, ToolSet } from "ai";
  * first step has started is re-thrown here to keep that behaviour.
  */
 export async function toLegacyDataStreamResponse<TOOLS extends ToolSet>(result: {
-  fullStream: AsyncIterable<TextStreamPart<TOOLS>>;
+  stream: AsyncIterable<TextStreamPart<TOOLS>>;
 }): Promise<Response> {
-  const iterator = result.fullStream[Symbol.asyncIterator]();
+  const iterator = result.stream[Symbol.asyncIterator]();
   const encoder = new TextEncoder();
 
   // Wait until the provider has started answering (or failed).
