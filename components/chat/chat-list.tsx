@@ -1,4 +1,4 @@
-import { Message, useChat } from "ai/react";
+import { Message } from "./legacy-message";
 import React, { useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";

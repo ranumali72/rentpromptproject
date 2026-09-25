@@ -1,5 +1,6 @@
 import { streamText } from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
+import { toLegacyDataStreamResponse } from "@/lib/ai/legacy-data-stream";
 import { retrieveRelevantChunks } from "@/lib/rag/vector-index";
 import { withObservability } from "@/lib/observability/withObservability";
 
@@ -572,14 +573,25 @@ ${sitemap}
 PRE-APPROVED BUTTONS:
 ${suggestedButtonHints || "- No buttons applicable"}`;
 
-    const result = await streamText({
-      model: openai("gpt-4o-mini"),
-      system: systemPrompt,
-      messages,
+    const result = streamText({
+      // `.chat()`: keep the Chat Completions API (the provider default is now the Responses API).
+      model: openai.chat("gpt-4o-mini"),
+      // System prompt first, then the client's UI messages ({ role, content, parts }) as role + content.
+      // (A system message instead of `system`, so an empty history still works as it did with ai@3,
+      // which also accepted system messages here; `allowSystemInMessages` keeps that without a warning.)
+      messages: [
+        { role: "system", content: systemPrompt },
+        ...messages.map((m: any) =>
+          typeof m?.content === "string" ? { role: m.role, content: m.content } : m
+        ),
+      ],
+      allowSystemInMessages: true,
       temperature: 0.1,
+      // Errors reach the client / catch below as before; ai@3 did not also log them to the console.
+      onError: () => {},
     });
 
-    return result.toDataStreamResponse();
+    return await toLegacyDataStreamResponse(result);
   } catch (error: any) {
     console.error("Agent Error:", error);
     return new Response(JSON.stringify({ error: error.message }), {

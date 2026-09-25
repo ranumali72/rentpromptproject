@@ -18,7 +18,7 @@ import { Sidebar } from "../sidebar";
 import { toast } from "sonner";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Message } from "ai";
+import { Message } from "./legacy-message";
 import Image from "next/image";
 
 interface ChatTopbarProps {
