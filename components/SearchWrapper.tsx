@@ -2384,7 +2384,7 @@ const Autocomplete = ({ onClose, initialQuery }: { onClose?: () => void; initial
                .filter((s: any) => s.isActive)
                .map((s: any) => s.phrase);
              if (activeSuggs.length > 0) {
-                setTrending(activeSuggs as any);
+                // Phrases, not SearchResults — `trending` is rendered as result items.
                 setCmsPhrases(activeSuggs);
              }
           }
@@ -2530,11 +2530,20 @@ const Autocomplete = ({ onClose, initialQuery }: { onClose?: () => void; initial
     }
   };
 
-  // Load trending items and dynamic navigation once on mount
+  // Load dynamic navigation once on mount
   useEffect(() => {
-    fetchTrending().then(setTrending);
     loadNavMap();
   }, [loadNavMap]);
+
+  // Trending items only appear in the "no results" card, so fetch them (4 global
+  // searches) the first time the user types — not on every page load, since this
+  // search bar is on every page.
+  const trendingRequestedRef = useRef(false);
+  useEffect(() => {
+    if (!query.trim() || trendingRequestedRef.current) return;
+    trendingRequestedRef.current = true;
+    fetchTrending().then(setTrending);
+  }, [query]);
 
   // --- ANALYTICS HELPERS (unchanged from original) ---
   const isGibberish = (text: string) => {
