@@ -1378,7 +1378,7 @@ const BlogMultiStepForm = ({ user }) => {
 
               const listItems = Array.from(element.children)
                 .filter((li) => li.tagName.toLowerCase() === "li")
-                .map((li) => {
+                .map((li, index) => {
                   const liStyle =
                     (li as HTMLElement).getAttribute("style") || "";
                   const liStyleMatch = liStyle.match(
@@ -1390,6 +1390,8 @@ const BlogMultiStepForm = ({ user }) => {
                     format: "",
                     indent: 0,
                     type: "listitem",
+                    // Payload 3.90 requires a numeric position on every list item.
+                    value: index + 1,
                     ...(liStyleMatch
                       ? { listStyleType: liStyleMatch[1].trim() }
                       : {}),
@@ -1403,6 +1405,8 @@ const BlogMultiStepForm = ({ user }) => {
                 format: "",
                 indent: 0,
                 type: "list",
+                // Payload 3.90 rejects list nodes without tag ("List tag must be one of ol, ul").
+                tag: tag === "ol" ? "ol" : "ul",
                 listType: tag === "ol" ? "number" : "bullet",
                 ...(listStyleType ? { listStyleType } : {}),
                 ...(bulletType ? { bulletType } : {}),
