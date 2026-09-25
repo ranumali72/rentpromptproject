@@ -301,7 +301,7 @@ case "h6":
   const headingInline = parseInlineStyle(node.style || "");
   const headingText = node.children?.map((c: any) => c.text || "").join("") || "";
   const headingId = headingText.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + `-${index}`;
-  return React.createElement(HeadingTag, { key: index, id: headingId, style: { ...headingStyles[HeadingTag], ...headingInline }, scrollMarginTop: "100px" }, children);
+  return React.createElement(HeadingTag, { key: index, id: headingId, style: { ...headingStyles[HeadingTag], ...headingInline, scrollMarginTop: "100px" } }, children);
 
 case "heading":
   // Handle the case where heading type is "heading" with a tag property
@@ -318,7 +318,7 @@ case "heading":
     const headingInline = parseInlineStyle(node.style || "");
     const headingTextFromProp = node.children?.map((c: any) => c.text || "").join("") || "";
     const headingIdFromProp = headingTextFromProp.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + `-${index}`;
-    return React.createElement(HeadingTagFromProp, { key: index, id: headingIdFromProp, style: { ...headingStyles[HeadingTagFromProp], ...headingInline }, scrollMarginTop: "100px" }, children);
+    return React.createElement(HeadingTagFromProp, { key: index, id: headingIdFromProp, style: { ...headingStyles[HeadingTagFromProp], ...headingInline, scrollMarginTop: "100px" } }, children);
   }
   return <div key={index}>{children}</div>;
 

@@ -482,7 +482,7 @@ export const Icons = {
 <path d="M20.06 31.4299L86.07 31.4499C86.19 31.4499 86.23 31.5199 86.21 31.6599C83.64 46.4099 73.83 56.4599 59.01 58.7699C57.27 59.0399 54.73 59.1799 51.4 59.1799C35.66 59.1999 20.04 59.1999 4.53996 59.1799C4.08996 59.1799 3.97996 58.9799 4.19996 58.5899L19.6 31.6899C19.65 31.6099 19.72 31.5399 19.8 31.4899C19.88 31.4399 19.98 31.4199 20.07 31.4199L20.06 31.4299Z" fill="white"/>
 <path d="M13.08 98.5902C2.12 89.9702 -2 76.2402 2.55 63.0502C2.58 62.9602 2.65 62.9102 2.74 62.9102H33.45C33.45 62.9102 33.49 62.9102 33.51 62.9302C33.53 62.9302 33.54 62.9502 33.55 62.9702C33.56 62.9902 33.57 63.0102 33.57 63.0302C33.57 63.0502 33.57 63.0702 33.55 63.0902L13.4 98.5302C13.32 98.6702 13.21 98.6902 13.08 98.5902Z" fill="white"/>
 <rect x="652" y="57.92" width="114.89" height="36.62" rx="8" fill="white" opacity="1"/>
-<text x="709.5" y="76.23" font-family="Arial, sans-serif" font-size="20" font-weight="900" fill="#37309F" text-anchor="middle" dominant-baseline="middle" letter-spacing="1">ACADEMY</text>
+<text x="709.5" y="76.23" fontFamily="Arial, sans-serif" fontSize="20" fontWeight="900" fill="#37309F" textAnchor="middle" dominantBaseline="middle" letterSpacing="1">ACADEMY</text>
 </g>
 <defs>
 <clipPath id="clip0_academy_logo">

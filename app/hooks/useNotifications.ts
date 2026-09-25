@@ -77,10 +77,8 @@ export const useNotifications = (externalUserId?: string | null) => {
   }, [externalUserId]);
 
   useEffect(() => {
-    if (!userId) {
-      console.warn("No userId found, skipping Pusher subscription");
-      return;
-    }
+    // Logged-out visitors have no notifications to subscribe to.
+    if (!userId) return;
     fetchNotifications();
     const timeout = setTimeout(() => {
       // Check for required env vars

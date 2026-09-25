@@ -499,7 +499,8 @@ export default function ProblemSection() {
           <div className="flex w-max min-w-full gap-5 snap-x snap-mandatory">
             {CARDS.map((card, index) => (
               <div
-                key={card.title}
+                // card.title is JSX, so it can't be a key; CARDS is a static list.
+                key={index}
                 data-problem-card
                 className="relative shrink-0 basis-[calc(100vw-5.5rem)] max-w-[22rem] md:max-w-none md:basis-auto"
                 style={getCardShellStyle(index)}

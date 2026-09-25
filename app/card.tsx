@@ -298,7 +298,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   const validImages =
     imageArray
       ?.map((img: any) =>
-        typeof img === "string" ? img : img?.image?.url || img?.url || img,
+        // An image whose media doc is gone has no url; drop it so the placeholder shows
+        // instead of passing the object itself to <Image src>.
+        typeof img === "string" ? img : img?.image?.url || img?.url || null,
       )
       .filter(Boolean) || [];
 

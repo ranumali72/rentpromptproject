@@ -201,7 +201,8 @@ export default function FourStepsSection() {
                   animate={{
                     borderColor: current === i ? s.color : "#374151",
                     color: current === i ? s.color : "#6b7280",
-                    backgroundColor: current === i ? `${s.color}20` : "transparent",
+                    // Same hue at alpha 0 rather than "transparent", which motion can't interpolate.
+                    backgroundColor: current === i ? `${s.color}20` : `${s.color}00`,
                     scale: current === i ? 1.1 : 1,
                   }}
                   transition={{ duration: 0.3 }}
@@ -212,10 +213,13 @@ export default function FourStepsSection() {
                 {i < STEPS.length - 1 && (
                   <motion.div
                     animate={{
-                      background:
+                      // backgroundImage, not the background shorthand: motion treats
+                      // `background` as a color and refuses to interpolate gradients.
+                      backgroundImage:
                         current > i
                           ? `linear-gradient(to bottom, ${s.color}, ${STEPS[i + 1].color})`
-                          : "#1f2937",
+                          // Flat gradient for the idle state so both ends have the same shape.
+                          : "linear-gradient(to bottom, #1f2937, #1f2937)",
                     }}
                     transition={{ duration: 0.4 }}
                     className="w-px flex-1 min-h-[40px] lg:min-h-[52px]"

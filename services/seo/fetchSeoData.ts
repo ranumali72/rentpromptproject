@@ -9,7 +9,9 @@ export async function fetchSeoData(slug: string) {
     );
 
     if (!res.ok) {
-      console.error(`Failed to fetch SEO data for slug: ${slug}`);
+      // 404 means no SEO document is configured for this slug in the CMS; callers fall
+      // back to their default metadata, so it is not an error.
+      if (res.status !== 404) console.error(`Failed to fetch SEO data for slug: ${slug} (${res.status})`);
       return null;
     }
 

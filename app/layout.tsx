@@ -154,10 +154,13 @@ export default async function RootLayout({
             comment, still render-blocking — this replaces it with the real thing.) ── */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* The inline script below flips media to "all" once the sheet loads (non-blocking
+            font load), so the client attribute intentionally differs from the SSR HTML. */}
         <link
           id="rp-google-fonts"
           rel="stylesheet"
           media="print"
+          suppressHydrationWarning
           href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Bebas+Neue&family=Cinzel&family=Cormorant&family=DM+Sans&family=Dancing+Script&family=EB+Garamond&family=Great+Vibes&family=Lobster&family=Merriweather&family=Montserrat&family=Nunito&family=Open+Sans&family=Pacifico&family=Playfair+Display&family=Poppins&family=Raleway&family=Roboto&display=swap"
         />
         <script
