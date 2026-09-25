@@ -319,7 +319,7 @@ export const PRODUCTS: Product[] = [
       titleTail: " — every model in one workspace.",
       lede: "One bill, one team, one place to see what's running. Access frontier and open-source models with a single API key, watch spend by team and project in real time, and switch providers without rewriting your code.",
       metas: [
-        { num: "", numEm: "63", label: "Models, one workspace" },
+        { num: "", numEm: "100", label: "Models, one workspace" },
         { num: "", numEm: "1", numTail: " key", label: "Across every provider" },
         { num: "", numEm: "84%", label: "Lower AI spend vs per-seat tools" },
       ],

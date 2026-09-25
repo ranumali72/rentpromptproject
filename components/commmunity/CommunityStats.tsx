@@ -9,7 +9,7 @@ const STATS = [
   { value: "7K", suffix: "+", label: "Prompt in community" },
   { value: "4K", suffix: "+", label: "AI App launched" },
   { value: "50K", suffix: "+", label: "Total App Runs" },
-  { value: "63", suffix: "+", label: "AI Models" },
+  { value: "100", suffix: "+", label: "AI Models" },
   // { value: "$50K", suffix: "+", label: "Earned by Learners Last Month" },
   // { value: "100K", suffix: "+", label: "Prompts in the Community" },
   // { value: "50K", suffix: "+", label: "Prompt Remixes Created" },

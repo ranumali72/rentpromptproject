@@ -42,6 +42,32 @@ export const generateGameImage = async (
     return data
 }
 
+export const checkStartStatus = async (
+    roundId: string,
+    guestToken?: string | null,
+) => {
+    const res = await fetchWithAuth(`${BACKEND_URL}/api/game/start-status`, {
+        method: 'POST',
+        body: JSON.stringify({ roundId, guestToken: guestToken || undefined }),
+    })
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error || 'Failed to check round status')
+    return data
+}
+
+export const checkGenerateStatus = async (
+    roundId: string,
+    guestToken?: string | null,
+) => {
+    const res = await fetchWithAuth(`${BACKEND_URL}/api/game/generate-status`, {
+        method: 'POST',
+        body: JSON.stringify({ roundId, guestToken: guestToken || undefined }),
+    })
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error || 'Failed to check image generation status')
+    return data
+}
+
 export const compareGameRound = async (
     roundId: string,
     guestToken?: string | null,

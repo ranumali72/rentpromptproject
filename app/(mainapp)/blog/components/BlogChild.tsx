@@ -17,6 +17,11 @@ import FilterComponent, {
   type FilterSection,
 } from "@/components/ui/filterComponent";
 
+// One grid class for the skeleton, the initial-loading grid and the loaded list so
+// the layout doesn't shift when cards arrive. Compact 16px gap (12px across on mobile).
+const BLOG_GRID_CLASS =
+  "grid h-fit w-full grid-cols-1 gap-x-3 gap-y-4 px-0 mt-2 sm:mt-6 sm:grid-cols-2 sm:gap-4 md:grid-cols-2 lg:mx-0 lg:grid-cols-3 xl:grid-cols-4";
+
 // Single blog card skeleton — used both by BlogChild's `initialLoading` grid and
 // by the page-level Suspense fallbacks (BlogListSkeleton/BlogHeroSkeleton below),
 // so there is only ONE skeleton design and no flash between two of them.
@@ -101,7 +106,7 @@ export const BlogListSkeleton = () => (
       </div>
 
       {/* Card grid — same layout as BlogChild's initialLoading grid */}
-      <div className="grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full px-0 sm:px-0 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-2 sm:mt-6">
+      <div className={BLOG_GRID_CLASS}>
         {Array.from({ length: 8 }).map((_, index) => (
           <SkeletonCard key={index} />
         ))}
@@ -651,13 +656,13 @@ const BlogChild = () => {
         {/* MAIN CONTENT AREA - FIXED LOGIC */}
         {initialLoading ? (
           // Show loader on initial load
-          <div className="grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 h-fit w-full px-0 sm:px-0 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 mt-2 sm:mt-6">
+          <div className={BLOG_GRID_CLASS}>
             {Array.from({ length: 8 }).map((_, index) => (
               <SkeletonCard key={index} />
             ))}
           </div>
         ) : blogs.length > 0 ? (
-          <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-2 lg:mx-0 lg:grid-cols-3 xl:grid-cols-4 md:grid-cols-2 gap-x-2 gap-y-4 sm:gap-x-6 sm:gap-y-8 h-fit w-full sm:px-0 px-0 mt-2 sm:mt-6">
+          <div className={BLOG_GRID_CLASS}>
             {blogs.map((blog, index) => (
               <GlobalCard
                 key={blog.id}

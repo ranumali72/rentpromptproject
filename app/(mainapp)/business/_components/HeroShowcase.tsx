@@ -108,7 +108,7 @@ const STORIES: Story[] = [
     vOffset: 10,
     lines: [
       { role: "kicker",   text: "Model orchestration" },
-      { role: "stat",     text: "63+" },
+      { role: "stat",     text: "100+" },
       { role: "headline", text: "AI models,", em: "one interface." },
       { role: "body",     text: "GPT, Claude, Gemini, Llama, Mistral — every frontier model under one layer. Switch without touching your stack." },
       { role: "credit",   text: "Cloud · On-prem · Air-gapped · Your choice" },

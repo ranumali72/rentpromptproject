@@ -516,11 +516,12 @@ const AiAppDetailsClient = ({
                       fallbackUrl="/marketplace"
                     />
                   </div>
-                  <div className="overflow-hidden rounded-2xl bg-accent shadow-lg">
+                  <div className="overflow-hidden rounded-2xl bg-transparent">
                     <div className="h-[320px] sm:h-[420px]">
                       <ImageSlider
                         urls={validUrls}
                         selectedIndex={selectedImageIndex}
+                        showBlurBackground={false}
                         unoptimized
                         onImageClick={(index) => {
                           setSelectedImageIndex(index);
