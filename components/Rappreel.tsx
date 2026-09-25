@@ -94,10 +94,8 @@ const RappReel = (props: RappReelProps) => {
         }
 
         Object.entries(filters).forEach(([key, values]) => {
-          if (values === undefined || values === null) {
-            console.warn(`Skipping undefined/null filter: ${key}`);
-            return;
-          }
+          // Unset filters are normal (e.g. the homepage reel passes none).
+          if (values === undefined || values === null) return;
           const filterValues = Array.isArray(values)
             ? values
             : typeof values === "string"
