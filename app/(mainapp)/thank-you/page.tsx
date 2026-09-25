@@ -9,14 +9,15 @@ import CopyButton from "./CopyButton";
 import Loader from "@/components/Loader";
 
 interface PageProps {
-  searchParams: {
+  searchParams: Promise<{
     [key: string]: string | string[] | undefined;
-  };
+  }>;
 }
 
-const ThankYouPage = async ({ searchParams }: PageProps) => {
+const ThankYouPage = async (props: PageProps) => {
+  const searchParams = await props.searchParams;
   const purchaseId = searchParams.purchaseId;
-  const nextCookies = cookies();
+  const nextCookies = await cookies();
   const response = await getServerSideUser(nextCookies);
 
   const { user } = response;
@@ -34,7 +35,7 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
   );
   const purchases = purchaseResponse.ok ? await purchaseResponse.json() : [];
   const purchase = purchases?.purchase;
-  
+
   const productResponse = await fetch(
     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/productfile/${purchase?.product.id}`,
     {

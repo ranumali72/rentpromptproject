@@ -10,7 +10,7 @@ import { toast } from "sonner";
 // import ProductsList from "./productlistor";
 
 async function AllProducts() {
-  const nextCookies = cookies();
+  const nextCookies = await cookies();
   const response = await getServerSideUser(nextCookies);
 
   if (response.status === 401) {

@@ -11,9 +11,9 @@ import Link from "next/link";
 import { getProfileImageUrl } from "@/lib/utils";
 
 interface PageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 // Helper function to fetch data from API. Defaults to a short cache window —
@@ -42,8 +42,9 @@ async function fetchData(url: string, options?: RequestInit) {
   }
 }
 
-const page = async ({ params }: PageProps) => {
-  const nextCookies = cookies();
+const page = async (props: PageProps) => {
+  const params = await props.params;
+  const nextCookies = await cookies();
   // Performance: the viewer lookup (meapi) is only needed at render time, so it
   // runs alongside the profile fetches below instead of in front of them. It
   // never rejects, so leaving it un-awaited on the notFound/redirect paths is safe.
@@ -120,7 +121,7 @@ const page = async ({ params }: PageProps) => {
 
 
   const profileImage = getProfileImageUrl(portfolioUser?.profileImage);
-  
+
   // Cover image — string URL directly from user data
   const coverImage: string | null =
     typeof portfolioUser?.coverImage === "string"
@@ -166,7 +167,7 @@ const page = async ({ params }: PageProps) => {
   const displayName = portfolioUser?.name || portfolioUser?.user_name || portfolioUser?.email?.split("@")[0] || "User";
   const profession = portfolioUser?.genInfo?.profession ?? "";
   const experience = portfolioUser?.genInfo?.workExperience ?? "";
-  
+
   const getInitials = (name: string) => {
     if (!name) return "U";
     return name.split(" ").map(n => n[0]).join("").toUpperCase().substring(0, 2);

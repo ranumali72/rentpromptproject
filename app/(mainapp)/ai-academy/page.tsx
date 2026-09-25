@@ -12,13 +12,12 @@ import HeroSection from "@/components/academy/herosection";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
 import Lightning from "@/components/academy/lighting";
 
+import { VideoReelCarousel, TestimonialsSection } from "./page.islands";
 // Below fold — lazy loaded with dynamic imports
 const StagesSection = dynamic(() => import("@/components/academy/stages"));
 const CourseSection = dynamic(() => import("@/components/academy/course"));
 const WorkshopSection = dynamic(() => import("@/components/academy/workshop"));
 const QuoteSection = dynamic(() => import("@/components/academy/QuoteSection").then(m => ({ default: m.QuoteSection })));
-const VideoReelCarousel = dynamic(() => import("@/components/academy/VideoReelCarousel"), { ssr: false });
-const TestimonialsSection = dynamic(() => import("@/components/academy/testimonials"), { ssr: false });
 const Forbusiness = dynamic(() => import("@/components/academy/ForBusiness"));
 const AcademyCta = dynamic(() => import("@/components/academy/AcademyCta"));
 const AcademyFooter = dynamic(() => import("@/components/academy/AcademyFooter"));

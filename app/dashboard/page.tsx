@@ -1,4 +1,3 @@
-import dynamic from "next/dynamic";
 import { Each } from "@/components/each";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
@@ -12,35 +11,11 @@ import {
   EarningsCardsSkeleton,
 } from "@/components/ui/dashboard/skeletons";
 
-const TopHeader = dynamic(() => import("@/components/ui/topheader"), {
-  ssr: false,
-  loading: () => <TopHeaderSkeleton />,
-});
 
-const EarningCard = dynamic(() => import("@/components/ui/earingcard"), {
-  ssr: false,
-  loading: () => (
-    <div className="mt-5 md:mt-16 bg-gray-400 p-8 py-16 rounded animate-pulse"></div>
-  ),
-});
 
-const DashboardCard = dynamic(
-  () =>
-    import("@/components/ui/dashboardcard").then((mod) => mod.DashboardCard),
-  {
-    ssr: false,
-    loading: () => <GettingStartedCardSkeleton />,
-  }
-);
 
-const DataCardsWrapper = dynamic(
-  () => import("@/components/ui/dashboard/datatable"),
-  {
-    ssr: false,
-    loading: () => <InventorySkeleton />,
-  }
-);
 
+import { TopHeader, EarningCard, DashboardCard, DataCardsWrapper, EarningsCards, ReferralBanner } from "./page.islands";
 const CardData = [
   {
     title: "Create Product",
@@ -73,21 +48,13 @@ const CardData = [
   },
 ];
 
-const EarningsCards = dynamic(
-  () => import("@/components/ui/dashboard/EarningsCards"),
-  { ssr: false, loading: () => <EarningsCardsSkeleton /> }
-);
 
-const ReferralBanner = dynamic(
-  () => import("@/components/ui/dashboard/ReferralBanner"),
-  { ssr: false }
-);
 
 // The auth lookup is wrapped in React cache() inside getServerSideUser, so the three
 // sections below that each await it share ONE network request per render — they do not
 // multiply the meapi call.
 async function requireUser() {
-  const response: any = await getServerSideUser(cookies());
+  const response: any = await getServerSideUser(await cookies());
   if (!response || !response.user) redirect("/sign-in");
   return response.user;
 }

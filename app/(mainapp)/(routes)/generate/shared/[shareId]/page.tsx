@@ -6,7 +6,7 @@ import SharedChatUnavailable from "@/components/generate/SharedChatUnavailable";
 import type { PublicShareFetch } from "@/services/chats/sharedChatServices";
 
 interface PageProps {
-  params: { shareId: string };
+  params: Promise<{ shareId: string }>;
 }
 
 const FALLBACK_SHARE_IMAGE =
@@ -45,7 +45,8 @@ const firstTextSnippet = (messages: any[]): string => {
   return raw.slice(0, 160) || "An AI conversation shared from RentPrompts.";
 };
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const params = await props.params;
   const result: PublicShareFetch = await fetchShared(params.shareId);
 
   // Kept noindex unconditionally — these are private-by-link conversations, and
@@ -81,7 +82,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function SharedChatPage({ params }: PageProps) {
+export default async function SharedChatPage(props: PageProps) {
+  const params = await props.params;
   const result: PublicShareFetch = await fetchShared(params.shareId);
 
   if (result.ok === false) {

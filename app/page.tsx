@@ -1,4 +1,3 @@
-import dynamic from "next/dynamic";
 import { Metadata } from "next";
 
 // ── Above-fold: static imports (render immediately as server HTML) ──────────
@@ -10,16 +9,7 @@ import { fetchSeoData } from "@/services/seo/fetchSeoData";
 // ── Below-fold: dynamic imports (code-split, reduces initial JS bundle / TBT)
 // Each import becomes its own chunk — Framer Motion for each section is NOT
 // parsed until React renders that component, so the main thread stays free.
-const Steps = dynamic(() => import("@/components/home/Steps"), { ssr: false });
-const RappReel = dynamic(() => import("@/components/Rappreel"), { ssr: false });
-const ProductReel = dynamic(() => import("@/components/ProductReel"), { ssr: false });
-const ProblemSection = dynamic(() => import("@/components/home/ProblemSection"), { ssr: false });
-const FloatingIconsSection = dynamic(() => import("@/components/home/providers"), { ssr: false });
-const FixesSection = dynamic(() => import("@/components/home/FixesSection"), { ssr: false });
-const DiffPeople = dynamic(() => import("@/components/home/DiffPeople"), { ssr: false });
-const UnfairAdvantageSection = dynamic(() => import("@/components/home/UnfairAdvantageSection"), { ssr: false });
-const Counter = dynamic(() => import("@/components/main/counter"), { ssr: false });
-const Cta = dynamic(() => import("@/components/home/Cta"), { ssr: false });
+import { Steps, RappReel, ProductReel, ProblemSection, FloatingIconsSection, FixesSection, DiffPeople, UnfairAdvantageSection, Counter, Cta } from "./page.islands";
 
 // export async function generateMetadata(): Promise<Metadata> {
 //   process.env.SERVER_ENV === "prod"

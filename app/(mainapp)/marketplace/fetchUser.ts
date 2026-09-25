@@ -16,7 +16,7 @@ import { cookies } from "next/headers";
 // Never add them back to this return value without backend validation.
 export default async function fetchUser() {
   try {
-    const token = cookies().get("payload-token")?.value;
+    const token = (await cookies()).get("payload-token")?.value;
     if (!token) return null;
     const base64 = token.split(".")[1]?.replace(/-/g, "+").replace(/_/g, "/");
     if (!base64) return null;

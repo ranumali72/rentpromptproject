@@ -1,6 +1,5 @@
 import React, { Suspense } from "react";
 import Container from "@/components/ui/container";
-import dynamic from "next/dynamic";
 import { Metadata } from "next";
 import BlogChild, {
   BlogHeroSkeleton,
@@ -13,6 +12,7 @@ import CrawlableLinks, {
   type CrawlLink,
 } from "@/components/seo/CrawlableLinks";
 
+import { DynamicSquareBackground } from "./page.islands";
 // Server-side crawl path: the blog list hydrates client-side, so render real
 // <a href> links to every post in the initial HTML (from cached /api/sitemap-data).
 async function fetchBlogCrawlLinks(): Promise<CrawlLink[]> {
@@ -33,23 +33,7 @@ async function fetchBlogCrawlLinks(): Promise<CrawlLink[]> {
   }
 }
 
-type DynamicSquareBackgroundProps = {
-  buttonHref: string;
-  buttonHref1: string;
-  buttonText: string;
-  buttonText1: string;
-  description: string;
-  tag: string;
-  title: string;
-  image: string;
-  image1: string;
-  className?: string;
-};
 
-const DynamicSquareBackground = dynamic<DynamicSquareBackgroundProps>(
-  () => import("@/components/landingWiget"),
-  { ssr: false }
-);
 
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await fetchSeoData("blog");

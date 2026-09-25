@@ -9,13 +9,14 @@ import { Package, GraduationCap, Coins, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface PageProps {
-  searchParams: {
+  searchParams: Promise<{
     [key: string]: string | string[] | undefined;
-  };
+  }>;
 }
 
-const PurchasesPage = async ({ searchParams }: PageProps) => {
-  const nextCookies = cookies();
+const PurchasesPage = async (props: PageProps) => {
+  const searchParams = await props.searchParams;
+  const nextCookies = await cookies();
   const response = await getServerSideUser(nextCookies);
   const token = nextCookies.get("payload-token");
   const { user } = response;

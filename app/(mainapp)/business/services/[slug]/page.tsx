@@ -9,10 +9,11 @@ export function generateStaticParams() {
 
 import { getPageMetadata } from "@/app/utils/getPageMetadata";
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const item = SERVICES.find((s) => s.slug === params.slug);
   if (!item) return { title: "Service not found — RentPrompts" };
-  
+
   return await getPageMetadata(
     params.slug,
     item.seoTitle || `${item.name}${item.nameEm} — RentPrompts`,
@@ -21,7 +22,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   );
 }
 
-export default function ServicePage({ params }: { params: { slug: string } }) {
+export default async function ServicePage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const item = SERVICES.find((s) => s.slug === params.slug);
   if (!item) notFound();
   return <LandingPage item={item} kind="services" />;

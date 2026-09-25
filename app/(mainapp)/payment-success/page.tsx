@@ -12,18 +12,19 @@ import { CheckCircle, Clock, CreditCard, Home, AlertCircle } from "lucide-react"
 import PaymentSuccessTracker from "./PaymentSuccessTracker";
 
 interface PageProps {
-  searchParams: {
+  searchParams: Promise<{
     [key: string]: string | string[] | undefined;
-  };
+  }>;
 }
 
-const Page = async ({ searchParams }: PageProps) => {
+const Page = async (props: PageProps) => {
+  const searchParams = await props.searchParams;
   const orderId = searchParams.orderId;
-  
-  const nextCookies = cookies();
+
+  const nextCookies = await cookies();
   const token = nextCookies.get("payload-token")
   const response = await getServerSideUser(nextCookies);
-  
+
   if (response.status === 401) {
     redirect("/sign-in");
     return <div>Loading...</div>;
@@ -46,7 +47,7 @@ const Page = async ({ searchParams }: PageProps) => {
   const data = await res.json();
 
   const order = data?.data;
-  
+
   if (!order) return notFound();
 
   if (!user) {

@@ -1,20 +1,10 @@
-import dynamic from 'next/dynamic'
 import { cookies } from 'next/headers'
 import { getServerSideUser } from '@/lib/payload-utils'
 import { redirect } from 'next/navigation'
 import TopHeader from '@/components/ui/topheader'
 
-const BountyList = dynamic(() => import('@/components/bountysteps/bountylist'), {
-  ssr: false,
-  loading: () => (
-    <div className="space-y-4 mt-4">
-      {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="bg-dash-foreground rounded-lg h-32 animate-pulse" />
-      ))}
-    </div>
-  ),
-})
 
+import { BountyList } from "./page.islands";
 async function fetchInitialBounties(userId: string, token: string, limit: number) {
   try {
     const res = await fetch(
@@ -35,7 +25,7 @@ async function fetchInitialBounties(userId: string, token: string, limit: number
 }
 
 export default async function BountyDashboardPage() {
-  const nextCookies = cookies()
+  const nextCookies = await cookies()
   const response = await getServerSideUser(nextCookies)
   if (!response?.user) redirect('/sign-in')
 

@@ -4,7 +4,7 @@ import CreateBountyLayout from '@/components/bountysteps/CreateBountyLayout'
 import TopHeader from '@/components/ui/topheader'
 
 const CreateBounty = async () => {
-  const nextCookies = cookies()
+  const nextCookies = await cookies()
   const response = await getServerSideUser(nextCookies)
   const user = response?.user as any
 

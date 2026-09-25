@@ -445,7 +445,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   // importing from Next's internal module path.
   const router = useRouter();
   const [hasPrefetchIntent, setHasPrefetchIntent] = useState(false);
-  const hoverIntentTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  const hoverIntentTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     return () => clearTimeout(hoverIntentTimerRef.current);

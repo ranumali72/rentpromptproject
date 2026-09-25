@@ -11,11 +11,11 @@
     "not dead"
   ],
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "build:rag": "npx tsx lib/rag/vector-index.ts",
-    "build": "npm run build:rag && next build",
+    "build": "npm run build:rag && next build --webpack",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "verify:sharp": "node scripts/verify-sharp.js"
   },
   "dependencies": {
@@ -53,8 +53,8 @@
     "@toast-ui/react-image-editor": "^3.15.2",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^20.11.30",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
     "@uiw/react-color": "^2.9.6",
     "@use-gesture/react": "^10.3.1",
     "ai": "^3.4.33",
@@ -79,8 +79,8 @@
     "lodash.debounce": "^4.0.8",
     "lucide-react": "^0.487.0",
     "motion": "^12.23.22",
-    "next": "14.2.35",
-    "next-auth": "^4.24.8",
+    "next": "16.3.6",
+    "next-auth": "^4.24.15",
     "next-themes": "^0.2.1",
     "nprogress": "^0.2.0",
     "postcss": "^8.5.6",
@@ -88,11 +88,11 @@
     "pusher": "^5.2.0",
     "pusher-js": "^8.4.0",
     "quill-resize-image": "^1.0.11",
-    "react": "^18",
+    "react": "19.3.0",
     "react-code-blocks": "^0.1.6",
     "react-countup": "^6.5.3",
     "react-day-picker": "^8.10.1",
-    "react-dom": "^18",
+    "react-dom": "19.3.0",
     "react-hook-form": "^7.48.2",
     "react-i18next": "^15.7.1",
     "react-icons": "^5.3.0",
@@ -108,7 +108,7 @@
     "rehype-sanitize": "^6.0.0",
     "remark-gfm": "^4.0.0",
     "resend": "^6.1.0",
-    "sharp": "0.33.5",
+    "sharp": "0.35.4",
     "showdown": "^2.1.0",
     "simplex-noise": "^4.0.1",
     "slate": "^0.118.0",
@@ -133,8 +133,8 @@
     "@types/nodemailer": "^6.4.14",
     "@types/showdown": "^2.0.6",
     "@types/uuid": "^11.0.0",
-    "eslint": "^8",
-    "eslint-config-next": "14.2.35",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.3.6",
     "tailwindcss": "^3",
     "typescript": "5.4.5"
   },
@@ -147,6 +147,9 @@
       "seroval@<1.4.1": ">=1.4.1",
       "canvg@<3.0.11": ">=3.0.11",
       "glob@>=10.2.0 <10.5.0": ">=10.5.0"
+    },
+    "patchedDependencies": {
+      "react-quill@2.0.0": "patches/react-quill@2.0.0.patch"
     }
   }
 }

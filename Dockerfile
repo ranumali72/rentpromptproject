@@ -9,8 +9,10 @@ RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 FROM base AS builder
 WORKDIR /app
 
-# Copy package files first (for caching)
+# Copy package files first (for caching). patches/ holds pnpm patchedDependencies,
+# which the install below applies (it fails without them).
 COPY package.json pnpm-lock.yaml* ./
+COPY patches ./patches
 
 # Install dependencies (including dev)
 RUN pnpm install --frozen-lockfile
@@ -28,8 +30,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_SHARP_PATH=/app/node_modules/sharp
 
-# Copy only package files
+# Copy only package files (+ pnpm patches, applied by the install)
 COPY package.json pnpm-lock.yaml* ./
+COPY patches ./patches
 
 # Install only production dependencies
 RUN pnpm install --prod --frozen-lockfile

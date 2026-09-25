@@ -1,5 +1,4 @@
 import React, { cache } from "react";
-import dynamic from "next/dynamic";
 import { cookies, headers } from "next/headers";
 import { getServerSideUser } from "../../../../../lib/payload-utils";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -28,10 +27,8 @@ const CARD_IMAGES: Record<string, string> = {
 import ProductDetailsClient from "@/components/ProductDetailsClient";
 import EbookProductDetailsClient from "@/components/EbookProductDetailsClient";
 
+import { ProductReel } from "./page.islands";
 // Stays ssr:false — data loads client-side anyway (ProductReel.tsx), so SSR would only emit empty skeletons.
-const ProductReel = dynamic(() => import("@/components/ProductReel"), {
-  ssr: false,
-});
 
 // Fetch product data from external API. Wrapped in React's cache() so the
 // two callers below (generateMetadata + the page body) share ONE network
@@ -50,7 +47,7 @@ const fetchProductData = cache(async (slug: string) => {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Cookie: cookies().toString(),
+        Cookie: (await cookies()).toString(),
       },
       cache: "no-store",
     }
@@ -63,13 +60,17 @@ const fetchProductData = cache(async (slug: string) => {
 });
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 // Performance: Optimized metadata generation
-export async function generateMetadata({
-  params: { slug },
-}: PageProps): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const params = await props.params;
+
+  const {
+    slug
+  } = params;
+
   try {
     if (!slug) {
       return {
@@ -182,8 +183,8 @@ export async function generateMetadata({
 // The signed-in viewer's own rating + like state for one product. Neither call
 // rejects (each degrades to null), so the promise is safe to start early and
 // await later.
-function fetchViewerProductState(productId: string) {
-  const cookieHeader = cookies().toString();
+async function fetchViewerProductState(productId: string) {
+  const cookieHeader = (await cookies()).toString();
   return Promise.all([
     fetch(
       `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/rating/${productId}`,
@@ -221,17 +222,23 @@ function fetchViewerProductState(productId: string) {
   ]);
 }
 
-const Page = async ({ params: { slug } }: PageProps) => {
+const Page = async (props: PageProps) => {
+  const params = await props.params;
+
+  const {
+    slug
+  } = params;
+
   // Performance: the viewer's rating/like calls need only product.id, so for a
   // request carrying a session they start the moment the product resolves —
   // overlapping the meapi round trip instead of queueing behind it. The results
   // are still only applied once meapi confirms the user (below).
   const productPromise = fetchProductData(slug);
-  const viewerStatePromise = cookies().get("payload-token")?.value
+  const viewerStatePromise = (await cookies()).get("payload-token")?.value
     ? productPromise.then((p) => (p ? fetchViewerProductState(p.id) : null))
     : null;
   const [userResponse, product] = await Promise.all([
-    getServerSideUser(cookies()),
+    getServerSideUser(await cookies()),
     productPromise,
   ]);
   const { user } = userResponse;
@@ -240,7 +247,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
   // Guest price localization (display-only, Product Slug Page): detect the
   // visitor's country from CDN geo headers when available. Guests in India see
   // INR, guests elsewhere see USD; logged-in users are unaffected (Joules).
-  const requestHeaders = headers();
+  const requestHeaders = await headers();
   const guestCountry =
     requestHeaders.get("cf-ipcountry") ||
     requestHeaders.get("x-vercel-ip-country") ||

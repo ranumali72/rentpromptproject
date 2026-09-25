@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import AnalyticsView from "@/components/dashboard/analytics/AnalyticsView";
 
 export default async function AnalyticsPage() {
-  const nextCookies = cookies();
+  const nextCookies = await cookies();
   const response = await getServerSideUser(nextCookies);
 
   if (!response || !response.user) redirect("/sign-in");

@@ -10,13 +10,13 @@ import { stripHtml } from "@/lib/utils";
 import AiAppDetailsClient from "@/components/AiAppDetailsClient";
 
 interface PageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 const getRappBySlug = cache(async (slug: string) => {
-  const nextCookies = cookies();
+  const nextCookies = await cookies();
   const res = await fetch(
     `${
       process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
@@ -37,9 +37,13 @@ const getRappBySlug = cache(async (slug: string) => {
   };
 });
 
-export async function generateMetadata({
-  params: { slug },
-}: PageProps): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const params = await props.params;
+
+  const {
+    slug
+  } = params;
+
   let rapp = null;
 
   try {
@@ -74,8 +78,8 @@ export async function generateMetadata({
 // The signed-in viewer's own rating + like state for one rapp. Each call degrades
 // to null on failure (a flaky endpoint never breaks an otherwise-fine load), so
 // the promise is safe to start early and await later.
-function fetchViewerRappState(rappId: string) {
-  const cookieHeader = cookies().toString();
+async function fetchViewerRappState(rappId: string) {
+  const cookieHeader = (await cookies()).toString();
   return Promise.all([
     fetch(
       `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rating/${rappId}`,
@@ -110,8 +114,14 @@ function fetchViewerRappState(rappId: string) {
   ]);
 }
 
-const Page = async ({ params: { slug } }: PageProps) => {
-  const nextCookies = cookies();
+const Page = async (props: PageProps) => {
+  const params = await props.params;
+
+  const {
+    slug
+  } = params;
+
+  const nextCookies = await cookies();
   // Performance: user + rapp are independent, so they're fetched concurrently.
   // The viewer's rating/like calls need only rapp.id, so for a request carrying a
   // session they start the moment the rapp resolves — overlapping the meapi round

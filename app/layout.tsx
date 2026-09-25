@@ -16,14 +16,11 @@ import LayoutWrapper from "@/components/main/LayoutWrapper";
 import TopLoadingBar from "@/components/topLoadingBar";
 import Script from "next/script";
 import MetaPixel from "@/components/MetaPixel";
-import dynamic from "next/dynamic";
 import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
-const PostHogProvider = dynamic(() => import("@/components/PostHogProvider"), { ssr: false });
-const ConsentGatedScripts = dynamic(() => import("@/components/consent/ConsentGatedScripts"), { ssr: false });
-const CookieConsentBanner = dynamic(() => import("@/components/consent/CookieConsentBanner"), { ssr: false });
 import GoogleOneTap from "@/components/Auth/GoogleOneTap";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 
+import { PostHogProvider, ConsentGatedScripts, CookieConsentBanner } from "./layout.islands";
 const metadataBaseUrl =
   process.env.SERVER_ENV === "prod"
     ? "https://rentprompts.com"
@@ -68,9 +65,12 @@ export const metadata: Metadata = {
  * `await getServerSideUser()` (an meapi HTTP call) here, which blocked the ENTIRE
  * page's HTML on a network round-trip. This decode is synchronous and instant.
  */
-function getSeedUserFromCookie() {
+async function getSeedUserFromCookie() {
+  // Read outside the try: from Next 15 on, cookies() signals "this page is
+  // dynamic" by throwing during prerender, and a catch here would swallow that,
+  // letting Next prerender every page statically with a logged-out shell.
+  const token = (await cookies()).get("payload-token")?.value;
   try {
-    const token = cookies().get("payload-token")?.value;
     if (!token) return null;
     const base64 = token.split(".")[1]?.replace(/-/g, "+").replace(/_/g, "/");
     if (!base64) return null;
@@ -114,12 +114,12 @@ function isTrackingExcluded(email?: string | null): boolean {
   return !!domain && list(process.env.ANALYTICS_EXCLUDED_EMAIL_DOMAINS).includes(domain);
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const user = getSeedUserFromCookie();
+  const user = await getSeedUserFromCookie();
 
   return (
     <html lang="en" className="no-scrollbar">

@@ -31,7 +31,7 @@ import FundMilestoneBanner from '@/components/bountysteps/FundMilestoneBanner'
 import { joulesAsUSD } from '@/lib/utils/joulesAsUSD'
 
 interface PageProps {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }
 
 async function fetchBountyData(url: string, token?: string) {
@@ -58,9 +58,10 @@ const getBountyData = cache(async (slug: string, token?: string) => {
   return await fetchBountyData(url, token)
 })
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const params = await props.params;
   try {
-    const token = cookies().get('payload-token')?.value
+    const token = (await cookies()).get('payload-token')?.value
     const result = await getBountyData(params.slug, token)
     const bountyData = result?.data
     return generatePageMetadata({ data: bountyData, type: 'bounties', slug: params?.slug })
@@ -117,8 +118,14 @@ function getStatusConfig(lifecycleStage: string) {
 }
 
 // ── Page ────────────────────────────────────────────────────────────────────
-const Page = async ({ params: { slug } }: PageProps) => {
-  const nextCookies = cookies()
+const Page = async (props: PageProps) => {
+  const params = await props.params;
+
+  const {
+    slug
+  } = params;
+
+  const nextCookies = await cookies()
   const payloadToken = nextCookies.get('payload-token')
   // Performance: the bounty fetch needs only the cookie, not the user lookup, so
   // start it first and let the two round trips overlap. The no-op catch keeps a

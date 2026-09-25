@@ -13,11 +13,12 @@ import { generatePageMetadata } from "@/app/utils/metadataforslug";
 import VideoReelCarousel, { ACADEMY_CAROUSEL } from "@/components/academy/VideoReelCarousel";
 import WorkshopFAQ from "@/components/academy/WorkshopFAQ";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { slug: string };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ slug: string }>;
+  }
+) {
+  const params = await props.params;
   const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public/by-slug/${params?.slug}`;
   const res = await fetch(apiUrl, { cache: "no-store" });
   const data = await res.json();
@@ -29,11 +30,12 @@ export async function generateMetadata({
   });
 }
 
-export default async function WorkshopPage({
-  params,
-}: {
-  params: { slug: string };
-}) {
+export default async function WorkshopPage(
+  props: {
+    params: Promise<{ slug: string }>;
+  }
+) {
+  const params = await props.params;
   try {
     const slug = params.slug;
     const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public/by-slug/${slug}`;

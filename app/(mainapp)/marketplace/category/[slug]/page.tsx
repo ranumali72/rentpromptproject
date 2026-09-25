@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import dynamic from "next/dynamic";
 import { Metadata } from "next";
 import fetchUser from "../../fetchUser";
 import MarketplaceSkeleton from "@/components/MarketplaceSkeleton";
@@ -7,12 +6,9 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 
+import { RentPlace } from "./page.islands";
 // See the note on the marketplace route: `loading` is server-rendered even with
 // ssr:false, so it reserves the grid's height and keeps the footer below the fold.
-const RentPlace = dynamic(() => import("@/components/ui/rentplace"), {
-  ssr: false,
-  loading: () => <MarketplaceSkeleton />,
-});
 
 /** Safely percent-decode a single category slug segment (e.g. "ai%2Fml" → "ai/ml"). */
 function decodeSlugSegment(segment: string): string {
@@ -24,14 +20,13 @@ function decodeSlugSegment(segment: string): string {
 }
 
 interface CategoryPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
-export async function generateMetadata({
-  params,
-}: CategoryPageProps): Promise<Metadata> {
+export async function generateMetadata(props: CategoryPageProps): Promise<Metadata> {
+  const params = await props.params;
   const meta = await fetchSeoData("marketplace");
   const imageUrl =
     typeof meta?.metaImage === "string"
@@ -111,7 +106,8 @@ export async function generateMetadata({
   }
 }
 
-export default async function CategoryPage({ params }: CategoryPageProps) {
+export default async function CategoryPage(props: CategoryPageProps) {
+  const params = await props.params;
   const user = await fetchUser();
 
   // Parse multiple categories from slug (separated by &), decoding each segment

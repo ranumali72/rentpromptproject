@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
-import dynamic from "next/dynamic"
 import { fetchSeoData } from "@/services/seo/fetchSeoData"
 import { jsonLdHtml } from "@/app/utils/jsonLd"
 
+import { AiGamesHub } from "./page.islands";
 // ── Metadata ──────────────────────────────────────────────────────────────────
 // Mirrors the project-standard pattern (see bounties/marketplace): CMS-driven SEO
 // with strong fallbacks, an ABSOLUTE title (bypasses the root "%s | RentPrompts"
@@ -67,9 +67,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // AiGamesHub is a large client component (Framer Motion + leaderboard fetch).
 // Dynamic import keeps it out of the initial page bundle.
-const AiGamesHub = dynamic(() => import("@/components/game/AiGamesHub"), {
-  ssr: false,
-})
 
 // Build server-rendered structured data so crawlers/AI engines understand the
 // page as a collection of playable AI games (the interactive grid is hydrated

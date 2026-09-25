@@ -2,16 +2,17 @@
 
 const nextConfig = {
   transpilePackages: ['@radix-ui/react-slider'],
+  // Loaded from node_modules at runtime instead of being bundled into server code
+  // (was experimental.serverComponentsExternalPackages + webpack externals).
+  serverExternalPackages: [
+    'isomorphic-dompurify',
+    'jsdom',
+    'onnxruntime-node',
+    'onnxruntime-web',
+    'canvas',
+    'undici',
+  ],
   experimental: {
-    esmExternals: 'loose',
-    // Next 14.1+ fails the build when useSearchParams() runs outside a <Suspense>
-    // boundary on a static page; 13.5 silently client-rendered those pages instead.
-    // The root-layout Header calls useSearchParams(), so every static page trips it.
-    // Keeps the 13.5 behaviour for the 13.5 → 14.2 upgrade. Remove once Header's
-    // useSearchParams() is wrapped in <Suspense> — this flag no longer exists in Next 15.
-    missingSuspenseWithCSRBailout: false,
-
-    serverComponentsExternalPackages: ['isomorphic-dompurify', 'jsdom'],
     optimizePackageImports: [
       'lucide-react',
       'date-fns',
@@ -22,6 +23,9 @@ const nextConfig = {
       'react-icons',
     ],
   },
+  // Built with `next build --webpack` / `next dev --webpack` (package.json):
+  // Next 16's default, Turbopack, runs Tailwind 3 so that some @layer rules in
+  // app/globals.css come out with empty selectors and fail to parse.
   webpack: (config, { isServer }) => {
     if (!isServer) {
       config.resolve.fallback = {
@@ -151,6 +155,11 @@ const nextConfig = {
     ],
 
     formats: ['image/webp'],
+    // Next 16 only serves quality 75 unless listed; two images ask for 100.
+    qualities: [75, 100],
+    // Next 16 refuses to optimize images from private IPs; the local backend
+    // (localhost:3001, above) needs it in development.
+    dangerouslyAllowLocalIP: process.env.NODE_ENV !== 'production',
     // Cache optimized images server-side for 7 days (Cloudflare CDN caches further)
     minimumCacheTTL: 60 * 60 * 24 * 7,
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
@@ -164,17 +173,12 @@ const nextConfig = {
     removeConsole: process.env.NODE_ENV === 'production',
   },
   compress: true,
-  swcMinify: true,
   env: {
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
   },
   typescript: {
     ignoreBuildErrors: true,
   },
-  swcMinify: true,
   onDemandEntries: {
     maxInactiveAge: 60 * 1000,
     pagesBufferLength: 4,

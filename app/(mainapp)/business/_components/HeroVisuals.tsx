@@ -1,4 +1,5 @@
 "use client";
+import type { JSX } from "react";
 
 import { useEffect, useRef, useState } from "react";
 import { motion, MotionConfig, useInView } from "framer-motion";

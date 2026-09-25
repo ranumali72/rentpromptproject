@@ -22,9 +22,9 @@ import BlogTableOfContents, { TocHeading } from "@/components/BlogTableOfContent
 import { BlogCommentsSection } from "@/components/Blogs/BlogCommentsSection";
 
 interface PageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 type BlogResponse = {
@@ -57,7 +57,7 @@ const FALLBACK_BLOG_IMAGE =
 const fetchBlogData = cache(async (slug: string): Promise<BlogResponse> => {
   let cookieHeader = "";
   try {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     cookieHeader = cookieStore.toString();
   } catch {
     // Gracefully handle environments (like build time) where cookies() is not available
@@ -102,9 +102,8 @@ async function fetchAbstractThumbnails(): Promise<string[]> {
   }
 }
 
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const params = await props.params;
   try {
     const blogData = await fetchBlogData(params.slug);
     const blogUrl = `${process.env.NEXT_PUBLIC_SERVER_URL}/blog/${params.slug}`;
@@ -198,8 +197,14 @@ function extractTocHeadings(richText: any): TocHeading[] {
   return headings;
 }
 
-const BlogDetails = async ({ params: { slug } }: PageProps) => {
-  const nextCookies = cookies();
+const BlogDetails = async (props: PageProps) => {
+  const params = await props.params;
+
+  const {
+    slug
+  } = params;
+
+  const nextCookies = await cookies();
   // Started here, awaited below: meapi is slow for logged-in users, so it runs in
   // parallel with the blog fetch instead of in front of it. It never rejects, so
   // leaving it un-awaited on the notFound/redirect/error paths is safe.

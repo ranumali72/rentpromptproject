@@ -1,17 +1,14 @@
-const BlogList = dynamic(() => import("@/components/ui/dashboard/blogslist"), {
-  ssr: false, // If component doesn't need SSR
-});
 import TopHeader from "@/components/ui/topheader";
 import { getServerSideUser } from "@/lib/payload-utils";
-import dynamic from "next/dynamic";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import React from "react";
 import { toast } from "sonner";
 
+import { BlogList } from "./page.islands";
 async function AllBlogs() {
-  const nextCookies = cookies();
+  const nextCookies = await cookies();
   const response = await getServerSideUser(nextCookies);
 
   if (response.status === 401) {

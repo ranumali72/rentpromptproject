@@ -86,11 +86,11 @@ import React, {
     useEffect(() => {
       const getChildren = React.Children.toArray(children).find(
         (child) => (child as React.ReactElement).type === SliderContent
-      ) as React.ReactElement | undefined;
+      ) as React.ReactElement<{ children?: React.ReactNode }> | undefined;
   
       if (getChildren) {
         const values = React.Children.toArray(getChildren.props.children).map(
-          (child) => (child as React.ReactElement).props.value as string
+          (child) => (child as React.ReactElement<{ value?: string }>).props.value as string
         );
         setSliderValues(values);
       }

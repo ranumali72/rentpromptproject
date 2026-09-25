@@ -1,15 +1,10 @@
-import dynamic from "next/dynamic";
 import Container from "@/components/ui/container";
 import { Metadata } from "next";
 import fetchUser from "@/app/(mainapp)/marketplace/fetchUser";
 import DynamicSquareBackground from "@/components/landingWiget";
 
-const RentPageClient = dynamic(() => import("./components/RentPageClient"), {
-  ssr: false,
-  loading: () => <div>Loading...</div>,
-});
-const Loader = dynamic(() => import("@/components/Loader"), { ssr: false });
 
+import { RentPageClient, Loader } from "./page.islands";
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
     ? {

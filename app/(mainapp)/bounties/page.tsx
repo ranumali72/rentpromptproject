@@ -5,13 +5,10 @@ import fetchUser from '../marketplace/fetchUser'
 import { fetchSeoData } from '@/services/seo/fetchSeoData'
 import { jsonLdHtml } from '@/app/utils/jsonLd'
 
+import { BountyFiltersCards } from "./page.islands";
 const CreateBountyForm = dynamic(
   () => import('@/components/bountysteps/CreateBountyForm'),
   { ssr: true },
-)
-const BountyFiltersCards = dynamic(
-  () => import('@/components/bountysteps/BountyFiltersCards'),
-  { ssr: false },
 )
 
 // ── Metadata ──────────────────────────────────────────────────────────────────
