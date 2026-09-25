@@ -1108,7 +1108,7 @@ const RentForm = ({
           },
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
         })
-        .from(contentToPrint)
+        .from(contentToPrint as HTMLElement)
         .save()
         .then(() => {
           document.body.removeChild(container);

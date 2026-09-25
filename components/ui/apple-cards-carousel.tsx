@@ -13,7 +13,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, type Transition } from "framer-motion";
 import Image, { ImageProps } from "next/image";
 import { useOutsideClick } from "../../app/hooks/use-outside-click";
 
@@ -123,7 +123,7 @@ export const Carousel = ({ items, initialScroll = 0 }: CarouselProps) => {
                     delay: 0.2 * index,
                     ease: "easeOut",
                     once: true,
-                  },
+                  } as Transition,
                 }}
                 key={"card" + index}
                 className="last:pr-[5%] md:last:pr-[33%]  rounded-3xl"

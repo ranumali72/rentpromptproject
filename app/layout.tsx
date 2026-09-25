@@ -281,7 +281,20 @@ export default async function RootLayout({
             </Providers>
           </CoinBalanceProvider>
           {/* <AssistantBubble /> */}
-          <Toaster position="top-center" richColors toastOptions={{ style: { paddingLeft: '20px', paddingRight: '20px' } }} />
+          {/* offset, actionButtonStyle and the border colours keep sonner 1.x's look
+              (sonner 2 moved the toaster to 24px, bolded action buttons and
+              retinted the rich-colour borders). */}
+          <Toaster
+            position="top-center"
+            richColors
+            offset={32}
+            toastOptions={{ style: { paddingLeft: '20px', paddingRight: '20px' }, actionButtonStyle: { fontWeight: 400 } }}
+            style={{
+              '--success-border': 'hsl(145, 92%, 91%)',
+              '--info-border': 'hsl(221, 91%, 91%)',
+              '--warning-border': 'hsl(49, 91%, 91%)',
+            } as React.CSSProperties}
+          />
         </GlobalErrorBoundary>
       </body>
     </html>
