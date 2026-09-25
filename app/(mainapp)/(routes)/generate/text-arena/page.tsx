@@ -877,6 +877,11 @@ const Chatgpt = () => {
                     usageData = data.usage;
                   }
 
+                  // Server-reported charge for this generation (sent after `done`).
+                  if (data.type === 'billing' && typeof data.cost === 'number') {
+                    usageData = { ...usageData, billedCost: data.cost };
+                  }
+
                   if (data.done) {
                     // Final update with loading false
                     setComparisonOutputs((prev) =>
@@ -1394,6 +1399,11 @@ const Chatgpt = () => {
                   usageData = data.usage;
                 }
 
+                // Server-reported charge for this generation (sent after `done`).
+                if (data.type === 'billing' && typeof data.cost === 'number') {
+                  usageData = { ...usageData, billedCost: data.cost };
+                }
+
                 if (data.done) {
                   setComparisonOutputs((prev) =>
                     prev.map((output) =>
@@ -1681,6 +1691,11 @@ const Chatgpt = () => {
                   usageData = data.usage;
                 }
 
+                // Server-reported charge for this generation (sent after `done`).
+                if (data.type === 'billing' && typeof data.cost === 'number') {
+                  usageData = { ...usageData, billedCost: data.cost };
+                }
+
                 if (data.done) {
                   setComparisonOutputs((prev) =>
                     prev.map((output) =>
@@ -1817,7 +1832,9 @@ const Chatgpt = () => {
     // Billing is fully SERVER-SIDE now: runModelStream charges coins on the paid
     // tier and advances the free-tier token counter on the free tier, in the same
     // streaming request — nothing here can be skipped to game it. The client just
-    // refreshes the user; `cost` below is a display-only estimate for the toast.
+    // refreshes the user; `cost` below is what the toast shows — the amount the
+    // server reported charging (`usage.billedCost`), falling back to the model's
+    // flat list price only when the stream didn't report one.
     try {
       const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: "include" });
       if (userRes.ok) {
@@ -1829,6 +1846,9 @@ const Chatgpt = () => {
       }
     } catch (err) {
       console.error("Balance refresh error:", err);
+    }
+    if (typeof usage?.billedCost === "number") {
+      return { success: true, cost: usage.billedCost };
     }
     const onFreeTier = ((user as any)?.freeTextTokensUsed || 0) < FREE_TEXT_TOKEN_LIMIT;
     return { success: true, cost: onFreeTier ? 0 : (model.cost || 0) };
