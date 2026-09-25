@@ -55,7 +55,7 @@ export const AdminPayoutsTable = ({ isWidget = false, dateRange: externalDateRan
         fetchNextPage, 
         hasNextPage, 
         isFetchingNextPage, 
-        isLoading 
+        isPending: isLoading 
     } = useAdminPayouts(isWidget ? 5 : 10, buildQuery()) // 10 per page as requested
 
     // Flatten pages

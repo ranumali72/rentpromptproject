@@ -177,10 +177,12 @@ const BlogChild = () => {
                         </CardItem>
                         <CardItem>
                           <div className="font-semibold px-6 text-indigo-400 py-2">
-                            <ReactMarkdown className="font-normal text-sm text-indigo-600">
-                              {`${blog.content.substring(0, 155)}...`}
-                              {/* </h2> */}
-                            </ReactMarkdown>
+                            <div className="font-normal text-sm text-indigo-600">
+                              <ReactMarkdown>
+                                {`${blog.content.substring(0, 155)}...`}
+                                {/* </h2> */}
+                              </ReactMarkdown>
+                            </div>
                           </div>
                         </CardItem>
                         <CardItem>

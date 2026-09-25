@@ -62,24 +62,25 @@ export const useHealthErrors = (
   page = 1,
   range: ErrorRange = 'all',
 ) => {
-  return useQuery<HealthErrorsResponse>(
-    ['health-errors', filter, page, range],
-    async () => {
+  return useQuery<HealthErrorsResponse>({
+    queryKey: ['health-errors', filter, page, range],
+    queryFn: async () => {
       const { data } = await axios.get(`${API_URL}/api/health-error-groups`, {
         params: { resolved: filter, page, limit: 50, range },
         withCredentials: true,
       })
       return data
     },
-    { retry: false, refetchInterval: HEALTH_POLL_INTERVAL_MS },
-  )
+    retry: false,
+    refetchInterval: HEALTH_POLL_INTERVAL_MS,
+  })
 }
 
 /** Resolve or re-open one error group — see PATCH /api/health-error-groups/:id/resolve. */
 export const useResolveHealthError = () => {
   const queryClient = useQueryClient()
-  return useMutation(
-    async ({ id, resolved }: { id: string; resolved: boolean }) => {
+  return useMutation({
+    mutationFn: async ({ id, resolved }: { id: string; resolved: boolean }) => {
       const { data } = await axios.patch(
         `${API_URL}/api/health-error-groups/${id}/resolve`,
         { resolved },
@@ -87,10 +88,8 @@ export const useResolveHealthError = () => {
       )
       return data
     },
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(['health-errors'])
-      },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['health-errors'] })
     },
-  )
+  })
 }

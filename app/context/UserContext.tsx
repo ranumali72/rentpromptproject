@@ -150,7 +150,7 @@ export const UserProvider: React.FC<{
   // any component mounting within the window just reads this cached result.
   const {
     data,
-    isLoading,
+    isPending,
     isPlaceholderData,
     error,
     isError,
@@ -343,7 +343,7 @@ export const UserProvider: React.FC<{
 
   return (
     <UserContext.Provider
-      value={{ user, setUser, refreshUser, isLoadingUser: isLoading }}
+      value={{ user, setUser, refreshUser, isLoadingUser: isPending }}
     >
       {children}
 

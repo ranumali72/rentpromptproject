@@ -384,8 +384,8 @@ function NotificationLogSection({ range, byCategory }: { range: DeliveryRange; b
     category: category === 'all' ? undefined : category,
   })
   const isFilterChanging = useFilterChangeSkeleton(`${range}|${readFilter}|${category}`, logQuery.isFetching)
-  const showLogSkeleton = logQuery.isLoading || isFilterChanging
-  const isUpdating = logQuery.isFetching && !logQuery.isLoading && !isFilterChanging
+  const showLogSkeleton = logQuery.isPending || isFilterChanging
+  const isUpdating = logQuery.isFetching && !logQuery.isPending && !isFilterChanging
 
   return (
     <div className="space-y-3">
@@ -487,13 +487,13 @@ function EmailDeliverySection({
   // settles — renders a full skeleton for a deliberate filter change rather
   // than fading the previous (now-stale) list underneath a spinner.
   const isFilterChanging = useFilterChangeSkeleton(`${range}|${status}|${category}`, logQuery.isFetching)
-  const showLogSkeleton = logQuery.isLoading || isFilterChanging
+  const showLogSkeleton = logQuery.isPending || isFilterChanging
   // isLoading only covers a filter combo's very first fetch — re-selecting one
   // already cached shows the stale list instantly with isLoading false while
   // isFetching stays true, so that's what actually catches "did my filter
   // change do anything?" once a deliberate change (isFilterChanging) is
   // already accounted for with the heavier skeleton treatment above.
-  const isUpdating = logQuery.isFetching && !logQuery.isLoading && !isFilterChanging
+  const isUpdating = logQuery.isFetching && !logQuery.isPending && !isFilterChanging
 
   return (
     <div className="rounded border bg-card p-4 sm:p-6 space-y-4">
@@ -622,7 +622,7 @@ function EmailDeliverySection({
 }
 
 export function DeliveryTab({ range }: { range: DeliveryRange }) {
-  const { data, isLoading, isFetching, isError, refetch } = useHealthDelivery(range)
+  const { data, isPending: isLoading, isFetching, isError, refetch } = useHealthDelivery(range)
   // True right after the shared range filter changes, until this refetch
   // settles — renders the stat tiles as skeletons instead of fading stale
   // ones from the previous range.

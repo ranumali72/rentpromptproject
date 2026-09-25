@@ -350,8 +350,8 @@ function JobLogSection() {
     status: status === 'all' ? undefined : status,
   })
   const isFilterChanging = useFilterChangeSkeleton(`${queue}|${status}`, logQuery.isFetching)
-  const showLogSkeleton = logQuery.isLoading || isFilterChanging
-  const isUpdating = logQuery.isFetching && !logQuery.isLoading && !isFilterChanging
+  const showLogSkeleton = logQuery.isPending || isFilterChanging
+  const isUpdating = logQuery.isFetching && !logQuery.isPending && !isFilterChanging
 
   return (
     <div className="rounded border bg-card p-4 sm:p-6 space-y-3">
@@ -418,7 +418,7 @@ function JobLogSection() {
 }
 
 export function TasksTab() {
-  const { data, isLoading, isError, refetch } = useHealthTasks()
+  const { data, isPending: isLoading, isError, refetch } = useHealthTasks()
 
   if (isError) {
     return (

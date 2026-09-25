@@ -57,7 +57,7 @@ export default function AnalyticsView({ user }: { user: any }) {
       router.replace(`${pathname}?${params.toString()}`, { scroll: false })
   }
   
-  const { data: stats, isLoading } = useAnalyticsStats(dateRange)
+  const { data: stats, isPending: isLoading } = useAnalyticsStats(dateRange)
 
   return (
     <div className="h-full flex flex-col bg-background">

@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { z } from "@/lib/validators/zod";
 
 // List of common disposable/temporary email domains to block
 const DISPOSABLE_EMAIL_DOMAINS = [
@@ -42,11 +42,11 @@ const isValidEmail = (email: string): boolean => {
 
 // Zod validator for rapp enrollment
 const RappEnrollValidator = z.object({
-    name: z.string().min(2, { message: 'Name must be at least 2 characters' }),
+    name: z.string().min(2, { error: 'Name must be at least 2 characters' }),
     email: z.string()
-        .email({ message: 'Invalid email address' })
-        .refine(isValidEmail, { message: 'Please use a valid personal or work email. Temporary emails are not allowed.' }),
-    phone: z.string().regex(/^\d{10}$/, { message: 'Phone number must be exactly 10 digits' }),
+        .email({ error: 'Invalid email address' })
+        .refine(isValidEmail, { error: 'Please use a valid personal or work email. Temporary emails are not allowed.' }),
+    phone: z.string().regex(/^\d{10}$/, { error: 'Phone number must be exactly 10 digits' }),
 });
 
 type TRappEnrollValidator = z.infer<typeof RappEnrollValidator>;

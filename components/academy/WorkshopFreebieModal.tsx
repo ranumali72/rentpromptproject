@@ -9,12 +9,12 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { z } from "@/lib/validators/zod";
 
 const FreebieClaimValidator = z.object({
-  fullName: z.string().min(2, { message: "Name must be at least 2 characters" }),
-  email: z.string().email({ message: "Please enter a valid email address" }),
-  phone: z.string().regex(/^\d{10}$/, { message: "Phone number must be exactly 10 digits" }),
+  fullName: z.string().min(2, { error: "Name must be at least 2 characters" }),
+  email: z.string().email({ error: "Please enter a valid email address" }),
+  phone: z.string().regex(/^\d{10}$/, { error: "Phone number must be exactly 10 digits" }),
 });
 
 type TFreebieClaimValidator = z.infer<typeof FreebieClaimValidator>;

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/validators/zod";
 
 export const getintouchValidation = z.object({
     username: z.string().nonempty("Username is required"), 

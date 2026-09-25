@@ -39,7 +39,7 @@ export function HealthOverviewTab({ range }: { range: HealthRange }) {
     }
   }
 
-  const { data, isLoading, isError, error, dataUpdatedAt, refetch, isFetching } = useHealthMetrics(range)
+  const { data, isPending: isLoading, isError, error, dataUpdatedAt, refetch, isFetching } = useHealthMetrics(range)
   const dependenciesQuery = useHealthDependencies(range as DependencyHistoryRange)
   // True right after the shared range filter changes, until this settles —
   // renders the KPI row, trend chart, and endpoint table as skeletons
@@ -143,7 +143,7 @@ export function HealthOverviewTab({ range }: { range: HealthRange }) {
 
       <DependencyTable
         data={dependenciesQuery.data}
-        isLoading={dependenciesQuery.isLoading || isFilterChanging}
+        isLoading={dependenciesQuery.isPending || isFilterChanging}
         range={range as DependencyHistoryRange}
       />
 

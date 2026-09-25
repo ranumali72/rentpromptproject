@@ -109,7 +109,7 @@ function ErrorGroupCard({ group }: { group: ErrorGroupRow }) {
         </div>
         <button
           type="button"
-          disabled={resolveMutation.isLoading}
+          disabled={resolveMutation.isPending}
           onClick={(e) => {
             e.stopPropagation()
             resolveMutation.mutate({ id: group.id, resolved: !group.resolved })
@@ -201,7 +201,7 @@ function ErrorGroupCard({ group }: { group: ErrorGroupRow }) {
 export function ErrorsTab({ range }: { range: ErrorRange }) {
   const [filter, setFilter] = useState<ErrorResolutionFilter>('unresolved')
   const [page, setPage] = useState(1)
-  const { data, isLoading, isFetching, isError, refetch } = useHealthErrors(filter, page, range)
+  const { data, isPending: isLoading, isFetching, isError, refetch } = useHealthErrors(filter, page, range)
   // True for the moment right after `filter` or `range` changes, until that
   // refetch settles — used to show a full skeleton for a deliberate filter
   // change, as opposed to isUpdating below which covers the background poll

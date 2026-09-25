@@ -1,19 +1,21 @@
-import { useQuery, useInfiniteQuery } from '@tanstack/react-query'
+import { useQuery, useInfiniteQuery, keepPreviousData } from '@tanstack/react-query'
 import axios from 'axios'
 
 const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
 
 export const useAnalyticsStats = (range: string = 'all', options?: { statsOnly?: boolean }) => {
-  return useQuery(['analytics-stats', range, options?.statsOnly], async () => {
-    const { data } = await axios.get(`${API_URL}/api/analytics/dashboard`, {
-        params: { 
-            range,
-            statsOnly: options?.statsOnly
-        },
-        withCredentials: true
-    })
-    return data
-  }, {
+  return useQuery({
+    queryKey: ['analytics-stats', range, options?.statsOnly],
+    queryFn: async () => {
+      const { data } = await axios.get(`${API_URL}/api/analytics/dashboard`, {
+          params: { 
+              range,
+              statsOnly: options?.statsOnly
+          },
+          withCredentials: true
+      })
+      return data
+    },
     retry: false,
   })
 }
@@ -28,9 +30,9 @@ export const useAnalyticsList = (
     sort?: string    // Sort key (e.g. 'views', 'earnings', 'runs')
   }
 ) => {
-  return useInfiniteQuery(
-    ['analytics-list', type, options?.mode, options?.range, options?.sort], // Include sort in cache key
-    async ({ pageParam = 1 }) => {
+  return useInfiniteQuery({
+    queryKey: ['analytics-list', type, options?.mode, options?.range, options?.sort], // Include sort in cache key
+    queryFn: async ({ pageParam }) => {
       const endpoint = options?.mode === 'admin' ? `${API_URL}/api/analytics/admin` : `${API_URL}/api/analytics/dashboard`
       const { data } = await axios.get(endpoint, {
         params: { 
@@ -44,21 +46,22 @@ export const useAnalyticsList = (
       })
       return data
     },
-    {
-      getNextPageParam: (lastPage) => {
-        return lastPage.hasNextPage ? lastPage.nextPage : undefined
-      },
-      retry: false,
-      refetchOnWindowFocus: false,
-      enabled: options?.enabled !== undefined ? options.enabled : true
-    }
-  )
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      return lastPage.hasNextPage ? lastPage.nextPage : undefined
+    },
+    retry: false,
+    refetchOnWindowFocus: false,
+    enabled: options?.enabled !== undefined ? options.enabled : true
+  })
 }
 
 
 // allow generic params to pass 'where', 'sort', etc.
 export const useTransactionHistory = (page = 1, limit = 10, queryParams: any = {}) => {
-  return useQuery(['transaction-history', page, limit, JSON.stringify(queryParams)], async () => {
+  return useQuery({
+    queryKey: ['transaction-history', page, limit, JSON.stringify(queryParams)],
+    queryFn: async () => {
     // Determine if queryParams is a string (legacy/manual query building) or object
     const params = typeof queryParams === 'string' 
         ? new URLSearchParams(queryParams) // won't work easily with complex nesting unless handled manually
@@ -72,16 +75,16 @@ export const useTransactionHistory = (page = 1, limit = 10, queryParams: any = {
       withCredentials: true
     })
     return data
-  }, {
-      keepPreviousData: true,
-      retry: false,
+    },
+    placeholderData: keepPreviousData,
+    retry: false,
   })
 }
 
 export const useInfiniteTransactionHistory = (limit = 10, queryParams: any = {}) => {
-  return useInfiniteQuery(
-    ['transaction-history-infinite', limit, JSON.stringify(queryParams)],
-    async ({ pageParam = 1 }) => {
+  return useInfiniteQuery({
+    queryKey: ['transaction-history-infinite', limit, JSON.stringify(queryParams)],
+    queryFn: async ({ pageParam }) => {
       const params = typeof queryParams === 'string'
         ? new URLSearchParams(queryParams)
         : { page: pageParam, limit, ...queryParams }
@@ -100,73 +103,72 @@ export const useInfiniteTransactionHistory = (limit = 10, queryParams: any = {})
       })
       return data
     },
-    {
-      getNextPageParam: (lastPage) => {
-        return lastPage.hasNextPage ? lastPage.nextPage : undefined
-      },
-      retry: false,
-      refetchOnWindowFocus: false,
-    }
-  )
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      return lastPage.hasNextPage ? lastPage.nextPage : undefined
+    },
+    retry: false,
+    refetchOnWindowFocus: false,
+  })
 }
 
 
 export const useInfiniteOrders = (limit = 10, queryParams: any = {}) => {
-  return useInfiniteQuery(
-    ['orders-history-infinite', limit, JSON.stringify(queryParams)],
-    async ({ pageParam = 1 }) => {
+  return useInfiniteQuery({
+    queryKey: ['orders-history-infinite', limit, JSON.stringify(queryParams)],
+    queryFn: async ({ pageParam }) => {
       const { data } = await axios.get(`${API_URL}/api/orders/get-user-orders`, {
         params: { page: pageParam, limit, ...queryParams },
         withCredentials: true
       })
       return data
     },
-    {
-      getNextPageParam: (lastPage) => {
-        return lastPage.hasNextPage ? lastPage.nextPage : undefined
-      },
-      retry: false,
-      refetchOnWindowFocus: false,
-    }
-  )
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      return lastPage.hasNextPage ? lastPage.nextPage : undefined
+    },
+    retry: false,
+    refetchOnWindowFocus: false,
+  })
 }
 
 export const useAdminStats = (range: string = 'all') => {
-  return useQuery(['admin-stats', range], async () => {
-    const { data } = await axios.get(`${API_URL}/api/analytics/admin`, {
-        params: { range },
-        withCredentials: true
-    })
-    return data
-  }, {
+  return useQuery({
+    queryKey: ['admin-stats', range],
+    queryFn: async () => {
+      const { data } = await axios.get(`${API_URL}/api/analytics/admin`, {
+          params: { range },
+          withCredentials: true
+      })
+      return data
+    },
     retry: false // Don't retry if 403 (not admin)
   })
 }
 
 export const useAdminOrders = (limit = 10, queryParams: any = {}) => {
-  return useInfiniteQuery(
-    ['admin-orders-infinite', limit, JSON.stringify(queryParams)],
-    async ({ pageParam = 1 }) => {
+  return useInfiniteQuery({
+    queryKey: ['admin-orders-infinite', limit, JSON.stringify(queryParams)],
+    queryFn: async ({ pageParam }) => {
       const { data } = await axios.get(`${API_URL}/api/orders/admin-orders`, {
         params: { page: pageParam, limit, ...queryParams },
         withCredentials: true
       })
       return data
     },
-    {
-      getNextPageParam: (lastPage) => {
-        return lastPage.hasNextPage ? lastPage.nextPage : undefined
-      },
-      retry: false,
-      refetchOnWindowFocus: false,
-    }
-  )
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      return lastPage.hasNextPage ? lastPage.nextPage : undefined
+    },
+    retry: false,
+    refetchOnWindowFocus: false,
+  })
 }
 
 export const useAdminPayouts = (limit = 10, queryParams: any = {}) => {
-  return useInfiniteQuery(
-    ['admin-payouts-infinite', limit, JSON.stringify(queryParams)],
-    async ({ pageParam = 1 }) => {
+  return useInfiniteQuery({
+    queryKey: ['admin-payouts-infinite', limit, JSON.stringify(queryParams)],
+    queryFn: async ({ pageParam }) => {
       const { data } = await axios.get(`${API_URL}/api/analytics/admin`, {
         params: { 
             type: 'payouts',
@@ -178,13 +180,12 @@ export const useAdminPayouts = (limit = 10, queryParams: any = {}) => {
       })
       return data
     },
-    {
-      getNextPageParam: (lastPage) => {
-        return lastPage.hasNextPage ? lastPage.nextPage : undefined
-      },
-      retry: false,
-      refetchOnWindowFocus: false,
-    }
-  )
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      return lastPage.hasNextPage ? lastPage.nextPage : undefined
+    },
+    retry: false,
+    refetchOnWindowFocus: false,
+  })
 }
 

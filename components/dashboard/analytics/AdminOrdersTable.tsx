@@ -55,7 +55,7 @@ export const AdminOrdersTable = ({ isWidget = false, dateRange: externalDateRang
         fetchNextPage, 
         hasNextPage, 
         isFetchingNextPage, 
-        isLoading 
+        isPending: isLoading 
     } = useAdminOrders(isWidget ? 5 : 15, buildQuery())
 
     // Flatten pages

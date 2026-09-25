@@ -136,21 +136,19 @@ export const useHealthMetrics = (
   range: HealthRange = '1h',
   options?: { from?: string; to?: string; enabled?: boolean },
 ) => {
-  return useQuery<HealthMetricsResponse>(
-    ['health-metrics', range, options?.from, options?.to],
-    async () => {
+  return useQuery<HealthMetricsResponse>({
+    queryKey: ['health-metrics', range, options?.from, options?.to],
+    queryFn: async () => {
       const { data } = await axios.get(`${API_URL}/api/health-metrics`, {
         params: { range, from: options?.from, to: options?.to },
         withCredentials: true,
       })
       return data
     },
-    {
-      retry: false,
-      refetchInterval: HEALTH_POLL_INTERVAL_MS,
-      enabled: options?.enabled ?? true,
-    },
-  )
+    retry: false,
+    refetchInterval: HEALTH_POLL_INTERVAL_MS,
+    enabled: options?.enabled ?? true,
+  })
 }
 
 export interface ProviderRequestRow {
@@ -197,18 +195,16 @@ export const useHealthProviderRequests = (
   range: HealthRange,
   feature?: string,
 ) => {
-  return useQuery<ProviderRequestsResponse>(
-    ['health-provider-requests', provider, range, feature],
-    async () => {
+  return useQuery<ProviderRequestsResponse>({
+    queryKey: ['health-provider-requests', provider, range, feature],
+    queryFn: async () => {
       const { data } = await axios.get(`${API_URL}/api/health-provider-requests`, {
         params: { provider, range, feature },
         withCredentials: true,
       })
       return data
     },
-    {
-      retry: false,
-      enabled: Boolean(provider),
-    },
-  )
+    retry: false,
+    enabled: Boolean(provider),
+  })
 }

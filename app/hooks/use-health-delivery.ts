@@ -44,17 +44,18 @@ export interface HealthDeliveryResponse {
 
 /** Backs the Delivery tab — see GET /api/health-delivery. Covers in-app notifications (full coverage) and real outbound email (sent/failed always accurate; delivered/opened/bounced/complained once the Resend webhook is configured — see emailWebhookConfigured). */
 export const useHealthDelivery = (range: DeliveryRange = '24h') => {
-  return useQuery<HealthDeliveryResponse>(
-    ['health-delivery', range],
-    async () => {
+  return useQuery<HealthDeliveryResponse>({
+    queryKey: ['health-delivery', range],
+    queryFn: async () => {
       const { data } = await axios.get(`${API_URL}/api/health-delivery`, {
         params: { range },
         withCredentials: true,
       })
       return data
     },
-    { retry: false, refetchInterval: HEALTH_POLL_INTERVAL_MS },
-  )
+    retry: false,
+    refetchInterval: HEALTH_POLL_INTERVAL_MS,
+  })
 }
 
 export type EmailStatus = 'sent' | 'delivered' | 'opened' | 'clicked' | 'bounced' | 'complained' | 'delayed' | 'failed'
@@ -99,17 +100,18 @@ export const useHealthEmailLog = (
   filters: { status?: EmailStatus; category?: string },
   enabled = true,
 ) => {
-  return useQuery<EmailLogResponse>(
-    ['health-email-log', range, filters.status, filters.category],
-    async () => {
+  return useQuery<EmailLogResponse>({
+    queryKey: ['health-email-log', range, filters.status, filters.category],
+    queryFn: async () => {
       const { data } = await axios.get(`${API_URL}/api/health-email-log`, {
         params: { range, status: filters.status, category: filters.category },
         withCredentials: true,
       })
       return data
     },
-    { retry: false, enabled },
-  )
+    retry: false,
+    enabled,
+  })
 }
 
 export interface NotificationLogUser {
@@ -152,15 +154,16 @@ export const useHealthNotificationLog = (
   filters: { read?: boolean; category?: string },
   enabled = true,
 ) => {
-  return useQuery<NotificationLogResponse>(
-    ['health-notification-log', range, filters.read, filters.category],
-    async () => {
+  return useQuery<NotificationLogResponse>({
+    queryKey: ['health-notification-log', range, filters.read, filters.category],
+    queryFn: async () => {
       const { data } = await axios.get(`${API_URL}/api/health-notification-log`, {
         params: { range, read: filters.read === undefined ? undefined : String(filters.read), category: filters.category },
         withCredentials: true,
       })
       return data
     },
-    { retry: false, enabled },
-  )
+    retry: false,
+    enabled,
+  })
 }

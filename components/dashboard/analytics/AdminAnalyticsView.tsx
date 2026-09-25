@@ -26,7 +26,7 @@ const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localh
 const CF = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || ''
 
 export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
-  const { data: stats, isLoading, error, refetch: refetchStats } = useAdminStats(dateRange || 'all')
+  const { data: stats, isPending: isLoading, error, refetch: refetchStats } = useAdminStats(dateRange || 'all')
 
   // State to track which inventory card is showing details (only one at a time)
   // IMPORTANT: Hooks must be at the top, before any conditional returns

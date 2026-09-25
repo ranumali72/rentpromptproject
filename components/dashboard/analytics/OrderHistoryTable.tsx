@@ -53,7 +53,7 @@ export const OrderHistoryTable = ({ isWidget = false }: OrderHistoryTableProps) 
         fetchNextPage, 
         hasNextPage, 
         isFetchingNextPage, 
-        isLoading 
+        isPending: isLoading 
     } = useInfiniteOrders(isWidget ? 5 : 10, buildQuery())
 
     // Flatten pages

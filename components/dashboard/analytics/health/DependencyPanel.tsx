@@ -199,7 +199,7 @@ function RequestRowSkeleton() {
  * is derived from this same unfiltered fetch.
  */
 function RecentRequestsList({ provider, range }: { provider: string; range: HealthRange }) {
-  const { data, isLoading, isFetching, isError } = useHealthProviderRequests(provider, range)
+  const { data, isPending: isLoading, isFetching, isError } = useHealthProviderRequests(provider, range)
   const [featureFilter, setFeatureFilter] = useState<string>('all')
   // isLoading only covers this provider+range combo's very first fetch —
   // switching range while a provider is already expanded shows the stale

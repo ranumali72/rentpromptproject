@@ -403,12 +403,12 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all' }: { vi
     const [bountyExportFn, setBountyExportFn] = useState<(() => void) | null>(null)
 
     // Separate Data Fetching for Tabs (Optimized)
-    const { data: appsData, fetchNextPage: fetchApps, hasNextPage: hasNextApps, isLoading: appsLoading, isFetchingNextPage: isFetchingAppsNext } = useAnalyticsList('apps', 10, { enabled: activeTab === 'apps', range: initialRange })
-    const { data: promptsData, fetchNextPage: fetchPrompts, hasNextPage: hasNextPrompts, isLoading: promptsLoading, isFetchingNextPage: isFetchingPromptsNext } = useAnalyticsList('prompts', 10, { enabled: activeTab === 'prompts', range: initialRange })
-    const { data: assetsData, fetchNextPage: fetchAssets, hasNextPage: hasNextAssets, isLoading: assetsLoading, isFetchingNextPage: isFetchingAssetsNext } = useAnalyticsList('assets', 10, { enabled: activeTab === 'assets', range: initialRange })
-    const { data: blogsData, fetchNextPage: fetchBlogs, hasNextPage: hasNextBlogs, isLoading: blogsLoading, isFetchingNextPage: isFetchingBlogsNext } = useAnalyticsList('blogs', 10, { enabled: activeTab === 'blogs', range: initialRange })
-    const { data: battlesData, fetchNextPage: fetchBattles, hasNextPage: hasNextBattles, isLoading: battlesLoading, isFetchingNextPage: isFetchingBattlesNext } = useAnalyticsList('battles', 10, { enabled: activeTab === 'battles', range: initialRange })
-    const { data: referrersData, fetchNextPage: fetchReferrers, hasNextPage: hasNextReferrers, isLoading: referrersLoading, isFetchingNextPage: isFetchingReferrersNext } = useAnalyticsList('referrers', 10, { enabled: activeTab === 'referrers', range: initialRange })
+    const { data: appsData, fetchNextPage: fetchApps, hasNextPage: hasNextApps, isPending: appsLoading, isFetchingNextPage: isFetchingAppsNext } = useAnalyticsList('apps', 10, { enabled: activeTab === 'apps', range: initialRange })
+    const { data: promptsData, fetchNextPage: fetchPrompts, hasNextPage: hasNextPrompts, isPending: promptsLoading, isFetchingNextPage: isFetchingPromptsNext } = useAnalyticsList('prompts', 10, { enabled: activeTab === 'prompts', range: initialRange })
+    const { data: assetsData, fetchNextPage: fetchAssets, hasNextPage: hasNextAssets, isPending: assetsLoading, isFetchingNextPage: isFetchingAssetsNext } = useAnalyticsList('assets', 10, { enabled: activeTab === 'assets', range: initialRange })
+    const { data: blogsData, fetchNextPage: fetchBlogs, hasNextPage: hasNextBlogs, isPending: blogsLoading, isFetchingNextPage: isFetchingBlogsNext } = useAnalyticsList('blogs', 10, { enabled: activeTab === 'blogs', range: initialRange })
+    const { data: battlesData, fetchNextPage: fetchBattles, hasNextPage: hasNextBattles, isPending: battlesLoading, isFetchingNextPage: isFetchingBattlesNext } = useAnalyticsList('battles', 10, { enabled: activeTab === 'battles', range: initialRange })
+    const { data: referrersData, fetchNextPage: fetchReferrers, hasNextPage: hasNextReferrers, isPending: referrersLoading, isFetchingNextPage: isFetchingReferrersNext } = useAnalyticsList('referrers', 10, { enabled: activeTab === 'referrers', range: initialRange })
 
     useEffect(() => {
         if (VIEW_ID_TO_TAB[viewId]) {

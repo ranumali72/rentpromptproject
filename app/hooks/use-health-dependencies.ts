@@ -41,15 +41,16 @@ export interface HealthDependenciesResponse {
 
 /** Backs the Health tab's dependency table — see GET /api/health-dependencies. */
 export const useHealthDependencies = (range: DependencyHistoryRange = '24h') => {
-  return useQuery<HealthDependenciesResponse>(
-    ['health-dependencies', range],
-    async () => {
+  return useQuery<HealthDependenciesResponse>({
+    queryKey: ['health-dependencies', range],
+    queryFn: async () => {
       const { data } = await axios.get(`${API_URL}/api/health-dependencies`, {
         params: { range },
         withCredentials: true,
       })
       return data
     },
-    { retry: false, refetchInterval: HEALTH_POLL_INTERVAL_MS },
-  )
+    retry: false,
+    refetchInterval: HEALTH_POLL_INTERVAL_MS,
+  })
 }

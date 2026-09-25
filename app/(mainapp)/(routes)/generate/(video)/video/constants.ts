@@ -1,7 +1,7 @@
-import * as z from "zod";
+import { z } from "@/lib/validators/zod";
 
 export const formSchema = z.object({
   prompt: z.string().min(1, {
-    message: "Prompt is required."
+    error: "Prompt is required."
   }),
 });

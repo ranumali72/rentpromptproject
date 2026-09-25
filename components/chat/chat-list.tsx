@@ -251,7 +251,7 @@ export default function ChatList({
                           // <Markdown key={index} remarkPlugins={[remarkGfm]}>
                           //   {message?.content }
                           // </Markdown>
-                          <ReactMarkdown key={index}
+                          <div key={index}
                             className="prose prose-invert max-w-none 
                                           prose-p:text-white prose-p:my-2
                                           prose-headings:text-white prose-headings:font-semibold prose-headings:my-4
@@ -262,34 +262,37 @@ export default function ChatList({
                                           prose-blockquote:border-l-4 prose-blockquote:border-slate-400 prose-blockquote:pl-4
                                           prose-table:border-collapse prose-td:border prose-td:border-slate-600 prose-td:px-3 prose-td:py-2
                                           leading-relaxed text-sm md:text-base"
-                            remarkPlugins={[remarkGfm]}
-                            components={{
-                              // Custom component overrides
-                              a: ({ node, ...props }) => (
-                                <a className="text-blue-400 hover:text-blue-300 underline" {...props} />
-                              ),
-                              ul: ({ node, ...props }) => (
-                                <ul className="list-disc pl-5" {...props} />
-                              ),
-                              ol: ({ node, ...props }) => (
-                                <ol className="list-decimal pl-5" {...props} />
-                              ),
-                              // Handle custom bullet points (•)
-                              li: ({ node, children, ...props }) => {
-                                if (typeof children === 'string' && children.startsWith('•')) {
-                                  return (
-                                    <li className="flex items-start">
-                                      <span className="mr-2">•</span>
-                                      <span>{children.replace('•', '').trim()}</span>
-                                    </li>
-                                  );
-                                }
-                                return <li {...props}>{children}</li>;
-                              }
-                            }}
                           >
-                           {message?.content  || ''}
-                          </ReactMarkdown>
+                            <ReactMarkdown
+                              remarkPlugins={[remarkGfm]}
+                              components={{
+                                // Custom component overrides
+                                a: ({ node, ...props }) => (
+                                  <a className="text-blue-400 hover:text-blue-300 underline" {...props} />
+                                ),
+                                ul: ({ node, ...props }) => (
+                                  <ul className="list-disc pl-5" {...props} />
+                                ),
+                                ol: ({ node, ...props }) => (
+                                  <ol className="list-decimal pl-5" {...props} />
+                                ),
+                                // Handle custom bullet points (•)
+                                li: ({ node, children, ...props }) => {
+                                  if (typeof children === 'string' && children.startsWith('•')) {
+                                    return (
+                                      <li className="flex items-start">
+                                        <span className="mr-2">•</span>
+                                        <span>{children.replace('•', '').trim()}</span>
+                                      </li>
+                                    );
+                                  }
+                                  return <li {...props}>{children}</li>;
+                                }
+                              }}
+                            >
+                             {message?.content  || ''}
+                            </ReactMarkdown>
+                          </div>
                         ) : null
 
                       )}

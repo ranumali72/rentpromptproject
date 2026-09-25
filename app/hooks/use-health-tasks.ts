@@ -26,14 +26,15 @@ export interface HealthTasksResponse {
 
 /** Backs the Tasks tab — see GET /api/health-tasks. */
 export const useHealthTasks = () => {
-  return useQuery<HealthTasksResponse>(
-    ['health-tasks'],
-    async () => {
+  return useQuery<HealthTasksResponse>({
+    queryKey: ['health-tasks'],
+    queryFn: async () => {
       const { data } = await axios.get(`${API_URL}/api/health-tasks`, { withCredentials: true })
       return data
     },
-    { retry: false, refetchInterval: HEALTH_POLL_INTERVAL_MS },
-  )
+    retry: false,
+    refetchInterval: HEALTH_POLL_INTERVAL_MS,
+  })
 }
 
 export type JobLogStatus = 'pending' | 'processing' | 'succeeded' | 'failed'
@@ -83,15 +84,16 @@ export interface JobLogResponse {
  * has no room for.
  */
 export const useHealthJobLog = (filters: { queue?: string; status?: JobLogStatus }, enabled = true) => {
-  return useQuery<JobLogResponse>(
-    ['health-job-log', filters.queue, filters.status],
-    async () => {
+  return useQuery<JobLogResponse>({
+    queryKey: ['health-job-log', filters.queue, filters.status],
+    queryFn: async () => {
       const { data } = await axios.get(`${API_URL}/api/health-job-log`, {
         params: { queue: filters.queue, status: filters.status },
         withCredentials: true,
       })
       return data
     },
-    { retry: false, enabled },
-  )
+    retry: false,
+    enabled,
+  })
 }
