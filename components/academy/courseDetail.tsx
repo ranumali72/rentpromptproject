@@ -745,6 +745,7 @@ export default function courseDetail({
                             src="https://testassets.rentprompts.com/ai-neural-network-brain-a806d5d5fd1d.webp"
                             alt={course.title}
                             fill
+                            sizes="100vw"
                             className="object-cover"
                           />
                         </div>
@@ -806,10 +807,13 @@ export default function courseDetail({
                           />
                         ) : (
                           <div className="w-full h-full relative">
+                            {/* Above the fold on desktop (the page's LCP), inside a 380px card. */}
                             <Image
                               src="https://testassets.rentprompts.com/ai-neural-network-brain-a806d5d5fd1d.webp"
                               alt={course.title}
                               fill
+                              sizes="380px"
+                              loading="eager"
                               className="object-cover"
                             />
                           </div>

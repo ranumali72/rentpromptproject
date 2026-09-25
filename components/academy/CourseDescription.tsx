@@ -406,6 +406,7 @@ const CourseDescription = React.forwardRef<CourseDescriptionHandle, CourseDescri
                                      src={courseThumbnailImageUrl}
                                      alt={lecture.title}
                                      fill
+                                     sizes="120px"
                                      className="object-cover"
                                    />
                                    {/* Play overlay on image */}

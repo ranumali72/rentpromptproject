@@ -752,6 +752,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     alt={name}
                     fill
                     className="object-cover blur-xl scale-110 opacity-60"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   />
                   {/* Main Image — products: shown whole (no crop) on top of the
                       blurred backdrop. Every other content type (workshops, AI

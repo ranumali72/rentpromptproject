@@ -1042,6 +1042,7 @@ const EbookProductDetailsClient = ({
                   src={validUrls[0]}
                   alt={product?.name || "Product Image"}
                   fill
+                  sizes="40px"
                   className="object-cover"
                 />
               </div>
