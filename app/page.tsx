@@ -275,7 +275,7 @@ const Home = () => {
 
           <ExploreTabsSection />
            <SignupDiscountBanner />
-           <TopEarnerWidget />
+           
 
            <div className="my-[38px] md:my-14">
         <Counter
@@ -297,6 +297,7 @@ const Home = () => {
             mobileSingleCard
             compactGap
           />
+          <TopEarnerWidget />
           <RappReel
             query={{ limit: 12, sort: "trending" }}
             href="/marketplace"

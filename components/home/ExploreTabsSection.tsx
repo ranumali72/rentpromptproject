@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import HorizontalScrollContainer from "@/components/ui/HorizontalScrollContainer";
 
 // ── Static placeholder data ──────────────────────────────────────────────
@@ -12,110 +11,64 @@ type ShowcaseItem = {
   id: string;
   title: string;
   description: string;
-  tag?: string;
   gradient: string;
   href: string;
   videoUrl: string;
   poster?: string;
 };
 
-// Placeholder background video — swap per item with real clips once available.
-const PLACEHOLDER_VIDEO_URL ="https://assets.rentprompts.com/seedance_2_5_explore_image-e11df8090a9a.mp4"
-
 const GENERATE_ITEMS: ShowcaseItem[] = [
   {
     id: "gen-1",
-    title: "Faceless Studio",
-    description: "A complete faceless channel from a single topic.",
-    tag: "NEW",
+    title: "Qwen Image 2.1",
+    description: "Generate sharp, photorealistic AI images from text prompts with Qwen Image 2.1.",
     gradient: "from-primary/30 via-primary/10 to-transparent",
-    href: "/ai-apps",
-    videoUrl: PLACEHOLDER_VIDEO_URL,
+    href: "/generate/image/qwen-image-2-1",
+    videoUrl: "https://assets.rentprompts.com/qwen%20image%202-93fcdccb4223.mp4",
   },
   {
     id: "gen-2",
-    title: "Image Generator",
-    description: "Turn a simple prompt into studio-quality images.",
+    title: "Creator Marketplace",
+    description: "Buy, sell and rent AI prompts, apps and digital products from top creators.",
     gradient: "from-chart-1/30 via-chart-1/10 to-transparent",
-    href: "/ai-apps",
-    videoUrl: PLACEHOLDER_VIDEO_URL,
+    href: "/marketplace",
+    videoUrl: "https://assets.rentprompts.com/Creator%20Marketplace-14e6bc4e5652.mp4",
   },
   {
     id: "gen-3",
-    title: "AI Voiceover",
-    description: "Generate natural sounding voiceovers in seconds.",
-    tag: "40% OFF",
+    title: "AI Games",
+    description: "Play and build AI-powered games, and earn rewards while you learn.",
     gradient: "from-chart-2/30 via-chart-2/10 to-transparent",
-    href: "/ai-apps",
-    videoUrl: PLACEHOLDER_VIDEO_URL,
+    href: "/ai-games",
+    videoUrl: "https://assets.rentprompts.com/Ai%20games-7e5ea4400d81.mp4",
   },
   {
     id: "gen-4",
-    title: "Auto Video Editor",
-    description: "Script to edited video, fully automated.",
+    title: "All in one Generate",
+    description: "Create AI images, videos and audio in one place with the best generation models.",
     gradient: "from-chart-3/30 via-chart-3/10 to-transparent",
-    href: "/ai-apps",
-    videoUrl: PLACEHOLDER_VIDEO_URL,
+    href: "/generate",
+    videoUrl: "https://assets.rentprompts.com/All%20in%20one%20generate-9b8938275f12.mp4",
   },
   {
     id: "gen-5",
-    title: "AI Agent Builder",
-    description: "Build and deploy custom AI agents, no code needed.",
-    tag: "NEW",
+    title: "Compare Arena",
+    description: "Compare top AI models side by side and pick the best output for your prompt.",
     gradient: "from-chart-4/30 via-chart-4/10 to-transparent",
-    href: "/ai-apps",
-    videoUrl: PLACEHOLDER_VIDEO_URL,
+    href: "/generate/image-arena",
+    videoUrl: "https://assets.rentprompts.com/Compare%20Arena-de4da4c7912e.mp4",
   },
-];
-
-const MODELS_PRODUCTS_ITEMS: ShowcaseItem[] = [
   {
-    id: "mp-1",
+    id: "gen-6",
     title: "All AI Models",
-    description: "Explore every generation model available on the platform.",
+    description: "Browse every AI image, video and voice model, with pricing and live examples.",
     gradient: "from-chart-5/30 via-chart-5/10 to-transparent",
-    href: "/marketplace",
-    videoUrl: PLACEHOLDER_VIDEO_URL,
-  },
-  {
-    id: "mp-2",
-    title: "Trending Prompts",
-    description: "Hand picked prompts from top creators this week.",
-    tag: "HOT",
-    gradient: "from-primary/30 via-primary/10 to-transparent",
-    href: "/marketplace",
-    videoUrl: PLACEHOLDER_VIDEO_URL,
-  },
-  {
-    id: "mp-3",
-    title: "Digital Products",
-    description: "Templates, presets and assets ready to use today.",
-    gradient: "from-chart-1/30 via-chart-1/10 to-transparent",
-    href: "/products",
-    videoUrl: PLACEHOLDER_VIDEO_URL,
-  },
-  {
-    id: "mp-4",
-    title: "AI Academy Courses",
-    description: "Learn to build and sell with AI, step by step.",
-    tag: "40% OFF",
-    gradient: "from-chart-2/30 via-chart-2/10 to-transparent",
-    href: "/ai-academy",
-    videoUrl: PLACEHOLDER_VIDEO_URL,
-  },
-  {
-    id: "mp-5",
-    title: "Design Presets",
-    description: "Curated style presets for consistent, on-brand output.",
-    gradient: "from-chart-3/30 via-chart-3/10 to-transparent",
-    href: "/products",
-    videoUrl: PLACEHOLDER_VIDEO_URL,
+    href: "/generate/all-models",
+    videoUrl: "https://assets.rentprompts.com/Alien_explorer_selecting_weapon_20260925190943_gwr_video_mvp-df5b60da1f23.mp4",
   },
 ];
 
-const ALL_ITEMS: ShowcaseItem[] = [...GENERATE_ITEMS, ...MODELS_PRODUCTS_ITEMS];
-
-const ShowcaseCard = ({ item }: { item: ShowcaseItem }) => {
+const ShowcaseCard = ({ item, priority = false }: { item: ShowcaseItem; priority?: boolean }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isVideoReady, setIsVideoReady] = useState(false);
 
@@ -126,6 +79,10 @@ const ShowcaseCard = ({ item }: { item: ShowcaseItem }) => {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    // The video is server-rendered, so its loadeddata event can fire before
+    // React hydrates and attaches onLoadedData — the card would then stay
+    // opacity-0 forever. Catch up on mount.
+    if (video.readyState >= 2) setIsVideoReady(true);
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -163,21 +120,12 @@ const ShowcaseCard = ({ item }: { item: ShowcaseItem }) => {
           muted
           loop
           playsInline
-          preload="metadata"
+          preload={priority ? "auto" : "none"}
           onLoadedData={() => setIsVideoReady(true)}
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
             isVideoReady ? "opacity-100" : "opacity-0"
           }`}
         />
-
-        {item.tag && (
-          <Badge
-            variant="default"
-            className="absolute right-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-semibold"
-          >
-            {item.tag}
-          </Badge>
-        )}
       </div>
 
       <div className="space-y-1 bg-card p-4 max-md:!m-0">
@@ -213,12 +161,12 @@ const ExploreTabsSection = () => {
           scrollButtonTopClass="top-[92px] sm:top-[118px]"
           className="relative"
         >
-          {ALL_ITEMS.map((item) => (
+          {GENERATE_ITEMS.map((item, index) => (
             <div
               key={item.id}
               className="flex-none w-[85vw] max-w-[340px] first:ml-4 last:mr-4 sm:w-[420px] sm:max-w-none sm:first:ml-0 sm:last:mr-0"
             >
-              <ShowcaseCard item={item} />
+              <ShowcaseCard item={item} priority={index < 3} />
             </div>
           ))}
         </HorizontalScrollContainer>

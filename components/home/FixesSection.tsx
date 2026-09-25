@@ -302,10 +302,10 @@ export default function FixesSection() {
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative flex h-full flex-col items-center justify-center overflow-hidden rounded-[24px] border border-white/10 p-4 md:p-5"
+                    className="relative flex h-full flex-col items-start justify-end overflow-hidden rounded-[24px] border border-white/10 p-4 md:p-5"
                   >
                     <video
-                      src="https://assets.rentprompts.com/seedance_2_5_explore_image-e11df8090a9a.mp4"
+                      src="https://assets.rentprompts.com/15231119_1920_1080_30fps-ee55d219e923.mp4"
                       autoPlay
                       loop
                       muted
@@ -314,11 +314,11 @@ export default function FixesSection() {
                       className="absolute inset-0 h-full w-full object-cover"
                     />
                     <div className="pointer-events-none absolute inset-0 bg-black/60" />
-                    <div className="relative z-10 text-center">
+                    <div className="relative z-10 text-left">
                       <h4 className="text-[1.15rem] font-semibold leading-tight text-white md:text-[1.7rem]">
                         One currency for everything: Joules.
                       </h4>
-                      <p className="mx-auto mt-2 max-w-sm text-[12px] leading-relaxed text-white/60 md:text-sm">
+                      <p className="mt-2 max-w-sm text-[12px] leading-relaxed text-white/60 md:text-sm">
                         Buy in Joules, spend in Joules, earn in Joules — then cash out straight to your currency.
                       </p>
 

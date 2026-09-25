@@ -106,6 +106,7 @@ const SignupDiscountBanner = () => {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    if (video.readyState >= 2) setIsVideoReady(true);
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -114,7 +115,9 @@ const SignupDiscountBanner = () => {
           video.pause();
         }
       },
-      { threshold: 0.3, rootMargin: "200px" }
+      // Wide margin so the clip starts downloading well before the banner
+      // scrolls into view, and is already playing when the user gets here.
+      { threshold: 0, rootMargin: "1000px" }
     );
     observer.observe(video);
     return () => observer.disconnect();
@@ -130,11 +133,11 @@ const SignupDiscountBanner = () => {
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-secondary via-card to-background">
           <video
             ref={videoRef}
-            src="https://assets.rentprompts.com/seedance_2_5_explore_image-e11df8090a9a.mp4"
+            src="https://assets.rentprompts.com/create_a_small_intraction_20260925194817_gwr_video_mvp-a4d32d69681f.mp4"
             muted
             loop
             playsInline
-            preload="metadata"
+            preload="auto"
             onLoadedData={() => setIsVideoReady(true)}
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
               isVideoReady ? "opacity-100" : "opacity-0"
