@@ -23,7 +23,7 @@ const protectedPaths = [
   "/notifications",
 ];
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const token = req.cookies.get("payload-token")?.value;
   const { pathname } = req.nextUrl;
 
