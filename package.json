@@ -120,7 +120,7 @@
     "slate": "^0.118.1",
     "slugify": "^1.6.9",
     "sonner": "^2.0.8",
-    "swiper": "^14.2.0",
+    "swiper": "^11.2.10",
     "tailwind-merge": "^1.14.0",
     "tailwindcss": "^3.4.19",
     "tailwindcss-animate": "^1.0.7",

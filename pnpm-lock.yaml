@@ -319,8 +319,8 @@ importers:
         specifier: ^2.0.8
         version: 2.0.8(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       swiper:
-        specifier: ^14.2.0
-        version: 14.2.0
+        specifier: ^11.2.10
+        version: 11.2.10
       tailwind-merge:
         specifier: ^1.14.0
         version: 1.14.0
@@ -5173,8 +5173,8 @@ packages:
     resolution: {integrity: sha512-qsjeeq5YjBZ5eMdFuUa4ZosMLxgr5RZ+F+Y1OrDhuOCEInRMA3x74XdBtggJcj9kOeInz0WE+LgCPDkZFlBYJw==}
     engines: {node: '>=12.0.0'}
 
-  swiper@14.2.0:
-    resolution: {integrity: sha512-GsL4M9Fq7Sg22OyL3SjdNj/0bxTfIxPJJHHW394Li0u5vYtExi0a09iBUc8CuLafJi5pAlH2AHUe1PocxHl45g==}
+  swiper@11.2.10:
+    resolution: {integrity: sha512-RMeVUUjTQH+6N3ckimK93oxz6Sn5la4aDlgPzB+rBrG/smPdCTicXyhxa+woIpopz+jewEloiEE3lKo1h9w2YQ==}
     engines: {node: '>= 4.7.0'}
 
   swr@2.5.1:
@@ -11132,7 +11132,7 @@ snapshots:
   svg-pathdata@6.0.3:
     optional: true
 
-  swiper@14.2.0: {}
+  swiper@11.2.10: {}
 
   swr@2.5.1(react@19.3.0):
     dependencies:
