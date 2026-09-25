@@ -9,8 +9,6 @@ const Footer = () => {
     <footer className="">
       <div className="max-w-screen-xl px-4 py-16 md:py-20 mx-auto sm:px-6 lg:px-8 bg-background flex flex-col gap-10">
         <div className="flex flex-col lg:flex-row gap-10 ">
-      <div className="max-w-screen-xl px-4 py-16 md:py-20 mx-auto sm:px-6 lg:px-8 bg-background flex flex-col gap-10">
-        <div className="flex flex-col lg:flex-row gap-10 ">
           <div className="pl-0 lg:pl-12 items-center grid-col-2 lg:items-start lg:justify-start justify-center">
             <Link
               href="/"
