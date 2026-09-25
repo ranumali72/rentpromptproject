@@ -71,14 +71,59 @@ export async function generateMetadata({
   });
 }
 
+// The signed-in viewer's own rating + like state for one rapp. Each call degrades
+// to null on failure (a flaky endpoint never breaks an otherwise-fine load), so
+// the promise is safe to start early and await later.
+function fetchViewerRappState(rappId: string) {
+  const cookieHeader = cookies().toString();
+  return Promise.all([
+    fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rating/${rappId}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookieHeader,
+        },
+        cache: "no-store",
+      }
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .catch(() => null),
+    fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/my-likes`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookieHeader,
+        },
+        body: JSON.stringify({ ids: [rappId] }),
+        cache: "no-store",
+      }
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .catch((error) => {
+        console.error("Error fetching rapp like state in Page:", error);
+        return null;
+      }),
+  ]);
+}
+
 const Page = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();
-  // Performance: user + rapp are independent (both only need the request cookies,
-  // not each other's result), so fetch them concurrently instead of sequentially —
-  // same pattern already proven in product/[slug]/page.tsx.
+  // Performance: user + rapp are independent, so they're fetched concurrently.
+  // The viewer's rating/like calls need only rapp.id, so for a request carrying a
+  // session they start the moment the rapp resolves — overlapping the meapi round
+  // trip instead of queueing behind it. Results are applied only once meapi
+  // confirms the user (below).
+  const rappPromise = getRappBySlug(slug);
+  const viewerStatePromise = nextCookies.get("payload-token")?.value
+    ? rappPromise.then((r) => (r.ok && r.data?.id ? fetchViewerRappState(r.data.id) : null))
+    : null;
   const [userResponse, rappResult] = await Promise.all([
     getServerSideUser(nextCookies),
-    getRappBySlug(slug),
+    rappPromise,
   ]);
   const { user } = userResponse;
   let userRating = 0;
@@ -138,42 +183,10 @@ const Page = async ({ params: { slug } }: PageProps) => {
   // cookie so the heart and number stay in sync with the listing (blog-style).
   let isInitiallyLiked = false;
 
-  // Performance: rating + my-likes both depend only on user.id + rapp.id and not on
-  // each other, so run them concurrently instead of sequentially. Each degrades
-  // gracefully on failure so a flaky endpoint never breaks an otherwise-fine load.
+  // Per-user rating + like state (started above, concurrently with meapi).
   if (userId) {
-    const [ratingJson, likeJson] = await Promise.all([
-      fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rating/${rapp.id}`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            Cookie: nextCookies.toString(),
-          },
-          cache: "no-store",
-        }
-      )
-        .then((res) => (res.ok ? res.json() : null))
-        .catch(() => null),
-      fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/my-likes`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Cookie: nextCookies.toString(),
-          },
-          body: JSON.stringify({ ids: [rapp.id] }),
-          cache: "no-store",
-        }
-      )
-        .then((res) => (res.ok ? res.json() : null))
-        .catch((error) => {
-          console.error("Error fetching rapp like state in Page:", error);
-          return null;
-        }),
-    ]);
+    const [ratingJson, likeJson] =
+      (await viewerStatePromise) ?? (await fetchViewerRappState(rapp.id));
 
     if (ratingJson?.rating !== undefined) {
       userRating = ratingJson.rating;

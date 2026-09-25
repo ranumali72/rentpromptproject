@@ -44,7 +44,10 @@ async function fetchData(url: string, options?: RequestInit) {
 
 const page = async ({ params }: PageProps) => {
   const nextCookies = cookies();
-  const { user } = await getServerSideUser(nextCookies);
+  // Performance: the viewer lookup (meapi) is only needed at render time, so it
+  // runs alongside the profile fetches below instead of in front of them. It
+  // never rejects, so leaving it un-awaited on the notFound/redirect paths is safe.
+  const viewerPromise = getServerSideUser(nextCookies);
 
   const cookieHeader = nextCookies.getAll().map(c => `${c.name}=${c.value}`).join('; ');
 
@@ -112,6 +115,8 @@ const page = async ({ params }: PageProps) => {
 
   if (remixesResult.status === 'fulfilled') remixesData = remixesResult.value;
   else console.error("Error fetching remixes:", remixesResult.reason);
+
+  const { user } = await viewerPromise;
 
 
   const profileImage = getProfileImageUrl(portfolioUser?.profileImage);

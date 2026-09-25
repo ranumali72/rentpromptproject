@@ -179,11 +179,60 @@ export async function generateMetadata({
   }
 }
 
+// The signed-in viewer's own rating + like state for one product. Neither call
+// rejects (each degrades to null), so the promise is safe to start early and
+// await later.
+function fetchViewerProductState(productId: string) {
+  const cookieHeader = cookies().toString();
+  return Promise.all([
+    fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/rating/${productId}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookieHeader,
+        },
+        cache: "no-store",
+      }
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .catch((error) => {
+        console.error("Error fetching product rating in Page:", error);
+        return null;
+      }),
+    fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-likes`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookieHeader,
+        },
+        body: JSON.stringify({ ids: [productId] }),
+        cache: "no-store",
+      }
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .catch((error) => {
+        console.error("Error fetching product like state in Page:", error);
+        return null;
+      }),
+  ]);
+}
+
 const Page = async ({ params: { slug } }: PageProps) => {
-  // Performance: Parallel data fetching
+  // Performance: the viewer's rating/like calls need only product.id, so for a
+  // request carrying a session they start the moment the product resolves —
+  // overlapping the meapi round trip instead of queueing behind it. The results
+  // are still only applied once meapi confirms the user (below).
+  const productPromise = fetchProductData(slug);
+  const viewerStatePromise = cookies().get("payload-token")?.value
+    ? productPromise.then((p) => (p ? fetchViewerProductState(p.id) : null))
+    : null;
   const [userResponse, product] = await Promise.all([
     getServerSideUser(cookies()),
-    fetchProductData(slug),
+    productPromise,
   ]);
   const { user } = userResponse;
   if (!product) return notFound();
@@ -202,10 +251,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
     permanentRedirect(`/product/${product.canonicalSlug}`);
   }
 
-  // Performance: these two per-user calls only depend on user.id + product.id
-  // (both already known here) and don't depend on each other's results, so they
-  // run concurrently instead of one-after-another — halves this part of the
-  // server-side waterfall for logged-in visitors. Guests skip both entirely.
+  // Per-user state for logged-in visitors (started above); guests skip it.
   let userRating = 0;
   let isInitiallyLiked = false;
   // Cached fallback count from the (CDN-cached) product payload; refreshed below
@@ -213,42 +259,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
   let likes = product?.likesCount || 0;
 
   if (user?.id) {
-    const nextCookies = cookies();
-    const [ratingJson, likeJson] = await Promise.all([
-      fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/rating/${product.id}`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            Cookie: nextCookies.toString(),
-          },
-          cache: "no-store",
-        }
-      )
-        .then((res) => (res.ok ? res.json() : null))
-        .catch((error) => {
-          console.error("Error fetching product rating in Page:", error);
-          return null;
-        }),
-      fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-likes`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Cookie: nextCookies.toString(),
-          },
-          body: JSON.stringify({ ids: [product.id] }),
-          cache: "no-store",
-        }
-      )
-        .then((res) => (res.ok ? res.json() : null))
-        .catch((error) => {
-          console.error("Error fetching product like state in Page:", error);
-          return null;
-        }),
-    ]);
+    const [ratingJson, likeJson] =
+      (await viewerStatePromise) ?? (await fetchViewerProductState(product.id));
 
     if (ratingJson?.rating !== undefined) {
       userRating = ratingJson.rating;

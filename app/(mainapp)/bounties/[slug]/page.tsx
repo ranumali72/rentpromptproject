@@ -120,13 +120,19 @@ function getStatusConfig(lifecycleStage: string) {
 const Page = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies()
   const payloadToken = nextCookies.get('payload-token')
+  // Performance: the bounty fetch needs only the cookie, not the user lookup, so
+  // start it first and let the two round trips overlap. The no-op catch keeps a
+  // rejection from being reported as unhandled while meapi is awaited; the
+  // original promise still rejects into the try/catch below.
+  const bountyPromise = getBountyData(slug, payloadToken?.value)
+  bountyPromise.catch(() => {})
   const response = await getServerSideUser(nextCookies)
   const user = ('user' in response ? response.user : null) as any
 
   let bounty: any
   let responseData: any
   try {
-    responseData = await getBountyData(slug, payloadToken?.value)
+    responseData = await bountyPromise
     bounty = responseData?.data
   } catch (error) {
     if ((error as Error).message === 'Bounty not found') notFound()
