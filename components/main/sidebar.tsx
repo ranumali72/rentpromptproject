@@ -1,21 +1,17 @@
 "use client";
 import React, { useState, useEffect, useMemo } from "react";
 import {
-  Trophy,
   Zap,
   ShoppingCart,
   Sparkles,
-  GraduationCap,
   BookOpen,
   Users,
   CircleDollarSign,
-  LifeBuoy,
   PanelLeftClose,
   PanelLeftOpen,
   PanelLeft,
   PanelRight,
   Gamepad2,
-  Briefcase,
 } from "lucide-react";
 
 import { Sidebar, SidebarBody, SidebarLink } from "../ui/siderbar";
@@ -59,23 +55,6 @@ export function SidebarComponent() {
         icon: <ShoppingCart className="h-4 w-4" />,
       },
       {
-        label: "Generate",
-        href: "/generate",
-        icon: <Sparkles className="h-4 w-4" />,
-      },
-      {
-        label: "Bounties",
-        href: "/bounties",
-        icon: <Trophy className="h-4 w-4" />,
-      },
-      {
-        label: "Academy",
-        href: "/ai-academy",
-        icon: <GraduationCap className="h-4 w-4" />,
-        target: "_blank",
-        rel: "noopener noreferrer",
-      },
-      {
         label: "Blogs",
         href: "/blog",
         icon: <BookOpen className="h-4 w-4" />,
@@ -85,25 +64,19 @@ export function SidebarComponent() {
         href: "/pricing",
         icon: <CircleDollarSign className="h-4 w-4" />,
       },
-      {
-        label: "Support",
-        href: "/contact-us",
-        icon: <LifeBuoy className="h-4 w-4" />,
-      },
+      
     ],
     [],
   );
 
-  const businessLink = {
+  const generateLink = {
     label: (
       <span className="text-sm font-semibold whitespace-nowrap overflow-hidden">
-        Business
+        Generate
       </span>
     ),
-    href: "/business",
-    icon: <Briefcase className="h-4 w-4" />,
-    target: "_blank",
-    rel: "noopener noreferrer",
+    href: "/generate",
+    icon: <Sparkles className="h-4 w-4" />,
   };
 
   useEffect(() => {
@@ -169,10 +142,10 @@ export function SidebarComponent() {
                 </div>
               </div>
 
-              {/* Fixed Business Button — always visible */}
+              {/* Fixed Generate Button — always visible */}
               <div className="flex-shrink-0 border-t border-sidebar-border/20 bg-sidebar/90 backdrop-blur-sm px-3.5 py-1 mt-16">
                 <SidebarLink
-                  link={businessLink}
+                  link={generateLink}
                   className="py-2 text-sm text-sidebar-foreground hover:text-sidebar-primary transition-colors duration-200"
                 />
               </div>
