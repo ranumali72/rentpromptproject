@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
-import { Globe, Menu, Search, X, Home, BarChart3, FolderOpen, CircleDollarSign, Gamepad2, Trophy, LifeBuoy, Briefcase } from "lucide-react";
+import { Globe, Menu, Search, X, CircleDollarSign, Gamepad2, Trophy } from "lucide-react";
 import SearchWrapper from "../SearchWrapper";
 import { HiOutlineCpuChip } from "react-icons/hi2";
 import React, { useState, useEffect } from "react";
@@ -30,6 +30,13 @@ const PHRASES = [
   "How do I compare models here?",
 ];
 
+// Tunable cadence: type a phrase out, hold it so it's readable, delete it,
+// pause briefly on empty, then move on to the next phrase.
+const TYPING_SPEED_MS = 130;
+const DELETING_SPEED_MS = 45;
+const PAUSE_AFTER_TYPED_MS = 1800;
+const PAUSE_AFTER_DELETED_MS = 500;
+
 const TypingPlaceholder = () => {
   const [state, setState] = useState({
     text: "",
@@ -38,46 +45,39 @@ const TypingPlaceholder = () => {
   });
   const spanRef = React.useRef<HTMLSpanElement>(null);
 
+  // Re-runs after every state change, each time computing and scheduling the
+  // ONE next transition. Every phase (typing/holding/deleting/pausing) goes
+  // through this same path, so no branch can silently fail to re-arm the loop.
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
+    const { text, isDeleting, phraseIndex } = state;
+    const currentPhrase = PHRASES[phraseIndex];
 
-    const tick = () => {
-      setState((prev) => {
-        const { text, isDeleting, phraseIndex } = prev;
-        const currentPhrase = PHRASES[phraseIndex];
-        let nextIsDeleting = isDeleting;
-        let nextPhraseIndex = phraseIndex;
-        let nextText = text;
+    let delay: number;
+    let nextState: typeof state;
 
-        if (!isDeleting && text === currentPhrase) {
-          timeout = setTimeout(() => {
-            setState((s) => ({ ...s, isDeleting: true }));
-          }, 2000);
-          return prev; 
-        } else if (isDeleting && text === "") {
-          nextIsDeleting = false;
-          nextPhraseIndex = (phraseIndex + 1) % PHRASES.length;
-        } else {
-          nextText = isDeleting
-            ? currentPhrase.slice(0, text.length - 1)
-            : currentPhrase.slice(0, text.length + 1);
-        }
+    if (!isDeleting && text === currentPhrase) {
+      delay = PAUSE_AFTER_TYPED_MS;
+      nextState = { ...state, isDeleting: true };
+    } else if (isDeleting && text === "") {
+      delay = PAUSE_AFTER_DELETED_MS;
+      nextState = {
+        text: "",
+        isDeleting: false,
+        phraseIndex: (phraseIndex + 1) % PHRASES.length
+      };
+    } else {
+      delay = isDeleting ? DELETING_SPEED_MS : TYPING_SPEED_MS;
+      nextState = {
+        ...state,
+        text: isDeleting
+          ? currentPhrase.slice(0, text.length - 1)
+          : currentPhrase.slice(0, text.length + 1)
+      };
+    }
 
-        const typingSpeed = nextIsDeleting ? 50 : 100;
-        timeout = setTimeout(tick, typingSpeed);
-
-        return {
-          text: nextText,
-          isDeleting: nextIsDeleting,
-          phraseIndex: nextPhraseIndex
-        };
-      });
-    };
-
-    timeout = setTimeout(tick, 100);
-
+    const timeout = setTimeout(() => setState(nextState), delay);
     return () => clearTimeout(timeout);
-  }, []);
+  }, [state]);
 
   useEffect(() => {
     if (spanRef.current && spanRef.current.parentElement) {
@@ -329,25 +329,7 @@ const Navbar = ({ user: serverUser }) => {
               className={`fixed top-[60px] left-0 w-full h-[calc(100dvh-60px)] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50 overflow-y-auto whitespace-nowrap no-scrollbar`}
             >
               <ul className="text-lg space-y-6 px-4 py-6 mb-10">
-                {/* Home - Always visible */}
-                <li>
-                  <Link href="/" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                    <Home className="w-6 h-6" />
-                    HOME
-                  </Link>
-                </li>
-
-                {/* Dashboard - Only for logged-in users */}
-                {user?.id && (
-                  <li>
-                    <Link href="/dashboard" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                      <BarChart3 className="w-6 h-6" />
-                      DASHBOARD
-                    </Link>
-                  </li>
-                )}
-
-                  {/* Community - Always visible */}
+                {/* Community - Always visible */}
                 <li>
                   <Link href="/community" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                     <Icons.communtiy className="w-6 h-6" />
@@ -355,13 +337,7 @@ const Navbar = ({ user: serverUser }) => {
                   </Link>
                 </li>
 
-                {/* Generate - Always visible */}
-                <li>
-                  <Link href="/generate" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                    <Icons.generateicon className="w-6 h-6" />
-                    GENERATE
-                  </Link>
-                </li>
+                
                       {/* AI Games - Always visible */}
                 <li>
                   <Link href="/ai-games" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
@@ -384,6 +360,13 @@ const Navbar = ({ user: serverUser }) => {
                     BOUNTIES
                   </Link>
                 </li>
+                {/* Generate - Always visible */}
+                <li>
+                  <Link href="/generate" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                    <Icons.generateicon className="w-6 h-6" />
+                    GENERATE
+                  </Link>
+                </li>
 
                 {/* Community - Always visible */}
                 {/* <li>
@@ -400,30 +383,7 @@ const Navbar = ({ user: serverUser }) => {
                     AI GAMES
                   </Link>
                 </li> */}
-                {/* Academy - Always visible */}
-                <li>
-                  <Link
-                    href="/ai-academy"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex gap-2 items-center"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Icons.academyicon className="w-6 h-6" />
-                    ACADEMY
-                  </Link>
-                </li>
-
-                {/* My Assets - Only for logged-in users */}
-                {user?.id && (
-                  <li>
-                    <Link href="/dashboard/my-assets" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                      <FolderOpen className="w-6 h-6" />
-                      MY ASSETS
-                    </Link>
-                  </li>
-                )}
-                    {/* Blogs - Always visible */}
+                {/* Blogs - Always visible */}
                 <li>
                   <Link href="/blog" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
                     <Icons.blogicon className="w-6 h-6" />
@@ -437,32 +397,6 @@ const Navbar = ({ user: serverUser }) => {
                     PRICING
                   </Link>
                 </li>
-
-
-
-                {/* Support - Always visible */}
-                <li>
-                  <Link href="/contact-us" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                    <LifeBuoy className="w-6 h-6" />
-                    SUPPORT
-                  </Link>
-                </li>
-
-                {/* Business Page - Always visible */}
-                <li>
-                  <Link
-                    href="/business"
-                    onClick={() => setMenuOpen(false)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex gap-2 items-center"
-                  >
-                    <Briefcase className="w-6 h-6" />
-                    BUSINESS
-                  </Link>
-                </li>
-
-               
               </ul>
             </motion.div>
           )}

@@ -1,8 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { withPagesObservability } from "@/lib/observability/withObservability";
 
 const PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL!;
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: NextApiRequest, res: NextApiResponse) {
   try {
     const { data } = req.query;
     
@@ -75,3 +76,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.redirect('/sign-in?error=oauth_failed');
   }
 }
+
+export default withPagesObservability(handler, "/api/auth/oauth-complete")

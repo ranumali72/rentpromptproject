@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { withPagesObservability } from "@/lib/observability/withObservability";
 
 const PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL!;
 
@@ -16,7 +17,7 @@ const PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL!;
  * login.ts / one-tap.ts use, so prod keeps the .rentprompts.com domain scope
  * and we never end up with two competing payload-token cookies.
  */
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "POST") {
     return res.status(405).json({ message: "Method not allowed" });
   }
@@ -54,3 +55,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(500).json({ success: false });
   }
 }
+
+export default withPagesObservability(handler, "/api/auth/refresh-cookie")

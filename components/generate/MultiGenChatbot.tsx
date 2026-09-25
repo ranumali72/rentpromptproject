@@ -72,6 +72,7 @@ import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import axios from "axios";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { BackButton } from "@/components/ui/helper/backbutton";
 import { MultiGenHistorySidebar } from "./MultiGenHistorySidebar";
 import ChatShareButton from "./ChatShareButton";
 import {
@@ -245,7 +246,6 @@ const sanitizeMessagesForDB = (messages: Message[]): Message[] => {
 interface MultiGenChatbotProps {
   isChatActive?: boolean;
   onChatStart?: () => void;
-  onBack?: () => void;
   onTabChange?: (setTab: (tab: GenerationType) => void) => void;
   initialChatId?: string | null; // For loading specific chat from URL
   landingBar?: boolean; // Render only the fixed-bottom input bar (for /generate landing page)
@@ -255,7 +255,6 @@ interface MultiGenChatbotProps {
 export const MultiGenChatbot = ({
   isChatActive = false,
   onChatStart,
-  onBack,
   onTabChange,
   initialChatId,
   landingBar = false,
@@ -1381,6 +1380,17 @@ export const MultiGenChatbot = ({
 
   // Magic Prompt Handler
   const handleMagicPrompt = async () => {
+    // Guard: still loading or localStorage token present → don't show modal
+    if (!requireAuth("signin")) return;
+
+    // requireAuth passes on a stale localStorage token even when the user context
+    // hasn't resolved. If checkUser is still null after that pass, we know the
+    // session is invalid — show the auth modal instead of enhancing.
+    if (!checkUser) {
+      if (!isLoadingUser) openModal("signin");
+      return;
+    }
+
     if (!prompt.trim()) {
       toast.error("Please enter a prompt to enhance.");
       return;
@@ -2161,12 +2171,18 @@ export const MultiGenChatbot = ({
           [];
 
         if (reader) {
+          // A network read can end mid-line, so keep the trailing partial line
+          // and prepend it to the next read. Parsing each read on its own
+          // silently dropped any SSE event split across two chunks (lost text,
+          // or a lost `done`/`error` event).
+          let sseLineBuffer = "";
           while (true) {
             const { done, value } = await reader.read();
             if (done) break;
 
-            const chunk = decoder.decode(value, { stream: true });
-            const lines = chunk.split("\n");
+            sseLineBuffer += decoder.decode(value, { stream: true });
+            const lines = sseLineBuffer.split("\n");
+            sseLineBuffer = lines.pop() ?? "";
 
             for (const line of lines) {
               if (line.startsWith("data: ")) {
@@ -2236,6 +2252,14 @@ export const MultiGenChatbot = ({
                   if (data.done) {
                     setIsGenerating(false);
 
+                    // The answer was cut off by the token limit, not finished.
+                    if (data.truncated) {
+                      toast.warning(
+                        "The response was cut off because it reached the Max Tokens limit. Increase Max Tokens in the model settings to get the full answer.",
+                        { duration: 8000 },
+                      );
+                    }
+
                     // Handle purchase in background
                     handlePurchase(selectedModel, data.usage || {});
                   }
@@ -2249,6 +2273,25 @@ export const MultiGenChatbot = ({
 
         setIsGenerating(false);
         setIsStreaming(false); // Stop cursor animation
+
+        // Guard against a stream that produced no text at all (cancelled
+        // before the first token, upstream returned only tool/search events,
+        // dropped connection mid-stream). The backend's `content` field is
+        // required, so saving an empty string 500s the chat-history PATCH.
+        if (!accumulatedContent) {
+          accumulatedContent = "[No response generated. Please try again.]";
+          setMessages((prev) => {
+            const newMessages = [...prev];
+            const lastIdx = newMessages.length - 1;
+            if (lastIdx >= 0 && newMessages[lastIdx].role === "assistant") {
+              newMessages[lastIdx] = {
+                ...newMessages[lastIdx],
+                content: accumulatedContent,
+              };
+            }
+            return newMessages;
+          });
+        }
 
         // Complete background generation notification
         if (backgroundGenIdRef.current) {
@@ -3835,16 +3878,7 @@ export const MultiGenChatbot = ({
             {/* Back Button & Mobile Sidebar Toggle */}
             {handleFullLayout && (
               <div className="absolute top-3 sm:top-4 left-3 sm:left-4 z-50 flex items-center gap-2">
-                {/* Back Button - Icon only on mobile, with text on desktop */}
-                <motion.button
-                  whileHover={{ x: -4, scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={onBack}
-                  className="flex items-center justify-center gap-2 w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2 bg-secondary/95 hover:bg-secondary text-secondary-foreground rounded-xl sm:rounded-full text-sm font-medium transition-colors shadow-xl backdrop-blur-md border border-border/50"
-                >
-                  <ChevronDown className="w-4 h-4 sm:w-4 sm:h-4 rotate-90" />
-                  <span className="hidden sm:inline">Back</span>
-                </motion.button>
+                <BackButton fallbackUrl="/generate" file="ai-chat" className="flex-shrink-0" />
 
                 <button
                   onClick={() => setIsSidebarOpen(true)}

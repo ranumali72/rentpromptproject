@@ -169,12 +169,16 @@ const UploaderAccordion = ({
   </div>
 );
 
-const VideoModelDetails = () => {
-  const [model, setModel] = useState<Model | null>(null);
+const VideoModelDetails = ({
+  initialModel,
+}: {
+  initialModel?: Model | null;
+}) => {
+  const [model, setModel] = useState<Model | null>(initialModel ?? null);
   const [isAdvancedExpanded, setIsAdvancedExpanded] = useState(true);
   const [output, setOutput] = useState<string | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(!initialModel);
   const type = "video";
   const { slug } = useParams();
 
@@ -252,6 +256,7 @@ const VideoModelDetails = () => {
   const isInitialized = useRef(false);
   const currentSlug = useRef(slug);
   const isLoadingData = useRef(false);
+  const usedInitialModel = useRef(false);
 
   // Tab bar active state
   useEffect(() => {
@@ -347,65 +352,83 @@ const VideoModelDetails = () => {
     localStorage.setItem(STORAGE_KEY_FORM, JSON.stringify(dataToSave));
   }, [prompt, modelSettings, STORAGE_KEY_FORM, slug]);
 
+  // Apply defaults/examples derived from a model payload, whether it came
+  // from the server-rendered initialModel or a client-side refetch.
+  const applyFetchedModel = (fetchedModel: Model) => {
+    const initialSettings: Record<string, any> = {};
+    if (Array.isArray(fetchedModel.settings)) {
+      fetchedModel.settings.forEach((setting: any) => {
+        if (!setting.name) return;
+        let defVal;
+        if (setting.type === "boolean") {
+          defVal = setting.defaultValueBoolean;
+        } else if (["string", "select", "text"].includes(setting.type)) {
+          defVal = setting.defaultValueString;
+        } else if (["number", "integer", "float"].includes(setting.type)) {
+          defVal = setting.defaultValue;
+        } else {
+          defVal =
+            setting.defaultValue ??
+            setting.defaultValueString ??
+            setting.defaultValueBoolean;
+        }
+        if (defVal !== undefined) {
+          initialSettings[setting.name] = defVal;
+        }
+      });
+    }
+    setModelSettings((prev) => {
+      return { ...initialSettings, ...prev };
+    });
+
+    const savedData = localStorage.getItem(STORAGE_KEY_FORM);
+    const parsed = savedData ? JSON.parse(savedData) : null;
+    const savedPrompt = parsed?.prompt || "";
+
+    if (fetchedModel?.examples?.length > 0) {
+      const matchingEx = fetchedModel.examples.find(
+        (ex: any) => (ex.prompt || ex.example) === savedPrompt,
+      );
+      if (matchingEx) {
+        setPrompt(matchingEx.prompt || matchingEx.example || "");
+        const outUrl =
+          matchingEx.output?.media?.url ||
+          matchingEx.image ||
+          matchingEx.mediaUrl;
+        if (outUrl) setOutput(outUrl);
+      } else if (!savedPrompt) {
+        const firstEx = fetchedModel.examples[0];
+        setPrompt(firstEx.prompt || firstEx.example || "");
+        const outUrl =
+          firstEx.output?.media?.url || firstEx.image || firstEx.mediaUrl;
+        if (outUrl) setOutput(outUrl);
+      }
+    }
+  };
+
   // Fetch model
   useEffect(() => {
     if (!slug) return;
+
+    // The server already fetched this exact slug for us (see page.tsx) and
+    // handed it down as initialModel, so the first render can skip straight
+    // to processing it instead of re-hitting the backend after hydration.
+    // Subsequent slug changes (client-side navigation) still fetch fresh.
+    if (initialModel && !usedInitialModel.current) {
+      usedInitialModel.current = true;
+      setModel(initialModel);
+      applyFetchedModel(initialModel);
+      setLoading(false);
+      return;
+    }
+
     const fetchModel = async () => {
       setLoading(true);
       try {
         const data = await fetchModelBySlug(slug);
         const fetchedModel = data.data;
         setModel(fetchedModel);
-
-        const initialSettings: Record<string, any> = {};
-        if (Array.isArray(fetchedModel.settings)) {
-          fetchedModel.settings.forEach((setting: any) => {
-            if (!setting.name) return;
-            let defVal;
-            if (setting.type === "boolean") {
-              defVal = setting.defaultValueBoolean;
-            } else if (["string", "select", "text"].includes(setting.type)) {
-              defVal = setting.defaultValueString;
-            } else if (["number", "integer", "float"].includes(setting.type)) {
-              defVal = setting.defaultValue;
-            } else {
-              defVal =
-                setting.defaultValue ??
-                setting.defaultValueString ??
-                setting.defaultValueBoolean;
-            }
-            if (defVal !== undefined) {
-              initialSettings[setting.name] = defVal;
-            }
-          });
-        }
-        setModelSettings((prev) => {
-          return { ...initialSettings, ...prev };
-        });
-
-        const savedData = localStorage.getItem(STORAGE_KEY_FORM);
-        const parsed = savedData ? JSON.parse(savedData) : null;
-        const savedPrompt = parsed?.prompt || "";
-
-        if (fetchedModel?.examples?.length > 0) {
-          const matchingEx = fetchedModel.examples.find(
-            (ex: any) => (ex.prompt || ex.example) === savedPrompt,
-          );
-          if (matchingEx) {
-            setPrompt(matchingEx.prompt || matchingEx.example || "");
-            const outUrl =
-              matchingEx.output?.media?.url ||
-              matchingEx.image ||
-              matchingEx.mediaUrl;
-            if (outUrl) setOutput(outUrl);
-          } else if (!savedPrompt) {
-            const firstEx = fetchedModel.examples[0];
-            setPrompt(firstEx.prompt || firstEx.example || "");
-            const outUrl =
-              firstEx.output?.media?.url || firstEx.image || firstEx.mediaUrl;
-            if (outUrl) setOutput(outUrl);
-          }
-        }
+        applyFetchedModel(fetchedModel);
       } catch (error) {
         console.error("Error fetching model:", error);
       } finally {

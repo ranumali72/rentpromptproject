@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, X, Star, ArrowLeft } from "lucide-react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Star,
+  ArrowLeft,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { calculateRating, safeExternalUrl } from "@/lib/utils";
@@ -82,7 +89,7 @@ const ProductDetailsClient = ({
   const refreshRating = useCallback(async () => {
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/productbyslug/${product.slug}?t=${Date.now()}`
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/productbyslug/${product.slug}?t=${Date.now()}`,
       );
       if (response.ok) {
         const json = await response.json();
@@ -103,9 +110,13 @@ const ProductDetailsClient = ({
     if (!isFullImageOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft") {
-        setSelectedImageIndex((prev) => (prev === 0 ? validUrls.length - 1 : prev - 1));
+        setSelectedImageIndex((prev) =>
+          prev === 0 ? validUrls.length - 1 : prev - 1,
+        );
       } else if (e.key === "ArrowRight") {
-        setSelectedImageIndex((prev) => (prev === validUrls.length - 1 ? 0 : prev + 1));
+        setSelectedImageIndex((prev) =>
+          prev === validUrls.length - 1 ? 0 : prev + 1,
+        );
       } else if (e.key === "Escape") {
         setIsFullImageOpen(false);
       }
@@ -120,7 +131,6 @@ const ProductDetailsClient = ({
     type: "products",
     enabled: !isOwner, // Don't track owner's own views
   });
-
 
   useEffect(() => {
     if (!product.id) return;
@@ -199,7 +209,10 @@ const ProductDetailsClient = ({
           onClick={() => setIsFullImageOpen(false)}
         >
           <button
-            onClick={(e) => { e.stopPropagation(); setIsFullImageOpen(false); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsFullImageOpen(false);
+            }}
             className="absolute top-4 right-4 bg-white/10 hover:bg-white/20 text-white rounded-full p-2 transition-colors z-[110]"
             aria-label="Close full image"
           >
@@ -209,7 +222,12 @@ const ProductDetailsClient = ({
           {validUrls.length > 1 && (
             <button
               className="absolute z-[110] left-4 lg:left-8 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 text-white rounded-full p-2 transition-colors"
-              onClick={(e) => { e.stopPropagation(); setSelectedImageIndex((prev) => (prev === 0 ? validUrls.length - 1 : prev - 1)); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedImageIndex((prev) =>
+                  prev === 0 ? validUrls.length - 1 : prev - 1,
+                );
+              }}
               aria-label="Previous image"
             >
               <ChevronLeft className="w-8 h-8" />
@@ -232,7 +250,12 @@ const ProductDetailsClient = ({
           {validUrls.length > 1 && (
             <button
               className="absolute z-[110] right-4 lg:right-8 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 text-white rounded-full p-2 transition-colors"
-              onClick={(e) => { e.stopPropagation(); setSelectedImageIndex((prev) => (prev === validUrls.length - 1 ? 0 : prev + 1)); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedImageIndex((prev) =>
+                  prev === validUrls.length - 1 ? 0 : prev + 1,
+                );
+              }}
               aria-label="Next image"
             >
               <ChevronRight className="w-8 h-8" />
@@ -272,217 +295,239 @@ const ProductDetailsClient = ({
                       className="py-0 sm:py-1"
                     />
                   </div>
-                  <div className="bg-background rounded-sm overflow-hidden shadow-lg">
-                    <div className="w-full max-w-full mx-auto aspect-[4/3] sm:aspect-square sm:max-w-[380px] sm:max-h-[380px] md:max-w-[440px] md:max-h-[440px] rounded-lg overflow-hidden bg-background shadow-lg">
-                        <ImageSlider
-                          urls={validUrls}
-                          selectedIndex={selectedImageIndex}
-                          onImageClick={(index) => {
-                            setSelectedImageIndex(index);
-                          }}
-                        />
-                      </div>
+                  <div className="bg-transparent rounded-lg overflow-hidden">
+                    <div className="w-full max-w-full mx-auto aspect-square sm:max-w-[380px] sm:max-h-[380px] md:max-w-[440px] md:max-h-[440px] rounded-lg overflow-hidden bg-transparent">
+                      <ImageSlider
+                        urls={validUrls}
+                        selectedIndex={selectedImageIndex}
+                        showBlurBackground={false}
+                        onImageClick={(index) => {
+                          setSelectedImageIndex(index);
+                        }}
+                      />
                     </div>
-
-                    {validUrls.length > 1 && (
-                      <div className="flex flex-wrap gap-3 justify-start items-center mt-2">
-                        {validUrls.slice(0, 5).map((url, i) => (
-                          <div
-                            key={i}
-                            // type="button"
-                            onClick={() => setSelectedImageIndex(i)}
-                            className={`w-16 h-16 shrink-0 bg-accent rounded overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 ${
-                              selectedImageIndex === i
-                                ? "ring-2 ring-primary/20"
-                                : ""
-                            }`}
-                          >
-                            <Image
-                              src={url}
-                              width={64}
-                              height={64}
-                              alt={`Product image ${i + 1}`}
-                              className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    )}
                   </div>
 
-                  <div className="lg:w-1/2 w-full space-y-3 sm:space-y-6">
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                      <div className="flex-1">
-                        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 sm:mb-2 text-[hsl(var(--card-foreground))]">
-                          {capitalizeFirstLetter(product?.name)}
-                        </h2>
-                        <div className="mt-1 flex flex-col items-start gap-3 sm:mt-0 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4 sm:gap-y-2">
-                          <div className="flex flex-row flex-wrap items-center gap-x-3 gap-y-1.5 sm:gap-4 min-w-0">
-                            <div className="flex items-center gap-2">
-                              <div className="rounded-full w-8 h-8 overflow-hidden">
-                                <Image
-                                  src={userImage ?? "/png/avatar/2.png"}
-                                  alt="owner"
-                                  width={32}
-                                  height={32}
-                                  className="w-full h-full object-cover"
-                                />
-                              </div>
-                              <Link
-                                href={`/users/${userName}`}
-                                className="text-muted-foreground hover:text-foreground transition-colors"
-                              >
-                                {userName ? userName : "Anonymous"}
-                              </Link>
-                            </div>
-                            <div className="flex items-center gap-1 text-green-500">
-                              <CheckCircleIcon className="h-5 w-5" />
-                              <span className="text-sm">Verified</span>
-                            </div>
-                            {ratingInfo.rating && ratingInfo.rating > 0 && (
-                              <div className="flex items-center gap-1 text-sm text-white">
-                                <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                                <span className="font-semibold">{ratingInfo.rating.toFixed(1)}</span>
-                              </div>
-                            )}
-                          </div>
+                  {validUrls.length > 1 && (
+                    <div className="flex flex-wrap gap-3 justify-start items-center mt-2">
+                      {validUrls.slice(0, 5).map((url, i) => (
+                        <div
+                          key={i}
+                          // type="button"
+                          onClick={() => setSelectedImageIndex(i)}
+                          className={`w-16 h-16 shrink-0 bg-accent rounded overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 ${
+                            selectedImageIndex === i
+                              ? "ring-2 ring-primary/20"
+                              : ""
+                          }`}
+                        >
+                          <Image
+                            src={url}
+                            width={64}
+                            height={64}
+                            alt={`Product image ${i + 1}`}
+                            className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
-                          <div
-                            className="hidden md:block px-3 py-1 bg-accent text-accent-foreground rounded-full text-xs sm:text-sm font-medium w-fit max-w-full sm:max-w-[260px] leading-tight shrink-0 text-center truncate"
-                            title={primaryCategory}
-                          >
-                            {primaryCategory}
+                <div className="lg:w-1/2 w-full space-y-3 sm:space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div className="flex-1">
+                      <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 sm:mb-2 text-[hsl(var(--card-foreground))]">
+                        {capitalizeFirstLetter(product?.name)}
+                      </h2>
+                      <div className="mt-1 flex flex-col items-start gap-3 sm:mt-0 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4 sm:gap-y-2">
+                        <div className="flex flex-row flex-wrap items-center gap-x-3 gap-y-1.5 sm:gap-4 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <div className="rounded-full w-8 h-8 overflow-hidden">
+                              <Image
+                                src={userImage ?? "/png/avatar/2.png"}
+                                alt="owner"
+                                width={32}
+                                height={32}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                            <Link
+                              href={`/users/${userName}`}
+                              className="text-muted-foreground hover:text-foreground transition-colors"
+                            >
+                              {userName ? userName : "Anonymous"}
+                            </Link>
                           </div>
+                          <div className="flex items-center gap-1 text-green-500">
+                            <CheckCircleIcon className="h-5 w-5" />
+                            <span className="text-sm">Verified</span>
+                          </div>
+                          {ratingInfo.rating && ratingInfo.rating > 0 && (
+                            <div className="flex items-center gap-1 text-sm text-white">
+                              <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                              <span className="font-semibold">
+                                {ratingInfo.rating.toFixed(1)}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div
+                          className="hidden md:block px-3 py-1 bg-accent text-accent-foreground rounded-full text-xs sm:text-sm font-medium w-fit max-w-full sm:max-w-[260px] leading-tight shrink-0 text-center truncate"
+                          title={primaryCategory}
+                        >
+                          {primaryCategory}
                         </div>
                       </div>
                     </div>
+                  </div>
 
-                    <div className="space-y-2 sm:space-y-4 my-0">
-                      {/* Price + Like/Share row */}
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-1.5">
-                          {typeof product?.discountedPrice === 'number' && product.discountedPrice >= 0 && product.discountedPrice < (product.price || 0) ? (
-                            <div className="flex items-end gap-3">
-                              <div className="flex items-center gap-1.5">
-                                <span className="text-4xl font-bold text-white leading-none">
-                                  {product.discountedPrice === 0 ? "FREE" : isGuest ? formatGuestPrice(product.discountedPrice, guestCurrency) : `${product.discountedPrice}`}
-                                </span>
-                                {product.discountedPrice > 0 && !isGuest && (
-                                  <Image
-                                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                    alt="Coin"
-                                    width={30}
-                                    height={30}
-                                  />
-                                )}
-                              </div>
-                              <div className="flex items-center gap-1.5">
-                                <span className="text-xl text-muted-foreground font-normal line-through opacity-70 leading-none mb-1">
-                                  {isGuest ? formatGuestPrice(product.price, guestCurrency) : product.price}
-                                </span>
-                                {!isGuest && (
-                                  <Image
-                                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                    alt="Coin"
-                                    width={20}
-                                    height={20}
-                                    className="opacity-50 mb-1"
-                                  />
-                                )}
-                              </div>
-                            </div>
-                          ) : (
+                  <div className="space-y-2 sm:space-y-4 my-0">
+                    {/* Price + Like/Share row */}
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-1.5">
+                        {typeof product?.discountedPrice === "number" &&
+                        product.discountedPrice >= 0 &&
+                        product.discountedPrice < (product.price || 0) ? (
+                          <div className="flex items-end gap-3">
                             <div className="flex items-center gap-1.5">
                               <span className="text-4xl font-bold text-white leading-none">
-                                {Number(product?.price ?? 0) === 0
+                                {product.discountedPrice === 0
                                   ? "FREE"
-                                  : isGuest ? formatGuestPrice(product.price, guestCurrency) : `${product.price}`}
+                                  : isGuest
+                                    ? formatGuestPrice(
+                                        product.discountedPrice,
+                                        guestCurrency,
+                                      )
+                                    : `${product.discountedPrice}`}
                               </span>
-                              {Number(product?.price ?? 0) > 0 && !isGuest && (
+                              {product.discountedPrice > 0 && !isGuest && (
                                 <Image
                                   src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                                   alt="Coin"
-                                  width={32}
-                                  height={32}
+                                  width={30}
+                                  height={30}
                                 />
                               )}
                             </div>
-                          )}
-                          {/* Desktop: inline Buy Now next to price (unchanged) */}
-                          <div className="hidden sm:block max-w-xs ml-2">
-                            <BuyNowProductWrapper
-                              product={product}
-                              user={user}
-                              size="sm"
-                            />
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-xl text-muted-foreground font-normal line-through opacity-70 leading-none mb-1">
+                                {isGuest
+                                  ? formatGuestPrice(
+                                      product.price,
+                                      guestCurrency,
+                                    )
+                                  : product.price}
+                              </span>
+                              {!isGuest && (
+                                <Image
+                                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                  alt="Coin"
+                                  width={20}
+                                  height={20}
+                                  className="opacity-50 mb-1"
+                                />
+                              )}
+                            </div>
                           </div>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <ProductLikeButton
-                            productId={product.id}
-                            initialLikes={likeCount}
-                            isInitiallyLiked={isLiked}
-                            userId={user?.id ?? null}
-                            onLikeChange={handleLikeChange}
+                        ) : (
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-4xl font-bold text-white leading-none">
+                              {Number(product?.price ?? 0) === 0
+                                ? "FREE"
+                                : isGuest
+                                  ? formatGuestPrice(
+                                      product.price,
+                                      guestCurrency,
+                                    )
+                                  : `${product.price}`}
+                            </span>
+                            {Number(product?.price ?? 0) > 0 && !isGuest && (
+                              <Image
+                                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                alt="Coin"
+                                width={32}
+                                height={32}
+                              />
+                            )}
+                          </div>
+                        )}
+                        {/* Desktop: inline Buy Now next to price (unchanged) */}
+                        <div className="hidden sm:block max-w-xs ml-2">
+                          <BuyNowProductWrapper
+                            product={product}
+                            user={user}
+                            size="sm"
                           />
-                          <ProductShareButton
-                            productName={product?.name}
-                            productUrl={`${process.env.NEXT_PUBLIC_SERVER_URL}/product/${product?.slug}`}
-                            productImage={validUrls[0]}
-                          />
-                          {/* <ProductWishlistButton productId={product.id} userId={user?.id ?? null} /> */}
                         </div>
                       </div>
 
-                      {/* Mobile only: prominent full-width Buy Now, easy to tap */}
-                      <div className="sm:hidden">
-                        <BuyNowProductWrapper
-                          product={product}
-                          user={user}
-                          size="xl"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Signup credits text - below price and button */}
-                    {!user && (
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm text-green-500 font-semibold">
-                          Free
-                        </span>
-                        <span className="text-base text-white font-bold animate-pulse">
-                          10
-                        </span>
-                        <Image
-                          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                          alt="Joules"
-                          width={18}
-                          height={18}
-                          className="animate-bounce"
-                        />
-                        <span className="text-sm text-green-500 font-semibold">
-                          with Signup
-                        </span>
-                      </div>
-                    )}
-
-                    {/* Star Rating - inline in hero like AI App */}
-                    <div className="flex flex-col gap-3">
                       <div className="flex items-center gap-2">
-                        <StarRating
-                          user={user}
-                          productId={product?.id}
-                          initialRating={initialUserRating}
-                          onRatingSubmit={refreshRating}
+                        <ProductLikeButton
+                          productId={product.id}
+                          initialLikes={likeCount}
+                          isInitiallyLiked={isLiked}
+                          userId={user?.id ?? null}
+                          onLikeChange={handleLikeChange}
                         />
-                        <span className="text-sm text-muted-foreground">
-                          {user ? "Rate this product" : "Login to rate"}
-                        </span>
+                        <ProductShareButton
+                          productName={product?.name}
+                          productUrl={`${process.env.NEXT_PUBLIC_SERVER_URL}/product/${product?.slug}`}
+                          productImage={validUrls[0]}
+                        />
+                        {/* <ProductWishlistButton productId={product.id} userId={user?.id ?? null} /> */}
                       </div>
                     </div>
 
-                    {/* <div className="hidden sm:flex flex items-center justify-between">
+                    {/* Mobile only: prominent full-width Buy Now, easy to tap */}
+                    <div className="sm:hidden">
+                      <BuyNowProductWrapper
+                        product={product}
+                        user={user}
+                        size="xl"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Signup credits text - below price and button */}
+                  {!user && (
+                    <div className="flex items-center gap-1">
+                      <span className="text-sm text-green-500 font-semibold">
+                        Free
+                      </span>
+                      <span className="text-base text-white font-bold animate-pulse">
+                        10
+                      </span>
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                        alt="Joules"
+                        width={18}
+                        height={18}
+                        className="animate-bounce"
+                      />
+                      <span className="text-sm text-green-500 font-semibold">
+                        with Signup
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Star Rating - inline in hero like AI App */}
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-center gap-2">
+                      <StarRating
+                        user={user}
+                        productId={product?.id}
+                        initialRating={initialUserRating}
+                        onRatingSubmit={refreshRating}
+                      />
+                      <span className="text-sm text-muted-foreground">
+                        {user ? "Rate this product" : "Login to rate"}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* <div className="hidden sm:flex flex items-center justify-between">
                     
                       {!isOwner && (
                         <div className="hidden sm:block pt-2 max-w-xs">
@@ -509,40 +554,49 @@ const ProductDetailsClient = ({
                       </div>
                     </div> */}
 
-                    <div className="space-y-2 rounded-xl border border-border/60 bg-background/40 p-3 sm:border-0 sm:bg-transparent sm:p-0">
-                      <h3 className="font-semibold text-foreground text-lg sm:text-xl">
-                        What&apos;s included:
-                      </h3>
-                      <ul className="space-y-2 text-muted-foreground">
-                        {Array.isArray(productAny?.whatsInside) && productAny.whatsInside.some((i: any) => i?.item) ? (
-                          (productAny.whatsInside as { item?: string; id?: string }[])
-                            .filter((i) => i?.item)
-                            .map((entry, idx) => (
-                              <li key={entry.id ?? idx} className="flex items-center gap-2">
-                                <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
-                                <span>{entry.item}</span>
-                              </li>
-                            ))
-                        ) : (
-                          <>
-                            <li className="flex items-center gap-2">
+                  <div className="space-y-2 rounded-xl border border-border/60 bg-background/40 p-3 sm:border-0 sm:bg-transparent sm:p-0">
+                    <h3 className="font-semibold text-foreground text-lg sm:text-xl">
+                      What&apos;s included:
+                    </h3>
+                    <ul className="space-y-2 text-muted-foreground">
+                      {Array.isArray(productAny?.whatsInside) &&
+                      productAny.whatsInside.some((i: any) => i?.item) ? (
+                        (
+                          productAny.whatsInside as {
+                            item?: string;
+                            id?: string;
+                          }[]
+                        )
+                          .filter((i) => i?.item)
+                          .map((entry, idx) => (
+                            <li
+                              key={entry.id ?? idx}
+                              className="flex items-center gap-2"
+                            >
                               <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
-                              <span>Full access to all features</span>
+                              <span>{entry.item}</span>
                             </li>
-                            <li className="flex items-center gap-2">
-                              <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
-                              <span>Lifetime updates</span>
-                            </li>
-                            <li className="flex items-center gap-2">
-                              <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
-                              <span>24/7 support</span>
-                            </li>
-                          </>
-                        )}
-                      </ul>
-                    </div>
+                          ))
+                      ) : (
+                        <>
+                          <li className="flex items-center gap-2">
+                            <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
+                            <span>Full access to all features</span>
+                          </li>
+                          <li className="flex items-center gap-2">
+                            <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
+                            <span>Lifetime updates</span>
+                          </li>
+                          <li className="flex items-center gap-2">
+                            <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
+                            <span>24/7 support</span>
+                          </li>
+                        </>
+                      )}
+                    </ul>
                   </div>
                 </div>
+              </div>
             </div>
           </div>
 
@@ -583,77 +637,90 @@ const ProductDetailsClient = ({
                 <div className="hidden lg:block bg-card rounded-lg border border-border p-6 sticky top-6 shadow-lg hover:shadow-xl transition-shadow">
                   <div className="text-center space-y-4">
                     <div className="text-2xl sm:text-3xl font-bold text-white">
-                        {typeof product?.discountedPrice === 'number' && product.discountedPrice >= 0 && product.discountedPrice < (product.price || 0) ? (
-                          <div className="flex items-center justify-center gap-3">
-                            {product.discountedPrice === 0 ? (
-                              <div>FREE</div>
-                            ) : (
-                              <div className="flex items-center justify-center gap-1">
-                                <span>{isGuest ? formatGuestPrice(product.discountedPrice, guestCurrency) : product.discountedPrice}</span>
-                                {!isGuest && (
-                                  <Image
-                                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                    alt="Coin"
-                                    width={25}
-                                    height={25}
-                                  />
-                                )}
-                              </div>
-                            )}
+                      {typeof product?.discountedPrice === "number" &&
+                      product.discountedPrice >= 0 &&
+                      product.discountedPrice < (product.price || 0) ? (
+                        <div className="flex items-center justify-center gap-3">
+                          {product.discountedPrice === 0 ? (
+                            <div>FREE</div>
+                          ) : (
                             <div className="flex items-center justify-center gap-1">
-                              <span className="text-lg text-muted-foreground font-normal line-through opacity-70">
-                                {isGuest ? formatGuestPrice(product.price, guestCurrency) : product.price}
+                              <span>
+                                {isGuest
+                                  ? formatGuestPrice(
+                                      product.discountedPrice,
+                                      guestCurrency,
+                                    )
+                                  : product.discountedPrice}
                               </span>
                               {!isGuest && (
                                 <Image
                                   src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                                   alt="Coin"
-                                  width={18}
-                                  height={18}
-                                  className="opacity-50"
+                                  width={25}
+                                  height={25}
                                 />
                               )}
                             </div>
-                          </div>
-                        ) : product?.price === 0 ? (
-                          <div>FREE</div>
-                        ) : isGuest ? (
-                          <div>{formatGuestPrice(product.price, guestCurrency)}</div>
-                        ) : (
+                          )}
                           <div className="flex items-center justify-center gap-1">
-                            <span>{product.price}</span>
-                            <Image
-                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                              alt="Coin"
-                              width={25}
-                              height={25}
-                            />
+                            <span className="text-lg text-muted-foreground font-normal line-through opacity-70">
+                              {isGuest
+                                ? formatGuestPrice(product.price, guestCurrency)
+                                : product.price}
+                            </span>
+                            {!isGuest && (
+                              <Image
+                                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                alt="Coin"
+                                width={18}
+                                height={18}
+                                className="opacity-50"
+                              />
+                            )}
                           </div>
-                        )}
-                        <BuyNowProductWrapper
-                          product={product}
-                          user={user}
-                          size="fit"
-                        />
-                      </div>
+                        </div>
+                      ) : product?.price === 0 ? (
+                        <div>FREE</div>
+                      ) : isGuest ? (
+                        <div>
+                          {formatGuestPrice(product.price, guestCurrency)}
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-center gap-1">
+                          <span>{product.price}</span>
+                          <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                            alt="Coin"
+                            width={25}
+                            height={25}
+                          />
+                        </div>
+                      )}
+                      <BuyNowProductWrapper
+                        product={product}
+                        user={user}
+                        size="fit"
+                      />
+                    </div>
 
-                      <div className="text-sm text-start text-muted-foreground space-y-1">
-                        <p className="flex gap-2">
-                          <Check className="h-4 w-4 text-green-500" />
-                          Instant access after purchase
-                        </p>
-                        {/* Must match /refundpolicy: support, not a refund promise. */}
-                        <p className="flex gap-2">
-                          <Check className="h-4 w-4 text-green-500" />
-                          Support for purchase issues
-                        </p>
-                        <p className="flex gap-2">
-                          <Check className="h-4 w-4 text-green-500" />
-                          Lifetime updates included
-                        </p>
-                      </div>
+                    <div className="text-sm text-start text-muted-foreground space-y-1">
+                      <p className="flex gap-2">
+                        <Check className="h-4 w-4 text-green-500" />
+                        Instant access after purchase
+                      </p>
+                      {/* Must match /refundpolicy: support, not a refund promise. */}
+                      <p className="flex gap-2">
+                        <Check className="h-4 w-4 text-green-500" />
+                        Support for purchase issues
+                      </p>
+                      <p className="flex gap-2">
+                        <Check className="h-4 w-4 text-green-500" />
+                        Lifetime updates included
+                      </p>
                     </div>
                   </div>
+                </div>
                 {/* Product Info */}
                 <div className="bg-card rounded-lg border border-border p-6 shadow-lg hover:shadow-xl transition-shadow">
                   {/* Stays h3: globals.css resizes h2 on mobile. Outline is valid. */}
@@ -691,7 +758,10 @@ const ProductDetailsClient = ({
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Created:</span>
                       {/* Server/client render instants differ slightly, so a boundary-adjacent time string can legitimately mismatch — harmless. */}
-                      <span className="text-foreground" suppressHydrationWarning>
+                      <span
+                        className="text-foreground"
+                        suppressHydrationWarning
+                      >
                         {getRelativeTime(createdAt)}
                       </span>
                     </div>

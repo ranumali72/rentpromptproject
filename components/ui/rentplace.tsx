@@ -719,6 +719,43 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
     });
   }, []);
 
+  // Lock the page behind the mobile filter sheet so scrolling inside it doesn't
+  // also scroll the marketplace grid underneath. `overflow: hidden` alone
+  // doesn't stop touch/rubber-band scrolling on mobile Safari/Chrome, so the
+  // body is taken out of the document flow entirely and its scroll position
+  // is restored on close.
+  useEffect(() => {
+    if (!showMobileFilters) return;
+
+    const scrollY = window.scrollY;
+    const { body } = document;
+    const previousStyle = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+      overflow: body.style.overflow,
+    };
+
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
+
+    return () => {
+      body.style.position = previousStyle.position;
+      body.style.top = previousStyle.top;
+      body.style.left = previousStyle.left;
+      body.style.right = previousStyle.right;
+      body.style.width = previousStyle.width;
+      body.style.overflow = previousStyle.overflow;
+      window.scrollTo(0, scrollY);
+    };
+  }, [showMobileFilters]);
+
   useEffect(() => {
     let ticking = false;
 
@@ -1561,12 +1598,21 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                 <Filter className="w-3.5 h-3.5 text-foreground/40" />
                 <span className="text-[10px] font-black tracking-[0.2em] text-foreground/40 uppercase">Filters</span>
               </div>
-                <button 
+              <div className="flex items-center gap-3">
+                <button
                   onClick={handleClearFilters}
                   className="text-[11px] font-bold text-foreground/90 hover:text-foreground transition-colors tracking-widest uppercase"
                 >
                   Reset
                 </button>
+                <button
+                  onClick={() => setShowFilters(false)}
+                  className="p-1 -m-1 rounded-full hover:bg-foreground/5 text-foreground/40 hover:text-foreground/70 transition-colors"
+                  aria-label="Close filters"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
             {isFilterOptionsLoaded ? (
               <FilterComponent
@@ -1597,9 +1643,10 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
       `}} />
 
       {showMobileFilters && (
-        <div 
-          className="fixed inset-0 z-[110] block lg:hidden bg-black/60 transition-opacity duration-300"
+        <div
+          className="fixed inset-0 z-[110] block lg:hidden bg-black/60 transition-opacity duration-300 overscroll-contain"
           onClick={() => setShowMobileFilters(false)}
+          onTouchMove={(e) => e.preventDefault()}
         >
           <div 
             className="absolute bottom-0 left-0 right-0 bg-sidebar rounded-t-[32px] shadow-2xl flex flex-col max-h-[65vh] animate-in slide-in-from-bottom duration-300 ease-out"
@@ -1630,7 +1677,10 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
             </div>
 
             {/* Drawer Content */}
-            <div className="flex-1 overflow-y-auto p-6 mobile-no-scrollbar">
+            <div
+              className="flex-1 overflow-y-auto p-6 mobile-no-scrollbar overscroll-contain"
+              onTouchMove={(e) => e.stopPropagation()}
+            >
               {isFilterOptionsLoaded ? (
                 <FilterComponent
                   sections={filters}
@@ -1943,6 +1993,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "bundles" })}
+                  compactPriceBadge={true}
                 />
 
                 <ProductReelExplore
@@ -1956,6 +2007,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "code" })}
+                  compactPriceBadge={true}
                 />
 
                 <ProductReelExplore
@@ -1969,6 +2021,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "courses" })}
+                  compactPriceBadge={true}
                 />
 
                 <ProductReelExplore
@@ -1982,6 +2035,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "ebook" })}
+                  compactPriceBadge={true}
                 />
 
                 <ProductReelExplore
@@ -1995,6 +2049,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "other" })}
+                  compactPriceBadge={true}
                 />
               </div>
             ) : tab === "ai-apps" ? (
@@ -2099,6 +2154,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   title={currentProductTitle}
                   user={user}
                   component="marketplace"
+                  compactPriceBadge={tab === "bundles"}
                 />
               </div>
             )}

@@ -132,7 +132,12 @@ export const UserProvider: React.FC<{
   const isOnboarding = pathname?.startsWith("/onboarding");
 
   const hasRecordedLogin = useRef(false);
+  const hasEvaluatedVerificationModal = useRef(false);
   const hasRequestedCookieUpgrade = useRef(false);
+  const [loginCheckResult, setLoginCheckResult] = useState<{
+    isFirstLoginToday: boolean;
+    authProvider: string;
+  } | null>(null);
   // The SSR seed as it was decoded from the cookie — used to detect a token
   // that predates the profileImageUrl JWT claim so we can upgrade it in place.
   const seedUserRef = useRef<User | null>(initialUser);
@@ -146,6 +151,7 @@ export const UserProvider: React.FC<{
   const {
     data,
     isLoading,
+    isPlaceholderData,
     error,
     isError,
     refetch,
@@ -264,9 +270,12 @@ export const UserProvider: React.FC<{
   }, [data, forceLogoutBlocked]);
 
   /**
-   * Login tracking + verification modal logic.
+   * Login tracking.
    * sessionStorage persists across page refreshes within the same tab but clears
    * when the tab is closed — so we only call record-login once per tab session.
+   * This only records the login and stashes the result; it deliberately does
+   * NOT decide whether to show the verification modal, since `user` here may
+   * still be the JWT-seeded placeholder (which has no `isVerified` claim).
    */
   useEffect(() => {
     const userId = (user as any)?.id;
@@ -283,16 +292,36 @@ export const UserProvider: React.FC<{
 
     recordLoginAndCheck(serverUrl).then((result) => {
       if (!result) return;
-
-      const { isFirstLoginToday, authProvider } = result;
-      const isVerified = (user as any)?.isVerified;
-      const isEmailUser = !authProvider || authProvider === "email";
-
-      if (isFirstLoginToday && !isVerified && isEmailUser) {
-        setShowVerificationModal(true);
-      }
+      setLoginCheckResult(result);
     });
   }, [(user as any)?.id]);
+
+  /**
+   * Verification modal decision — split out from the recording effect above
+   * so it only evaluates `isVerified` once the REAL /meapi data has landed
+   * (isPlaceholderData: false). The seed user decoded straight from the JWT
+   * cookie has no `isVerified` claim, so checking it against the placeholder
+   * always read `undefined` and showed the modal for already-verified users
+   * on their first login of the day.
+   */
+  useEffect(() => {
+    if (!loginCheckResult) return;
+    if (isPlaceholderData) return;
+    if (hasEvaluatedVerificationModal.current) return;
+
+    const userId = (user as any)?.id;
+    if (!userId) return;
+
+    hasEvaluatedVerificationModal.current = true;
+
+    const { isFirstLoginToday, authProvider } = loginCheckResult;
+    const isVerified = (user as any)?.isVerified;
+    const isEmailUser = !authProvider || authProvider === "email";
+
+    if (isFirstLoginToday && !isVerified && isEmailUser) {
+      setShowVerificationModal(true);
+    }
+  }, [loginCheckResult, isPlaceholderData, user]);
 
   // Explicit re-fetch (post-login, post-profile-edit, etc). Deduped by React
   // Query: if a refetch for this query is already in flight, callers share

@@ -83,6 +83,7 @@ interface GlobalCardProps {
   buybtn?: Boolean;
   productUserId?: any;
   productCard?: boolean;
+  compactPriceBadge?: boolean;
   // Callbacks
   onLikeClick?: (id: string) => void;
   onLikeChange?: (newCount: number, isLiked: boolean) => void;
@@ -210,6 +211,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   buybtn,
   profilecard,
   productCard,
+  compactPriceBadge = false,
   footerClass,
   hideActionButton = false,
   showDateInFooter = false,
@@ -254,7 +256,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
   const resolvedPrice = sanitizeNumeric(price);
   const resolvedDiscountedPrice = sanitizeNumeric(discountedPrice);
-  const effectivePrice = resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice ? resolvedDiscountedPrice : resolvedPrice;
+  const effectivePrice =
+    resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice
+      ? resolvedDiscountedPrice
+      : resolvedPrice;
   const resolvedTotalCost = sanitizeNumeric(totalCost);
   const finalPrice = isAIApp
     ? resolvedTotalCost + effectivePrice
@@ -338,7 +343,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
 
     // Optimistically update the UI states immediately
     const optimisticIsLiked = !previousIsLiked;
-    const optimisticLikeCount = Math.max(0, previousLikeCount + (optimisticIsLiked ? 1 : -1));
+    const optimisticLikeCount = Math.max(
+      0,
+      previousLikeCount + (optimisticIsLiked ? 1 : -1),
+    );
 
     setIsLiked(optimisticIsLiked);
     setLikeCount(optimisticLikeCount);
@@ -354,11 +362,11 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       const endpoint = isBlog
         ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/likes/${id}`
         : isProduct
-        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/likes/${id}`
-        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${
-            rentproductId || id
-          }`;
-      const method = (isBlog || isProduct) ? "PATCH" : "GET";
+          ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/likes/${id}`
+          : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rappsLikes/${
+              rentproductId || id
+            }`;
+      const method = isBlog || isProduct ? "PATCH" : "GET";
       const result = await fetch(endpoint, {
         method: method,
         headers: {
@@ -601,7 +609,11 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
-        <Link href={href} className="block" prefetch={hasPrefetchIntent ? true : undefined}>
+        <Link
+          href={href}
+          className="block"
+          prefetch={hasPrefetchIntent ? true : undefined}
+        >
           {/* Image Container - 75% of card height */}
           <Card
             key={id}
@@ -752,7 +764,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     src={currentImage || "./placeholder.svg"}
                     alt={name}
                     fill
-                    className={cn("z-10", isProduct ? "object-contain" : "object-fill")}
+                    className={cn(
+                      "z-10",
+                      isProduct ? "object-contain" : "object-fill",
+                    )}
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   />
                 </>
@@ -805,11 +820,14 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       "backdrop-blur-sm hover:bg-black/80 bg-black/60 border border-white/10 shadow-sm",
                       isLiked ? "text-red-500" : "text-white",
                       loading && "opacity-50 cursor-not-allowed",
-                      (likeCount === 0) ? "p-1.5 gap-0" : "gap-1.5 px-2.5 py-1"
+                      likeCount === 0 ? "p-1.5 gap-0" : "gap-1.5 px-2.5 py-1",
                     )}
                   >
                     <Heart
-                      className={cn("w-3.5 h-3.5 transition-all duration-200", isLiked && "fill-red-500 text-red-500")}
+                      className={cn(
+                        "w-3.5 h-3.5 transition-all duration-200",
+                        isLiked && "fill-red-500 text-red-500",
+                      )}
                     />
                     {likeCount > 0 && (
                       <span className="font-medium text-white text-xs tabular-nums">
@@ -876,10 +894,10 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     showFeaturedBadge && isFeatured
                       ? "top-11 left-2"
                       : productCard
-                      ? "top-2 left-2"
-                      : profilecard
-                      ? "top-8 left-7 md:top-2 md:left-2"
-                      : "top-4 left-4 sm:top-2 sm:left-2"
+                        ? "top-2 left-2"
+                        : profilecard
+                          ? "top-8 left-7 md:top-2 md:left-2"
+                          : "top-4 left-4 sm:top-2 sm:left-2"
                   }`}
                   variant="secondary"
                 >
@@ -922,44 +940,57 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   {showCostInfo ? (
                     <>
                       <Badge
-                        className="px-4 py-1.5 border-1 text-sm font-medium shadow-sm"
+                        className={cn(
+                          "py-1.5 border-1 text-sm font-medium shadow-sm whitespace-nowrap",
+                          compactPriceBadge ? "p-2" : "px-4",
+                        )}
                         variant="secondary"
                       >
                         {finalPrice === 0 ? (
-                            <span className="text-green-200 mr-1">Free</span>
-                          ) : isWorkshop || rupee ? (
-                            <span className="inline-flex items-center gap-1 rounded text-sm font-bold text-white">
-                              ₹{finalPrice}
-                              {resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice && (
-                                <span className="line-through text-muted-foreground font-normal ml-1 text-xs opacity-70">₹{resolvedPrice}</span>
+                          <span className="text-green-200 mr-1">Free</span>
+                        ) : isWorkshop || rupee ? (
+                          <span className="inline-flex items-center gap-1 rounded text-sm font-bold text-white">
+                            ₹{finalPrice}
+                            {resolvedDiscountedPrice > 0 &&
+                              resolvedDiscountedPrice < resolvedPrice && (
+                                <span className="line-through text-muted-foreground font-normal ml-1 text-xs opacity-70">
+                                  ₹{resolvedPrice}
+                                </span>
                               )}
+                          </span>
+                        ) : isGuest && guestCurrency ? (
+                          <span className="inline-flex justify-center items-center gap-1.5 rounded text-sm font-bold text-white">
+                            <span>
+                              {formatGuestPrice(finalPrice, guestCurrency)}
                             </span>
-                          ) : isGuest && guestCurrency ? (
-                            <span className="inline-flex justify-center items-center gap-1.5 rounded text-sm font-bold text-white">
-                              <span>{formatGuestPrice(finalPrice, guestCurrency)}</span>
-                              {resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice && (
+                            {resolvedDiscountedPrice > 0 &&
+                              resolvedDiscountedPrice < resolvedPrice && (
                                 <span className="line-through text-muted-foreground font-normal text-xs opacity-70">
-                                  {formatGuestPrice(resolvedPrice, guestCurrency)}
+                                  {formatGuestPrice(
+                                    resolvedPrice,
+                                    guestCurrency,
+                                  )}
                                 </span>
                               )}
-                            </span>
-                          ) : (
-                            <span className="inline-flex justify-center items-center gap-1.5 rounded text-sm font-bold text-white">
-                              <span className="inline-flex items-center gap-1">
-                                <span>
-                                  {finalPrice % 1 !== 0 &&
-                                  finalPrice.toString().split(".")[1]?.length > 5
-                                    ? finalPrice.toFixed(5)
-                                    : finalPrice}
-                                </span>
-                                <Image
-                                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                                  alt="Coin"
-                                  width={14}
-                                  height={14}
-                                />
+                          </span>
+                        ) : (
+                          <span className="inline-flex justify-center items-center gap-1.5 rounded text-sm font-bold text-white">
+                            <span className="inline-flex items-center gap-1">
+                              <span>
+                                {finalPrice % 1 !== 0 &&
+                                finalPrice.toString().split(".")[1]?.length > 5
+                                  ? finalPrice.toFixed(5)
+                                  : finalPrice}
                               </span>
-                              {resolvedDiscountedPrice > 0 && resolvedDiscountedPrice < resolvedPrice && (
+                              <Image
+                                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                                alt="Coin"
+                                width={14}
+                                height={14}
+                              />
+                            </span>
+                            {resolvedDiscountedPrice > 0 &&
+                              resolvedDiscountedPrice < resolvedPrice && (
                                 <span className="inline-flex items-center gap-1">
                                   <span className="line-through text-muted-foreground font-normal text-xs opacity-70">
                                     {resolvedPrice}
@@ -973,8 +1004,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                                   />
                                 </span>
                               )}
-                            </span>
-                          )}
+                          </span>
+                        )}
                       </Badge>
                     </>
                   ) : (
@@ -1006,7 +1037,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       <>
                         {productUserId && productUserId === activeUser?.id ? (
                           <Badge
-                            className="px-3 py-1 text-sm font-medium shadow-sm rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90"
+                            className="px-2 py-1 text-sm font-medium shadow-sm rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90"
                             variant="default"
                           >
                             <span className="text-ring mr-1">
@@ -1018,9 +1049,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                             {/* <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> */}
                           </Badge>
                         ) : (
-                          <div onClick={(e) => e.stopPropagation()}>
+                          <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
                             <Badge
-                              className="px-3 py-1 text-sm font-semibold shadow-sm rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90"
+                              className="px-2 py-1 text-sm font-semibold whitespace-nowrap shadow-sm rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90"
                               variant="default"
                             >
                               <span className="text-ring mr-1">

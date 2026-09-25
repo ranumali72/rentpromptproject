@@ -53,7 +53,7 @@ export default async function Page({ params }: Props) {
   return (
     <>
       {data?.data && <ModelSchema model={data.data} type="audio" />}
-      <AudioModelDetails />
+      <AudioModelDetails initialModel={data?.data ?? null} />
     </>
   );
 }

@@ -725,6 +725,10 @@ export default function CreateAiAppForm() {
           image: null,
           video: null,
           imageString: [],
+          images: (formData.images || []).map((img: any) => ({
+            image: img?.image,
+            status: img?.status,
+          })),
         }),
       );
       localStorage.setItem(STEP_KEY, step.toString());

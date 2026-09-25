@@ -1,8 +1,7 @@
 import React from 'react'
-import { cookies } from 'next/headers'
 import dynamic from 'next/dynamic'
 import { Metadata } from 'next'
-import { getServerSideUser } from '@/lib/payload-utils'
+import fetchUser from '../marketplace/fetchUser'
 import { fetchSeoData } from '@/services/seo/fetchSeoData'
 import { jsonLdHtml } from '@/app/utils/jsonLd'
 
@@ -71,9 +70,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 const Page = async () => {
-  const nextCookies = cookies()
-  const response = await getServerSideUser(nextCookies)
-  const user = ('user' in response ? response.user : null) as any
+  // BountyFiltersCards/BountyCard only read `user.id` and whether a user exists, so
+  // decode it from the JWT cookie (as the marketplace does) instead of awaiting
+  // meapi — that round-trip held this listing's HTML for ~6s for logged-in users.
+  const user = await fetchUser()
 
   const jsonLd = {
     '@context': 'https://schema.org',

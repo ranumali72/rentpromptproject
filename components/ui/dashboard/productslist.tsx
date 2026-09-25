@@ -12,23 +12,31 @@ import { Badge } from "@/components/ui/badge";
 import dynamic from "next/dynamic";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { getStatusColorClass } from "@/lib/utils";
+import { ListRowsSkeleton } from "@/components/ui/dashboard/skeletons";
 
+// Chunk fallbacks below intentionally mirror the REAL layout of each piece. They used to
+// be bare `animate-pulse rounded` boxes with no background and no shape, which rendered as
+// formless grey slabs AFTER the route skeleton had already shown — so navigating here
+// looked like "a generic loader, then the real one". Matching the shapes makes the handoff
+// from the route's loading.tsx to these chunks invisible.
 const ImageSlider = dynamic(() => import("@/components/ImageSlider"), {
   ssr: false,
 });
 // const SpaceModal = dynamic(() => import("@/components/SpaceModal"), { ssr: false });
 const ActionBtn = dynamic(() => import("./actionbtn"), {
-  loading: () => <div className="w-16 h-8  animate-pulse rounded" />,
+  loading: () => <div className="h-8 w-16 animate-pulse rounded-md bg-muted-foreground/20" />,
   ssr: false,
 });
 
 const CreateNew = dynamic(() => import("./createnew"), {
-  loading: () => <div className="w-full h-32  animate-pulse rounded" />,
+  loading: () => (
+    <div className="h-32 w-full animate-pulse rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]" />
+  ),
   ssr: false,
 });
 
 const InfiniteScrollList = dynamic(() => import("./InfiniteScrollList"), {
-  loading: () => <div className="w-full h-64  animate-pulse rounded" />,
+  loading: () => <ListRowsSkeleton rows={4} />,
   ssr: false,
 });
 
@@ -38,7 +46,8 @@ const SpaceModal = dynamic(
       default: mod.SpaceModal,
     })),
   {
-    loading: () => <div className="w-full h-20  animate-pulse rounded" />,
+    // A modal reserves no space until it opens — the old 80px block pushed content down.
+    loading: () => null,
     ssr: false,
   },
 );
@@ -99,9 +108,10 @@ const ProductCard = memo(
     }, [product.images]);
 
     const truncatedName = useMemo(() => {
-      return product.name
+      if (!product.name) return "No name Available";
+      return product.name.length > 45
         ? `${product.name.substring(0, 45)}...`
-        : "No name Available";
+        : product.name;
     }, [product.name]);
 
     const truncatedDescription = useMemo(() => {
@@ -150,7 +160,7 @@ const ProductCard = memo(
 
     return (
       <article
-        className="flex flex-col md:flex-row items-stretch bg-card border card-border rounded-lg shadow-md overflow-hidden md:h-60 cursor-pointer w-full"
+        className="flex flex-col md:flex-row items-stretch bg-card border-2 border-[#2f2c45] rounded-lg shadow-md overflow-hidden md:h-60 cursor-pointer w-full"
         onClick={handleClick}
       >
         {/* Left Image Section */}
@@ -214,7 +224,7 @@ const ProductCard = memo(
           {/* Category, Price & Status */}
           <div className="flex justify-between items-center gap-4 text-base font-medium text-muted-foreground">
             <div className="flex items-center gap-3">
-              <Badge className="text-lg bg-secondary text-secondary-foreground flex items-center gap-1 py-0.5 px-2 rounded-lg">
+              <Badge variant="secondary" className="text-lg hover:bg-secondary flex items-center gap-1 py-0.5 px-2 rounded-lg">
                 <Image
                   src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                   alt="Coin"
@@ -235,7 +245,7 @@ const ProductCard = memo(
               </Badge>
 
               {product.category && (
-                <Badge className="bg-secondary text-secondary-foreground text-sm font-medium py-1 px-2 rounded-lg">
+                <Badge variant="secondary" className="hover:bg-secondary text-sm font-medium py-1 px-2 rounded-lg">
                   {capitalizeFirstLetter(product.category)}
                 </Badge>
               )}

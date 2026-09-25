@@ -11,8 +11,9 @@ import { CreatorPerformance } from './CreatorPerformance'
 import { useAnalyticsStats } from '@/app/hooks/use-analytics'
 import TopHeader from "@/components/ui/topheader"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Sparkles, ShieldAlert, PieChart, Calendar } from "lucide-react"
+import { Sparkles, ShieldAlert, PieChart, Calendar, Activity } from "lucide-react"
 import { AdminAnalyticsView } from './AdminAnalyticsView'
+import { HealthDashboard } from './health/HealthDashboard'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { OrderHistoryTable } from './OrderHistoryTable'
 
@@ -23,17 +24,30 @@ export default function AnalyticsView({ user }: { user: any }) {
   const router = useRouter()
   const pathname = usePathname() // Need to import this
 
-  // Initialize from URL param or default to overview
-  const initialTab = searchParams.get('tab') || "overview"
+  // Initialize from URL param or default to overview. Falls back to 'overview'
+  // for ANY value that isn't one of this Tabs' own three TabsTrigger/TabsContent
+  // values below — Radix sets `value` on the root regardless of whether a
+  // matching trigger/content exists, so an unrecognized tab (a typo, a stale
+  // link, or — the case that first surfaced this — the Health dashboard's OWN
+  // inner sub-tabs like ?tab=errors, which share this same query param name but
+  // belong to a nested Tabs instance one level down) renders a blank page
+  // instead of falling back. "admin" and "health" are further gated to admins
+  // only, same reasoning: no matching trigger/content for a non-admin.
+  const VALID_TABS = ['overview', 'admin', 'health'] as const
+  const resolveTab = (tab: string) => {
+    if (!(VALID_TABS as readonly string[]).includes(tab)) return 'overview'
+    return (tab === 'admin' || tab === 'health') && user?.role !== 'admin' ? 'overview' : tab
+  }
+  const initialTab = resolveTab(searchParams.get('tab') || "overview")
   const [activeTab, setActiveTab] = useState(initialTab)
 
   // Sync state if URL changes (e.g. back button)
   useEffect(() => {
-    const currentTab = searchParams.get('tab') || "overview"
+    const currentTab = resolveTab(searchParams.get('tab') || "overview")
     if (currentTab !== activeTab) {
         setActiveTab(currentTab)
     }
-  }, [searchParams])
+  }, [searchParams, user?.role])
   
   const handleTabChange = (val: string) => {
       setActiveTab(val)
@@ -82,7 +96,7 @@ export default function AnalyticsView({ user }: { user: any }) {
 
         <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full space-y-6">
             {user?.role === 'admin' && (
-            <div className="overflow-x-auto pb-2 -mx-4 px-4 md:mx-0 md:px-0">
+            <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                 <TabsList className="bg-transparent p-0 w-inline-flex min-w-full md:min-w-0 justify-start border-b border-border/40 rounded-none h-auto">
                     <TabsTrigger 
                         value="overview" 
@@ -91,12 +105,19 @@ export default function AnalyticsView({ user }: { user: any }) {
                         <Sparkles className="w-4 h-4" />
                         Creator Portal
                     </TabsTrigger>
-                    <TabsTrigger 
-                        value="admin" 
+                    <TabsTrigger
+                        value="admin"
                         className="flex items-center gap-2 px-4 py-3 md:px-6 min-w-[120px] justify-center rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none transition-none"
                     >
                         <ShieldAlert className="w-4 h-4" />
                         Admin Portal
+                    </TabsTrigger>
+                    <TabsTrigger
+                        value="health"
+                        className="flex items-center gap-2 px-4 py-3 md:px-6 min-w-[120px] justify-center rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none transition-none"
+                    >
+                        <Activity className="w-4 h-4" />
+                        System Health
                     </TabsTrigger>
                 </TabsList>
             </div>
@@ -145,6 +166,14 @@ export default function AnalyticsView({ user }: { user: any }) {
             {user?.role === 'admin' && (
                 <TabsContent value="admin" className="space-y-6 outline-none">
                     <AdminAnalyticsView dateRange={dateRange} />
+                </TabsContent>
+            )}
+
+            {/* SYSTEM HEALTH CONTENT — independent of dateRange; the health
+                dashboard has its own 1h/24h/7d range selector (see OBSERVABILITY.md). */}
+            {user?.role === 'admin' && (
+                <TabsContent value="health" className="space-y-6 outline-none animate-in fade-in-50 duration-500">
+                    <HealthDashboard />
                 </TabsContent>
             )}
 

@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { ChevronRight } from "lucide-react";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useUser } from "@/app/context/UserContext";
 
 const features = [
   {
@@ -208,6 +210,7 @@ function FeaturePanel({ feature }) {
 
 const UnfairAdvantageSection = () => {
   const { openModal } = useAuthModal();
+  const { user } = useUser();
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -411,15 +414,31 @@ const UnfairAdvantageSection = () => {
           </div>
 
           <div className="mt-12 flex items-center justify-center gap-3">
-            <p className="text-base text-white/42">Already have an account?</p>
-            <button onClick={() => openModal("signin")}>
-              <Badge
-                className="flex cursor-pointer items-center gap-1 px-4 py-1.5 text-sm font-medium shadow-sm"
-                variant="default"
-              >
-                Sign in <ChevronRight className="h-4 w-4" />
-              </Badge>
-            </button>
+            {user ? (
+              <>
+                <p className="text-base text-white/42">Ready to get started?</p>
+                <Link href="/marketplace">
+                  <Badge
+                    className="flex cursor-pointer items-center gap-1 px-4 py-1.5 text-sm font-medium shadow-sm"
+                    variant="default"
+                  >
+                    Go to Marketplace <ChevronRight className="h-4 w-4" />
+                  </Badge>
+                </Link>
+              </>
+            ) : (
+              <>
+                <p className="text-base text-white/42">Already have an account?</p>
+                <button onClick={() => openModal("signin")}>
+                  <Badge
+                    className="flex cursor-pointer items-center gap-1 px-4 py-1.5 text-sm font-medium shadow-sm"
+                    variant="default"
+                  >
+                    Sign in <ChevronRight className="h-4 w-4" />
+                  </Badge>
+                </button>
+              </>
+            )}
           </div>
         </div>
       </section>

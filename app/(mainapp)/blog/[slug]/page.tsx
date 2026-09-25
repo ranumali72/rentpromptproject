@@ -200,7 +200,10 @@ function extractTocHeadings(richText: any): TocHeading[] {
 
 const BlogDetails = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();
-  const { user } = await getServerSideUser(nextCookies);
+  // Started here, awaited below: meapi is slow for logged-in users, so it runs in
+  // parallel with the blog fetch instead of in front of it. It never rejects, so
+  // leaving it un-awaited on the notFound/redirect/error paths is safe.
+  const userPromise = getServerSideUser(nextCookies);
 
   let blogData: BlogResponse | undefined;
   let abstractThumbnails: string[] = [];
@@ -226,6 +229,8 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
 
     return <p>An error occurred while fetching the blog.</p>;
   }
+
+  const { user } = await userPromise;
 
   const userName = blogData?.user?.user_name ?? null;
   const userEmailName = blogData?.user?.email?.split("@")[0] ?? null;
@@ -286,13 +291,13 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
         </div>
         <div
           id="blog-content-row"
-          className="w-full max-w-6xl mx-auto flex flex-col lg:flex-row gap-8 items-start pt-14"
+          className="w-full max-w-6xl mx-auto flex flex-col lg:flex-row gap-8 items-start pt-10"
         >
           {/* Left Side — wrapped in TracingBeam */}
           <div className="w-full lg:flex-1 min-w-0 md:pl-12">
             <TracingBeam className="w-full">
               <div className="space-y-10">
-                <div className="mt-10 text-muted-foreground">
+                <div className="mt-2 text-muted-foreground">
                   {/* Stretch to fully fill the frame — whole image stays
                       visible (no crop) and there are no empty bars/gaps. */}
                   <Image
@@ -407,7 +412,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
 
           {/* Right Side — Sticky Table of Contents (portrait), follows scroll
               and stops at the end of the blog content. */}
-          <aside className="hidden lg:block lg:w-72 lg:shrink-0 mt-10">
+          <aside className="hidden lg:block lg:w-72 lg:shrink-0 mt-2">
             <BlogTableOfContents
               headings={tocHeadings}
               boundaryId="blog-content-row"

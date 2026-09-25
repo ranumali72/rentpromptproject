@@ -2,6 +2,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import dns from 'dns/promises'
 import net from 'net'
+import { withPagesObservability } from '@/lib/observability/withObservability'
 
 /**
  * SSRF guard: this endpoint fetches a caller-supplied URL server-side, so it must
@@ -54,7 +55,7 @@ async function assertSafeUrl(raw: string): Promise<void> {
   }
 }
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: NextApiRequest, res: NextApiResponse) {
   const { url } = req.query;
 
   // Validate the URL
@@ -101,3 +102,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     });
   }
 }
+
+export default withPagesObservability(handler, '/api/proxy-asset')

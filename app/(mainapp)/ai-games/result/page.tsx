@@ -93,7 +93,7 @@ export default function GameResultPage() {
             <BackButton
               file="ai-games"
               fallbackUrl="/ai-games/say-what-you-see"
-              className="border-white/10 bg-white/5 hover:bg-white/10 flex-shrink-0"
+              className="flex-shrink-0"
             />
             <div className="bg-violet-500/10 border border-violet-500/20 rounded-full p-2 sm:p-3 flex-shrink-0">
               <Gamepad2 className="w-5 h-5 sm:w-7 sm:h-7 text-violet-400" />

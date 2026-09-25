@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { withObservability } from '@/lib/observability/withObservability';
 
-export async function POST(req: NextRequest) {
+async function handler(req: NextRequest) {
   try {
     const body = await req.json();
     const { transactionId, orderId } = body;
@@ -57,3 +58,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const POST = withObservability(handler, 'POST')

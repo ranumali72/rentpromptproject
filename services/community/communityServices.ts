@@ -260,6 +260,7 @@ export interface LeaderboardUser {
     username: string;
     avatar?: { url: string } | string;
     earnings: number;
+    games?: number;
 }
 
 export interface LeaderboardGeneration {

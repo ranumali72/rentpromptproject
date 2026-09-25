@@ -5,49 +5,12 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
-
-// ── Loading skeletons — exact replicas of each section's real layout, so the UI
-// doesn't shift when the real component swaps in (replaces "Loading..." text). ──
-function TopHeaderSkeleton() {
-  return (
-    <div className="sticky top-0 z-40 m-3 md:m-4 md:top-4 flex flex-row items-center justify-between gap-2 rounded-xl p-2 px-3 sm:px-4 backdrop-blur-xl bg-muted-foreground/20 animate-pulse">
-      <div className="h-4 w-28 rounded bg-muted-foreground/30" />
-      <div className="h-8 w-24 rounded-full bg-muted-foreground/30" />
-    </div>
-  );
-}
-
-function GettingStartedCardSkeleton() {
-  return (
-    <div className="flex h-full w-full flex-row items-center justify-between gap-2 rounded-lg border border-[hsl(var(--border))] bg-dash-foreground p-4 shadow-lg animate-pulse">
-      <div className="w-full space-y-3">
-        <div className="h-5 w-2/3 rounded bg-[hsl(var(--muted-foreground))]/25" />
-        <div className="h-3 w-full rounded bg-[hsl(var(--muted-foreground))]/15" />
-        <div className="h-3 w-4/5 rounded bg-[hsl(var(--muted-foreground))]/15" />
-      </div>
-      <div className="h-12 w-12 shrink-0 rounded-full bg-[hsl(var(--primary))]/20" />
-    </div>
-  );
-}
-
-function InventorySkeleton() {
-  return (
-    <div className="grid w-full grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-6">
-      {[1, 2, 3, 4, 5, 6].map((i) => (
-        <div
-          key={i}
-          className="flex h-[110px] flex-col items-center justify-center gap-2 rounded-xl border bg-card p-4 text-center animate-pulse"
-        >
-          <div className="h-9 w-9 rounded-full bg-primary/10" />
-          <div className="flex w-full flex-col items-center space-y-1">
-            <div className="h-7 w-12 rounded bg-slate-200 dark:bg-slate-700" />
-            <div className="h-3 w-16 rounded bg-slate-200 dark:bg-slate-700" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
+import {
+  TopHeaderSkeleton,
+  GettingStartedCardSkeleton,
+  InventorySkeleton,
+  EarningsCardsSkeleton,
+} from "@/components/ui/dashboard/skeletons";
 
 const TopHeader = dynamic(() => import("@/components/ui/topheader"), {
   ssr: false,
@@ -110,40 +73,6 @@ const CardData = [
   },
 ];
 
-export default async function Dashboard() {
-  const nextCookies = cookies();
-  const response = await getServerSideUser(nextCookies);
-
-  if (!response || !response.user) redirect("/sign-in");
-
-  return <DashboardContent user={response.user} />;
-}
-
-function EarningsCardsSkeleton() {
-  return (
-    <div className="grid grid-cols-1 w-full md:grid-cols-2 lg:grid-cols-4 gap-6">
-      {["Balance", "Last 7 Days", "Last 28 Days", "Total Earnings"].map((title) => (
-        <div
-          key={title}
-          className="rounded-lg p-4 bg-[hsl(var(--card))] w-full relative border border-[hsl(var(--border))]"
-        >
-          <div className="flex items-center space-x-1">
-            <span className="text-[hsl(var(--muted-foreground))] font-medium">{title}</span>
-          </div>
-          <div className="flex items-center mt-2 gap-1">
-            <div className="h-9 w-9 rounded-full bg-muted-foreground/20 animate-pulse" />
-            <div className="h-7 w-16 bg-muted-foreground/20 rounded animate-pulse" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-// Hoisted to module scope. These two were previously created by calling dynamic()
-// INSIDE DashboardContent's body, which mints a brand-new lazy component type on every
-// render instead of once per module — defeating the chunk dedup/preload that the four
-// dynamic() calls above already get.
 const EarningsCards = dynamic(
   () => import("@/components/ui/dashboard/EarningsCards"),
   { ssr: false, loading: () => <EarningsCardsSkeleton /> }
@@ -154,15 +83,52 @@ const ReferralBanner = dynamic(
   { ssr: false }
 );
 
-function DashboardContent({ user }: { user: any }) {
+// The auth lookup is wrapped in React cache() inside getServerSideUser, so the three
+// sections below that each await it share ONE network request per render — they do not
+// multiply the meapi call.
+async function requireUser() {
+  const response: any = await getServerSideUser(cookies());
+  if (!response || !response.user) redirect("/sign-in");
+  return response.user;
+}
+
+async function DashboardHeader() {
+  const user = await requireUser();
+  return <TopHeader user={user} title={"Dashboard"} />;
+}
+
+async function DashboardEarnings() {
+  const user = await requireUser();
+  return <EarningsCards user={user} />;
+}
+
+async function DashboardInventory() {
+  const user = await requireUser();
+  return <DataCardsWrapper userId={user?.id} />;
+}
+
+// No top-level await here on purpose. This page used to `await getServerSideUser()`
+// before returning anything, so the WHOLE dashboard — including the entirely static
+// Getting Started grid and the referral banner — sat behind one page-level skeleton
+// waiting on a network round trip. Now the static shell streams immediately and only
+// the three user-dependent regions suspend, each with a skeleton shaped like itself.
+export default function Dashboard() {
+  return <DashboardContent />;
+}
+
+function DashboardContent() {
   return (
     <div className="w-full max-w-full overflow-x-hidden">
-      <TopHeader user={user} title={"Dashboard"} />
+      <Suspense fallback={<TopHeaderSkeleton />}>
+        <DashboardHeader />
+      </Suspense>
       <div>
         <div>
           <div className="h-full px-4 py-2 md:px-6">
             <ReferralBanner />
-            <EarningsCards user={user} />
+            <Suspense fallback={<EarningsCardsSkeleton />}>
+                    <DashboardEarnings />
+            </Suspense>
           </div>
         </div>
 
@@ -207,7 +173,7 @@ function DashboardContent({ user }: { user: any }) {
 
         <div className="py-4 px-4 md:px-6">
           <Suspense fallback={<InventorySkeleton />}>
-            <DataCardsWrapper userId={user?.id} />
+                <DashboardInventory />
           </Suspense>
         </div>
       </div>

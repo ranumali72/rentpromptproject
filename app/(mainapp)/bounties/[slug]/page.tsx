@@ -292,9 +292,13 @@ const Page = async ({ params: { slug } }: PageProps) => {
               </div>
 
               {/* Title */}
-              <h1 className="text-xl md:text-2xl font-bold capitalize leading-snug break-words text-foreground">
+              <div
+                role="heading"
+                aria-level={1}
+                className="text-base font-medium leading-snug md:text-4xl md:font-bold md:leading-[1.1] md:tracking-tight lg:text-5xl capitalize break-words text-foreground"
+              >
                 {bounty.title as string}
-              </h1>
+              </div>
 
               {/* Reward */}
               <div className="flex items-center gap-3">
@@ -399,9 +403,13 @@ const Page = async ({ params: { slug } }: PageProps) => {
           {/* ── Stats Card ── */}
           <div className="rounded-2xl border border-border bg-secondary/30 overflow-hidden">
             <div className="px-4 py-3 border-b border-border bg-secondary/40">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <div
+                role="heading"
+                aria-level={2}
+                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+              >
                 Bounty Details
-              </h2>
+              </div>
             </div>
 
             <div className="divide-y divide-border/50">

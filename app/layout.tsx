@@ -17,6 +17,7 @@ import TopLoadingBar from "@/components/topLoadingBar";
 import Script from "next/script";
 import MetaPixel from "@/components/MetaPixel";
 import dynamic from "next/dynamic";
+import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
 const PostHogProvider = dynamic(() => import("@/components/PostHogProvider"), { ssr: false });
 const ConsentGatedScripts = dynamic(() => import("@/components/consent/ConsentGatedScripts"), { ssr: false });
 const CookieConsentBanner = dynamic(() => import("@/components/consent/CookieConsentBanner"), { ssr: false });
@@ -197,7 +198,7 @@ export default function RootLayout({
               "contactPoint": {
                 "@type": "ContactPoint",
                 "contactType": "customer support",
-                "email": "community@rentprompts.com",
+                "email": "support@rentprompts.com",
                 "url": "https://rentprompts.com/contact-us"
               },
               "sameAs": [
@@ -259,27 +260,29 @@ export default function RootLayout({
       </head>
 
       <body className={cabin.className}>
-        {/* ✅ PostHog — PRODUCTION ONLY. Single gate, no override flag. */}
-        {process.env.SERVER_ENV === "prod" && <PostHogProvider userId={user?.id} />}
-        {/* ✅ GA4 / GTM / Clarity — gated on the visitor's actual consent choice,
-            not just SERVER_ENV. See ConsentGatedScripts.tsx's own header comment. */}
-        {process.env.SERVER_ENV === "prod" && <ConsentGatedScripts />}
+        <GlobalErrorBoundary>
+          {/* ✅ PostHog — PRODUCTION ONLY. Single gate, no override flag. */}
+          {process.env.SERVER_ENV === "prod" && <PostHogProvider userId={user?.id} />}
+          {/* ✅ GA4 / GTM / Clarity — gated on the visitor's actual consent choice,
+              not just SERVER_ENV. See ConsentGatedScripts.tsx's own header comment. */}
+          {process.env.SERVER_ENV === "prod" && <ConsentGatedScripts />}
 
-        <TopLoadingBar />
-        <CoinBalanceProvider initialBalance={user?.coinBalance ?? null} initialNonWithdrawableBalance={(user as any)?.nonWithdrawableBalance ?? null}>
-          <Providers initialUser={user}>
-            <LayoutWrapper user={user}>
-              {children}
-            </LayoutWrapper>
-            {!user && <GoogleOneTap />}
-            {/* Rendered in every environment (unlike the trackers above) so the
-                banner UI itself is testable without SERVER_ENV=prod — see
-                CookieConsentBanner.tsx's header comment. */}
-            <CookieConsentBanner />
-          </Providers>
-        </CoinBalanceProvider>
-        {/* <AssistantBubble /> */}
-        <Toaster position="top-center" richColors toastOptions={{ style: { paddingLeft: '20px', paddingRight: '20px' } }} />
+          <TopLoadingBar />
+          <CoinBalanceProvider initialBalance={user?.coinBalance ?? null} initialNonWithdrawableBalance={(user as any)?.nonWithdrawableBalance ?? null}>
+            <Providers initialUser={user}>
+              <LayoutWrapper user={user}>
+                {children}
+              </LayoutWrapper>
+              {!user && <GoogleOneTap />}
+              {/* Rendered in every environment (unlike the trackers above) so the
+                  banner UI itself is testable without SERVER_ENV=prod — see
+                  CookieConsentBanner.tsx's header comment. */}
+              <CookieConsentBanner />
+            </Providers>
+          </CoinBalanceProvider>
+          {/* <AssistantBubble /> */}
+          <Toaster position="top-center" richColors toastOptions={{ style: { paddingLeft: '20px', paddingRight: '20px' } }} />
+        </GlobalErrorBoundary>
       </body>
     </html>
   );

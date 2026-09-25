@@ -4,7 +4,6 @@ export interface LeaderboardSharePayload {
   username: string
   rank: number
   totalEarned: number
-  gamesCount?: number
 }
 
 export const buildLeaderboardShareUrl = (payload: LeaderboardSharePayload) => {
@@ -17,10 +16,6 @@ export const buildLeaderboardShareUrl = (payload: LeaderboardSharePayload) => {
     coins: String(payload.totalEarned),
   })
 
-  if (typeof payload.gamesCount === "number") {
-    params.set("games", String(payload.gamesCount))
-  }
-
   return `${window.location.origin}/ai-games/say-what-you-see?${params.toString()}`
 }
 
@@ -29,10 +24,6 @@ export const buildLeaderboardShareText = (payload: LeaderboardSharePayload) => {
     `I am currently rank #${payload.rank} on the RentPrompts platform`,
     `with ${payload.totalEarned} joules`,
   ]
-
-  if (typeof payload.gamesCount === "number") {
-    parts.push(`${payload.gamesCount} games played`)
-  }
 
   return `${parts.join(" | ")}. Come and beat my score!`
 }
@@ -64,13 +55,11 @@ export const buildLeaderboardChallengeMessage = (params: URLSearchParams) => {
   const username = params.get("username")
   const rank = params.get("rank")
   const coins = params.get("coins")
-  const games = params.get("games")
 
   const parts = [`${username || "A player"} challenged you`]
 
   if (rank) parts.push(`Rank #${rank}`)
   if (coins) parts.push(`${coins} joules`)
-  if (games) parts.push(`${games} games`)
 
   return parts.join(" | ")
 }
