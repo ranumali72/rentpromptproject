@@ -372,6 +372,19 @@ export const MultiGenChatbot = ({
   // Chat History State
   const [chats, setChats] = useState<MultiGenChat[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
+  // A generation keeps running when the user switches chats, but its callbacks see stale
+  // state. They read the chat on screen from this ref and only touch `messages` while it is
+  // still the chat the generation belongs to; the turn is kept in pendingTurnRef so it can
+  // be shown again if the user switches back before it is saved.
+  const activeChatIdRef = useRef<string | null>(null);
+  activeChatIdRef.current = activeChatId;
+  const [generatingChatId, setGeneratingChatId] = useState<string | null>(null);
+  const pendingTurnRef = useRef<{
+    chatIdRef: { current: string | null };
+    user: Message;
+    userTimestamps: (number | undefined)[];
+    assistant: Message | null;
+  } | null>(null);
   const [isLoadingChats, setIsLoadingChats] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -877,17 +890,35 @@ export const MultiGenChatbot = ({
     }
   }, [isChatActive, checkUser]);
 
+  // Messages loaded for `chatId`, plus the in-flight turn when that chat is still
+  // generating and the turn isn't stored yet (it is saved as user + reply together).
+  const withPendingTurn = (chatId: string, loaded: Message[]): Message[] => {
+    const pending = pendingTurnRef.current;
+    if (!pending || pending.chatIdRef.current !== chatId) return loaded;
+    const userIdx = loaded.findIndex(
+      (m) => m.role === "user" && pending.userTimestamps.includes(m.timestamp),
+    );
+    if (userIdx >= 0 && userIdx < loaded.length - 1) return loaded;
+    return [
+      ...loaded,
+      ...(userIdx < 0 ? [pending.user] : []),
+      ...(pending.assistant ? [pending.assistant] : []),
+    ];
+  };
+
   const handleSelectChat = async (chat: MultiGenChat) => {
+    activeChatIdRef.current = chat.id;
     setActiveChatId(chat.id);
     // Optimistic set from list if available, otherwise sets to empty while loading
-    setMessages(chat.messages || []);
+    setMessages(withPendingTurn(chat.id, chat.messages || []));
     setIsLoadingMessages(true);
 
     // Fetch full details to ensure all content (especially deep nested or large fields) matches
     try {
       const fullChat = await getMultiGenChatById(chat.id);
-      if (fullChat?.messages) {
-        setMessages(fullChat.messages);
+      // Skip if the user already moved on to another chat while this loaded.
+      if (fullChat?.messages && activeChatIdRef.current === chat.id) {
+        setMessages(withPendingTurn(chat.id, fullChat.messages));
       }
     } catch (err) {
       console.error("Failed to fetch full chat details", err);
@@ -900,7 +931,10 @@ export const MultiGenChatbot = ({
   };
 
   const handleNewChat = () => {
+    activeChatIdRef.current = null;
     setActiveChatId(null);
+    setGeneratingChatId(null);
+    pendingTurnRef.current = null;
     setMessages([]);
     setPrompt("");
     clearAllMedia();
@@ -2023,6 +2057,23 @@ export const MultiGenChatbot = ({
     // Using a ref to capture the chat ID for the DB save that happens later
     const chatIdRef = { current: activeChatId };
 
+    pendingTurnRef.current = {
+      chatIdRef,
+      user: userMessage,
+      userTimestamps: [userMessage.timestamp, userMessageForDB.timestamp],
+      assistant: null,
+    };
+    setGeneratingChatId(activeChatId);
+    const isViewingThisChat = () => activeChatIdRef.current === chatIdRef.current;
+    // Every on-screen update below goes through this, so a result never lands in (or
+    // overwrites the last message of) a different chat the user switched to.
+    const setThisChatMessages: typeof setMessages = (update) => {
+      if (isViewingThisChat()) setMessages(update);
+    };
+    const trackAssistant = (message: Message | null) => {
+      if (pendingTurnRef.current?.chatIdRef === chatIdRef) pendingTurnRef.current.assistant = message;
+    };
+
     if (!activeChatId && checkUser?.id) {
       let title = effectivePrompt.trim();
       if (!title) {
@@ -2047,8 +2098,13 @@ export const MultiGenChatbot = ({
       })
         .then((newChat) => {
           if (newChat && newChat.id) {
+            const wasViewing = isViewingThisChat();
             chatIdRef.current = newChat.id;
-            setActiveChatId(newChat.id);
+            if (pendingTurnRef.current?.chatIdRef === chatIdRef) setGeneratingChatId(newChat.id);
+            if (wasViewing && pendingTurnRef.current?.chatIdRef === chatIdRef) {
+              activeChatIdRef.current = newChat.id;
+              setActiveChatId(newChat.id);
+            }
             // Create a proper chat object for the list
             const chatForList = {
               id: newChat.id,
@@ -2128,7 +2184,8 @@ export const MultiGenChatbot = ({
         };
 
         // Add empty message that will be progressively updated
-        setMessages((prev) => [...prev, assistantMessage]);
+        setThisChatMessages((prev) => [...prev, assistantMessage]);
+        trackAssistant(assistantMessage);
         setIsStreaming(true); // Start streaming indicator
 
         // Create AbortController for cancellation
@@ -2160,7 +2217,7 @@ export const MultiGenChatbot = ({
             failBackgroundGeneration(backgroundGenIdRef.current, errorText);
           }
           // Remove the empty assistant message
-          setMessages((prev) => prev.slice(0, -1));
+          setThisChatMessages((prev) => prev.slice(0, -1));
           return;
         }
 
@@ -2201,7 +2258,7 @@ export const MultiGenChatbot = ({
                       );
                     }
                     // Remove the empty assistant message
-                    setMessages((prev) => prev.slice(0, -1));
+                    setThisChatMessages((prev) => prev.slice(0, -1));
                     return;
                   }
 
@@ -2209,7 +2266,7 @@ export const MultiGenChatbot = ({
                   if (data.type === "sources" && data.sources) {
                     webSources = data.sources;
                     // Update message with sources
-                    setMessages((prev) => {
+                    setThisChatMessages((prev) => {
                       const newMessages = [...prev];
                       const lastIdx = newMessages.length - 1;
                       if (
@@ -2227,9 +2284,14 @@ export const MultiGenChatbot = ({
 
                   if (data.content) {
                     accumulatedContent += data.content;
+                    trackAssistant({
+                      ...assistantMessage,
+                      content: accumulatedContent,
+                      ...(webSources.length > 0 && { sources: webSources }),
+                    });
 
                     // Update the last message with accumulated content
-                    setMessages((prev) => {
+                    setThisChatMessages((prev) => {
                       const newMessages = [...prev];
                       const lastIdx = newMessages.length - 1;
                       if (
@@ -2280,7 +2342,7 @@ export const MultiGenChatbot = ({
         // required, so saving an empty string 500s the chat-history PATCH.
         if (!accumulatedContent) {
           accumulatedContent = "[No response generated. Please try again.]";
-          setMessages((prev) => {
+          setThisChatMessages((prev) => {
             const newMessages = [...prev];
             const lastIdx = newMessages.length - 1;
             if (lastIdx >= 0 && newMessages[lastIdx].role === "assistant") {
@@ -2447,7 +2509,12 @@ export const MultiGenChatbot = ({
             });
 
             if (newChat) {
-              setActiveChatId(newChat.id);
+              const wasViewing = isViewingThisChat();
+              chatIdRef.current = newChat.id;
+              if (wasViewing) {
+                activeChatIdRef.current = newChat.id;
+                setActiveChatId(newChat.id);
+              }
               setChats((prev) => [newChat, ...prev]);
             }
           }
@@ -2580,7 +2647,8 @@ export const MultiGenChatbot = ({
               // there is genuinely more than one asset to show.
               ...(polledUrls.length > 1 && { contentUrls: polledUrls }),
             };
-            setMessages((prev) => [...prev, assistantMessage!]);
+            setThisChatMessages((prev) => [...prev, assistantMessage!]);
+            trackAssistant(assistantMessage);
             setIsGenerating(false);
           } else if (!json.success) {
             // Check both `message` and `error` fields for user-friendly error
@@ -2641,7 +2709,8 @@ export const MultiGenChatbot = ({
                         modelSettings?.output_format ||
                         getDefaultOutputFormat(selectedModel),
                     };
-                    setMessages((prev) => [...prev, assistantMessage!]);
+                    setThisChatMessages((prev) => [...prev, assistantMessage!]);
+                    trackAssistant(assistantMessage);
                     setIsGenerating(false);
                   }
 
@@ -2666,8 +2735,9 @@ export const MultiGenChatbot = ({
                         }),
                       };
 
+                      trackAssistant(assistantMessage);
                       // Update displayed message with permanent URL
-                      setMessages((prev) => {
+                      setThisChatMessages((prev) => {
                         const newMessages = [...prev];
                         const lastIdx = newMessages.length - 1;
                         if (
@@ -2700,8 +2770,9 @@ export const MultiGenChatbot = ({
                     // publish) still attached. Remove it, same as the other
                     // two error paths in this function already do.
                     if (assistantMessage) {
-                      setMessages((prev) => prev.slice(0, -1));
+                      setThisChatMessages((prev) => prev.slice(0, -1));
                       assistantMessage = null;
+                      trackAssistant(null);
                     }
 
                     // Fail background generation notification
@@ -2871,7 +2942,12 @@ export const MultiGenChatbot = ({
               });
 
               if (newChat) {
-                setActiveChatId(newChat.id);
+                const wasViewing = isViewingThisChat();
+                chatIdRef.current = newChat.id;
+                if (wasViewing) {
+                  activeChatIdRef.current = newChat.id;
+                  setActiveChatId(newChat.id);
+                }
                 setChats((prev) => [newChat, ...prev]);
 
                 // Update background generation chatId so banner navigates to correct chat
@@ -2927,7 +3003,7 @@ export const MultiGenChatbot = ({
       }
 
       // Remove any empty assistant message (blank box fix)
-      setMessages((prev) => {
+      setThisChatMessages((prev) => {
         const lastMsg = prev[prev.length - 1];
         if (
           lastMsg &&
@@ -5079,8 +5155,8 @@ export const MultiGenChatbot = ({
               ) : (
                 <MessageList
                   messages={messages}
-                  isGenerating={isGenerating}
-                  isStreaming={isStreaming}
+                  isGenerating={isGenerating && generatingChatId === activeChatId}
+                  isStreaming={isStreaming && generatingChatId === activeChatId}
                   setPrompt={setPrompt}
                   setAttachedImages={setAttachedImagesCompat}
                   setPinnedContexts={setPinnedContexts}
