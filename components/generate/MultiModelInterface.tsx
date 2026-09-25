@@ -26,10 +26,16 @@ import {
   ChevronDown,
   ThumbsUp,
   ThumbsDown,
+  ImagePlus,
 } from "lucide-react";
 import { surprisePromptsData } from "./surprisePromptsData";
 import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import { ModelDropdown } from "./ModelDropdown";
+import {
+  IMAGE_REQUIRED_ERROR,
+  getImageInputMode,
+  requiresImageInput,
+} from "./imageInputRequirement";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
 import FullScreenImageEditor from "@/components/ImageWithAspectRatio";
 import ImageFullScreenViewer from "@/components/ImageFullScreenViewer";
@@ -96,6 +102,37 @@ export interface ChatTurn {
   >;
   timestamp: number;
 }
+
+// Small marker on a model chip: amber while the model needs an image that
+// hasn't been attached yet, muted once satisfied / when the image is optional.
+const ImageInputBadge = ({
+  model,
+  hasImage,
+}: {
+  model: Model;
+  hasImage: boolean;
+}) => {
+  const mode = getImageInputMode(model);
+  if (mode === "none") return null;
+  const missing = mode === "required" && !hasImage;
+  return (
+    <span
+      title={
+        mode === "optional"
+          ? "Image input optional"
+          : hasImage
+            ? "Image input required (attached)"
+            : "Image input required — upload an image or this model will be skipped"
+      }
+      className={cn(
+        "flex items-center shrink-0",
+        missing ? "text-amber-500" : "text-muted-foreground",
+      )}
+    >
+      <ImageIcon className="w-3 h-3" />
+    </span>
+  );
+};
 
 const MultiModelInterface = () => {
   const [models, setModels] = useState<Model[]>([]);
@@ -832,9 +869,32 @@ const MultiModelInterface = () => {
       return;
     }
 
+    // Models that can't run without an input image are skipped when none is
+    // attached (instead of being sent to the provider to fail), so the models
+    // that CAN run still produce output for the comparison.
+    const skippedModels = base64Image
+      ? []
+      : selectedModels.filter(requiresImageInput);
+    const runnableModels = selectedModels.filter(
+      (m) => !skippedModels.includes(m),
+    );
+    if (runnableModels.length === 0) {
+      const names = skippedModels.map((m) => m.name).join(", ");
+      toast.error(
+        skippedModels.length > 1
+          ? `${names} need an input image. Upload an image to generate.`
+          : `${names} needs an input image. Upload an image to generate.`,
+        {
+          action: { label: "Upload image", onClick: triggerImageUpload },
+          duration: 6000,
+        },
+      );
+      return;
+    }
+
     // Free trial restriction: only models with cost <= 5 are allowed
     if (freeGenerationsRemaining > 0) {
-      const blockedModels = selectedModels.filter((m) => getModelEffectiveCost(m) > 5);
+      const blockedModels = runnableModels.filter((m) => getModelEffectiveCost(m) > 5);
       if (blockedModels.length > 0) {
         const names = blockedModels.map((m) => m.name).join(", ");
         toast.error(
@@ -846,7 +906,10 @@ const MultiModelInterface = () => {
     }
 
     // Check coin balance before starting generation
-    const totalCost = getTotalCost();
+    const totalCost = runnableModels.reduce(
+      (sum, m) => sum + getModelEffectiveCost(m),
+      0,
+    );
     if (
       totalCost > 0 &&
       freeGenerationsRemaining <= 0 &&
@@ -869,6 +932,17 @@ const MultiModelInterface = () => {
     setViewState("results");
     setIsGenerating(true);
 
+    if (skippedModels.length > 0) {
+      toast.info(
+        `${skippedModels.map((m) => m.name).join(", ")} skipped — ${
+          skippedModels.length > 1 ? "they need" : "it needs"
+        } an input image. No coins charged for ${
+          skippedModels.length > 1 ? "them" : "it"
+        }.`,
+        { duration: 5000 },
+      );
+    }
+
     // Create new turn
     const turnId = Date.now().toString();
     const initialResults: Record<
@@ -877,7 +951,9 @@ const MultiModelInterface = () => {
     > = {};
 
     selectedModels.forEach((model) => {
-      initialResults[model.id] = { loading: true, prompt: prompt };
+      initialResults[model.id] = skippedModels.includes(model)
+        ? { loading: false, error: IMAGE_REQUIRED_ERROR, prompt: prompt }
+        : { loading: true, prompt: prompt };
     });
 
     const newTurn: ChatTurn = {
@@ -994,7 +1070,7 @@ const MultiModelInterface = () => {
       // Create abort controller for this generation
       abortControllerRef.current = new AbortController();
 
-      const modelIds = selectedModels.map((model) => model.id);
+      const modelIds = runnableModels.map((model) => model.id);
       const formObject = {
         image: currentBase64 || "",
         prompt: currentPrompt || "",
@@ -2100,6 +2176,11 @@ const MultiModelInterface = () => {
                         </button>
                       )}
 
+                      <ImageInputBadge
+                        model={model}
+                        hasImage={!!base64Image}
+                      />
+
                       {/* Settings Icon - Always show, but disabled if no settings */}
                       <Popover
                         open={hasSettings && settingsPopoverOpen === model.id}
@@ -2773,6 +2854,11 @@ const MultiModelInterface = () => {
                           </button>
                         )}
 
+                        <ImageInputBadge
+                          model={model}
+                          hasImage={!!base64Image}
+                        />
+
                         {/* Settings Icon - Always show, but disabled if no settings */}
                         <Popover
                           open={hasSettings && settingsPopoverOpen === model.id}
@@ -3300,7 +3386,33 @@ const MultiModelInterface = () => {
                               </div>
                             ) : result.error ? (
                               <div className="flex flex-col items-center justify-center h-full gap-3 text-muted-foreground p-6 text-center">
-                                {result.error ===
+                                {result.error === IMAGE_REQUIRED_ERROR ? (
+                                  <>
+                                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                                      <ImagePlus className="w-6 h-6 text-primary" />
+                                    </div>
+                                    <div className="space-y-1">
+                                      <div className="font-semibold text-sm text-foreground">
+                                        Input image required
+                                      </div>
+                                      <div className="text-xs text-muted-foreground max-w-[220px]">
+                                        {model?.name ?? "This model"} needs an
+                                        image to work with. Upload one and
+                                        generate again. No coins were deducted
+                                        for this model.
+                                      </div>
+                                    </div>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={triggerImageUpload}
+                                      className="h-8 text-xs gap-1.5"
+                                    >
+                                      <ImagePlus className="w-3.5 h-3.5" />
+                                      Upload image
+                                    </Button>
+                                  </>
+                                ) : result.error ===
                                 "Generation cancelled by user" ? (
                                   <>
                                     <div className="w-12 h-12 rounded-full bg-muted/20 flex items-center justify-center">
@@ -3339,6 +3451,11 @@ const MultiModelInterface = () => {
                                         Model Unavailable
                                       </div>
                                       <div className="text-xs text-muted-foreground max-w-[200px]">
+                                        {result.error !== "Model unavailable" && (
+                                          <p className="mb-1 line-clamp-3 break-words">
+                                            {result.error}
+                                          </p>
+                                        )}
                                         This model is currently unavailable. No
                                         coins were deducted for this model.
                                         Please try again later.
