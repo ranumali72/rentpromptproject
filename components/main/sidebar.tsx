@@ -12,6 +12,7 @@ import {
   PanelLeft,
   PanelRight,
   Gamepad2,
+  Award,
 } from "lucide-react";
 
 import { Sidebar, SidebarBody, SidebarLink } from "../ui/siderbar";
@@ -60,6 +61,11 @@ export function SidebarComponent() {
         icon: <BookOpen className="h-4 w-4" />,
       },
       {
+        label: "Bounties",
+        href: "/bounties",
+        icon: <Award className="h-4 w-4" />,
+      },
+      {
         label: "Pricing",
         href: "/pricing",
         icon: <CircleDollarSign className="h-4 w-4" />,
@@ -104,9 +110,10 @@ export function SidebarComponent() {
         {open && (
           <Sidebar open={open} setOpen={setOpen}>
             <SidebarBody className="flex flex-col h-full bg-sidebar/80 backdrop-blur-sm">
-              {/* Scrollable links */}
-              <div className="flex-1 overflow-y-scroll [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] mt-24 md:mt-32 lg:mt-24 px-2">
-                <div className="flex flex-col gap-1 relative w-full max-w-[210px] mx-auto">
+              {/* Scrollable links — spans the full sidebar height with symmetric padding
+                  so the menu is centred on the whole left side, not just the space above Generate */}
+              <div className="absolute inset-0 flex flex-col overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] px-2 py-20">
+                <div className="flex flex-col gap-1 relative w-full max-w-[210px] mx-auto my-auto">
                   {/* Hover line indicator */}
                   <div
                     className="absolute -left-1 w-0.5 bg-foreground transition-all duration-300 ease-out rounded-full z-20"
@@ -143,7 +150,7 @@ export function SidebarComponent() {
               </div>
 
               {/* Fixed Generate Button — always visible */}
-              <div className="flex-shrink-0 border-t border-sidebar-border/20 bg-sidebar/90 backdrop-blur-sm px-3.5 py-1 mt-16">
+              <div className="absolute inset-x-0 bottom-6 z-20 border-t border-sidebar-border/20 bg-sidebar/90 backdrop-blur-sm px-3.5 py-1">
                 <SidebarLink
                   link={generateLink}
                   className="py-2 text-sm text-sidebar-foreground hover:text-sidebar-primary transition-colors duration-200"
