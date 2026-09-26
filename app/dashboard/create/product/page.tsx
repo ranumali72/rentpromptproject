@@ -349,7 +349,7 @@ export default function MultiStepForm() {
   };
 
   const [step, setStep] = useState(1);
-  const { user: contextUser, isLoadingUser } = useUser();
+  const { user: contextUser, isLoadingUser, refreshUser } = useUser();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -414,14 +414,12 @@ export default function MultiStepForm() {
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          { credentials: "include" },
-        );
-        if (!response.ok) throw new Error("Network response was not ok");
-        const data = await response.json();
-        const currentUserId = data.data.id;
-        setUser(data.data);
+        // Fresh /meapi through the shared UserContext query (on a full page load
+        // this is the request the app already makes, not a second one).
+        const freshUser = await refreshUser();
+        if (!freshUser) throw new Error("Network response was not ok");
+        const currentUserId = freshUser.id;
+        setUser(freshUser);
 
         // Security check: If there's a stored draft belonging to a DIFFERENT user, purge it to prevent cross-account data leaking.
         const savedData = getStoredFormData();

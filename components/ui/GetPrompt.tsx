@@ -44,7 +44,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
   const [data, setData] = useState<any>();
   const setCoinBalance = useSetCoinBalance();
   const { openModal } = useAuthModal();
-  const { user: contextUser } = useUser();
+  const { user: contextUser, refreshUser } = useUser();
   const activeUser = contextUser || user;
 
   //----------------- Fetching Rapp prompt -----------------
@@ -118,15 +118,14 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
         toast.error(result.message || "Purchase failed");
       }
 
-      // Update user balance from their backend response or refetch
+      // Update user balance from a fresh profile (shared UserContext query).
+      // This used to request /api/users/meapi from NEXT_PUBLIC_SERVER_URL — the
+      // frontend, which has no such route — so the balance was never refreshed.
       try {
-        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
-          credentials: "include",
-        });
+        const userData = await refreshUser();
 
-        if (userRes.ok) {
-          const userData = await userRes.json();
-          setCoinBalance(userData.data.coinBalance);
+        if (userData) {
+          setCoinBalance(userData.coinBalance);
         }
       } catch (fetchError) {
         console.error("❌ Error fetching coin balance:", fetchError);

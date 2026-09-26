@@ -16,7 +16,9 @@ import EmailVerificationModal from "@/components/EmailVerificationModal";
 interface UserContextType {
   user: User | null;
   setUser: React.Dispatch<React.SetStateAction<User | null>>;
-  refreshUser: () => Promise<void>;
+  /** Re-fetches /meapi (shared with every other caller) and resolves with the
+   *  fresh profile, or null if the request failed. Never rejects. */
+  refreshUser: () => Promise<User | null>;
   isLoadingUser: boolean;
 }
 
@@ -375,8 +377,9 @@ export const UserProvider: React.FC<{
   // Explicit re-fetch (post-login, post-profile-edit, etc). Deduped by React
   // Query: if a refetch for this query is already in flight, callers share
   // the same promise instead of firing a second request.
-  const refreshUser = useCallback(async () => {
-    await refetch();
+  const refreshUser = useCallback(async (): Promise<User | null> => {
+    const result = await refetch();
+    return result.isSuccess ? ((result.data ?? null) as User | null) : null;
   }, [refetch]);
 
   const setUser = useCallback<React.Dispatch<React.SetStateAction<User | null>>>(

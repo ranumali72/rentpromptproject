@@ -558,7 +558,7 @@ function AppCardPreview({
 
 // ── Main Form ──────────────────────────────────────────────────────────────────
 export default function CreateAiAppForm() {
-  const { user, setUser, isLoadingUser } = useUser() ?? {};
+  const { user, isLoadingUser, refreshUser } = useUser() ?? {};
   const { openModal } = useAuthModal();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -944,15 +944,8 @@ export default function CreateAiAppForm() {
       );
       localStorage.removeItem(FORM_KEY);
       localStorage.removeItem(STEP_KEY);
-      try {
-        const r = await fetch(`${BACKEND}/api/users/meapi`, {
-          credentials: "include",
-        });
-        if (r.ok && setUser) {
-          const d = await r.json();
-          setUser(d.data ?? d);
-        }
-      } catch {}
+      // Refresh the shared user (fresh /meapi via UserContext).
+      await refreshUser?.();
       const appId = resData?.data?.id || resData?.doc?.id || editId;
       track(isPublishing ? "AI_APP_PUBLISHED" : "AI_APP_DRAFT_SAVED", {
         app_id: appId,

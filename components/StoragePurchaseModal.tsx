@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { useSetCoinBalance } from "@/lib/userStore";
+import { useUser } from "@/app/context/UserContext";
 import Image from "next/image";
 export const StoragePurchaseModal = ({
   isOpen,
@@ -28,6 +29,7 @@ export const StoragePurchaseModal = ({
   const [isPurchasing, setIsPurchasing] = useState(false);
   const router = useRouter();
   const setCoinBalance = useSetCoinBalance();
+  const { refreshUser } = useUser();
   const purchaseOptions = [
     { sizeMB: 20, cost: 10 },
     { sizeMB: 45, cost: 20 },
@@ -57,23 +59,19 @@ export const StoragePurchaseModal = ({
       const data = await response.json();
       toast.success(`Successfully purchased ${selectedOption}MB of storage!`);
       onClose();
-      const userRes = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-        {
-          credentials: "include",
-        }
-      );
+      // Fresh profile via the shared UserContext query (also updates `user`
+      // for every other component).
+      const freshUser = await refreshUser();
 
-      if (!userRes.ok) {
+      if (!freshUser) {
         console.error("Failed to fetch updated user data");
         return;
       }
 
-      const res = await userRes.json();
-      setCoinBalance(res.data.coinBalance);
+      setCoinBalance(freshUser.coinBalance);
 
       if (onPurchaseSuccess) {
-        onPurchaseSuccess(res.data.storageLimitMB);
+        onPurchaseSuccess((freshUser as any).storageLimitMB);
       }
     } catch (error) {
       toast.error(error.message);
