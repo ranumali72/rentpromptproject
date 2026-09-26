@@ -696,7 +696,7 @@ export default function CreateBountyForm() {
     if (hasHydratedRef.current) return
     if (id) {
       fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/bounty-detail/${id}`, {
-        method: 'GET', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        method: 'GET', credentials: 'include',
         // Bounded so a stalled connection can't leave the skeleton spinning forever.
         signal: AbortSignal.timeout(15000),
       }).then(r => {

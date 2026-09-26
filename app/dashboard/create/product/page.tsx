@@ -476,7 +476,6 @@ export default function MultiStepForm() {
             `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/product-detail/${id}`,
             {
               method: "GET",
-              headers: { "Content-Type": "application/json" },
               credentials: "include",
             },
           );

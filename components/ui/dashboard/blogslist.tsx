@@ -321,9 +321,6 @@ const BlogList: React.FC<BlogListProps> = ({
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getuserBlog/${userId}?page=${page}&limit=${limit}`,
           {
             signal: controller.signal,
-            headers: {
-              "Content-Type": "application/json",
-            },
             credentials: "include",
           }
         );

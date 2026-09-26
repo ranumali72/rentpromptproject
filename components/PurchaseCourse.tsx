@@ -46,9 +46,6 @@ const PurchasesPage = ({
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/getUserPurchases?purchaseType=course&page=${nextPage}&limit=10`,
         {
           method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
           credentials: 'include',
         }
       );

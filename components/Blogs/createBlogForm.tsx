@@ -717,9 +717,6 @@ const BlogMultiStepForm = ({ user }) => {
             `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getBlogById/${id}`,
             {
               method: "GET",
-              headers: {
-                "Content-Type": "application/json",
-              },
               credentials: "include",
             },
           );

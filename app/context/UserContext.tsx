@@ -99,9 +99,10 @@ export async function fetchMe(): Promise<User> {
   const storedToken =
     typeof window !== "undefined" ? localStorage.getItem("token") : null;
 
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
+  // No Content-Type: this GET has no body, and the header would force a CORS
+  // preflight (an extra round trip) before every /meapi call. Authorization
+  // (a non-simple header) is only sent when a token was stored at login.
+  const headers: Record<string, string> = {};
   if (storedToken) {
     headers["Authorization"] = `Bearer ${storedToken}`;
   }

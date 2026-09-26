@@ -17,7 +17,6 @@ const CommunityBlog = () => {
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getFeaturedBlogs`,
           {
-            headers: { "Content-Type": "application/json" },
             credentials: "include",
           }
         );
