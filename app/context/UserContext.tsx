@@ -39,6 +39,11 @@ const USER_QUERY_STALE_TIME_MS = 5 * 60_000;
 // schedule — completely decoupled from the heavy full-profile fetch above.
 export const SESSION_STATUS_QUERY_KEY: QueryKey = ["session-status"];
 const SESSION_STATUS_POLL_INTERVAL_MS = 5 * 60_000;
+// A verified /meapi profile already carries accountStatus, so the session-status
+// answer it implies is seeded into the cache instead of being fetched again in
+// the same page load. The seed counts as fresh for this long; after that (and
+// after the first real poll) window-focus re-checks work exactly as before.
+const SESSION_STATUS_SEED_FRESH_MS = 60_000;
 
 class MeApiError extends Error {
   status: number;
@@ -51,6 +56,20 @@ class MeApiError extends Error {
 interface SessionStatus {
   active: boolean;
   accountStatus?: string;
+  /** Set only on the entry seeded from a verified /meapi profile. */
+  fromProfile?: boolean;
+}
+
+// Runs `fn` once the browser is idle (or after `timeoutMs` at the latest), so
+// bookkeeping requests don't compete with the page's own data on load.
+function whenIdle(fn: () => void, timeoutMs = 2_000): () => void {
+  if (typeof window === "undefined") return () => {};
+  if ("requestIdleCallback" in window) {
+    const id = window.requestIdleCallback(fn, { timeout: timeoutMs });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = setTimeout(fn, 1);
+  return () => clearTimeout(id);
 }
 
 /** Single-field liveness check — no media join, no write, no profile data.
@@ -157,7 +176,23 @@ export const UserProvider: React.FC<{
     refetch,
   } = useQuery<User, MeApiError>({
     queryKey: USER_QUERY_KEY,
-    queryFn: fetchMe,
+    queryFn: async () => {
+      const me = await fetchMe();
+      // meapi just answered "is this session active?" — seed the liveness
+      // query with it so it doesn't fire a duplicate request right away.
+      // Blocked/suspended profiles are not seeded: the effect on `data` below
+      // ends those sessions, and the liveness query checks for itself.
+      const accountStatus = (me as any)?.accountStatus;
+      if (me && accountStatus !== "blocked" && accountStatus !== "suspended") {
+        const seed: SessionStatus = {
+          active: true,
+          accountStatus: accountStatus ?? "active",
+          fromProfile: true,
+        };
+        queryClient.setQueryData(SESSION_STATUS_QUERY_KEY, seed);
+      }
+      return me;
+    },
     ...(initialUser ? { placeholderData: initialUser } : {}),
     staleTime: USER_QUERY_STALE_TIME_MS,
     retry: false,
@@ -215,8 +250,14 @@ export const UserProvider: React.FC<{
   const { data: sessionStatus } = useQuery<SessionStatus>({
     queryKey: SESSION_STATUS_QUERY_KEY,
     queryFn: fetchSessionStatus,
-    enabled: !!user,
-    staleTime: 0,
+    // Starts once the real profile has loaded (not the JWT-decoded placeholder):
+    // on page load meapi performs the same accountStatus check, and the effect
+    // on `data` below ends a blocked/suspended session from it.
+    enabled: !!user && !isPlaceholderData,
+    staleTime: (query) =>
+      (query.state.data as SessionStatus | undefined)?.fromProfile
+        ? SESSION_STATUS_SEED_FRESH_MS
+        : 0,
     refetchInterval: SESSION_STATUS_POLL_INTERVAL_MS,
     refetchOnWindowFocus: true,
     retry: false,
@@ -286,13 +327,21 @@ export const UserProvider: React.FC<{
 
     const sessionKey = `login_recorded_${userId}`;
     if (typeof window !== "undefined" && sessionStorage.getItem(sessionKey)) return;
-    if (typeof window !== "undefined") sessionStorage.setItem(sessionKey, "1");
 
     const serverUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL ?? "";
 
-    recordLoginAndCheck(serverUrl).then((result) => {
-      if (!result) return;
-      setLoginCheckResult(result);
+    // Bookkeeping, not page content: sent once the page is idle so it doesn't
+    // compete with the page's own requests. The tab is marked as recorded only
+    // when the request is actually sent, so a reload before then still records.
+    // (UserProvider lives in the root layout and never unmounts, so the idle
+    // callback is intentionally not cancelled.)
+    whenIdle(() => {
+      if (sessionStorage.getItem(sessionKey)) return;
+      sessionStorage.setItem(sessionKey, "1");
+      recordLoginAndCheck(serverUrl).then((result) => {
+        if (!result) return;
+        setLoginCheckResult(result);
+      });
     });
   }, [(user as any)?.id]);
 
