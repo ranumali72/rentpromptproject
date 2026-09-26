@@ -22,6 +22,19 @@ const ThankYouPage = async (props: PageProps) => {
 
   const { user } = response;
   const token = nextCookies.get("payload-token");
+
+  // Signed-out visitors (no cookie, or one that no longer resolves to a user)
+  // can't read a purchase: send them to sign in and back here afterwards.
+  // This check used to run after the purchase fetch, which crashed on the
+  // missing cookie (`token.value`) before it could redirect.
+  if (!user || !token) {
+    const returnTo =
+      typeof purchaseId === "string" && purchaseId
+        ? `/thank-you?purchaseId=${encodeURIComponent(purchaseId)}`
+        : "/thank-you";
+    return redirect(`/sign-in?from=${encodeURIComponent(returnTo)}`);
+  }
+
   const purchaseResponse = await fetch(
     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/getPurchaseById/${purchaseId}`,
     {
@@ -53,10 +66,6 @@ const ThankYouPage = async (props: PageProps) => {
   const products = productResponse.ok ? await productResponse.json() : [];
   const product = products?.data;
   if (!product) return notFound();
-
-  if (!user) {
-    return redirect(`/sign-in?origin=thank-you?productId=${product.id}`);
-  }
 
   const productImageUrl = (purchase as any)?.product?.images?.[0]?.image?.url;
   const rawBalance = purchase.user?.coinBalance ?? 0;
