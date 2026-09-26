@@ -55,7 +55,7 @@ const PurchasesPage = async (props: PageProps) => {
           "Content-Type": "application/json",
           'Authorization': `Bearer ${token?.value}`,
         },
-        next: { revalidate: 60 }
+        cache: "no-store", // per-user: a purchase must show up immediately
       }
     );
 
@@ -72,7 +72,7 @@ const PurchasesPage = async (props: PageProps) => {
           "Content-Type": "application/json",
           'Authorization': `Bearer ${token?.value}`,
         },
-        next: { revalidate: 60 }
+        cache: "no-store", // per-user: a purchase must show up immediately
       }
     );
 
