@@ -7,7 +7,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, SlidersHorizontal, X, Filter } from "lucide-react";
 import { cn } from "@/lib/utils";
-import Loader from "@/components/Loader";
 import RentReel from "@/components/RentReel";
 import Container from "@/components/ui/container";
 import { Button } from "./button";
@@ -1533,7 +1532,10 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory, initialLis
         </BackgroundGradient>
       </div>
 
-      <Loader />
+      {/* The full-screen <Loader /> overlay that used to sit here blurred the whole
+          page for 100 ms after this island mounted — hiding the hero, tabs and any
+          cards that were already rendered (e.g. from the list cache). The grid's own
+          card skeletons already cover the loading state. */}
       <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full" />
 
       {showFilters && (

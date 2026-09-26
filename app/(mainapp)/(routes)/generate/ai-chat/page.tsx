@@ -21,9 +21,11 @@ function AIChatContent() {
 }
 
 export default function AIChatPage() {
+  // No full-screen <Loader /> overlay here any more: it blurred the (already
+  // rendered) chat for 100 ms after every mount, delaying the moment the user
+  // could see and start typing into the composer.
   return (
     <>
-      <Loader />
       <Container>
         <Suspense fallback={<div className="h-screen w-full flex items-center justify-center"><Loader /></div>}>
           <AIChatContent />
