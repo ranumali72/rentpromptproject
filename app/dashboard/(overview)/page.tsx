@@ -1,6 +1,6 @@
 import { Each } from "@/components/each";
 import { cookies } from "next/headers";
-import { getServerSideUser } from "@/lib/payload-utils";
+import { getServerSideUser, getUnverifiedUserIdFromCookie } from "@/lib/payload-utils";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -59,9 +59,22 @@ async function requireUser() {
   return response.user;
 }
 
-async function DashboardHeader() {
+// The header and the inventory only need the viewer's id: TopHeader reads nothing
+// but `user?.id` (to pick the balance widget) and DataCards requests the counts
+// with the viewer's own credentials, which the backend authenticates. So both
+// render straight from the id in the session cookie instead of waiting for the
+// meapi round trip. The access decision stays verified: DashboardEarnings still
+// awaits requireUser(), which redirects to /sign-in when meapi rejects the session.
+async function viewerIdOrRequireUser(): Promise<string> {
+  const seedId = getUnverifiedUserIdFromCookie(await cookies());
+  if (seedId) return seedId;
   const user = await requireUser();
-  return <TopHeader user={user} title={"Dashboard"} />;
+  return user?.id;
+}
+
+async function DashboardHeader() {
+  const userId = await viewerIdOrRequireUser();
+  return <TopHeader user={{ id: userId }} title={"Dashboard"} />;
 }
 
 async function DashboardEarnings() {
@@ -70,8 +83,8 @@ async function DashboardEarnings() {
 }
 
 async function DashboardInventory() {
-  const user = await requireUser();
-  return <DataCardsWrapper userId={user?.id} />;
+  const userId = await viewerIdOrRequireUser();
+  return <DataCardsWrapper userId={userId} />;
 }
 
 // No top-level await here on purpose. This page used to `await getServerSideUser()`
