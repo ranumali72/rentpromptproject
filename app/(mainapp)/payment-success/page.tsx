@@ -3,7 +3,6 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import Loader from "@/components/Loader";
 import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -98,7 +97,6 @@ const Page = async (props: PageProps) => {
         credits={order.totalCoins}
         paymentMethod={order.paymentMethod}
       />
-      <Loader />
       <main className="min-h-screen bg-background pt-16 sm:pt-20 pb-6 sm:pb-8 px-3 sm:px-6 lg:px-8">
         <div className="max-w-2xl mx-auto">
           {/* Header Section */}

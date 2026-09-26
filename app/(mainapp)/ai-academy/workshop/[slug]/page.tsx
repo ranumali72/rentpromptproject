@@ -2,7 +2,6 @@ import { cookies } from "next/headers";
 import { WorkshopViewTracker } from "@/components/WorkshopViewTracker";
 import { notFound, permanentRedirect } from "next/navigation";
 import WorkshopDetail from "@/components/academy/workshop-detail";
-import Loader from "@/components/Loader";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
 import AcademyFooter from "@/components/academy/AcademyFooter";
 import MoreWorkshops from "@/components/academy/MoreWorkshops";
@@ -63,7 +62,6 @@ export default async function WorkshopPage(
         {/* Academy header */}
         <AcademyNavbar />
         {/* Global loader overlay */}
-        <Loader />
 
         {/* Workshop content */}
         <WorkshopDetail initialWorkshop={workshop} params={{ slug }} />

@@ -1,7 +1,6 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
 import DownloadButton from "@/app/(mainapp)/thank-you/DownloadButton";
-import Loader from "@/components/Loader";
 import Link from "next/link";
 import { Purchase } from "@/server/payload-types";
 import { SpaceModal } from "@/components/SpaceModal";
@@ -114,7 +113,6 @@ const PurchaseProduct = ({
 
   return (
     <>
-      <Loader />
       <div className="mx-auto">
         {/* Section header */}
         <div className="flex items-center justify-between gap-4 mb-6">

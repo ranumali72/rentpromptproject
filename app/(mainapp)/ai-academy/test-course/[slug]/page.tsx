@@ -1,6 +1,5 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import CourseDetail from "@/components/academy/courseDetail";
-import Loader from "@/components/Loader";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
 import AcademyFooter from "@/components/academy/AcademyFooter";
 import PopularCoursesSlider from "@/components/academy/PopularCoursesSlider";
@@ -54,7 +53,6 @@ export default async function TestCoursePage(
     return (
       <>
         <AcademyNavbar />
-        <Loader />
         <TestCourseDetail initialCourse={course} params={{ courseId: slug }} />
         <PopularCoursesSlider
           excludeId={course.id}

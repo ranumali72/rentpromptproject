@@ -6,7 +6,6 @@ import Link from "next/link";
 import { CheckCircle2, Sparkles, ShieldCheck, ArrowRight } from "lucide-react";
 import DownloadButton from "./DownloadButton"; // Adjust the import path
 import CopyButton from "./CopyButton";
-import Loader from "@/components/Loader";
 
 interface PageProps {
   searchParams: Promise<{
@@ -86,7 +85,6 @@ const ThankYouPage = async (props: PageProps) => {
 
   return (
     <>
-      <Loader />
       <main className="relative min-h-[calc(100vh-4rem)] overflow-hidden text-white">
         {/* Ambient background glow */}
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
