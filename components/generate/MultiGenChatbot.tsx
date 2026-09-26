@@ -128,8 +128,46 @@ import { MessageList } from "./MessageList";
 import { ChatInputArea } from "./ChatInputArea";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
 import { WebSearchSources } from "./WebSearchSources";
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 
 export type GenerationType = "text" | "image" | "audio" | "video";
+
+// The per-tab model list and the selected model's details are the same public data
+// every time this component mounts — on /generate's landing bar, then again on
+// /generate/ai-chat after the landing bar hands a prompt over, and on every tab
+// switch. They used to be re-downloaded (list, THEN details) each time before the
+// composer had a model to send with. They now go through the app's React Query
+// cache, so a remount / tab switch within MODEL_DATA_STALE_MS is served locally.
+// Same requests (services/models/modelServices); a response that is not a valid
+// payload is dropped from the cache so it is never reused.
+const MODEL_DATA_STALE_MS = 60_000;
+
+async function fetchModelsByTypeCached(queryClient: QueryClient, type: string) {
+  const queryKey = ["generate-models-by-type", type, 1, 100];
+  const res = await queryClient.fetchQuery({
+    queryKey,
+    queryFn: () => fetchModelsByType(type, 1, 100),
+    staleTime: MODEL_DATA_STALE_MS,
+  });
+  const list = res?.data || res?.docs;
+  if (!Array.isArray(list) || list.length === 0) {
+    queryClient.removeQueries({ queryKey, exact: true });
+  }
+  return res;
+}
+
+async function fetchModelBySlugCached(queryClient: QueryClient, slug: string) {
+  const queryKey = ["generate-model-by-slug", slug];
+  const data = await queryClient.fetchQuery({
+    queryKey,
+    queryFn: () => fetchModelBySlug(slug),
+    staleTime: MODEL_DATA_STALE_MS,
+  });
+  if (!data?.data) {
+    queryClient.removeQueries({ queryKey, exact: true });
+  }
+  return data;
+}
 
 interface Model {
   id: string;
@@ -261,6 +299,7 @@ export const MultiGenChatbot = ({
   inlineCentered = false,
 }: MultiGenChatbotProps) => {
   const searchParams = useSearchParams();
+  const queryClient = useQueryClient();
   const urlType = searchParams.get("type") as GenerationType | null;
   const urlPrompt = searchParams.get("prompt");
   const urlModelId = searchParams.get("modelId");
@@ -1145,7 +1184,7 @@ export const MultiGenChatbot = ({
 
       try {
         // Fetch with limit 100 to get "all" models as requested
-        const res = await fetchModelsByType(activeTab, 1, 100);
+        const res = await fetchModelsByTypeCached(queryClient, activeTab);
         // Handle both 'data' (from user example) and 'docs' (standard Payload)
         const modelList = res?.data || res?.docs || [];
 
@@ -1175,7 +1214,7 @@ export const MultiGenChatbot = ({
   const fetchFullModelDetails = async (slug: string) => {
     intendedModelSlugRef.current = slug;
     try {
-      const data = await fetchModelBySlug(slug);
+      const data = await fetchModelBySlugCached(queryClient, slug);
       // Discard if a newer fetchFullModelDetails call has since taken over
       if (data?.data && intendedModelSlugRef.current === slug) {
         setSelectedModel(data.data);

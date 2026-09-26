@@ -112,28 +112,15 @@ async function getCachedReels() {
   }
 }
 
-async function getCachedTrending() {
-  try {
-    const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || process.env.NEXT_PUBLIC_SERVER_URL || "";
-    const res = await fetch(`${API_URL}/api/community-generations/gallery?page=1&limit=15&status=published&sort=-likes`, {
-      next: { revalidate: 60 }
-    });
-    if (!res.ok) return [];
-    const data = await res.json();
-    
-    return data.docs || [];
-  } catch (error) {
-    console.error("Failed to fetch trending generations:", error);
-    return [];
-  }
-}
+// NOTE: this page used to also fetch the top-15 "trending" community generations
+// here and pass them down as `initialTrending`, but GenerateMasonryGallery never
+// read that prop (it loads its own "Newest" list on mount). The unused list was
+// serialized into every /generate HTML response (~16 KB of JSON) and, whenever the
+// data cache entry was cold, held up the render on the (slow, uncached) gallery
+// endpoint. Removed; the gallery behaves exactly as before.
 
 export default async function GeneratePage() {
-  // Fetch data concurrently on the server
-  const [initialReels, initialTrending] = await Promise.all([
-    getCachedReels(),
-    getCachedTrending(),
-  ]);
+  const initialReels = await getCachedReels();
 
   return (
     <>
@@ -167,7 +154,6 @@ export default async function GeneratePage() {
         
          <GeneratePageContent 
            initialReels={initialReels} 
-           initialTrending={initialTrending} 
          />
 
       </Container>
