@@ -319,9 +319,10 @@ const AiAppDetailsClient = ({
                   creatorSlug
                     ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/creator-profile/${encodeURIComponent(creatorSlug)}`
                     : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${creatorId}`,
+                  // No Content-Type on these body-less GETs: it only forced a
+                  // CORS preflight (extra OPTIONS round trip) per request.
                   {
                     method: "GET",
-                    headers: { "Content-Type": "application/json" },
                   },
                 )
                   .then((res) => (res.ok ? res.json() : null))
@@ -332,9 +333,10 @@ const AiAppDetailsClient = ({
             creatorId
               ? fetch(
                   `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-user-approved-rapps/${creatorId}`,
+                  // No Content-Type on these body-less GETs: it only forced a
+                  // CORS preflight (extra OPTIONS round trip) per request.
                   {
                     method: "GET",
-                    headers: { "Content-Type": "application/json" },
                   },
                 )
                   .then((res) => (res.ok ? res.json() : null))

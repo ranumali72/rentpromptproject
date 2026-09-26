@@ -51,14 +51,16 @@ const ProductCommentsSection = ({
 
   const fetchComments = async () => {
     try {
+      // Public list — the backend serves the same cached response to every
+      // visitor, so it is fetched without credentials (an authenticated request
+      // only adds an auth round trip and, in production, skips the edge cache).
+      // Edit/delete ownership is decided client-side from `comment.user.id`.
+      // No Content-Type either: on a body-less cross-origin GET it only forced a
+      // CORS preflight (an extra OPTIONS round trip) before every load.
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/comment/${productId}`,
         {
           method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
         }
       );
 
