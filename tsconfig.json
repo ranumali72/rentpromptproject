@@ -31,7 +31,9 @@
         "./node_modules/socket.io"
       ]
     },
-    "strictNullChecks": false
+    "strictNullChecks": false,
+    "ignoreDeprecations": "6.0",
+    "noUncheckedSideEffectImports": false
   },
   "include": [
     "next-env.d.ts",
