@@ -42,7 +42,7 @@ export async function fetchInitialMarketplaceLists(
       urls.map(async (url) => {
         try {
           const res = await fetch(url, {
-            next: { revalidate: 60 },
+            next: { revalidate: 15 },
             signal: AbortSignal.timeout(1500),
           });
           if (!res.ok) return null;

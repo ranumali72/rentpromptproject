@@ -33,7 +33,7 @@ export default async function TestCoursePage(
   try {
     const { slug } = params;
     const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${slug}`;
-    const res = await fetch(apiUrl, { next: { revalidate: 60 } });
+    const res = await fetch(apiUrl, { next: { revalidate: 15 } });
 
     if (!res.ok) {
       return notFound();

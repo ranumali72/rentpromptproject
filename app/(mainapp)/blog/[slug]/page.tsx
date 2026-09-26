@@ -92,7 +92,7 @@ async function fetchAbstractThumbnails(): Promise<string[]> {
   try {
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media/getBlogThumbnails`,
-      { next: { revalidate: 300 } }
+      { next: { revalidate: 60 } }
     );
     if (!res.ok) return [];
     const data = await res.json();

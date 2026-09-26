@@ -23,7 +23,7 @@ interface PageProps {
 async function fetchData(url: string, options?: RequestInit) {
   try {
     const response = await fetch(url, {
-      next: { revalidate: 60 },
+      next: { revalidate: 15 },
       headers: {
         "Content-Type": "application/json",
         ...options?.headers,

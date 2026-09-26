@@ -99,7 +99,7 @@ export default async function CoursePage(
     // passed to this request), so a short revalidate window is safe — was
     // needlessly forcing a fresh DB hit on every single view before.
     const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${slug}`;
-    const res = await fetch(apiUrl, { next: { revalidate: 60 } });
+    const res = await fetch(apiUrl, { next: { revalidate: 15 } });
 
     if (!res.ok) {
       return notFound();

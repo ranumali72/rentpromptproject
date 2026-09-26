@@ -39,7 +39,7 @@ export default async function WorkshopPage(
     const slug = params.slug;
     const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public/by-slug/${slug}`;
 
-    const res = await fetch(apiUrl, { next: { revalidate: 60 } });
+    const res = await fetch(apiUrl, { next: { revalidate: 15 } });
 
     if (!res.ok) {
       return notFound();

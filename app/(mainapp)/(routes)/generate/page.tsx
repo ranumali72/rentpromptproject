@@ -101,7 +101,7 @@ async function getCachedReels() {
   try {
     const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || process.env.NEXT_PUBLIC_SERVER_URL || "";
     const res = await fetch(`${API_URL}/api/featured-reels?where[isActive][equals]=true&sort=order&depth=1&limit=50`, {
-      next: { revalidate: 300 }
+      next: { revalidate: 60 }
     });
     if (!res.ok) return [];
     const data = await res.json();
