@@ -4,14 +4,15 @@
  * Each one is a shape-for-shape replica of the real section it stands in for, so
  * swapping in the loaded content is a fill-in rather than a jump.
  *
- * Consumed by the components themselves, NOT by route-level loading.tsx files.
+ * Consumed by the components themselves and by the route-level skeletons in
+ * ./routeSkeletons.tsx.
  *
- * There is deliberately no loading.tsx anywhere under app/dashboard. Two attempts at
- * one caused visible bugs: a single app/dashboard/loading.tsx cascaded to all 19 nested
- * routes (Next.js applies a segment's loading.tsx to every child segment without one),
- * and per-route ones rendered a second, differently-shaped skeleton before each page's
- * own loading state — so users saw two loaders in a row. Each page now owns its loading
- * UI outright, which is the only skeleton shown for that route.
+ * Earlier attempts at dashboard loading.tsx files caused visible bugs: a single
+ * app/dashboard/loading.tsx cascaded to every nested route (Next.js applies a segment's
+ * loading.tsx to every child segment without one), and generic per-route shapes were
+ * followed by each page's own, differently-shaped loading state — two loaders in a row.
+ * Now every dashboard route has its own loading.tsx whose skeleton IS that page's first
+ * paint (see ./routeSkeletons.tsx), so there is one continuous loading state.
  */
 
 export function TopHeaderSkeleton() {

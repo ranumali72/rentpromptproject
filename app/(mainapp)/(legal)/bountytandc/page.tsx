@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Loader from "@/components/Loader";
 
 export const metadata: Metadata = {
   title: "Bounty Program Terms & Conditions | RentPrompts",
@@ -20,7 +19,6 @@ const LAST_UPDATED = "4 August 2026";
 const page = () => {
   return (
     <>
-      <Loader />
       <div className="p-4 md:py-8 md:mt-10">
         <div className="max-w-4xl mx-auto py-6">
           <h1 className="text-2xl md:text-3xl font-bold mb-2">

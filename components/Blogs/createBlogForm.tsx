@@ -191,6 +191,7 @@ const ReactQuill = dynamic(
 );
 
 import TopHeader from "@/components/ui/topheader";
+import { BlogCreateRouteSkeleton } from "@/components/ui/dashboard/routeSkeletons";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
@@ -717,9 +718,6 @@ const BlogMultiStepForm = ({ user }) => {
             `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getBlogById/${id}`,
             {
               method: "GET",
-              headers: {
-                "Content-Type": "application/json",
-              },
               credentials: "include",
             },
           );
@@ -1933,7 +1931,9 @@ const BlogMultiStepForm = ({ user }) => {
 
   const closeModal = () => setIsModalOpen(false);
 
-  if (!isClient) return null;
+  // Before hydration (and in the server HTML) show the form's layout as a
+  // skeleton rather than an empty page.
+  if (!isClient) return <BlogCreateRouteSkeleton />;
   return (
     <>
       {/* Solid background mask for TopHeader to prevent scrolling text from showing above or below the glass effect.

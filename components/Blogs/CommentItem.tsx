@@ -60,7 +60,6 @@ export const CommentItem = ({ comment, blogId, onReplyAdded, onDelete, onCountCh
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blog-comments?where[parentComment][equals]=${comment.id}&where[status][equals]=approved&sort=createdAt&depth=2`,
         {
           method: "GET",
-          headers: { "Content-Type": "application/json" },
           credentials: "include",
         }
       );

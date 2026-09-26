@@ -15,6 +15,7 @@ import { useUser } from '@/app/context/UserContext'
 import { useAuthModal } from '@/components/Auth/AuthModal'
 import ConfirmationModal from '@/components/ui/dashboard/confirmdelete'
 import { getStatusColorClass } from '@/lib/utils'
+import { AiAppListSkeleton, AiAppCardSkeleton as CardSkeleton } from '@/components/ui/dashboard/routeSkeletons'
 
 const BACKEND   = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
 const PAGE_SIZE = 10
@@ -66,41 +67,6 @@ function getStatusConfig(s: string, needsApproval: boolean) {
     bar: 'bg-muted-foreground/20',
     icon: <AlertCircle className="w-2.5 h-2.5" />,
   }
-}
-
-// ── Card skeleton ─────────────────────────────────────────────────────────────
-function CardSkeleton() {
-  return (
-    <div className="relative rounded-2xl border border-border bg-card overflow-hidden animate-pulse">
-      <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-muted-foreground/20" />
-      <div className="px-5 pt-5 pb-0">
-        <div className="flex items-center justify-between gap-2 mb-4">
-          <div className="flex items-center gap-2">
-            <div className="h-5 w-14 bg-muted rounded-full" />
-            <div className="h-5 w-12 bg-muted rounded-full" />
-            <div className="h-5 w-16 bg-muted rounded-full" />
-          </div>
-          <div className="h-3 w-10 bg-muted rounded flex-shrink-0" />
-        </div>
-        <div className="flex items-start gap-4 mb-4">
-          <div className="w-16 h-16 rounded-xl bg-muted flex-shrink-0" />
-          <div className="flex-1 space-y-2.5 min-w-0">
-            <div className="h-4 w-2/3 bg-muted rounded" />
-            <div className="h-3 w-full bg-muted rounded" />
-            <div className="h-3 w-4/5 bg-muted rounded" />
-          </div>
-        </div>
-      </div>
-      <div className="mx-5 h-px bg-border/60" />
-      <div className="px-5 py-5 flex items-center justify-between gap-3">
-        <div className="h-4 w-16 bg-muted rounded" />
-        <div className="flex items-center gap-1.5">
-          <div className="h-8 w-20 bg-muted rounded-lg" />
-          <div className="h-8 w-16 bg-muted rounded-lg" />
-        </div>
-      </div>
-    </div>
-  )
 }
 
 // ── Single app card ───────────────────────────────────────────────────────────
@@ -416,20 +382,7 @@ export default function AiAppDashboardPage() {
 
           {/* ── Initial skeleton ── */}
           {loading && (
-            <>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-                {[1, 2, 3, 4].map(i => (
-                  <div key={i} className="rounded-2xl border border-border bg-secondary/40 p-4 animate-pulse">
-                    <div className="h-3 w-20 bg-muted rounded mb-3" />
-                    <div className="h-7 w-10 bg-muted rounded mb-2" />
-                    <div className="h-3 w-16 bg-muted rounded" />
-                  </div>
-                ))}
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {[1, 2, 3, 4, 5, 6].map(i => <CardSkeleton key={i} />)}
-              </div>
-            </>
+            <AiAppListSkeleton />
           )}
 
           {/* ── Empty state ── */}

@@ -159,3 +159,84 @@ export function CourseDetailSkeleton() {
     </div>
   );
 }
+
+/**
+ * Homepage ("/"): the explore cards row, the banner and the counter — the three
+ * sections above the fold — with the page's own wrapper spacing. Used by
+ * app/(home)/loading.tsx; the homepage sits in the (home) route group so this
+ * boundary covers "/" only and never the rest of the app.
+ */
+export function HomeSkeleton() {
+  return (
+    <div className="mt-3 md:mt-5 mb-[38px] md:mb-14 w-full space-y-4" aria-hidden="true">
+      <div className="relative space-y-4">
+        <section className="pt-12 sm:pt-14 md:pt-10 pb-0">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <div className="flex gap-2.5 overflow-hidden sm:gap-2">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="flex w-[85vw] max-w-[340px] flex-none flex-col sm:w-[420px] sm:max-w-none"
+                >
+                  <Bar className="aspect-[16/10] w-full rounded-lg" />
+                  <div className="space-y-2 p-4">
+                    <Bar className="h-4 w-2/5" />
+                    <Bar className="h-3 w-full" />
+                    <Bar className="h-3 w-4/5" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+        <section className="pt-0 pb-8 sm:pb-12">
+          <div className="mx-auto max-w-7xl px-6">
+            <Bar className="h-[260px] w-full rounded-3xl sm:h-[300px] md:h-[320px]" />
+          </div>
+        </section>
+        <div className="my-[38px] md:my-14">
+          <Bar className="mx-auto h-[120px] w-[min(900px,90%)] sm:h-[160px]" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** /events: the full-width image slider, then the "Upcoming Events" card grid. */
+export function EventsSkeleton() {
+  return (
+    <div aria-hidden="true">
+      <Bar className="h-[80vh] w-full rounded-none border-0 lg:-mt-[2.8rem]" />
+      <div className="mx-auto w-11/12 py-12">
+        <Bar className="h-10 w-72" />
+        <div className="grid grid-cols-1 gap-4 py-12 md:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Bar key={i} className="h-72 w-full rounded-xl" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** /space: the "New Space" dialog, centered (the page is that form in a modal). */
+export function SpaceSkeleton() {
+  return (
+    <div className="mx-auto w-full max-w-[1350px] px-4 sm:px-6 lg:px-8" aria-hidden="true">
+      <div className="flex min-h-[70vh] items-center justify-center">
+        <div className="flex w-full max-w-lg flex-col gap-4 rounded-2xl border border-border/40 bg-card/20 p-6">
+          <Bar className="h-6 w-32" />
+          <Bar className="h-4 w-56" />
+          <Bar className="mt-2 h-4 w-16" />
+          <Bar className="h-11 w-full rounded-full" />
+          <Bar className="h-4 w-28" />
+          <Bar className="h-11 w-full rounded-full" />
+          <div className="mt-4 flex justify-end gap-2">
+            <Bar className="h-10 w-20 rounded-full" />
+            <Bar className="h-10 w-24 rounded-full" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -88,6 +88,8 @@ async function getSeedUserFromCookie() {
       accountStatus: payload.accountStatus,
       name: payload.user_name,
       profileImageUrl: payload.profileImageUrl,
+      // Token issue time — UserContext uses it to pace the avatar-cookie refresh.
+      iat: payload.iat,
     } as any;
   } catch {
     return null;

@@ -9,15 +9,21 @@ import React, {
   useState,
   useEffect,
 } from "react";
-import { useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryClient, type QueryKey } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import EmailVerificationModal from "@/components/EmailVerificationModal";
 
 interface UserContextType {
   user: User | null;
   setUser: React.Dispatch<React.SetStateAction<User | null>>;
-  refreshUser: () => Promise<void>;
+  /** Re-fetches /meapi (shared with every other caller) and resolves with the
+   *  fresh profile, or null if the request failed. Never rejects. */
+  refreshUser: () => Promise<User | null>;
   isLoadingUser: boolean;
+  /** True once `user` is the backend-verified profile (from /meapi or a login
+   *  response) rather than the JWT-decoded placeholder shown on first paint.
+   *  Gate anything that must not trust an unverified cookie on this. */
+  isUserVerified: boolean;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -39,6 +45,13 @@ const USER_QUERY_STALE_TIME_MS = 5 * 60_000;
 // schedule — completely decoupled from the heavy full-profile fetch above.
 export const SESSION_STATUS_QUERY_KEY: QueryKey = ["session-status"];
 const SESSION_STATUS_POLL_INTERVAL_MS = 5 * 60_000;
+// A verified /meapi profile already carries accountStatus, so the session-status
+// answer it implies is seeded into the cache instead of being fetched again in
+// the same page load. The seed counts as fresh for this long; after that (and
+// after the first real poll) window-focus re-checks work exactly as before.
+const SESSION_STATUS_SEED_FRESH_MS = 60_000;
+// See the cookie self-upgrade effect in UserProvider.
+const COOKIE_REFRESH_MIN_AGE_MS = 12 * 60 * 60_000;
 
 class MeApiError extends Error {
   status: number;
@@ -51,6 +64,35 @@ class MeApiError extends Error {
 interface SessionStatus {
   active: boolean;
   accountStatus?: string;
+  /** Set only on the entry seeded from a verified /meapi profile. */
+  fromProfile?: boolean;
+}
+
+// Runs `fn` once the browser is idle (or after `timeoutMs` at the latest), so
+// bookkeeping requests don't compete with the page's own data on load.
+function whenIdle(fn: () => void, timeoutMs = 2_000): () => void {
+  if (typeof window === "undefined") return () => {};
+  if ("requestIdleCallback" in window) {
+    const id = window.requestIdleCallback(fn, { timeout: timeoutMs });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = setTimeout(fn, 1);
+  return () => clearTimeout(id);
+}
+
+/** A verified /meapi profile already answers "is this session active?" — seed the
+ *  liveness query with it so it isn't asked again right away. Blocked/suspended
+ *  profiles are not seeded: UserProvider's effect on the profile ends those
+ *  sessions, and the liveness query then checks for itself. */
+function seedSessionStatusFromProfile(queryClient: QueryClient, me: User | null | undefined) {
+  const accountStatus = (me as any)?.accountStatus;
+  if (!me || accountStatus === "blocked" || accountStatus === "suspended") return;
+  const seed: SessionStatus = {
+    active: true,
+    accountStatus: accountStatus ?? "active",
+    fromProfile: true,
+  };
+  queryClient.setQueryData(SESSION_STATUS_QUERY_KEY, seed);
 }
 
 /** Single-field liveness check — no media join, no write, no profile data.
@@ -76,9 +118,10 @@ export async function fetchMe(): Promise<User> {
   const storedToken =
     typeof window !== "undefined" ? localStorage.getItem("token") : null;
 
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
+  // No Content-Type: this GET has no body, and the header would force a CORS
+  // preflight (an extra round trip) before every /meapi call. Authorization
+  // (a non-simple header) is only sent when a token was stored at login.
+  const headers: Record<string, string> = {};
   if (storedToken) {
     headers["Authorization"] = `Bearer ${storedToken}`;
   }
@@ -157,7 +200,13 @@ export const UserProvider: React.FC<{
     refetch,
   } = useQuery<User, MeApiError>({
     queryKey: USER_QUERY_KEY,
-    queryFn: fetchMe,
+    queryFn: async () => {
+      const me = await fetchMe();
+      // meapi just answered "is this session active?" — seed the liveness
+      // query with it so it doesn't fire a duplicate request right away.
+      seedSessionStatusFromProfile(queryClient, me);
+      return me;
+    },
     ...(initialUser ? { placeholderData: initialUser } : {}),
     staleTime: USER_QUERY_STALE_TIME_MS,
     retry: false,
@@ -215,8 +264,14 @@ export const UserProvider: React.FC<{
   const { data: sessionStatus } = useQuery<SessionStatus>({
     queryKey: SESSION_STATUS_QUERY_KEY,
     queryFn: fetchSessionStatus,
-    enabled: !!user,
-    staleTime: 0,
+    // Starts once the real profile has loaded (not the JWT-decoded placeholder):
+    // on page load meapi performs the same accountStatus check, and the effect
+    // on `data` below ends a blocked/suspended session from it.
+    enabled: !!user && !isPlaceholderData,
+    staleTime: (query) =>
+      (query.state.data as SessionStatus | undefined)?.fromProfile
+        ? SESSION_STATUS_SEED_FRESH_MS
+        : 0,
     refetchInterval: SESSION_STATUS_POLL_INTERVAL_MS,
     refetchOnWindowFocus: true,
     retry: false,
@@ -256,13 +311,24 @@ export const UserProvider: React.FC<{
     // changed since login), re-issue the cookie once. The next full page
     // load then paints the current avatar straight from the SSR HTML.
     // Avatar-less accounts (profileImageUrl null) never trigger it.
+    // The seed (app/layout.tsx) carries the token's claim as `profileImageUrl`;
+    // this used to compare `seed.profileImage`, which the seed never has, so the
+    // cookie was re-issued (/api/auth/refresh-cookie → backend refresh-token) on
+    // every page load for every user with an avatar. As a side effect those
+    // users' 3-day sessions kept sliding forward; that is preserved, but paced:
+    // a token older than COOKIE_REFRESH_MIN_AGE_MS is still re-issued, a fresh
+    // one only when its avatar claim is actually missing or stale.
     const seed = seedUserRef.current as any;
     const claimUrl = userData?.profileImageUrl;
+    const claimIsStale = seed?.profileImageUrl !== claimUrl;
+    const tokenIsAging =
+      typeof seed?.iat !== "number" ||
+      Date.now() - seed.iat * 1000 > COOKIE_REFRESH_MIN_AGE_MS;
     if (
       !hasRequestedCookieUpgrade.current &&
       seed?.id &&
       claimUrl &&
-      seed.profileImage !== claimUrl
+      (claimIsStale || tokenIsAging)
     ) {
       hasRequestedCookieUpgrade.current = true;
       fetch("/api/auth/refresh-cookie", { method: "POST" }).catch(() => {});
@@ -286,13 +352,21 @@ export const UserProvider: React.FC<{
 
     const sessionKey = `login_recorded_${userId}`;
     if (typeof window !== "undefined" && sessionStorage.getItem(sessionKey)) return;
-    if (typeof window !== "undefined") sessionStorage.setItem(sessionKey, "1");
 
     const serverUrl = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL ?? "";
 
-    recordLoginAndCheck(serverUrl).then((result) => {
-      if (!result) return;
-      setLoginCheckResult(result);
+    // Bookkeeping, not page content: sent once the page is idle so it doesn't
+    // compete with the page's own requests. The tab is marked as recorded only
+    // when the request is actually sent, so a reload before then still records.
+    // (UserProvider lives in the root layout and never unmounts, so the idle
+    // callback is intentionally not cancelled.)
+    whenIdle(() => {
+      if (sessionStorage.getItem(sessionKey)) return;
+      sessionStorage.setItem(sessionKey, "1");
+      recordLoginAndCheck(serverUrl).then((result) => {
+        if (!result) return;
+        setLoginCheckResult(result);
+      });
     });
   }, [(user as any)?.id]);
 
@@ -326,8 +400,9 @@ export const UserProvider: React.FC<{
   // Explicit re-fetch (post-login, post-profile-edit, etc). Deduped by React
   // Query: if a refetch for this query is already in flight, callers share
   // the same promise instead of firing a second request.
-  const refreshUser = useCallback(async () => {
-    await refetch();
+  const refreshUser = useCallback(async (): Promise<User | null> => {
+    const result = await refetch();
+    return result.isSuccess ? ((result.data ?? null) as User | null) : null;
   }, [refetch]);
 
   const setUser = useCallback<React.Dispatch<React.SetStateAction<User | null>>>(
@@ -343,7 +418,13 @@ export const UserProvider: React.FC<{
 
   return (
     <UserContext.Provider
-      value={{ user, setUser, refreshUser, isLoadingUser: isPending }}
+      value={{
+        user,
+        setUser,
+        refreshUser,
+        isLoadingUser: isPending,
+        isUserVerified: !!user && !isPlaceholderData,
+      }}
     >
       {children}
 

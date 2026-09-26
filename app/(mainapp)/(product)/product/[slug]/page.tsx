@@ -32,26 +32,37 @@ import { ProductReel } from "./page.islands";
 
 // Fetch product data from external API. Wrapped in React's cache() so the
 // two callers below (generateMetadata + the page body) share ONE network
-// request per page render instead of two — the response is cookie-scoped
+// request per page render instead of two — the response can be cookie-scoped
 // (draft/pending products are only visible to their owner) so it is NOT
 // safe to cache across requests/users, only deduped within this one request.
 const fetchProductData = cache(async (slug: string) => {
-  // Pass the auth cookie so the backend can identify the owner. Non-approved
-  // products (draft/pending/denied) are only returned to their owner/admin —
-  // everyone else gets a 404 — matching the AI App slug behavior.
-  const response = await fetch(
-    `${
-      process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
-    }/api/products/productbyslug/${encodeURIComponent(slug)}`,
-    {
+  const url = `${
+    process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
+  }/api/products/productbyslug/${encodeURIComponent(slug)}`;
+  const request = (cookieHeader?: string) =>
+    fetch(url, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Cookie: (await cookies()).toString(),
+        ...(cookieHeader ? { Cookie: cookieHeader } : {}),
       },
       cache: "no-store",
+    });
+
+  // An approved product's payload is the same for every viewer (the backend
+  // serves it from one shared cache entry and never reads the session for it),
+  // so ask anonymously first: that skips the backend's per-request session
+  // lookup and stays edge-cacheable. Only a 404 can differ by viewer —
+  // non-approved (draft/pending/denied) products are returned to their
+  // owner/admin only — so a signed-in visitor's 404 is retried with their
+  // cookie, keeping that preview working exactly as before.
+  let response = await request();
+  if (response.status === 404) {
+    const cookieStore = await cookies();
+    if (cookieStore.get("payload-token")?.value) {
+      response = await request(cookieStore.toString());
     }
-  );
+  }
 
   if (!response.ok) return null;
   const data = await response.json().catch(() => null);

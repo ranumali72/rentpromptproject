@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Wrench, Sparkles } from "lucide-react";
-import Loader from "@/components/Loader";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
 import React from "react";
@@ -195,7 +194,6 @@ const page = async (props: PageProps) => {
 
   return (
     <>
-      <Loader />
       <div className="max-w-[1350px] mx-auto w-full px-4 sm:px-6 lg:px-8 mt-10 md:mt-20 pt-8">
         {/* Cover Banner Section */}
         <div

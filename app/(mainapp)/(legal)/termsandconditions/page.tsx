@@ -1,4 +1,3 @@
-import Loader from "@/components/Loader";
 import { getPageMetadata } from "@/app/utils/getPageMetadata";
 
 export async function generateMetadata() {
@@ -13,7 +12,6 @@ export async function generateMetadata() {
 const page = () => {
   return (
     <>
-      <Loader />
       <div className="min-h-screen flex items-center justify-center bg-background py-8 px-2">
         <div className="bg-card border border-border rounded-2xl shadow-lg max-w-3xl w-full mx-auto p-6 md:p-10">
           {/* Header with decorative elements */}

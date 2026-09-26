@@ -321,7 +321,6 @@ const AiAppDetailsClient = ({
                     : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${creatorId}`,
                   {
                     method: "GET",
-                    headers: { "Content-Type": "application/json" },
                   },
                 )
                   .then((res) => (res.ok ? res.json() : null))
@@ -334,7 +333,6 @@ const AiAppDetailsClient = ({
                   `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-user-approved-rapps/${creatorId}`,
                   {
                     method: "GET",
-                    headers: { "Content-Type": "application/json" },
                   },
                 )
                   .then((res) => (res.ok ? res.json() : null))

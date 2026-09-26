@@ -2,12 +2,10 @@ import { cache } from "react";
 import Link from "next/link";
 import RichText from "@/components/RichText";
 import { TracingBeam } from "@/components/ui/tracing-beam";
-import Loader from "@/components/Loader";
 import { Metadata } from "next";
 import Image from "next/image";
 import { User } from "@/server/payload-types";
 import { Badge } from "@/components/ui/badge";
-import { getServerSideUser } from "../../../../lib/payload-utils";
 import { cookies } from "next/headers";
 import BlogDetailButtons from "@/components/BlogDetailButtons";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -204,11 +202,10 @@ const BlogDetails = async (props: PageProps) => {
     slug
   } = params;
 
-  const nextCookies = await cookies();
-  // Started here, awaited below: meapi is slow for logged-in users, so it runs in
-  // parallel with the blog fetch instead of in front of it. It never rejects, so
-  // leaving it un-awaited on the notFound/redirect/error paths is safe.
-  const userPromise = getServerSideUser(nextCookies);
+  // No server-side viewer lookup (meapi) here: the only viewer-dependent UI, the
+  // author's Edit/Delete buttons, reads the verified profile UserContext already
+  // fetches in the browser. So the article no longer waits for meapi, and a
+  // logged-in view costs one meapi request instead of two (server + browser).
 
   let blogData: BlogResponse | undefined;
   let abstractThumbnails: string[] = [];
@@ -234,8 +231,6 @@ const BlogDetails = async (props: PageProps) => {
 
     return <p>An error occurred while fetching the blog.</p>;
   }
-
-  const { user } = await userPromise;
 
   const userName = blogData?.user?.user_name ?? null;
   const userEmailName = blogData?.user?.email?.split("@")[0] ?? null;
@@ -288,7 +283,6 @@ const BlogDetails = async (props: PageProps) => {
         description={blogSummary}
       />
       {blogId && <BlogViewTracker blogId={blogId} />}
-      <Loader />
       <div className="w-full relative mx-auto mt-20 px-3 md:px-10">
         {/* Back button — absolutely positioned top-left, floating above content */}
         <div className="absolute top-3 left-4 md:left-6 z-10">
@@ -376,7 +370,6 @@ const BlogDetails = async (props: PageProps) => {
                     {blogId && (
                       <div className="flex flex-wrap items-center gap-2 md:ml-auto">
                         <BlogDetailButtons
-                          user={user}
                           userId={userId ?? undefined}
                           blogId={blogId}
                           status={status}

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { getQueryClient } from '@/lib/queryClient';
-import { USER_QUERY_KEY } from '@/app/context/UserContext';
+import { USER_QUERY_KEY, fetchMe } from '@/app/context/UserContext';
 
 interface CoinStore {
   coinBalance: number;
@@ -58,16 +58,20 @@ export const useCoinStore = create<CoinStore>((set, get) => ({
   fetchCoinBalance: async () => {
     set({ isLoading: true, error: null });
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include'});
-      if (!res.ok) throw new Error('Failed to fetch coin balance');
-      const data = await res.json();
+      // A fresh /meapi through the shared "current user" query: it shares an
+      // in-flight request with any other caller (e.g. refreshUser() fired in the
+      // same handler) and refreshes the whole cached user, coinBalance included.
+      const user: any = await getQueryClient().fetchQuery({
+        queryKey: USER_QUERY_KEY,
+        queryFn: fetchMe,
+        staleTime: 0,
+      });
       set({
-        coinBalance: data.data.coinBalance,
-        nonWithdrawableBalance: data.data.nonWithdrawableBalance || 0,
+        coinBalance: user.coinBalance,
+        nonWithdrawableBalance: user.nonWithdrawableBalance || 0,
         isLoading: false,
         balanceLoaded: true,
       });
-      syncCoinBalanceIntoUserCache(data.data.coinBalance);
     } catch (error: any) {
       set({ error: error.message, isLoading: false });
     }

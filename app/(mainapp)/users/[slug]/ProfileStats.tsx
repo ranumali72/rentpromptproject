@@ -31,7 +31,7 @@ function LikeButtonInner({ userPortfolio, loginUser, onLikesChange, relation }: 
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/likes-details/${userPortfolio?.id}`,
-        { method: "GET", credentials: "include", headers: { "Content-Type": "application/json" } }
+        { method: "GET", credentials: "include" }
       );
       if (!res.ok) { toast.error("Could not update like. Try again."); return; }
       const body = await res.json();
@@ -86,7 +86,7 @@ function FollowButtonInner({ userPortfolio, loginUser, onFollowersChange, relati
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/follow-details/${userPortfolio?.id}`,
-        { method: "GET", headers: { "Content-Type": "application/json" }, credentials: "include" }
+        { method: "GET", credentials: "include" }
       );
       if (!res.ok) throw new Error("Failed");
       const body = await res.json();

@@ -51,14 +51,15 @@ const ProductCommentsSection = ({
 
   const fetchComments = async () => {
     try {
+      // No credentials: the comment list is public and identical for every
+      // viewer (the backend never reads the session here), so sending the
+      // cookie only made the request slower and uncacheable for signed-in users.
+      // No Content-Type either: a body-less GET doesn't need one, and it forced
+      // a CORS preflight before every request.
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/comment/${productId}`,
         {
           method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
         }
       );
 

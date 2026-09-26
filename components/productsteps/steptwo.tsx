@@ -397,7 +397,6 @@ export const Step2 = ({
               {
                 method: "GET",
                 credentials: "include",
-                headers: { "Content-Type": "application/json" },
               },
             );
             if (res.ok) {

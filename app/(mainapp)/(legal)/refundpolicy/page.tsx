@@ -1,4 +1,3 @@
-import Loader from "@/components/Loader";
 import { getPageMetadata } from "@/app/utils/getPageMetadata";
 
 export async function generateMetadata() {
@@ -13,7 +12,6 @@ export async function generateMetadata() {
 const page = () => {
   return (
     <>
-      <Loader />
       <div className="py-8 px-4 md:mt-10 text-left">
         <div className="max-w-4xl mx-auto py-6">
           <h1 className="text-3xl font-bold mb-4 text-left">

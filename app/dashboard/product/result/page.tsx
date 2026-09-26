@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic";
 
 import { Suspense } from "react";
 import TopHeader from "@/components/ui/topheader";
+import { ProductResultSkeletonBody } from "@/components/ui/dashboard/routeSkeletons";
 import { toast } from "sonner";
 import { useUser } from "@/app/context/UserContext";
 
@@ -64,17 +65,7 @@ function ProductResultClient() {
     return (
       <>
         <TopHeader user={user} title="Review" />
-        <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] py-6 px-4">
-          <div className="w-full max-w-lg space-y-4 border border-border p-6 rounded-xl">
-            <div className="h-7 w-48 mx-auto bg-foreground/10 rounded-md animate-pulse" />
-            <div className="h-4 w-full bg-foreground/10 rounded-md animate-pulse" />
-            <div className="h-4 w-5/6 mx-auto bg-foreground/10 rounded-md animate-pulse" />
-            <div className="flex gap-4 justify-center pt-2">
-              <div className="h-10 w-28 bg-foreground/10 rounded-lg animate-pulse" />
-              <div className="h-10 w-28 bg-foreground/10 rounded-lg animate-pulse" />
-            </div>
-          </div>
-        </div>
+        <ProductResultSkeletonBody />
       </>
     );
   }

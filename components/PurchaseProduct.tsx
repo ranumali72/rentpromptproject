@@ -1,7 +1,6 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
 import DownloadButton from "@/app/(mainapp)/thank-you/DownloadButton";
-import Loader from "@/components/Loader";
 import Link from "next/link";
 import { Purchase } from "@/server/payload-types";
 import { SpaceModal } from "@/components/SpaceModal";
@@ -54,9 +53,6 @@ const PurchaseProduct = ({
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/getUserPurchases?purchaseType=assets&page=${nextPage}&limit=10`,
         {
           method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
           credentials: 'include',
         }
       );
@@ -117,7 +113,6 @@ const PurchaseProduct = ({
 
   return (
     <>
-      <Loader />
       <div className="mx-auto">
         {/* Section header */}
         <div className="flex items-center justify-between gap-4 mb-6">

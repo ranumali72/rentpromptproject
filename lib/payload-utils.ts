@@ -59,3 +59,30 @@ export const getServerSideUser = async (
   }
   return fetchUserByToken(token);
 };
+
+/**
+ * The signed-in user's id decoded from the payload-token JWT — no network call.
+ * Same decode as app/layout.tsx's getSeedUserFromCookie (expired tokens count as
+ * logged out).
+ *
+ * SECURITY: the signature is NOT verified, so this is for display and for
+ * choosing which of the viewer's own data to request (the backend still
+ * authenticates those requests itself). Never base an access decision on it —
+ * use getServerSideUser() for that.
+ */
+export const getUnverifiedUserIdFromCookie = (
+  cookies: NextRequest["cookies"] | ReadonlyRequestCookies
+): string | null => {
+  const token = cookies.get("payload-token")?.value;
+  if (!token) return null;
+  try {
+    const base64 = token.split(".")[1]?.replace(/-/g, "+").replace(/_/g, "/");
+    if (!base64) return null;
+    const payload = JSON.parse(Buffer.from(base64, "base64").toString("utf8"));
+    if (!payload?.id) return null;
+    if (payload.exp && payload.exp * 1000 < Date.now()) return null;
+    return String(payload.id);
+  } catch {
+    return null;
+  }
+};

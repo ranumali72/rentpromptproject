@@ -528,7 +528,6 @@ export default function CreateBountyForm() {
   // Hoist with safe defaults so every hook below has stable references on every render
   // The actual guard (return null) comes AFTER all hooks to satisfy React's rules of hooks
   const user = userContext?.user ?? null
-  const setUser = userContext?.setUser
   const isLoadingUser = userContext?.isLoadingUser ?? true // true = still loading → prevents premature openModal
   const { topUp: topUpJoules, isProcessing: isTopUpProcessing } = useJouleTopup()
   // Discounted joules can't fund a bounty (they exist for generation/listings/etc.) — the
@@ -697,7 +696,7 @@ export default function CreateBountyForm() {
     if (hasHydratedRef.current) return
     if (id) {
       fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/bounty-detail/${id}`, {
-        method: 'GET', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        method: 'GET', credentials: 'include',
         // Bounded so a stalled connection can't leave the skeleton spinning forever.
         signal: AbortSignal.timeout(15000),
       }).then(r => {
@@ -1018,10 +1017,8 @@ export default function CreateBountyForm() {
       // Balance refresh is a nice-to-have for whatever screen the user lands on next —
       // it must not hold the "Publishing…" spinner (or the redirect) waiting on a second
       // round trip after the bounty write already succeeded or failed.
-      fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include' })
-        .then((userRes) => (userRes.ok ? userRes.json() : null))
-        .then((d) => { if (d) setUser(d.data ?? d) })
-        .catch(() => {})
+      // (fresh /meapi through the shared UserContext query; never rejects)
+      userContext?.refreshUser()
     } catch { toast.error('An error occurred. Please try again.') } finally { setIsLoading(false) }
   }
 

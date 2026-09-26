@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic";
 
 import { Suspense } from "react";
 import TopHeader from "@/components/ui/topheader";
+import { BlogResultSkeletonBody } from "@/components/ui/dashboard/routeSkeletons";
 import { useUser } from "@/app/context/UserContext";
 
 
@@ -49,18 +50,7 @@ function BlogResultClient() {
     return (
       <>
         <TopHeader user={user} title="Review" />
-        <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] py-6 px-4">
-          <div className="w-full max-w-lg space-y-4 border p-4 rounded-xl">
-            <div className="h-6 w-40 bg-gray-400 rounded-md animate-pulse" />
-            <div className="h-4 w-3/4 bg-gray-400 rounded-md animate-pulse" />
-            <div className="h-4 w-2/3 bg-gray-400 rounded-md animate-pulse" />
-            <div className="h-32 w-full bg-gray-400 rounded-md animate-pulse" />
-            <div className="flex gap-4 justify-center">
-              <div className="h-10 w-28 bg-gray-400 rounded-lg animate-pulse" />
-              <div className="h-10 w-28 bg-gray-400 rounded-lg animate-pulse" />
-            </div>
-          </div>
-        </div>
+        <BlogResultSkeletonBody />
       </>
     );
   }

@@ -1,7 +1,6 @@
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import Loader from "@/components/Loader";
 import PurchaseProduct from "@/components/PurchaseProduct";
 import PurchaseCourse from "@/components/PurchaseCourse";
 import { OrderHistoryTable } from "@/components/dashboard/analytics/OrderHistoryTable";
@@ -90,7 +89,6 @@ const PurchasesPage = async (props: PageProps) => {
 
   return (
     <>
-      <Loader />
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 mt-10 pb-16">
         {/* Hero header */}
         <header className="mb-8">

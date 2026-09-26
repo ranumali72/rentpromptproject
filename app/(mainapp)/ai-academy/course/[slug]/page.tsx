@@ -1,6 +1,5 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import CourseDetail from "@/components/academy/courseDetail";
-import Loader from "@/components/Loader";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
 import AcademyFooter from "@/components/academy/AcademyFooter";
 import PopularCoursesSlider from "@/components/academy/PopularCoursesSlider";
@@ -73,7 +72,6 @@ export default async function CoursePage(
         return (
           <>
             <AcademyNavbar />
-            <Loader />
             <div className="fixed top-0 left-0 right-0 bg-amber-500 text-black text-center py-2 text-sm font-medium z-50">
               🔍 Preview Mode
             </div>
@@ -122,7 +120,6 @@ export default async function CoursePage(
       <div className="px-0">
         <CourseSchema course={course} />
         <AcademyNavbar />
-        <Loader />
         {isPreview && (
           <div className="fixed top-0 left-0 right-0 bg-amber-500 text-black text-center py-2 text-sm font-medium z-50">
             🔍 Preview Mode

@@ -1,7 +1,6 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
 import DownloadButton from "@/app/(mainapp)/thank-you/DownloadButton";
-import Loader from "@/components/Loader";
 import { Loader2, Calendar, BookOpen, GraduationCap, Hash, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Purchase } from "@/server/payload-types";
@@ -46,9 +45,6 @@ const PurchasesPage = ({
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/getUserPurchases?purchaseType=course&page=${nextPage}&limit=10`,
         {
           method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
           credentials: 'include',
         }
       );
@@ -107,7 +103,6 @@ const PurchasesPage = ({
 
   return (
     <>
-      <Loader />
       <div className="mx-auto">
         {/* Section header */}
         <div className="flex items-center justify-between gap-4 mb-6">
