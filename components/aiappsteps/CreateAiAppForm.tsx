@@ -23,6 +23,7 @@ import Step1ModelSelection from "./Step1ModelSelection";
 import Step2PromptConfig from "./Step2PromptConfig";
 import Step3AppDetails from "./Step3AppDetails";
 import TestRunPanel from "./TestRunPanel";
+import { CreateAiAppFormSkeleton } from "@/components/ui/dashboard/routeSkeletons";
 import NextImage from "next/image";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -970,76 +971,7 @@ export default function CreateAiAppForm() {
     !isClient || isLoadingUser || modelsLoading || editLoading;
   if (showSkeleton) {
     return (
-      <div className="flex-1 flex flex-col overflow-hidden animate-pulse">
-        {/* Progress line skeleton */}
-        <div className="h-0.5 bg-secondary flex-shrink-0" />
-
-        {/* Two-panel grid */}
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 lg:divide-x lg:divide-border/40 overflow-hidden">
-          {/* Left — form fields */}
-          <div className="px-6 pt-7 space-y-6 overflow-hidden">
-            {/* Type pills */}
-            <div className="space-y-2">
-              <div className="h-3 w-20 rounded bg-secondary/60" />
-              <div className="flex gap-2">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <div key={i} className="h-9 flex-1 rounded-xl bg-secondary" />
-                ))}
-              </div>
-            </div>
-            {/* Model list placeholder */}
-            <div className="space-y-2">
-              <div className="h-3 w-32 rounded bg-secondary/50" />
-              <div className="rounded-xl border border-border overflow-hidden">
-                {[1, 2, 3, 4].map((i) => (
-                  <div
-                    key={i}
-                    className="flex items-center gap-3.5 px-4 py-3.5 border-b border-border/60 last:border-0"
-                  >
-                    <div className="w-4 h-4 rounded-full border-2 border-border flex-shrink-0" />
-                    <div className="w-8 h-8 rounded-lg bg-secondary flex-shrink-0" />
-                    <div className="flex-1 space-y-1.5">
-                      <div className="h-3.5 w-32 rounded bg-secondary" />
-                      <div className="h-2.5 w-48 rounded bg-secondary/60" />
-                    </div>
-                    <div className="h-3.5 w-14 rounded bg-secondary/60 flex-shrink-0" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Right — test run panel skeleton */}
-          <div className="hidden lg:flex flex-col overflow-hidden bg-[hsl(var(--secondary)_/_0.04)]">
-            {/* Panel header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border/60 flex-shrink-0">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-secondary" />
-                <div className="h-3 w-16 rounded bg-secondary" />
-              </div>
-            </div>
-            {/* Empty state area */}
-            <div className="flex-1 flex flex-col items-center justify-center gap-4 px-6">
-              <div className="w-12 h-12 rounded-2xl bg-secondary border border-border" />
-              <div className="space-y-2 text-center">
-                <div className="h-3.5 w-32 rounded bg-secondary mx-auto" />
-                <div className="h-2.5 w-48 rounded bg-secondary/60 mx-auto" />
-                <div className="h-2.5 w-40 rounded bg-secondary/60 mx-auto" />
-              </div>
-            </div>
-            {/* Generate button skeleton */}
-            <div className="px-4 py-3.5 border-t border-border/60 flex-shrink-0">
-              <div className="h-10 w-full rounded-xl bg-secondary" />
-            </div>
-          </div>
-        </div>
-
-        {/* Action bar skeleton */}
-        <div className="hidden lg:flex items-center justify-between gap-3 border-t border-border/60 px-6 py-3.5 flex-shrink-0">
-          <div className="h-8 w-16 rounded-lg bg-secondary/40" />
-          <div className="h-9 w-28 rounded-xl bg-secondary" />
-        </div>
-      </div>
+      <CreateAiAppFormSkeleton />
     );
   }
 

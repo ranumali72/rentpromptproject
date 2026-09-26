@@ -6,6 +6,7 @@ import { sanitizeRichText } from "@/lib/sanitizeHtml";
 import { useRouter, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import TopHeader from "@/components/ui/topheader";
+import { ProductCreateRouteSkeleton } from "@/components/ui/dashboard/routeSkeletons";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { ImageIcon, ChevronLeft, ChevronRight } from "lucide-react";
@@ -710,7 +711,9 @@ export default function MultiStepForm() {
     if (step > 1) setStep((prev) => prev - 1);
   };
 
-  if (!isClient) return null;
+  // Before hydration (and in the server HTML) show the step-1 layout as a
+  // skeleton rather than an empty page.
+  if (!isClient) return <ProductCreateRouteSkeleton />;
 
   if (isLoadingUser) {
     return (
