@@ -15,8 +15,20 @@ interface PageProps {
   }>;
 }
 
-const getRappBySlug = cache(async (slug: string) => {
-  const nextCookies = await cookies();
+// The visitor's session token, forwarded to the backend as an Authorization
+// header on the server-side calls that need to know who is asking.
+//
+// It used to be forwarded as a `Cookie:` header, but Payload 3.90 only honours a
+// cookie token when the request carries a browser Origin / Sec-Fetch-Site header
+// (CSRF protection) — server-to-server fetches have neither, so those calls were
+// silently treated as anonymous: `hasUserPurchasedPrompt`, the viewer's like
+// state/count and own rating were lost, and owners got a 404 on their own
+// unapproved apps.
+async function getSessionToken(): Promise<string | undefined> {
+  return (await cookies()).get("payload-token")?.value || undefined;
+}
+
+async function requestRappBySlug(slug: string, token?: string) {
   const res = await fetch(
     `${
       process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
@@ -25,7 +37,7 @@ const getRappBySlug = cache(async (slug: string) => {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Cookie: nextCookies.toString(),
+        ...(token ? { Authorization: `JWT ${token}` } : {}),
       },
       cache: "no-store",
     }
@@ -35,7 +47,20 @@ const getRappBySlug = cache(async (slug: string) => {
     status: res.status,
     data: res.ok ? await res.json() : null,
   };
-});
+}
+
+// The app as the current visitor sees it. For a signed-in visitor the response
+// carries their own `hasUserPurchasedPrompt` (and owners/admins can see their
+// unapproved apps), so it is requested as that user; guests get the public,
+// edge-cacheable response.
+const getRappBySlug = cache(async (slug: string) =>
+  requestRappBySlug(slug, await getSessionToken())
+);
+
+// The public (anonymous) response — served from the backend's shared cache, so it
+// returns long before the per-user request above. Used only to learn the app's id
+// early, so the viewer's rating/like lookups can start in parallel.
+const getPublicRappBySlug = cache(async (slug: string) => requestRappBySlug(slug));
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const params = await props.params;
@@ -79,7 +104,10 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
 // to null on failure (a flaky endpoint never breaks an otherwise-fine load), so
 // the promise is safe to start early and await later.
 async function fetchViewerRappState(rappId: string) {
-  const cookieHeader = (await cookies()).toString();
+  const token = await getSessionToken();
+  const authHeader: Record<string, string> = token
+    ? { Authorization: `JWT ${token}` }
+    : {};
   return Promise.all([
     fetch(
       `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/rating/${rappId}`,
@@ -87,7 +115,7 @@ async function fetchViewerRappState(rappId: string) {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Cookie: cookieHeader,
+          ...authHeader,
         },
         cache: "no-store",
       }
@@ -100,7 +128,7 @@ async function fetchViewerRappState(rappId: string) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Cookie: cookieHeader,
+          ...authHeader,
         },
         body: JSON.stringify({ ids: [rappId] }),
         cache: "no-store",
@@ -128,8 +156,16 @@ const Page = async (props: PageProps) => {
   // trip instead of queueing behind it. Results are applied only once meapi
   // confirms the user (below).
   const rappPromise = getRappBySlug(slug);
+  // The id comes from the fast public response when the app is public; for an
+  // app only its owner/admin can see, it comes from the viewer's own response.
   const viewerStatePromise = nextCookies.get("payload-token")?.value
-    ? rappPromise.then((r) => (r.ok && r.data?.id ? fetchViewerRappState(r.data.id) : null))
+    ? getPublicRappBySlug(slug)
+        .then((pub) =>
+          pub.ok && pub.data?.id
+            ? pub
+            : rappPromise
+        )
+        .then((r) => (r.ok && r.data?.id ? fetchViewerRappState(r.data.id) : null))
     : null;
   const [userResponse, rappResult] = await Promise.all([
     getServerSideUser(nextCookies),
