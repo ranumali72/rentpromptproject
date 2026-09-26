@@ -20,6 +20,10 @@ interface UserContextType {
    *  fresh profile, or null if the request failed. Never rejects. */
   refreshUser: () => Promise<User | null>;
   isLoadingUser: boolean;
+  /** True once `user` is the backend-verified profile (from /meapi or a login
+   *  response) rather than the JWT-decoded placeholder shown on first paint.
+   *  Gate anything that must not trust an unverified cookie on this. */
+  isUserVerified: boolean;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -414,7 +418,13 @@ export const UserProvider: React.FC<{
 
   return (
     <UserContext.Provider
-      value={{ user, setUser, refreshUser, isLoadingUser: isPending }}
+      value={{
+        user,
+        setUser,
+        refreshUser,
+        isLoadingUser: isPending,
+        isUserVerified: !!user && !isPlaceholderData,
+      }}
     >
       {children}
 
