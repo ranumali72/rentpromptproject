@@ -6,7 +6,35 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 
+import { fetchInitialMarketplaceLists } from "@/components/ui/fetchInitialMarketplaceLists";
+
 import { RentPlace } from "./page.islands";
+
+type CategorySearchParams = Record<string, string | string[] | undefined>;
+
+// The grid island, rendered with the first page of each of its reels already
+// fetched (see fetchInitialMarketplaceLists). Inside the page's Suspense boundary,
+// so the rest of the page streams without waiting for it.
+async function CategoryGrid({
+  user,
+  initialCategory,
+  categories,
+  searchParams,
+}: {
+  user: any;
+  initialCategory: string | string[];
+  categories: string[];
+  searchParams: Promise<CategorySearchParams>;
+}) {
+  const initialLists = await fetchInitialMarketplaceLists(await searchParams, categories);
+  return (
+    <RentPlace
+      user={user}
+      initialCategory={initialCategory}
+      initialLists={initialLists}
+    />
+  );
+}
 // See the note on the marketplace route: `loading` is server-rendered even with
 // ssr:false, so it reserves the grid's height and keeps the footer below the fold.
 
@@ -23,6 +51,7 @@ interface CategoryPageProps {
   params: Promise<{
     slug: string;
   }>;
+  searchParams?: Promise<CategorySearchParams>;
 }
 
 export async function generateMetadata(props: CategoryPageProps): Promise<Metadata> {
@@ -166,7 +195,12 @@ export default async function CategoryPage(props: CategoryPageProps) {
       <Breadcrumbs items={breadcrumbItems} />
 
       <Suspense fallback={<MarketplaceSkeleton />}>
-        <RentPlace user={user} initialCategory={initialCategory} />
+        <CategoryGrid
+          user={user}
+          initialCategory={initialCategory}
+          categories={categories}
+          searchParams={props.searchParams ?? Promise.resolve({})}
+        />
       </Suspense>
     </>
   );
