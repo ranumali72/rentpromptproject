@@ -1,0 +1,90 @@
+# checks — type-check ratchet.
+#
+# The repo still has TypeScript errors. This job does not require zero errors; it fails when a
+# change ADDS errors: the count from `tsc --noEmit` must not exceed the number committed in
+# .github/tsc-baseline. When you fix errors, lower that number in the same PR so the ratchet
+# keeps the gain.
+#
+# Lint is not run here: `pnpm lint` currently reports errors on a clean checkout, so it would
+# fail every run. Add it once it passes. There is no unit-test suite in this repo yet.
+#
+# Needs no secrets. Dependencies are installed with --ignore-scripts, so no package install
+# script runs in CI (type-checking needs none).
+name: checks
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+      - 'latest-version-*'
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Enable pnpm (version from package.json "packageManager")
+        run: |
+          corepack enable
+          pnpm --version
+
+      - name: Locate pnpm store
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Type-check (no new errors vs .github/tsc-baseline)
+        run: |
+          set -u
+          baseline=$(tr -dc '0-9' < .github/tsc-baseline)
+          if [ -z "$baseline" ]; then
+            echo "::error file=.github/tsc-baseline::baseline file must contain the allowed error count"
+            exit 1
+          fi
+          tsc=./node_modules/.bin/tsc
+          if [ ! -x "$tsc" ]; then
+            echo "::error::$tsc not found; did the install step fail?"
+            exit 1
+          fi
+          status=0
+          "$tsc" --noEmit -p . > tsc-output.txt 2>&1 || status=$?
+          count=$(grep -c 'error TS' tsc-output.txt || true)
+          # A normal run exits 0 with no errors, or non-zero with "error TS" lines.
+          # Anything else (crash, out of memory, bad config) must not pass as "0 errors".
+          if { [ "$status" -eq 0 ] && [ "$count" -ne 0 ]; } || { [ "$status" -ne 0 ] && [ "$count" -eq 0 ]; }; then
+            cat tsc-output.txt
+            echo "::error::tsc did not complete normally (exit $status)"
+            exit 1
+          fi
+          echo "::group::tsc output ($count errors)"
+          cat tsc-output.txt
+          echo "::endgroup::"
+          echo "TypeScript errors: $count (baseline: $baseline)"
+          if [ "$count" -gt "$baseline" ]; then
+            echo "::error::TypeScript errors went up from $baseline to $count. Fix the new errors (full list in the tsc output group above)."
+            exit 1
+          fi
+          if [ "$count" -lt "$baseline" ]; then
+            echo "::notice::TypeScript errors went down to $count. Lower .github/tsc-baseline to $count to lock in the improvement."
+          fi
