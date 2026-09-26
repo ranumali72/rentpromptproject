@@ -49,7 +49,9 @@ const page = async (props: PageProps) => {
   // never rejects, so leaving it un-awaited on the notFound/redirect paths is safe.
   const viewerPromise = getServerSideUser(nextCookies);
 
-  const cookieHeader = nextCookies.getAll().map(c => `${c.name}=${c.value}`).join('; ');
+  // Authorization, not a forwarded Cookie: Payload 3.90 ignores a cookie token on
+  // server-side requests (no browser Origin / Sec-Fetch-Site), so it was anonymous.
+  const sessionToken = nextCookies.get('payload-token')?.value;
 
   const { slug } = params;
   const decodedSlug = decodeURIComponent(slug);
@@ -90,7 +92,7 @@ const page = async (props: PageProps) => {
     fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-user-approved-rapps/${userId}?limit=12`),
     fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-user-approved-products/${userId}?limit=12`),
     fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/get-user-approved-blogs/${userId}?limit=12`, {
-      headers: { Cookie: cookieHeader },
+      headers: sessionToken ? { Authorization: `JWT ${sessionToken}` } : undefined,
       next: { revalidate: 0 },
     }),
     fetchData(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/get-user-approved-courses/${userId}?limit=12`),

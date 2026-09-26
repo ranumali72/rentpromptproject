@@ -53,10 +53,12 @@ const FALLBACK_BLOG_IMAGE =
 // it's not safe to share across different requests/users, only deduped
 // within this one request.
 const fetchBlogData = cache(async (slug: string): Promise<BlogResponse> => {
-  let cookieHeader = "";
+  // Sent as an Authorization header, not a forwarded Cookie: Payload 3.90 ignores a
+  // cookie token on requests without a browser Origin / Sec-Fetch-Site (CSRF check),
+  // so a server-side fetch forwarding the cookie was silently anonymous.
+  let token: string | undefined;
   try {
-    const cookieStore = await cookies();
-    cookieHeader = cookieStore.toString();
+    token = (await cookies()).get("payload-token")?.value || undefined;
   } catch {
     // Gracefully handle environments (like build time) where cookies() is not available
   }
@@ -68,7 +70,7 @@ const fetchBlogData = cache(async (slug: string): Promise<BlogResponse> => {
     {
       method: "GET",
       cache: "no-store", // Disable caching for large blog responses (>2MB)
-      headers: cookieHeader ? { Cookie: cookieHeader } : undefined,
+      headers: token ? { Authorization: `JWT ${token}` } : undefined,
     }
   );
 

@@ -313,18 +313,22 @@ async function handler(req: Request) {
     // the price intent and category focus.
     const payloadQuery = query;
 
-    // Forward cookies to ensure Payload can identify the user
-    const cookieHeader = req.headers.get('cookie') || '';
+    // Identify the user to Payload with their token as an Authorization header. A forwarded
+    // Cookie header is ignored by Payload 3.90 on server-side requests (no browser Origin /
+    // Sec-Fetch-Site), so the search ran anonymously.
+    const sessionToken = (req.headers.get('cookie') || '')
+      .split(';')
+      .map((part) => part.trim())
+      .find((part) => part.startsWith('payload-token='))
+      ?.slice('payload-token='.length);
+    const authHeader: Record<string, string> = sessionToken ? { Authorization: `JWT ${sessionToken}` } : {};
 
     // Call Payload CMS global search endpoint (depth=1 populates nested images, depth=0 for agent speed)
     const payloadResponse = await fetch(
       `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/globalSearch?query=${encodeURIComponent(payloadQuery)}&log=${log || 'false'}&depth=${isAgent ? 0 : 1}&page=${page}&limit=${limit}&isAgent=${isAgent}`,
       {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Cookie': cookieHeader,
-        },
+        headers: authHeader,
       }
     );
 
@@ -584,10 +588,7 @@ async function handler(req: Request) {
             `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/globalSearch?query=${encodeURIComponent(expectedCollectionForFilter)}&limit=5&depth=1`,
             {
               method: 'GET',
-              headers: {
-                'Content-Type': 'application/json',
-                'Cookie': cookieHeader,
-              },
+              headers: authHeader,
             }
           );
         if (fallbackResponse.ok) {
