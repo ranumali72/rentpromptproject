@@ -9,11 +9,19 @@ import { useGuestCountry } from "@/app/hooks/use-guest-country";
 import { guestCurrencyForCountry } from "@/lib/utils/guestCurrency";
 import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
+import { useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Loader2 } from "lucide-react";
 import HorizontalScrollContainer from "@/components/ui/HorizontalScrollContainer";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import {
+  buildProductReelUrl,
+  fetchReelList,
+  getFreshReelList,
+  normalizeReelFilters,
+  PRODUCT_REEL_FALLBACK_LIMIT,
+} from "@/components/reelListCache";
 
 interface ProductReelProps {
   title: string;
@@ -32,25 +40,11 @@ interface ProductReelProps {
   compactPriceBadge?: boolean;
 }
 
-const FALLBACK_LIMIT = 10;
+const FALLBACK_LIMIT = PRODUCT_REEL_FALLBACK_LIMIT;
 const HORIZONTAL_PRODUCT_CARD_CLASSNAME =
   "horizontal-scroll-item flex-none w-[80vw] min-w-[80vw] max-w-[300px] sm:w-[calc((var(--marketplace-track-width)-0.75rem)/2)] sm:min-w-[calc((var(--marketplace-track-width)-0.75rem)/2)] sm:max-w-[calc((var(--marketplace-track-width)-0.75rem)/2)] md:w-[calc((var(--marketplace-track-width)-1.5rem)/3)] md:min-w-[calc((var(--marketplace-track-width)-1.5rem)/3)] md:max-w-[calc((var(--marketplace-track-width)-1.5rem)/3)] xl:w-[calc((var(--marketplace-track-width)-2.25rem)/4)] xl:min-w-[calc((var(--marketplace-track-width)-2.25rem)/4)] xl:max-w-[calc((var(--marketplace-track-width)-2.25rem)/4)]";
 const VIEW_ALL_BUTTON_CLASSNAME =
   "h-8 gap-1.5 border-white/15 bg-transparent px-3 text-xs !text-white hover:border-white/30 hover:bg-white/5 hover:!text-white [&_svg]:text-white";
-
-function normalizeFilters(filters: { [key: string]: string[] | undefined }) {
-  const copy: { [key: string]: string[] } = {};
-
-  Object.entries(filters).forEach(([key, values]) => {
-    const normalizedValues = Array.isArray(values) ? values.filter(Boolean) : [];
-
-    if (normalizedValues.length > 0) {
-      copy[key] = normalizedValues;
-    }
-  });
-
-  return copy;
-}
 
 const ProductReel = (props: ProductReelProps) => {
   const {
@@ -76,11 +70,29 @@ const ProductReel = (props: ProductReelProps) => {
   const visitorCountry = useGuestCountry(isGuest);
   const guestCurrency = guestCurrencyForCountry(visitorCountry);
 
-  const [data, setData] = useState<{ items: Product[] } | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const queryClient = useQueryClient();
+  // A reel remounted by a tab/filter switch starts from its cached first page (if
+  // still fresh) instead of an empty skeleton; the fetch effect below then resolves
+  // from the same cache without a network request.
+  const [initialPage] = useState(() => {
+    const cached = getFreshReelList(
+      queryClient,
+      buildProductReelUrl(query, normalizeReelFilters(filters), sort ?? "", 1)
+    );
+    return cached ? cached : null;
+  });
+
+  const [data, setData] = useState<{ items: Product[] } | null>(() =>
+    initialPage ? { items: initialPage.items ?? [] } : null
+  );
+  // Starts in the loading state when there is nothing cached, so the very first
+  // frame shows the skeleton instead of an empty section.
+  const [isLoading, setIsLoading] = useState(!initialPage);
   const [page, setPage] = useState(1);
-  const [hasNextPage, setHasNextPage] = useState(false);
-  const [hasInitiallyLoaded, setHasInitiallyLoaded] = useState(false);
+  const [hasNextPage, setHasNextPage] = useState(() =>
+    initialPage ? Boolean(initialPage.nextPage ?? null) : false
+  );
+  const [hasInitiallyLoaded, setHasInitiallyLoaded] = useState(!!initialPage);
 
   const observerRef = useRef<HTMLDivElement | null>(null);
   const prevRequestKeyRef = useRef("");
@@ -89,7 +101,7 @@ const ProductReel = (props: ProductReelProps) => {
     () =>
       JSON.stringify({
         query,
-        filters: normalizeFilters(filters),
+        filters: normalizeReelFilters(filters),
         sort: sort ?? "",
       }),
     [filters, query, sort]
@@ -130,36 +142,13 @@ const ProductReel = (props: ProductReelProps) => {
     const currentSort = requestConfig.sort;
 
     const fetchProducts = async () => {
-      setIsLoading(true);
+      const url = buildProductReelUrl(currentQuery, currentFilters, currentSort, page);
+      // A fresh cached page is applied without passing through the loading state,
+      // so remounting a reel never flashes its skeleton over cards it already has.
+      const cached = getFreshReelList<any>(queryClient, url);
+      if (!cached) setIsLoading(true);
       try {
-        const params = new URLSearchParams();
-        params.append("page", page.toString());
-        params.append("limit", (currentQuery.limit ?? FALLBACK_LIMIT).toString());
-
-        const resolvedSort =
-          typeof currentSort === "string" && currentSort.trim().length > 0
-            ? currentSort.trim()
-            : currentQuery.sort ?? undefined;
-        if (resolvedSort) params.append("sort", resolvedSort);
-
-        // Filters
-        Object.entries(currentFilters).forEach(([key, values]) => {
-          if (Array.isArray(values)) {
-            values.forEach((v) => {
-              if (v && v !== "all") params.append(key, v);
-            });
-          }
-        });
-
-        // Other query params
-        Object.entries(currentQuery).forEach(([key, value]) => {
-          if (!["sort", "limit", "page", "filters"].includes(key) && value != null) {
-            params.append(key, value.toString());
-          }
-        });
-
-        const url = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-all-products?${params.toString()}`;
-        const result = await axios.get(url, { headers: { "Content-Type": "application/json" }, signal });
+        const result = { data: cached ?? (await fetchReelList<any>(queryClient, url)) };
         if (signal.aborted) return;
 
         const newItems = result.data?.items ?? [];
@@ -185,7 +174,7 @@ const ProductReel = (props: ProductReelProps) => {
 
     fetchProducts();
     return () => controller.abort();
-  }, [page, requestConfig, requestKey]);
+  }, [page, requestConfig, requestKey, queryClient]);
 
   // Infinite scroll observer
   useEffect(() => {
