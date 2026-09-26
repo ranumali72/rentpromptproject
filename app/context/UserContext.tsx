@@ -46,6 +46,8 @@ const SESSION_STATUS_POLL_INTERVAL_MS = 5 * 60_000;
 // the same page load. The seed counts as fresh for this long; after that (and
 // after the first real poll) window-focus re-checks work exactly as before.
 const SESSION_STATUS_SEED_FRESH_MS = 60_000;
+// See the cookie self-upgrade effect in UserProvider.
+const COOKIE_REFRESH_MIN_AGE_MS = 12 * 60 * 60_000;
 
 class MeApiError extends Error {
   status: number;
@@ -299,13 +301,24 @@ export const UserProvider: React.FC<{
     // changed since login), re-issue the cookie once. The next full page
     // load then paints the current avatar straight from the SSR HTML.
     // Avatar-less accounts (profileImageUrl null) never trigger it.
+    // The seed (app/layout.tsx) carries the token's claim as `profileImageUrl`;
+    // this used to compare `seed.profileImage`, which the seed never has, so the
+    // cookie was re-issued (/api/auth/refresh-cookie → backend refresh-token) on
+    // every page load for every user with an avatar. As a side effect those
+    // users' 3-day sessions kept sliding forward; that is preserved, but paced:
+    // a token older than COOKIE_REFRESH_MIN_AGE_MS is still re-issued, a fresh
+    // one only when its avatar claim is actually missing or stale.
     const seed = seedUserRef.current as any;
     const claimUrl = userData?.profileImageUrl;
+    const claimIsStale = seed?.profileImageUrl !== claimUrl;
+    const tokenIsAging =
+      typeof seed?.iat !== "number" ||
+      Date.now() - seed.iat * 1000 > COOKIE_REFRESH_MIN_AGE_MS;
     if (
       !hasRequestedCookieUpgrade.current &&
       seed?.id &&
       claimUrl &&
-      seed.profileImage !== claimUrl
+      (claimIsStale || tokenIsAging)
     ) {
       hasRequestedCookieUpgrade.current = true;
       fetch("/api/auth/refresh-cookie", { method: "POST" }).catch(() => {});
