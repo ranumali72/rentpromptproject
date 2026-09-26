@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useInViewOnce } from "@/hooks/useInViewOnce";
 import { PageHeader, SectionDivider } from "./ui/typography";
 import GlobalCard from "@/app/card";
 import { Badge } from "./ui/badge";
@@ -40,10 +41,19 @@ const RappReel = (props: RappReelProps) => {
   const guestCurrency = guestCurrencyForCountry(visitorCountry);
 
   const [data, setData] = useState<any>();
-  const [isLoading, setIsLoading] = useState(false);
+  // Starts true: with `false` the very first render (before the fetch effect ran)
+  // fell through to the "No apps available" message, which flashed before the
+  // skeleton on every load.
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef(null);
   const [selectedItem, setSelectedItem] = useState(null);
+
+  // Below the fold on the home page: fetch once the user approaches the reel
+  // instead of on mount (same pattern as ProductReel). The skeleton reserves the
+  // row's height until then, so nothing shifts when the data lands.
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const shouldLoad = useInViewOnce(sectionRef);
 
   const handleScroll = (direction) => {
     if (scrollRef.current) {
@@ -61,6 +71,7 @@ const RappReel = (props: RappReelProps) => {
   };
 
   useEffect(() => {
+    if (!shouldLoad) return;
     const fetchProducts = async () => {
       try {
         setIsLoading(true);
@@ -156,7 +167,7 @@ const RappReel = (props: RappReelProps) => {
     };
 
     fetchProducts();
-  }, [query]);
+  }, [query, shouldLoad]);
 
   const rapps = data ? data?.items : [];
 
@@ -188,7 +199,7 @@ const RappReel = (props: RappReelProps) => {
   }
 
   return (
-    <section className="py-8 sm:py-16 md:py-20">
+    <section ref={sectionRef} className="py-8 sm:py-16 md:py-20">
       <div className="max-w-[80rem] mx-auto max-md:px-4 sm:px-6 mb-6 sm:mb-8">
         <PageHeader
           title={title}

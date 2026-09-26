@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import GlobalCard from "@/app/card";
 import { PageHeader } from "@/components/ui/typography";
 import { Badge } from "@/components/ui/badge";
+import { useInViewOnce } from "@/hooks/useInViewOnce";
+import { useAllModels } from "@/hooks/useAllModels";
 
 interface ModelItem {
   id: string;
@@ -23,25 +24,21 @@ interface ModelItem {
 const FALLBACK_LIMIT = 12;
 
 const LatestModelsReel = () => {
-  const [models, setModels] = useState<ModelItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  // The last reel on the home page — its ~200 KB model catalogue used to be
+  // downloaded on every home visit, even though most visitors never scroll this
+  // far. Deferred until the user approaches it (the skeleton reserves the row's
+  // height meanwhile) and shared with /generate's model grid via React Query.
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const shouldLoad = useInViewOnce(sectionRef);
+  const modelsQuery = useAllModels<ModelItem>({ enabled: shouldLoad });
+  const models = modelsQuery.data ?? [];
+  const isLoading = !modelsQuery.isSuccess && !modelsQuery.isError;
 
   useEffect(() => {
-    const fetchModels = async () => {
-      try {
-        setIsLoading(true);
-        const res = await axios.get(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?limit=0`
-        );
-        setModels(res.data?.data || []);
-      } catch (err) {
-        console.error("Error fetching models:", err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchModels();
-  }, []);
+    if (modelsQuery.isError) {
+      console.error("Error fetching models:", modelsQuery.error);
+    }
+  }, [modelsQuery.isError, modelsQuery.error]);
 
   const latestModels = [...models]
     .sort(
@@ -62,7 +59,7 @@ const LatestModelsReel = () => {
   }
 
   return (
-    <section className="py-8 sm:py-16 md:py-20">
+    <section ref={sectionRef} className="py-8 sm:py-16 md:py-20">
       <div className="max-w-[80rem] mx-auto max-md:px-4 sm:px-6 mb-6 sm:mb-8">
         <PageHeader
           title="Latest AI Models"

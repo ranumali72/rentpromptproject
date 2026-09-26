@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { getProfileImageUrl } from "@/lib/utils";
 import { fetchLeaderboardStats, LeaderboardUser } from "@/services/community/communityServices";
+import { useInViewOnce } from "@/hooks/useInViewOnce";
 
 const EARNER_COUNT = 6;
 
@@ -23,7 +24,14 @@ const TopEarnerWidget = () => {
   const [earners, setEarners] = useState<LeaderboardUser[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Below the fold on the home page (after the counter and the product reel):
+  // load when the user approaches it rather than on mount. The skeleton row
+  // below reserves the widget's height until then.
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const shouldLoad = useInViewOnce(sectionRef);
+
   useEffect(() => {
+    if (!shouldLoad) return;
     const load = async () => {
       setLoading(true);
       try {
@@ -36,12 +44,12 @@ const TopEarnerWidget = () => {
       }
     };
     load();
-  }, []);
+  }, [shouldLoad]);
 
   if (!loading && earners.length === 0) return null;
 
   return (
-    <section className="pb-8 sm:pb-12">
+    <section ref={sectionRef} className="pb-8 sm:pb-12">
       <div className="mx-auto max-w-7xl px-6">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
