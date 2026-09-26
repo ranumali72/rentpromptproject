@@ -1,7 +1,8 @@
 "use client";
 
-import Pusher from "pusher-js";
+import type Pusher from "pusher-js";
 import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
 export interface Notification {
   id: string;
@@ -12,7 +13,45 @@ export interface Notification {
   createdAt: string;
 }
 
+// This hook is mounted twice for a logged-in visitor (the app-wide
+// NotificationProvider in components/Providers.tsx and the header bell's own
+// provider), and each instance used to fetch on mount from two effects — four
+// identical requests per page load. Going through React Query's fetchQuery
+// with staleTime 0 keeps "every call gets fresh data" but lets concurrent
+// callers share the one in-flight request.
+async function requestNotifications(page: number, selectedFilter: string) {
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/notifications/my-notifications?page=${page}&limit=20&filter=${selectedFilter}`,
+    { credentials: "include" }
+  );
+  if (!res.ok) throw new Error("Notification fetch failed");
+  return res.json();
+}
+
+// One Pusher connection per tab, shared by every useNotifications instance
+// (previously each instance opened its own websocket). pusher-js is loaded on
+// demand so it stays out of the bundle every visitor downloads — it is only
+// needed once a signed-in user is known.
+let pusherClient: Promise<Pusher> | null = null;
+function getPusherClient(): Promise<Pusher> {
+  if (!pusherClient) {
+    pusherClient = import("pusher-js").then(
+      ({ default: PusherClient }) =>
+        new PusherClient(process.env.NEXT_PUBLIC_PUSHER_KEY!, {
+          cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
+          enabledTransports: ["ws", "wss"],
+        })
+    );
+    // A failed chunk load must not poison every later attempt.
+    pusherClient.catch(() => {
+      pusherClient = null;
+    });
+  }
+  return pusherClient;
+}
+
 export const useNotifications = (externalUserId?: string | null) => {
+  const queryClient = useQueryClient();
   const hasFetchedRef = useRef(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [userId, setUserId] = useState<string | null>(externalUserId ?? null);
@@ -29,13 +68,11 @@ export const useNotifications = (externalUserId?: string | null) => {
   if (!userId) return;
   setLoading(true);
   try {
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/notifications/my-notifications?page=${page}&limit=20&filter=${selectedFilter}`,
-      { credentials: "include" }
-    );
-    if (!res.ok) throw new Error("Notification fetch failed");
-
-    const data = await res.json();
+    const data = await queryClient.fetchQuery({
+      queryKey: ["my-notifications", userId, page, selectedFilter],
+      queryFn: () => requestNotifications(page, selectedFilter),
+      staleTime: 0,
+    });
     const docs = Array.isArray(data?.docs) ? data.docs : [];
 
     setNotifications(docs);
@@ -78,8 +115,10 @@ export const useNotifications = (externalUserId?: string | null) => {
 
   useEffect(() => {
     // Logged-out visitors have no notifications to subscribe to.
+    // (The initial list is fetched by the [userId, filter, currentPage] effect below.)
     if (!userId) return;
-    fetchNotifications();
+    let disposed = false;
+    let unbind: (() => void) | undefined;
     const timeout = setTimeout(() => {
       // Check for required env vars
       if (
@@ -94,30 +133,30 @@ export const useNotifications = (externalUserId?: string | null) => {
       const channelName = `my-channel-${userId}`;
       // console.log("📡 Subscribing to:", channelName);
 
-      // Initialize Pusher
-      const pusher = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY!, {
-        cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
-        enabledTransports: ["ws", "wss"],
-      });
-
-      // Subscribe to user-specific channel
-      const channel = pusher.subscribe(channelName);
-
-      // Bind to event
-      channel.bind("new-notification", (data: any) => {
+      const onNotification = (data: any) => {
         // console.log("📨 Notification received:", data);
         setNotifications((prev) => [data, ...prev]);
         setCount((prev) => prev + 1);
         setUnreadCount((prev) => prev + 1);
-      });
-
-      // Cleanup
-      return () => {
-        channel.unbind_all();
-        channel.unsubscribe();
       };
+
+      getPusherClient()
+        .then((pusher) => {
+          if (disposed) return;
+          // Subscribe to user-specific channel (returns the existing channel
+          // when another instance already subscribed to it)
+          const channel = pusher.subscribe(channelName);
+          // Bind to event
+          channel.bind("new-notification", onNotification);
+          unbind = () => channel.unbind("new-notification", onNotification);
+        })
+        .catch((err) => console.error("Pusher failed to load:", err));
     }, 100);
-    return () => clearTimeout(timeout);
+    return () => {
+      disposed = true;
+      clearTimeout(timeout);
+      unbind?.();
+    };
   }, [userId]);
 
    const loadNotifications = () => {
