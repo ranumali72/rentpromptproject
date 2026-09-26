@@ -116,7 +116,9 @@ const Checkout = () => {
   };
 
   const formatIndianNumber = (number) => {
-    const numStr = number.toString();
+    // A missing query param arrives as null; render it as 0 (the same default
+    // the amount state uses) instead of crashing the whole page.
+    const numStr = (number ?? 0).toString();
     const parts = numStr.split('.');
     let wholePart = parts[0];
     const decimalPart = parts[1] || '';
