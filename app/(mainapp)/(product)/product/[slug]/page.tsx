@@ -30,15 +30,19 @@ import EbookProductDetailsClient from "@/components/EbookProductDetailsClient";
 import { ProductReel } from "./page.islands";
 // Stays ssr:false — data loads client-side anyway (ProductReel.tsx), so SSR would only emit empty skeletons.
 
-// Fetch product data from external API. Wrapped in React's cache() so the
-// two callers below (generateMetadata + the page body) share ONE network
-// request per page render instead of two — the response is cookie-scoped
-// (draft/pending products are only visible to their owner) so it is NOT
-// safe to cache across requests/users, only deduped within this one request.
-const fetchProductData = cache(async (slug: string) => {
-  // Pass the auth cookie so the backend can identify the owner. Non-approved
-  // products (draft/pending/denied) are only returned to their owner/admin —
-  // everyone else gets a 404 — matching the AI App slug behavior.
+// The visitor's session token, forwarded to the backend as an Authorization
+// header on the few server-side calls that need to know who is asking.
+//
+// It used to be forwarded as a `Cookie:` header, but Payload 3.90 only honours a
+// cookie token when the request carries a browser Origin / Sec-Fetch-Site header
+// (CSRF protection) — server-to-server fetches have neither, so those calls were
+// silently treated as anonymous: the viewer's like state/count and own rating
+// never reached the page, and owners got a 404 on their own unapproved products.
+async function getSessionToken(): Promise<string | undefined> {
+  return (await cookies()).get("payload-token")?.value || undefined;
+}
+
+async function requestProductBySlug(slug: string, token?: string) {
   const response = await fetch(
     `${
       process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
@@ -47,7 +51,7 @@ const fetchProductData = cache(async (slug: string) => {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Cookie: (await cookies()).toString(),
+        ...(token ? { Authorization: `JWT ${token}` } : {}),
       },
       cache: "no-store",
     }
@@ -57,6 +61,23 @@ const fetchProductData = cache(async (slug: string) => {
   const data = await response.json().catch(() => null);
   const product = data?.data;
   return product ?? null;
+}
+
+// Fetch product data from external API. Wrapped in React's cache() so the
+// two callers below (generateMetadata + the page body) share ONE network
+// request per page render instead of two. Not cached across requests: an
+// owner/admin can receive a product that other visitors get a 404 for.
+const fetchProductData = cache(async (slug: string) => {
+  // The product payload is identical for every visitor (the backend caches it by
+  // slug and adds no per-user fields), so it is requested WITHOUT credentials —
+  // the fast, edge-cacheable path for every approved product. Non-approved
+  // products (draft/pending/denied) are only returned to their owner/admin —
+  // everyone else gets a 404, matching the AI App slug behavior — so only when
+  // that anonymous lookup finds nothing is it retried as the signed-in viewer.
+  const product = await requestProductBySlug(slug);
+  if (product) return product;
+  const token = await getSessionToken();
+  return token ? requestProductBySlug(slug, token) : null;
 });
 
 interface PageProps {
@@ -184,7 +205,10 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
 // rejects (each degrades to null), so the promise is safe to start early and
 // await later.
 async function fetchViewerProductState(productId: string) {
-  const cookieHeader = (await cookies()).toString();
+  const token = await getSessionToken();
+  const authHeader: Record<string, string> = token
+    ? { Authorization: `JWT ${token}` }
+    : {};
   return Promise.all([
     fetch(
       `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/rating/${productId}`,
@@ -192,7 +216,7 @@ async function fetchViewerProductState(productId: string) {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Cookie: cookieHeader,
+          ...authHeader,
         },
         cache: "no-store",
       }
@@ -208,7 +232,7 @@ async function fetchViewerProductState(productId: string) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Cookie: cookieHeader,
+          ...authHeader,
         },
         body: JSON.stringify({ ids: [productId] }),
         cache: "no-store",
