@@ -9,7 +9,7 @@ import React, {
   useState,
   useEffect,
 } from "react";
-import { useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryClient, type QueryKey } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import EmailVerificationModal from "@/components/EmailVerificationModal";
 
@@ -74,6 +74,21 @@ function whenIdle(fn: () => void, timeoutMs = 2_000): () => void {
   }
   const id = setTimeout(fn, 1);
   return () => clearTimeout(id);
+}
+
+/** A verified /meapi profile already answers "is this session active?" — seed the
+ *  liveness query with it so it isn't asked again right away. Blocked/suspended
+ *  profiles are not seeded: UserProvider's effect on the profile ends those
+ *  sessions, and the liveness query then checks for itself. */
+function seedSessionStatusFromProfile(queryClient: QueryClient, me: User | null | undefined) {
+  const accountStatus = (me as any)?.accountStatus;
+  if (!me || accountStatus === "blocked" || accountStatus === "suspended") return;
+  const seed: SessionStatus = {
+    active: true,
+    accountStatus: accountStatus ?? "active",
+    fromProfile: true,
+  };
+  queryClient.setQueryData(SESSION_STATUS_QUERY_KEY, seed);
 }
 
 /** Single-field liveness check — no media join, no write, no profile data.
@@ -185,17 +200,7 @@ export const UserProvider: React.FC<{
       const me = await fetchMe();
       // meapi just answered "is this session active?" — seed the liveness
       // query with it so it doesn't fire a duplicate request right away.
-      // Blocked/suspended profiles are not seeded: the effect on `data` below
-      // ends those sessions, and the liveness query checks for itself.
-      const accountStatus = (me as any)?.accountStatus;
-      if (me && accountStatus !== "blocked" && accountStatus !== "suspended") {
-        const seed: SessionStatus = {
-          active: true,
-          accountStatus: accountStatus ?? "active",
-          fromProfile: true,
-        };
-        queryClient.setQueryData(SESSION_STATUS_QUERY_KEY, seed);
-      }
+      seedSessionStatusFromProfile(queryClient, me);
       return me;
     },
     ...(initialUser ? { placeholderData: initialUser } : {}),
