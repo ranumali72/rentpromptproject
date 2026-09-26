@@ -26,6 +26,16 @@ import { useUser } from "@/app/context/UserContext";
 import { setCachedLike, setCachedLikeCount } from "@/hooks/useMyLikes";
 import { formatGuestPrice, GuestCurrency } from "@/lib/utils/guestCurrency";
 
+const DEFAULT_CARD_IMAGE_SIZES =
+  "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw";
+
+// Real card widths in the marketplace grids / reels (inside the 1350px Container):
+// 1 column (or an 80vw reel card) below 640px, 2 columns from 640px, 3 from 768px,
+// 4 from 1280px. The default above asks for a third of the viewport even when four
+// cards share a row, i.e. ~475px of image for a ~320px card at 1440px wide.
+export const MARKETPLACE_CARD_IMAGE_SIZES =
+  "(max-width: 639px) 100vw, (max-width: 767px) 50vw, (max-width: 1279px) 34vw, 25vw";
+
 interface GlobalCardProps {
   // Common fields
   id: string;
@@ -116,6 +126,11 @@ interface GlobalCardProps {
   // Needed in tight grids (e.g. the home page single-row sections) where the
   // gap isn't wide enough for the pop to avoid visually overlapping neighbors.
   disableHoverLift?: boolean;
+
+  // The `sizes` hint for the card image. Defaults to the historical value; grids
+  // that know their real column widths (the marketplace reels) pass a tighter one
+  // so the browser picks a smaller srcset candidate for the same on-screen size.
+  imageSizes?: string;
 }
 interface WorkshopSchedule {
   id: string;
@@ -222,6 +237,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   isGuest = false,
   guestCurrency,
   disableHoverLift = false,
+  imageSizes = DEFAULT_CARD_IMAGE_SIZES,
 }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isLiked, setIsLiked] = useState(initialIsLiked);
@@ -756,7 +772,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     alt={name}
                     fill
                     className="object-cover blur-xl scale-110 opacity-60"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    sizes={imageSizes}
                   />
                   {/* Main Image — products: shown whole (no crop) on top of the
                       blurred backdrop. Every other content type (workshops, AI
@@ -771,7 +787,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       "z-10",
                       isProduct ? "object-contain" : "object-fill",
                     )}
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    sizes={imageSizes}
                   />
                 </>
               ) : (
@@ -786,7 +802,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     isProduct ? "object-cover" : "object-fill",
                     !fullHeightImage && "rounded-3xl",
                   )}
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  sizes={imageSizes}
                 />
               )}
               {/* Rating and Likes Badge - Show together when both exist, or individually. Hidden for products. */}

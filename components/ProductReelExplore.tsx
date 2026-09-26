@@ -2,7 +2,7 @@
 
 import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Product, User } from "@/server/payload-types";
-import GlobalCard from "@/app/card";
+import GlobalCard, { MARKETPLACE_CARD_IMAGE_SIZES } from "@/app/card";
 import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
 import { useUser } from "@/app/context/UserContext";
 import { useGuestCountry } from "@/app/hooks/use-guest-country";
@@ -332,6 +332,7 @@ const ProductReel = (props: ProductReelProps) => {
                     className="bg-card-responsive"
                     productCard={true}
                     compactPriceBadge={compactPriceBadge}
+                    imageSizes={MARKETPLACE_CARD_IMAGE_SIZES}
                   />
                 </div>
               )
@@ -397,6 +398,7 @@ const ProductReel = (props: ProductReelProps) => {
                   className="bg-card-responsive"
                   productCard={true}
                   compactPriceBadge={compactPriceBadge}
+                  imageSizes={MARKETPLACE_CARD_IMAGE_SIZES}
                 />
               )
             )}

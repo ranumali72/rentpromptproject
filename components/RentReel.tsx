@@ -8,7 +8,7 @@ import { Rapp, User } from "@/server/payload-types";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-import GlobalCard from "@/app/card"; // New global card component
+import GlobalCard, { MARKETPLACE_CARD_IMAGE_SIZES } from "@/app/card"; // New global card component
 import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
 import { useUser } from "@/app/context/UserContext";
 import { useGuestCountry } from "@/app/hooks/use-guest-country";
@@ -478,6 +478,7 @@ const RentReel: React.FC<RentReelProps> = ({
               // profilecard={true}
               productCard={true}
               className=""
+              imageSizes={MARKETPLACE_CARD_IMAGE_SIZES}
               onLikeChange={handleLikeChange}
               productCategory={
                 isProduct ? (rentProduct as any).productCategory : undefined
