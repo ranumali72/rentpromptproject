@@ -74,18 +74,22 @@ const EditImage = ({ user }: EditImageProps) => {
   const colors = ["#6EACDA", "#E3A5C7", "#E2E2B6", "#088395", "#824D74"];
   const fetchCoinBalance = useFetchCoinBalance();
 
-  const getRandomImage = () => {
-    const randomIndex = Math.floor(Math.random() * images.length);
-    return images[randomIndex];
+  // Placeholder avatar for users without one, picked from the user id: the same on the
+  // server and in the browser, and on every render. It used Math.random() during render,
+  // so the server and the browser showed different images (a hydration mismatch) and the
+  // placeholder could change whenever the component re-rendered.
+  const getPlaceholderImage = () => {
+    const id = String(user?.id ?? "");
+    let hash = 0;
+    for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+    return images[hash % images.length];
   };
   const getRandomColor = () => {
     const randomIndex = Math.floor(Math.random() * colors.length);
     return colors[randomIndex];
   };
 
-  const randomImage = getRandomImage();
-
-  const profileImage = user?.profileImage ?? randomImage;
+  const profileImage = user?.profileImage ?? getPlaceholderImage();
 
   useEffect(() => {
     setColor(getRandomColor());
