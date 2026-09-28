@@ -23,7 +23,7 @@ const GENERATE_ITEMS: ShowcaseItem[] = [
     title: "Qwen Image 2.1",
     description: "Generate sharp, photorealistic AI images from text prompts with Qwen Image 2.1.",
     gradient: "from-primary/30 via-primary/10 to-transparent",
-    href: "/generate/image/qwen-image-2-1",
+    href: "/generate/image/qwen21-image-to-image",
     videoUrl: "https://assets.rentprompts.com/qwen%20image%202-93fcdccb4223.mp4",
   },
   {
