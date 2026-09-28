@@ -4,7 +4,7 @@ import { Metadata } from "next";
 import BlogChild, {
   BlogHeroSkeleton,
   BlogListSkeleton,
-} from "./components/BlogChild";
+} from "../components/BlogChild";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 import CrawlableLinks, {

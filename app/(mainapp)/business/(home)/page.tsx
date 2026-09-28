@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import ReferenceShowcase from "./_components/ReferenceShowcase";
-import Testimonials from "./_components/Testimonials";
-import DeliveryModels from "./_components/DeliveryModels";
-import HeroShowcase from "./_components/HeroShowcase";
-import BuilderStat from "./_components/BuilderStat";
-import { Reveal, Marquee, CountUp } from "./_components/motion";
-import { Btn, Eyebrow, LongArrowRight } from "./_components/ui";
-import CtaButton from "./_components/CtaButton";
+import ReferenceShowcase from "../_components/ReferenceShowcase";
+import Testimonials from "../_components/Testimonials";
+import DeliveryModels from "../_components/DeliveryModels";
+import HeroShowcase from "../_components/HeroShowcase";
+import BuilderStat from "../_components/BuilderStat";
+import { Reveal, Marquee, CountUp } from "../_components/motion";
+import { Btn, Eyebrow, LongArrowRight } from "../_components/ui";
+import CtaButton from "../_components/CtaButton";
 
 import { getPageMetadata } from "@/app/utils/getPageMetadata";
 import { jsonLdHtml } from "@/app/utils/jsonLd";

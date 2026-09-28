@@ -1,7 +1,7 @@
 import React, { Suspense } from "react";
 import dynamic from "next/dynamic";
 import { cookies } from "next/headers";
-import { getServerSideUser } from "../../../lib/payload-utils";
+import { getServerSideUser } from "../../../../lib/payload-utils";
 import { Metadata } from "next";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import { jsonLdHtml } from "@/app/utils/jsonLd";

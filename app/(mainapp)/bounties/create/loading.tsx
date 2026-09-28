@@ -1,8 +1,8 @@
-import { PageSkeleton } from "@/components/RouteSkeletons";
+import { FormPageSkeleton } from "@/components/RouteSkeletons";
 import ScrollToTopOnMount from "@/components/ScrollToTopOnMount";
 
 function Loading() {
-  return <PageSkeleton />;
+  return <FormPageSkeleton />;
 }
 
 export default function RouteLoading() {

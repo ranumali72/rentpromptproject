@@ -1,7 +1,7 @@
 import React from 'react'
 import dynamic from 'next/dynamic'
 import { Metadata } from 'next'
-import fetchUser from '../marketplace/fetchUser'
+import fetchUser from '../../marketplace/fetchUser'
 import { fetchSeoData } from '@/services/seo/fetchSeoData'
 import { jsonLdHtml } from '@/app/utils/jsonLd'
 
