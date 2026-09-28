@@ -2,7 +2,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { debounce } from "lodash";
 import dynamic from "next/dynamic";
-import { Loader2, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 import GlobalCard from "@/app/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,10 +27,8 @@ const BLOG_GRID_CLASS =
 // by the page-level Suspense fallbacks (BlogListSkeleton/BlogHeroSkeleton below),
 // so there is only ONE skeleton design and no flash between two of them.
 export const SkeletonCard = () => (
+  // Each block gets the app-wide placeholder sweep from globals.css.
   <div className="rounded-2xl border border-border/50 bg-card/50 overflow-hidden relative">
-    {/* Shimmer effect overlay */}
-    <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-
     {/* Image skeleton */}
     <div className="w-full h-48 bg-muted/20 animate-pulse" />
 
@@ -451,7 +450,10 @@ const BlogChild = () => {
           setPage((prev) => prev + 1);
         }
       },
-      { threshold: 1.0 }
+      // Start the next page ~800px before the reader reaches the end, so the new cards are
+      // usually in place before they get there (it used to wait for the trigger to be
+      // fully on screen — i.e. for the reader to hit the bottom and see the footer).
+      { rootMargin: "0px 0px 800px 0px" }
     );
 
     const target = document.querySelector("#load-more-trigger");
@@ -694,10 +696,13 @@ const BlogChild = () => {
           </div>
         )}
 
-        {/* Pagination loader - only show when fetching more pages */}
+        {/* Next page on its way: a row of card placeholders where the cards will land,
+            rather than a spinner with the footer right under it. */}
         {isFetching && !initialLoading && (
-          <div className="flex justify-center items-center mt-5">
-            <Loader2 className="h-8 w-8 spin-animation font-normal text-primary" />
+          <div className={cn(BLOG_GRID_CLASS, "mt-4 sm:mt-4")} aria-hidden="true">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <SkeletonCard key={index} />
+            ))}
           </div>
         )}
 

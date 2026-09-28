@@ -1,5 +1,15 @@
 import { AiAppsRouteSkeleton } from "@/components/ui/dashboard/routeSkeletons";
+import ScrollToTopOnMount from "@/components/ScrollToTopOnMount";
 
-export default function Loading() {
+function Loading() {
   return <AiAppsRouteSkeleton />;
+}
+
+export default function RouteLoading() {
+  return (
+    <>
+      <ScrollToTopOnMount />
+      <Loading />
+    </>
+  );
 }

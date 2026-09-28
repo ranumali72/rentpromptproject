@@ -1,5 +1,15 @@
 import ModelPageSkeleton from "@/components/ui/ModelPageSkeleton";
+import ScrollToTopOnMount from "@/components/ScrollToTopOnMount";
 
-export default function Loading() {
+function Loading() {
   return <ModelPageSkeleton />;
+}
+
+export default function RouteLoading() {
+  return (
+    <>
+      <ScrollToTopOnMount />
+      <Loading />
+    </>
+  );
 }

@@ -1,5 +1,15 @@
 import DetailPageSkeleton from "@/components/DetailPageSkeleton";
+import ScrollToTopOnMount from "@/components/ScrollToTopOnMount";
 
-export default function Loading() {
+function Loading() {
   return <DetailPageSkeleton variant="product" />;
+}
+
+export default function RouteLoading() {
+  return (
+    <>
+      <ScrollToTopOnMount />
+      <Loading />
+    </>
+  );
 }

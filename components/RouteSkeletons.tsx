@@ -6,13 +6,13 @@ import { cn } from "@/lib/utils";
  * Without a `loading.tsx`, a click on a server-rendered page keeps the old page on screen
  * — only the top progress bar moves — until the new page's data has loaded. With one,
  * Next.js swaps in the skeleton immediately (and can prefetch it), then streams the real
- * page in. Styling matches MarketplaceSkeleton: `bg-card/40` bars, because the `Skeleton`
- * primitive's `bg-muted` is nearly invisible on this dark theme.
+ * page in. Bars use the shared `.skeleton` style (globals.css): a visible fill with a
+ * light sweep, the same as every other placeholder in the app.
  */
 function Bar({ className }: { className?: string }) {
   return (
     <div
-      className={cn("animate-pulse rounded-md border border-border/40 bg-card/40", className)}
+      className={cn("skeleton rounded-md", className)}
     />
   );
 }

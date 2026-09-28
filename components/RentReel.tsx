@@ -239,11 +239,16 @@ const RentReel: React.FC<RentReelProps> = ({
       setPage(newPage);
     }, 200);
 
-    observer.current = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting) {
-        debouncedSetPage(page + 1);
-      }
-    });
+    observer.current = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          debouncedSetPage(page + 1);
+        }
+      },
+      // Fetch the next page ~800px before the end of the grid so it is usually loaded
+      // before the reader gets there (it used to wait until the end was on screen).
+      { rootMargin: "0px 0px 800px 0px" }
+    );
 
     if (lastItemRef.current) {
       observer.current.observe(lastItemRef.current);

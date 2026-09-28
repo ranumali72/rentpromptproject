@@ -78,10 +78,13 @@ export default function LayoutWrapper({
               : "min-h-[100dvh]",
           )}
         >
+          {/* One screen of minimum height keeps the homepage footer (FooterItems, below)
+              out of the first screen while the page is still loading — the same job
+              PageFrame does for the main-app footer. */}
           <main
             className={cn(
               "flex-1 w-full",
-              fullViewport && "min-h-0 flex flex-col",
+              fullViewport ? "min-h-0 flex flex-col" : "min-h-[100dvh]",
             )}
           >
             {children}

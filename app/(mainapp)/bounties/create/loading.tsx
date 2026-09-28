@@ -1,5 +1,15 @@
 import { PageSkeleton } from "@/components/RouteSkeletons";
+import ScrollToTopOnMount from "@/components/ScrollToTopOnMount";
 
-export default function Loading() {
+function Loading() {
   return <PageSkeleton />;
+}
+
+export default function RouteLoading() {
+  return (
+    <>
+      <ScrollToTopOnMount />
+      <Loading />
+    </>
+  );
 }

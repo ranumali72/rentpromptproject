@@ -124,7 +124,11 @@ export default async function RootLayout({
   const user = await getSeedUserFromCookie();
 
   return (
-    <html lang="en" className="no-scrollbar">
+    // data-scroll-behavior: globals.css sets `scroll-behavior: smooth` on <html> (for in-page
+    // anchor links). Without this attribute Next.js 15.4+ no longer turns it off during route
+    // changes, so every navigation from a scrolled page landed at the bottom of the new page
+    // (footer showing) and then visibly scrolled up to the top.
+    <html lang="en" className="no-scrollbar" data-scroll-behavior="smooth">
       <head>
         {/* ── Critical inline styles — applied before ANY external CSS or JS loads.
             1. Dark background + text: prevents white-background FOUC.

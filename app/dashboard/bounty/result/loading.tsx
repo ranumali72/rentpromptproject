@@ -1,5 +1,15 @@
 import { BountyResultRouteSkeleton } from "@/components/ui/dashboard/routeSkeletons";
+import ScrollToTopOnMount from "@/components/ScrollToTopOnMount";
 
-export default function Loading() {
+function Loading() {
   return <BountyResultRouteSkeleton />;
+}
+
+export default function RouteLoading() {
+  return (
+    <>
+      <ScrollToTopOnMount />
+      <Loading />
+    </>
+  );
 }

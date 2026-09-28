@@ -1164,3 +1164,70 @@ input[type="range"]:hover::-moz-range-thumb {
   /* No override needed — just ensure no !important resets above cancel them */
 }
 
+
+/* ── Loading placeholders ──────────────────────────────────────────────────────────
+ * One look for every placeholder in the app: a fill that is actually visible on the
+ * dark theme, with a light sweep running across it so it reads as "content is on its
+ * way" rather than as an empty box.
+ *
+ * Why the fill matters: in the dark theme --card and --muted are the same colour as
+ * --background, so the `bg-card/40` / `bg-muted` placeholders used across the app were
+ * invisible and only their 1px borders showed — empty "cardboard" outlines.
+ *
+ * `.skeleton` is the class for new placeholders (RouteSkeletons, MarketplaceSkeleton and
+ * the shared <Skeleton> use it). The rules after it give the same fill and sweep to the
+ * ~260 existing inline placeholder blocks — empty `animate-pulse` elements with a
+ * background colour, or empty coloured blocks inside an `animate-pulse` wrapper — so
+ * they all match without editing each file. Blurred decorative glows are left alone.
+ */
+@layer components {
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: hsl(var(--muted-foreground) / 0.12);
+  }
+}
+
+.animate-pulse[class*="bg-"]:empty:not([class*="blur"]),
+.animate-pulse [class*="bg-"]:empty:not([class*="blur"]) {
+  overflow: hidden;
+  box-shadow: inset 0 0 0 100vmax hsl(var(--muted-foreground) / 0.08);
+}
+
+.animate-pulse[class*="bg-"]:empty:not([class*="blur"]):not(.absolute):not(.fixed):not(.sticky),
+.animate-pulse [class*="bg-"]:empty:not([class*="blur"]):not(.absolute):not(.fixed):not(.sticky) {
+  position: relative;
+}
+
+.skeleton::after,
+.animate-pulse[class*="bg-"]:empty:not([class*="blur"])::after,
+.animate-pulse [class*="bg-"]:empty:not([class*="blur"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    hsl(var(--foreground) / 0.06) 30%,
+    hsl(var(--foreground) / 0.12) 50%,
+    hsl(var(--foreground) / 0.06) 70%,
+    transparent 100%
+  );
+  animation: skeleton-sweep 1.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes skeleton-sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after,
+  .animate-pulse[class*="bg-"]:empty::after,
+  .animate-pulse [class*="bg-"]:empty::after {
+    animation: none;
+  }
+}
