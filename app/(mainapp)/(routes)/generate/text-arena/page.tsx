@@ -2275,16 +2275,18 @@ const Chatgpt = () => {
                 </Button>
 
                 {/* History Button - Moved here for Mobile swap */}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsHistorySidebarOpen(!isHistorySidebarOpen)}
-                  className="h-8 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
-                  title="History"
-                >
-                  <History className="h-[22px] w-[22px] md:h-3.5 md:w-3.5" />
-                  <span className="hidden md:inline">History</span>
-                </Button>
+                {user && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsHistorySidebarOpen(!isHistorySidebarOpen)}
+                    className="h-8 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
+                    title="History"
+                  >
+                    <History className="h-[22px] w-[22px] md:h-3.5 md:w-3.5" />
+                    <span className="hidden md:inline">History</span>
+                  </Button>
+                )}
               </div>
 
               {/* System Prompt - Moved to the right for Mobile swap */}
@@ -2604,34 +2606,34 @@ const Chatgpt = () => {
                                 {attachedFiles.length === 0 && (
                                   <button
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="flex items-center justify-center w-14 h-14 -mx-1 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 transition-all"
+                                    className="flex items-center justify-center w-10 h-10 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 transition-all"
                                     title="Upload Media"
                                   >
-                                    <Plus className="w-10 h-10" />
+                                    <Plus className="w-6 h-6" />
                                   </button>
                                 )}
 
                                 {/* Surprise Me Button */}
                                 <button
                                   onClick={handleSurpriseMe}
-                                  className="flex items-center justify-center w-14 h-14 -mx-1 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 hover:text-pink-500 transition-all"
+                                  className="flex items-center justify-center w-10 h-10 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 hover:text-pink-500 transition-all"
                                   title="Surprise Me"
                                 >
-                                  <Shuffle className="w-10 h-10 text-pink-500" />
+                                  <Shuffle className="w-5 h-5 text-pink-500" />
                                 </button>
 
                                 {/* Web Search Toggle */}
                                 <button
                                   onClick={() => setWebSearchEnabled(!webSearchEnabled)}
                                   className={cn(
-                                    "flex items-center justify-center w-14 h-14 -mx-1 rounded-full border-none transition-all relative",
+                                    "flex items-center justify-center w-10 h-10 rounded-full border-none transition-all relative",
                                     webSearchEnabled
                                       ? "bg-[hsl(var(--primary))]/10"
                                       : "bg-transparent hover:bg-[hsl(var(--accent))]/20"
                                   )}
                                   title="Web Search"
                                 >
-                                  <Globe className={cn("w-10 h-10", webSearchEnabled ? "text-cyan-500" : "text-[hsl(var(--foreground))]")} />
+                                  <Globe className={cn("w-5 h-5", webSearchEnabled ? "text-cyan-500" : "text-[hsl(var(--foreground))]")} />
                                   {webSearchEnabled && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-cyan-500 animate-pulse border-2 border-[hsl(var(--card))]" />}
                                 </button>
                               </div>
@@ -2641,14 +2643,14 @@ const Chatgpt = () => {
                                 <button
                                   onClick={toggleVoiceInput}
                                   className={cn(
-                                    "flex items-center justify-center w-14 h-14 -mx-1 rounded-full border-none transition-all",
+                                    "flex items-center justify-center w-10 h-10 rounded-full border-none transition-all",
                                     isListening
                                       ? "bg-red-500 text-white animate-pulse"
                                       : "bg-transparent hover:bg-[hsl(var(--accent))]/20"
                                   )}
                                   title="Voice Input"
                                 >
-                                  {isListening ? <Volume2 className="w-10 h-10" /> : <Mic className="w-10 h-10" />}
+                                  {isListening ? <Volume2 className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
                                 </button>
 
                                 {/* Send Button */}
@@ -2656,14 +2658,14 @@ const Chatgpt = () => {
                                   onClick={(e) => handleSubmit(e as any)}
                                   disabled={!input.trim() || selectedModels.length === 0}
                                   className={cn(
-                                    "flex items-center justify-center w-12 h-12 rounded-full shadow-md transition-all border-none focus:outline-none focus:ring-0",
+                                    "flex items-center justify-center w-10 h-10 rounded-full shadow-md transition-all border-none focus:outline-none focus:ring-0",
                                     !input.trim() || selectedModels.length === 0 || isImageIncompatible
                                       ? "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] cursor-not-allowed"
                                       : "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:scale-105 active:scale-95"
                                   )}
                                   title="Send"
                                 >
-                                  <SendHorizonal className="w-6 h-6" />
+                                  <SendHorizonal className="w-5 h-5" />
                                 </button>
                               </div>
                             </div>
@@ -3088,34 +3090,34 @@ const Chatgpt = () => {
                                 {attachedFiles.length === 0 && (
                                   <button
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="flex items-center justify-center w-14 h-14 -mx-1 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 transition-all"
+                                    className="flex items-center justify-center w-10 h-10 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 transition-all"
                                     title="Upload Media"
                                   >
-                                    <Plus className="w-10 h-10" />
+                                    <Plus className="w-6 h-6" />
                                   </button>
                                 )}
 
                                 {/* Surprise Me Button */}
                                 <button
                                   onClick={handleSurpriseMe}
-                                  className="flex items-center justify-center w-14 h-14 -mx-1 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 hover:text-pink-500 transition-all"
+                                  className="flex items-center justify-center w-10 h-10 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 hover:text-pink-500 transition-all"
                                   title="Surprise Me"
                                 >
-                                  <Shuffle className="w-10 h-10 text-pink-500" />
+                                  <Shuffle className="w-5 h-5 text-pink-500" />
                                 </button>
 
                                 {/* Web Search Toggle */}
                                 <button
                                   onClick={() => setWebSearchEnabled(!webSearchEnabled)}
                                   className={cn(
-                                    "flex items-center justify-center w-14 h-14 -mx-1 rounded-full border-none transition-all relative",
+                                    "flex items-center justify-center w-10 h-10 rounded-full border-none transition-all relative",
                                     webSearchEnabled
                                       ? "bg-[hsl(var(--primary))]/10"
                                       : "bg-transparent hover:bg-[hsl(var(--accent))]/20"
                                   )}
                                   title="Web Search"
                                 >
-                                  <Globe className={cn("w-10 h-10", webSearchEnabled ? "text-cyan-500" : "text-[hsl(var(--foreground))]")} />
+                                  <Globe className={cn("w-5 h-5", webSearchEnabled ? "text-cyan-500" : "text-[hsl(var(--foreground))]")} />
                                   {webSearchEnabled && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-cyan-500 animate-pulse border-2 border-[hsl(var(--card))]" />}
                                 </button>
                               </div>
@@ -3125,14 +3127,14 @@ const Chatgpt = () => {
                                 <button
                                   onClick={toggleVoiceInput}
                                   className={cn(
-                                    "flex items-center justify-center w-14 h-14 -mx-1 rounded-full border-none transition-all",
+                                    "flex items-center justify-center w-10 h-10 rounded-full border-none transition-all",
                                     isListening
                                       ? "bg-red-500 text-white animate-pulse"
                                       : "bg-transparent hover:bg-[hsl(var(--accent))]/20"
                                   )}
                                   title="Voice Input"
                                 >
-                                  {isListening ? <Volume2 className="w-10 h-10" /> : <Mic className="w-10 h-10" />}
+                                  {isListening ? <Volume2 className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
                                 </button>
 
                                 <div className="flex items-center gap-1">
@@ -3141,18 +3143,18 @@ const Chatgpt = () => {
                                       onClick={(e) => handleSubmit(e as any)}
                                       disabled={!input.trim() || selectedModels.length === 0}
                                       className={cn(
-                                        "flex items-center justify-center w-12 h-12 rounded-full transition-all",
+                                        "flex items-center justify-center w-10 h-10 rounded-full transition-all",
                                         !input.trim() || selectedModels.length === 0 || isImageIncompatible
                                           ? "text-[hsl(var(--muted-foreground))]/50"
                                           : "bg-transparent text-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))]/20"
                                       )}
                                     >
-                                      <SendHorizonal className="w-7 h-7" />
+                                      <SendHorizonal className="w-5 h-5" />
                                     </button>
                                   ) : (
                                     <button
                                       onClick={handleComparisonStop}
-                                      className="flex items-center justify-center w-12 h-12 rounded-full bg-transparent text-red-500 hover:bg-red-500/10 transition-all"
+                                      className="flex items-center justify-center w-10 h-10 rounded-full bg-transparent text-red-500 hover:bg-red-500/10 transition-all"
                                     >
                                       <Square className="w-6 h-6 fill-current" />
                                     </button>
