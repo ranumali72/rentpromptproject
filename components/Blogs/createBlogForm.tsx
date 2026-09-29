@@ -195,6 +195,7 @@ import { BlogCreateRouteSkeleton } from "@/components/ui/dashboard/routeSkeleton
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
+import UploadField from "@/components/ui/UploadField";
 import { Textarea } from "@/components/ui/textarea";
 import StepNavigation from "../ui/dashboard/StepNavigation";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
@@ -331,7 +332,7 @@ const BlogMultiStepForm = ({ user }) => {
   const [timeError, setTimeError] = useState("");
   const [imageUpload, setImageUpload] = useState(false);
   const [inlineImages, setInlineImages] = useState<any[]>([]);
-  const fileInputRef = useRef(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const mdFileInputRef = useRef<HTMLInputElement>(null);
 
   const [loading, setLoading] = useState(false);
@@ -2512,27 +2513,21 @@ const BlogMultiStepForm = ({ user }) => {
                     <p className="text-xs text-muted-foreground mb-1">
                       16:9 landscape recommended (e.g. 1280×720) for the best fit.
                     </p>
-                    <Input
-                      type="text"
-                      className="cursor-pointer w-full mx-auto border p-2 text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+                    <UploadField
+                      id="image"
+                      ref={fileInputRef}
+                      accept="image/*"
+                      multiple
+                      label="Add image"
+                      loading={loading}
+                      error={!!error}
                       value={
                         formData?.images[0]
-                          ? formData?.images[0]?.filename
-                            ? formData?.images[0]?.filename
-                            : formData?.images[0]?.image?.filename
-                          : "Click here to upload a image"
+                          ? formData?.images[0]?.filename ||
+                            formData?.images[0]?.image?.filename
+                          : undefined
                       }
-                      readOnly
-                      onClick={() => fileInputRef.current?.click()}
-                    />
-                    <Input
-                      type="file"
-                      id="image"
-                      accept="image/*"
-                      ref={fileInputRef}
-                      multiple
                       onChange={handleFileChange}
-                      className="hidden w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
                     />
                     {error && (
                       <p className="mt-2 text-sm text-red-400">{error}</p>

@@ -6,7 +6,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import TopHeader from "@/components/ui/topheader";
 import { AiAppResultSkeletonBody } from "@/components/ui/dashboard/routeSkeletons";
 import { useUser } from "@/app/context/UserContext";
-import { CheckCircle2, XCircle, Clock, FileText, AlertCircle, Lightbulb, Eye, Pencil, LayoutList, Sparkles } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, FileText, AlertCircle, Lightbulb, Eye, Pencil, LayoutList, Sparkles, LifeBuoy } from "lucide-react";
 
 const BACKEND = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL;
 
@@ -205,6 +205,13 @@ function AiAppResultClient() {
                 >
                   <LayoutList size={16} />
                   My Apps
+                </button>
+                <button
+                  onClick={() => router.push("/contact-us")}
+                  className="flex-1 flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 hover:text-white font-semibold py-3 px-5 rounded-xl transition-all duration-200"
+                >
+                  <LifeBuoy size={16} />
+                  Contact Support
                 </button>
               </div>
             </div>
