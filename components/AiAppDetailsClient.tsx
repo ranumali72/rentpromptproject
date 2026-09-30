@@ -569,13 +569,17 @@ const AiAppDetailsClient = ({
                 <div className="w-full space-y-6 lg:w-1/2">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex-1 space-y-3">
-                      <div className="flex items-start justify-between gap-2 sm:block">
+                      {/* On mobile the title and the type/model chips used to sit
+                          side by side (flex + justify-between), which squeezed the
+                          title into half the width and wrapped it. Stack them so the
+                          title gets the full width and the chips run underneath. */}
+                      <div className="flex flex-col gap-2 sm:block">
                         {/* Not an <h1> (server component owns it). Size + letter-spacing
                             pinned to match the old h1 exactly — see globals.css. */}
                         <div className="text-3xl md:text-4xl font-bold text-foreground leading-tight [letter-spacing:calc(var(--tracking-normal)_-_0.02em)]">
                           {rapp.name}
                         </div>
-                        <div className="flex flex-col items-end gap-1 sm:hidden">
+                        <div className="flex flex-row flex-wrap items-center gap-2 sm:hidden">
                           <span className="rounded-full bg-accent px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-accent-foreground whitespace-nowrap sm:px-3 sm:text-xs">
                             {rapp.modelType}
                           </span>
@@ -742,11 +746,7 @@ const AiAppDetailsClient = ({
               </div>
               <p className="text-center text-sm text-muted-foreground">
                 Need help?
-                <Link
-                  href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
-                  target="_blank"
-                  className="ml-1 text-primary underline"
-                >
+                <Link href="/contact-us" className="ml-1 text-primary underline">
                   Contact Support Team
                 </Link>
               </p>

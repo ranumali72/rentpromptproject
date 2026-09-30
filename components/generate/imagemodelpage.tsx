@@ -44,6 +44,7 @@ import { Icons } from "@/components/Icons";
 import ModelApiDropdown from "@/components/ui/ModelApiDropdown";
 import ModelShareButton from "@/components/ui/ModelShareButton";
 import ModelPageSkeleton from "@/components/ui/ModelPageSkeleton";
+import ModelNotFound from "@/components/generate/ModelNotFound";
 
 const ReactMarkdown = dynamic(
   () =>
@@ -940,10 +941,7 @@ const ImageModelDetails = ({
   };
 
   if (loading) return <ModelPageSkeleton />;
-  if (!model)
-    return (
-      <p className="text-center text-muted-foreground py-20">No model found.</p>
-    );
+  if (!model) return <ModelNotFound kind="image model" />;
 
   const isFree =
     !model.cost &&

@@ -262,8 +262,8 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
             ) : (
               <>
                 {/* system prompt */}
-                <div style={{ display: "flex", alignItems: "center" }}>
-                  <p className="text-xl font-bold text-neo-foreground mt-4">
+                <div className="mt-4" style={{ display: "flex", alignItems: "center" }}>
+                  <p className="text-xl font-bold text-neo-foreground">
                     System Prompt
                   </p>
                   <button
@@ -306,7 +306,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                   <>
                     {/* negative prompts */}
                     <div style={{ display: "flex", alignItems: "center" }}>
-                      <p className="text-xl font-bold text-neo-foreground mt-4">
+                      <p className="text-xl font-bold text-neo-foreground">
                         Negative Prompt
                       </p>
                       <button
@@ -328,9 +328,9 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
 
 
                     {/* settings  */}
-                    <div style={{ display: "flex", alignItems: "center" }}>
-                      <p className="text-xl font-bold text-neo-foreground mt-4">
-                        settings
+                    <div className="mt-4" style={{ display: "flex", alignItems: "center" }}>
+                      <p className="text-xl font-bold text-neo-foreground">
+                        Settings
                       </p>
                       <button
                         onClick={() =>
@@ -385,7 +385,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                 ) : rapps.modelType === "image" ? (
                   <>
                     <div style={{ display: "flex", alignItems: "center" }}>
-                      <p className="text-xl font-bold text-neo-foreground mt-4">
+                      <p className="text-xl font-bold text-neo-foreground">
                         Negative Prompt
                       </p>
                       <button
@@ -405,33 +405,14 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                       <p className="text-sm text-slate-300">there have no negative prompt available</p>
                     )}
 
-                    {/* system prompt */}
-                    <div style={{ display: "flex", alignItems: "center" }}>
-                      <p className="text-xl font-bold text-neo-foreground mt-4">
-                        system Prompt
-                      </p>
-                      <button
-                        onClick={() => copyToClipboard(rapps.systemprompt)}
-                        title="Copy Prompt"
-                        style={{ marginLeft: "10px", cursor: "pointer" }}
-                      >
-                        <Copy size={18} />
-                      </button>
-                    </div>
-                    {rapps.systemprompt ? (
-                      <p className="text-sm font-semibold">
-                        {" "}
-                        {rapps.systemprompt}{" "}
-                      </p>
-                    ) : (
-                      <p className="text-sm text-slate-300">there have no system prompt available</p>
-                    )}
+                    {/* The system prompt is already rendered once above, for every
+                        model type — repeating it here showed it twice in the modal. */}
 
                     {/* settings  */}
 
-                    <div style={{ display: "flex", alignItems: "center" }}>
-                      <p className="text-xl font-bold text-neo-foreground mt-4">
-                        settings Prompt
+                    <div className="mt-4" style={{ display: "flex", alignItems: "center" }}>
+                      <p className="text-xl font-bold text-neo-foreground">
+                        Settings
                       </p>
                       <button
                         onClick={() =>
@@ -485,7 +466,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                 ) : rapps.modelType === "audio" ? (
                   <>
                     <div style={{ display: "flex", alignItems: "center" }}>
-                      <p className="text-xl font-bold text-neo-foreground mt-4">
+                      <p className="text-xl font-bold text-neo-foreground">
                         Negative Prompt
                       </p>
                       <button
@@ -505,33 +486,14 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                       <p className="text-sm text-slate-300">there have no negative prompt available</p>
                     )}
 
-                    {/* system prompt */}
-                    <div style={{ display: "flex", alignItems: "center" }}>
-                      <p className="text-xl font-bold text-neo-foreground mt-4">
-                        system Prompt
-                      </p>
-                      <button
-                        onClick={() => copyToClipboard(rapps.systemprompt)}
-                        title="Copy Prompt"
-                        style={{ marginLeft: "10px", cursor: "pointer" }}
-                      >
-                        <Copy size={18} />
-                      </button>
-                    </div>
-                    {rapps.systemprompt ? (
-                      <p className="text-sm font-semibold">
-                        {" "}
-                        {rapps.systemprompt}{" "}
-                      </p>
-                    ) : (
-                      <p className="text-sm text-slate-300">there have no system prompt available</p>
-                    )}
+                    {/* The system prompt is already rendered once above, for every
+                        model type — repeating it here showed it twice in the modal. */}
 
                     {/* settings  */}
 
-                    <div style={{ display: "flex", alignItems: "center" }}>
-                      <p className="text-xl font-bold text-neo-foreground mt-4">
-                        settings Prompt
+                    <div className="mt-4" style={{ display: "flex", alignItems: "center" }}>
+                      <p className="text-xl font-bold text-neo-foreground">
+                        Settings
                       </p>
                       <button
                         onClick={() =>

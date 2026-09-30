@@ -238,7 +238,7 @@ const Home = () => {
 
  <ProductReel
             query={{ sort: "trending", limit: 12 }}
-            href="/products"
+            href="/marketplace?tab=bundles"
             title="Trending Products"
             subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
             mobileSingleCard
