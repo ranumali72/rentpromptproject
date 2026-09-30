@@ -677,6 +677,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory, initialLis
   // is restored on close.
   useEffect(() => {
     if (!showMobileFilters) return;
+       if (!window.matchMedia("(max-width: 1023px)").matches) return;
 
     const scrollY = window.scrollY;
     const { body } = document;
