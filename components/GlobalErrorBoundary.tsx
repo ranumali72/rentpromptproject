@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { reloadOnceForChunkError } from '@/lib/chunkReload'
 
 interface Props {
   children: React.ReactNode
@@ -28,6 +29,10 @@ export class GlobalErrorBoundary extends React.Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    // Stale deploy (old page asking for a chunk that no longer exists): reload once into the
+    // new build instead of showing the crash screen — and don't report it as a crash.
+    if (reloadOnceForChunkError(error)) return
+
     // Attempt to post the error to the backend
     try {
       const url = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3002'

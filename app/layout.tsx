@@ -149,6 +149,18 @@ export default async function RootLayout({
           *{border-color:hsl(247.2 22.1239% 22.1569%)}
         ` }} />
 
+        {/* ── Storage guard — must run before any app/third-party JS. Where storage is
+            blocked (sandboxed iframes, in-app webviews, "block all site data"), merely
+            READING window.localStorage throws "Access is denied", and some webviews expose
+            it as null — both crashed effects on /ai-apps pages (Health → Errors). If a store
+            isn't usable, an in-memory stand-in is installed so existing code keeps working;
+            nothing could persist there anyway. A no-op in normal browsers. ── */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){function m(){var d={};return{__rpVolatile:true,getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}['localStorage','sessionStorage'].forEach(function(n){var ok=false;try{var s=window[n];if(s){s.setItem('__rp_t','1');s.removeItem('__rp_t');ok=true}}catch(e){}if(!ok){try{Object.defineProperty(window,n,{value:m(),configurable:true})}catch(e){}}})})();`,
+          }}
+        />
+
         {/* ── Google Fonts — genuinely non-blocking this time. The stylesheet still
             starts fetching immediately (in parallel with everything else via
             media="print", which browsers treat as low-priority/non-render-blocking
