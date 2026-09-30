@@ -167,7 +167,7 @@ export const ReceiptEmail = ({
             <Link href="#">Privacy Policy </Link>
           </Text>
           <Text style={footerCopyright}>
-            Copyright © 2023 RentPrompts Inc. <br />{" "}
+            Copyright © {new Date().getFullYear()} RentPrompts Inc. <br />{" "}
             <Link href="#">All rights reserved</Link>
           </Text>
         </Container>
