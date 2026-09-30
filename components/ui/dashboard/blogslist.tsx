@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { BellRing, Pencil } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { DotsHorizontalIcon } from "@heroicons/react/outline";
+import { DotsVerticalIcon } from "@heroicons/react/outline";
 import { useRouter } from "next/navigation";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { getStatusColorClass } from "@/lib/utils";
@@ -170,7 +170,7 @@ const BlogItem = React.memo<{
       onClick={handleClick}
     >
       {/* Left Image Section */}
-      <div className="md:w-1/4 bg-muted">
+      <div className="md:w-1/4 bg-muted rounded-xl md:rounded-r-none overflow-hidden">
         <Image
           src={imgSrc}
           alt={data.title || "Unnamed Blog"}
@@ -180,7 +180,7 @@ const BlogItem = React.memo<{
           placeholder="blur"
           blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzUwIiBoZWlnaHQ9IjQwMCIgdmlld0JveD0iMCAwIDM1MCA0MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzNTAiIGhlaWdodD0iNDAwIiBmaWxsPSIjZjlmYWZiIi8+Cjwvc3ZnPgo="
           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 350px"
-          className="object-cover w-full h-full md:h-56"
+          className="object-cover w-full h-full md:h-56 rounded-xl md:rounded-r-none"
           onError={() =>
             setImgSrc(
               "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
@@ -199,7 +199,7 @@ const BlogItem = React.memo<{
                 className="p-2 text-muted-foreground hover:bg-accent/40 rounded-full focus:outline-none"
                 onClick={(e) => e.stopPropagation()}
               >
-                <DotsHorizontalIcon className="h-5 w-5" />
+                <DotsVerticalIcon className="h-5 w-5" />
               </button>
               <div className="hidden group-focus-within:block absolute right-0 mt-2 w-40 bg-popover text-popover-foreground rounded-lg shadow-lg z-20 border border-border">
                 <Link
@@ -211,6 +211,16 @@ const BlogItem = React.memo<{
                   <Pencil className="h-4 w-4 mr-2" />
                   Edit
                 </Link>
+                {data.adminReview && (
+                  <button
+                    type="button"
+                    className="flex w-full items-center p-2 hover:bg-accent/30"
+                    onClick={(e) => onBellClick(e, data.adminReview, data.status)}
+                  >
+                    <BellRing className="h-4 w-4 mr-2" />
+                    AI Review
+                  </button>
+                )}
                 <div className="flex items-center space-x-2 hover:bg-accent/30 rounded-b-lg">
                   {( data.status !== "approved") && (
                     <ActionBtn
@@ -224,14 +234,6 @@ const BlogItem = React.memo<{
                 </div>
               </div>
             </div>
-            {data.adminReview && (
-              <div
-                className="cursor-pointer hover:bg-accent/40 rounded-full p-2 prevent-navigation"
-                onClick={(e) => onBellClick(e, data.adminReview, data.status)}
-              >
-                <BellRing size={18} />
-              </div>
-            )}
           </div>
         </div>
 
