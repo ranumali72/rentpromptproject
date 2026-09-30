@@ -1,4 +1,5 @@
 import { getConsent } from "@/lib/consent/store";
+import { deviceClass, visitorIdFor } from "./visitor";
 
 /**
  * Announcement analytics from the browser → POST /api/announcements/events.
@@ -8,10 +9,9 @@ import { getConsent } from "@/lib/consent/store";
  * navigates away still gets counted. Nothing is awaited and every failure is swallowed — a
  * tracking problem can never affect the page.
  *
- * Privacy: the visitor id is a random value, never derived from the account or device, and
- * the backend stores only an HMAC of it. Visitors who have not allowed analytics cookies get
- * a per-tab id (sessionStorage) instead of a persistent one, so they are counted but cannot
- * be recognised across visits.
+ * Who is counted (lib/announcements/visitor.ts): a signed-in visitor is identified by the
+ * session cookie sent with the batch; a signed-out one by a random id that is persistent after
+ * analytics consent and replaced every UTC day without it. The backend stores only an HMAC.
  */
 
 export type AnnouncementEventType = "impression" | "dismiss" | "primary_click" | "secondary_click" | "coupon_copy";
@@ -20,18 +20,11 @@ type QueuedEvent = { id: string; revision: number; type: AnnouncementEventType }
 
 const API_BASE = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL ?? "";
 const ENDPOINT = `${API_BASE}/api/announcements/events`;
-const VISITOR_KEY = "rp_ann_vid";
 const FLUSH_DELAY_MS = 2000;
 /** Must match MAX_EVENTS_PER_BATCH on the backend. */
 const MAX_BATCH = 20;
 
 let queue: QueuedEvent[] = [];
-let signedIn = false;
-
-/** Whether the visitor is signed in — sent as a hint for the report's signed-in/out split. */
-export function setAnnouncementViewerSignedIn(value: boolean): void {
-  signedIn = value;
-}
 let timer: ReturnType<typeof setTimeout> | null = null;
 let listening = false;
 
@@ -43,39 +36,41 @@ function randomId(): string {
   }
 }
 
-function visitorId(): string {
-  let persistent = false;
+function localStore(): Storage | null {
   try {
-    persistent = getConsent().analytics === true;
+    return window.localStorage;
   } catch {
-    persistent = false;
+    return null;
   }
-  const primary = persistent ? window.localStorage : window.sessionStorage;
+}
+
+function hasAnalyticsConsent(): boolean {
   try {
-    const existing = primary.getItem(VISITOR_KEY);
-    if (existing && /^[A-Za-z0-9_-]{16,64}$/.test(existing)) return existing;
-    const id = randomId();
-    primary.setItem(VISITOR_KEY, id);
-    return id;
+    return getConsent().analytics === true;
   } catch {
-    // Storage blocked: a per-page id still lets this page's events count once each.
-    return randomId();
+    return false;
   }
 }
 
 function send(events: QueuedEvent[]): void {
   if (!events.length) return;
   try {
+    const visitor = visitorIdFor(localStore(), hasAnalyticsConsent(), new Date().toISOString().slice(0, 10), randomId);
     void fetch(ENDPOINT, {
       method: "POST",
       // text/plain keeps this a CORS "simple" request: no OPTIONS preflight round trip before
       // each batch (and keepalive requests that need a preflight are unreliable across
       // browsers). The body is still JSON; the backend parses the raw text itself.
       headers: { "Content-Type": "text/plain;charset=UTF-8" },
-      body: JSON.stringify({ visitorId: visitorId(), signedIn, events }),
-      // No cookies: the backend never needs the session here, and sending it would make every
-      // batch pay the server's per-request user lookup.
-      credentials: "omit",
+      body: JSON.stringify({
+        visitorId: visitor.id,
+        idScope: visitor.scope,
+        device: deviceClass(navigator.userAgent, navigator.maxTouchPoints ?? 0),
+        events,
+      }),
+      // The session cookie identifies a signed-in visitor as one person on every device. The
+      // page never waits for this request, so the server's session lookup costs it nothing.
+      credentials: "include",
       keepalive: true,
     }).catch(() => {});
   } catch {
@@ -106,7 +101,7 @@ function listenForPageHide(): void {
 export function trackAnnouncement(announcement: { id: string; revision: number }, type: AnnouncementEventType): void {
   if (typeof window === "undefined") return;
   listenForPageHide();
-  if (queue.some((e) => e.id === announcement.id && e.type === type)) return;
+  if (queue.some((e) => e.id === announcement.id && e.revision === announcement.revision && e.type === type)) return;
   queue.push({ id: announcement.id, revision: announcement.revision, type });
   // A click usually navigates: send at once rather than risk losing it.
   if (type !== "impression" || queue.length >= MAX_BATCH) {

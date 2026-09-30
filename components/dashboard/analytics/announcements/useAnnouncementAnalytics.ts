@@ -18,6 +18,8 @@ export type AnnouncementMetrics = {
   impressionsMobile: number;
   impressionsTablet: number;
   impressionsDesktop: number;
+  /** Views from recognised people (signed in, or accepted analytics cookies). */
+  impressionsIdentified: number;
   dismissals: number;
   primaryClicks: number;
   secondaryClicks: number;
@@ -45,6 +47,8 @@ export type AnnouncementTrendPoint = { date: string; impressions: number; unique
 
 export type AnnouncementReport = {
   range: string;
+  /** The UTC days every number covers, both inclusive (from null = since the first record). */
+  window: { from: string | null; to: string };
   generatedAt: string;
   totals: AnnouncementMetrics & { announcements: number; live: number };
   trend: AnnouncementTrendPoint[];

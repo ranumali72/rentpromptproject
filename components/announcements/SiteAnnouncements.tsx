@@ -6,7 +6,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useUser } from "@/app/context/UserContext";
 import { markDismissed, markShown, pickVisible, shouldDisplay } from "@/lib/announcements/display";
 import { markVisit, pruneStoredRecords, readRecords, visitFlags, writeRecord } from "@/lib/announcements/storage";
-import { setAnnouncementViewerSignedIn, trackAnnouncement, type AnnouncementEventType } from "@/lib/announcements/track";
+import { trackAnnouncement, type AnnouncementEventType } from "@/lib/announcements/track";
 import type { ActiveAnnouncementsResponse, Announcement } from "@/lib/announcements/types";
 import { clampAnnouncement } from "@/lib/announcements/limits";
 import { AnnouncementBar } from "./AnnouncementBar";
@@ -80,7 +80,6 @@ export default function SiteAnnouncements() {
   const userName = user?.user_name ?? null;
 
   const signedIn = Boolean(user?.id);
-  useEffect(() => setAnnouncementViewerSignedIn(signedIn), [signedIn]);
 
   const queryOptions = {
     staleTime: 60_000,

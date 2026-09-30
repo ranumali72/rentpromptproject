@@ -10,7 +10,8 @@ import type { AnnouncementCta } from "@/lib/announcements/types";
 
 /**
  * A CTA link. The href is re-validated here (safeHref) even though the API already did it —
- * an unsafe URL renders nothing at all, never a link.
+ * an unsafe URL renders nothing at all, never a link. `onClick` also fires for a middle-click,
+ * which opens the link in a new tab without a click event.
  */
 export function CtaLink({
   cta,
@@ -25,6 +26,9 @@ export function CtaLink({
   if (!cta || !href || !cta.label) return null;
 
   const newTab = cta.openInNewTab;
+  const onAuxClick = (e: React.MouseEvent) => {
+    if (e.button === 1) onClick?.();
+  };
   const content = (
     <>
       {cta.label}
@@ -34,7 +38,7 @@ export function CtaLink({
 
   if (href.startsWith("/") && !newTab) {
     return (
-      <Link href={href} prefetch={false} className={className} onClick={onClick}>
+      <Link href={href} prefetch={false} className={className} onClick={onClick} onAuxClick={onAuxClick}>
         {content}
       </Link>
     );
@@ -44,6 +48,7 @@ export function CtaLink({
       href={href}
       className={className}
       onClick={onClick}
+      onAuxClick={onAuxClick}
       {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
       {content}

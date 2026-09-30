@@ -161,23 +161,39 @@ function Breakdown({ m }: { m: AnnouncementMetrics }) {
   );
 }
 
+/** "30 Sep 2026" from a UTC day, without shifting it into the viewer's timezone. */
+const utcDayLabel = (day: string) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
 function KpiTiles({ report }: { report: AnnouncementReport }) {
   const t = report.totals;
+  const people = "Recognised people only: signed-in users, and visitors who accepted analytics cookies.";
   const tiles = [
-    { label: "Views", value: fmt(t.impressions), info: "Showings, counted at most once per visitor per day. Bots are excluded.", icon: Eye, color: "bg-blue-500/10 text-blue-500" },
-    { label: "Unique reach", value: fmt(t.uniqueViewers), info: "People seeing an announcement for the first time, summed per announcement (one person who saw two counts twice).", icon: UserCheck, color: "bg-emerald-500/10 text-emerald-500" },
-    { label: `Clicks · ${fmtPct(t.ctr)} CTR`, value: fmt(t.clicks), info: "Primary button and secondary link clicks. CTR = clicks per 100 views.", icon: MousePointerClick, color: "bg-violet-500/10 text-violet-500" },
-    { label: `Converted · ${fmtPct(t.conversionRate)}`, value: fmt(t.uniqueClickers), info: "People who clicked a button or link, or copied the coupon, for the first time in this range. The % is: of the people first reached in this range, how many did so.", icon: UserCheck, color: "bg-indigo-500/10 text-indigo-500" },
-    { label: `Dismissals · ${fmtPct(t.dismissRate)}`, value: fmt(t.dismissals), info: "Times the close button was used, per 100 views.", icon: XCircle, color: "bg-red-500/10 text-red-500" },
-    { label: "People who dismissed", value: fmt(t.uniqueDismissers), info: "People who closed an announcement for the first time in this range.", icon: UserX, color: "bg-rose-500/10 text-rose-500" },
-    { label: "Coupon copies", value: fmt(t.couponCopies), info: "Discount codes copied with the copy button.", icon: Ticket, color: "bg-teal-500/10 text-teal-500" },
+    { label: "Views", value: fmt(t.impressions), info: "Showings, counted once per visitor per day (every page and tab that day is one view). Bots are excluded.", icon: Eye, color: "bg-blue-500/10 text-blue-500" },
+    { label: "Unique reach", value: fmt(t.uniqueViewers), info: `People seeing an announcement for the first time ever, summed per announcement (one person who saw two counts twice). ${people} Visitors who declined analytics cookies get a new id each day, so they are counted in Views but cannot be counted as people.`, icon: UserCheck, color: "bg-emerald-500/10 text-emerald-500" },
+    { label: `Clicks · ${fmtPct(t.ctr)} CTR`, value: fmt(t.clicks), info: "Primary button and secondary link clicks, once per person per day. CTR = clicks per 100 views.", icon: MousePointerClick, color: "bg-violet-500/10 text-violet-500" },
+    { label: `Converted · ${fmtPct(t.conversionRate)}`, value: fmt(t.uniqueClickers), info: `People who clicked a button or link, or copied the coupon, for the first time in this range. The % is: of the people first reached in this range, how many did so. ${people}`, icon: UserCheck, color: "bg-indigo-500/10 text-indigo-500" },
+    { label: `Dismissals · ${fmtPct(t.dismissRate)}`, value: fmt(t.dismissals), info: "Times the close button was used, once per person per day, per 100 views.", icon: XCircle, color: "bg-red-500/10 text-red-500" },
+    { label: "People who dismissed", value: fmt(t.uniqueDismissers), info: `People who closed an announcement for the first time in this range. ${people}`, icon: UserX, color: "bg-rose-500/10 text-rose-500" },
+    { label: "Coupon copies", value: fmt(t.couponCopies), info: "Discount codes copied with the copy button, once per person per day.", icon: Ticket, color: "bg-teal-500/10 text-teal-500" },
     { label: "Live now", value: `${t.live} / ${t.announcements}`, info: "Announcements live right now / all announcements.", icon: Megaphone, color: "bg-primary/10 text-primary" },
   ];
+  // Absent from a backend older than this page, while a deploy rolls out.
+  const covered = report.window;
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-      {tiles.map((k) => (
-        <KpiTile key={k.label} label={k.label} value={k.value} icon={k.icon} color={k.color} info={k.info} />
-      ))}
+    <div className="space-y-2">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {tiles.map((k) => (
+          <KpiTile key={k.label} label={k.label} value={k.value} icon={k.icon} color={k.color} info={k.info} />
+        ))}
+      </div>
+      {covered && (
+        <p className="text-[11px] text-muted-foreground" data-testid="announcement-report-window">
+          {covered.from ? `${utcDayLabel(covered.from)} – ${utcDayLabel(covered.to)}` : `All time up to ${utcDayLabel(covered.to)}`} (UTC
+          days). People counts cover {fmt(t.impressionsIdentified)} of {fmt(t.impressions)} views; the rest came from visitors who
+          declined analytics cookies.
+        </p>
+      )}
     </div>
   );
 }
@@ -226,6 +242,7 @@ export function toCsv(rows: AnnouncementRow[]): string {
     ["Views mobile", (r) => r.impressionsMobile],
     ["Views tablet", (r) => r.impressionsTablet],
     ["Views desktop", (r) => r.impressionsDesktop],
+    ["Views from recognised people", (r) => r.impressionsIdentified],
     ["Primary clicks", (r) => r.primaryClicks],
     ["Secondary clicks", (r) => r.secondaryClicks],
     ["CTR %", (r) => r.ctr],
