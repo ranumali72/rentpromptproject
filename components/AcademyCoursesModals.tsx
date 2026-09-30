@@ -11,6 +11,7 @@ import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ReactMarkdown from "react-markdown";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 
 interface AcademyCoursesModalsProps {
@@ -28,6 +29,7 @@ const AcademyCoursesModals = ({user}:AcademyCoursesModalsProps) => {
     null
   );
   const { openModal } = useAuthModal();
+  const router = useRouter();
 
   useEffect(() => {
     const fetchCourses = async () => {
@@ -52,6 +54,7 @@ const AcademyCoursesModals = ({user}:AcademyCoursesModalsProps) => {
         setIsModalOpen(true);
       } else {
         toast.error("Insufficient Credits to buy the course");
+        router.push(`/pricing`);
       }
     } else {
       openModal("signin");

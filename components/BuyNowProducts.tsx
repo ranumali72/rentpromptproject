@@ -170,6 +170,12 @@ const BuyNowProducts = ({
       } else {
         setLoading(false);
         toast.error(result.message);
+        // Stale client balance: the server is the source of truth, so send
+        // the user to top up just like the client-side check does.
+        if (/insufficient/i.test(result?.message ?? "")) {
+          setIsModalOpen(false);
+          router.push(`/pricing`);
+        }
       }
 
       try {

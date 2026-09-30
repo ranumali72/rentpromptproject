@@ -72,6 +72,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
         setIsModalOpen(true);
       } else {
         toast.error("Insufficient Credits to buy the prompt.");
+        router.push(`/pricing`);
       }
     } else {
       // Show guest enrollment modal for non-logged-in users

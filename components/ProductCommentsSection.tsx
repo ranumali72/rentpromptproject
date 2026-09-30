@@ -82,6 +82,49 @@ const ProductCommentsSection = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [productId]);
 
+  // null = still checking. Only gates the input box; the review list stays public.
+  const [canComment, setCanComment] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (!activeUser?.id) {
+      setCanComment(false);
+      return;
+    }
+    let cancelled = false;
+    // Positive results only: a purchase can't be undone, but a "no" can turn
+    // into a "yes" at any time, so it is always re-checked.
+    const cacheKey = `canComment:${activeUser.id}:${productId}`;
+    try {
+      if (sessionStorage.getItem(cacheKey) === "1") {
+        setCanComment(true);
+        return;
+      }
+    } catch {}
+    setCanComment(null);
+    (async () => {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/comment-eligibility/${productId}`,
+          { method: "GET", credentials: "include" }
+        );
+        const data = await res.json();
+        const allowed = res.ok && data.canComment === true;
+        if (allowed) {
+          try {
+            sessionStorage.setItem(cacheKey, "1");
+          } catch {}
+        }
+        if (!cancelled) setCanComment(allowed);
+      } catch {
+        // Fail open: the server still enforces the purchase check on submit.
+        if (!cancelled) setCanComment(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [productId, activeUser?.id]);
+
   const sortedComments = [...comments].sort((a, b) => {
     if (activeUser?.id) {
       if (a.user.id === activeUser.id && b.user.id !== activeUser.id) return -1;
@@ -203,7 +246,24 @@ const ProductCommentsSection = ({
         {comments.length} {comments.length === 1 ? "Review" : "Reviews"}
       </h2>
 
-      {/* Add / edit review input */}
+      {/* Add / edit review input — only for buyers (or creator/admin) */}
+      {canComment === false ? (
+        <div className="mb-10 rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+          {activeUser?.id ? (
+            "Only users who have purchased this product can write a review."
+          ) : (
+            <>
+              <button
+                onClick={redirectToSignIn}
+                className="font-semibold text-primary hover:underline"
+              >
+                Sign in
+              </button>{" "}
+              and purchase this product to write a review.
+            </>
+          )}
+        </div>
+      ) : (
       <div className="mb-10 flex gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary">
           {userAvatar ? (
@@ -256,6 +316,7 @@ const ProductCommentsSection = ({
           )}
         </div>
       </div>
+      )}
 
       {/* Reviews list — @handle + relative time on the top line, review text
           tightly grouped below it, edit action underneath. No like/dislike
