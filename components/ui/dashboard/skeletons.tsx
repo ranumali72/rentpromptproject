@@ -17,7 +17,7 @@
 
 export function TopHeaderSkeleton() {
   return (
-    <div className="sticky top-[var(--rp-announcement-h,0px)] z-40 m-3 md:m-4 md:top-[calc(1rem+var(--rp-announcement-h,0px))] flex flex-row items-center justify-between gap-2 rounded-xl p-2 px-3 sm:px-4 backdrop-blur-xl bg-muted-foreground/20 animate-pulse">
+    <div className="sticky top-0 z-40 m-3 md:m-4 md:top-4 flex flex-row items-center justify-between gap-2 rounded-xl p-2 px-3 sm:px-4 backdrop-blur-xl bg-muted-foreground/20 animate-pulse">
       <div className="h-4 w-28 rounded bg-muted-foreground/30" />
       <div className="h-8 w-24 rounded-full bg-muted-foreground/30" />
     </div>

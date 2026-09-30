@@ -120,8 +120,9 @@ export const DesktopSidebar = ({
         className
       )}
       style={{
-        // The announcement bar (if any) sits above the header; --rp-announcement-h is its height.
-        top: isDashboard ? "var(--rp-announcement-h, 0px)" : "calc(80px + var(--rp-announcement-h, 0px))",
+        // --rp-announcement-h is the announcement bar's height (0px when none). The dashboard frame
+        // already starts below the bar, so its sidebar only gives up the height, not the offset.
+        top: isDashboard ? "0px" : "calc(80px + var(--rp-announcement-h, 0px))",
         height: isDashboard
           ? "calc(100vh - var(--rp-announcement-h, 0px))"
           : "calc(100vh - 80px - var(--rp-announcement-h, 0px))",
@@ -193,8 +194,10 @@ export const MobileSidebar = ({
               duration: 0.3,
               ease: "easeInOut",
             }}
+            // Positioned against the mobile bar (its backdrop-blur makes it the containing
+            // block), which already sits below any announcement bar — so it gives up that height.
             className={cn(
-              "fixed h-screen w-full inset-0 bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50 overflow-y-auto py-2 whitespace-nowrap no-scrollbar flex flex-col justify-between"
+              "fixed h-[calc(100vh-var(--rp-announcement-h,0px))] w-full inset-0 bg-[hsl(var(--card))] text-[hsl(var(--foreground))] z-50 overflow-y-auto py-2 whitespace-nowrap no-scrollbar flex flex-col justify-between"
             )}
           >
             <div
