@@ -139,6 +139,11 @@ const Chatgpt = () => {
   const chatBaselineModelsRef = useRef<string[]>([]);
   const conversationMessagesRef = useRef<ConversationTurn[]>([]);
   const chatCreationPromiseRef = useRef<Promise<string> | null>(null);
+  // Serialises chat saves: an overlapping request queues one follow-up instead of being dropped.
+  const isSavingChatRef = useRef(false);
+  const savePendingRef = useRef(false);
+  // Newest turn passed to a save, used only if state hasn't committed it yet.
+  const unsavedTurnRef = useRef<ConversationTurn | null>(null);
 
   // Sync refs with state
   useEffect(() => {
@@ -1905,52 +1910,74 @@ const Chatgpt = () => {
         }
       }
 
-      // If we have turn data AND an active chat ID, append the turn
-      if (activeChatId && latestTurnData) {
-        // Flatten ONLY this turn (like Image Arena)
-        const flattenTurn = (turn: ConversationTurn, turnIndex: number) => {
-          const msgs: any[] = [];
-          // User Message
-          msgs.push({
-            role: 'user',
-            content: turn.prompt,
-            type: 'text',
-            timestamp: new Date(turn.timestamp).getTime(),
-            attachments: [
-              ...(turn.images || []).map(url => ({ url, type: 'image', name: 'image' })),
-              ...(turn.files || []).map((f: any) => ({ url: f.data, type: f.type, name: f.name }))
-            ]
-          });
+      // The backend REPLACES `messages` on every PATCH, so each save must carry the
+      // WHOLE conversation — sending only the latest turn (as this used to) wiped every
+      // earlier turn. State is the source of truth: streamed text, errors and loading
+      // flags are all kept current there, so a snapshot is idempotent and safe to repeat.
+      if (activeChatId) {
+        if (latestTurnData) unsavedTurnRef.current = latestTurnData;
+        if (isSavingChatRef.current) {
+          savePendingRef.current = true; // queue one follow-up instead of dropping this save
+          return;
+        }
+        isSavingChatRef.current = true;
+        try {
+          do {
+            savePendingRef.current = false;
+            // Let just-issued setConversationMessages calls commit so the ref is current.
+            await new Promise((resolve) => setTimeout(resolve, 50));
+            // The user switched/reset the chat meanwhile — don't write into the wrong one.
+            if (currentChatIdRef.current !== activeChatId) break;
 
-          // Assistant Messages
-          turn.outputs.forEach(out => {
-            msgs.push({
-              role: 'assistant',
-              content: out.error || out.output,
-              type: 'text',
-              modelName: out.modelName,
-              isError: !!out.error,
-              sources: out.sources || [],
-              timestamp: Date.now(),
+            const turns = [...conversationMessagesRef.current];
+            const extra = unsavedTurnRef.current;
+            if (extra && !turns.some((t) => t.id === extra.id)) turns.push(extra);
+            unsavedTurnRef.current = null;
+            if (turns.length === 0) break;
+
+            // Order matters: handleMessageFeedback derives message positions as
+            // (1 user + outputs.length) per turn, so every output keeps its slot.
+            const flatMessages: any[] = [];
+            turns.forEach((turn) => {
+              const turnTime = new Date(turn.timestamp).getTime();
+              flatMessages.push({
+                role: 'user',
+                content: turn.prompt,
+                type: 'text',
+                timestamp: turnTime,
+                attachments: [
+                  ...(turn.images || []).map((url) => ({ url, type: 'image', name: 'image' })),
+                  ...(turn.files || []).map((f: any) => ({ url: f.data, type: f.type, name: f.name })),
+                ],
+              });
+              turn.outputs.forEach((out) => {
+                flatMessages.push({
+                  role: 'assistant',
+                  content: out.error || out.output || '',
+                  type: 'text',
+                  modelName: out.modelName,
+                  isError: !!out.error,
+                  sources: out.sources || [],
+                  timestamp: turnTime,
+                  ...(out.feedback ? { feedback: out.feedback } : {}),
+                });
+              });
             });
-          });
-          return msgs;
-        };
 
-        const newFlatMessages = flattenTurn(latestTurnData, 0);
-
-        await axios.patch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/${activeChatId}`,
-          {
-            messages: newFlatMessages,
-            model: modelNames,
-            source: 'text-arena',
-          },
-          { withCredentials: true }
-        );
-
-        // Success
-        setHistoryRefreshTrigger(prev => prev + 1);
+            await axios.patch(
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/${activeChatId}`,
+              {
+                messages: flatMessages,
+                model: modelNames,
+                source: 'text-arena',
+              },
+              { withCredentials: true }
+            );
+            setHistoryRefreshTrigger((prev) => prev + 1);
+          } while (savePendingRef.current);
+        } finally {
+          isSavingChatRef.current = false;
+        }
       }
     } catch (error) {
       console.error('❌ Failed to save chat history:', error);
