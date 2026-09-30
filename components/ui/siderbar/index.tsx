@@ -120,8 +120,11 @@ export const DesktopSidebar = ({
         className
       )}
       style={{
-        top: isDashboard ? "0px" : "80px",
-        height: isDashboard ? "100vh" : "calc(100vh - 80px)",
+        // The announcement bar (if any) sits above the header; --rp-announcement-h is its height.
+        top: isDashboard ? "var(--rp-announcement-h, 0px)" : "calc(80px + var(--rp-announcement-h, 0px))",
+        height: isDashboard
+          ? "calc(100vh - var(--rp-announcement-h, 0px))"
+          : "calc(100vh - 80px - var(--rp-announcement-h, 0px))",
       }}
       initial={false}
       animate={{

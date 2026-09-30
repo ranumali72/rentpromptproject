@@ -19,6 +19,7 @@
     "build": "npm run build:rag && next build --webpack",
     "start": "next start",
     "lint": "eslint .",
+    "test:unit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/**/*.test.mjs\"",
     "verify:sharp": "node scripts/verify-sharp.js"
   },
   "dependencies": {

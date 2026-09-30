@@ -138,7 +138,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({
   }, [lastSegment]);
 
   return (
-    <nav className="sticky top-0 z-40 m-3 md:m-4 flex flex-row flex-wrap items-center justify-between rounded-xl p-2 backdrop-blur-xl bg-muted-foreground/20 px-3 sm:px-4 md:top-4 gap-2"> 
+    <nav className="sticky top-[var(--rp-announcement-h,0px)] z-40 m-3 md:m-4 flex flex-row flex-wrap items-center justify-between rounded-xl p-2 backdrop-blur-xl bg-muted-foreground/20 px-3 sm:px-4 md:top-[calc(1rem+var(--rp-announcement-h,0px))] gap-2"> 
       {/* Left section: Breadcrumb and Create button */}
       <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0">
         {/* Breadcrumb navigation */}

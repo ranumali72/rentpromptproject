@@ -80,7 +80,7 @@ export const BackgroundGenerationBanner: React.FC = () => {
         transition={{ type: 'spring', damping: 20, stiffness: 300 }}
         onClick={handleClick}
         className={cn(
-          "fixed top-20 right-4 z-[100] cursor-pointer",
+          "fixed top-[calc(5rem+var(--rp-announcement-h,0px))] right-4 z-[100] cursor-pointer",
           "flex items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl border backdrop-blur-md",
           "hover:scale-[1.02] transition-transform duration-200",
           statusColors[status]

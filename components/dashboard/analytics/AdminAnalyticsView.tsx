@@ -11,6 +11,7 @@ import Link from 'next/link'
 
 import { AdminContentPerformance } from './AdminContentPerformance'
 import { ConsentStatsCard } from './ConsentStatsCard'
+import { AnnouncementStatsCard } from './announcements/AnnouncementStatsCard'
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -890,6 +891,11 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                         )}
                     </CardContent>
                 </Card>
+            </div>
+
+            {/* SECTION 5.55: SITE ANNOUNCEMENTS */}
+            <div className="mt-8">
+                <AnnouncementStatsCard dateRange={dateRange} />
             </div>
 
             {/* SECTION 5.6: COOKIE CONSENT */}

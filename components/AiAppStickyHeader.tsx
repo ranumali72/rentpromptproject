@@ -84,7 +84,7 @@ const AiAppStickyHeader = ({
   };
 
   return (
-    <header className="fixed inset-x-0 bottom-0 z-50 w-full bg-[hsl(var(--background))] backdrop-blur-md md:top-0 md:bottom-auto">
+    <header className="fixed inset-x-0 bottom-0 z-50 w-full bg-[hsl(var(--background))] backdrop-blur-md md:top-[var(--rp-announcement-h,0px)] md:bottom-auto">
       <div
         className={`${isScrolled ? "md:py-3 py-2" : "md:py-4 py-3"} px-4 sm:px-6 md:px-8 bg-[hsl(var(--background))]/95 text-[hsl(var(--foreground))] border-t border-[hsl(var(--border))] relative transition-all duration-300 rounded-t-[var(--radius)] w-full md:border-b md:border-t-0 md:rounded-t-none md:rounded-b-[var(--radius)]`}
       >
