@@ -49,7 +49,13 @@ const ProductCommentsSection = ({
   const activeUser = contextUser || user;
   const redirectToSignIn = useRedirectToSignIn();
 
-  const fetchComments = async () => {
+  const PAGE_SIZE = 10;
+  const [total, setTotal] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  // Loads a page of reviews. `append` adds the next page to the list; otherwise
+  // the list is reset to the newest PAGE_SIZE (used on mount and after a post/edit).
+  const fetchComments = async (append = false) => {
     try {
       // Public list — the backend serves the same cached response to every
       // visitor, so it is fetched without credentials (an authenticated request
@@ -58,7 +64,7 @@ const ProductCommentsSection = ({
       // No Content-Type either: on a body-less cross-origin GET it only forced a
       // CORS preflight (an extra OPTIONS round trip) before every load.
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/comment/${productId}`,
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/comment/${productId}?limit=${PAGE_SIZE}&offset=${append ? comments.length : 0}`,
         {
           method: "GET",
         }
@@ -66,11 +72,23 @@ const ProductCommentsSection = ({
 
       const data = await response.json();
       if (data.success) {
-        setComments(data.comments || []);
+        const page: Comment[] = data.comments || [];
+        setTotal(typeof data.total === "number" ? data.total : page.length);
+        setComments((prev) => {
+          if (!append) return page;
+          const seen = new Set(prev.map((c) => c.id));
+          return [...prev, ...page.filter((c) => !seen.has(c.id))];
+        });
       }
     } catch (error) {
       console.error("Error fetching comments:", error);
     }
+  };
+
+  const handleShowMore = async () => {
+    setLoadingMore(true);
+    await fetchComments(true);
+    setLoadingMore(false);
   };
 
   // NOT viewport-gated, deliberately. The heading renders `{comments.length} Reviews`,
@@ -125,13 +143,9 @@ const ProductCommentsSection = ({
     };
   }, [productId, activeUser?.id]);
 
-  const sortedComments = [...comments].sort((a, b) => {
-    if (activeUser?.id) {
-      if (a.user.id === activeUser.id && b.user.id !== activeUser.id) return -1;
-      if (a.user.id !== activeUser.id && b.user.id === activeUser.id) return 1;
-    }
-    return 0;
-  });
+  // Server returns newest first. No client-side reordering: sorting "my reviews
+  // first" would break paging, since my older reviews may not be loaded yet.
+  const sortedComments = comments;
 
   const handleAddComment = async () => {
     if (!activeUser?.id) {
@@ -243,7 +257,7 @@ const ProductCommentsSection = ({
     // this every review reads centered instead of left-aligned next to its avatar.
     <div className="rounded-lg border border-border p-6 text-left">
       <h2 className="text-xl font-bold text-foreground mb-6">
-        {comments.length} {comments.length === 1 ? "Review" : "Reviews"}
+        {total} {total === 1 ? "Review" : "Reviews"}
       </h2>
 
       {/* Add / edit review input — only for buyers (or creator/admin) */}
@@ -387,6 +401,19 @@ const ProductCommentsSection = ({
           ))
         )}
       </div>
+
+      {comments.length < total && (
+        <div className="mt-6 flex justify-center">
+          <button
+            onClick={handleShowMore}
+            disabled={loadingMore}
+            className="flex items-center gap-2 rounded-full border border-border px-5 py-2 text-sm font-semibold text-foreground hover:bg-secondary transition-colors disabled:opacity-50"
+          >
+            {loadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
+            Show more reviews ({total - comments.length} left)
+          </button>
+        </div>
+      )}
     </div>
   );
 };
