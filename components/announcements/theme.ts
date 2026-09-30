@@ -53,7 +53,7 @@ export const VARIANT_THEMES: Record<AnnouncementVariant, VariantTheme> = {
     button: "bg-[#fff] text-violet-800 hover:bg-[#f5f3ff]",
     accent: "bg-gradient-to-r from-violet-700 to-fuchsia-800",
   },
-  neutral: { ...LIGHT_ON_DARK, bar: "bg-zinc-900 border-b border-white/10", button: "bg-[#fff] text-zinc-900 hover:bg-[#f4f4f5]", accent: "bg-zinc-800" },
+  neutral: { ...LIGHT_ON_DARK, bar: "bg-zinc-900", button: "bg-[#fff] text-zinc-900 hover:bg-[#f4f4f5]", accent: "bg-zinc-800" },
 };
 
 export function themeFor(variant: string | null | undefined): VariantTheme {

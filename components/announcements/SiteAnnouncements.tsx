@@ -182,7 +182,9 @@ export default function SiteAnnouncements() {
       setBarHeight(0);
       return;
     }
-    const measure = () => setBarHeight(Math.ceil(el.getBoundingClientRect().height));
+    // Exact, not rounded: at browser zoom the bar is fractional (44.8px) and rounding up left
+    // a sub-pixel strip of page between the bar and the header.
+    const measure = () => setBarHeight(el.getBoundingClientRect().height);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
