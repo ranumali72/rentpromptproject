@@ -8,7 +8,7 @@ import { personalize } from "@/lib/announcements/display";
 import { safeHref } from "@/lib/announcements/safeUrl";
 import type { Announcement } from "@/lib/announcements/types";
 import { CouponChip, Countdown, CtaLink } from "./AnnouncementParts";
-import { badgeFor, themeFor } from "./theme";
+import { themeFor } from "./theme";
 
 type Props = {
   announcement: Announcement;
@@ -29,7 +29,7 @@ type Props = {
  */
 export function AnnouncementModal({ announcement: a, open, onClose, onCouponCopied, userName, serverOffsetMs }: Props) {
   const theme = themeFor(a.variant);
-  const badge = badgeFor(a.template);
+  const badge = a.badge?.trim() || "";
   const title = personalize(a.title, userName);
   const message = personalize(a.message, userName);
   const imageUrl = safeHref(a.image?.url);

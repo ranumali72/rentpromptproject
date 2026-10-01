@@ -33,6 +33,8 @@ export type Announcement = {
   title: string;
   message: string;
   icon: string | null;
+  /** Optional tag beside the title; null/absent = no tag. */
+  badge?: string | null;
   endAt: string | null;
   primaryCta: AnnouncementCta | null;
   secondaryCta: AnnouncementCta | null;
