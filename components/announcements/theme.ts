@@ -1,4 +1,4 @@
-import type { AnnouncementTemplate, AnnouncementVariant } from "@/lib/announcements/types";
+import type { AnnouncementVariant } from "@/lib/announcements/types";
 
 /**
  * Colour per variant. Every text/background pair clears WCAG AA (4.5:1) for body text:
@@ -60,16 +60,3 @@ export function themeFor(variant: string | null | undefined): VariantTheme {
   return VARIANT_THEMES[variant as AnnouncementVariant] ?? VARIANT_THEMES.info;
 }
 
-/** Short label shown as a badge by each template ("" = no badge). */
-export const TEMPLATE_BADGES: Record<AnnouncementTemplate, string> = {
-  standard: "",
-  discount: "Limited offer",
-  model_launch: "New model",
-  model_update: "Model update",
-  feature_launch: "New",
-  maintenance: "Maintenance",
-};
-
-export function badgeFor(template: string | null | undefined): string {
-  return TEMPLATE_BADGES[template as AnnouncementTemplate] ?? "";
-}

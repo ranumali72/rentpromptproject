@@ -7,7 +7,7 @@ import { personalize } from "@/lib/announcements/display";
 import type { Announcement } from "@/lib/announcements/types";
 import type { AnnouncementEventType } from "@/lib/announcements/track";
 import { CouponChip, Countdown, CtaLink } from "./AnnouncementParts";
-import { badgeFor, themeFor } from "./theme";
+import { themeFor } from "./theme";
 
 type Props = {
   bars: Announcement[];
@@ -29,7 +29,7 @@ type Props = {
  * lower-priority parts step out:
  *
  *   always          icon · title (ellipsised) · primary button · close
- *   ≥ sm  (640px)   + template badge · coupon chip · page counter · previous arrow
+ *   ≥ sm  (640px)   + optional tag · coupon chip · page counter · previous arrow
  *   ≥ md  (768px)   + message (ellipsised)
  *   ≥ lg  (1024px)  + countdown · secondary link
  *
@@ -49,7 +49,7 @@ export const AnnouncementBar = forwardRef<HTMLElement, Props>(function Announcem
   if (!current) return null;
 
   const theme = themeFor(current.variant);
-  const badge = badgeFor(current.template);
+  const badge = current.badge?.trim() || "";
   const title = personalize(current.title, userName);
   const message = personalize(current.message, userName);
   const multiple = bars.length > 1;
