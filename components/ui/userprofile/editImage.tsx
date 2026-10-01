@@ -103,10 +103,20 @@ const EditImage = ({ user }: EditImageProps) => {
     clearErrors,
   } = useForm<FormData>();
 
+  // `accept` is only a hint — the OS picker still lets you choose "All files",
+  // so reject anything that isn't an image before it reaches the cropper.
+  const isImageFile = (file: File) => file.type.startsWith("image/");
+
   const handleCoverImageFileChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = e.target.files?.[0] || null;
+
+    if (file && !isImageFile(file)) {
+      toast.error("Please choose an image file.");
+      e.target.value = "";
+      return;
+    }
 
     if (file) {
       const reader = new FileReader();
@@ -126,6 +136,12 @@ const EditImage = ({ user }: EditImageProps) => {
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = e.target.files?.[0] || null;
+
+    if (file && !isImageFile(file)) {
+      toast.error("Please choose an image file.");
+      e.target.value = "";
+      return;
+    }
 
     if (file) {
       const reader = new FileReader();
@@ -412,6 +428,7 @@ const EditImage = ({ user }: EditImageProps) => {
             type="file"
             className="hidden"
             id="coverImageInput"
+            accept="image/*"
             multiple
             {...register("coverImage", {
               onChange: (e) => handleCoverImageFileChange(e),
@@ -431,6 +448,7 @@ const EditImage = ({ user }: EditImageProps) => {
                 type="file"
                 className="hidden"
                 id="profileImageInput"
+                accept="image/*"
                 multiple
                 {...register("profileImage", {
                   onChange: (e) => handleProfileImageFileChange(e),

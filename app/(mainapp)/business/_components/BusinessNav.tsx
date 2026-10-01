@@ -111,7 +111,7 @@ export default function BusinessNav() {
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-[200] flex justify-center px-4">
+      <div className="pointer-events-none fixed inset-x-0 top-[var(--rp-announcement-h,0px)] z-[200] flex justify-center px-4">
         <motion.nav
           onMouseLeave={scheduleClose}
           initial={false}

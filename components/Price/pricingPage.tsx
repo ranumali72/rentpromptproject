@@ -9,6 +9,7 @@ import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useUser } from "@/app/context/UserContext";
 import { track } from "@/lib/analytics";
 import JoulesGuide from "./JoulesGuide";
+import { PricingSkeleton } from "@/components/RouteSkeletons";
 
 /* ─── Types ─────────────────────────────────────────────────────────────────── */
 interface Plan {
@@ -1056,11 +1057,10 @@ const PricingPage: React.FC = () => {
     { text: "Dedicated Support", included: true },
   ];
 
-  if (loading) return (
-    <div className="fixed flex inset-0 items-center justify-center bg-black/20 backdrop-blur-md z-50">
-      <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
-    </div>
-  );
+  // While the plans load, show the same skeleton the route's loading.tsx uses.
+  // The full-screen logo overlay that used to sit here blurred the whole page
+  // and read as the page being broken rather than loading.
+  if (loading) return <PricingSkeleton />;
 
   return (
     <>

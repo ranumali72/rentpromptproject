@@ -280,7 +280,7 @@ const CourseDescription = React.forwardRef<CourseDescriptionHandle, CourseDescri
              }
           }}
         >
-          <div className="fixed top-0 left-0 right-0 h-10 z-40 hidden sm:block backdrop-blur-sm" />
+          <div className="fixed top-[var(--rp-announcement-h,0px)] left-0 right-0 h-10 z-40 hidden sm:block backdrop-blur-sm" />
           <div className="w-full sm:max-w-3xl lg:max-w-4xl bg-[#1c1d1f] border-b sm:border border-white/10 flex flex-col min-h-[100dvh] sm:min-h-0 sm:h-auto relative shadow-2xl rounded-none sm:rounded-none">
           
           {/* Header */}

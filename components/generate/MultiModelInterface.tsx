@@ -272,6 +272,21 @@ const MultiModelInterface = () => {
   const receivedSuccessfulModelsRef = useRef<
     { modelId: string }[]
   >([]);
+  // Async models (currently Kie image) are not finished when the SSE stream
+  // sends "complete" — they return a task id and are polled separately. Showing
+  // the "N coins deducted" toast on "complete" therefore fired while other
+  // tiles still read "CREATING IMAGE…". Count the outstanding polls, and if any
+  // are still running when "complete" arrives, hold the toast until the last
+  // one settles.
+  const pendingAsyncPollsRef = useRef<number>(0);
+  const deferredSummaryToastRef = useRef<(() => void) | null>(null);
+
+  const flushDeferredSummaryToast = () => {
+    if (pendingAsyncPollsRef.current > 0) return;
+    const show = deferredSummaryToastRef.current;
+    deferredSummaryToastRef.current = null;
+    show?.();
+  };
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -666,6 +681,11 @@ const MultiModelInterface = () => {
       abortControllerRef.current = null;
     }
     setIsGenerating(false);
+
+    // This handler reports the stop outcome itself, so drop any summary toast
+    // that was waiting on async polls — otherwise both would appear.
+    deferredSummaryToastRef.current = null;
+    pendingAsyncPollsRef.current = 0;
 
     // Snapshot values NOW (synchronously, before any async work)
     // Use refs so we always read the latest value even if React state hasn't re-rendered.
@@ -1066,6 +1086,10 @@ const MultiModelInterface = () => {
 
     // Reset received models tracker for this generation
     receivedSuccessfulModelsRef.current = [];
+    // ...and the async-poll bookkeeping, so a previous turn can never leave a
+    // stale count or an unshown summary toast behind.
+    pendingAsyncPollsRef.current = 0;
+    deferredSummaryToastRef.current = null;
 
     try {
       // Create abort controller for this generation
@@ -1239,6 +1263,7 @@ const MultiModelInterface = () => {
                 // since other models' results are still arriving on it.
                 const { modelId, predictionId } = data.data || {};
                 if (modelId && predictionId) {
+                  pendingAsyncPollsRef.current += 1;
                   void pollArenaModel(turnId, modelId, predictionId);
                 }
               } else if (data.type === "complete") {
@@ -1251,20 +1276,26 @@ const MultiModelInterface = () => {
                   setFreeGenerationsRemaining(freeGensRemaining);
                 }
 
-                // Show appropriate toast message
-                if (usedFreeGeneration) {
-                  if ((freeGensRemaining ?? 0) === 0) {
-                    toast.success(
-                      "You have used all 2 free generations. Future generations will use coins.",
-                    );
-                  } else {
-                    toast.success(
-                      `Free generation used! ${freeGensRemaining} free generation${
-                        freeGensRemaining === 1 ? "" : "s"
-                      } remaining.`,
-                    );
+                // Build the summary toast, then show it only once every model
+                // has settled. Async models are still polling at this point, so
+                // firing now would report the cost while tiles still say
+                // "CREATING IMAGE…".
+                const showSummaryToast = () => {
+                  if (usedFreeGeneration) {
+                    if ((freeGensRemaining ?? 0) === 0) {
+                      toast.success(
+                        "You have used all 2 free generations. Future generations will use coins.",
+                      );
+                    } else {
+                      toast.success(
+                        `Free generation used! ${freeGensRemaining} free generation${
+                          freeGensRemaining === 1 ? "" : "s"
+                        } remaining.`,
+                      );
+                    }
+                    return;
                   }
-                } else {
+
                   const successfulCount = summary?.successful || 0;
                   const failedCount = summary?.failed || 0;
                   const actualCost = summary?.actualCost || 0;

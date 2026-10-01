@@ -31,7 +31,7 @@ export default function DetailPageSkeleton({ variant }: DetailPageSkeletonProps)
       {isProduct && (
         // Sticky header bar (fixed bottom on mobile, fixed top on desktop) —
         // only the product page has this persistent buy bar.
-        <div className="fixed inset-x-0 bottom-0 md:top-0 md:bottom-auto z-50 bg-background/95 border-t border-border md:border-t-0 md:border-b shadow-lg">
+        <div className="fixed inset-x-0 bottom-0 md:top-[var(--rp-announcement-h,0px)] md:bottom-auto z-50 bg-background/95 border-t border-border md:border-t-0 md:border-b shadow-lg">
           <div className="px-4 sm:px-6 md:px-8 py-3 md:py-4 flex items-center justify-between gap-4 min-h-[52px] sm:min-h-[64px]">
             <div className="flex items-center gap-3 flex-1 min-w-0">
               <Shimmer className="w-9 h-9 sm:w-12 sm:h-12 rounded-lg flex-shrink-0" />

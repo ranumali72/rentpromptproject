@@ -119,7 +119,7 @@ const StickyHeader = ({
   };
 
   return (
-    <header className="fixed inset-x-0 bottom-0 z-50 w-full bg-[hsl(var(--background))] backdrop-blur-md md:top-0 md:bottom-auto">
+    <header className="fixed inset-x-0 bottom-0 z-50 w-full bg-[hsl(var(--background))] backdrop-blur-md md:top-[var(--rp-announcement-h,0px)] md:bottom-auto">
       <style jsx global>{`
         @keyframes shake {
           0%, 90%, 100% { transform: rotate(0deg); }

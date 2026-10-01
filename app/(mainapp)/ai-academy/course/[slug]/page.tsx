@@ -72,7 +72,7 @@ export default async function CoursePage(
         return (
           <>
             <AcademyNavbar />
-            <div className="fixed top-0 left-0 right-0 bg-amber-500 text-black text-center py-2 text-sm font-medium z-50">
+            <div className="fixed top-[var(--rp-announcement-h,0px)] left-0 right-0 bg-amber-500 text-black text-center py-2 text-sm font-medium z-50">
               🔍 Preview Mode
             </div>
             <CourseDetail initialCourse={course} params={{ courseId: slug }} />
@@ -121,7 +121,7 @@ export default async function CoursePage(
         <CourseSchema course={course} />
         <AcademyNavbar />
         {isPreview && (
-          <div className="fixed top-0 left-0 right-0 bg-amber-500 text-black text-center py-2 text-sm font-medium z-50">
+          <div className="fixed top-[var(--rp-announcement-h,0px)] left-0 right-0 bg-amber-500 text-black text-center py-2 text-sm font-medium z-50">
             🔍 Preview Mode
           </div>
         )}

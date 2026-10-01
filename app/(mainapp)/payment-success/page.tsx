@@ -135,9 +135,7 @@ const Page = async (props: PageProps) => {
                 <>
                   Your order is pending verification. Please{" "}
                   <a
-                    href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href="/contact-us"
                     className="text-primary hover:text-primary/80 font-medium underline transition-colors"
                   >
                     contact support

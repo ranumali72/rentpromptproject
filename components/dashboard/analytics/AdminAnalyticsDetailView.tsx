@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback, Fragment } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Search, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet, MessageSquare, Mail, Gamepad2, Gift, Download, Bot, Box, CheckCircle2, Trophy, AlertTriangle, Clock, XCircle, ExternalLink, Ticket, Percent, ChevronDown, ChevronRight, Cookie, ShieldCheck, ShieldX, SlidersHorizontal } from 'lucide-react'
+import { ArrowLeft, Search, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet, MessageSquare, Mail, Gamepad2, Gift, Download, Bot, Box, CheckCircle2, Trophy, AlertTriangle, Clock, XCircle, ExternalLink, Ticket, Percent, ChevronDown, ChevronRight, Cookie, ShieldCheck, ShieldX, SlidersHorizontal, Megaphone } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -33,6 +33,7 @@ import { ExportAnalyticsButton } from './ExportAnalyticsButton'
 import { ExportOrdersButton } from './ExportOrdersButton'
 import { NotifyUserModal } from './NotifyUserModal'
 import { AdminReferralTable } from './AdminReferralTable'
+import { AnnouncementAnalyticsView, AnnouncementExportButton } from './announcements/AnnouncementAnalyticsView'
 import { Flame, UserRound } from 'lucide-react'
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'
@@ -311,9 +312,10 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'bounties': 'bounties',
     'coupons': 'coupons',
     'cookie-consents': 'cookie_consents',
+    'announcements': 'announcements',
 }
 
-type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries' | 'bounties' | 'coupons' | 'cookie_consents'
+type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries' | 'bounties' | 'coupons' | 'cookie_consents' | 'announcements'
 type SortKey = 'value' | 'name' | 'views' | 'price' | 'earnings' | 'battles'
 
 const TABS = [
@@ -339,6 +341,7 @@ const TABS = [
     { key: 'contact_queries', label: 'Contact Inquiries', icon: MessageSquare, color: 'text-blue-500', bgColor: 'bg-blue-500/10', description: 'User inquiries from the Contact Us form' },
     { key: 'bounties', label: 'Bounties', icon: Gift, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'Platform-wide bounty analytics — bot sessions, hunters, creators and distribution' },
     { key: 'coupons', label: 'Coupons', icon: Ticket, color: 'text-pink-500', bgColor: 'bg-pink-500/10', description: 'Discount coupons — who used them, redemptions, total discount given, config and status' },
+    { key: 'announcements', label: 'Announcements', icon: Megaphone, color: 'text-violet-500', bgColor: 'bg-violet-500/10', description: 'Site-wide top bars and pop-ups — views, unique reach, clicks, CTR, coupon copies, dismissals, audience and device split' },
     { key: 'cookie_consents', label: 'Cookie Consent', icon: Cookie, color: 'text-amber-500', bgColor: 'bg-amber-500/10', description: 'Every visitor decision on the cookie banner — action, categories, page, and whether they were logged in' },
 ]
 
@@ -2217,6 +2220,8 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                 return <BountyAdminInlineView range={dateRange} subTab={bountySubTab} setSubTab={setBountySubTab} onHasDataChange={setHasBountyData} />
             case 'coupons':
                 return <CouponAnalyticsInlineView range={dateRange} />
+            case 'announcements':
+                return <AnnouncementAnalyticsView range={dateRange} />
             case 'cookie_consents':
                 return <ConsentAnalyticsInlineView range={dateRange} actionFilter={consentActionFilter} onActionFilterChange={setConsentActionFilter} searchTerm={consentSearchTerm} onSearchChange={setConsentSearchTerm} />
             case 'contact_queries':
@@ -2437,6 +2442,8 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                 <ExportOrdersButton dateRange={dateRange} isAdmin={true} />
                             ) : activeTab === 'gamers' ? (
                                 <GameStatsExportButton rows={gameRows} playerType={gamePlayerType} range={dateRange} />
+                            ) : activeTab === 'announcements' ? (
+                                <AnnouncementExportButton range={dateRange} />
                             ) : activeTab === 'cookie_consents' ? (
                                 <ConsentExportButton range={dateRange} actionFilter={consentActionFilter} searchTerm={consentSearchTerm} />
                             ) : (activeTab !== 'search' && activeTab !== 'coupons') ? (

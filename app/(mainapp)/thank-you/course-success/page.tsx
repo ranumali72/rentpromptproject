@@ -1045,9 +1045,7 @@ export default function CourseSuccessPage() {
           {status === "error" && (
             <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
               <Link
-                href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/contact-us"
                 className="w-full sm:w-auto sm:min-w-[200px] bg-gradient-to-r from-red-600 to-red-700 text-white px-6 py-3.5 rounded-lg text-center text-sm font-semibold hover:from-red-700 hover:to-red-800 transition-all shadow-lg shadow-red-500/20 flex items-center justify-center gap-2"
               >
                 <svg

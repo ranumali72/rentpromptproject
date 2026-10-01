@@ -104,7 +104,7 @@ export function SidebarComponent() {
     <>
       {/* ✅ Sidebar (fixed and no page scroll) */}
       <div
-        className={`fixed top-[70px] left-0 h-[calc(100vh-70px)] transition-all duration-300 z-30 ${open ? "w-[170px] bg-sidebar/80 backdrop-blur-sm" : "w-0"
+        className={`fixed top-[calc(70px+var(--rp-announcement-h,0px))] left-0 h-[calc(100vh-70px-var(--rp-announcement-h,0px))] transition-all duration-300 z-30 ${open ? "w-[170px] bg-sidebar/80 backdrop-blur-sm" : "w-0"
           } overflow-hidden`}
       >
         {open && (
@@ -168,7 +168,7 @@ export function SidebarComponent() {
           <button
             onClick={toggleSidebar}
             data-sidebar="trigger"
-            className="fixed top-[100px] left-4 z-40 flex items-center justify-center 
+            className="fixed top-[calc(100px+var(--rp-announcement-h,0px))] left-4 z-40 flex items-center justify-center 
           bg-background text-muted-foreground hover:text-foreground 
           rounded-full shadow-md w-6 h-6 transition-all duration-200"
             aria-label="Toggle sidebar"

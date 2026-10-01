@@ -221,11 +221,16 @@ const AccountDropdown4 = ({ user: serverUser }) => {
                 </div>
               )}
             </div>
-            <div>
-              <p className="text-sm font-semibold text-dark dark:text-white">
+            {/* min-w-0 lets the flex child shrink, so `truncate` can ellipsize a
+                long name or email instead of overflowing the 240px dropdown. */}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-dark dark:text-white">
                 {user?.name || user?.email?.split("@")[0] || "User"}
               </p>
-              <p className="text-sm text-body-color dark:text-dark-6">
+              <p
+                className="truncate text-sm text-body-color dark:text-dark-6"
+                title={user?.email || undefined}
+              >
                 {user?.email || ""}
               </p>
             </div>
