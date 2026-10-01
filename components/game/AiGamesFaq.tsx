@@ -1,4 +1,3 @@
-import Link from "next/link"
 import { ChevronDown } from "lucide-react"
 
 import type { AiGamesFaqItem } from "./aiGamesFaqData"
@@ -56,22 +55,6 @@ export default function AiGamesFaq({
             </summary>
             <div className="border-t border-border px-4 pb-4 pt-3">
               <p className="leading-relaxed text-foreground/80">{item.answer}</p>
-              {item.links && item.links.length > 0 && (
-                <p className="mt-3 text-sm text-muted-foreground">
-                  Related:{" "}
-                  {item.links.map((link, i) => (
-                    <span key={link.href}>
-                      {i > 0 && " · "}
-                      <Link
-                        href={link.href}
-                        className="font-medium text-primary underline-offset-4 hover:underline"
-                      >
-                        {link.label}
-                      </Link>
-                    </span>
-                  ))}
-                </p>
-              )}
             </div>
           </details>
         ))}

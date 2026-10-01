@@ -265,9 +265,9 @@ export default function FixesSection() {
         >
           
           <h2 className="text-[2rem] font-bold leading-[1.06] md:text-5xl md:leading-tight">
-            One balance.{" "}
+            Create, earn, withdraw.{" "}
             <span className="text-violet-400">
-              Everything on RentPrompts.
+              Simple as that.
             </span>
           </h2>
           <p className="mt-4 max-w-[34ch] text-[14px] leading-relaxed text-white/45 md:mt-5 md:max-w-2xl md:text-base">
