@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search } from "lucide-react";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { useUser } from "@/app/context/UserContext";
 import { Button } from "@/components/ui/button";
 import SearchWrapper from "@/components/SearchWrapper";
 import MorphingText from "@/components/main/MorphingText";
@@ -43,6 +44,8 @@ const overlayVariants = {
 const SignupDiscountBanner = () => {
   const { openModal } = useAuthModal();
   const router = useRouter();
+  const { user } = useUser() ?? {};
+  const ctas = GUEST_CTAS;
   const videoRef = useRef<HTMLVideoElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState<string | undefined>();
@@ -58,7 +61,7 @@ const SignupDiscountBanner = () => {
 
   // Typewriter: type the label, hold, delete it, then move to the next one.
   useEffect(() => {
-    const label = GUEST_CTAS[ctaIndex].label;
+    const label = ctas[ctaIndex].label;
     let delay: number;
     let step: () => void;
 
@@ -75,27 +78,32 @@ const SignupDiscountBanner = () => {
       delay = 300;
       step = () => {
         setIsDeleting(false);
-        setCtaIndex((index) => (index + 1) % GUEST_CTAS.length);
+        setCtaIndex((index) => (index + 1) % ctas.length);
       };
     }
 
     const timeout = setTimeout(step, delay);
     return () => clearTimeout(timeout);
-  }, [ctaIndex, typedLength, isDeleting]);
+  }, [ctaIndex, typedLength, isDeleting, ctas]);
 
   const typedCtaLabel = (
-    <span className="inline-flex items-center" aria-label={GUEST_CTAS[ctaIndex].label}>
+    <span className="inline-flex items-center" aria-label={ctas[ctaIndex].label}>
       <span aria-hidden="true" className="whitespace-pre">
-        {GUEST_CTAS[ctaIndex].label.slice(0, typedLength)}
+        {ctas[ctaIndex].label.slice(0, typedLength)}
       </span>
       <span aria-hidden="true" className="cta-typewriter-caret ml-0.5 inline-block h-[1.1em] w-[2px] bg-current" />
     </span>
   );
 
   const handleCtaClick = () => {
-    const cta = GUEST_CTAS[ctaIndex];
+    const cta = ctas[ctaIndex];
     if (cta.action === "signup") {
-      openModal("signup");
+      // Already signed in: skip the signup modal and go to the dashboard.
+      if (user?.id) {
+        router.push("/dashboard");
+      } else {
+        openModal("signup");
+      }
     } else {
       router.push(cta.href);
     }
