@@ -9,10 +9,11 @@ import { cn } from "@/lib/utils";
  * page in. Bars use the shared `.skeleton` style (globals.css): a visible fill with a
  * light sweep, the same as every other placeholder in the app.
  */
-function Bar({ className }: { className?: string }) {
+function Bar({ className, style }: { className?: string; style?: React.CSSProperties }) {
   return (
     <div
       className={cn("skeleton rounded-md", className)}
+      style={style}
     />
   );
 }
@@ -319,9 +320,11 @@ export function CheckoutSkeleton() {
 /** Sign-in / sign-up / password pages: form panel on the left, showcase grid on the right. */
 export function AuthSkeleton() {
   return (
-    <div className="flex min-h-screen w-full" aria-hidden="true">
-      <div className="flex w-full flex-col items-center justify-center px-6 lg:w-[420px] lg:shrink-0">
-        <div className="flex w-full max-w-sm flex-col items-center gap-3">
+    // Mirrors AuthSplitShell: same 1fr / 2fr grid, same left column width, and a
+    // single rounded showcase panel (not a card grid) on the right.
+    <div className="grid min-h-screen w-full lg:grid-cols-[minmax(360px,1fr)_minmax(0,2fr)]" aria-hidden="true">
+      <div className="flex min-h-screen flex-col justify-center px-6 py-8 sm:px-10 lg:px-14">
+        <div className="mx-auto flex w-full max-w-[370px] flex-col items-center gap-3">
           <Bar className="h-10 w-10 rounded-xl" />
           <Bar className="mt-2 h-7 w-44" />
           <Bar className="h-4 w-64 max-w-full" />
@@ -332,10 +335,23 @@ export function AuthSkeleton() {
           <Bar className="mt-4 h-4 w-48" />
         </div>
       </div>
-      <div className="hidden flex-1 grid-cols-3 content-start gap-4 p-8 pt-24 lg:grid">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <Bar key={i} className="aspect-[4/5] w-full rounded-2xl" />
-        ))}
+      <div className="hidden min-h-screen p-3 lg:block">
+        <div className="skeleton relative h-full overflow-hidden rounded-2xl">
+          {/* Bottom caption block: badge, title, subtitle, 4 slide progress bars */}
+          <div className="absolute bottom-0 left-0 right-0 p-8">
+            <Bar className="mb-3 h-6 w-28 rounded-full bg-white/10" />
+            <Bar className="h-9 w-64 bg-white/10" />
+            <Bar className="mt-3 h-4 w-96 max-w-full bg-white/10" />
+            <div className="mt-6 flex items-center gap-1.5">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="flex flex-1 flex-col gap-1.5">
+                  <Bar className="h-[3px] w-full rounded-full bg-white/10" />
+                  <Bar className="h-2.5 w-14 bg-white/10" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -524,20 +540,29 @@ export function FormPageSkeleton({ cover = false }: { cover?: boolean }) {
  * Fills the flex column that full-viewport routes provide (see PageFrame). */
 export function ChatSkeleton() {
   return (
+    // Mirrors the real chat: history sidebar is a collapsed 56px icon rail (md+),
+    // the main area is the Discover gallery with a back button top-left, and the
+    // composer sits at the bottom at max-w-3xl.
     <div className="flex min-h-0 flex-1" aria-hidden="true">
-      <div className="hidden w-64 shrink-0 flex-col gap-3 border-r border-border/40 p-4 md:flex">
-        <Bar className="h-10 w-full rounded-lg" />
-        {Array.from({ length: 8 }).map((_, i) => (
-          <Bar key={i} className="h-8 w-full rounded-md" />
+      <div className="hidden w-14 shrink-0 flex-col items-center gap-4 border-r border-border/40 py-4 md:flex">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Bar key={i} className="h-8 w-8 rounded-full" />
         ))}
       </div>
-      <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 px-4">
-          <Bar className="h-12 w-12 rounded-xl" />
-          <Bar className="h-5 w-[min(320px,80%)]" />
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="absolute left-3 top-3 z-10 flex items-center gap-2 sm:left-4 sm:top-4">
+          <Bar className="h-9 w-9 rounded-xl" />
+          <Bar className="h-9 w-9 rounded-xl md:hidden" />
+          <Bar className="h-9 w-9 rounded-xl md:hidden" />
         </div>
-        <div className="mx-auto w-full max-w-3xl px-4 pb-6">
-          <Bar className="h-28 w-full rounded-2xl" />
+        {/* Discover gallery: mixed-height tiles, cropped by the composer overlay */}
+        <div className="grid flex-1 grid-cols-2 content-start gap-3 overflow-hidden px-3 pt-16 md:grid-cols-3 md:px-4 xl:grid-cols-4">
+          {[64, 44, 52, 72, 48, 60, 56, 40].map((h, i) => (
+            <Bar key={i} className="w-full rounded-2xl" style={{ height: `${h * 4}px` }} />
+          ))}
+        </div>
+        <div className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-3xl px-3 pb-4 md:px-4">
+          <Bar className="h-24 w-full rounded-2xl" />
         </div>
       </div>
     </div>

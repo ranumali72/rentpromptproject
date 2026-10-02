@@ -80,9 +80,10 @@ const LatestModelsReel = () => {
         />
       </div>
 
-      {/* Card grid with faded bottom row + overlapping "View all" button */}
+      {/* Card grid with the "View all" button below it, so the last row stays
+          readable and clickable. */}
       <div className="max-w-[80rem] mx-auto max-md:px-4 sm:px-6">
-        <div className="relative">
+        <div>
           <div className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide -mx-4 px-4 pb-1 gap-4 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-3.5">
             {map.slice(0, 12).map((model, i) => {
               if (!model) {
@@ -123,8 +124,7 @@ const LatestModelsReel = () => {
             })}
           </div>
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 sm:h-52 bg-gradient-to-t from-background via-background/85 to-transparent hidden sm:block" />
-          <div className="absolute inset-x-0 bottom-4 sm:bottom-6 hidden sm:flex justify-center">
+          <div className="mt-8 hidden sm:flex justify-center">
             <Link href="/generate">
               <Badge
                 className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium shadow-sm"

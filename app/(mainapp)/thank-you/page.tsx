@@ -197,7 +197,14 @@ const ThankYouPage = async (props: PageProps) => {
             ) : (
               <div className="rounded-xl border border-border bg-card/40 px-4 py-3 text-center text-sm text-muted-foreground">
                 No downloadable file is attached to this asset. If you expected
-                one, contact support with your Order ID.
+                one,{" "}
+                <Link
+                  href="/contact-us"
+                  className="font-medium text-foreground underline underline-offset-2 transition-colors hover:text-foreground/80"
+                >
+                  contact support
+                </Link>{" "}
+                with your Order ID.
               </div>
             )}
 
@@ -210,10 +217,18 @@ const ThankYouPage = async (props: PageProps) => {
             </Link>
           </div>
 
-          {/* Reassurance */}
-          <p className="mt-6 flex items-center gap-1.5 text-xs text-muted-foreground">
+          {/* Reassurance — links straight to My Purchases so the buyer doesn't
+              have to go hunting for where the asset was saved. */}
+          <p className="mt-6 flex flex-wrap items-center justify-center gap-1.5 text-xs text-muted-foreground">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-            A copy of this order is saved to your account.
+            <span>A copy of this order is saved to your account.</span>
+            <Link
+              href="/purchases"
+              className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-2 transition-colors hover:text-foreground/80"
+            >
+              View My Purchases
+              <ArrowRight className="h-3 w-3" />
+            </Link>
           </p>
         </div>
       </main>

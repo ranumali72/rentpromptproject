@@ -912,11 +912,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   className={`absolute z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm ${
                     showFeaturedBadge && isFeatured
                       ? "top-11 left-2"
-                      : productCard
+                      : productCard || profilecard
                         ? "top-2 left-2"
-                        : profilecard
-                          ? "top-8 left-7 md:top-2 md:left-2"
-                          : "top-4 left-4 sm:top-2 sm:left-2"
+                        : "top-4 left-4 sm:top-2 sm:left-2"
                   }`}
                   variant="secondary"
                 >
@@ -968,8 +966,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                         {finalPrice === 0 ? (
                           <span className="text-green-200 mr-1">Free</span>
                         ) : isWorkshop || rupee ? (
-                          <span className="inline-flex items-center gap-1 rounded text-sm font-bold text-white">
-                            ₹{finalPrice}
+                          // items-baseline (not items-center): the struck-through
+                          // original is text-xs against a text-sm main price, so
+                          // centring the two boxes left it sitting high. A shared
+                          // baseline lines both figures up.
+                          <span className="inline-flex items-baseline gap-1 rounded text-sm font-bold text-white">
+                            <span>₹{finalPrice}</span>
                             {resolvedDiscountedPrice > 0 &&
                               resolvedDiscountedPrice < resolvedPrice && (
                                 <span className="line-through text-muted-foreground font-normal ml-1 text-xs opacity-70">
@@ -978,7 +980,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                               )}
                           </span>
                         ) : isGuest && guestCurrency ? (
-                          <span className="inline-flex justify-center items-center gap-1.5 rounded text-sm font-bold text-white">
+                          <span className="inline-flex justify-center items-baseline gap-1.5 rounded text-sm font-bold text-white">
                             <span>
                               {formatGuestPrice(finalPrice, guestCurrency)}
                             </span>

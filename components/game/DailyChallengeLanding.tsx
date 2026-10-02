@@ -279,7 +279,20 @@ export default function DailyChallengeLanding() {
     }
     setLoading(true)
     try {
-      const data = await startDailyChallenge()
+      // The first player of the day triggers image generation, which can take
+      // longer than one HTTP request is allowed to. The server answers
+      // `preparing` after ~25s and keeps generating; ask again until it's
+      // ready, but never spin forever. Retrying is safe: the round is created
+      // once per user/day server-side and simply resumed.
+      const deadline = Date.now() + 3 * 60_000
+      let data = await startDailyChallenge()
+      while (data?.preparing) {
+        if (Date.now() > deadline) {
+          throw new Error("Today's challenge is taking too long to load. Please try again.")
+        }
+        await new Promise((r) => setTimeout(r, data.retryAfterMs ?? 2000))
+        data = await startDailyChallenge()
+      }
 
       if (data?.alreadyPlayed) {
         setMe((prev) => ({ ...prev, played: true, status: data.status, forfeited: data.forfeited, similarityScore: data.similarityScore }))

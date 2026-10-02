@@ -226,7 +226,7 @@ export default function Counter({
       </div>
       
     </div>
-    <h2 className='text-center py-4'>What RentPrompts AI entrepreneurs took home last month.</h2>
+    <h2 className='text-center py-4'>What RentPrompts AI entrepreneurs have earned so far.</h2>
     </Container>
   );
 }

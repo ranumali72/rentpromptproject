@@ -215,7 +215,7 @@ export default function HistorySidebar({
   return (
     <>
       <div
-        className="fixed left-0 h-screen w-full top-16 md:h-[calc(100vh-4rem)] md:w-[225px] bg-[hsl(var(--background))] shadow-2xl z-[100] flex flex-col border-r border-[hsl(var(--border))]"
+        className="fixed left-0 h-screen w-full top-[calc(4rem+var(--rp-announcement-h,0px))] md:h-[calc(100vh-4rem-var(--rp-announcement-h,0px))] md:w-[225px] bg-[hsl(var(--background))] shadow-2xl z-[100] flex flex-col border-r border-[hsl(var(--border))]"
         onWheel={(e) => {
           e.stopPropagation();
         }}

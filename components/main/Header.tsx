@@ -217,7 +217,7 @@ const Navbar = ({ user: serverUser }) => {
   };
 
   return (
-    <header className={`fixed top-0 left-0 w-full transition-all duration-300 ${searchOpen ? "z-[100]" : "z-50 bg-transparent backdrop-blur-md"} ${hideOnScroll && !searchOpen && !menuOpen ? "md:-translate-y-full md:pointer-events-none" : ""}`}>
+    <header className={`fixed top-[var(--rp-announcement-h,0px)] left-0 w-full transition-all duration-300 ${searchOpen ? "z-[100]" : "z-50 bg-transparent backdrop-blur-md"} ${hideOnScroll && !searchOpen && !menuOpen ? "md:-translate-y-[calc(100%+var(--rp-announcement-h,0px))] md:pointer-events-none" : ""}`}>
       <div
         className="px-4 sm:px-4 md:px-4
     relative transition-all duration-300

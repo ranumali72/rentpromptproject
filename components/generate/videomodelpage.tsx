@@ -49,6 +49,7 @@ import { Icons } from "@/components/Icons";
 import ModelApiDropdown from "@/components/ui/ModelApiDropdown";
 import ModelShareButton from "@/components/ui/ModelShareButton";
 import ModelPageSkeleton from "@/components/ui/ModelPageSkeleton";
+import ModelNotFound from "@/components/generate/ModelNotFound";
 
 export interface Model {
   settings: any;
@@ -776,10 +777,7 @@ const VideoModelDetails = ({
   };
 
   if (loading) return <ModelPageSkeleton />;
-  if (!model)
-    return (
-      <p className="text-center text-muted-foreground py-20">No model found.</p>
-    );
+  if (!model) return <ModelNotFound kind="video model" />;
 
   const isFree = !model.cost && !model.costPerSecond;
 

@@ -177,7 +177,7 @@ export const CustomDialogWithDash = ({
                       </span>
                     </div>
                     <div className="flex items-center justify-between px-3 py-2.5 sm:px-4 sm:py-3 text-sm">
-                      <span className="text-muted-foreground">Payment-gateway fee (2%)</span>
+                      <span className="text-muted-foreground">Payment-gateway fee</span>
                       <span className="tabular-nums text-foreground font-medium">
                         ₹{topUpFee.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>

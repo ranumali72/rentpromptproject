@@ -430,7 +430,7 @@ const CourseCheckout = () => {
 
                 {baseAmount > 0 && (
                   <div className="flex justify-between text-muted-foreground">
-                    <span>Payment Gateway Charge (2%):</span>
+                    <span>Payment Gateway Charge:</span>
                     <span className="font-semibold">
                       ₹{formatIndianNumber(gatewayCharge)}
                     </span>
