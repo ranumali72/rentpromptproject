@@ -193,7 +193,7 @@ export const AdminContentPerformance = ({ stats, dateRange }: { stats?: AdminSta
                 <h2 className="text-lg font-semibold tracking-tight">Content Performance</h2>
             </div>
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                <TabsList className="bg-transparent p-0 mb-4 w-full md:w-auto overflow-x-auto justify-start scrollbar-hide h-auto gap-6 rounded-none">
+                <TabsList className="bg-transparent p-0 mb-4 w-full max-w-full overflow-x-auto justify-start scrollbar-hide h-auto gap-6 rounded-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                     <TabsTrigger value="assets" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><ShoppingCart className="w-4 h-4"/> Top Assets</TabsTrigger>
                     <TabsTrigger value="apps" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><Zap className="w-4 h-4"/> Top Apps</TabsTrigger>
                     <TabsTrigger value="prompts" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><Terminal className="w-4 h-4"/> Top Prompts</TabsTrigger>

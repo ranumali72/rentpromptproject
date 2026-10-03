@@ -28,13 +28,13 @@ export function KpiTile({
   info?: ReactNode
 }) {
   return (
-    <div className="rounded border bg-card/50 p-5 transition-colors hover:bg-card/80">
-      <div className="flex items-center justify-between mb-2">
-        <p className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+    <div className="min-w-0 rounded border bg-card/50 p-4 transition-colors hover:bg-card/80 sm:p-5">
+      <div className="mb-2 flex items-start justify-between gap-2">
+        <p className="flex min-w-0 flex-wrap items-center gap-1 break-words text-xs font-medium text-muted-foreground">
           {label}
           {info && <MetricInfo label={label}>{info}</MetricInfo>}
         </p>
-        <div className={cn('p-2 rounded-full', color)}>
+        <div className={cn('shrink-0 p-2 rounded-full', color)}>
           <Icon className="h-4 w-4" />
         </div>
       </div>

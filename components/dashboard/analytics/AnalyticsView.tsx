@@ -62,7 +62,7 @@ export default function AnalyticsView({ user }: { user: any }) {
   return (
     <div className="h-full flex flex-col bg-background">
       <TopHeader user={user} title="Analytics & Earnings" />
-      <div className="h-full px-4 py-4 md:px-6 md:py-6 space-y-6">
+      <div className="h-full px-2 py-3 sm:px-4 sm:py-4 md:px-6 md:py-6 space-y-6">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
             <div className="flex flex-col gap-1.5">
                 <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-secondary-foreground">

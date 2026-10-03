@@ -85,15 +85,15 @@ export const SearchAnalyticsTable = ({ dateRange, isWidget = false }: SearchAnal
     if (isWidget) {
         return (
              <Card className="h-full border-purple-500/20 overflow-hidden flex flex-col">
-                <CardHeader className="pb-3 flex flex-row items-center justify-between">
-                    <div>
+                <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0 p-4 pb-3 sm:p-6 sm:pb-3">
+                    <div className="min-w-0">
                          <CardTitle className="flex items-center gap-2 text-base text-purple-600 dark:text-purple-400">
                              <Search className="w-4 h-4" />
                              Top Search Queries
                          </CardTitle>
                          <CardDescription>Most searched terms on the platform.</CardDescription>
                     </div>
-                    <Link href="/dashboard/analytics/admin/view/search" className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center gap-1">
+                    <Link href="/dashboard/analytics/admin/view/search" className="shrink-0 whitespace-nowrap text-xs font-medium text-muted-foreground hover:text-primary flex items-center gap-1">
                         View All <ArrowRight className="w-3 h-3" />
                     </Link>
                 </CardHeader>
