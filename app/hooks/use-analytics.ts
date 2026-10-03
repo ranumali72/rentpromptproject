@@ -3,7 +3,7 @@ import axios from 'axios'
 
 const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
 
-export const useAnalyticsStats = (range: string = 'all', options?: { statsOnly?: boolean }) => {
+export const useAnalyticsStats = (range: string = 'all', options?: { statsOnly?: boolean; enabled?: boolean }) => {
   return useQuery({
     queryKey: ['analytics-stats', range, options?.statsOnly],
     queryFn: async () => {
@@ -17,6 +17,7 @@ export const useAnalyticsStats = (range: string = 'all', options?: { statsOnly?:
       return data
     },
     retry: false,
+    enabled: options?.enabled ?? true,
   })
 }
 

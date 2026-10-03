@@ -104,65 +104,6 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
       )
   }
 
-  // High-Fidelity Skeleton Loader
-  if (isLoading) {
-      return (
-          <div className="space-y-8 animate-in fade-in duration-500">
-              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                  <div className="space-y-2">
-                      <div className="h-6 w-48 bg-muted rounded animate-pulse" />
-                      <div className="h-4 w-32 bg-muted rounded animate-pulse" />
-                  </div>
-                  <div className="flex gap-2">
-                      <div className="h-10 w-32 bg-muted rounded animate-pulse" />
-                      <div className="h-10 w-32 bg-muted rounded animate-pulse" />
-                  </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {[1, 2, 3, 4].map(i => (
-                      <div key={i} className="rounded-xl border bg-card p-6 flex justify-between">
-                          <div className="space-y-3">
-                              <div className="h-3 w-16 bg-muted rounded animate-pulse" />
-                              <div className="h-7 w-24 bg-muted rounded animate-pulse" />
-                          </div>
-                          <div className="w-10 h-10 rounded-lg bg-muted animate-pulse" />
-                      </div>
-                  ))}
-              </div>
-
-              <div className="space-y-4">
-                  <div className="h-6 w-40 bg-muted rounded animate-pulse" />
-                  <div className="grid gap-4 grid-cols-2 sm:grid-cols-4">
-                      {[1, 2, 3, 4].map(i => (
-                          <div key={i} className="h-24 rounded-xl border bg-card p-4 space-y-3">
-                              <div className="h-3 w-12 bg-muted rounded animate-pulse" />
-                              <div className="h-6 w-16 bg-muted rounded animate-pulse" />
-                          </div>
-                      ))}
-                  </div>
-              </div>
-
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-                  {[1, 2, 3, 4].map(i => (
-                      <div key={i} className="rounded-xl border bg-card/50 h-[300px] space-y-4 p-4">
-                          <div className="flex justify-between items-center pb-2 border-b">
-                              <div className="h-4 w-24 bg-muted rounded animate-pulse" />
-                          </div>
-                          <div className="space-y-3">
-                              {[1, 2, 3, 4].map(j => (
-                                  <div key={j} className="flex justify-between items-center">
-                                      <div className="h-4 w-32 bg-muted rounded animate-pulse" />
-                                      <div className="h-4 w-12 bg-muted rounded animate-pulse" />
-                                  </div>
-                              ))}
-                          </div>
-                      </div>
-                  ))}
-              </div>
-          </div>
-      )
-  }
 
   // Consistent Card Component
   const StatCard = ({ title, value, sub, icon: Icon, color }: any) => (
@@ -354,6 +295,52 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
       )
   }
 
+  const statsSkeleton = (
+      <div className="space-y-8 animate-in fade-in duration-500">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {[1, 2, 3, 4].map(i => (
+                      <div key={i} className="rounded-xl border bg-card p-6 flex justify-between">
+                          <div className="space-y-3">
+                              <div className="h-3 w-16 bg-muted rounded animate-pulse" />
+                              <div className="h-7 w-24 bg-muted rounded animate-pulse" />
+                          </div>
+                          <div className="w-10 h-10 rounded-lg bg-muted animate-pulse" />
+                      </div>
+                  ))}
+              </div>
+
+              <div className="space-y-4">
+                  <div className="h-6 w-40 bg-muted rounded animate-pulse" />
+                  <div className="grid gap-4 grid-cols-2 sm:grid-cols-4">
+                      {[1, 2, 3, 4].map(i => (
+                          <div key={i} className="h-24 rounded-xl border bg-card p-4 space-y-3">
+                              <div className="h-3 w-12 bg-muted rounded animate-pulse" />
+                              <div className="h-6 w-16 bg-muted rounded animate-pulse" />
+                          </div>
+                      ))}
+                  </div>
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+                  {[1, 2, 3, 4].map(i => (
+                      <div key={i} className="rounded-xl border bg-card/50 h-[300px] space-y-4 p-4">
+                          <div className="flex justify-between items-center pb-2 border-b">
+                              <div className="h-4 w-24 bg-muted rounded animate-pulse" />
+                          </div>
+                          <div className="space-y-3">
+                              {[1, 2, 3, 4].map(j => (
+                                  <div key={j} className="flex justify-between items-center">
+                                      <div className="h-4 w-32 bg-muted rounded animate-pulse" />
+                                      <div className="h-4 w-12 bg-muted rounded animate-pulse" />
+                                  </div>
+                              ))}
+                          </div>
+                      </div>
+                  ))}
+              </div>
+      </div>
+  )
+
   return (
     <div className="space-y-8 pb-10">
         
@@ -377,6 +364,8 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
             </div>
         </div>
 
+        {isLoading ? statsSkeleton : (
+        <>
         {/* SECTION 1: PLATFORM FINANCIALS */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard 
@@ -622,6 +611,9 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
         <div>
              <AdminContentPerformance stats={stats?.leaderboards} dateRange={dateRange} />
         </div>
+        </>
+        )}
+
 
 
          {/* SECTION 5: FEATURE TRAFFIC BREAKDOWN */}
@@ -933,6 +925,10 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                         </Link>
                     </CardHeader>
                     <CardContent className="p-0 overflow-y-auto flex-1 no-scrollbar">
+                        {isLoading ? (
+                            <div className="p-4 space-y-3">{[1, 2, 3].map(i => <Skeleton key={i} className="h-12 w-full" />)}</div>
+                        ) : (
+                        <>
                         {(!stats?.overview?.recentQueries || stats?.overview?.recentQueries?.length === 0) ? (
                             <div className="p-8 text-center text-muted-foreground text-sm">
                                 <p>No recent inquiries found.</p>
@@ -972,6 +968,8 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                                     </div>
                                 ))}
                             </div>
+                        )}
+                        </>
                         )}
                     </CardContent>
                  </Card>
