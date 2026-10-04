@@ -111,7 +111,7 @@ export function WalletOverviewView({ range, tz }: { range: RangeState; tz: strin
   return (
     <div className="space-y-6">
       {/* ── Health first: a problem here should never need scrolling to find ─────────────────────────────────── */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Wallet health">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" role="group" aria-label="Wallet health">
         {!o ? (
           Array.from({ length: 4 }).map((_, i) => <Shimmer key={i} className="h-28" />)
         ) : (
