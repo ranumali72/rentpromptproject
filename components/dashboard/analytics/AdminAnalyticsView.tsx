@@ -3,7 +3,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
-import { Activity, ArrowRight, Boxes, LayoutDashboard, Loader2, RefreshCw, Settings2, Swords, TrendingUp, Users } from 'lucide-react'
+import { Activity, ArrowRight, Boxes, LayoutDashboard, Loader2, RefreshCw, Settings2, Swords, TrendingUp, Users, Wallet } from 'lucide-react'
 import { useAdminStats } from '@/app/hooks/use-analytics'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { NotifyUserModal } from './NotifyUserModal'
@@ -14,6 +14,7 @@ import { OperationsTab } from './admin/tabs/OperationsTab'
 import { OverviewTab } from './admin/tabs/OverviewTab'
 import { RevenueTab } from './admin/tabs/RevenueTab'
 import { rangeLabel } from './admin/ui'
+import { WalletTab } from './wallet/WalletTab'
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -22,6 +23,7 @@ const SECTIONS = [
   { id: 'content', label: 'Content', icon: Boxes },
   { id: 'community', label: 'Community', icon: Swords },
   { id: 'operations', label: 'Operations', icon: Settings2 },
+  { id: 'wallet', label: 'Wallet', icon: Wallet },
 ] as const
 
 type SectionId = (typeof SECTIONS)[number]['id']
@@ -153,6 +155,9 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
                 setReplyOpen(true)
               }}
             />
+          </TabsContent>
+          <TabsContent value="wallet" className="mt-5 min-w-0 outline-none animate-in fade-in-50 duration-300">
+            <WalletTab />
           </TabsContent>
         </div>
       </Tabs>

@@ -24,6 +24,9 @@ export const BulkRewardModal = ({ isOpen, onClose, referrerId, referrerName, mod
     const [amount, setAmount] = useState<string>('200') // Default to 200 as per request
     const [description, setDescription] = useState('')
     const [campaignTag, setCampaignTag] = useState('')
+    // Rewards are minted from the platform wallet, so the server requires a current code from the admin's own
+    // authenticator (enroll at /admin/2fa/enroll). Never persisted: cleared after every attempt, since a code is single-use.
+    const [totpCode, setTotpCode] = useState('')
     const [isLoading, setIsLoading] = useState(false)
     const [stats, setStats] = useState<any>(null)
     // We use a ref to track if component is mounted to avoid state updates on unmount
@@ -36,6 +39,10 @@ export const BulkRewardModal = ({ isOpen, onClose, referrerId, referrerName, mod
     const handleSubmit = async () => {
         if (!amount || !description || !campaignTag) {
             toast.error("Please fill all fields")
+            return
+        }
+        if (!/^\d{6}$/.test(totpCode.trim())) {
+            toast.error("Enter the 6-digit code from your authenticator app")
             return
         }
 
@@ -53,7 +60,8 @@ export const BulkRewardModal = ({ isOpen, onClose, referrerId, referrerName, mod
                     description,
                     campaignTag: campaignTag.trim(),
                     mode,
-                    singleRefereeId
+                    singleRefereeId,
+                    totpCode: totpCode.trim(),
                 },
                 { withCredentials: true }
             )
@@ -89,6 +97,8 @@ export const BulkRewardModal = ({ isOpen, onClose, referrerId, referrerName, mod
             toast.error(error.response?.data?.error || "Failed to process reward")
         } finally {
             if (isMounted.current) {
+                // A code is single-use whatever the outcome — never leave a spent one sitting in the field.
+                setTotpCode('')
                 setIsLoading(false)
             }
         }
@@ -99,6 +109,7 @@ export const BulkRewardModal = ({ isOpen, onClose, referrerId, referrerName, mod
         setAmount('200')
         setDescription('')
         setCampaignTag('')
+        setTotpCode('')
         onClose()
     }
 
@@ -150,6 +161,22 @@ export const BulkRewardModal = ({ isOpen, onClose, referrerId, referrerName, mod
                                     onChange={(e) => setAmount(e.target.value)}
                                 />
                             </div>
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="totpCode">Authenticator code</Label>
+                            <Input
+                                id="totpCode"
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                pattern="[0-9]*"
+                                maxLength={6}
+                                placeholder="6-digit code"
+                                value={totpCode}
+                                onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                            />
+                            <p className="text-xs text-muted-foreground">
+                                Required to send Joules from the platform wallet. Each code works once.
+                            </p>
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="description">Message to User</Label>
