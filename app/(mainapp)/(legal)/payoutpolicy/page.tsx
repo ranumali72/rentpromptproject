@@ -29,8 +29,9 @@ const page = () => {
           <h2 className="text-xl font-semibold mb-2 text-card-foreground text-left">1. Joules Eligible for Payout:</h2>
           <ul className="list-disc pl-14 mb-4 text-left">
             <li className="text-left">
-              Joules purchased at full price, and Joules earned through bounty rewards, referral rewards,
-              or other platform rewards, are eligible for Payout.
+              Joules you purchased at the price you paid, and Joules you earned from other users&apos; real
+              activity — bounty rewards, sales of your prompts, products and apps, and referral rewards
+              earned when someone you referred makes a purchase — are eligible for Payout.
             </li>
             <li className="text-left">
               A minimum balance of 500 Joules is required to submit a Payout request (1,000 Joules for
@@ -45,7 +46,7 @@ const page = () => {
             </li>
           </ul>
 
-          <h2 className="text-xl font-semibold mb-2 text-card-foreground text-left">2. Discount &amp; Promotional Joules Are Not Withdrawable:</h2>
+          <h2 className="text-xl font-semibold mb-2 text-card-foreground text-left">2. Discount, Bonus &amp; Promotional Joules Are Not Withdrawable:</h2>
           <ul className="list-disc pl-14 mb-4 text-left">
             <li className="text-left">
               When you purchase Joules at a discount, through a coupon, or as part of a promotional offer,
@@ -59,13 +60,24 @@ const page = () => {
               Joules changed hands or were spent and re-earned elsewhere on the Platform.
             </li>
             <li className="text-left">
-              Only the amount you actually paid (excluding any discount), plus Joules you earn through
-              bounty rewards, referrals, or other platform rewards, are eligible for Payout.
+              Joules we give you for free are promotional: bonus Joules that come with a Joule package,
+              signup and verification bonuses, referral bonuses granted at signup, and rewards for games,
+              battles, remixes, prompt reveals and listings. Credits added by our team are promotional unless
+              we tell you otherwise in writing.
             </li>
             <li className="text-left">
-              Discount and promotional Joules remain fully usable for generating content, running bounties,
-              purchasing listings, playing games, and all other platform activity — they simply cannot be
-              converted to cash.
+              When you spend Joules, promotional Joules are used first, so the Joules you have left are as
+              withdrawable as possible. If you pay another user with promotional Joules, what they receive
+              is promotional too.
+            </li>
+            <li className="text-left">
+              Only the amount you actually paid (excluding any discount or bonus), plus Joules you earn
+              from other users&apos; real activity as described in section 1, are eligible for Payout.
+            </li>
+            <li className="text-left">
+              Promotional Joules remain fully usable for generating content, purchasing listings, playing
+              games, and other platform activity — they cannot be converted to cash, and they cannot be used
+              to fund a bounty.
             </li>
           </ul>
 
