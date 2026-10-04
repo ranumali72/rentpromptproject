@@ -1,52 +1,33 @@
 'use client'
 
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
-import { fmtCompact, fmtJoules, fmtPct } from '@/lib/wallet/format';
-import type { SupplySlice } from '@/lib/wallet/format';
+import { fmtJoules, fmtKpi, fmtPct } from '@/lib/wallet/format'
+import type { SupplySlice } from '@/lib/wallet/format'
 
 /**
- * Where the supply sits. Always stacked (ring above, legend below) so it fits the narrow side column at every width —
- * the shared DonutChart sets ring and legend side by side, which clips its legend in a column this narrow.
+ * Where all Joules are: one slim 100%-stacked bar (not a donut, so it reads at any width) with a legend beneath.
+ * Every segment carries its label, exact amount and share in title/aria-label; the container summarises them.
  */
-export function SupplyDonut({ slices, centerValue }: { slices: SupplySlice[]; centerValue: string }) {
+export function SupplyBreakdown({ slices }: { slices: SupplySlice[] }) {
   const total = slices.reduce((a, s) => a + s.value, 0)
+  const summary = slices.map((s) => `${s.name} ${fmtPct(s.value, total)}`).join(', ')
   return (
-    <div className="flex min-w-0 flex-col items-center gap-4">
-      <div className="relative h-[200px] w-[200px] max-w-full shrink-0">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie data={slices} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="94%" paddingAngle={2} strokeWidth={0} isAnimationActive={false}>
-              {slices.map((s) => (
-                <Cell key={s.name} fill={s.color} />
-              ))}
-            </Pie>
-            <Tooltip
-              content={({ active, payload }) =>
-                active && payload?.length ? (
-                  <div className="rounded-lg border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-lg">
-                    <span className="font-semibold">{String(payload[0].name)}</span>: {fmtJoules(Number(payload[0].value), 2)} ({fmtPct(Number(payload[0].value), total)})
-                  </div>
-                ) : null
-              }
-            />
-          </PieChart>
-        </ResponsiveContainer>
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-xl font-bold tabular-nums">{centerValue}</span>
-          <span className="text-[11px] text-muted-foreground">Joules</span>
-        </div>
+    <div className="min-w-0 !space-y-3">
+      <div role="img" aria-label={summary} className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-muted">
+        {slices.map((s) => {
+          const exact = `${s.name}: ${fmtJoules(s.value, 6)} Joules, ${fmtPct(s.value, total)}`
+          return <div key={s.name} title={exact} aria-label={exact} className="h-full min-w-[3px]" style={{ background: s.color, flexGrow: s.value, flexBasis: 0 }} />
+        })}
       </div>
-      <ul className="w-full min-w-0 space-y-1.5 text-sm">
+      <ul className="grid [&.grid]:!grid-cols-[minmax(0,1fr)] [&.grid]:!gap-2 sm:[&.grid]:!grid-cols-3">
         {slices.map((s) => (
-          <li key={s.name} className="flex min-w-0 items-center justify-between gap-3">
-            <span className="flex min-w-0 items-center gap-2">
-              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: s.color }} />
-              <span className="truncate text-muted-foreground" title={s.name}>{s.name}</span>
-            </span>
-            <span className="shrink-0 font-semibold tabular-nums" title={`${fmtJoules(s.value, 6)} Joules`}>
-              {fmtCompact(s.value)}
-              <span className="ml-1.5 text-[11px] font-normal text-muted-foreground">{fmtPct(s.value, total)}</span>
-            </span>
+          <li key={s.name} className="flex min-w-0 items-start gap-2">
+            <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: s.color }} aria-hidden />
+            <div className="min-w-0">
+              <p className="text-xs text-muted-foreground">{s.name}</p>
+              <p className="text-sm font-semibold tabular-nums" title={`${fmtJoules(s.value, 6)} Joules`}>
+                {fmtKpi(s.value)} <span className="font-normal text-muted-foreground">· {fmtPct(s.value, total)}</span>
+              </p>
+            </div>
           </li>
         ))}
       </ul>

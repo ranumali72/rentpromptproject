@@ -5,6 +5,8 @@ import {
   activeFilterCount,
   defaultFilters,
   describeRange,
+  describeRangeLong,
+  quickRanges,
   entryParams,
   filterProblems,
   filtersKey,
@@ -158,5 +160,51 @@ describe("todayInZone", () => {
   it("rolls over at local midnight exactly", () => {
     assert.equal(todayInZone("Asia/Kolkata", new Date("2026-10-03T18:29:59.999Z")), "2026-10-03");
     assert.equal(todayInZone("Asia/Kolkata", new Date("2026-10-03T18:30:00.000Z")), "2026-10-04");
+  });
+});
+
+describe("describeRangeLong", () => {
+  const NOW = new Date("2026-10-03T12:00:00Z");
+  it("custom ranges read as '4 Sep – 3 Oct 2026'", () => {
+    assert.equal(describeRangeLong({ kind: "custom", from: "2026-09-04", to: "2026-10-03" }, "UTC"), "4 Sep – 3 Oct 2026");
+    assert.equal(describeRangeLong({ kind: "custom", from: "2025-12-30", to: "2026-01-02" }, "UTC"), "30 Dec 2025 – 2 Jan 2026");
+  });
+  it("a single day is one date, open ends say so", () => {
+    assert.equal(describeRangeLong({ kind: "custom", from: "2026-10-01", to: "2026-10-01" }, "UTC"), "1 Oct 2026");
+    assert.equal(describeRangeLong({ kind: "custom", from: "2026-10-01", to: "" }, "UTC"), "From 1 Oct 2026");
+    assert.equal(describeRangeLong({ kind: "custom", from: "", to: "2026-10-03" }, "UTC"), "Until 3 Oct 2026");
+  });
+  it("presets show the days they cover, ending today in the zone", () => {
+    assert.equal(describeRangeLong({ kind: "preset", preset: "30d" }, "UTC", NOW), "4 Sep – 3 Oct 2026");
+    assert.equal(describeRangeLong({ kind: "preset", preset: "7d" }, "UTC", NOW), "27 Sep – 3 Oct 2026");
+    assert.equal(describeRangeLong({ kind: "preset", preset: "all" }, "UTC", NOW), "All time");
+    assert.equal(describeRangeLong({ kind: "preset", preset: "24h" }, "UTC", NOW), "Last 24 hours");
+    // Asia/Kolkata is already on 4 Oct at 20:00 UTC on the 3rd.
+    assert.equal(describeRangeLong({ kind: "preset", preset: "7d" }, "Asia/Kolkata", new Date("2026-10-03T20:00:00Z")), "28 Sep – 4 Oct 2026");
+  });
+});
+
+describe("quickRanges", () => {
+  const byId = (now, tz = "UTC") => Object.fromEntries(quickRanges(tz, now).map((q) => [q.id, q]));
+  it("computes today, yesterday, this month, last month and this year", () => {
+    const q = byId(new Date("2026-10-03T12:00:00Z"));
+    assert.deepEqual([q.today.from, q.today.to], ["2026-10-03", "2026-10-03"]);
+    assert.deepEqual([q.yesterday.from, q.yesterday.to], ["2026-10-02", "2026-10-02"]);
+    assert.deepEqual([q["this-month"].from, q["this-month"].to], ["2026-10-01", "2026-10-03"]);
+    assert.deepEqual([q["last-month"].from, q["last-month"].to], ["2026-09-01", "2026-09-30"]);
+    assert.deepEqual([q["this-year"].from, q["this-year"].to], ["2026-01-01", "2026-10-03"]);
+  });
+  it("crosses month and year boundaries", () => {
+    const q = byId(new Date("2026-01-01T12:00:00Z"));
+    assert.equal(q.yesterday.from, "2025-12-31");
+    assert.deepEqual([q["last-month"].from, q["last-month"].to], ["2025-12-01", "2025-12-31"]);
+    const leap = byId(new Date("2028-03-10T12:00:00Z"));
+    assert.equal(leap["last-month"].to, "2028-02-29");
+  });
+  it("follows the viewer's zone and every range passes validation", () => {
+    const now = new Date("2026-10-03T20:00:00Z");
+    const q = byId(now, "Asia/Kolkata");
+    assert.equal(q.today.from, "2026-10-04");
+    for (const r of Object.values(q)) assert.equal(validateCustomRange(r.from, r.to, todayInZone("Asia/Kolkata", now)), null);
   });
 });

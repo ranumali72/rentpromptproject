@@ -14,6 +14,7 @@ import { OperationsTab } from './admin/tabs/OperationsTab'
 import { OverviewTab } from './admin/tabs/OverviewTab'
 import { RevenueTab } from './admin/tabs/RevenueTab'
 import { rangeLabel } from './admin/ui'
+import { ApprovalsBadge } from './wallet/approvalsWaiting'
 import { WalletTab } from './wallet/WalletTab'
 
 const SECTIONS = [
@@ -124,6 +125,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
               >
                 <Icon className="h-4 w-4" />
                 {label}
+                {id === 'wallet' && <ApprovalsBadge />}
               </TabsTrigger>
             ))}
           </TabsList>

@@ -21,20 +21,20 @@ export type RangeState =
 export const MAX_CUSTOM_DAYS = 366
 
 export const FLOW_OPTIONS = [
-  { id: 'issuance', label: 'Issuance' },
-  { id: 'consumption', label: 'Consumption' },
-  { id: 'commission', label: 'Commission' },
-  { id: 'redemption', label: 'Redemption' },
-  { id: 'transfer', label: 'Transfer' },
-  { id: 'adjustment', label: 'Adjustment' },
-  { id: 'mint', label: 'Mint' },
+  { id: 'issuance', label: 'Given to user' },
+  { id: 'consumption', label: 'Spent' },
+  { id: 'commission', label: 'Platform earning' },
+  { id: 'redemption', label: 'Cash-out' },
+  { id: 'transfer', label: 'Between users' },
+  { id: 'adjustment', label: 'Correction' },
+  { id: 'mint', label: 'New Joules created' },
 ] as const
 
 export const FUNDED_BY_OPTIONS = [
-  { id: 'cash', label: 'Paid for' },
-  { id: 'free', label: 'Free' },
-  { id: 'internal', label: 'Internal' },
-  { id: 'treasury', label: 'Treasury' },
+  { id: 'cash', label: 'Paid with money' },
+  { id: 'free', label: 'Free / bonus' },
+  { id: 'internal', label: 'Platform internal' },
+  { id: 'treasury', label: 'Platform reserve' },
 ] as const
 
 export interface EntryFilters {
@@ -186,4 +186,61 @@ export function describeRange(range: RangeState): string {
 /** How many filters are active beyond the date range (for the "Filters (3)" badge). */
 export function activeFilterCount(f: EntryFilters): number {
   return [f.category.length > 0, !!f.flow, !!f.fundedBy, !!f.direction, !!f.search.trim(), !!f.minAmount.trim(), !!f.maxAmount.trim()].filter(Boolean).length
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** "4 Sep" or "4 Sep 2026" from a YYYY-MM-DD string (the string already is the calendar day, so no zone maths). */
+const dayLabel = (ymd: string, withYear: boolean): string => {
+  const m = YMD.exec(ymd)
+  if (!m) return ymd
+  return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]}${withYear ? ` ${m[1]}` : ''}`
+}
+
+const addDays = (ymd: string, days: number): string => {
+  const m = YMD.exec(ymd)!
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + days))
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`
+}
+
+const spanLabel = (from: string, to: string): string => {
+  if (from === to) return dayLabel(from, true)
+  const sameYear = from.slice(0, 4) === to.slice(0, 4)
+  return `${dayLabel(from, !sameYear)} – ${dayLabel(to, true)}`
+}
+
+/** The range as a person reads it: "4 Sep – 3 Oct 2026". Presets show the days they cover, ending today in the zone. */
+export function describeRangeLong(range: RangeState, tz: string, now: Date = new Date()): string {
+  if (range.kind === 'custom') {
+    if (range.from && range.to) return spanLabel(range.from, range.to)
+    if (range.from) return `From ${dayLabel(range.from, true)}`
+    if (range.to) return `Until ${dayLabel(range.to, true)}`
+    return 'All time'
+  }
+  if (range.preset === 'all') return 'All time'
+  if (range.preset === '24h') return 'Last 24 hours'
+  const days = { '7d': 7, '30d': 30, '90d': 90, '365d': 365 }[range.preset]
+  const today = todayInZone(tz, now)
+  return spanLabel(addDays(today, -(days - 1)), today)
+}
+
+export interface QuickRange {
+  id: 'today' | 'yesterday' | 'this-month' | 'last-month' | 'this-year'
+  label: string
+  from: string
+  to: string
+}
+
+/** Shortcuts for the custom-date popover, as whole days in the zone. Nothing ends after today. */
+export function quickRanges(tz: string, now: Date = new Date()): QuickRange[] {
+  const today = todayInZone(tz, now)
+  const monthStart = `${today.slice(0, 7)}-01`
+  const lastMonthEnd = addDays(monthStart, -1)
+  return [
+    { id: 'today', label: 'Today', from: today, to: today },
+    { id: 'yesterday', label: 'Yesterday', from: addDays(today, -1), to: addDays(today, -1) },
+    { id: 'this-month', label: 'This month', from: monthStart, to: today },
+    { id: 'last-month', label: 'Last month', from: `${lastMonthEnd.slice(0, 7)}-01`, to: lastMonthEnd },
+    { id: 'this-year', label: 'This year', from: `${today.slice(0, 4)}-01-01`, to: today },
+  ]
 }

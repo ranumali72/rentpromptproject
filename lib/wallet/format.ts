@@ -17,6 +17,13 @@ export function fmtCompact(n: number | null | undefined): string {
   return new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(v)
 }
 
+/** A KPI tile value: whole Joules below 1,000,000, compact (12.5M) from there. Put the exact value in title / aria-label. */
+export function fmtKpi(n: number | null | undefined): string {
+  const v = Number(n)
+  if (!Number.isFinite(v)) return '0'
+  return Math.abs(v) < 1_000_000 ? fmtJoules(v, 0) : fmtCompact(v)
+}
+
 /** "+1,200" / "-300" / "0" — the sign is always explicit, so direction never depends on colour alone. */
 export function fmtSigned(n: number | null | undefined, maxDigits = 2): string {
   const raw = Number(n)
@@ -30,6 +37,29 @@ export function fmtSigned(n: number | null | undefined, maxDigits = 2): string {
 /** "admin_grant" -> "Admin Grant". */
 export const humanize = (s: string | null | undefined): string =>
   (s ?? '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+
+const FLOW_LABELS: Record<string, string> = {
+  issuance: 'Given to user',
+  consumption: 'Spent',
+  commission: 'Platform earning',
+  redemption: 'Cash-out',
+  transfer: 'Between users',
+  adjustment: 'Correction',
+  mint: 'New Joules created',
+}
+
+const FUNDED_BY_LABELS: Record<string, string> = {
+  cash: 'Paid with money',
+  free: 'Free / bonus',
+  internal: 'Platform internal',
+  treasury: 'Platform reserve',
+}
+
+/** Plain-English name of a ledger flow id; unknown ids fall back to a readable form. */
+export const flowLabel = (id: string | null | undefined): string => FLOW_LABELS[id ?? ''] ?? (humanize(id) || '—')
+
+/** Plain-English name of a funding source id. */
+export const fundedByLabel = (id: string | null | undefined): string => FUNDED_BY_LABELS[id ?? ''] ?? (humanize(id) || '—')
 
 /** 45 -> "45s", 190 -> "3m", 7500 -> "2h 5m", 200000 -> "2d 7h". */
 export function fmtAge(seconds: number | null | undefined): string {
@@ -158,11 +188,11 @@ export interface SeriesOption {
 
 /** Colours are the shared palette; each measure keeps the same colour everywhere it appears. */
 export const SERIES_OPTIONS: SeriesOption[] = [
-  { key: 'issued', label: 'Issued', color: '#6366f1' },
-  { key: 'consumed', label: 'Consumed', color: '#f59e0b' },
-  { key: 'commission', label: 'Commission', color: '#22c55e' },
-  { key: 'redeemed', label: 'Redeemed', color: '#ef4444' },
-  { key: 'netCirculation', label: 'Net in circulation', color: '#06b6d4' },
+  { key: 'issued', label: 'Given out', color: '#6366f1' },
+  { key: 'consumed', label: 'Spent', color: '#f59e0b' },
+  { key: 'commission', label: 'Platform earnings', color: '#22c55e' },
+  { key: 'redeemed', label: 'Cashed out', color: '#ef4444' },
+  { key: 'netCirculation', label: 'Net change', color: '#06b6d4' },
 ]
 
 /** The totals the chart's points add up to, so a number beside the chart can be checked against it. */
@@ -197,8 +227,8 @@ export function supplySlices(s: { wallet: number; outstanding: number; escrow: n
   if (!s) return []
   return [
     { name: 'Held by users', value: s.outstanding, color: '#6366f1' },
-    { name: 'In escrow', value: s.escrow, color: '#f59e0b' },
-    { name: 'Unissued (wallet)', value: s.wallet, color: '#22c55e' },
+    { name: 'Held for bounties', value: s.escrow, color: '#f59e0b' },
+    { name: 'Platform reserve', value: s.wallet, color: '#22c55e' },
   ].filter((x) => Number.isFinite(x.value) && x.value > 0)
 }
 

@@ -1,7 +1,8 @@
 // Unit tests for lib/wallet/format.ts, series.ts and errors.ts.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { fmtAge, fmtCompact, fmtDate, fmtDateTime, fmtJoules, fmtPct, fmtSigned, humanize, middleEllipsis, chartGranularity, hasActivity, sumPoints, supplySlices, toChartPoints, SERIES_OPTIONS, filenameFromDisposition, friendlyError, shouldRetry } from "../../lib/wallet/format.ts";
+import { fmtAge, fmtKpi, flowLabel, fundedByLabel, fmtCompact, fmtDate, fmtDateTime, fmtJoules, fmtPct, fmtSigned, humanize, middleEllipsis, chartGranularity, hasActivity, sumPoints, supplySlices, toChartPoints, SERIES_OPTIONS, filenameFromDisposition, friendlyError, shouldRetry } from "../../lib/wallet/format.ts";
+import { FLOW_OPTIONS, FUNDED_BY_OPTIONS } from "../../lib/wallet/filters.ts";
 
 describe("fmtJoules", () => {
   it("groups the Indian way and caps decimals", () => {
@@ -124,7 +125,7 @@ describe("toChartPoints / sumPoints", () => {
 
 describe("supplySlices", () => {
   it("lists where the Joules are and drops empty places", () => {
-    assert.deepEqual(supplySlices({ wallet: 0, outstanding: 70, escrow: 30 }).map((s) => s.name), ["Held by users", "In escrow"]);
+    assert.deepEqual(supplySlices({ wallet: 0, outstanding: 70, escrow: 30 }).map((s) => s.name), ["Held by users", "Held for bounties"]);
     assert.equal(supplySlices({ wallet: 5, outstanding: 70, escrow: 30 }).length, 3);
   });
   it("is empty for no data, and ignores negative or non-numeric values", () => {
@@ -189,5 +190,34 @@ describe("fmtJoules — rounding at zero", () => {
     assert.equal(fmtJoules(-0.004), "0");
     assert.equal(fmtJoules(-0.005, 2), "-0.01");
     assert.equal(fmtSigned(-0.001), "0");
+  });
+});
+
+describe("fmtKpi", () => {
+  it("shows whole Joules below a million and compact from there", () => {
+    assert.equal(fmtKpi(12345.6), "12,346");
+    assert.equal(fmtKpi(999999), "9,99,999");
+    assert.equal(fmtKpi(1_250_000), "1.3M");
+    assert.equal(fmtKpi(-2_500_000), "-2.5M");
+  });
+  it("is safe on bad input", () => {
+    assert.equal(fmtKpi(undefined), "0");
+    assert.equal(fmtKpi(NaN), "0");
+    assert.equal(fmtKpi(-0.2), "0");
+  });
+});
+
+describe("flowLabel / fundedByLabel", () => {
+  it("uses plain labels and agrees with the filter options", () => {
+    assert.equal(flowLabel("issuance"), "Given to user");
+    assert.equal(flowLabel("mint"), "New Joules created");
+    assert.equal(fundedByLabel("cash"), "Paid with money");
+    assert.equal(fundedByLabel("treasury"), "Platform reserve");
+    for (const o of FLOW_OPTIONS) assert.equal(flowLabel(o.id), o.label);
+    for (const o of FUNDED_BY_OPTIONS) assert.equal(fundedByLabel(o.id), o.label);
+  });
+  it("falls back to a readable form for unknown ids", () => {
+    assert.equal(flowLabel("new_thing"), "New Thing");
+    assert.equal(fundedByLabel(null), "—");
   });
 });
