@@ -3,7 +3,7 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { toast } from "sonner";
 import debounce from "lodash.debounce";
 import axios from "axios";
-import { PencilIcon, Loader2, BadgeCheck, BadgeAlert, Gift } from "lucide-react";
+import { PencilIcon, Loader2, BadgeCheck, BadgeAlert, Gift, Eye } from "lucide-react";
 import Link from "next/link";
 import { Button } from "../button";
 import { useUser } from "@/app/context/UserContext";
@@ -441,6 +441,21 @@ const NameAndDetail = ({user, rappCount = 0}:NameAndDetailProps) => {
               </Link>
             </div>
  
+            {/* Public view: opens this user's own public profile, the way other
+                people see it. Needs a user_name — that's what /users/[slug] keys on. */}
+            {(user?.user_name || user?.name) && (
+              <Link
+                className="hidden md:flex items-center gap-2 bg-white/5 hover:bg-white/10 text-white border border-white/10 rounded-lg px-4 py-2 text-sm font-semibold transition-all shadow-md shadow-black/80"
+                href={`/users/${encodeURIComponent(user.user_name || user.name)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                prefetch
+              >
+                <Eye className="w-4 h-4 text-white" />
+                <span>Public view</span>
+              </Link>
+            )}
+
             {/* Refer and Earn Button */}
             <Link
               className="hidden md:flex creator-shine-tag items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white border border-white/10 rounded-lg px-4 py-2 text-sm font-semibold transition-all shadow-md shadow-black/80"

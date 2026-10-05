@@ -6,7 +6,7 @@ import { getPageMetadata } from "@/app/utils/getPageMetadata";
 export async function generateMetadata(): Promise<Metadata> {
   return await getPageMetadata(
     "business-products",
-    "Self-Hostable AI Products & Tools for Business | RentPrompts",
+    "Self-Hostable AI Products & Tools for Business",
     "Own your AI stack with finished, self-hostable products ready to deploy on day one. Explore the Edge AI Box, HiringAnt, PrepOwl, AI Studio, and Model APIs.",
     "/business/products"
   );

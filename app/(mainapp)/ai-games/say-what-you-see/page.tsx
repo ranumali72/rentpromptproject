@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 
 import SayWhatYouSeeLanding from "@/components/game/SayWhatYouSeeLanding"
+import AiGamesFaq from "@/components/game/AiGamesFaq"
+import { SWYS_FAQ_ITEMS } from "@/components/game/sayWhatYouSeeFaqData"
 import { fetchSeoData } from "@/services/seo/fetchSeoData"
 import { jsonLdHtml } from "@/app/utils/jsonLd"
 
@@ -14,7 +16,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com"
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await fetchSeoData("say-what-you-see")
 
-  const fallbackTitle = "Say What You See — AI Image Prompt Game | RentPrompts"
+  const fallbackTitle = "Say What You See — AI Image Prompt Game"
   const fallbackDescription =
     "Play Say What You See on RentPrompts: study an AI-generated image, write the prompt that recreates it, and earn joules for accuracy. A free prompt-engineering game."
   const fallbackImage =
@@ -92,6 +94,18 @@ const gameJsonLd = {
   },
 }
 
+// Generated from the same data as the visible accordion so the markup always
+// matches on-page content.
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: SWYS_FAQ_ITEMS.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: { "@type": "Answer", text: item.answer },
+  })),
+}
+
 export default function SayWhatYouSeePage() {
   return (
     <>
@@ -99,7 +113,17 @@ export default function SayWhatYouSeePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(gameJsonLd) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(faqJsonLd) }}
+      />
       <SayWhatYouSeeLanding />
+      <AiGamesFaq
+        idPrefix="swys"
+        items={SWYS_FAQ_ITEMS}
+        title="Say What You See: Frequently Asked Questions"
+        intro="Who can play, how scoring works, and what skills the game builds."
+      />
     </>
   )
 }

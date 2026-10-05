@@ -424,7 +424,7 @@ const WorkshopCheckout = () => {
                 <span className="font-semibold">₹{gstAmount}</span>
               </div>
               <div className="flex justify-between text-muted-foreground">
-                <span>Payment Gateway Charge (2%):</span>
+                <span>Payment Gateway Charge:</span>
                 <span className="font-semibold">₹{paymentGatewayCharge}</span>
               </div> */}
 

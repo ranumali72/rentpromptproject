@@ -798,14 +798,17 @@ const Checkout = () => {
   const totalPaidDisplay = finalAmount + effectiveTax + Number(paymentGatewayCharge);
 
   return (
-    <div className="min-h-screen flex items-start justify-center px-4 pt-20 pb-8">
+    // Tightened spacing so the summary fits one screen: card space-y-6 -> 4, and
+    // line items from `space-y-4 text-lg` to `space-y-2.5 text-base`. Top padding
+    // clears the fixed navbar.
+    <div className="min-h-screen flex items-start justify-center px-4 pt-20 md:pt-24 pb-8">
       {verifying && <PaymentVerifyingOverlay />}
-      <div className="bg-card border border-border shadow-lg rounded-lg max-w-md w-full p-6 space-y-6">
+      <div className="bg-card border border-border shadow-lg rounded-lg max-w-md w-full p-5 space-y-4">
         <h1 className="text-2xl font-bold text-secondary-foreground text-center">
           Checkout
         </h1>
 
-        <div className="space-y-4 text-lg">
+        <div className="space-y-2.5 text-base">
           <div className="flex justify-between text-secondary-foreground font-bold">
             <span>Order Summary:</span>
           </div>
@@ -915,7 +918,7 @@ const Checkout = () => {
             <span className="font-semibold">₹{paymentGatewayCharge}</span>
           </div>
 
-          <div className="border-t border-border pt-4 flex justify-between text-secondary-foreground">
+          <div className="border-t border-border pt-3 mt-1 flex justify-between text-secondary-foreground">
             <span className="font-bold text-lg">Total Paid:</span>
             <span className="font-bold text-lg">
               ₹{formatIndianNumber(totalPaidDisplay.toFixed(2))}

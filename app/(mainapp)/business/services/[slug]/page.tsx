@@ -12,11 +12,11 @@ import { getPageMetadata } from "@/app/utils/getPageMetadata";
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const params = await props.params;
   const item = SERVICES.find((s) => s.slug === params.slug);
-  if (!item) return { title: "Service not found — RentPrompts" };
+  if (!item) return { title: "Service not found" };
 
   return await getPageMetadata(
     params.slug,
-    item.seoTitle || `${item.name}${item.nameEm} — RentPrompts`,
+    item.seoTitle || `${item.name}${item.nameEm}`,
     item.seoDescription || item.short,
     `/business/services/${params.slug}`
   );

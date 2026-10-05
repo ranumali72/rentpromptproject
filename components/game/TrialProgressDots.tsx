@@ -64,7 +64,14 @@ export default function TrialProgressDots({ gameCredits, creditCosts, initialFre
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-baseline gap-1.5">
           <span className={`text-xl font-bold leading-none ${creditsColor}`}>{gameCredits}</span>
-          <span className="text-xs text-white/30">{gameCredits === 1 ? 'credit' : 'credits'} remaining</span>
+          {/* A signed-out visitor has no account balance — these are the guest
+              trial plays. Calling them "credits remaining" read as though they
+              already had a wallet, which is what made it confusing. */}
+          <span className="text-xs text-white/30">
+            {isLoggedIn
+              ? `${gameCredits === 1 ? 'credit' : 'credits'} remaining`
+              : `free ${gameCredits === 1 ? 'play' : 'plays'} left — no login needed`}
+          </span>
         </div>
         <button
           onClick={onGetMore}

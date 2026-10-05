@@ -676,7 +676,9 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory, initialLis
   // body is taken out of the document flow entirely and its scroll position
   // is restored on close.
   useEffect(() => {
-    if (!showMobileFilters) return;
+    // The mobile sheet is lg:hidden, but the "All Filters" button sets this flag
+    // on desktop too — locking the body there froze the marketplace grid.
+    if (!showMobileFilters || !window.matchMedia("(max-width: 1023px)").matches) return;
 
     const scrollY = window.scrollY;
     const { body } = document;
@@ -1520,7 +1522,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory, initialLis
               </div>
 
               <div className="flex flex-row gap-3 sm:gap-4 justify-start items-center">
-                <Link prefetch={true} className="z-20" href="/dashboard">
+                <Link prefetch={true} className="z-20" href="/dashboard/create/ai-app">
                   <Button size="sm" variant="animateButton">
                     List Now
                     <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5" />

@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
     const meta = await fetchSeoData("generate");
 
     const title =
-      meta?.metaTitle || "Generate Text, Images, Audio & Video | RentPrompts";
+      meta?.metaTitle || "Generate Text, Images, Audio & Video";
 
     const description =
       meta?.metaDescription ||
@@ -91,7 +91,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
     // 🔥 SAFE fallback so production never crashes
     return {
-      title: "Generate - RentPrompts",
+      title: "Generate",
       description: "Create content using AI tools.",
     };
   }

@@ -9,7 +9,7 @@ import CtaButton from "../business/_components/CtaButton";
 export async function generateMetadata() {
   return await getPageMetadata(
     "aboutus",
-    "About Us — RentPrompts",
+    "About Us",
     "Learn about RentPrompts, our mission, core values, leadership team, and our global community of AI creators and builders on demand.",
     "/aboutus"
   );

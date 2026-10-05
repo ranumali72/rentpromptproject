@@ -3,7 +3,7 @@ import { getPageMetadata } from "@/app/utils/getPageMetadata";
 export async function generateMetadata() {
   return await getPageMetadata(
     "privacypolicy",
-    "Privacy Policy | RentPrompts",
+    "Privacy Policy",
     "Read how RentPrompts collects, uses and protects your data across our generative AI marketplace and tools.",
     "/privacypolicy"
   );

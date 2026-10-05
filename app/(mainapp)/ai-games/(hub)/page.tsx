@@ -12,7 +12,7 @@ import { AiGamesHub } from "./page.islands";
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await fetchSeoData("ai-games")
 
-  const fallbackTitle = "AI Games — Play Free, Compete & Earn | RentPrompts"
+  const fallbackTitle = "AI Games — Play Free, Compete & Earn"
   const fallbackDescription =
     "Play free AI games on RentPrompts: take on image prompt challenges, battle head-to-head in prompt arenas, remix community prompts, and climb the global leaderboard to earn joules and rank up."
   const fallbackImage =

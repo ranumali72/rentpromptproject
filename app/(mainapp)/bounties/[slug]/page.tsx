@@ -67,7 +67,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     return generatePageMetadata({ data: bountyData, type: 'bounties', slug: params?.slug })
   } catch {
     return {
-      title: 'Bounty Not Found | RentPrompts',
+      title: 'Bounty Not Found',
       description: 'The requested bounty could not be found.',
       robots: { index: false, follow: false },
     }
@@ -308,7 +308,7 @@ const Page = async (props: PageProps) => {
               <div
                 role="heading"
                 aria-level={1}
-                className="text-base font-medium leading-snug md:text-4xl md:font-bold md:leading-[1.1] md:tracking-tight lg:text-5xl capitalize break-words text-foreground"
+                className="text-2xl font-bold leading-snug md:text-3xl md:leading-[1.15] md:tracking-tight lg:text-4xl capitalize break-words text-foreground"
               >
                 {bounty.title as string}
               </div>

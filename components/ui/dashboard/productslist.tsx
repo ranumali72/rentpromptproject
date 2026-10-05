@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { BellRing, Pencil } from "lucide-react";
+import { DotsVerticalIcon } from "@heroicons/react/outline";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 // import ActionBtn from "./actionbtn";
@@ -164,7 +165,7 @@ const ProductCard = memo(
         onClick={handleClick}
       >
         {/* Left Image Section */}
-        <div className="w-full md:w-1/4 h-48 md:h-auto flex-shrink-0">
+        <div className="w-full md:w-1/4 h-48 md:h-auto flex-shrink-0 rounded-xl md:rounded-r-none overflow-hidden">
           <ImageSlider
             urls={imageUrls}
             onArrowClick={onArrowClick}
@@ -178,38 +179,50 @@ const ProductCard = memo(
             <span>{formattedDate}</span>
 
             <div className="flex gap-1 items-center">
-              {/* Edit / Delete — direct icon buttons instead of a "..." menu. */}
-              <Link
-                prefetch
-                href={`/dashboard/create/product?Id=${product.id}`}
-                className="prevent-navigation p-2 rounded-full text-muted-foreground hover:bg-accent/40 hover:text-foreground transition-colors focus:outline-none"
-                onClick={(e) => e.stopPropagation()}
-                aria-label="Edit product"
-                title="Edit"
-              >
-                <Pencil className="h-4 w-4" />
-              </Link>
-              {product.approvedForSale !== "approved" && (
-                <ActionBtn
-                  slug={product.id}
-                  collectionName="products"
-                  pageName="product"
-                  iconOnly
-                  className="prevent-navigation p-2 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors focus:outline-none"
-                  onClick={(e) => e.stopPropagation()}
-                  onDeleteSuccess={() => onDeleteSuccess(product.id)}
-                />
-              )}
-              {/* Admin Review Notification */}
-              {/* {product.adminReview && (
+              {/* Vertical-dots menu: Edit, AI Review, Delete. */}
+              <div className="relative group prevent-navigation">
                 <button
-                  className="cursor-pointer hover:bg-accent/40 rounded-full p-2"
-                  onClick={handleBellClickLocal}
-                  aria-label="View admin review"
+                  type="button"
+                  className="p-2 text-muted-foreground hover:bg-accent/40 rounded-full focus:outline-none"
+                  onClick={(e) => e.stopPropagation()}
+                  aria-label="Product actions"
                 >
-                  <BellRing size={18} />
+                  <DotsVerticalIcon className="h-5 w-5" />
                 </button>
-              )} */}
+                <div className="hidden group-focus-within:block absolute right-0 mt-2 w-40 bg-popover text-popover-foreground rounded-lg shadow-lg z-20 border border-border">
+                  <Link
+                    prefetch
+                    href={`/dashboard/create/product?Id=${product.id}`}
+                    className="flex items-center p-2 hover:bg-accent/30 rounded-t-lg"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <Pencil className="h-4 w-4 mr-2" />
+                    Edit
+                  </Link>
+                  {product.adminReview && (
+                    <button
+                      type="button"
+                      className="flex w-full items-center p-2 hover:bg-accent/30"
+                      onClick={handleBellClickLocal}
+                    >
+                      <BellRing className="h-4 w-4 mr-2" />
+                      AI Review
+                    </button>
+                  )}
+                  {product.approvedForSale !== "approved" && (
+                    <div className="flex items-center hover:bg-accent/30 rounded-b-lg">
+                      <ActionBtn
+                        slug={product.id}
+                        collectionName="products"
+                        pageName="product"
+                        className="flex items-center gap-2 p-2 prevent-navigation w-full"
+                        onClick={(e) => e.stopPropagation()}
+                        onDeleteSuccess={() => onDeleteSuccess(product.id)}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
 

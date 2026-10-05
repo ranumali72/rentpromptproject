@@ -32,6 +32,7 @@ import { Icons } from "@/components/Icons";
 import ModelApiDropdown from "@/components/ui/ModelApiDropdown";
 import ModelShareButton from "@/components/ui/ModelShareButton";
 import ModelPageSkeleton from "@/components/ui/ModelPageSkeleton";
+import ModelNotFound from "@/components/generate/ModelNotFound";
 import ImageUploader from "@/components/ui/ImageUploader";
 import VideoUploader from "@/components/ui/VideoUploader";
 import AudioUploader from "@/components/ui/AudioUploader";
@@ -726,10 +727,7 @@ const AudioModelDetails = ({
   };
 
   if (loading) return <ModelPageSkeleton />;
-  if (!model)
-    return (
-      <p className="text-center text-muted-foreground py-20">No model found.</p>
-    );
+  if (!model) return <ModelNotFound kind="audio model" />;
 
   const isFree = !model.cost && !model.costPerSecond;
 
