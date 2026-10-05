@@ -16,7 +16,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com"
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await fetchSeoData("say-what-you-see")
 
-  const fallbackTitle = "Say What You See — AI Image Prompt Game | RentPrompts"
+  const fallbackTitle = "Say What You See — AI Image Prompt Game"
   const fallbackDescription =
     "Play Say What You See on RentPrompts: study an AI-generated image, write the prompt that recreates it, and earn joules for accuracy. A free prompt-engineering game."
   const fallbackImage =

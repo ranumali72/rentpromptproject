@@ -15,7 +15,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com"
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await fetchSeoData("daily-challenge")
 
-  const fallbackTitle = "Daily Image Challenge — Free AI Prompt Game | RentPrompts"
+  const fallbackTitle = "Daily Image Challenge — Free AI Prompt Game"
   const fallbackDescription =
     "One shared AI image, one attempt, five minutes on the clock. Write the prompt that best recreates today's image — the closest 3 prompts win joules at midnight."
   const fallbackImage =

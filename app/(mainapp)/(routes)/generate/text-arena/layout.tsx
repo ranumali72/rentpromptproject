@@ -12,7 +12,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com"
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await fetchSeoData("text-arena");
 
-  const fallbackTitle = "Text Arena — Compare AI Text Models | RentPrompts";
+  const fallbackTitle = "Text Arena — Compare AI Text Models";
   const fallbackDescription =
     "Compare responses from top AI text models side-by-side on RentPrompts — run one prompt across GPT, Gemini, Claude, Llama and more, then pick the best.";
   const fallbackImage =

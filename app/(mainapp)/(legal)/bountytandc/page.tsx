@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Bounty Program Terms & Conditions | RentPrompts",
+  title: "Bounty Program Terms & Conditions",
   description:
     "How RentPrompts bounties work: progressive escrow, how reward milestones are sized and funded, milestone-by-milestone payouts, what a creator can change after approval, revision limits, and how payment disputes are escalated and resolved by admins.",
   alternates: { canonical: "/bountytandc" },
   openGraph: {
-    title: "Bounty Program Terms & Conditions | RentPrompts",
+    title: "Bounty Program Terms & Conditions",
     description:
       "Escrow, milestone-by-milestone payouts, and dispute resolution rules for the RentPrompts Bounty Program.",
     url: "/bountytandc",
