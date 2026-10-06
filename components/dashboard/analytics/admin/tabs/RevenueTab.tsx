@@ -6,21 +6,25 @@ import { useAdminCoupons, useAdminTrends } from '@/app/hooks/use-analytics'
 import { AdminOrdersTable } from '../../AdminOrdersTable'
 import { AdminPayoutsTable } from '../../AdminPayoutsTable'
 import { DonutChart, HBarChart, TrendChart } from '../charts'
-import { Coin, EmptyState, fmtCompact, fmtFull, KpiCard, KpiSkeleton, Panel, PanelSkeleton, rangeLabel, RankList, userLink } from '../ui'
+import { Coin, EmptyState, fmtCompact, fmtFull, KpiCard, KpiSkeleton, Panel, PanelSkeleton, RankList, userLink, type AdminTabProps } from '../ui'
 
 const humanize = (s: string) => s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
 
-export function RevenueTab({ stats, range, loading }: { stats: any; range: string; loading: boolean }) {
+export function RevenueTab({ stats, range, loading, windowLabel, query }: AdminTabProps) {
   const [view, setView] = useState<'flow' | 'activity'>('flow')
-  const trends = useAdminTrends(range)
-  const coupons = useAdminCoupons(range)
+  const trends = useAdminTrends()
+  const coupons = useAdminCoupons()
   const o = stats?.overview
   const lb = stats?.leaderboards
 
   const feature: { category: string; amount: number }[] = (stats?.featureStats ?? [])
     .filter((f: any) => f.amount > 0)
     .sort((a: any, b: any) => b.amount - a.amount)
-  const totalSpend = feature.reduce((a, f) => a + f.amount, 0)
+  // Sum of the category rows: it is what the donut/bars are drawn from, so they always agree.
+  const categorySpend = feature.reduce((a, f) => a + f.amount, 0)
+  // Headline = the server's window total (same one the trend chart uses); category sum only as a fallback.
+  const totalSpend = trends.data?.totals?.spend ?? categorySpend
+  const gmv = o?.gmv ?? o?.gmv30d
   const top = feature.slice(0, 7)
   const rest = feature.slice(7).reduce((a, f) => a + f.amount, 0)
   const spendSlices = [...top.map((f) => ({ name: humanize(f.category), value: f.amount })), ...(rest > 0 ? [{ name: 'Other', value: rest }] : [])]
@@ -42,10 +46,10 @@ export function RevenueTab({ stats, range, loading }: { stats: any; range: strin
           <KpiSkeleton count={4} />
         ) : (
           <>
-            <KpiCard title="Coins purchased" value={coinKpi(o?.gmv30d)} sub="Money in · completed orders" icon={ArrowDownToLine} accent="text-emerald-500" tint="bg-emerald-500/10" />
-            <KpiCard title="Coins spent" value={coinKpi(totalSpend)} sub={`${feature.length} spend categories`} icon={ArrowUpFromLine} accent="text-amber-500" tint="bg-amber-500/10" />
-            <KpiCard title="Creator payouts" value={coinKpi(o?.totalWithdrawn)} sub="Completed requests" icon={Landmark} accent="text-orange-500" tint="bg-orange-500/10" href="/dashboard/analytics/admin/view/payouts" />
-            <KpiCard title="Wallet liability" value={coinKpi(o?.systemLiability)} sub="Held in user wallets" icon={Wallet} accent="text-rose-500" tint="bg-rose-500/10" />
+            <KpiCard title="Coins purchased" value={coinKpi(gmv)} sub="Coins bought · completed orders" hint={windowLabel} icon={ArrowDownToLine} accent="text-emerald-500" tint="bg-emerald-500/10" />
+            <KpiCard title="Coins spent" value={coinKpi(totalSpend)} sub={`${feature.length} spend categories`} hint={windowLabel} icon={ArrowUpFromLine} accent="text-amber-500" tint="bg-amber-500/10" />
+            <KpiCard title="Creator payouts" value={coinKpi(o?.totalWithdrawn)} sub="Coins paid out · completed requests" hint={windowLabel} icon={Landmark} accent="text-orange-500" tint="bg-orange-500/10" href={`/dashboard/analytics/admin/view/payouts?${query}`} />
+            <KpiCard title="Wallet liability" value={coinKpi(o?.systemLiability)} sub="Held in user wallets right now (not window-based)" icon={Wallet} accent="text-rose-500" tint="bg-rose-500/10" />
           </>
         )}
       </div>
@@ -54,7 +58,7 @@ export function RevenueTab({ stats, range, loading }: { stats: any; range: strin
         <Panel
           className="lg:col-span-2"
           title="Money flow"
-          description={`${rangeLabel(range)} · ${trends.data?.granularity === 'month' ? 'monthly' : 'daily'}`}
+          description={`${windowLabel} · ${trends.data?.granularity === 'month' ? 'monthly' : 'daily'} buckets`}
           icon={LineChart}
           iconClass="text-emerald-500"
           right={
@@ -77,11 +81,14 @@ export function RevenueTab({ stats, range, loading }: { stats: any; range: strin
             <TrendChart
               points={trends.data?.points}
               granularity={trends.data?.granularity ?? 'day'}
+              from={trends.data?.window?.from}
+              to={trends.data?.window?.to}
+              dim={trends.isPlaceholderData}
               series={
                 view === 'flow'
                   ? [
-                      { key: 'gmv', label: 'Coins purchased', color: '#22c55e' },
-                      { key: 'spend', label: 'Coins spent', color: '#f59e0b' },
+                      { key: 'gmv', label: 'Coins purchased', color: '#22c55e', digits: 2 },
+                      { key: 'spend', label: 'Coins spent', color: '#f59e0b', digits: 2 },
                     ]
                   : [
                       { key: 'orders', label: 'Orders', color: '#06b6d4' },
@@ -92,13 +99,13 @@ export function RevenueTab({ stats, range, loading }: { stats: any; range: strin
           )}
         </Panel>
 
-        <Panel title="Where coins are spent" description="Share of total spend" icon={PieChart} iconClass="text-amber-500">
-          {loading ? <div className="h-[220px] animate-pulse rounded-lg bg-muted/50" /> : <DonutChart data={spendSlices} centerValue={fmtCompact(totalSpend)} centerLabel="coins spent" height={180} />}
+        <Panel title="Where coins are spent" description={`Share of coins spent · ${windowLabel}`} icon={PieChart} iconClass="text-amber-500">
+          {loading ? <div className="h-[220px] animate-pulse rounded-lg bg-muted/50" /> : <DonutChart data={spendSlices} centerValue={fmtCompact(categorySpend)} centerLabel="coins spent" height={180} stacked />}
         </Panel>
       </div>
 
-      <Panel title="Spend by category" description="Top categories by coins spent" icon={TrendingUp} iconClass="text-amber-500">
-        {loading ? <div className="h-[220px] animate-pulse rounded-lg bg-muted/50" /> : <HBarChart data={top.map((f) => ({ name: humanize(f.category), value: f.amount }))} color="#f59e0b" valueLabel="Coins" />}
+      <Panel title="Spend by category" description={`Top categories by coins spent · ${windowLabel}`} icon={TrendingUp} iconClass="text-amber-500">
+        {loading ? <div className="h-[220px] animate-pulse rounded-lg bg-muted/50" /> : <HBarChart data={top.map((f) => ({ name: humanize(f.category), value: f.amount }))} color="#f59e0b" valueLabel="Coins" digits={2} />}
       </Panel>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -111,16 +118,16 @@ export function RevenueTab({ stats, range, loading }: { stats: any; range: strin
           </>
         ) : (
           <>
-            <Panel title="Top purchasers" description="Coins purchased" icon={Wallet} iconClass="text-emerald-500" action={{ href: `/dashboard/analytics/admin/view/top-purchasers?range=${range}` }} bodyClassName="p-0">
+            <Panel title="Top purchasers" description={`Coins purchased · ${windowLabel}`} icon={Wallet} iconClass="text-emerald-500" action={{ href: `/dashboard/analytics/admin/view/top-purchasers?${query}` }} bodyClassName="p-0">
               <RankList items={lb?.topPurchasers} accent="#22c55e" prefix="+" coin linkFor={userLink} />
             </Panel>
-            <Panel title="Top spenders" description="Coins spent" icon={TrendingUp} iconClass="text-red-500" action={{ href: `/dashboard/analytics/admin/view/admin-users-spenders?range=${range}` }} bodyClassName="p-0">
+            <Panel title="Top spenders" description={`Coins spent · ${windowLabel}`} icon={TrendingUp} iconClass="text-red-500" action={{ href: `/dashboard/analytics/admin/view/top-spenders?${query}` }} bodyClassName="p-0">
               <RankList items={lb?.topSpenders} accent="#ef4444" prefix="-" coin linkFor={userLink} />
             </Panel>
-            <Panel title="Top creators" description="Earnings from content sales" icon={Award} iconClass="text-purple-500" action={{ href: `/dashboard/analytics/admin/view/top-creators?range=${range}` }} bodyClassName="p-0">
+            <Panel title="Top creators" description={`Coins earned from content sales · ${windowLabel}`} icon={Award} iconClass="text-purple-500" action={{ href: `/dashboard/analytics/admin/view/top-creators?${query}` }} bodyClassName="p-0">
               <RankList items={lb?.topCreators} accent="#a855f7" prefix="+" coin linkFor={userLink} />
             </Panel>
-            <Panel title="Top payees" description="Withdrawn the most" icon={Landmark} iconClass="text-orange-500" bodyClassName="p-0">
+            <Panel title="Top payees" description={`Most coins withdrawn · ${windowLabel}`} icon={Landmark} iconClass="text-orange-500" bodyClassName="p-0">
               <RankList items={lb?.topPayees} accent="#f97316" coin linkFor={userLink} />
             </Panel>
           </>
@@ -131,12 +138,12 @@ export function RevenueTab({ stats, range, loading }: { stats: any; range: strin
         title="Coupons & discounts"
         description={
           summary
-            ? `${summary.activeCoupons} active · ${summary.totalRedemptions} redemptions · ₹${(summary.totalDiscountGiven || 0).toLocaleString()} given`
-            : 'Recent coupons and their usage'
+            ? `${windowLabel} · ${summary.activeCoupons} active · ${summary.totalRedemptions} redemptions · ₹${(summary.totalDiscountGiven || 0).toLocaleString()} (INR) discount given`
+            : `Recent coupons and their usage · ${windowLabel}`
         }
         icon={Ticket}
         iconClass="text-pink-500"
-        action={{ href: `/dashboard/analytics/admin/view/coupons?range=${range}`, label: 'See full list' }}
+        action={{ href: `/dashboard/analytics/admin/view/coupons?${query}`, label: 'See full list' }}
         bodyClassName="p-0 overflow-x-auto"
       >
         {coupons.isPending ? (
@@ -180,8 +187,8 @@ export function RevenueTab({ stats, range, loading }: { stats: any; range: strin
         )}
       </Panel>
 
-      <AdminOrdersTable isWidget={true} dateRange={range} key={`orders-${range}`} />
-      <AdminPayoutsTable isWidget={true} dateRange={range} key={`payouts-${range}`} />
+      <AdminOrdersTable isWidget={true} dateRange={range} key={`orders-${query}`} />
+      <AdminPayoutsTable isWidget={true} dateRange={range} key={`payouts-${query}`} />
     </div>
   )
 }

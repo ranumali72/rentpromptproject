@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { TrendingUp, Search, ArrowLeft, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
+import { useWindowParams } from '@/app/hooks/use-analytics'
 
 interface SearchStat {
     id: string
@@ -18,11 +19,12 @@ interface SearchStat {
 import { Button } from "@/components/ui/button"
 
 interface SearchAnalyticsTableProps {
-    dateRange: string
     isWidget?: boolean
 }
 
-export const SearchAnalyticsTable = ({ dateRange, isWidget = false }: SearchAnalyticsTableProps) => {
+export const SearchAnalyticsTable = ({ isWidget = false }: SearchAnalyticsTableProps) => {
+    const w = useWindowParams()
+    const windowKey = JSON.stringify(w)
     const [data, setData] = useState<SearchStat[]>([])
     const [loading, setLoading] = useState(true)
     const [page, setPage] = useState(1)
@@ -31,14 +33,15 @@ export const SearchAnalyticsTable = ({ dateRange, isWidget = false }: SearchAnal
     // Reset page when date range changes
     useEffect(() => {
         setPage(1)
-    }, [dateRange])
+    }, [windowKey])
 
     useEffect(() => {
         const fetchData = async () => {
             setLoading(true)
             try {
                 const limit = isWidget ? 5 : 10
-                const res = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/analytics/search/admin?range=${dateRange}&page=${page}&limit=${limit}`, {
+                const res = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/analytics/search/admin`, {
+                    params: { ...w, page, limit },
                     withCredentials: true
                 })
                 if (res.data) {
@@ -56,7 +59,7 @@ export const SearchAnalyticsTable = ({ dateRange, isWidget = false }: SearchAnal
             }
         }
         fetchData()
-    }, [dateRange, page, isWidget])
+    }, [windowKey, page, isWidget])
 
     // No Data State (Only if not loading)
     if (!loading && data.length === 0 && page === 1) {
@@ -235,7 +238,7 @@ export const MarketOpportunities = () => {
     const [loading, setLoading] = useState(true)
 
     // 🔧 PREVIEW MODE: Set to true to see dummy data, false for production
-    const PREVIEW_MODE = true
+    const PREVIEW_MODE = false
     const DUMMY_DATA = [
         { query: "midjourney character design", totalCount: 47, avgResults: 2 },
         { query: "stable diffusion anime", totalCount: 35, avgResults: 1 },

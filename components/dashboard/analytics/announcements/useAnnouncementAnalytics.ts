@@ -1,11 +1,13 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useWindowParams } from "@/app/hooks/use-analytics";
 
 /**
  * GET /api/announcements/analytics (payload-backend
  * src/endpoints/announcements/announcementAnalytics.ts). Admin-only; the backend caches each
- * (range, id) report for 60s, so this polls no faster than that.
+ * (window, id) report for 60s, so this polls no faster than that. The window (range / from / to / tz)
+ * comes from the shared analytics filter in the URL; it is part of the query key.
  */
 
 export const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || "http://localhost:3001";
@@ -47,21 +49,18 @@ export type AnnouncementTrendPoint = { date: string; impressions: number; unique
 
 export type AnnouncementReport = {
   range: string;
-  /** The UTC days every number covers, both inclusive (from null = since the first record). */
-  window: { from: string | null; to: string };
+  /** The window every number covers: inclusive calendar days in `tz` (from null = since the first record). */
+  window: { range?: string; tz?: string; from: string | null; to: string; bucketing?: string };
   generatedAt: string;
   totals: AnnouncementMetrics & { announcements: number; live: number };
   trend: AnnouncementTrendPoint[];
   announcements: AnnouncementRow[];
 };
 
-/** A custom window is written "YYYY-MM-DD..YYYY-MM-DD" (UTC days, inclusive) — the backend's own label for it. */
-export const CUSTOM_RANGE = /^(\d{4}-\d{2}-\d{2})\.\.(\d{4}-\d{2}-\d{2})$/;
+type WindowQuery = { range: string; tz: string; from?: string; to?: string };
 
-/** `range` is a preset (24h, 7d, 30d, 90d, all) or a custom "from..to" window. */
-async function fetchReport(range: string, id?: string): Promise<AnnouncementReport> {
-  const custom = CUSTOM_RANGE.exec(range);
-  const params = new URLSearchParams(custom ? { from: custom[1], to: custom[2] } : { range });
+async function fetchReport(w: WindowQuery, id?: string): Promise<AnnouncementReport> {
+  const params = new URLSearchParams(Object.entries(w).filter((e): e is [string, string] => !!e[1]));
   if (id) params.set("id", id);
   const res = await fetch(`${BACKEND_URL}/api/announcements/analytics?${params}`, { credentials: "include" });
   if (!res.ok) {
@@ -72,11 +71,14 @@ async function fetchReport(range: string, id?: string): Promise<AnnouncementRepo
   return res.json();
 }
 
-export function useAnnouncementAnalytics(range: string, id?: string, enabled = true) {
+/** `id` narrows the report to one announcement (its own trend). Follows the shared filter. */
+export function useAnnouncementAnalytics(id?: string, enabled = true) {
+  const w = useWindowParams();
   return useQuery({
-    queryKey: ["admin", "announcement-analytics", range, id ?? "all"],
-    queryFn: () => fetchReport(range, id),
+    queryKey: ["admin", "announcement-analytics", w, id ?? "all"],
+    queryFn: () => fetchReport(w, id),
     enabled,
+    placeholderData: keepPreviousData,
     staleTime: 60_000,
     refetchOnWindowFocus: false,
   });
