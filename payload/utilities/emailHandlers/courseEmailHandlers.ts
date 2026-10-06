@@ -94,7 +94,7 @@ export const sendCoursePurchaseConfirmation = async (
               <p>The RentPrompts Academy Team</p>
             </div>
             <div class="footer">
-              <p>© 2024 RentPrompts Academy. All rights reserved.</p>
+              <p>© ${new Date().getFullYear()} RentPrompts Academy. All rights reserved.</p>
               <p>This is an automated email. Please do not reply directly to this message.</p>
             </div>
           </div>
@@ -165,7 +165,7 @@ export const sendCoursePaymentReminder = async (
               <p>Best regards,<br>The RentPrompts Academy Team</p>
             </div>
             <div class="footer">
-              <p>© 2024 RentPrompts Academy. All rights reserved.</p>
+              <p>© ${new Date().getFullYear()} RentPrompts Academy. All rights reserved.</p>
             </div>
           </div>
         </body>

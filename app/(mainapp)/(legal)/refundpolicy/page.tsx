@@ -3,7 +3,7 @@ import { getPageMetadata } from "@/app/utils/getPageMetadata";
 export async function generateMetadata() {
   return await getPageMetadata(
     "refundpolicy",
-    "Refund Policy | RentPrompts",
+    "Refund Policy",
     "Understand RentPrompts' refund policy for AI apps, prompts, courses and digital assets purchased on the platform.",
     "/refundpolicy"
   );

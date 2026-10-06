@@ -5,11 +5,13 @@ import NextImage from 'next/image'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import {
-  AlertCircle, Box, CheckCircle2, Clock, Eye,
+  AlertCircle, BellRing, Box, CheckCircle2, Clock, Eye,
   Filter, Globe, ImageIcon, Lock, Music, Pencil, Plus,
   Search, Trash2, Video, X, XCircle, Zap,
 } from 'lucide-react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { SpaceModal } from '@/components/SpaceModal'
 import TopHeader from '@/components/ui/topheader'
 import { useUser } from '@/app/context/UserContext'
 import { useAuthModal } from '@/components/Auth/AuthModal'
@@ -24,7 +26,7 @@ const PAGE_SIZE = 10
 interface AiApp {
   id: string; slug: string; name: string; description: string
   modelType: string; modelName: string
-  status: string; needsApproval: boolean; rappCreateType: string
+  status: string; needsApproval: boolean; rappCreateType: string; adminReview?: string
   price: number; totalCost: number; thumbnail: string | null
   createdAt: string; updatedAt: string
   source: 'private' | 'public'
@@ -70,7 +72,7 @@ function getStatusConfig(s: string, needsApproval: boolean) {
 }
 
 // ── Single app card ───────────────────────────────────────────────────────────
-function AppCard({ app, onDelete }: { app: AiApp; onDelete: (app: AiApp) => void }) {
+function AppCard({ app, onDelete, onReview }: { app: AiApp; onDelete: (app: AiApp) => void; onReview: (app: AiApp) => void }) {
   const router   = useRouter()
   const sc       = getStatusConfig(app.status, app.needsApproval)
   const isPublic = app.rappCreateType === 'public' || app.source === 'public'
@@ -108,7 +110,42 @@ function AppCard({ app, onDelete }: { app: AiApp; onDelete: (app: AiApp) => void
               {isPublic ? 'Public' : 'Private'}
             </span>
           </div>
-          <span className="text-xs text-muted-foreground flex-shrink-0">{timeAgo(app.createdAt)}</span>
+          <div className="flex items-center gap-1 flex-shrink-0" onClick={e => e.stopPropagation()}>
+            <span className="text-xs text-muted-foreground">{timeAgo(app.createdAt)}</span>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  aria-label="Actions"
+                >
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                    <circle cx="8" cy="3" r="1.5" /><circle cx="8" cy="8" r="1.5" /><circle cx="8" cy="13" r="1.5" />
+                  </svg>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuItem
+                  onClick={() => router.push(`/dashboard/create/ai-app?Id=${app.id}&type=${isPublic ? 'public' : 'private'}`)}
+                  className="flex items-center gap-2 cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" /> Edit
+                </DropdownMenuItem>
+                {app.adminReview && (
+                  <DropdownMenuItem onClick={() => onReview(app)} className="flex items-center gap-2 cursor-pointer">
+                    <BellRing className="w-3.5 h-3.5" /> AI Review
+                  </DropdownMenuItem>
+                )}
+                {canDelete && (
+                  <DropdownMenuItem
+                    onClick={() => onDelete(app)}
+                    className="flex items-center gap-2 text-destructive focus:text-destructive cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" /> Delete
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
 
         <div className="flex items-start gap-4 mb-4">
@@ -160,25 +197,6 @@ function AppCard({ app, onDelete }: { app: AiApp; onDelete: (app: AiApp) => void
             <Eye className="w-3 h-3" /> Preview
           </button>
 
-          <button
-            onClick={(e) => {
-              e.stopPropagation()
-              router.push(`/dashboard/create/ai-app?Id=${app.id}&type=${isPublic ? 'public' : 'private'}`)
-            }}
-            className="h-8 px-3 flex items-center gap-1.5 rounded-lg bg-secondary border border-border text-xs font-semibold text-foreground hover:bg-secondary/80 transition-all"
-          >
-            <Pencil className="w-3 h-3" /> Edit
-          </button>
-
-          {canDelete && (
-            <button
-              onClick={(e) => { e.stopPropagation(); onDelete(app) }}
-              className="h-8 w-8 flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:text-status-danger hover:border-status-danger/40 hover:bg-status-danger/8 transition-all"
-              title="Delete app"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          )}
         </div>
       </div>
     </div>
@@ -200,6 +218,7 @@ export default function AiAppDashboardPage() {
   const [typeFilter,   setTypeFilter]   = useState<'all' | 'private' | 'public'>('all')
   const [statusFilter, setStatusFilter] = useState('all')
   const [deleteTarget, setDeleteTarget] = useState<AiApp | null>(null)
+  const [reviewApp,    setReviewApp]    = useState<AiApp | null>(null)
   const [deleting,     setDeleting]     = useState(false)
 
   const sentinelRef  = useRef<HTMLDivElement>(null)
@@ -415,7 +434,7 @@ export default function AiAppDashboardPage() {
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {apps.map(app => (
-                  <AppCard key={app.id} app={app} onDelete={setDeleteTarget} />
+                  <AppCard key={app.id} app={app} onDelete={setDeleteTarget} onReview={setReviewApp} />
                 ))}
               </div>
 
@@ -440,6 +459,31 @@ export default function AiAppDashboardPage() {
 
         </div>
       </div>
+
+      {reviewApp && (
+        <SpaceModal
+          title="AI Review"
+          description={reviewApp.status === 'approved' ? 'Your app has been approved.' : 'This app is not approved.'}
+          isOpen={Boolean(reviewApp)}
+          onClose={() => setReviewApp(null)}
+        >
+          {(() => {
+            const [reason, suggestion] = (reviewApp.adminReview || '').split(/\nSuggestion:/i)
+            return (
+              <>
+                <span className="font-light text-sm">{reason}</span>
+                {suggestion && (
+                  <>
+                    <br /><br />
+                    <strong className="font-extrabold text-base uppercase tracking-wide">Suggestion:</strong>{' '}
+                    <span className="font-light text-sm">{suggestion.trim()}</span>
+                  </>
+                )}
+              </>
+            )
+          })()}
+        </SpaceModal>
+      )}
 
       <ConfirmationModal
         component="aiApp"

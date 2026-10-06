@@ -708,14 +708,11 @@ const MultiModelInterface = () => {
         return { ...turn, results: updatedResults };
       });
 
-      // Save the last turn (with cancelled results) to history
-      const latestUpdatedTurn = updated[updated.length - 1];
-      if (latestUpdatedTurn) {
-        saveChatToHistory(latestUpdatedTurn);
-      }
-
       return updated;
     });
+
+    // Save the conversation (with cancelled results) to history
+    void saveChatToHistory();
 
     // Helper to fetch updated user data from backend
     const fetchUpdatedUser = async () => {
@@ -856,11 +853,7 @@ const MultiModelInterface = () => {
           ? "This is taking longer than expected. Check your assets shortly."
           : outcome.error || "Model unavailable";
       applyToTile({ error: message });
-      pendingAsyncPollsRef.current = Math.max(
-        0,
-        pendingAsyncPollsRef.current - 1,
-      );
-      flushDeferredSummaryToast();
+      void saveChatToHistory();
       return;
     }
 
@@ -874,11 +867,9 @@ const MultiModelInterface = () => {
       { modelId },
     ];
     applyToTile({ url, urls });
-    pendingAsyncPollsRef.current = Math.max(
-      0,
-      pendingAsyncPollsRef.current - 1,
-    );
-    flushDeferredSummaryToast();
+    // This model resolved after the stream's `complete` event, which is the
+    // only other place that saves — persist it now or it would never be stored.
+    void saveChatToHistory();
   };
 
   const handleGenerate = async () => {
@@ -1322,22 +1313,12 @@ const MultiModelInterface = () => {
                       "All models failed to generate. No joules were deducted.",
                     );
                   }
-                };
+                }
 
-                deferredSummaryToastRef.current = showSummaryToast;
-                flushDeferredSummaryToast();
-
-                // Save chat to history after successful generation
-                // Use setChatHistory callback to get the latest state
-                setChatHistory((currentHistory) => {
-                  const latestTurn = currentHistory[currentHistory.length - 1];
-                  if (latestTurn) {
-                    saveChatToHistory(latestTurn);
-                  } else {
-                    console.warn("⚠️ No chat turn found to save");
-                  }
-                  return currentHistory;
-                });
+                // Save what has arrived so far. Async (polled) models are still
+                // loading here — each one triggers its own save when it resolves
+                // (see pollArenaModel), and the last save holds everything.
+                void saveChatToHistory();
 
                 // Deduction is now handled SERVER-SIDE in /api/runMultipleModels
                 // (it charges for exactly the models that produced a result for
@@ -1389,190 +1370,161 @@ const MultiModelInterface = () => {
     }
   };
 
-  // Save chat to MultiGenChats collection (conversational mode)
-  const saveChatToHistory = async (chatTurn: ChatTurn) => {
-    // Prevent concurrent saves
-    if (isSavingRef.current) {
+  // ── Persisting the arena conversation ──────────────────────────────────────
+  // Every save writes the COMPLETE conversation (all turns) — the backend
+  // replaces `messages` wholesale, so this is idempotent and safe to repeat.
+  // That matters because results arrive at different times: fast models land
+  // before the stream's `complete` event, slow async (Kie) models resolve later
+  // via polling. Each of those moments triggers a save, and the last one wins
+  // with everything included. Saves are serialised (queued, never dropped).
+  const permanentImageUrlsRef = useRef<Set<string>>(new Set()); // already in our storage
+  const uploadedImageCacheRef = useRef<Map<string, string>>(new Map()); // temp url → permanent url
+  const savePendingRef = useRef<boolean>(false);
+
+  // Returns a durable URL for a generated image, uploading it at most once.
+  const toPermanentImageUrl = async (url: string): Promise<string> => {
+    if (permanentImageUrlsRef.current.has(url)) return url;
+    const cached = uploadedImageCacheRef.current.get(url);
+    if (cached) return cached;
+    const permanent = await downloadAndUploadImage(url);
+    uploadedImageCacheRef.current.set(url, permanent);
+    permanentImageUrlsRef.current.add(permanent);
+    return permanent;
+  };
+
+  // Converts a turn's input image (data URL or http URL) to a stored URL.
+  const toStoredInputImageUrl = async (image: string): Promise<string | undefined> => {
+    if (image.startsWith("http")) return image;
+    const cached = uploadedImageCacheRef.current.get(image);
+    if (cached) return cached;
+    try {
+      const base64Data = image.split(",")[1];
+      if (!base64Data) throw new Error("Invalid base64 image format");
+      const mimeType = image.match(/data:([^;]+);/)?.[1] || "image/png";
+      const byteCharacters = atob(base64Data);
+      const byteArray = new Uint8Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteArray[i] = byteCharacters.charCodeAt(i);
+      }
+      const blob = new Blob([byteArray], { type: mimeType });
+      const formData = new FormData();
+      formData.append("file", blob, `input-image-${Date.now()}.${mimeType.split("/")[1] || "png"}`);
+      formData.append("alt", "Input image for generation");
+      const uploadResponse = await axios.post(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media`,
+        formData,
+        { withCredentials: true, headers: { "Content-Type": "multipart/form-data" } },
+      );
+      const stored = uploadResponse.data?.doc?.url as string | undefined;
+      if (stored) {
+        uploadedImageCacheRef.current.set(image, stored);
+        permanentImageUrlsRef.current.add(stored);
+      }
+      return stored;
+    } catch (uploadError) {
+      console.error("❌ Failed to process input image:", uploadError);
+      return undefined; // continue without the input image
+    }
+  };
+
+  const buildChatMessages = async (history: ChatTurn[]): Promise<any[]> => {
+    const messages: any[] = [];
+    const nameFor = (modelId: string): string =>
+      models.find((m) => m.id === modelId)?.name ||
+      selectedModels.find((m) => m.id === modelId)?.name ||
+      (modelId.startsWith("model-") ? modelId.slice("model-".length) : "Unknown Model");
+
+    for (const turn of history) {
+      const inputImageUrl = turn.base64Image
+        ? await toStoredInputImageUrl(turn.base64Image)
+        : undefined;
+      messages.push({
+        role: "user",
+        content: turn.prompt,
+        type: "text",
+        timestamp: turn.timestamp,
+        inputImageUrl,
+      });
+
+      // Keep the user's model order: currently selected models first, then any others.
+      const orderedIds = [
+        ...selectedModels.map((m) => m.id).filter((id) => id in turn.results),
+        ...Object.keys(turn.results).filter(
+          (id) => !selectedModels.some((m) => m.id === id),
+        ),
+      ];
+
+      const assistant = await Promise.all(
+        orderedIds.map(async (modelId) => {
+          const result = turn.results[modelId];
+          // Still generating — a later save will include it once it resolves.
+          if (!result || result.loading) return null;
+          const base = {
+            role: "assistant",
+            modelName: nameFor(modelId),
+            timestamp: turn.timestamp,
+            ...(result.feedback ? { feedback: result.feedback } : {}),
+          };
+          if (result.url) {
+            const permanentUrl = await toPermanentImageUrl(result.url);
+            return permanentUrl
+              ? { ...base, content: permanentUrl, type: "image" }
+              : { ...base, content: "Failed to save generated image", type: "text" };
+          }
+          if (result.error) {
+            return { ...base, content: result.error, type: "text" };
+          }
+          return null;
+        }),
+      );
+      assistant.forEach((m) => m && messages.push(m));
+    }
+    return messages;
+  };
+
+  const persistChatSnapshot = async () => {
+    const chatId = currentChatIdRef.current;
+    if (!chatId) {
+      console.warn("⚠️ No chat ID found - chat should have been created before generation");
       return;
     }
+    // Let any just-issued setChatHistory commit so the ref holds the latest state.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const history = chatHistoryRef.current;
+    if (history.length === 0) return;
 
+    const messages = await buildChatMessages(history);
+    await axios.patch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/${chatId}`,
+      {
+        messages,
+        // Persist the user's selected model order
+        model: selectedModels.map((m) => m.name).join(", "),
+      },
+      { withCredentials: true },
+    );
+  };
+
+  // Save the whole conversation. If a save is already running, queue exactly one
+  // follow-up (it re-reads the latest state) rather than dropping the request.
+  const saveChatToHistory = async () => {
+    if (isSavingRef.current) {
+      savePendingRef.current = true;
+      return;
+    }
+    isSavingRef.current = true;
     try {
-      isSavingRef.current = true;
-
-      // Upload input image to storage if present
-      let inputImageUrl: string | undefined = undefined;
-      if (chatTurn.base64Image) {
+      do {
+        savePendingRef.current = false;
         try {
-          // Check if it's already a URL (starts with http)
-          if (chatTurn.base64Image.startsWith("http")) {
-            // It's already a URL, use it directly
-            inputImageUrl = chatTurn.base64Image;
-          } else {
-            // It's base64, need to upload
-
-            // Convert base64 to Blob
-            const base64Data = chatTurn.base64Image.split(",")[1];
-            if (!base64Data) {
-              throw new Error(
-                "Invalid base64 image format - no comma separator found",
-              );
-            }
-
-            const mimeType =
-              chatTurn.base64Image.match(/data:([^;]+);/)?.[1] || "image/png";
-            const byteCharacters = atob(base64Data);
-            const byteNumbers = new Array(byteCharacters.length);
-            for (let i = 0; i < byteCharacters.length; i++) {
-              byteNumbers[i] = byteCharacters.charCodeAt(i);
-            }
-            const byteArray = new Uint8Array(byteNumbers);
-            const blob = new Blob([byteArray], { type: mimeType });
-
-            // Create FormData
-            const formData = new FormData();
-            const extension = mimeType.split("/")[1] || "png";
-            const filename = `input-image-${Date.now()}.${extension}`;
-            formData.append("file", blob, filename);
-            formData.append("alt", "Input image for generation");
-
-            // Upload to media endpoint
-            const uploadResponse = await axios.post(
-              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media`,
-              formData,
-              {
-                withCredentials: true,
-                headers: {
-                  "Content-Type": "multipart/form-data",
-                },
-              },
-            );
-
-            if (uploadResponse.data?.doc?.url) {
-              inputImageUrl = uploadResponse.data.doc.url;
-            } else {
-              console.error(
-                "❌ Upload response missing URL:",
-                uploadResponse.data,
-              );
-            }
-          }
-        } catch (uploadError: any) {
-          console.error("❌ Failed to process input image:", uploadError);
-          console.error("Upload error response:", uploadError.response?.data);
-          console.error("Upload error message:", uploadError.message);
-          // Continue without input image if upload fails
+          await persistChatSnapshot();
+        } catch (error: any) {
+          console.error("❌ Failed to save chat to history:", error);
+          console.error("Error response:", error.response?.data);
+          console.error("Chat ID:", currentChatIdRef.current);
+          toast.error("Failed to save chat to history");
         }
-      } else {
-      }
-
-      // Build new messages for this turn
-      // ALWAYS include user message + assistant messages for each turn
-      // Backend will append these to existing messages
-      const newMessages: any[] = [];
-
-      // 1. Add user message for this turn
-      newMessages.push({
-        role: "user",
-        content: chatTurn.prompt,
-        type: "text",
-        timestamp: chatTurn.timestamp,
-        inputImageUrl: inputImageUrl,
-      });
-
-      // 2. Add assistant messages for each model result
-      // We need to ensure messages are added in the SAME ORDER as selectedModels
-      // previously, errors were added first (sync) and images later (async), messing up the order
-
-      const modelMessages: Record<string, any> = {};
-      const uploadPromises: Promise<void>[] = [];
-
-      Object.entries(chatTurn.results).forEach(([modelId, result]) => {
-        const model = selectedModels.find((m) => m.id === modelId);
-
-        if (result.url) {
-          // Upload image in background
-          const uploadPromise = downloadAndUploadImage(result.url)
-            .then((permanentUrl) => {
-              modelMessages[modelId] = {
-                role: "assistant",
-                content: permanentUrl || "", // Use permanent URL
-                type: "image",
-                modelName: model?.name || "Unknown Model",
-                timestamp: Date.now(),
-              };
-            })
-            .catch((err) => {
-              console.error(`Failed to upload image for ${modelId}`, err);
-              // Fallback to error message if upload fails
-              modelMessages[modelId] = {
-                role: "assistant",
-                content: "Failed to save generated image",
-                type: "text",
-                modelName: model?.name || "Unknown Model",
-                timestamp: Date.now(),
-              };
-            });
-
-          uploadPromises.push(uploadPromise);
-        } else if (result.error) {
-          // Add error messages to map
-          modelMessages[modelId] = {
-            role: "assistant",
-            content: result.error,
-            type: "text",
-            modelName: model?.name || "Unknown Model",
-            timestamp: Date.now(),
-          };
-        }
-      });
-
-      // Wait for all image uploads to complete
-      if (uploadPromises.length > 0) {
-        await Promise.all(uploadPromises);
-      }
-
-      // Now append messages in the correct order (matching selectedModels)
-      // This ensures that when we load the chat later, the models appear in the correct order
-      selectedModels.forEach((model) => {
-        if (modelMessages[model.id]) {
-          newMessages.push(modelMessages[model.id]);
-        }
-      });
-
-      // Also check for any results from models that might not be in selectedModels anymore (rare edge case)
-      // or if we missed any from chatTurn.results
-      Object.keys(chatTurn.results).forEach((modelId) => {
-        const model = selectedModels.find((m) => m.id === modelId);
-        if (!model && modelMessages[modelId]) {
-          newMessages.push(modelMessages[modelId]);
-        }
-      });
-
-      // Use ref for synchronous access to chat ID
-      if (currentChatIdRef.current) {
-        // Append to existing chat
-        const response = await axios.patch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/${currentChatIdRef.current}`,
-          {
-            messages: newMessages,
-            // Save the current selected models order to persist User's specific arrangement
-            model: selectedModels.map((m) => m.name).join(", "),
-          },
-          { withCredentials: true },
-        );
-      } else {
-        console.warn(
-          "⚠️ No chat ID found - chat should have been created before generation",
-        );
-      }
-    } catch (error: any) {
-      console.error("❌ Failed to save chat to history:", error);
-      console.error("Error response:", error.response?.data);
-      console.error("Error status:", error.response?.status);
-      console.error("Error message:", error.message);
-      console.error("Chat ID:", currentChatIdRef.current);
-      console.error("Turn being saved:", chatTurn);
-      toast.error("Failed to save chat to history");
+      } while (savePendingRef.current);
     } finally {
       isSavingRef.current = false;
     }
@@ -1926,6 +1878,14 @@ const MultiModelInterface = () => {
         if (currentTurn) {
           reconstructedHistory.push(currentTurn as ChatTurn);
         }
+
+        // These images are already in permanent storage — don't re-upload them
+        // when the conversation is saved again.
+        chatData.messages.forEach((msg: any) => {
+          if (msg.role === "assistant" && msg.type === "image" && msg.content) {
+            permanentImageUrlsRef.current.add(msg.content);
+          }
+        });
 
         setChatHistory(reconstructedHistory);
         setViewState("results");

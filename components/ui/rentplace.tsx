@@ -1522,7 +1522,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory, initialLis
               </div>
 
               <div className="flex flex-row gap-3 sm:gap-4 justify-start items-center">
-                <Link prefetch={true} className="z-20" href="/dashboard">
+                <Link prefetch={true} className="z-20" href="/dashboard/create/ai-app">
                   <Button size="sm" variant="animateButton">
                     List Now
                     <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5" />

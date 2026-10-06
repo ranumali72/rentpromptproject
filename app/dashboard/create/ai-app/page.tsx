@@ -1,7 +1,7 @@
 import CreateAiAppFormWrapper from '@/components/aiappsteps/CreateAiAppFormWrapper'
 
 export const metadata = {
-  title: 'Create AI App | RentPrompts',
+  title: 'Create AI App',
   description: 'Build and publish your AI-powered app on RentPrompts.',
 }
 

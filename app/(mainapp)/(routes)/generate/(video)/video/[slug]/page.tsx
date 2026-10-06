@@ -31,7 +31,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   } catch (err) {
     console.error("⚠️ generateMetadata error (video):", err);
     return {
-      title: "Video Model | RentPrompts",
+      title: "Video Model",
       description: "AI video model details could not be loaded.",
     };
   }

@@ -70,16 +70,43 @@ function buildCmsChunks(cms: any): any[] {
 }
 
 // ── MAIN ROUTE ────────────────────────────────────────────────────────────────
+/** Most recent chat turns sent to the model — keeps long conversations inside the context window. */
+const MAX_HISTORY_MESSAGES = 20;
+
 async function handler(req: Request) {
   try {
-    const body = await req.json();
+    // A malformed body is the client's error, not ours — it used to surface as a 500.
+    let body: any;
+    try {
+      body = await req.json();
+    } catch {
+      return new Response("Invalid JSON body", { status: 400 });
+    }
     const {
       query,
       results: dbResults,
       deviceType = "desktop",
       isLoggedIn = false,
-      messages = [],
-    } = body;
+    } = body ?? {};
+    // Only well-formed chat turns reach the model, and only the recent ones: a non-array
+    // `messages`, a turn without string content, or an ever-growing history (every request
+    // also carries up to 40 DB results + sitemap + CMS context) all made the provider call
+    // throw — each reported as a 500 from this route.
+    const messages: { role: "user" | "assistant"; content: string }[] = (
+      Array.isArray(body?.messages) ? body.messages : []
+    )
+      .map((m: any) => {
+        if (m?.role !== "user" && m?.role !== "assistant") return null;
+        const content =
+          typeof m.content === "string"
+            ? m.content
+            : Array.isArray(m.parts)
+              ? m.parts.filter((p: any) => p?.type === "text" && typeof p.text === "string").map((p: any) => p.text).join("")
+              : "";
+        return content ? { role: m.role, content } : null;
+      })
+      .filter(Boolean)
+      .slice(-MAX_HISTORY_MESSAGES);
 
     const userQuery =
       query ||
@@ -581,9 +608,7 @@ ${suggestedButtonHints || "- No buttons applicable"}`;
       // which also accepted system messages here; `allowSystemInMessages` keeps that without a warning.)
       messages: [
         { role: "system", content: systemPrompt },
-        ...messages.map((m: any) =>
-          typeof m?.content === "string" ? { role: m.role, content: m.content } : m
-        ),
+        ...messages,
       ],
       allowSystemInMessages: true,
       temperature: 0.1,
@@ -594,10 +619,18 @@ ${suggestedButtonHints || "- No buttons applicable"}`;
     return await toLegacyDataStreamResponse(result);
   } catch (error: any) {
     console.error("Agent Error:", error);
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    });
+    // A failed call to the model provider (rate limit, quota, outage) is an upstream failure,
+    // not a bug in this route: 502, and no raw provider text to the client.
+    const upstream =
+      typeof error?.statusCode === "number" ||
+      /APICallError|RetryError|AI_/.test(String(error?.name ?? ""));
+    return new Response(
+      JSON.stringify({ error: upstream ? "The assistant is temporarily unavailable. Please try again." : error.message }),
+      {
+        status: upstream ? 502 : 500,
+        headers: { "Content-Type": "application/json" },
+      },
+    );
   }
 }
 

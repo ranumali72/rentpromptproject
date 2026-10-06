@@ -82,10 +82,13 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       const checkData = await checkRes.json();
       existingUser = checkData.formattedUser ?? null;
     } else if (checkRes.status !== 404) {
-      return res.status(500).json({ error: 'Failed to look up account' });
+      console.error('[one-tap] Account lookup failed:', checkRes.status);
+      // 429 stays 429; anything else is an upstream (backend) failure, not ours.
+      return res.status(checkRes.status === 429 ? 429 : 502).json({ error: 'Failed to look up account' });
     }
-  } catch {
-    return res.status(500).json({ error: 'Failed to look up account' });
+  } catch (err) {
+    console.error('[one-tap] Account lookup unreachable:', err);
+    return res.status(502).json({ error: 'Failed to look up account' });
   }
 
   let isNewUser = false;
@@ -148,17 +151,29 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       });
 
       if (!createRes.ok) {
-        return res.status(500).json({ error: 'Failed to create account' });
+        // Previously every failure here was reported as our own 500. A 4xx from the
+        // backend (validation, duplicate email from a double-fired One Tap prompt, …)
+        // is a client-side condition; a 5xx is an upstream failure (502).
+        const detail = await createRes.json().catch(() => null);
+        const message =
+          detail?.errors?.[0]?.message || detail?.message || 'Failed to create account';
+        console.error('[one-tap] Account creation failed:', createRes.status, message);
+        const status = createRes.status >= 500 ? 502 : createRes.status;
+        // Response body unchanged (the client toasts `error`); only the status is corrected.
+        return res.status(status).json({ error: 'Failed to create account' });
       }
-    } catch {
-      return res.status(500).json({ error: 'Failed to create account' });
+    } catch (err) {
+      console.error('[one-tap] Account creation unreachable:', err);
+      return res.status(502).json({ error: 'Failed to create account' });
     }
   }
 
   // 4️⃣  Log in via Payload's standard login endpoint
   let loginResult: any;
   try {
-    const loginRes = await fetch(`${PAYLOAD_URL}/api/users/login?depth=1`, {
+    // depth=0: the response below reads only scalar fields, so populating every
+    // relationship (purchases, rapps, followers, media …) one level deep was pure cost.
+    const loginRes = await fetch(`${PAYLOAD_URL}/api/users/login?depth=0`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password: oauthPassword }),
@@ -170,8 +185,9 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       const message = loginResult?.message || loginResult?.errors?.[0]?.message || 'Login failed after Google sign-in';
       return res.status(loginRes.status).json({ success: false, message, error: message });
     }
-  } catch {
-    return res.status(500).json({ error: 'Login service unavailable' });
+  } catch (err) {
+    console.error('[one-tap] Login service unreachable:', err);
+    return res.status(502).json({ error: 'Login service unavailable' });
   }
 
   // 5️⃣  Set HttpOnly cookie and return user data to the frontend

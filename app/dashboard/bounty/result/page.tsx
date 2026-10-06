@@ -167,6 +167,12 @@ function BountyResultClient() {
             >
               Go to listing
             </button>
+            <button
+              onClick={() => router.push('/contact-us')}
+              className="h-9 px-4 bg-muted text-muted-foreground text-sm rounded-xl hover:bg-accent border border-border transition-all"
+            >
+              Contact Support
+            </button>
           </div>
         </div>
       ) : (
