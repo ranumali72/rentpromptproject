@@ -36,7 +36,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
     // absolute last fallback (never crashes)
     return {
-      title: "Audio Model | RentPrompts",
+      title: "Audio Model",
       description: "AI audio model details could not be loaded.",
     };
   }

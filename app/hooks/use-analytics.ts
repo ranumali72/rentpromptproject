@@ -3,7 +3,7 @@ import axios from 'axios'
 
 const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
 
-export const useAnalyticsStats = (range: string = 'all', options?: { statsOnly?: boolean }) => {
+export const useAnalyticsStats = (range: string = 'all', options?: { statsOnly?: boolean; enabled?: boolean }) => {
   return useQuery({
     queryKey: ['analytics-stats', range, options?.statsOnly],
     queryFn: async () => {
@@ -17,6 +17,7 @@ export const useAnalyticsStats = (range: string = 'all', options?: { statsOnly?:
       return data
     },
     retry: false,
+    enabled: options?.enabled ?? true,
   })
 }
 
@@ -142,7 +143,78 @@ export const useAdminStats = (range: string = 'all') => {
       })
       return data
     },
-    retry: false // Don't retry if 403 (not admin)
+    retry: false, // Don't retry if 403 (not admin)
+    // Keep the previous range on screen while the next one loads (no skeleton flash).
+    placeholderData: keepPreviousData,
+    staleTime: 30_000, // matches the server's 30s fresh window
+  })
+}
+
+// Platform time series (daily up to ~3 months, monthly beyond) for the admin charts.
+export const useAdminTrends = (range: string = 'all') => {
+  return useQuery({
+    queryKey: ['admin-trends', range],
+    queryFn: async () => {
+      const { data } = await axios.get(`${API_URL}/api/analytics/admin`, {
+          params: { type: 'trends', range },
+          withCredentials: true
+      })
+      return data as {
+        granularity: 'day' | 'month'
+        points: { date: string; gmv: number; orders: number; signups: number; spend: number; actions: number }[]
+      }
+    },
+    retry: false,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+  })
+}
+
+// Last coupons + summary for the revenue tab (date-filtered usage).
+export const useAdminCoupons = (range: string = 'all', limit = 7) => {
+  return useQuery({
+    queryKey: ['admin-coupons-preview', range, limit],
+    queryFn: async () => {
+      const { data } = await axios.get(`${API_URL}/api/analytics/coupons`, {
+          params: { range, page: 1, limit, sort: 'recent' },
+          withCredentials: true
+      })
+      return data
+    },
+    retry: false,
+    staleTime: 30_000,
+  })
+}
+
+// Top bounty hunters (date-filtered) from the bounty analytics endpoint.
+export const useAdminTopHunters = (range: string = 'all') => {
+  return useQuery({
+    queryKey: ['admin-top-hunters', range],
+    queryFn: async () => {
+      const { data } = await axios.get(`${API_URL}/api/bounties/admin-analytics`, {
+          params: { page: 1, limit: 1, range, listingsLimit: 1, listingsPage: 1 },
+          withCredentials: true
+      })
+      return Array.isArray(data?.topHunters) ? data.topHunters : []
+    },
+    retry: false,
+    staleTime: 30_000,
+  })
+}
+
+// Cookie-consent summary + 14-day trend.
+export const useAdminConsentStats = (range: string = 'all') => {
+  return useQuery({
+    queryKey: ['admin-consent-stats', range],
+    queryFn: async () => {
+      const { data } = await axios.get(`${API_URL}/api/analytics/consent/admin-stats`, {
+          params: { range },
+          withCredentials: true
+      })
+      return data
+    },
+    retry: false,
+    staleTime: 30_000,
   })
 }
 

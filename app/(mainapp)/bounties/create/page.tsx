@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Create Bounty | RentPrompts',
+  title: 'Create Bounty',
   robots: { index: false, follow: false },
 }
 

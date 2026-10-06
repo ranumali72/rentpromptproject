@@ -15,7 +15,7 @@ export function AnnouncementStatsCard({ dateRange }: { dateRange?: string }) {
 
   if (isLoading) {
     return (
-      <div className="rounded-xl border bg-card p-6 shadow-sm">
+      <div className="rounded-xl border bg-card p-4 shadow-sm sm:p-6">
         <Skeleton className="mb-4 h-5 w-48" />
         <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[...Array(4)].map((_, i) => (
@@ -38,8 +38,8 @@ export function AnnouncementStatsCard({ dateRange }: { dateRange?: string }) {
   const maxViews = Math.max(...top.map((a) => a.impressions), 1);
 
   return (
-    <div className="rounded-xl border bg-card p-6 shadow-sm" data-testid="announcement-stats-card">
-      <div className="mb-1 flex items-center justify-between">
+    <div className="min-w-0 rounded-xl border bg-card p-3 shadow-sm sm:p-6" data-testid="announcement-stats-card">
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h3 className="flex items-center gap-2 text-base font-semibold">
           <Megaphone className="h-4 w-4 text-primary" />
           Site Announcements
@@ -50,8 +50,8 @@ export function AnnouncementStatsCard({ dateRange }: { dateRange?: string }) {
           </span>
         )}
       </div>
-      <div className="mb-4 flex items-center justify-between">
-        <p className="text-xs text-muted-foreground">Top bars and pop-ups: reach, clicks and dismissals, this range.</p>
+      <div className="mb-4 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+        <p className="min-w-0 text-xs text-muted-foreground">Top bars and pop-ups: reach, clicks and dismissals, this range.</p>
         <Link
           href={`/dashboard/analytics/admin/view/announcements?range=${range}`}
           className="flex items-center gap-1 whitespace-nowrap text-xs font-medium text-muted-foreground hover:text-primary"

@@ -58,7 +58,9 @@ function QueueCardSkeleton() {
 
 function QueueCard({ queue }: { queue: TaskQueueRow }) {
   const state: 'healthy' | 'degraded' | 'unhealthy' =
-    queue.stuck > 0 ? 'unhealthy' : queue.failed > 0 ? 'degraded' : 'healthy'
+    // recentFailed (last 24h) matches the backend verdict — failed jobs are never deleted, so
+    // `failed` alone would badge a queue degraded forever. Falls back for an older backend.
+    queue.stuck > 0 ? 'unhealthy' : (queue.recentFailed ?? queue.failed) > 0 ? 'degraded' : 'healthy'
 
   return (
     <div

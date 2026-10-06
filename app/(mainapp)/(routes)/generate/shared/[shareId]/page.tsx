@@ -57,12 +57,12 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   };
 
   if (!result.ok) {
-    return { ...base, title: "Shared chat unavailable — RentPrompts" };
+    return { ...base, title: "Shared chat unavailable" };
   }
 
   const title = result.chat.title
-    ? `${result.chat.title} — RentPrompts AI Chat`
-    : "Shared AI Chat — RentPrompts";
+    ? `${result.chat.title} — Shared AI Chat`
+    : "Shared AI Chat";
   const description = firstTextSnippet(result.chat.messages);
   const url = `${process.env.NEXT_PUBLIC_SERVER_URL}/generate/shared/${params.shareId}`;
 

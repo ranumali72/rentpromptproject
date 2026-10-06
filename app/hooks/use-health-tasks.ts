@@ -11,6 +11,8 @@ export interface TaskQueueRow {
   processing: number
   succeeded: number
   failed: number
+  /** Failed within the last 24h — drives the degraded verdict. Absent on older backends. */
+  recentFailed?: number
   stuck: number
   lastCompletedAt?: string
   lastFailedAt?: string
