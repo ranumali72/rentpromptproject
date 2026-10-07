@@ -4,7 +4,7 @@ import Link from "next/link"
 import dynamic from "next/dynamic"
 import { useEffect, useRef, useState } from "react"
 import { fetchLeaderboardStats } from "@/services/community/communityServices"
-import { AnimatePresence, motion, useInView, useMotionValue, useSpring } from "framer-motion"
+import { AnimatePresence, motion, useInView, useMotionValue, useSpring, type Variants } from "framer-motion"
 import {
   ArrowRight,
   BrainCircuit,
@@ -136,7 +136,7 @@ const stats: { icon: StatIconType; value: number; suffix: string; label: string;
 ]
 
 /* ─── Framer Motion variants — fast, subtle ─────────────────────────────── */
-const fadeUp = {
+const fadeUp: Variants = {
   hidden:  { opacity: 0, y: 24 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
 }
