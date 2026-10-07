@@ -1,10 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import axios from 'axios'
 import { HEALTH_POLL_INTERVAL_MS } from '@/components/dashboard/analytics/health/healthRange'
+import { healthGet } from '@/components/dashboard/analytics/health/healthApi'
 
-const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
-
-export type HealthRange = '1h' | '24h' | '7d' | 'custom'
+/** Ranges GET /api/health-metrics accepts (RANGE_1H_24H_7D_30D + custom). */
+export type HealthRange = '1h' | '24h' | '7d' | '30d' | 'custom'
 
 export interface DependencyReport {
   name: string
@@ -25,6 +24,15 @@ export interface ProviderTypeStats {
   totalTokens?: number
 }
 
+/** One row of providerHealth.ts's per-model / per-feature breakdown. */
+export interface ProviderBreakdownRow {
+  key: string
+  settled: number
+  failed: number
+  failureRate: number
+  p95Ms?: number
+}
+
 export interface ProviderHealthSummary {
   provider: string
   total: number
@@ -35,15 +43,20 @@ export interface ProviderHealthSummary {
   state: DependencyReport['state']
   /** Per-generation-type breakdown — always safe to read, even when a provider serves more than one type. */
   byType: ProviderTypeStats[]
-  /** Convenience echo of byType[0], populated ONLY when every row in the window is the same generation type. Undefined the moment a provider mixes types — read byType directly then, rather than falling back to a blended number that would misrepresent both. */
+  /** Convenience echo of byType[0], populated ONLY when every row in the window is the same generation type. */
   latencyP50Ms?: number
   latencyP95Ms?: number
-  /** Summed token usage in the window, for providers/generations that report it (text). Absent — not 0 — for image/video traffic or any row without usage. Same single-type caveat as latency. */
   totalInputTokens?: number
   totalOutputTokens?: number
   totalTokens?: number
-  /** True when the window hit the 500-row sample cap — totals are a floor, not the true window total. */
+  /** True when the window hit the sample cap — totals are a floor, not the true window total. */
   tokensSampleCapped?: boolean
+  /** Additive (newer backends): per model name (or id when the name can't be resolved). */
+  byModel?: ProviderBreakdownRow[]
+  /** Additive: per backend feature; untagged rows appear as 'run-model'. */
+  byFeature?: ProviderBreakdownRow[]
+  /** Additive: tasks still pending > 2h after creation — a webhook/poll that never arrived. */
+  lostCallbacks?: number
 }
 
 export interface EndpointHealthRow {
@@ -52,6 +65,7 @@ export interface EndpointHealthRow {
   class: string
   state: 'healthy' | 'degraded' | 'unhealthy' | 'down'
   reasons: string[]
+  insufficientData?: boolean
   count: number
   errorCount: number
   serverErrorCount: number
@@ -59,8 +73,10 @@ export interface EndpointHealthRow {
   p50: number
   p95: number
   p99: number
-  avg: number
-  max: number
+  /** Present on current backends; treat as optional for older ones. */
+  avg?: number
+  max?: number
+  minMs?: number
 }
 
 export interface RecentErrorRow {
@@ -94,6 +110,16 @@ export interface TimeseriesPoint {
   p95: number
 }
 
+/** The health-rollup cron's own heartbeat (rollupHeartbeat.ts). Every field optional — a brand-new deploy has none. */
+export interface RollupStatus {
+  lastRunAt?: string
+  lastSuccessAt?: string
+  staleMinutes?: number
+  consecutiveFailures?: number
+  lastError?: string
+  state: 'healthy' | 'degraded' | 'unhealthy' | 'down'
+}
+
 export interface HealthMetricsResponse {
   range: string
   from: string
@@ -114,23 +140,23 @@ export interface HealthMetricsResponse {
   slowestEndpoints: Array<{ route: string; method: string; p95: number; p99: number; count: number }>
   busiestEndpoints: Array<{ route: string; method: string; count: number; p95: number }>
   unhealthyEndpoints: Array<{ route: string; method: string; state: string; reasons: string[] }>
+  /** In-memory ring buffer of the instance that answered — not persisted, not cluster-wide. */
   recentErrors: RecentErrorRow[]
   recentSlowRequests: RecentSlowRequestRow[]
-  /** The health-rollup cron's own heartbeat — 'degraded' means the background job that powers the '24h'/'7d' historical views has stopped firing, not that the platform itself is unhealthy. */
-  rollupStatus: {
-    lastRunAt?: string
-    lastSuccessAt?: string
-    staleMinutes?: number
-    state: 'healthy' | 'degraded' | 'unhealthy' | 'down'
-  }
+  rollupStatus?: RollupStatus
+  /** Additive: 'hour' once a range is served from hourly snapshots. */
+  resolution?: 'minute' | 'hour'
+  /** Additive: 'instance' = only the answering process's own traffic (no Redis). */
+  source?: 'redis' | 'snapshots' | 'instance'
+  /** Additive: true when some percentiles were merged from truncated histograms. */
+  approximate?: boolean
+  /** Additive: earliest instant actually covered (hour alignment). */
+  effectiveFrom?: string
 }
 
 /**
  * Health dashboard data. `range` follows the same convention as
  * `useAnalyticsStats` — a bare string, plus `custom` paired with `from`/`to`.
- *
- * Auto-refetches on the shared `HEALTH_POLL_INTERVAL_MS` cadence (see
- * healthRange.ts) so the dashboard stays live without a manual reload.
  */
 export const useHealthMetrics = (
   range: HealthRange = '1h',
@@ -138,13 +164,7 @@ export const useHealthMetrics = (
 ) => {
   return useQuery<HealthMetricsResponse>({
     queryKey: ['health-metrics', range, options?.from, options?.to],
-    queryFn: async () => {
-      const { data } = await axios.get(`${API_URL}/api/health-metrics`, {
-        params: { range, from: options?.from, to: options?.to },
-        withCredentials: true,
-      })
-      return data
-    },
+    queryFn: () => healthGet<HealthMetricsResponse>('/api/health-metrics', { range, from: options?.from, to: options?.to }),
     retry: false,
     refetchInterval: HEALTH_POLL_INTERVAL_MS,
     enabled: options?.enabled ?? true,
@@ -159,51 +179,60 @@ export interface ProviderRequestRow {
   status: 'settled' | 'failed'
   createdAt: string
   settledAt?: string
-  /** The provider's own reported time where it reports one, otherwise our measured wall-clock time — same convention as the aggregate view. */
   providerLatencyMs?: number
   inputTokens?: number
   outputTokens?: number
   totalTokens?: number
-  /** Why this request failed — the provider's real error text, sanitized. Only present when status is 'failed'. */
   errorMessage?: string
-  /** Which backend code path made this call — 'run-model', 'published-app-run', 'product-moderation', 'game-image', 'bounty-chat', etc. Always server-set. */
   feature: string
 }
 
 export interface ProviderRequestsResponse {
   provider: string
   feature: string | null
+  status?: string | null
+  model?: string | null
   range: string
   from: string
   to: string
-  /** True when more requests exist in this window than the 100 returned — oldest ones in the window are the ones cut. */
+  /** True when more requests match than were returned — the oldest matching ones are cut. */
   truncated: boolean
   totalInRange: number
   requests: ProviderRequestRow[]
 }
 
+export interface ProviderRequestFilters {
+  feature?: string
+  status?: 'failed' | 'settled'
+  model?: string
+}
+
+/** GET /api/health-provider-requests accepts 1h/24h/7d only — 30d is clamped to 7d and the UI says so. */
+export function providerRequestsRange(range: HealthRange): '1h' | '24h' | '7d' {
+  return range === '1h' || range === '24h' || range === '7d' ? range : '7d'
+}
+
 /**
  * The individual requests behind one AI provider's aggregate card — fetched
- * only while that card's detail is open (`enabled`), since most providers on
- * most page loads have nothing to show here and the always-loaded
- * health-metrics payload above shouldn't carry a request list for all 7 of
- * them. Co-located here (same file, same "AI providers" feature area) since
- * this is its only consumer.
+ * only while that card's detail is open. Every filter runs server-side, so a
+ * filtered view is never "the matches among the newest 100 of everything".
  */
 export const useHealthProviderRequests = (
   provider: string | null,
   range: HealthRange,
-  feature?: string,
+  filters: ProviderRequestFilters = {},
 ) => {
+  const effectiveRange = providerRequestsRange(range)
   return useQuery<ProviderRequestsResponse>({
-    queryKey: ['health-provider-requests', provider, range, feature],
-    queryFn: async () => {
-      const { data } = await axios.get(`${API_URL}/api/health-provider-requests`, {
-        params: { provider, range, feature },
-        withCredentials: true,
-      })
-      return data
-    },
+    queryKey: ['health-provider-requests', provider, effectiveRange, filters.feature, filters.status, filters.model],
+    queryFn: () =>
+      healthGet<ProviderRequestsResponse>('/api/health-provider-requests', {
+        provider,
+        range: effectiveRange,
+        feature: filters.feature,
+        status: filters.status,
+        model: filters.model,
+      }),
     retry: false,
     enabled: Boolean(provider),
   })
