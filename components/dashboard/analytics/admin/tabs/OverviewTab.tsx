@@ -33,9 +33,9 @@ import {
   Panel,
   PanelSkeleton,
   pct,
-  rangeLabel,
   RankList,
   userLink,
+  type AdminTabProps,
 } from '../ui'
 
 export const INVENTORY_META: { key: string; label: string; icon: any }[] = [
@@ -64,18 +64,22 @@ export const inventoryRows = (inventory: any): StatusRow[] =>
   })
 
 const METRICS = [
-  { id: 'gmv', label: 'Coins purchased', color: '#22c55e' },
-  { id: 'signups', label: 'New signups', color: '#6366f1' },
-  { id: 'spend', label: 'Coins spent', color: '#f59e0b' },
-  { id: 'orders', label: 'Orders', color: '#06b6d4' },
+  { id: 'gmv', label: 'Coins purchased', color: '#22c55e', digits: 2 },
+  { id: 'signups', label: 'New signups', color: '#6366f1', digits: 0 },
+  { id: 'spend', label: 'Coins spent', color: '#f59e0b', digits: 2 },
+  { id: 'orders', label: 'Orders', color: '#06b6d4', digits: 0 },
 ] as const
 
-export function OverviewTab({ stats, range, loading }: { stats: any; range: string; loading: boolean }) {
+export function OverviewTab({ stats, range, loading, windowLabel, query }: AdminTabProps) {
   const [metric, setMetric] = useState<(typeof METRICS)[number]['id']>('gmv')
-  const trends = useAdminTrends(range)
+  const trends = useAdminTrends()
   const o = stats?.overview
   const lb = stats?.leaderboards
   const m = METRICS.find((x) => x.id === metric)!
+  const guestsApprox = Boolean(o?.activeBreakdown?.guestsNote)
+  // Server-named fields first; the *30d names are what older backends still send.
+  const gmv = o?.gmv ?? o?.gmv30d
+  const activeUsers = o?.activeUsers ?? o?.activeUsers30d
 
   // Everything waiting on a moderator. Prefer the backend's all-time backlog (`attention`): the
   // inventory counts only include items created inside the selected range, so they would hide an
@@ -119,23 +123,25 @@ export function OverviewTab({ stats, range, loading }: { stats: any; range: stri
               title={range === 'all' ? 'Total users' : 'New users'}
               value={fmtFull(o?.totalUsers, 0)}
               sub={`${pct(o?.verifiedUsers ?? 0, o?.totalUsers ?? 0)} verified · ${fmtFull(o?.verifiedUsers, 0)}`}
+              hint={range === 'all' ? 'All registered accounts' : `Accounts created in the window: ${windowLabel}`}
               icon={Users}
               accent="text-indigo-500"
               tint="bg-indigo-500/10"
             />
             <KpiCard
               title="Active users"
-              value={fmtFull(o?.activeUsers30d, 0)}
-              sub={`${fmtFull(o?.activeBreakdown?.registered, 0)} registered · ${fmtFull(o?.activeBreakdown?.guests, 0)} guests`}
+              value={fmtFull(activeUsers, 0)}
+              sub={`${fmtFull(o?.activeBreakdown?.registered, 0)} registered · ${fmtFull(o?.activeBreakdown?.guests, 0)} guests${guestsApprox ? ' (approx.)' : ''}`}
               icon={Activity}
               accent="text-sky-500"
               tint="bg-sky-500/10"
-              hint="Users who logged in or transacted, plus unique anonymous visitors"
+              hint={`${windowLabel}. Users who logged in or transacted, plus unique anonymous visitors${guestsApprox ? ` (approx.: ${o.activeBreakdown.guestsNote})` : ''}`}
             />
             <KpiCard
               title="Coins purchased"
-              value={<><span title={fmtFull(o?.gmv30d, 2)}>{fmtCompact(o?.gmv30d)}</span><Coin className="h-4 w-4" /></>}
-              sub="Money in · completed orders"
+              value={<><span title={fmtFull(gmv, 2)}>{fmtCompact(gmv)}</span><Coin className="h-4 w-4" /></>}
+              sub="Coins bought · completed orders"
+              hint={windowLabel}
               icon={Wallet}
               accent="text-emerald-500"
               tint="bg-emerald-500/10"
@@ -143,16 +149,17 @@ export function OverviewTab({ stats, range, loading }: { stats: any; range: stri
             <KpiCard
               title="Creator payouts"
               value={<><span title={fmtFull(o?.totalWithdrawn, 2)}>{fmtCompact(o?.totalWithdrawn)}</span><Coin className="h-4 w-4" /></>}
-              sub="Paid out · completed requests"
+              sub="Coins paid out · completed requests"
+              hint={windowLabel}
               icon={Landmark}
               accent="text-orange-500"
               tint="bg-orange-500/10"
-              href="/dashboard/analytics/admin/view/payouts"
+              href={`/dashboard/analytics/admin/view/payouts?${query}`}
             />
             <KpiCard
               title="Wallet liability"
               value={<><span title={fmtFull(o?.systemLiability, 2)}>{fmtCompact(o?.systemLiability)}</span><Coin className="h-4 w-4" /></>}
-              sub="Coins users currently hold"
+              sub="Coins users hold right now (not window-based)"
               icon={Wallet}
               accent="text-rose-500"
               tint="bg-rose-500/10"
@@ -162,6 +169,7 @@ export function OverviewTab({ stats, range, loading }: { stats: any; range: stri
               title="Platform actions"
               value={fmtCompact(o?.platformActions)}
               sub="Generations + purchases"
+              hint={windowLabel}
               icon={Zap}
               accent="text-violet-500"
               tint="bg-violet-500/10"
@@ -175,7 +183,7 @@ export function OverviewTab({ stats, range, loading }: { stats: any; range: stri
         <Panel
           className="lg:col-span-2"
           title="Platform trend"
-          description={`${rangeLabel(range)} · ${trends.data?.granularity === 'month' ? 'monthly' : 'daily'}`}
+          description={`${windowLabel} · ${trends.data?.granularity === 'month' ? 'monthly' : 'daily'} buckets`}
           icon={LineChart}
           iconClass="text-emerald-500"
           right={
@@ -202,13 +210,16 @@ export function OverviewTab({ stats, range, loading }: { stats: any; range: stri
             <TrendChart
               points={trends.data?.points}
               granularity={trends.data?.granularity ?? 'day'}
-              series={[{ key: m.id, label: m.label, color: m.color }]}
+              series={[{ key: m.id, label: m.label, color: m.color, digits: m.digits }]}
+              from={trends.data?.window?.from}
+              to={trends.data?.window?.to}
+              dim={trends.isPlaceholderData}
               height={340}
             />
           )}
         </Panel>
 
-        <Panel title="Needs attention" description={backlog ? 'Waiting on a moderator · all time' : 'Waiting on a moderator · this period'} icon={AlertTriangle} iconClass="text-amber-500" bodyClassName="p-0">
+        <Panel title="Needs attention" description={backlog ? 'Waiting on a moderator · all time (not window-based)' : `Waiting on a moderator · created in ${windowLabel}`} icon={AlertTriangle} iconClass="text-amber-500" bodyClassName="p-0">
           {loading ? (
             <div className="h-48 animate-pulse bg-muted/40" />
           ) : attention.length === 0 && openInquiries === 0 ? (
@@ -230,7 +241,7 @@ export function OverviewTab({ stats, range, loading }: { stats: any; range: stri
               {openInquiries > 0 && (
                 <li>
                   <Link
-                    href="/dashboard/analytics/admin/view/contact-queries"
+                    href={`/dashboard/analytics/admin/view/contact-queries?${query}`}
                     className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-muted/40"
                   >
                     <span className="flex items-center gap-2 text-sm">
@@ -252,13 +263,13 @@ export function OverviewTab({ stats, range, loading }: { stats: any; range: stri
         <Panel
           className="lg:col-span-2"
           title="Content inventory health"
-          description="Approved vs pending vs rejected, per content type"
+          description={`Items created in the window · ${windowLabel}`}
           icon={Layers}
           iconClass="text-purple-500"
         >
           {loading ? <div className="h-[340px] animate-pulse rounded-lg bg-muted/50" /> : <StatusStackedBars rows={inventoryRows(stats?.inventory)} />}
         </Panel>
-        <Panel title="Activity by channel" description={rangeLabel(range)} icon={Activity} iconClass="text-sky-500">
+        <Panel title="Activity by channel" description={windowLabel} icon={Activity} iconClass="text-sky-500">
           {loading ? <div className="h-[220px] animate-pulse rounded-lg bg-muted/50" /> : <ColumnChart data={trafficData} height={300} />}
         </Panel>
       </div>
@@ -273,13 +284,13 @@ export function OverviewTab({ stats, range, loading }: { stats: any; range: stri
           </>
         ) : (
           <>
-            <Panel title="Top creators" description="By earnings" icon={Trophy} iconClass="text-purple-500" action={{ href: `/dashboard/analytics/admin/view/top-creators?range=${range}` }} bodyClassName="p-0">
+            <Panel title="Top creators" description={`Coins earned · ${windowLabel}`} icon={Trophy} iconClass="text-purple-500" action={{ href: `/dashboard/analytics/admin/view/top-creators?${query}` }} bodyClassName="p-0">
               <RankList items={lb?.topCreators} accent="#a855f7" prefix="+" coin linkFor={userLink} />
             </Panel>
-            <Panel title="Top purchasers" description="By coins purchased" icon={Wallet} iconClass="text-emerald-500" action={{ href: `/dashboard/analytics/admin/view/top-purchasers?range=${range}` }} bodyClassName="p-0">
+            <Panel title="Top purchasers" description={`Coins purchased · ${windowLabel}`} icon={Wallet} iconClass="text-emerald-500" action={{ href: `/dashboard/analytics/admin/view/top-purchasers?${query}` }} bodyClassName="p-0">
               <RankList items={lb?.topPurchasers} accent="#22c55e" prefix="+" coin linkFor={userLink} />
             </Panel>
-            <Panel title="Top apps" description="By runs" icon={Zap} iconClass="text-blue-500" action={{ href: `/dashboard/analytics/admin/view/top-apps?range=${range}` }} bodyClassName="p-0">
+            <Panel title="Top apps" description={`By runs · ${windowLabel}`} icon={Zap} iconClass="text-blue-500" action={{ href: `/dashboard/analytics/admin/view/top-apps?${query}` }} bodyClassName="p-0">
               <RankList
                 items={lb?.topApps?.map((a: any) => ({
                   id: a.id,

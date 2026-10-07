@@ -8,7 +8,7 @@ import { FinancePieChart } from './FinancePieChart'
 import { TransactionsTable } from './TransactionsTable'
 import { ExportTransactionsButton } from './ExportTransactionsButton'
 import { CreatorPerformance } from './CreatorPerformance'
-import { useAnalyticsStats } from '@/app/hooks/use-analytics'
+import { useAnalyticsFilter, useAnalyticsStats } from '@/app/hooks/use-analytics'
 import TopHeader from "@/components/ui/topheader"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Sparkles, ShieldAlert, PieChart, Calendar, Activity } from "lucide-react"
@@ -18,8 +18,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { OrderHistoryTable } from './OrderHistoryTable'
 
 export default function AnalyticsView({ user }: { user: any }) {
-  const [dateRange, setDateRange] = useState<'7d' | '30d' | '60d' | '90d' | '180d' | '365d' | 'all'>('30d')
-  
+  // The date range lives in the URL (?range=&from=&to=&tz=) and is shared with the admin portal.
+  // The creator overview only supports these presets; anything else (custom, 24h...) shows 30d.
+  const filter = useAnalyticsFilter()
+  type CreatorRange = '7d' | '30d' | '60d' | '90d' | '180d' | '365d' | 'all'
+  const dateRange: CreatorRange = (['7d', '30d', '90d', '365d', 'all'] as readonly string[]).includes(filter.range) ? (filter.range as CreatorRange) : '30d'
+  const setDateRange = (v: string) => filter.setFilter({ range: v })
+
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname() // Need to import this
@@ -73,7 +78,8 @@ export default function AnalyticsView({ user }: { user: any }) {
                 </p>
             </div>
             <div className="flex items-center gap-2 self-start md:self-center">
-                 <Select value={dateRange} onValueChange={(v: any) => setDateRange(v)}>
+                 {activeTab === 'overview' && (
+                 <Select value={dateRange} onValueChange={(v: string) => setDateRange(v)}>
                     <SelectTrigger className="w-[160px]">
                         <Calendar className="w-4 h-4 mr-2" />
                         <SelectValue placeholder="Select Range" />
@@ -86,18 +92,23 @@ export default function AnalyticsView({ user }: { user: any }) {
                         <SelectItem value="all">All Time</SelectItem>
                     </SelectContent>
                  </Select>
-                 <ExportTransactionsButton 
-                    dateRange={dateRange} 
-                    userId={user?.id} 
-                    isAdminExport={activeTab === 'admin'} 
-                 />
+                 )}
+                 {/* The admin portal has its own range/timezone control and export (AdminAnalyticsView). */}
+                 {activeTab !== 'admin' && (
+                   <ExportTransactionsButton 
+                      dateRange={dateRange} 
+                      userId={user?.id} 
+                      isAdminExport={false} 
+                   />
+                 )}
             </div>
         </div>
 
         <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full space-y-6">
             {user?.role === 'admin' && (
+            <div className="flex flex-col gap-2 border-b border-border/40 md:flex-row md:items-center md:justify-between">
             <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-                <TabsList className="bg-transparent p-0 w-inline-flex min-w-full md:min-w-0 justify-start border-b border-border/40 rounded-none h-auto">
+                <TabsList className="bg-transparent p-0 w-inline-flex min-w-full md:min-w-0 justify-start rounded-none h-auto">
                     <TabsTrigger 
                         value="overview" 
                         className="flex items-center gap-2 px-4 py-3 md:px-6 min-w-[120px] justify-center rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none transition-none"
@@ -120,6 +131,9 @@ export default function AnalyticsView({ user }: { user: any }) {
                         System Health
                     </TabsTrigger>
                 </TabsList>
+            </div>
+            {/* Admin Portal puts its "View all analytics" / "Notify User" actions here (see AdminAnalyticsView). */}
+            <div id="admin-portal-actions" className="flex flex-wrap items-center gap-2 pb-2 md:pb-0" />
             </div>
             )}
 
@@ -165,7 +179,7 @@ export default function AnalyticsView({ user }: { user: any }) {
             {/* ADMIN PORTAL CONTENT */}
             {user?.role === 'admin' && (
                 <TabsContent value="admin" className="space-y-6 outline-none">
-                    <AdminAnalyticsView dateRange={dateRange} />
+                    <AdminAnalyticsView />
                 </TabsContent>
             )}
 

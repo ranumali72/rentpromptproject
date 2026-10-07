@@ -14,7 +14,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { EmptyState, fmtCompact, fmtFull, PALETTE, STATUS_COLORS } from './ui'
+import { cn } from '@/lib/utils'
+import { EmptyState, fmtCompact, fmtFull, PALETTE, percentShares, STATUS_COLORS } from './ui'
 
 const AXIS = { fontSize: 11, fill: 'hsl(var(--muted-foreground))' }
 const GRID = 'hsl(var(--border))'
@@ -42,6 +43,60 @@ export interface TrendSeries {
   key: string
   label: string
   color: string
+  /** Decimals in the tooltip: 0 for counts (default), 2 for coins. */
+  digits?: number
+}
+
+const dayMs = (d: string) => Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)))
+const dayStr = (ms: number) => new Date(ms).toISOString().slice(0, 10)
+
+/**
+ * Fills buckets the server left out with zeros, so a quiet day shows as 0 rather than the line
+ * skipping across it. Uses the window's from/to when known, else the span of the points.
+ */
+export function zeroFill(
+  points: Record<string, any>[] | undefined,
+  granularity: 'day' | 'month',
+  keys: string[],
+  from?: string | null,
+  to?: string | null,
+): Record<string, any>[] {
+  const pts = points ?? []
+  if (pts.length === 0 && !(from && to)) return pts
+  const byDate = new Map(pts.map((p) => [String(p.date), p]))
+  const blank = (date: string) => ({ date, ...Object.fromEntries(keys.map((k) => [k, 0])) })
+  const dates = pts.map((p) => String(p.date)).sort()
+  const isDayStr = (v?: string | null): v is string => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v)
+  // The server already returns its full (possibly 36-month-capped) series, so its first key is the
+  // authoritative start: never re-pad months it dropped. `from` only matters when there are no points.
+  const first = (dates.length ? dates[0] : isDayStr(from) ? from : undefined) as string
+  const last = (isDayStr(to) ? to : dates[dates.length - 1]) as string
+  if (!first || !last) return pts
+  const out: Record<string, any>[] = []
+  if (granularity === 'day') {
+    const start = dayMs(first.slice(0, 10))
+    const end = dayMs(last.slice(0, 10))
+    if (end < start || (end - start) / 86_400_000 > 800) return pts
+    for (let t = start; t <= end; t += 86_400_000) {
+      const d = dayStr(t)
+      out.push(byDate.get(d) ?? blank(d))
+    }
+    return out
+  }
+  let y = Number(first.slice(0, 4))
+  let m = Number(first.slice(5, 7))
+  const endKey = last.slice(0, 7)
+  for (let i = 0; i < 400; i++) {
+    const key = `${y}-${String(m).padStart(2, '0')}`
+    if (key > endKey) break
+    out.push(byDate.get(key) ?? blank(key))
+    m += 1
+    if (m > 12) {
+      m = 1
+      y += 1
+    }
+  }
+  return out.length ? out : pts
 }
 
 const tickLabel = (date: string, granularity: 'day' | 'month') => {
@@ -56,17 +111,32 @@ export function TrendChart({
   granularity,
   series,
   height = 260,
+  from,
+  to,
+  dim = false,
 }: {
   points?: Record<string, any>[]
   granularity: 'day' | 'month'
   series: TrendSeries[]
   height?: number
+  /** The server window, used to zero-fill days with no activity. */
+  from?: string | null
+  to?: string | null
+  /** True while a different window is loading (placeholder data on screen). */
+  dim?: boolean
 }) {
-  if (!points || points.length === 0) return <EmptyState text="No activity in this period" className="h-[200px]" />
+  const data = zeroFill(
+    points,
+    granularity,
+    series.map((s) => s.key),
+    from,
+    to,
+  )
+  if (data.length === 0) return <EmptyState text="No activity in this period" className="h-[200px]" />
   return (
-    <div style={{ height }} className="w-full">
+    <div style={{ height }} className={dim ? 'w-full opacity-60 transition-opacity' : 'w-full transition-opacity'}>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={points} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+        <AreaChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
           <defs>
             {series.map((s) => (
               <linearGradient key={s.key} id={`trend-${s.key}`} x1="0" y1="0" x2="0" y2="1">
@@ -93,7 +163,7 @@ export function TrendChart({
                   title={tickLabel(String(label), granularity)}
                   rows={payload.map((p: any) => ({
                     label: p.name,
-                    value: fmtFull(p.value, 2),
+                    value: fmtFull(p.value, series.find((s) => s.key === p.dataKey)?.digits ?? 0),
                     color: p.color,
                   }))}
                 />
@@ -103,7 +173,7 @@ export function TrendChart({
           {series.map((s) => (
             <Area
               key={s.key}
-              type="monotone"
+              type="linear"
               dataKey={s.key}
               name={s.label}
               stroke={s.color}
@@ -132,17 +202,20 @@ export function DonutChart({
   centerValue,
   centerLabel,
   height = 220,
+  stacked = false,
 }: {
   data: Slice[]
   centerValue?: string
   centerLabel?: string
   height?: number
+  /** Legend below the ring instead of beside it, for narrow panels where beside would truncate the names. */
+  stacked?: boolean
 }) {
   const rows = data.filter((d) => d.value > 0).map((d, i) => ({ ...d, color: d.color ?? PALETTE[i % PALETTE.length] }))
-  const total = rows.reduce((a, r) => a + r.value, 0)
+  const shares = percentShares(rows.map((r) => r.value))
   if (rows.length === 0) return <EmptyState text="No data for this period" className="h-[200px]" />
   return (
-    <div className="flex flex-col items-center gap-3 sm:flex-row">
+    <div className={cn('flex flex-col items-center gap-3', !stacked && 'sm:flex-row')}>
       <div className="relative shrink-0" style={{ height, width: height }}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -158,7 +231,7 @@ export function DonutChart({
                     rows={[
                       {
                         label: payload[0].name,
-                        value: `${fmtFull(payload[0].value, 2)} (${Math.round((payload[0].value / total) * 100)}%)`,
+                        value: `${fmtFull(payload[0].value, 0)} (${shares[rows.findIndex((r) => r.name === payload[0].name)] ?? 0}%)`,
                         color: payload[0].payload.color,
                       },
                     ]}
@@ -176,7 +249,7 @@ export function DonutChart({
         )}
       </div>
       <ul className="w-full min-w-0 flex-1 space-y-1.5 text-sm">
-        {rows.map((r) => (
+        {rows.map((r, i) => (
           <li key={r.name} className="flex items-center justify-between gap-3">
             <span className="flex min-w-0 items-center gap-2">
               <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: r.color }} />
@@ -186,7 +259,7 @@ export function DonutChart({
             </span>
             <span className="shrink-0 font-semibold tabular-nums">
               {fmtCompact(r.value)}
-              <span className="ml-1.5 text-[11px] font-normal text-muted-foreground">{Math.round((r.value / total) * 100)}%</span>
+              <span className="ml-1.5 text-[11px] font-normal text-muted-foreground">{shares[i]}%</span>
             </span>
           </li>
         ))}
@@ -202,11 +275,14 @@ export function HBarChart({
   color = '#6366f1',
   valueLabel = 'Value',
   height,
+  digits = 0,
 }: {
   data: { name: string; value: number }[]
   color?: string
   valueLabel?: string
   height?: number
+  /** Tooltip decimals: 0 for counts, 2 for coins. */
+  digits?: number
 }) {
   if (!data || data.length === 0) return <EmptyState className="h-[160px]" />
   const h = height ?? Math.max(160, data.length * 34 + 16)
@@ -221,7 +297,7 @@ export function HBarChart({
             cursor={{ fill: 'hsl(var(--muted) / 0.5)' }}
             content={({ active, payload }: any) =>
               active && payload?.length ? (
-                <TooltipBox title={payload[0].payload.name} rows={[{ label: valueLabel, value: fmtFull(payload[0].value, 2), color }]} />
+                <TooltipBox title={payload[0].payload.name} rows={[{ label: valueLabel, value: fmtFull(payload[0].value, digits), color }]} />
               ) : null
             }
           />
