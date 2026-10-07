@@ -41,17 +41,17 @@ function Calendar({
         ),
         caption_label: cn("text-sm font-medium", defaultClassNames.caption_label),
         nav: cn(
-          "absolute inset-x-0 top-0 flex h-7 items-center",
+          "pointer-events-none absolute inset-x-0 top-0 z-10 flex h-7 items-center",
           defaultClassNames.nav
         ),
         button_previous: cn(
           buttonVariants({ variant: "outline" }),
-          "absolute left-1 h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100",
+          "pointer-events-auto absolute left-1 h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100",
           defaultClassNames.button_previous
         ),
         button_next: cn(
           buttonVariants({ variant: "outline" }),
-          "absolute right-1 h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100",
+          "pointer-events-auto absolute right-1 h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100",
           defaultClassNames.button_next
         ),
         month_grid: cn("w-full border-collapse space-y-1", defaultClassNames.month_grid),

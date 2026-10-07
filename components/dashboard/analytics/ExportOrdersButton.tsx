@@ -2,12 +2,15 @@
 
 import { Button } from '@/components/ui/button'
 import { Download, Loader2 } from 'lucide-react'
-import { saveAs } from 'file-saver'
 import axios from 'axios'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { useWindowParams, dayInTz, dateTimeInTz, fetchAllPages } from '@/app/hooks/use-analytics'
+import { downloadCsv, toCsv, type CsvValue } from '@/lib/csv'
 
-export const ExportOrdersButton = ({ dateRange, isAdmin = false }: { dateRange: string, isAdmin?: boolean }) => {
+export const ExportOrdersButton = ({ dateRange = 'all', isAdmin = false }: { dateRange?: string, isAdmin?: boolean }) => {
+    // Admin export follows the shared analytics window; creator export keeps its own dateRange preset.
+    const w = useWindowParams()
     const [isExporting, setIsExporting] = useState(false)
 
     const handleExport = async () => {
@@ -17,7 +20,7 @@ export const ExportOrdersButton = ({ dateRange, isAdmin = false }: { dateRange: 
             let startDate: Date | null = null
             const now = new Date()
 
-            if (dateRange && dateRange !== 'all') {
+            if (!isAdmin && dateRange && dateRange !== 'all') {
                  startDate = new Date()
                  const days = parseInt(dateRange.replace('d', ''))
                  if (!isNaN(days)) {
@@ -32,16 +35,19 @@ export const ExportOrdersButton = ({ dateRange, isAdmin = false }: { dateRange: 
             
             let query = `${baseEndpoint}?limit=1000&sort=-createdAt`
 
-            if (startDate) {
+            if (isAdmin) {
+                query += `&${new URLSearchParams(w as Record<string, string>).toString()}`
+            } else if (startDate) {
                 query += `&where[createdAt][greater_than_equal]=${startDate.toISOString()}`
             }
 
-            // Fetch orders
-            const response = await axios.get(query, { 
-                withCredentials: true 
-            })
-            
-            const orders = response.data.docs
+            // Fetch every page (the server caps page size), so the export is complete.
+            const all = await fetchAllPages(
+                async (page) => (await axios.get(`${query}&page=${page}`, { withCredentials: true })).data,
+                (res) => res?.docs,
+                (res) => !!res?.hasNextPage,
+            )
+            const orders = all.docs
 
             if (!orders || orders.length === 0) {
                 toast.error("No orders found to export.")
@@ -49,52 +55,22 @@ export const ExportOrdersButton = ({ dateRange, isAdmin = false }: { dateRange: 
                 return
             }
 
-            // CSV Header - include Email for admin export
-            let csvContent = isAdmin 
-                ? "Date,User Email,Username,Order ID,Joules,Amount,Method,Status\n"
-                : "Date,Order ID,Joules,Amount,Method,Status\n"
-
-            orders.forEach((order: any) => {
-                let dateStr = 'N/A'
-                try {
-                    if (order.createdAt) {
-                        const d = new Date(order.createdAt)
-                        if (!isNaN(d.getTime())) {
-                            // Format: YYYY-MM-DD HH:mm:ss (Local Time)
-                             dateStr = d.getFullYear() + '-' +
-                                String(d.getMonth() + 1).padStart(2, '0') + '-' +
-                                String(d.getDate()).padStart(2, '0') + ' ' +
-                                String(d.getHours()).padStart(2, '0') + ':' +
-                                String(d.getMinutes()).padStart(2, '0') + ':' +
-                                String(d.getSeconds()).padStart(2, '0')
-                        }
-                    }
-                } catch (e) {
-                    console.error('Date parsing error', e)
-                }
-
-                const id = order.id
-                const joules = order.totalCoins || 0
-                const amount = order.total || 0
-                const method = order.paymentMethod || 'N/A'
-                const status = order.status || 'pending'
-                const userEmail = order.userEmail || 'N/A'
-                const userName = order.userName || 'N/A'
-
-                // Standard CSV format - include email for admin export
-                if (isAdmin) {
-                    csvContent += `${dateStr},"${userEmail}","${userName}",${id},${joules},${amount},${method},${status}\n`
-                } else {
-                    csvContent += `${dateStr},${id},${joules},${amount},${method},${status}\n`
-                }
+            const headers = isAdmin
+                ? ['Date', 'User Email', 'Username', 'Order ID', 'Joules', 'Amount', 'Method', 'Status']
+                : ['Date', 'Order ID', 'Joules', 'Amount', 'Method', 'Status']
+            const rows: CsvValue[][] = orders.map((order: any) => {
+                // Format: YYYY-MM-DD HH:mm:ss in the selected analytics timezone
+                const dateStr = (order.createdAt && dateTimeInTz(order.createdAt, w.tz)) || 'N/A'
+                const common: CsvValue[] = [order.id, order.totalCoins || 0, order.total || 0, order.paymentMethod || 'N/A', order.status || 'pending']
+                return isAdmin
+                    ? [dateStr, order.userEmail || 'N/A', order.userName || 'N/A', ...common]
+                    : [dateStr, ...common]
             })
 
-            const fileName = `my_orders_${new Date().toISOString().split('T')[0]}.csv`
-            
-            // Add BOM for Excel UTF-8 support
-            const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8" })
-            saveAs(blob, fileName)
-            toast.success("Orders exported successfully")
+            const windowTag = isAdmin && w.range === 'custom' && w.from && w.to ? `${w.from}_to_${w.to}` : isAdmin ? w.range : dateRange
+            downloadCsv(`${isAdmin ? 'orders' : 'my_orders'}_${windowTag}_${dayInTz(new Date(), w.tz)}.csv`, toCsv(headers, rows))
+            if (all.capped) toast.warning('Export stopped at the 500-page safety limit, so it may be incomplete. Narrow the date range and export again.')
+            else toast.success("Orders exported successfully")
 
         } catch (error) {
             console.error(error)

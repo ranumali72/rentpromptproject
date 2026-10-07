@@ -1,19 +1,20 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Link from 'next/link'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useQueryClient } from '@tanstack/react-query'
+import { useIsFetching, useQueryClient, type Query } from '@tanstack/react-query'
 import { Activity, ArrowRight, Boxes, LayoutDashboard, Loader2, RefreshCw, Settings2, Swords, TrendingUp, Users } from 'lucide-react'
-import { useAdminStats } from '@/app/hooks/use-analytics'
+import { requestAdminStatsRefresh, tzAbbr, useAdminStats, useAnalyticsFilter, useUrlParams, windowParams, windowText } from '@/app/hooks/use-analytics'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { NotifyUserModal } from './NotifyUserModal'
+import { AdminExport } from './admin/AdminExport'
+import { DateRangeControl } from './admin/DateRangeControl'
 import { CommunityTab } from './admin/tabs/CommunityTab'
 import { ContentTab } from './admin/tabs/ContentTab'
 import { GrowthTab } from './admin/tabs/GrowthTab'
 import { OperationsTab } from './admin/tabs/OperationsTab'
 import { OverviewTab } from './admin/tabs/OverviewTab'
 import { RevenueTab } from './admin/tabs/RevenueTab'
-import { rangeLabel } from './admin/ui'
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -27,16 +28,33 @@ const SECTIONS = [
 type SectionId = (typeof SECTIONS)[number]['id']
 const isSection = (v: string | null): v is SectionId => SECTIONS.some((s) => s.id === v)
 
-export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
-  const range = dateRange || 'all'
-  const { data: stats, isPending: isLoading, isFetching, isPlaceholderData, error, refetch, dataUpdatedAt } = useAdminStats(range)
+/** Every react-query key that belongs to the admin analytics page (refresh + spinner cover all of them). */
+const isAdminAnalyticsQuery = (q: Query) => {
+  const k = q.queryKey[0]
+  return typeof k === 'string' && (k.startsWith('admin') || k === 'analytics-list')
+}
+
+/** "14:05 IST" — the server's generation time shown in the selected timezone. */
+const updatedLabel = (iso: string | number, tz: string) => {
+  try {
+    const t = new Intl.DateTimeFormat(undefined, { timeZone: tz, hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
+    return `${t} ${tzAbbr(tz, iso)}`
+  } catch {
+    return String(iso)
+  }
+}
+
+export const AdminAnalyticsView = () => {
+  const filter = useAnalyticsFilter()
+  const { range, from, to, tz } = filter
+  const { data: stats, isPending: isLoading, isPlaceholderData, error, dataUpdatedAt } = useAdminStats()
   const queryClient = useQueryClient()
+  // Spinner covers every admin query (trends, coupons, consent, announcements, lists), not just the stats call.
+  const fetchingCount = useIsFetching({ predicate: isAdminAnalyticsQuery })
 
   // Section lives in the URL (?section=revenue) so it survives refresh and can be shared.
-  const router = useRouter()
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
-  const urlSection = searchParams.get('section')
+  const { params: searchParams, setParams } = useUrlParams()
+  const urlSection = searchParams?.get('section') ?? null
   const [section, setSection] = useState<SectionId>(isSection(urlSection) ? urlSection : 'overview')
 
   // Browser back/forward changes the URL without going through changeSection: follow it
@@ -50,21 +68,27 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
   const changeSection = (next: string) => {
     if (!isSection(next)) return
     setSection(next)
-    const params = new URLSearchParams(searchParams.toString())
-    params.set('section', next)
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false })
+    setParams({ section: next })
   }
+
+  // "View all analytics" / "Notify User" render into the portal tab row of the page that hosts this view
+  // (opposite the Creator / Admin / System Health tabs); inline when there is no such slot.
+  const [actionsSlot, setActionsSlot] = useState<HTMLElement | null | undefined>(undefined)
+  useEffect(() => setActionsSlot(document.getElementById('admin-portal-actions')), [])
 
   const [replyOpen, setReplyOpen] = useState(false)
   const [selectedContact, setSelectedContact] = useState<any>(null)
 
   const refreshAll = () => {
-    refetch()
-    queryClient.invalidateQueries({ queryKey: ['admin-trends'] })
-    queryClient.invalidateQueries({ queryKey: ['admin-coupons-preview'] })
-    queryClient.invalidateQueries({ queryKey: ['admin-top-hunters'] })
-    queryClient.invalidateQueries({ queryKey: ['admin-consent-stats'] })
+    requestAdminStatsRefresh() // the stats request (once) bypasses the server cache
+    queryClient.invalidateQueries({ predicate: isAdminAnalyticsQuery })
   }
+
+  // Everything below describes the window the server actually answered for.
+  const windowLabel = windowText({ range, from, to, tz }, stats?.window)
+  // Panels and cards say only the dates: the header above states the zone once.
+  const panelLabel = windowText({ range, from, to, tz }, stats?.window, { zone: false })
+  const query = useMemo(() => new URLSearchParams(windowParams({ range, from, to, tz })).toString(), [range, from, to, tz])
 
   if (error) {
     return (
@@ -74,41 +98,52 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
     )
   }
 
-  const common = { stats, range, loading: isLoading }
+  const portalActions = (
+    <>
+      <Link
+        href={`/dashboard/analytics/admin/view/top-apps?${query}`}
+        className="inline-flex h-9 items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 px-3 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
+      >
+        <ArrowRight className="h-4 w-4" />
+        View all analytics
+      </Link>
+      <NotifyUserModal />
+    </>
+  )
+
+  const common = { stats, range, loading: isLoading, windowLabel: panelLabel, tz, query }
+  const refreshing = fetchingCount > 0
+  const generatedAt: string | number | null = stats?.generatedAt ?? (dataUpdatedAt > 0 ? dataUpdatedAt : null)
 
   return (
     <div className="space-y-5 pb-10">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
-        <div>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <div className="min-w-0">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <Activity className="h-5 w-5 text-primary" /> Admin analytics
           </h2>
-          <p className="text-sm text-muted-foreground">
-            {rangeLabel(range)}
-            {dataUpdatedAt > 0 && <> · updated {new Date(dataUpdatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</>}
+          <p className="text-sm text-muted-foreground" suppressHydrationWarning>
+            {windowLabel}
+            {generatedAt && <> · updated {updatedLabel(generatedAt, tz)}</>}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+          <DateRangeControl window={stats?.window} showWindow={false} />
           <button
             onClick={refreshAll}
-            disabled={isFetching}
-            className="inline-flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm font-medium transition-colors hover:bg-muted disabled:opacity-60"
+            disabled={refreshing}
+            className="inline-flex h-9 items-center gap-2 rounded-lg border bg-card px-3 text-sm font-medium transition-colors hover:bg-muted disabled:opacity-60"
             title="Reload all admin analytics"
           >
-            {isFetching ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+            {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             Refresh
           </button>
-          <Link
-            href="/dashboard/analytics/admin/view/top-apps"
-            className="inline-flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
-          >
-            <ArrowRight className="h-4 w-4" />
-            View all analytics
-          </Link>
-          <NotifyUserModal />
+          <AdminExport range={range} from={from} to={to} tz={tz} section={section} />
+          {actionsSlot === null && portalActions}
         </div>
       </div>
+      {actionsSlot ? createPortal(portalActions, actionsSlot) : null}
 
       {/* Section navigation */}
       <Tabs value={section} onValueChange={changeSection} className="w-full">
@@ -127,7 +162,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
           </TabsList>
         </div>
 
-        {/* Dim (not blank) the page while a different range is loading in the background. */}
+        {/* Dim (not blank) the page while a different window is loading in the background. */}
         <div className={isPlaceholderData ? 'pointer-events-none opacity-60 transition-opacity' : 'transition-opacity'}>
           {/* Inactive tabs are unmounted, so each section only fetches its own extra data when opened. */}
           <TabsContent value="overview" className="mt-5 outline-none animate-in fade-in-50 duration-300">
@@ -161,7 +196,7 @@ export const AdminAnalyticsView = ({ dateRange }: { dateRange?: string }) => {
         isOpen={replyOpen}
         onClose={() => setReplyOpen(false)}
         defaultEmail={selectedContact?.email}
-        onSent={() => refetch()}
+        onSent={() => queryClient.invalidateQueries({ queryKey: ['admin-stats'] })}
         replyContext={
           selectedContact
             ? {

@@ -24,7 +24,10 @@ import {
 } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useAnalyticsList } from '@/app/hooks/use-analytics'
+import { toast } from 'sonner'
+import { dayInTz, fetchAllPages, useAnalyticsFilter, useAnalyticsList, useWindowParams, windowText } from '@/app/hooks/use-analytics'
+import { downloadCsv, toCsv } from '@/lib/csv'
+import { DateRangeControl } from './admin/DateRangeControl'
 import { AdminOrdersTable } from './AdminOrdersTable'
 import { AdminPayoutsTable } from './AdminPayoutsTable'
 import { SearchAnalyticsTable } from './SearchAnalyticsTable'
@@ -34,12 +37,22 @@ import { ExportOrdersButton } from './ExportOrdersButton'
 import { NotifyUserModal } from './NotifyUserModal'
 import { AdminReferralTable } from './AdminReferralTable'
 import { AnnouncementAnalyticsView, AnnouncementExportButton } from './announcements/AnnouncementAnalyticsView'
+import { EmailCampaignAnalyticsView, EmailCampaignExportButton } from './email-campaigns/EmailCampaignAnalyticsView'
+import { EmailAgentAnalyticsView, EmailAgentExportButton } from './email-agent/EmailAgentAnalyticsView'
 import { Flame, UserRound } from 'lucide-react'
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'
 const CLOUDFLARE_URL = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || ''
 
 function toNum(v: unknown): number { return typeof v === 'number' ? v : Number(v || 0) }
+
+/** Query string for the shared window (range / from / to / tz) every admin endpoint understands. */
+const winQs = (w: Record<string, string | undefined>): string =>
+  new URLSearchParams(Object.entries(w).filter((e): e is [string, string] => !!e[1])).toString()
+
+/** Filename-safe label for the window: "30d" or "2026-10-05_to_2026-10-06". */
+const windowSlug = (w: { range: string; from?: string; to?: string }): string =>
+  w.range === 'custom' && w.from && w.to ? `${w.from}_to_${w.to}` : w.range
 
 function normalizeGamePlayer(raw: any, isGuest: boolean) {
   return {
@@ -71,13 +84,13 @@ const GAME_RANK_ORDER: Record<string, number> = {
   beginner: 1, explorer: 2, creator: 3, artist: 4, visionary: 5, prompt_master: 6, legend: 7,
 }
 
-function GameStatsInlineView({ range, game, playerType, onPlayerTypeChange, onRowsChange }: {
-  range: string
+function GameStatsInlineView({ game, playerType, onPlayerTypeChange, onRowsChange }: {
   game: string
   playerType: GamePlayerType
   onPlayerTypeChange: (type: GamePlayerType) => void
   onRowsChange?: (rows: ReturnType<typeof normalizeGamePlayer>[]) => void
 }) {
+  const wq = winQs(useWindowParams())
   const [rows, setRows] = useState<ReturnType<typeof normalizeGamePlayer>[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
@@ -90,21 +103,35 @@ function GameStatsInlineView({ range, game, playerType, onPlayerTypeChange, onRo
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    fetch(`${BACKEND_URL}/api/game/admin-analytics?page=1&limit=200&range=${range}&game=${game}`, { credentials: 'include' })
-      .then(r => r.ok ? r.json() : {} as any)
-      .then((data: any) => {
+    // Both lists are paginated server-side, so walk every page: the table and its CSV must hold ALL
+    // players in the window, not just the first 200 of each kind.
+    const load = async () => {
+      const PAGE = 200
+      const guests: any[] = []
+      const loggedIn: any[] = []
+      let pages = 1
+      for (let page = 1; page <= pages && page <= 100; page++) {
+        const r = await fetch(`${BACKEND_URL}/api/game/admin-analytics?page=${page}&limit=${PAGE}&${wq}&game=${game}`, { credentials: 'include' })
+        if (!r.ok) throw new Error(`game stats page ${page} failed`)
+        const data = await r.json()
+        guests.push(...(Array.isArray(data?.guests?.docs) ? data.guests.docs : []))
+        loggedIn.push(...(Array.isArray(data?.loggedIn?.docs) ? data.loggedIn.docs : []))
+        pages = Math.max(data?.guests?.totalPages ?? 1, data?.loggedIn?.totalPages ?? 1)
+      }
+      return [...guests.map(r => normalizeGamePlayer(r, true)), ...loggedIn.map(r => normalizeGamePlayer(r, false))]
+        .sort((a, b) => b.totalCoins - a.totalCoins)
+    }
+    load()
+      .then((merged) => {
         if (cancelled) return
-        const guests = Array.isArray(data?.guests?.docs) ? data.guests.docs.map((r: any) => normalizeGamePlayer(r, true)) : []
-        const loggedIn = Array.isArray(data?.loggedIn?.docs) ? data.loggedIn.docs.map((r: any) => normalizeGamePlayer(r, false)) : []
-        const merged = [...guests, ...loggedIn].sort((a, b) => b.totalCoins - a.totalCoins)
         setRows(merged)
         onRowsChange?.(merged)
       })
-      .catch(() => {})
+      .catch(() => { if (!cancelled) { setRows([]); onRowsChange?.([]); toast.error('Could not load game stats. Please retry.') } })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [range, game])
+  }, [wq, game])
 
   const visibleRows = useMemo(() => {
     const byType = playerType === 'all' ? rows : rows.filter(r => playerType === 'guests' ? r.isGuest : !r.isGuest)
@@ -313,9 +340,11 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'coupons': 'coupons',
     'cookie-consents': 'cookie_consents',
     'announcements': 'announcements',
+    'email-campaigns': 'email_campaigns',
+    'email-agent': 'email_agent',
 }
 
-type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries' | 'bounties' | 'coupons' | 'cookie_consents' | 'announcements'
+type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries' | 'bounties' | 'coupons' | 'cookie_consents' | 'announcements' | 'email_campaigns' | 'email_agent'
 type SortKey = 'value' | 'name' | 'views' | 'price' | 'earnings' | 'battles'
 
 const TABS = [
@@ -342,6 +371,8 @@ const TABS = [
     { key: 'bounties', label: 'Bounties', icon: Gift, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'Platform-wide bounty analytics — bot sessions, hunters, creators and distribution' },
     { key: 'coupons', label: 'Coupons', icon: Ticket, color: 'text-pink-500', bgColor: 'bg-pink-500/10', description: 'Discount coupons — who used them, redemptions, total discount given, config and status' },
     { key: 'announcements', label: 'Announcements', icon: Megaphone, color: 'text-violet-500', bgColor: 'bg-violet-500/10', description: 'Site-wide top bars and pop-ups — views, unique reach, clicks, CTR, coupon copies, dismissals, audience and device split' },
+    { key: 'email_campaigns', label: 'Email Campaigns', icon: Mail, color: 'text-sky-500', bgColor: 'bg-sky-500/10', description: 'Admin email campaigns: emails sent, delivered, opened, clicked, bounced and unsubscribed, per-campaign results (all emails and notifications live in System Health, Delivery)' },
+    { key: 'email_agent', label: 'Email Agent', icon: Bot, color: 'text-indigo-500', bgColor: 'bg-indigo-500/10', description: 'AI email agent: every run, tokens used and cost in rupees, proposals and the drafts they became, results of its campaigns and a health checklist' },
     { key: 'cookie_consents', label: 'Cookie Consent', icon: Cookie, color: 'text-amber-500', bgColor: 'bg-amber-500/10', description: 'Every visitor decision on the cookie banner — action, categories, page, and whether they were logged in' },
 ]
 
@@ -773,9 +804,9 @@ function useInView() {
   return { ref, inView }
 }
 
-function fmt(date: string | null): string {
+function fmt(date: string | null, tz: string): string {
   if (!date) return '—'
-  try { return new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) }
+  try { return new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: tz }) }
   catch { return '—' }
 }
 
@@ -805,7 +836,10 @@ function StatusBadge({ status, effectiveStatus }: { status: string; effectiveSta
   )
 }
 
-function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { range: string, subTab: any, setSubTab: any, onHasDataChange?: (hasData: boolean) => void }) {
+function BountyAdminInlineView({ subTab, setSubTab, onHasDataChange }: { subTab: any, setSubTab: any, onHasDataChange?: (hasData: boolean) => void }) {
+  const win = useWindowParams()
+  const wq = winQs(win)
+  const { tz } = win
   // Use independent accumulated states for infinite scroll
   const [accumulatedListings, setAccumulatedListings] = useState<any[]>([])
   const [accumulatedHunters, setAccumulatedHunters] = useState<any[]>([])
@@ -834,7 +868,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
     setAccumulatedGuests([])
     setAccumulatedLoggedIn([])
     setRawSummary(null)
-  }, [range, subTab])
+  }, [wq, subTab])
 
   useEffect(() => {
     if (!onHasDataChange) return
@@ -852,7 +886,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
     setLoading(true)
     
     const url = new URL(`${BACKEND_URL}/api/bounties/admin-analytics`)
-    url.searchParams.set('range', range)
+    for (const [k, v] of Object.entries(win)) if (v) url.searchParams.set(k, v)
     url.searchParams.set('page', page.toString())
     url.searchParams.set('limit', LIMIT.toString())
     url.searchParams.set('listingsPage', listingsPage.toString())
@@ -916,7 +950,8 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
       .finally(() => { if (!cancelled) setLoading(false) })
       
     return () => { cancelled = true }
-  }, [page, listingsPage, range, subTab])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, listingsPage, wq, subTab])
 
   // Active tab derived data
   const currentTotalPages = subTab === 'listings' ? (rawSummary?.bountyListings?.totalPages ?? 1) :
@@ -1229,7 +1264,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
                           <div className="flex flex-col items-center gap-0.5">
                             <span className="flex items-center gap-1 text-xs text-muted-foreground">
                               <Calendar className="w-3 h-3" />
-                              {fmt(row.completionDate)}
+                              {fmt(row.completionDate, tz)}
                             </span>
                             {row.isOverdue && row.effectiveStatus !== 'completed' && (
                               <span className="text-[10px] text-red-400">Overdue</span>
@@ -1237,7 +1272,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
                           </div>
                         </td>
                         <td className="px-4 py-3 text-center text-xs text-muted-foreground">
-                          {fmt(row.createdAt)}
+                          {fmt(row.createdAt, tz)}
                         </td>
                       </tr>
                     ))}
@@ -1328,7 +1363,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
                           </span>
                         </td>
                         <td className="px-4 py-3 text-center font-medium">{row.messagesExchanged ?? 0}</td>
-                        <td className="px-4 py-3 text-center text-xs text-muted-foreground">{fmt(row.lastActive)}</td>
+                        <td className="px-4 py-3 text-center text-xs text-muted-foreground">{fmt(row.lastActive, tz)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1396,7 +1431,8 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
 }
 
 
-function BountyExportButton({ subTab, range, hasData = true }: { subTab: 'listings' | 'hunters' | 'guests' | 'logged-in'; range: string, hasData?: boolean }) {
+function BountyExportButton({ subTab, hasData = true }: { subTab: 'listings' | 'hunters' | 'guests' | 'logged-in'; hasData?: boolean }) {
+  const win = useWindowParams()
   const [loading, setLoading] = useState(false)
 
   const handleExport = async () => {
@@ -1411,23 +1447,24 @@ function BountyExportButton({ subTab, range, hasData = true }: { subTab: 'listin
       const backendType = backendTypeMap[subTab] ?? null
 
       if (backendType) {
-        const url = `${BACKEND_URL}/api/bounties/export?type=${backendType}&range=${range}`
+        const url = `${BACKEND_URL}/api/bounties/export?type=${backendType}&${winQs(win)}`
         const res = await fetch(url, { credentials: 'include' })
         if (!res.ok) throw new Error(`Export failed: ${res.status}`)
         const blob = await res.blob()
         const a = document.createElement('a')
         a.href = URL.createObjectURL(blob)
-        a.download = `bounty_${backendType}_${range}_${new Date().toISOString().slice(0, 10)}.csv`
+        a.download = `bounty_${backendType}_${windowSlug(win)}_${dayInTz(new Date(), win.tz)}.csv`
         document.body.appendChild(a)
         a.click()
         document.body.removeChild(a)
         URL.revokeObjectURL(a.href)
       } else {
         // Guest sessions — no backend endpoint; user should use the in-table export
-        alert('Guest session export is available from the table Export CSV button.')
+        toast.info('Guest session export is available from the table Export CSV button.')
       }
     } catch (e) {
       console.error('[BountyExport]', e)
+      toast.error('Failed to export bounties. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -1448,14 +1485,60 @@ function BountyExportButton({ subTab, range, hasData = true }: { subTab: 'listin
   )
 }
 
-function GameStatsExportButton({ rows, playerType, range }: { rows: ReturnType<typeof normalizeGamePlayer>[]; playerType: GamePlayerType; range: string }) {
+/**
+ * CSV straight from the backend's admin export endpoint (same window, one row per record, 100k-row cap
+ * flagged by header). Used where the page has no client-side list to export: Search terms and Coupons.
+ */
+function ServerExportButton({ dataset, filePrefix }: { dataset: 'searches' | 'coupons'; filePrefix: string }) {
+  const win = useWindowParams()
+  const [loading, setLoading] = useState(false)
+
+  const handleExport = async () => {
+    setLoading(true)
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/analytics/admin/export?dataset=${dataset}&format=csv&${winQs(win)}`, { credentials: 'include' })
+      if (!res.ok) throw new Error(`Export failed: ${res.status}`)
+      const rows = Number(res.headers.get('X-Export-Row-Count') || 0)
+      if (res.headers.get('X-Export-Truncated') === 'true') toast.warning('Export stopped at the 100,000-row limit. Narrow the date range and export again.')
+      else if (rows === 0) toast.info('No records in this period; the file has headers only.')
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${filePrefix}_${windowSlug(win)}_${dayInTz(new Date(), win.tz)}.csv`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+    } catch (e) {
+      console.error('[ServerExport]', e)
+      toast.error('Failed to export. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <Button
+      variant="outline"
+      onClick={handleExport}
+      disabled={loading}
+      className="flex items-center gap-2 h-12 bg-card text-base font-medium border border-border/50 hover:bg-muted/50 transition-colors"
+    >
+      <Download className="w-4 h-4" /> {loading ? 'Exporting…' : 'Export CSV'}
+    </Button>
+  )
+}
+
+function GameStatsExportButton({ rows, playerType }: { rows: ReturnType<typeof normalizeGamePlayer>[]; playerType: GamePlayerType }) {
+  const win = useWindowParams()
   const filtered = playerType === 'all' ? rows : rows.filter(r => playerType === 'guests' ? r.isGuest : !r.isGuest)
 
   const handleExport = () => {
     if (!filtered.length) return
     const headers = ['Name', 'Type', 'Games Played', 'Streak', 'Weekly Won', 'Total Won', 'Rank']
     const csvRows = filtered.map(r => [
-      `"${(r.name || '').replace(/"/g, '""')}"`,
+      r.name || '',
       r.isGuest ? 'Guest' : 'Logged-in',
       r.totalGamesPlayed,
       r.currentStreak,
@@ -1463,16 +1546,7 @@ function GameStatsExportButton({ rows, playerType, range }: { rows: ReturnType<t
       r.totalCoins,
       r.rank,
     ])
-    const csvContent = [headers, ...csvRows].map(row => row.join(',')).join('\n')
-    const blob = new Blob(["﻿" + csvContent], { type: 'text/csv;charset=utf-8;' })
-    const link = document.createElement('a')
-    const url = URL.createObjectURL(blob)
-    link.href = url
-    link.download = `game_stats_${playerType}_${range}_${new Date().toISOString().slice(0, 10)}.csv`
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    URL.revokeObjectURL(url)
+    downloadCsv(`game_stats_${playerType}_${windowSlug(win)}_${dayInTz(new Date(), win.tz)}.csv`, toCsv(headers, csvRows))
   }
 
   return (
@@ -1504,7 +1578,10 @@ const COUPON_STATUS_STYLES: Record<string, string> = {
   inactive: 'bg-red-500/15 text-red-500 border-red-500/25',
 }
 
-function CouponAnalyticsInlineView({ range }: { range: string }) {
+function CouponAnalyticsInlineView() {
+  const win = useWindowParams()
+  const wq = winQs(win)
+  const { tz } = win
   const [docs, setDocs] = useState<any[]>([])
   const [summary, setSummary] = useState<any>(null)
   const [page, setPage] = useState(1)
@@ -1519,12 +1596,12 @@ function CouponAnalyticsInlineView({ range }: { range: string }) {
     setPage(1)
     setDocs([])
     setExpanded(new Set())
-  }, [range])
+  }, [wq])
 
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    fetch(`${BACKEND_URL}/api/analytics/coupons?range=${range}&page=${page}&limit=${LIMIT}&sort=used`, { credentials: 'include' })
+    fetch(`${BACKEND_URL}/api/analytics/coupons?${wq}&page=${page}&limit=${LIMIT}&sort=used`, { credentials: 'include' })
       .then(r => (r.ok ? r.json() : {}))
       .then((d: any) => {
         if (cancelled) return
@@ -1535,7 +1612,7 @@ function CouponAnalyticsInlineView({ range }: { range: string }) {
       .catch(() => {})
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [range, page])
+  }, [wq, page])
 
   const toggle = (id: string) => {
     setExpanded(prev => {
@@ -1673,7 +1750,7 @@ function CouponAnalyticsInlineView({ range }: { range: string }) {
                         {c.perUserLimit ? <span className="block text-[10px]">{c.perUserLimit}/user</span> : null}
                       </td>
                       <td className="px-4 py-3 text-center text-[11px] text-muted-foreground whitespace-nowrap">
-                        {c.validFrom || c.validUntil ? `${fmt(c.validFrom)} → ${fmt(c.validUntil)}` : 'No expiry'}
+                        {c.validFrom || c.validUntil ? `${fmt(c.validFrom, tz)} → ${fmt(c.validUntil, tz)}` : 'No expiry'}
                       </td>
                     </tr>
 
@@ -1790,8 +1867,9 @@ function matchesConsentSearch(c: any, query: string): boolean {
 }
 
 /** Explicit hour12 — toLocaleString()'s bare form follows the browser/OS locale, which can silently render 24-hour time; this table should always show a 12-hour clock with AM/PM regardless. */
-function formatConsentDate(iso: string): string {
+function formatConsentDate(iso: string, tz: string): string {
   return new Date(iso).toLocaleString('en-US', {
+    timeZone: tz,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -1803,13 +1881,11 @@ function formatConsentDate(iso: string): string {
 }
 
 function ConsentAnalyticsInlineView({
-  range,
   actionFilter,
   onActionFilterChange,
   searchTerm,
   onSearchChange,
 }: {
-  range: string
   /** 'all' | 'accept_all' | 'reject_all' | 'custom' — lifted for the same reason as searchTerm. */
   actionFilter: string
   onActionFilterChange: (v: string) => void
@@ -1817,6 +1893,9 @@ function ConsentAnalyticsInlineView({
   searchTerm: string
   onSearchChange: (v: string) => void
 }) {
+  const win = useWindowParams()
+  const wq = winQs(win)
+  const { tz } = win
   const [docs, setDocs] = useState<any[]>([])
   const [summary, setSummary] = useState<any>(null)
   const [page, setPage] = useState(1)
@@ -1831,13 +1910,13 @@ function ConsentAnalyticsInlineView({
   useEffect(() => {
     setPage(1)
     setDocs([])
-  }, [range, actionFilter])
+  }, [wq, actionFilter])
 
   useEffect(() => {
     let cancelled = false
     setLoading(true)
     const actionParam = actionFilter && actionFilter !== 'all' ? `&action=${actionFilter}` : ''
-    fetch(`${BACKEND_URL}/api/analytics/consent/list?range=${range}${actionParam}&page=${page}&limit=${LIMIT}&sort=recent`, { credentials: 'include' })
+    fetch(`${BACKEND_URL}/api/analytics/consent/list?${wq}${actionParam}&page=${page}&limit=${LIMIT}&sort=recent`, { credentials: 'include' })
       .then(r => (r.ok ? r.json() : {}))
       .then((d: any) => {
         if (cancelled) return
@@ -1849,7 +1928,7 @@ function ConsentAnalyticsInlineView({
       .catch(() => {})
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [range, actionFilter, page])
+  }, [wq, actionFilter, page])
 
   /**
    * Logged-in visitor: username links out to their public profile (new tab)
@@ -2004,7 +2083,7 @@ function ConsentAnalyticsInlineView({
                   <td className="px-4 py-3"><VisitorCell c={c} /></td>
                   <td className="px-4 py-3 text-muted-foreground truncate max-w-[180px]" title={c.page}>{c.page || '—'}</td>
                   <td className="px-4 py-3 text-right text-[11px] text-muted-foreground whitespace-nowrap">
-                    {c.createdAt ? formatConsentDate(c.createdAt) : '—'}
+                    {c.createdAt ? formatConsentDate(c.createdAt, tz) : '—'}
                   </td>
                 </tr>
               ))
@@ -2026,7 +2105,8 @@ function ConsentAnalyticsInlineView({
   )
 }
 
-function ConsentExportButton({ range, actionFilter, searchTerm }: { range: string; actionFilter: string; searchTerm: string }) {
+function ConsentExportButton({ actionFilter, searchTerm }: { actionFilter: string; searchTerm: string }) {
+  const win = useWindowParams()
   const [exporting, setExporting] = useState(false)
 
   const handleExport = async () => {
@@ -2039,10 +2119,22 @@ function ConsentExportButton({ range, actionFilter, searchTerm }: { range: strin
       // matchesConsentSearch predicate the visible table uses), so the
       // export always matches exactly what's on screen — searched or not.
       const actionParam = actionFilter && actionFilter !== 'all' ? `&action=${actionFilter}` : ''
-      const res = await fetch(`${BACKEND_URL}/api/analytics/consent/list?range=${range}${actionParam}&page=1&limit=10000&sort=recent`, { credentials: 'include' })
-      const d = await res.json()
-      const docs: any[] = (d?.docs || []).filter((c: any) => matchesConsentSearch(c, searchTerm))
-      if (!docs.length) return
+      // The endpoint clamps `limit` to 100, so walk every page.
+      const all = await fetchAllPages(
+        async (p) => {
+          const res = await fetch(`${BACKEND_URL}/api/analytics/consent/list?${winQs(win)}${actionParam}&page=${p}&limit=100&sort=recent`, { credentials: 'include' })
+          if (!res.ok) throw new Error(`consent export page ${p} failed`)
+          return res.json()
+        },
+        (d) => d?.docs,
+        (d) => !!d?.hasNextPage,
+      )
+      const docs: any[] = all.docs.filter((c: any) => matchesConsentSearch(c, searchTerm))
+      if (!docs.length) {
+        toast.error('No consent records to export')
+        return
+      }
+      if (all.capped) toast.warning('Export stopped at the 500-page safety limit, so it may be incomplete. Narrow the date range and export again.')
 
       const headers = ['Date', 'Action', 'Analytics', 'Marketing', 'Username', 'Email', 'Page', 'Policy Version', 'Anonymous ID']
       const csvRows = docs.map((c: any) => [
@@ -2050,25 +2142,16 @@ function ConsentExportButton({ range, actionFilter, searchTerm }: { range: strin
         CONSENT_ACTION_LABEL[c.action] ?? c.action,
         c.analytics ? 'Yes' : 'No',
         c.marketing ? 'Yes' : 'No',
-        `"${(c.user?.user_name || 'Guest').replace(/"/g, '""')}"`,
-        `"${(c.user?.email || '').replace(/"/g, '""')}"`,
-        `"${(c.page || '').replace(/"/g, '""')}"`,
+        c.user?.user_name || 'Guest',
+        c.user?.email || '',
+        c.page || '',
         c.policyVersion ?? '',
         c.anonymousConsentId || '',
       ])
-      const csvContent = [headers, ...csvRows].map(row => row.join(',')).join('\n')
-      const blob = new Blob(["﻿" + csvContent], { type: 'text/csv;charset=utf-8;' })
-      const link = document.createElement('a')
-      const url = URL.createObjectURL(blob)
-      link.href = url
       const filterSuffix = searchTerm ? '_filtered' : ''
-      link.download = `cookie_consent_${range}${filterSuffix}_${new Date().toISOString().slice(0, 10)}.csv`
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      URL.revokeObjectURL(url)
+      downloadCsv(`cookie_consent_${windowSlug(win)}${filterSuffix}_${dayInTz(new Date(), win.tz)}.csv`, toCsv(headers, csvRows))
     } catch {
-      /* never break the page over a failed export */
+      toast.error('Failed to export consent records. Please try again.')
     } finally {
       setExporting(false)
     }
@@ -2095,9 +2178,10 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     const defaultTab = (VIEW_ID_TO_TAB[viewId] || 'purchasers') as TabKey
     const [activeTab, setActiveTab] = useState<TabKey>(defaultTab)
     
-    // Date Range State - Read from URL query params, default to Last 30 Days
-    const initialRange = searchParams.get('range') || '30d'
-    const [dateRange, setDateRange] = useState<string>(initialRange)
+    // Shared filter (?range=&from=&to=&tz=): one source for every list, export and the header control.
+    const filter = useAnalyticsFilter()
+    const dateRange = filter.range
+    const winQuery = winQs(useWindowParams())
 
     // Bounties sub tab state lifted here to show export button next to date filter
     const [bountySubTab, setBountySubTab] = useState<'listings' | 'hunters' | 'guests' | 'logged-in'>('listings')
@@ -2161,7 +2245,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
 
     const handleTabChange = (key: string) => {
         const view = Object.entries(VIEW_ID_TO_TAB).find(([, v]) => v === key)?.[0] || 'top-purchasers'
-        router.push(`/dashboard/analytics/admin/view/${view}?range=${dateRange}`)
+        router.push(`/dashboard/analytics/admin/view/${view}?${winQuery}`)
     }
 
     const handleSortChange = (key: SortKey) => {
@@ -2185,11 +2269,11 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
             case 'creators': 
                 return <AdminPerformanceList data={creatorsData?.pages.flatMap(p => p.docs) || []} type="creators" onLoadMore={fetchCreators} hasMore={hasNextCreators} isLoading={creatorsLoading} isFetchingNextPage={isFetchingCreatorsNext} {...commonProps} />
             case 'gamers':
-                return <GameStatsInlineView range={dateRange} game={gameFilter} playerType={gamePlayerType} onPlayerTypeChange={setGamePlayerType} onRowsChange={setGameRows} />
+                return <GameStatsInlineView game={gameFilter} playerType={gamePlayerType} onPlayerTypeChange={setGamePlayerType} onRowsChange={setGameRows} />
             case 'referrers': 
                 return <AdminPerformanceList data={referrersData?.pages.flatMap(p => p.docs) || []} type="referrers" onLoadMore={fetchReferrers} hasMore={hasNextReferrers} isLoading={referrersLoading} isFetchingNextPage={isFetchingReferrersNext} {...commonProps} />
             case 'referral_details':
-                return <AdminReferralTable dateRange={dateRange} />
+                return <AdminReferralTable />
             case 'assets': 
                 return <AdminPerformanceList data={assetsData?.pages.flatMap(p => p.docs) || []} type="assets" onLoadMore={fetchAssets} hasMore={hasNextAssets} isLoading={assetsLoading} isFetchingNextPage={isFetchingAssetsNext} {...commonProps} />
             case 'apps': 
@@ -2203,7 +2287,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
             case 'models': 
                 return <AdminPerformanceList data={modelsData?.pages.flatMap(p => p.docs) || []} type="models" onLoadMore={fetchModels} hasMore={hasNextModels} isLoading={modelsLoading} isFetchingNextPage={isFetchingModelsNext} {...commonProps} />
             case 'search': 
-                return <SearchAnalyticsTable dateRange={dateRange} isWidget={false} />
+                return <SearchAnalyticsTable isWidget={false} />
             case 'prompts': 
                 return <AdminPerformanceList data={promptsData?.pages.flatMap(p => p.docs) || []} type="prompts" onLoadMore={fetchPrompts} hasMore={hasNextPrompts} isLoading={promptsLoading} isFetchingNextPage={isFetchingPromptsNext} {...commonProps} />
             case 'courses': 
@@ -2217,13 +2301,17 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
             case 'payouts':
                 return <AdminPayoutsTable isWidget={false} dateRange={dateRange} />
             case 'bounties':
-                return <BountyAdminInlineView range={dateRange} subTab={bountySubTab} setSubTab={setBountySubTab} onHasDataChange={setHasBountyData} />
+                return <BountyAdminInlineView subTab={bountySubTab} setSubTab={setBountySubTab} onHasDataChange={setHasBountyData} />
             case 'coupons':
-                return <CouponAnalyticsInlineView range={dateRange} />
+                return <CouponAnalyticsInlineView />
             case 'announcements':
-                return <AnnouncementAnalyticsView range={dateRange} />
+                return <AnnouncementAnalyticsView />
+            case 'email_campaigns':
+                return <EmailCampaignAnalyticsView />
+            case 'email_agent':
+                return <EmailAgentAnalyticsView />
             case 'cookie_consents':
-                return <ConsentAnalyticsInlineView range={dateRange} actionFilter={consentActionFilter} onActionFilterChange={setConsentActionFilter} searchTerm={consentSearchTerm} onSearchChange={setConsentSearchTerm} />
+                return <ConsentAnalyticsInlineView actionFilter={consentActionFilter} onActionFilterChange={setConsentActionFilter} searchTerm={consentSearchTerm} onSearchChange={setConsentSearchTerm} />
             case 'contact_queries':
                 const queries = contactQueriesData?.pages.flatMap(p => p.docs) || []
                 return (
@@ -2267,7 +2355,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                         queries.map((q: any) => (
                                             <TableRow key={q.id}>
                                                 <TableCell className="align-top whitespace-nowrap text-sm text-muted-foreground">
-                                                    {new Date(q.createdAt).toLocaleDateString()}
+                                                    {dayInTz(q.createdAt, filter.tz)}
                                                 </TableCell>
                                                 <TableCell className="align-top">
                                                     <div className="flex flex-col">
@@ -2380,25 +2468,8 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                             </Select>
                         </div>
                         
-                        {/* Date Range + Export Button - Grouped on right */}
-                        <div className="flex flex-row gap-3 items-center">
-                            {/* Date Range Selector */}
-                            <div className="flex-1 md:flex-none md:w-[180px]">
-                                <Select value={dateRange} onValueChange={setDateRange}>
-                                    <SelectTrigger className="h-12 bg-card text-base font-medium border border-border/50 ring-0 focus:ring-0 focus:ring-offset-0 outline-none">
-                                        <Calendar className="w-4 h-4 mr-2 text-muted-foreground" />
-                                        <SelectValue placeholder="Date Range" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="24h">Last 24 Hours</SelectItem>
-                                        <SelectItem value="7d">Last 7 Days</SelectItem>
-                                        <SelectItem value="30d">Last 30 Days</SelectItem>
-                                        <SelectItem value="90d">Last 90 Days</SelectItem>
-                                        <SelectItem value="all">All Time</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
+                        {/* Filters + date range + Export Button - grouped on the right, wrapping on small screens */}
+                        <div className="flex flex-row flex-wrap gap-3 items-center md:justify-end">
                             {/* Game Filter (Only for Game Stats tab) */}
                             {activeTab === 'gamers' && (
                                 <div className="hidden md:block w-[180px]">
@@ -2435,22 +2506,43 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                 </div>
                             )}
 
+                            {/* Shared range control (the exact window is spelled out under this row) */}
+                            <DateRangeControl showWindow={false} size="lg" />
+
                             {/* Export Button */}
                             {activeTab === 'bounties' ? (
-                                <BountyExportButton subTab={bountySubTab} range={dateRange} hasData={hasBountyData} />
+                                <BountyExportButton subTab={bountySubTab} hasData={hasBountyData} />
                             ) : activeTab === 'orders' ? (
-                                <ExportOrdersButton dateRange={dateRange} isAdmin={true} />
+                                <ExportOrdersButton isAdmin={true} />
                             ) : activeTab === 'gamers' ? (
-                                <GameStatsExportButton rows={gameRows} playerType={gamePlayerType} range={dateRange} />
+                                <GameStatsExportButton rows={gameRows} playerType={gamePlayerType} />
                             ) : activeTab === 'announcements' ? (
-                                <AnnouncementExportButton range={dateRange} />
+                                <AnnouncementExportButton />
+                            ) : activeTab === 'email_campaigns' ? (
+                                <EmailCampaignExportButton />
+                            ) : activeTab === 'email_agent' ? (
+                                <EmailAgentExportButton />
                             ) : activeTab === 'cookie_consents' ? (
-                                <ConsentExportButton range={dateRange} actionFilter={consentActionFilter} searchTerm={consentSearchTerm} />
-                            ) : (activeTab !== 'search' && activeTab !== 'coupons') ? (
-                                <ExportAnalyticsButton type={activeTab} dateRange={dateRange} />
-                            ) : null}
+                                <ConsentExportButton actionFilter={consentActionFilter} searchTerm={consentSearchTerm} />
+                            ) : activeTab === 'search' ? (
+                                <ServerExportButton dataset="searches" filePrefix="top_searches" />
+                            ) : activeTab === 'coupons' ? (
+                                <ServerExportButton dataset="coupons" filePrefix="coupon_redemptions" />
+                            ) : (
+                                <ExportAnalyticsButton type={activeTab} />
+                            )}
                         </div>
                     </div>
+
+                    {activeTab === 'models' && filter.range !== 'all' && (
+                        <p className="-mt-2 text-xs text-amber-600 md:text-right" data-testid="models-lifetime-note">
+                            Model usage is a lifetime counter and is not filtered by date.
+                        </p>
+                    )}
+                    {/* The exact window every list and export below covers */}
+                    <p className="-mt-2 text-xs text-muted-foreground md:text-right" data-testid="analytics-window" suppressHydrationWarning>
+                        {windowText(filter)}
+                    </p>
 
                     {renderMainContent()}
                 </div>

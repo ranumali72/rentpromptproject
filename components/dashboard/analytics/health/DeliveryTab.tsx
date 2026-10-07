@@ -58,10 +58,15 @@ const EMAIL_STATUS_OPTIONS: Array<{ value: EmailStatus; label: string }> = [
 ]
 
 function categoryLabel(category: string): string {
-  return category
-    .split('-')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ')
+  // Campaign sends are logged as "campaign:<type>"; say so, so they are not mistaken for account emails.
+  const [prefix, rest] = category.startsWith('campaign:') ? ['Campaign · ', category.slice('campaign:'.length)] : ['', category]
+  return (
+    prefix +
+    rest
+      .split(/[-_]/)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(' ')
+  )
 }
 
 const EMAIL_STATUS_ICON: Record<EmailStatus, { icon: typeof Send; className: string }> = {

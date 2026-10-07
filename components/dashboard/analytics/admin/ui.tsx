@@ -33,10 +33,44 @@ export const fmtFull = (n: number | undefined | null, digits = 1): string =>
 export const pct = (part: number, total: number): string =>
   total > 0 ? `${Math.round((part / total) * 100)}%` : '—'
 
+/**
+ * Whole-number percentages that always add up to exactly 100 (largest-remainder rounding),
+ * so a donut legend never shows 33% + 33% + 33% or 101%.
+ */
+export const percentShares = (values: number[]): number[] => {
+  const total = values.reduce((a, v) => a + (v > 0 ? v : 0), 0)
+  if (total <= 0) return values.map(() => 0)
+  const raw = values.map((v) => ((v > 0 ? v : 0) / total) * 100)
+  const floors = raw.map(Math.floor)
+  let left = 100 - floors.reduce((a, v) => a + v, 0)
+  const order = raw.map((r, i) => ({ i, rem: r - floors[i] })).sort((a, b) => b.rem - a.rem)
+  for (const { i } of order) {
+    if (left <= 0) break
+    floors[i] += 1
+    left -= 1
+  }
+  return floors
+}
+
+/** Short label only; the exact window (with timezone) comes from the server via `windowText`. */
 export const rangeLabel = (range?: string): string => {
   if (!range || range === 'all') return 'All time'
   if (range === '24h') return 'Last 24 hours'
+  if (range === 'custom') return 'Custom range'
   return `Last ${range.replace('d', '')} days`
+}
+
+/** Props every admin tab receives from AdminAnalyticsView. */
+export interface AdminTabProps {
+  stats: any
+  range: string
+  loading: boolean
+  /** Resolved window text, e.g. "5 Oct 2026 – 6 Oct 2026 · Asia/Kolkata (00:00–24:00)". */
+  windowLabel: string
+  /** Selected IANA timezone. */
+  tz: string
+  /** Query string carrying the whole filter (range/from/to/tz) for links to detail views. */
+  query: string
 }
 
 // ───────────────────────── KPI card ─────────────────────────

@@ -8,6 +8,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import Link from 'next/link'
+import { useAnalyticsFilter, useWindowParams, windowText } from '@/app/hooks/use-analytics'
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'
 const CF = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || ''
@@ -45,15 +46,19 @@ function StatusBadge({ status, effectiveStatus }: { status: string; effectiveSta
 }
 
 
-function fmt(date: string | null): string {
+function fmt(date: string | null, tz?: string): string {
   if (!date) return '—'
-  try { return new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) }
+  try { return new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: tz }) }
   catch { return '—' }
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string }) => {
+export const BountyAnalyticsAdmin = () => {
+  const filter = useAnalyticsFilter()
+  const w = useWindowParams()
+  const windowKey = JSON.stringify(w)
+  const windowQuery = new URLSearchParams(w as Record<string, string>).toString()
   const [activeTab, setActiveTab] = useState<'guests' | 'logged-in'>('guests')
   const [guestRows, setGuestRows]   = useState<any[]>([])
   const [loggedRows, setLoggedRows] = useState<any[]>([])
@@ -63,14 +68,15 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
   const [topCommissionPayers, setTopCommissionPayers] = useState<any[]>([])
   const [isLoading, setIsLoading]   = useState(true)
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (isCancelled: () => boolean) => {
     try {
       setIsLoading(true)
       const res = await fetch(
-        `${BACKEND_URL}/api/bounties/admin-analytics?page=1&limit=5&range=${dateRange}&listingsPage=1&listingsLimit=5`,
+        `${BACKEND_URL}/api/bounties/admin-analytics?page=1&limit=5&${windowQuery}&listingsPage=1&listingsLimit=5`,
         { credentials: 'include' }
       )
       const data = res.ok ? await res.json() : {}
+      if (isCancelled()) return // a newer window/request superseded this one
       setGuestRows(Array.isArray(data?.guests?.docs) ? data.guests.docs : [])
       setLoggedRows(Array.isArray(data?.loggedIn?.docs) ? data.loggedIn.docs : [])
       setSummary(data?.summary ?? null)
@@ -78,13 +84,14 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
       setTopHunters(Array.isArray(data?.topHunters) ? data.topHunters : [])
       setTopCommissionPayers(Array.isArray(data?.topCommissionPayers) ? data.topCommissionPayers : [])
     } catch {
+      if (isCancelled()) return
       setGuestRows([]); setLoggedRows([])
     } finally {
-      setIsLoading(false)
+      if (!isCancelled()) setIsLoading(false)
     }
-  }, [dateRange])
+  }, [windowKey])
 
-  useEffect(() => { let cancelled = false; load(); return () => { cancelled = true } }, [dateRange])
+  useEffect(() => { let cancelled = false; load(() => cancelled); return () => { cancelled = true } }, [windowKey])
 
   const agentCardData = useMemo(() => {
     const g = summary?.guests
@@ -348,7 +355,7 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
                         <div className="flex flex-col items-center gap-0.5">
                           <span className="flex items-center gap-1 text-xs text-muted-foreground">
                             <Calendar className="w-3 h-3" />
-                            {fmt(row.completionDate)}
+                            {fmt(row.completionDate, w.tz)}
                           </span>
                           {row.isOverdue && row.effectiveStatus !== 'completed' && (
                             <span className="text-[10px] text-status-danger">Overdue</span>
@@ -358,7 +365,7 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
 
                       {/* Created */}
                       <td className="px-4 py-3 text-center text-xs text-muted-foreground">
-                        {fmt(row.createdAt)}
+                        {fmt(row.createdAt, w.tz)}
                       </td>
                     </tr>
                   ))}
@@ -373,7 +380,7 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
                   Showing 5 of {listings.totalDocs} bounties
                 </span>
                 <Link
-                  href={`/dashboard/analytics/admin/view/bounties?range=${dateRange}`}
+                  href={`/dashboard/analytics/admin/view/bounties?${windowQuery}`}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
                 >
                   See Full List →
@@ -390,7 +397,7 @@ export const BountyAnalyticsAdmin = ({ dateRange = 'all' }: { dateRange?: string
           <div className="border-b px-5 py-3 flex items-center gap-2 bg-muted/20">
             <Wallet className="w-4 h-4 text-status-success" />
             <span className="text-sm font-semibold">Top Commission Payers</span>
-            <span className="text-xs text-muted-foreground">— platform commission paid by creator, this range</span>
+            <span className="text-xs text-muted-foreground">— platform commission paid by creator, {windowText(filter)}</span>
           </div>
           <div className="overflow-x-auto scrollbar-hide">
             <table className="w-full text-sm text-left align-middle">

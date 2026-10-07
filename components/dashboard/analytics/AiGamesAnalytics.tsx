@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Box, Flame, Gamepad2, Trophy, UserRound, Users } from 'lucide-react'
 import Link from 'next/link'
+import { useWindowParams } from '@/app/hooks/use-analytics'
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'
 const CLOUDFLARE_URL = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || ''
@@ -52,7 +53,10 @@ const GAME_OPTIONS: { key: GameKey; label: string }[] = [
   { key: 'prompt-debugger', label: 'Prompt Debugger' },
 ]
 
-export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) => {
+export const AiGamesAnalytics = () => {
+  const w = useWindowParams()
+  const windowKey = JSON.stringify(w)
+  const windowQuery = new URLSearchParams(w as Record<string, string>).toString()
   // Defaults to the combined total across every game — the backend sums
   // both games' rounds collections per player for 'all'. Switch to a
   // specific game to drill into just that one's numbers (each has
@@ -71,7 +75,7 @@ export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) 
     const load = async () => {
       try {
         setIsLoading(true)
-        const res = await fetch(`${BACKEND_URL}/api/game/admin-analytics?page=1&range=${dateRange}&game=${activeGame}`, { credentials: 'include' })
+        const res = await fetch(`${BACKEND_URL}/api/game/admin-analytics?page=1&${windowQuery}&game=${activeGame}`, { credentials: 'include' })
         const data = res.ok ? await res.json() : {}
 
         if (cancelled) return
@@ -90,7 +94,7 @@ export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) 
 
     load()
     return () => { cancelled = true }
-  }, [dateRange, activeGame])
+  }, [windowKey, activeGame])
 
   const currentRows = useMemo(
     () => (activeTab === 'guests' ? guestRows : loggedRows),
@@ -217,7 +221,7 @@ export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) 
             <PlayersTable rows={guestRows} isLoading={false} />
             {!isLoading && (
               <div className="border-t bg-muted/20 p-2 text-center">
-                <Link href={`/dashboard/analytics/admin/view/top-gamers?range=${dateRange}&playerType=guests&game=${activeGame}`} className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline">
+                <Link href={`/dashboard/analytics/admin/view/top-gamers?${windowQuery}&playerType=guests&game=${activeGame}`} className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline">
                   See Full List →
                 </Link>
               </div>
@@ -227,7 +231,7 @@ export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) 
             <PlayersTable rows={loggedRows} isLoading={false} />
             {!isLoading && (
               <div className="border-t bg-muted/20 p-2 text-center">
-                <Link href={`/dashboard/analytics/admin/view/top-gamers?range=${dateRange}&playerType=logged-in&game=${activeGame}`} className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline">
+                <Link href={`/dashboard/analytics/admin/view/top-gamers?${windowQuery}&playerType=logged-in&game=${activeGame}`} className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline">
                   See Full List →
                 </Link>
               </div>
