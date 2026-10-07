@@ -24,6 +24,15 @@ async function handler(
     });
   }
 
+  // SEC-00: forward ONLY the fields a signup may set. Never pass req.body through (role, balances, flags are not ours to relay).
+  const { email, password, user_name, referredBy } = (req.body ?? {}) as Record<string, unknown>;
+  const signupBody = {
+    email,
+    password,
+    user_name,
+    referredBy: typeof referredBy === "string" ? referredBy : undefined,
+  };
+
   try {
     const response = await fetch(`${PAYLOAD_URL}/api/users/signup`, {
       method: "POST",
@@ -31,7 +40,7 @@ async function handler(
         "Content-Type": "application/json",
         "x-internal-secret": process.env.INTERNAL_API_SECRET || "",
       },
-      body: JSON.stringify(req.body),
+      body: JSON.stringify(signupBody),
     });
 
     const data = await response.json();
