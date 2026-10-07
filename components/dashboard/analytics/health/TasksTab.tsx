@@ -1,14 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   AlertTriangle,
-  Check,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   Clock,
-  Copy,
   Layers,
   ListChecks,
   Loader2,
@@ -22,7 +20,17 @@ import { HealthStatusBadge } from './HealthStatusBadge'
 import { KpiTile, KpiTileSkeleton } from './KpiTile'
 import { timeAgo } from './timeAgo'
 import { useFilterChangeSkeleton } from '@/app/hooks/use-filter-change-skeleton'
-import { useHealthTasks, useHealthJobLog, type TaskQueueRow, type JobLogRow, type JobLogStatus } from '@/app/hooks/use-health-tasks'
+import {
+  useHealthTasks,
+  useHealthJobLog,
+  type TaskQueueRow,
+  type JobLogRow,
+  type JobLogFilter,
+  type TaskFreshness,
+} from '@/app/hooks/use-health-tasks'
+import { CopyButton } from './CopyButton'
+import { formatMs, formatLocalDateTime } from './format'
+import { useHealthUrlState } from './useHealthUrlState'
 
 const QUEUE_LABELS: Record<string, string> = {
   'health-rollup': 'Health rollup',
@@ -56,18 +64,24 @@ function QueueCardSkeleton() {
   )
 }
 
-function QueueCard({ queue }: { queue: TaskQueueRow }) {
+function QueueCard({ queue, selected, onSelect }: { queue: TaskQueueRow; selected: boolean; onSelect: () => void }) {
   const state: 'healthy' | 'degraded' | 'unhealthy' =
     // recentFailed (last 24h) matches the backend verdict — failed jobs are never deleted, so
     // `failed` alone would badge a queue degraded forever. Falls back for an older backend.
     queue.stuck > 0 ? 'unhealthy' : (queue.recentFailed ?? queue.failed) > 0 ? 'degraded' : 'healthy'
 
   return (
-    <div
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-pressed={selected}
+      title="Show this queue's jobs in the log below"
       className={cn(
-        'rounded border bg-card/50 p-4 space-y-3 transition-colors',
+        'w-full text-left rounded border bg-card/50 p-4 space-y-3 transition-colors hover:bg-muted/30',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         state === 'unhealthy' && 'border-status-danger/30 bg-status-danger/5',
         state === 'degraded' && 'border-status-warning/30 bg-status-warning/5',
+        selected && 'ring-2 ring-primary/60',
       )}
     >
       <div className="flex items-center justify-between">
@@ -104,20 +118,21 @@ function QueueCard({ queue }: { queue: TaskQueueRow }) {
       )}
       <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-1 border-t">
         <span>Last completed {timeAgo(queue.lastCompletedAt)}</span>
-        <span>Sample: {queue.sampleSize}</span>
+        <span>{selected ? 'Filtering log below' : `Sample: ${queue.sampleSize}`}</span>
       </div>
-    </div>
+    </button>
   )
 }
 
-const JOB_STATUS_OPTIONS: Array<{ value: JobLogStatus; label: string }> = [
+const JOB_STATUS_OPTIONS: Array<{ value: JobLogFilter; label: string }> = [
   { value: 'pending', label: 'Pending' },
   { value: 'processing', label: 'Running' },
+  { value: 'stuck', label: 'Stuck (> 30 min)' },
   { value: 'succeeded', label: 'Succeeded' },
   { value: 'failed', label: 'Failed' },
 ]
 
-const JOB_STATUS_STYLE: Record<JobLogStatus | 'stuck', { icon: typeof CheckCircle2; className: string }> = {
+const JOB_STATUS_STYLE: Record<JobLogFilter, { icon: typeof CheckCircle2; className: string }> = {
   pending: { icon: Layers, className: 'text-muted-foreground' },
   processing: { icon: Loader2, className: 'text-muted-foreground' },
   succeeded: { icon: CheckCircle2, className: 'text-status-success' },
@@ -157,20 +172,7 @@ function durationBetween(fromIso: string, toIso: string): string {
  */
 function JobRow({ job }: { job: JobLogRow }) {
   const [open, setOpen] = useState(false)
-  const [copied, setCopied] = useState(false)
   const { icon: Icon, className } = JOB_STATUS_STYLE[job.stuck ? 'stuck' : job.status]
-
-  const handleCopyError = async (e: React.MouseEvent) => {
-    e.stopPropagation()
-    if (job.error === undefined) return
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(job.error, null, 2))
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1500)
-    } catch {
-      // Clipboard permission denied — the JSON is still visible to select by hand, nothing to recover.
-    }
-  }
 
   return (
     <li className="overflow-hidden transition-colors">
@@ -264,13 +266,7 @@ function JobRow({ job }: { job: JobLogRow }) {
             <div>
               <div className="flex items-center justify-between mb-1">
                 <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Error</p>
-                <button
-                  type="button"
-                  onClick={handleCopyError}
-                  className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                >
-                  {copied ? <Check className="h-3 w-3 text-status-success" /> : <Copy className="h-3 w-3" />} Copy
-                </button>
+                <CopyButton text={job.error === null ? undefined : JSON.stringify(job.error, null, 2)} ariaLabel="Copy job error" />
               </div>
               <pre className="text-[10px] text-status-danger bg-card border rounded p-2 max-h-40 overflow-auto whitespace-pre-wrap break-words">
                 {job.error === null ? '(no error payload recorded)' : JSON.stringify(job.error, null, 2)}
@@ -344,9 +340,15 @@ function JobRowSkeleton() {
  * `useHealthTasks` only ever returns counts; this is the drill-down that
  * makes a failed or stuck job actually debuggable.
  */
-function JobLogSection() {
-  const [queue, setQueue] = useState<string>('all')
-  const [status, setStatus] = useState<JobLogStatus | 'all'>('all')
+function JobLogSection({ queues, sectionRef }: { queues: string[]; sectionRef: React.RefObject<HTMLDivElement | null> }) {
+  const url = useHealthUrlState()
+  const queue = url.get('t_q') ?? 'all'
+  const statusRaw = url.get('t_s')
+  const status: JobLogFilter | 'all' = JOB_STATUS_OPTIONS.some((o) => o.value === statusRaw) ? (statusRaw as JobLogFilter) : 'all'
+  const setQueue = (v: string) => url.set({ t_q: v === 'all' ? null : v })
+  const setStatus = (v: JobLogFilter | 'all') => url.set({ t_s: v === 'all' ? null : v })
+  // Queues come from the live jobs config (GET /api/health-tasks), not a hardcoded list that drifts.
+  const queueOptions = Array.from(new Set([...queues, ...(queue !== 'all' ? [queue] : [])]))
   const logQuery = useHealthJobLog({
     queue: queue === 'all' ? undefined : queue,
     status: status === 'all' ? undefined : status,
@@ -356,27 +358,27 @@ function JobLogSection() {
   const isUpdating = logQuery.isFetching && !logQuery.isPending && !isFilterChanging
 
   return (
-    <div className="rounded border bg-card p-4 sm:p-6 space-y-3">
+    <div ref={sectionRef} className="rounded border bg-card p-4 sm:p-6 space-y-3 scroll-mt-6">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground mr-1 flex items-center gap-1.5">
           Recent jobs
           {isUpdating && <Loader2 className="h-3 w-3 animate-spin" aria-label="Updating" />}
         </p>
         <Select value={queue} onValueChange={setQueue}>
-          <SelectTrigger className="h-7 w-[160px] text-xs">
+          <SelectTrigger className="h-8 w-[170px] text-xs" aria-label="Queue">
             <SelectValue placeholder="All queues" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All queues</SelectItem>
-            {Object.entries(QUEUE_LABELS).map(([value, label]) => (
+            {queueOptions.map((value) => (
               <SelectItem key={value} value={value}>
-                {label}
+                {QUEUE_LABELS[value] ?? value}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        <Select value={status} onValueChange={(v) => setStatus(v as JobLogStatus | 'all')}>
-          <SelectTrigger className="h-7 w-[130px] text-xs">
+        <Select value={status} onValueChange={(v) => setStatus(v as JobLogFilter | 'all')}>
+          <SelectTrigger className="h-8 w-[150px] text-xs" aria-label="Job status">
             <SelectValue placeholder="All statuses" />
           </SelectTrigger>
           <SelectContent>
@@ -421,6 +423,13 @@ function JobLogSection() {
 
 export function TasksTab() {
   const { data, isPending: isLoading, isError, refetch } = useHealthTasks()
+  const url = useHealthUrlState()
+  const selectedQueue = url.get('t_q')
+  const logRef = useRef<HTMLDivElement>(null)
+  const selectQueue = (queue: string) => {
+    url.set({ t_q: selectedQueue === queue ? null : queue })
+    requestAnimationFrame(() => logRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  }
 
   if (isError) {
     return (
@@ -478,7 +487,9 @@ export function TasksTab() {
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {isLoading || !data
             ? [...Array(4)].map((_, i) => <QueueCardSkeleton key={i} />)
-            : data.queues.map((q) => <QueueCard key={q.queue} queue={q} />)}
+            : data.queues.map((q) => (
+                <QueueCard key={q.queue} queue={q} selected={selectedQueue === q.queue} onSelect={() => selectQueue(q.queue)} />
+              ))}
         </div>
       </div>
 
@@ -489,7 +500,77 @@ export function TasksTab() {
         no retention limit of its own.
       </p>
 
-      <JobLogSection />
+      {data?.tasks && data.tasks.length > 0 && <TaskFreshnessList tasks={data.tasks} />}
+
+      <JobLogSection queues={data?.queues.map((q) => q.queue) ?? Object.keys(QUEUE_LABELS)} sectionRef={logRef} />
+    </div>
+  )
+}
+
+function cronLabel(t: TaskFreshness): string {
+  const m = t.expectedIntervalMinutes
+  if (m === null) return t.cron
+  if (m < 60) return `every ${m} min`
+  if (m % 1440 === 0) return m === 1440 ? 'daily' : `every ${m / 1440} days`
+  if (m % 60 === 0) return m === 60 ? 'hourly' : `every ${m / 60} h`
+  return `every ${m} min`
+}
+
+/**
+ * Per scheduled task: when it last succeeded, whether that's overdue (older
+ * than 2× its interval + 10 min), and the last failure. Succeeded jobs are
+ * deleted from payload-jobs, so this is the only place "is it still running
+ * at all?" is answerable.
+ */
+function TaskFreshnessList({ tasks }: { tasks: TaskFreshness[] }) {
+  const sorted = [...tasks].sort(
+    (a, b) => Number(b.overdue === true) - Number(a.overdue === true) || a.task.localeCompare(b.task),
+  )
+  return (
+    <div className="rounded border bg-card p-4 sm:p-6 space-y-3">
+      <h3 className="text-sm font-semibold text-foreground">Scheduled tasks</h3>
+      <ul className="divide-y">
+        {sorted.map((t) => {
+          const failedLast = Boolean(
+            t.lastFailureAt && (!t.lastSuccessAt || Date.parse(t.lastFailureAt) > Date.parse(t.lastSuccessAt)),
+          )
+          return (
+            <li key={`${t.queue}:${t.task}`} className="py-2.5 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground flex flex-wrap items-center gap-2">
+                  <span className="break-all">{t.task}</span>
+                  {t.overdue === true && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-status-danger/10 px-2 py-0.5 text-xs font-medium text-status-danger">
+                      <AlertTriangle className="h-3 w-3" aria-hidden="true" /> Overdue
+                    </span>
+                  )}
+                  {t.overdue === null && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                      No runs recorded yet
+                    </span>
+                  )}
+                  {failedLast && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-status-warning/10 px-2 py-0.5 text-xs text-status-warning">
+                      <XCircle className="h-3 w-3" aria-hidden="true" /> Last run failed
+                    </span>
+                  )}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {QUEUE_LABELS[t.queue] ?? t.queue} · {cronLabel(t)}
+                  {t.lastDurationMs !== undefined ? ` · last took ${formatMs(t.lastDurationMs)}` : ''}
+                </p>
+                {failedLast && t.lastError && <p className="text-xs text-status-danger break-words">{t.lastError}</p>}
+              </div>
+              <div className="text-xs text-muted-foreground sm:text-right shrink-0">
+                <p className={cn(t.overdue === true && 'text-status-danger font-medium')}>
+                  Last success {t.lastSuccessAt ? timeAgo(t.lastSuccessAt) : 'never recorded'}
+                </p>
+                {t.lastSuccessAt && <p>{formatLocalDateTime(t.lastSuccessAt)}</p>}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
     </div>
   )
 }
