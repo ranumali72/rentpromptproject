@@ -24,23 +24,25 @@ async function handler(
     });
   }
 
-  // SEC-00: forward ONLY the fields a signup may set. Never pass req.body through (role, balances, flags are not ours to relay).
-  const { email, password, user_name, referredBy } = (req.body ?? {}) as Record<string, unknown>;
-  const signupBody = {
-    email,
-    password,
-    user_name,
-    referredBy: typeof referredBy === "string" ? referredBy : undefined,
-  };
-
   try {
+    // SECURITY: this request carries x-internal-secret, which lets the backend accept
+    // privileged fields (role, coinBalance, isVerified). Forward only an explicit
+    // allowlist — never the raw client body, or anyone could sign up as admin.
+    const { email, password, user_name, referredBy } = req.body ?? {};
+    const safeBody = {
+      email: typeof email === "string" ? email : undefined,
+      password: typeof password === "string" ? password : undefined,
+      user_name: typeof user_name === "string" ? user_name : undefined,
+      referredBy: typeof referredBy === "string" ? referredBy : undefined,
+    };
+
     const response = await fetch(`${PAYLOAD_URL}/api/users/signup`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "x-internal-secret": process.env.INTERNAL_API_SECRET || "",
       },
-      body: JSON.stringify(signupBody),
+      body: JSON.stringify(safeBody),
     });
 
     const data = await response.json();

@@ -67,7 +67,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     return generatePageMetadata({ data: bountyData, type: 'bounties', slug: params?.slug })
   } catch {
     return {
-      title: 'Bounty Not Found | RentPrompts',
+      title: 'Bounty Not Found',
       description: 'The requested bounty could not be found.',
       robots: { index: false, follow: false },
     }

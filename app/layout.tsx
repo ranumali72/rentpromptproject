@@ -17,6 +17,7 @@ import TopLoadingBar from "@/components/topLoadingBar";
 import Script from "next/script";
 import MetaPixel from "@/components/MetaPixel";
 import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
+import { WebVitalsReporter } from "@/components/WebVitalsReporter";
 import GoogleOneTap from "@/components/Auth/GoogleOneTap";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 
@@ -28,8 +29,8 @@ const metadataBaseUrl =
 
 export const metadata: Metadata = {
   title: {
-    default: "One Stop Generative AI Marketplace | RentPrompts",
-    template: "%s | RentPrompts",
+    default: "One Stop Generative AI Marketplace",
+    template: "%s",
   },
   metadataBase: new URL(metadataBaseUrl),
   alternates: {
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
     "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
   twitter: {
     card: "summary_large_image",
-    title: "One Stop Generative AI Marketplace | RentPrompts",
+    title: "One Stop Generative AI Marketplace",
     description:
       "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
     creator: "@rentprompt/",
@@ -288,6 +289,7 @@ export default async function RootLayout({
               not just SERVER_ENV. See ConsentGatedScripts.tsx's own header comment. */}
           {process.env.SERVER_ENV === "prod" && <ConsentGatedScripts />}
 
+          <WebVitalsReporter />
           <TopLoadingBar />
           <CoinBalanceProvider initialBalance={user?.coinBalance ?? null} initialNonWithdrawableBalance={(user as any)?.nonWithdrawableBalance ?? null}>
             <Providers initialUser={user}>

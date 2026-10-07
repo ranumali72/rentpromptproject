@@ -6,10 +6,7 @@ import type { EndpointHealthRow, HealthMetricsResponse } from '@/app/hooks/use-h
 import { HealthStatusBadge } from './HealthStatusBadge'
 import { timeAgo } from './timeAgo'
 import { cn } from '@/lib/utils'
-
-function formatMs(ms: number): string {
-  return ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${ms}ms`
-}
+import { formatMs } from './format'
 
 function CriticalFixCard({ ep, slowRequests }: { ep: any; slowRequests: any[] }) {
   const [isOpen, setIsOpen] = useState(false)

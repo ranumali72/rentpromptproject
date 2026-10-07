@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import { captureException } from '@/lib/analytics'
 import { reloadOnceForChunkError } from '@/lib/chunkReload'
+import { reportFrontendError } from '@/lib/observability/reportFrontendError'
 
 /**
  * App-level error boundary. Catches render/runtime errors thrown anywhere in the
@@ -22,6 +23,9 @@ export default function Error({
     // flag so a genuinely-missing chunk can't trap the user in a reload loop —
     // the second time through we fall through to reporting + the fallback UI.
     if (reloadOnceForChunkError(error)) return
+
+    // Also to the admin Health dashboard (deduped, fire-and-forget, never throws).
+    reportFrontendError(error)
 
     captureException(error, {
       boundary: 'app/error',

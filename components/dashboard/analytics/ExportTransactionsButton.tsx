@@ -6,6 +6,7 @@ import { saveAs } from 'file-saver'
 import axios from 'axios'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { useWindowParams, dayInTz } from '@/app/hooks/use-analytics'
 import {
   Select,
   SelectContent,
@@ -14,7 +15,24 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
-export const ExportTransactionsButton = ({ dateRange, userId, isAdminExport = false }: { dateRange: string, userId?: string, isAdminExport?: boolean }) => {
+/** Start (UTC instant) of calendar day `day` (YYYY-MM-DD) in the IANA zone `tz`. */
+const dayStartInTz = (day: string, tz: string): Date => {
+    const [y, m, d] = day.split('-').map(Number)
+    const utcGuess = Date.UTC(y, m - 1, d)
+    const offsetAt = (ms: number) => {
+        const p = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(ms))
+        const g = (t: string) => Number(p.find((x) => x.type === t)?.value)
+        return Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second')) - ms
+    }
+    let t = utcGuess - offsetAt(utcGuess)
+    t = utcGuess - offsetAt(t)
+    return new Date(t)
+}
+
+export const ExportTransactionsButton = ({ dateRange = 'all', userId, isAdminExport = false }: { dateRange?: string, userId?: string, isAdminExport?: boolean }) => {
+    // Admin export follows the shared analytics window (tz-aware); creator export keeps its own dateRange preset.
+    const w = useWindowParams()
+    const effectiveRange = isAdminExport ? w.range : dateRange
     const [isExporting, setIsExporting] = useState(false)
 
     const handleExport = async () => {
@@ -24,7 +42,24 @@ export const ExportTransactionsButton = ({ dateRange, userId, isAdminExport = fa
             let startDate: Date | null = null
             const now = new Date()
 
-            if (dateRange !== 'all') {
+            let endDate: Date | null = null
+
+            if (isAdminExport) {
+                if (w.range === 'custom' && w.from && w.to) {
+                    startDate = dayStartInTz(w.from, w.tz)
+                    const next = new Date(Date.UTC(Number(w.to.slice(0, 4)), Number(w.to.slice(5, 7)) - 1, Number(w.to.slice(8, 10)) + 1))
+                    endDate = dayStartInTz(next.toISOString().slice(0, 10), w.tz)
+                } else if (w.range === '24h') {
+                    startDate = new Date(now.getTime() - 86_400_000)
+                } else if (w.range !== 'all') {
+                    const days = parseInt(w.range.replace('d', ''))
+                    if (!isNaN(days)) {
+                        const today = dayInTz(now, w.tz)
+                        const first = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1, Number(today.slice(8, 10)) - (days - 1)))
+                        startDate = dayStartInTz(first.toISOString().slice(0, 10), w.tz)
+                    }
+                }
+            } else if (dateRange !== 'all') {
                  startDate = new Date()
                  const days = parseInt(dateRange.replace('d', ''))
                  if (!isNaN(days)) {
@@ -49,13 +84,16 @@ export const ExportTransactionsButton = ({ dateRange, userId, isAdminExport = fa
                 // strict ISO date string
                 query += `&where[createdAt][greater_than_equal]=${startDate.toISOString()}`
             }
+            if (endDate) {
+                query += `&where[createdAt][less_than]=${endDate.toISOString()}`
+            }
 
 
             const response = await axios.get(query, { withCredentials: true }) 
             const transactions = response.data.docs
 
             if (!transactions || transactions.length === 0) {
-                if (dateRange !== 'all') {
+                if (effectiveRange !== 'all') {
                     toast.error("No transactions found for this period. Try selecting 'All Time'.")
                 } else {
                     toast.error("No transactions found on your account.")
@@ -101,7 +139,8 @@ export const ExportTransactionsButton = ({ dateRange, userId, isAdminExport = fa
             })
 
 
-            const fileName = `transactions_${dateRange}_${new Date().toISOString().split('T')[0]}.csv`
+            const windowTag = isAdminExport && w.range === 'custom' && w.from && w.to ? `${w.from}_to_${w.to}` : effectiveRange
+            const fileName = `transactions_${windowTag}_${dayInTz(new Date(), isAdminExport ? w.tz : Intl.DateTimeFormat().resolvedOptions().timeZone)}.csv`
             // Add BOM (Byte Order Mark) \uFEFF so Excel treats it as UTF-8 handles special chars better
             const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8" })
             saveAs(blob, fileName)

@@ -3,7 +3,7 @@ import { getPageMetadata } from "@/app/utils/getPageMetadata";
 export async function generateMetadata() {
   return await getPageMetadata(
     "payoutpolicy",
-    "Payout & Withdrawal Policy | RentPrompts",
+    "Payout & Withdrawal Policy",
     "Understand which Joules are eligible for cash payout on RentPrompts, how discount Joules are treated, and how fraud or abuse of the payout system is handled.",
     "/payoutpolicy"
   );

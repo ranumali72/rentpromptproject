@@ -3,21 +3,23 @@ import { MessageSquare } from 'lucide-react'
 import { useAdminConsentStats } from '@/app/hooks/use-analytics'
 import { SearchAnalyticsTable } from '../../SearchAnalyticsTable'
 import { AnnouncementStatsCard } from '../../announcements/AnnouncementStatsCard'
+import { EmailCampaignStatsCard, EmailAgentStatsCard } from '../../email-campaigns/EmailStatsCards'
 import { ConsentStatsCard } from '../../ConsentStatsCard'
-import { EmptyState, Panel } from '../ui'
+import { EmptyState, Panel, type AdminTabProps } from '../ui'
+import { dayInTz } from '@/app/hooks/use-analytics'
 
 export function OperationsTab({
   stats,
   range,
   loading,
+  tz,
+  windowLabel,
+  query,
   onReply,
-}: {
-  stats: any
-  range: string
-  loading: boolean
+}: AdminTabProps & {
   onReply: (item: any) => void
 }) {
-  const consent = useAdminConsentStats(range)
+  const consent = useAdminConsentStats()
   const queries: any[] = stats?.overview?.recentQueries ?? []
 
   return (
@@ -25,10 +27,10 @@ export function OperationsTab({
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel
           title="Recent inquiries"
-          description="Latest messages from the Contact Us form"
+          description="Latest messages from the Contact Us form · most recent, not window-based"
           icon={MessageSquare}
           iconClass="text-blue-500"
-          action={{ href: '/dashboard/analytics/admin/view/contact-queries' }}
+          action={{ href: `/dashboard/analytics/admin/view/contact-queries?${query}` }}
           bodyClassName="p-0"
         >
           {loading ? (
@@ -47,7 +49,7 @@ export function OperationsTab({
                       ) : (
                         <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-400">Open</span>
                       )}
-                      <span className="text-xs text-muted-foreground">{new Date(item.createdAt).toLocaleDateString()}</span>
+                      <span className="text-xs text-muted-foreground">{dayInTz(item.createdAt, tz)}</span>
                     </div>
                     <button onClick={() => onReply(item)} className="shrink-0 rounded bg-primary/10 px-2 py-1 text-xs text-primary transition-colors hover:bg-primary/20">
                       Reply
@@ -63,11 +65,13 @@ export function OperationsTab({
           )}
         </Panel>
 
-        <SearchAnalyticsTable dateRange={range || '30d'} isWidget={true} />
+        <SearchAnalyticsTable isWidget={true} />
       </div>
 
-      <AnnouncementStatsCard dateRange={range} />
-      <ConsentStatsCard stats={consent.data ?? null} isLoading={consent.isPending} dateRange={range} />
+      <AnnouncementStatsCard />
+      <EmailCampaignStatsCard />
+      <EmailAgentStatsCard />
+      <ConsentStatsCard stats={consent.data ?? null} isLoading={consent.isPending} />
     </div>
   )
 }

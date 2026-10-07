@@ -1,3 +1,5 @@
+import { useCallback, useEffect, useMemo } from 'react'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useQuery, useInfiniteQuery, keepPreviousData } from '@tanstack/react-query'
 import axios from 'axios'
 
@@ -8,7 +10,7 @@ export const useAnalyticsStats = (range: string = 'all', options?: { statsOnly?:
     queryKey: ['analytics-stats', range, options?.statsOnly],
     queryFn: async () => {
       const { data } = await axios.get(`${API_URL}/api/analytics/dashboard`, {
-          params: { 
+          params: {
               range,
               statsOnly: options?.statsOnly
           },
@@ -22,25 +24,29 @@ export const useAnalyticsStats = (range: string = 'all', options?: { statsOnly?:
 }
 
 export const useAnalyticsList = (
-  type: string, 
-  limit: number = 10, 
-  options?: { 
-    enabled?: boolean, 
+  type: string,
+  limit: number = 10,
+  options?: {
+    enabled?: boolean,
     mode?: 'admin' | 'creator',
-    range?: string,  // Date range filter: '7d', '30d', '90d', '365d', 'all'
+    range?: string,  // Creator mode only: '7d', '30d', '90d', '365d', 'all'. Admin mode follows the shared filter.
     sort?: string    // Sort key (e.g. 'views', 'earnings', 'runs')
   }
 ) => {
+  const filter = useAnalyticsFilter()
+  const isAdmin = options?.mode === 'admin'
+  // Admin lists follow the shared filter (range/from/to/tz); creator lists keep their own preset.
+  const windowQ = isAdmin ? windowParams(filter) : { range: options?.range || 'all' }
   return useInfiniteQuery({
-    queryKey: ['analytics-list', type, options?.mode, options?.range, options?.sort], // Include sort in cache key
+    queryKey: ['analytics-list', type, options?.mode, windowQ, options?.sort], // Include window + sort in cache key
     queryFn: async ({ pageParam }) => {
-      const endpoint = options?.mode === 'admin' ? `${API_URL}/api/analytics/admin` : `${API_URL}/api/analytics/dashboard`
+      const endpoint = isAdmin ? `${API_URL}/api/analytics/admin` : `${API_URL}/api/analytics/dashboard`
       const { data } = await axios.get(endpoint, {
-        params: { 
-            type: type, 
-            page: pageParam, 
+        params: {
+            type: type,
+            page: pageParam,
             limit,
-            range: options?.range || 'all',  // Pass range to backend
+            ...windowQ,
             sort: options?.sort // Pass sort to backend
         },
         withCredentials: true
@@ -64,13 +70,13 @@ export const useTransactionHistory = (page = 1, limit = 10, queryParams: any = {
     queryKey: ['transaction-history', page, limit, JSON.stringify(queryParams)],
     queryFn: async () => {
     // Determine if queryParams is a string (legacy/manual query building) or object
-    const params = typeof queryParams === 'string' 
+    const params = typeof queryParams === 'string'
         ? new URLSearchParams(queryParams) // won't work easily with complex nesting unless handled manually
         : { page, limit, ...queryParams }
 
-    // If queryParams is a string like "&where[foo]=bar", we need to append it. 
+    // If queryParams is a string like "&where[foo]=bar", we need to append it.
     // Best practice: let the component pass an object.
-    
+
     const { data } = await axios.get(`${API_URL}/api/analytics/history`, {
       params,
       withCredentials: true
@@ -133,36 +139,350 @@ export const useInfiniteOrders = (limit = 10, queryParams: any = {}) => {
   })
 }
 
-export const useAdminStats = (range: string = 'all') => {
+/** Viewer's IANA zone. Default for the analytics timezone selector. */
+/** Legacy IANA names some browsers still report, mapped to the canonical zone the rest of the app lists. */
+const TZ_ALIASES: Record<string, string> = {
+  'Asia/Calcutta': 'Asia/Kolkata',
+  'Asia/Katmandu': 'Asia/Kathmandu',
+  'Asia/Rangoon': 'Asia/Yangon',
+  'Asia/Saigon': 'Asia/Ho_Chi_Minh',
+  'Asia/Dacca': 'Asia/Dhaka',
+  'Asia/Thimbu': 'Asia/Thimphu',
+  'Asia/Ulan_Bator': 'Asia/Ulaanbaatar',
+  'Asia/Macao': 'Asia/Macau',
+  'Europe/Kiev': 'Europe/Kyiv',
+  'America/Buenos_Aires': 'America/Argentina/Buenos_Aires',
+  'Pacific/Truk': 'Pacific/Chuuk',
+  'Atlantic/Faeroe': 'Atlantic/Faroe',
+}
+
+/** Same zone, canonical name (Asia/Calcutta -> Asia/Kolkata); unknown names pass through unchanged. */
+export const canonicalTz = (tz: string): string => {
+  const alias = TZ_ALIASES[tz]
+  return alias && isValidTz(alias) ? alias : tz
+}
+
+export const browserTz = (): string => {
+  try {
+    return canonicalTz(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC')
+  } catch {
+    return 'UTC'
+  }
+}
+
+// ───────────────────────── Shared analytics filter (range / from / to / tz) ─────────────────────────
+
+export const ANALYTICS_RANGES = ['24h', '7d', '30d', '60d', '90d', '180d', '365d', 'all', 'custom'] as const
+export type AnalyticsRange = (typeof ANALYTICS_RANGES)[number]
+export const DEFAULT_RANGE: AnalyticsRange = '30d'
+export const MAX_CUSTOM_DAYS = 731
+
+export const isAnalyticsRange = (v: unknown): v is AnalyticsRange =>
+  typeof v === 'string' && (ANALYTICS_RANGES as readonly string[]).includes(v)
+
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/
+
+/** True for a real calendar day written YYYY-MM-DD (rejects 2026-02-31). */
+export const isDay = (v: unknown): v is string => {
+  if (typeof v !== 'string' || !DAY_RE.test(v)) return false
+  const [y, m, d] = v.split('-').map(Number)
+  const dt = new Date(Date.UTC(y, m - 1, d))
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d
+}
+
+export const isValidTz = (tz: unknown): tz is string => {
+  if (typeof tz !== 'string' || !tz) return false
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz })
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Calendar day (YYYY-MM-DD) of an instant in the given zone. */
+export const dayInTz = (date: Date | number | string, tz: string): string =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(date))
+
+/** "2026-10-05 14:03:09" of an instant as seen in `tz` (never the browser's zone). */
+export const dateTimeInTz = (date: Date | number | string, tz: string): string => {
+  const d = new Date(date)
+  if (isNaN(d.getTime())) return ''
+  const parts: Record<string, string> = {}
+  for (const p of new Intl.DateTimeFormat('en-CA', {
+    timeZone: tz,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(d)) {
+    parts[p.type] = p.value
+  }
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`
+}
+
+/**
+ * Pages through a paginated endpoint until it reports no next page (safety cap: `maxPages`),
+ * so CSV exports are complete even though the server clamps `limit`. `capped` is true when the
+ * cap stopped the loop with more data still available.
+ */
+export async function fetchAllPages<T = any>(
+  fetchPage: (page: number) => Promise<any>,
+  getDocs: (res: any) => T[] | undefined,
+  hasNext: (res: any) => boolean,
+  maxPages = 500,
+): Promise<{ docs: T[]; capped: boolean }> {
+  const docs: T[] = []
+  for (let page = 1; page <= maxPages; page++) {
+    const res = await fetchPage(page)
+    const batch = getDocs(res) ?? []
+    docs.push(...batch)
+    if (!hasNext(res) || batch.length === 0) return { docs, capped: false }
+  }
+  return { docs, capped: true }
+}
+
+const dayToUtcMs = (day: string): number => {
+  const [y, m, d] = day.split('-').map(Number)
+  return Date.UTC(y, m - 1, d)
+}
+
+export const addDays = (day: string, n: number): string => new Date(dayToUtcMs(day) + n * 86_400_000).toISOString().slice(0, 10)
+
+/** Inclusive number of calendar days from..to. */
+export const inclusiveDays = (from: string, to: string): number => Math.round((dayToUtcMs(to) - dayToUtcMs(from)) / 86_400_000) + 1
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** "5 Oct 2026" from YYYY-MM-DD, with no timezone shifting. */
+export const formatDay = (day: string): string => {
+  if (!isDay(day)) return day
+  const [y, m, d] = day.split('-').map(Number)
+  return `${d} ${MONTHS[m - 1]} ${y}`
+}
+
+/** Short zone abbreviation for an instant in a zone, e.g. "IST", "GMT+1". */
+export const tzAbbr = (tz: string, at: Date | number | string = new Date()): string => {
+  try {
+    const part = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'short' }).formatToParts(new Date(at)).find((p) => p.type === 'timeZoneName')
+    return part?.value || tz
+  } catch {
+    return tz
+  }
+}
+
+export interface AnalyticsFilter {
+  range: AnalyticsRange
+  /** Inclusive start day (only when range === 'custom'). */
+  from?: string
+  /** Inclusive end day (only when range === 'custom'). */
+  to?: string
+  tz: string
+}
+
+/** Normalises raw (URL) values: whitelist the range, validate custom days, clamp to today / 731 days in `tz`. */
+export function resolveFilter(rawRange?: string | null, rawFrom?: string | null, rawTo?: string | null, rawTz?: string | null): AnalyticsFilter {
+  const tz = isValidTz(rawTz) ? canonicalTz(rawTz) : browserTz()
+  const range = isAnalyticsRange(rawRange) ? rawRange : DEFAULT_RANGE
+  if (range !== 'custom') return { range, tz }
+  if (isDay(rawFrom) && isDay(rawTo)) {
+    const today = dayInTz(new Date(), tz)
+    let from: string = rawFrom
+    let to: string = rawTo
+    // A zone change can put `to` in the future for that zone: clamp it and shift `from` with it.
+    if (to > today) to = today
+    if (from > to) from = to
+    if (inclusiveDays(from, to) > MAX_CUSTOM_DAYS) from = addDays(to, -(MAX_CUSTOM_DAYS - 1))
+    return { range, from, to, tz }
+  }
+  return { range: DEFAULT_RANGE, tz }
+}
+
+/** Query params every admin analytics endpoint understands. */
+export const windowParams = (f: AnalyticsFilter): { range: string; tz: string; from?: string; to?: string } =>
+  f.range === 'custom' && f.from && f.to ? { range: 'custom', from: f.from, to: f.to, tz: f.tz } : { range: f.range, tz: f.tz }
+
+const rangeWord = (range: string): string => {
+  if (range === 'all') return 'All time'
+  if (range === '24h') return 'Last 24 hours'
+  if (range === 'custom') return 'Custom range'
+  return `Last ${range.replace('d', '')} days`
+}
+
+export interface ServerWindow {
+  range?: string
+  tz?: string
+  from?: string | null
+  to?: string | null
+  /** 'utc-day' = the numbers are bucketed in UTC days regardless of `tz` (e.g. announcements). */
+  bucketing?: string
+}
+
+/**
+ * Human text for the window a response covers, e.g.
+ * "5 Oct 2026 – 6 Oct 2026 · Asia/Kolkata (00:00–24:00)". Prefers the server's resolved
+ * `window`; falls back to the requested filter when a response has none yet.
+ * `zone: false` leaves the time zone out (panels under a header that already states it); UTC-day
+ * bucketing is still called out because it differs from the header's zone.
+ */
+export function windowText(filter: AnalyticsFilter, window?: ServerWindow | null, opts: { zone?: boolean } = {}): string {
+  const tz = window?.tz || filter.tz
+  const from = window?.from ?? (filter.range === 'custom' ? filter.from : undefined)
+  const to = window?.to ?? (filter.range === 'custom' ? filter.to : undefined)
+  const range = window?.range || filter.range
+  const dayOf = (v: string) => (isDay(v) ? v : dayInTz(v, tz))
+  // UTC-bucketed data (announcements) must not claim the selected zone: its days are UTC days.
+  const utc = window?.bucketing === 'utc-day'
+  const zone = utc ? 'UTC days' : tz
+  const z = utc || opts.zone !== false ? ` · ${zone}` : ''
+  if (range === '24h') return utc ? `Last 2 UTC days · ${zone}` : `Last 24 hours${opts.zone === false ? '' : ` · ${tz}`}`
+  if (from && to) {
+    // Presets (7d, 30d, ...) end at "now", only a custom range covers whole days up to 24:00.
+    const tail = range === 'custom' ? (utc ? '(00:00–24:00 UTC)' : '(00:00–24:00)') : '(today until now)'
+    return `${formatDay(dayOf(from))} – ${formatDay(dayOf(to))}${z} ${tail}`
+  }
+  if (range === 'all') return to ? `All time up to ${formatDay(dayOf(to))}${z}` : `All time${z}`
+  return `${rangeWord(range)}${z}`
+}
+
+// ───────────────────────── URL-backed params ─────────────────────────
+
+/**
+ * The query string most recently requested by a change the router has not applied yet.
+ * router.replace() lands asynchronously, so two quick changes built on the rendered params
+ * would overwrite each other; changes build on this instead and it clears once the URL catches up.
+ */
+let pendingQuery: { pathname: string; query: string } | null = null
+
+export function useUrlParams() {
+  const params = useSearchParams()
+  const router = useRouter()
+  const pathname = usePathname()
+  const current = params?.toString() ?? ''
+  useEffect(() => {
+    if (pendingQuery && (pendingQuery.pathname !== pathname || pendingQuery.query === current)) pendingQuery = null
+  }, [current, pathname])
+  const setParams = useCallback(
+    (changes: Record<string, string | null | undefined>) => {
+      const base = pendingQuery?.pathname === pathname ? pendingQuery.query : current
+      const next = new URLSearchParams(base)
+      for (const [key, value] of Object.entries(changes)) {
+        if (value === null || value === undefined || value === '') next.delete(key)
+        else next.set(key, value)
+      }
+      pendingQuery = { pathname, query: next.toString() }
+      router.replace(`${pathname}?${next.toString()}`, { scroll: false })
+    },
+    [current, pathname, router],
+  )
+  return { params, setParams }
+}
+
+/**
+ * The one analytics filter every admin view shares, persisted in the URL as
+ * ?range=&from=&to=&tz=. Hooks in this file read it themselves, so changing it refetches
+ * every query that is mounted (the values are part of each react-query key).
+ */
+export function useAnalyticsFilter() {
+  const { params, setParams } = useUrlParams()
+  const rawRange = params?.get('range') ?? null
+  const rawFrom = params?.get('from') ?? null
+  const rawTo = params?.get('to') ?? null
+  const rawTz = params?.get('tz') ?? null
+  const filter = useMemo(() => resolveFilter(rawRange, rawFrom, rawTo, rawTz), [rawRange, rawFrom, rawTo, rawTz])
+  const setFilter = useCallback(
+    (next: { range?: string; from?: string | null; to?: string | null; tz?: string }) => {
+      const changes: Record<string, string | null | undefined> = {}
+      if (next.range !== undefined) {
+        changes.range = isAnalyticsRange(next.range) ? next.range : DEFAULT_RANGE
+        if (next.range !== 'custom') {
+          changes.from = null
+          changes.to = null
+        }
+      }
+      if (next.from !== undefined) changes.from = next.from
+      if (next.to !== undefined) changes.to = next.to
+      if (next.tz !== undefined) changes.tz = isValidTz(next.tz) ? next.tz : browserTz()
+      setParams(changes)
+    },
+    [setParams],
+  )
+  return { ...filter, setFilter }
+}
+
+/** Query params for the selected window; a stable object per filter value. */
+export function useWindowParams() {
+  const { range, from, to, tz } = useAnalyticsFilter()
+  return useMemo(() => windowParams({ range, from, to, tz }), [range, from, to, tz])
+}
+
+// ───────────────────────── Admin hooks ─────────────────────────
+
+export interface AdminWindow {
+  range: string
+  tz: string
+  from: string | null
+  to: string | null
+}
+
+// One-shot flag: the next admin-stats request asks the server to bypass its SWR cache (refresh=1).
+let forceAdminRefresh = false
+export const requestAdminStatsRefresh = () => {
+  forceAdminRefresh = true
+}
+
+export const useAdminStats = () => {
+  const w = useWindowParams()
   return useQuery({
-    queryKey: ['admin-stats', range],
+    queryKey: ['admin-stats', w],
     queryFn: async () => {
+      const refresh = forceAdminRefresh
+      forceAdminRefresh = false
       const { data } = await axios.get(`${API_URL}/api/analytics/admin`, {
-          params: { range },
+          params: refresh ? { ...w, refresh: 1 } : w,
           withCredentials: true
       })
       return data
     },
     retry: false, // Don't retry if 403 (not admin)
-    // Keep the previous range on screen while the next one loads (no skeleton flash).
+    // Keep the previous window on screen while the next one loads (no skeleton flash).
     placeholderData: keepPreviousData,
     staleTime: 30_000, // matches the server's 30s fresh window
   })
 }
 
+export interface TrendPoint {
+  date: string
+  gmv: number
+  orders: number
+  signups: number
+  spend: number
+  actions: number
+}
+
+export interface TrendsResponse {
+  granularity: 'day' | 'month'
+  tz: string
+  window?: AdminWindow
+  generatedAt?: string
+  totals: { gmv: number; orders: number; signups: number; spend: number; actions: number }
+  points: TrendPoint[]
+}
+
 // Platform time series (daily up to ~3 months, monthly beyond) for the admin charts.
-export const useAdminTrends = (range: string = 'all') => {
+export const useAdminTrends = () => {
+  const w = useWindowParams()
   return useQuery({
-    queryKey: ['admin-trends', range],
+    queryKey: ['admin-trends', w],
     queryFn: async () => {
       const { data } = await axios.get(`${API_URL}/api/analytics/admin`, {
-          params: { type: 'trends', range },
+          params: { type: 'trends', ...w },
           withCredentials: true
       })
-      return data as {
-        granularity: 'day' | 'month'
-        points: { date: string; gmv: number; orders: number; signups: number; spend: number; actions: number }[]
-      }
+      return data as TrendsResponse
     },
     retry: false,
     placeholderData: keepPreviousData,
@@ -171,59 +491,68 @@ export const useAdminTrends = (range: string = 'all') => {
 }
 
 // Last coupons + summary for the revenue tab (date-filtered usage).
-export const useAdminCoupons = (range: string = 'all', limit = 7) => {
+export const useAdminCoupons = (limit = 7) => {
+  const w = useWindowParams()
   return useQuery({
-    queryKey: ['admin-coupons-preview', range, limit],
+    queryKey: ['admin-coupons-preview', w, limit],
     queryFn: async () => {
       const { data } = await axios.get(`${API_URL}/api/analytics/coupons`, {
-          params: { range, page: 1, limit, sort: 'recent' },
+          params: { ...w, page: 1, limit, sort: 'recent' },
           withCredentials: true
       })
       return data
     },
     retry: false,
+    placeholderData: keepPreviousData,
     staleTime: 30_000,
   })
 }
 
 // Top bounty hunters (date-filtered) from the bounty analytics endpoint.
-export const useAdminTopHunters = (range: string = 'all') => {
+export const useAdminTopHunters = () => {
+  const w = useWindowParams()
   return useQuery({
-    queryKey: ['admin-top-hunters', range],
+    queryKey: ['admin-top-hunters', w],
     queryFn: async () => {
       const { data } = await axios.get(`${API_URL}/api/bounties/admin-analytics`, {
-          params: { page: 1, limit: 1, range, listingsLimit: 1, listingsPage: 1 },
+          params: { page: 1, limit: 1, ...w, listingsLimit: 1, listingsPage: 1 },
           withCredentials: true
       })
       return Array.isArray(data?.topHunters) ? data.topHunters : []
     },
     retry: false,
+    placeholderData: keepPreviousData,
     staleTime: 30_000,
   })
 }
 
-// Cookie-consent summary + 14-day trend.
-export const useAdminConsentStats = (range: string = 'all') => {
+// Cookie-consent summary + trend.
+export const useAdminConsentStats = () => {
+  const w = useWindowParams()
   return useQuery({
-    queryKey: ['admin-consent-stats', range],
+    queryKey: ['admin-consent-stats', w],
     queryFn: async () => {
       const { data } = await axios.get(`${API_URL}/api/analytics/consent/admin-stats`, {
-          params: { range },
+          params: w,
           withCredentials: true
       })
       return data
     },
     retry: false,
+    placeholderData: keepPreviousData,
     staleTime: 30_000,
   })
 }
 
+// Orders / payouts: callers still pass their own filters (status, search...); the shared
+// window always wins so the table can never disagree with the rest of the page.
 export const useAdminOrders = (limit = 10, queryParams: any = {}) => {
+  const w = useWindowParams()
   return useInfiniteQuery({
-    queryKey: ['admin-orders-infinite', limit, JSON.stringify(queryParams)],
+    queryKey: ['admin-orders-infinite', limit, JSON.stringify(queryParams), w],
     queryFn: async ({ pageParam }) => {
       const { data } = await axios.get(`${API_URL}/api/orders/admin-orders`, {
-        params: { page: pageParam, limit, ...queryParams },
+        params: { page: pageParam, limit, ...queryParams, ...w },
         withCredentials: true
       })
       return data
@@ -238,15 +567,17 @@ export const useAdminOrders = (limit = 10, queryParams: any = {}) => {
 }
 
 export const useAdminPayouts = (limit = 10, queryParams: any = {}) => {
+  const w = useWindowParams()
   return useInfiniteQuery({
-    queryKey: ['admin-payouts-infinite', limit, JSON.stringify(queryParams)],
+    queryKey: ['admin-payouts-infinite', limit, JSON.stringify(queryParams), w],
     queryFn: async ({ pageParam }) => {
       const { data } = await axios.get(`${API_URL}/api/analytics/admin`, {
-        params: { 
+        params: {
             type: 'payouts',
-            page: pageParam, 
-            limit, 
-            ...queryParams 
+            page: pageParam,
+            limit,
+            ...queryParams,
+            ...w
         },
         withCredentials: true
       })
@@ -260,4 +591,3 @@ export const useAdminPayouts = (limit = 10, queryParams: any = {}) => {
     refetchOnWindowFocus: false,
   })
 }
-

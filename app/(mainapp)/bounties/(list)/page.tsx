@@ -15,7 +15,7 @@ const CreateBountyForm = dynamic(
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await fetchSeoData('bounties')
 
-  const fallbackTitle = 'Post AI Bounties & Hire Top AI Engineers | RentPrompts'
+  const fallbackTitle = 'Post AI Bounties & Hire Top AI Engineers'
   const fallbackDescription =
     "Unlock AI-driven innovation with RentPrompts' Bounty Platform. Post challenges, set rewards, and crowdsource solutions from a global community of top AI engineers."
   const fallbackImage = 'https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp'
