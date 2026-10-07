@@ -37,6 +37,8 @@ import { ExportOrdersButton } from './ExportOrdersButton'
 import { NotifyUserModal } from './NotifyUserModal'
 import { AdminReferralTable } from './AdminReferralTable'
 import { AnnouncementAnalyticsView, AnnouncementExportButton } from './announcements/AnnouncementAnalyticsView'
+import { EmailCampaignAnalyticsView, EmailCampaignExportButton } from './email-campaigns/EmailCampaignAnalyticsView'
+import { EmailAgentAnalyticsView, EmailAgentExportButton } from './email-agent/EmailAgentAnalyticsView'
 import { Flame, UserRound } from 'lucide-react'
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'
@@ -338,9 +340,11 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'coupons': 'coupons',
     'cookie-consents': 'cookie_consents',
     'announcements': 'announcements',
+    'email-campaigns': 'email_campaigns',
+    'email-agent': 'email_agent',
 }
 
-type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries' | 'bounties' | 'coupons' | 'cookie_consents' | 'announcements'
+type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries' | 'bounties' | 'coupons' | 'cookie_consents' | 'announcements' | 'email_campaigns' | 'email_agent'
 type SortKey = 'value' | 'name' | 'views' | 'price' | 'earnings' | 'battles'
 
 const TABS = [
@@ -367,6 +371,8 @@ const TABS = [
     { key: 'bounties', label: 'Bounties', icon: Gift, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'Platform-wide bounty analytics — bot sessions, hunters, creators and distribution' },
     { key: 'coupons', label: 'Coupons', icon: Ticket, color: 'text-pink-500', bgColor: 'bg-pink-500/10', description: 'Discount coupons — who used them, redemptions, total discount given, config and status' },
     { key: 'announcements', label: 'Announcements', icon: Megaphone, color: 'text-violet-500', bgColor: 'bg-violet-500/10', description: 'Site-wide top bars and pop-ups — views, unique reach, clicks, CTR, coupon copies, dismissals, audience and device split' },
+    { key: 'email_campaigns', label: 'Email Campaigns', icon: Mail, color: 'text-sky-500', bgColor: 'bg-sky-500/10', description: 'Admin email campaigns: emails sent, delivered, opened, clicked, bounced and unsubscribed, per-campaign results (all emails and notifications live in System Health, Delivery)' },
+    { key: 'email_agent', label: 'Email Agent', icon: Bot, color: 'text-indigo-500', bgColor: 'bg-indigo-500/10', description: 'AI email agent: every run, tokens used and cost in rupees, proposals and the drafts they became, results of its campaigns and a health checklist' },
     { key: 'cookie_consents', label: 'Cookie Consent', icon: Cookie, color: 'text-amber-500', bgColor: 'bg-amber-500/10', description: 'Every visitor decision on the cookie banner — action, categories, page, and whether they were logged in' },
 ]
 
@@ -2300,6 +2306,10 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                 return <CouponAnalyticsInlineView />
             case 'announcements':
                 return <AnnouncementAnalyticsView />
+            case 'email_campaigns':
+                return <EmailCampaignAnalyticsView />
+            case 'email_agent':
+                return <EmailAgentAnalyticsView />
             case 'cookie_consents':
                 return <ConsentAnalyticsInlineView actionFilter={consentActionFilter} onActionFilterChange={setConsentActionFilter} searchTerm={consentSearchTerm} onSearchChange={setConsentSearchTerm} />
             case 'contact_queries':
@@ -2508,6 +2518,10 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                 <GameStatsExportButton rows={gameRows} playerType={gamePlayerType} />
                             ) : activeTab === 'announcements' ? (
                                 <AnnouncementExportButton />
+                            ) : activeTab === 'email_campaigns' ? (
+                                <EmailCampaignExportButton />
+                            ) : activeTab === 'email_agent' ? (
+                                <EmailAgentExportButton />
                             ) : activeTab === 'cookie_consents' ? (
                                 <ConsentExportButton actionFilter={consentActionFilter} searchTerm={consentSearchTerm} />
                             ) : activeTab === 'search' ? (

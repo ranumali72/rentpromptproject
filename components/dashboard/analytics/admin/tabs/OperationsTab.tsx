@@ -3,6 +3,7 @@ import { MessageSquare } from 'lucide-react'
 import { useAdminConsentStats } from '@/app/hooks/use-analytics'
 import { SearchAnalyticsTable } from '../../SearchAnalyticsTable'
 import { AnnouncementStatsCard } from '../../announcements/AnnouncementStatsCard'
+import { EmailCampaignStatsCard, EmailAgentStatsCard } from '../../email-campaigns/EmailStatsCards'
 import { ConsentStatsCard } from '../../ConsentStatsCard'
 import { EmptyState, Panel, type AdminTabProps } from '../ui'
 import { dayInTz } from '@/app/hooks/use-analytics'
@@ -68,6 +69,8 @@ export function OperationsTab({
       </div>
 
       <AnnouncementStatsCard />
+      <EmailCampaignStatsCard />
+      <EmailAgentStatsCard />
       <ConsentStatsCard stats={consent.data ?? null} isLoading={consent.isPending} />
     </div>
   )
