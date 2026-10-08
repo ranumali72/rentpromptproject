@@ -1,11 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { Loader2 } from 'lucide-react'
 import { useIsFetching, useQueryClient } from '@tanstack/react-query'
-import { Loader2, RefreshCw } from 'lucide-react'
-import { defaultFilters, type RangeState } from '@/lib/wallet/filters'
+import { useAnalyticsFilter } from '@/app/hooks/use-analytics'
+import { MAX_CUSTOM_DAYS, RANGE_PRESETS, todayInZone, type PresetId, type RangeState } from '@/lib/wallet/filters'
 import { GlossaryDialog, TabSubtitle } from './WalletGuide'
-import { WalletFilterBar } from './WalletFilterBar'
 import { WalletGovernanceView } from './WalletGovernanceView'
 import { WalletIntegrityView } from './WalletIntegrityView'
 import { WalletOverviewView } from './WalletOverviewView'
@@ -35,13 +35,36 @@ const hhmm = (d: Date, tz: string): string => {
   }
 }
 
+
+const ymdAdd = (ymd: string, days: number): string => {
+  const [y, m, d] = ymd.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10)
+}
+const isWalletPreset = (r: string): r is PresetId => RANGE_PRESETS.some((p) => p.id === r)
+
+/** The page-wide range as the wallet understands it: its own presets pass through; 60d / 180d and over-long custom ranges become whole-day custom ranges (the wallet reads at most 366 days). */
+function toWalletRange(range: string, from: string | undefined | null, to: string | undefined | null, tz: string): RangeState {
+  if (range === 'custom' && from && to) {
+    const span = Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1
+    return { kind: 'custom', from: span > MAX_CUSTOM_DAYS ? ymdAdd(to, -(MAX_CUSTOM_DAYS - 1)) : from, to }
+  }
+  if (isWalletPreset(range)) return { kind: 'preset', preset: range }
+  const days = parseInt(range, 10)
+  if (Number.isFinite(days) && days > 0) {
+    const today = todayInZone(tz)
+    return { kind: 'custom', from: ymdAdd(today, -(days - 1)), to: today }
+  }
+  return { kind: 'preset', preset: '30d' }
+}
+
 /** The platform wallet: one shared date range, five focused views. Only the open view fetches anything. */
 export function WalletTab() {
   const { tz, ready } = useTimeZone()
   const [view, setView] = useState<ViewId>('overview')
-  const [range, setRange] = useState<RangeState>(() => defaultFilters().range)
+  // One date range for the whole admin page: the control at the top decides, the wallet just follows it.
+  const global = useAnalyticsFilter()
+  const range = useMemo(() => toWalletRange(global.range, global.from, global.to, tz), [global.range, global.from, global.to, tz])
   const queryClient = useQueryClient()
-  const [refreshing, setRefreshing] = useState(false)
 
   // First loads of a new key only (data === undefined): ignores the 60/90 s background polls, so the bar means "your change is loading".
   const applying = useIsFetching({ queryKey: ['wallet'], predicate: (q) => q.state.data === undefined && q.queryKey[1] !== 'approvals' && q.queryKey[1] !== 'me' }) > 0
@@ -53,19 +76,8 @@ export function WalletTab() {
   const lastUpdate = Math.max(0, ...queryClient.getQueryCache().findAll({ queryKey: ['wallet'] }).map((q) => q.state.dataUpdatedAt))
   const updatedAt = lastUpdate > 0 ? new Date(lastUpdate) : null
 
-  const refresh = async () => {
-    setRefreshing(true)
-    try {
-      await queryClient.invalidateQueries({ queryKey: ['wallet'] })
-    } finally {
-      setRefreshing(false)
-    }
-  }
-
   // The viewer's time zone decides where a "day" starts, so nothing is requested until it is known.
   if (!ready) return <Shimmer className="h-64" />
-
-  const showFilter = view === 'overview' || view === 'statement' || view === 'governance'
 
   return (
     // The dashboard shell sets white-space: nowrap on an ancestor; text here must wrap instead of running off a card.
@@ -76,18 +88,10 @@ export function WalletTab() {
           <p className="text-sm text-muted-foreground">Joules on the platform: how many exist, where they are, and how they move.</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-xs text-muted-foreground" aria-live="polite">
+          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
+            {fetching && <Loader2 className="h-3 w-3 animate-spin" aria-hidden />}
             {updatedAt ? `Updated ${hhmm(updatedAt, tz)}` : ''}
           </span>
-          <button
-            type="button"
-            onClick={refresh}
-            disabled={refreshing}
-            className="inline-flex h-10 sm:h-9 items-center gap-2 rounded-md border bg-[hsl(var(--card))] px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
-          >
-            {refreshing || fetching ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <RefreshCw className="h-4 w-4" aria-hidden />}
-            Refresh
-          </button>
           <GlossaryDialog />
         </div>
       </div>
@@ -100,7 +104,6 @@ export function WalletTab() {
       <div role="tabpanel" id="wallet-panel" aria-labelledby={`wallet-tab-${view}`} className="min-w-0 !space-y-3 sm:!space-y-6">
         <UpdatingBar active={applying} />
         {view !== 'governance' && <ApprovalsNotice onOpen={() => setView('governance')} />}
-        {showFilter && <WalletFilterBar range={range} onChange={setRange} tz={tz} busy={applying} />}
 
         {view === 'overview' && <WalletOverviewView range={range} tz={tz} onOpenChecks={() => setView('integrity')} />}
         {view === 'statement' && <WalletStatementView range={range} tz={tz} />}

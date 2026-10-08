@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { useIsFetching, useQueryClient, type Query } from '@tanstack/react-query'
-import { Activity, ArrowRight, Boxes, LayoutDashboard, Loader2, RefreshCw, Settings2, Swords, TrendingUp, Users, Wallet } from 'lucide-react'
+import { Activity, ArrowRight, Boxes, LayoutDashboard, Loader2, ReceiptText, RefreshCw, Settings2, Swords, TrendingUp, Users, Wallet } from 'lucide-react'
 import { requestAdminStatsRefresh, tzAbbr, useAdminStats, useAnalyticsFilter, useUrlParams, windowParams, windowText } from '@/app/hooks/use-analytics'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { NotifyUserModal } from './NotifyUserModal'
@@ -15,12 +15,14 @@ import { GrowthTab } from './admin/tabs/GrowthTab'
 import { OperationsTab } from './admin/tabs/OperationsTab'
 import { OverviewTab } from './admin/tabs/OverviewTab'
 import { RevenueTab } from './admin/tabs/RevenueTab'
+import { TransactionsTab, TX_URL_KEYS } from './admin/tabs/TransactionsTab'
 import { ApprovalsBadge } from './wallet/approvalsWaiting'
 import { WalletTab } from './wallet/WalletTab'
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'revenue', label: 'Revenue', icon: TrendingUp },
+  { id: 'transactions', label: 'Transactions', icon: ReceiptText },
   { id: 'growth', label: 'Users & growth', icon: Users },
   { id: 'content', label: 'Content', icon: Boxes },
   { id: 'community', label: 'Community', icon: Swords },
@@ -34,7 +36,7 @@ const isSection = (v: string | null): v is SectionId => SECTIONS.some((s) => s.i
 /** Every react-query key that belongs to the admin analytics page (refresh + spinner cover all of them). */
 const isAdminAnalyticsQuery = (q: Query) => {
   const k = q.queryKey[0]
-  return typeof k === 'string' && (k.startsWith('admin') || k === 'analytics-list')
+  return typeof k === 'string' && (k.startsWith('admin') || k === 'analytics-list' || k === 'wallet')
 }
 
 /** "14:05 IST" — the server's generation time shown in the selected timezone. */
@@ -71,7 +73,8 @@ export const AdminAnalyticsView = () => {
   const changeSection = (next: string) => {
     if (!isSection(next)) return
     setSection(next)
-    setParams({ section: next })
+    // The transactions filters live in the URL too; leaving that section drops them.
+    setParams({ section: next, ...(next === 'transactions' ? {} : Object.fromEntries(TX_URL_KEYS.map((k) => [k, null]))) })
   }
 
   // "View all analytics" / "Notify User" render into the portal tab row of the page that hosts this view
@@ -126,7 +129,7 @@ export const AdminAnalyticsView = () => {
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <Activity className="h-5 w-5 text-primary" /> Admin analytics
           </h2>
-          <p className="text-sm text-muted-foreground" suppressHydrationWarning>
+          <p className="truncate text-sm text-muted-foreground" title={windowLabel} suppressHydrationWarning>
             {windowLabel}
             {generatedAt && <> · updated {updatedLabel(generatedAt, tz)}</>}
           </p>
@@ -142,7 +145,8 @@ export const AdminAnalyticsView = () => {
             {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             Refresh
           </button>
-          <AdminExport range={range} from={from} to={to} tz={tz} section={section} />
+          {/* The Transactions section exports through its own button, which honours that table's filters. */}
+          {section !== 'transactions' && <AdminExport range={range} from={from} to={to} tz={tz} section={section} />}
           {actionsSlot === null && portalActions}
         </div>
       </div>
@@ -174,6 +178,9 @@ export const AdminAnalyticsView = () => {
           </TabsContent>
           <TabsContent value="revenue" className="mt-5 outline-none animate-in fade-in-50 duration-300">
             <RevenueTab {...common} />
+          </TabsContent>
+          <TabsContent value="transactions" className="mt-5 min-w-0 outline-none animate-in fade-in-50 duration-300">
+            <TransactionsTab {...common} />
           </TabsContent>
           <TabsContent value="growth" className="mt-5 outline-none animate-in fade-in-50 duration-300">
             <GrowthTab {...common} />

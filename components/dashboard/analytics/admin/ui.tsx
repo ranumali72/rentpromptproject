@@ -91,18 +91,18 @@ export function KpiCard({ title, value, sub, icon: Icon, accent = 'text-primary'
     <div
       title={hint}
       className={cn(
-        'group relative h-full overflow-hidden rounded-xl border bg-card p-3 shadow-sm transition-all sm:p-4',
+        'group relative h-full min-w-0 overflow-hidden rounded-xl border bg-card p-3 shadow-sm transition-all sm:p-4',
         href && 'hover:border-primary/40 hover:shadow-md',
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</p>
+        <p className="min-w-0 truncate text-xs font-medium uppercase tracking-wide text-muted-foreground" title={title}>{title}</p>
         <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', tint)}>
           <Icon className={cn('h-4 w-4', accent)} />
         </span>
       </div>
-      <div className="mt-3 flex items-center gap-1.5 text-2xl font-bold tabular-nums leading-none">{value}</div>
-      {sub && <div className="mt-2 text-xs text-muted-foreground">{sub}</div>}
+      <div className="mt-3 flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap text-2xl font-bold tabular-nums leading-none">{value}</div>
+      {sub && <div className="mt-2 truncate text-xs text-muted-foreground" title={typeof sub === 'string' ? sub : undefined}>{sub}</div>}
     </div>
   )
   return href ? (
