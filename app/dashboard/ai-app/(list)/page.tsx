@@ -16,7 +16,7 @@ import TopHeader from '@/components/ui/topheader'
 import { useUser } from '@/app/context/UserContext'
 import { useAuthModal } from '@/components/Auth/AuthModal'
 import ConfirmationModal from '@/components/ui/dashboard/confirmdelete'
-import { getStatusColorClass } from '@/lib/utils'
+import { getStatusColorClass, isVideoUrl } from '@/lib/utils'
 import { AiAppListSkeleton, AiAppCardSkeleton as CardSkeleton } from '@/components/ui/dashboard/routeSkeletons'
 
 const BACKEND   = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
@@ -150,7 +150,9 @@ function AppCard({ app, onDelete, onReview }: { app: AiApp; onDelete: (app: AiAp
 
         <div className="flex items-start gap-4 mb-4">
           <div className="w-16 h-16 rounded-xl overflow-hidden border border-border bg-secondary/40 flex-shrink-0">
-            {app.thumbnail ? (
+            {app.thumbnail && isVideoUrl(app.thumbnail) ? (
+              <video src={app.thumbnail} muted loop playsInline autoPlay preload="metadata" className="w-full h-full object-cover" />
+            ) : app.thumbnail ? (
               <NextImage src={app.thumbnail} alt={app.name} width={64} height={64} className="w-full h-full object-cover" unoptimized />
             ) : (
               <div className="w-full h-full flex items-center justify-center">

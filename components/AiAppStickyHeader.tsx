@@ -6,6 +6,7 @@ import Image from "next/image";
 import LikeButton from "@/components/RappLikeButton";
 import ShareButton from "@/components/ui/ShareButton";
 import { useAuthModal } from "@/components/Auth/AuthModal";
+import { isVideoUrl } from "@/lib/utils";
 
 interface AiAppStickyHeaderProps {
   appId: string;
@@ -94,13 +95,25 @@ const AiAppStickyHeader = ({
               {typeof previewImage === "string" &&
               (previewImage.startsWith("http") ||
                 previewImage.startsWith("/")) ? (
-                <Image
-                  src={previewImage}
-                  alt={appName}
-                  fill
-                  sizes="(max-width: 640px) 40px, 48px"
-                  className="object-cover"
-                />
+                isVideoUrl(previewImage) ? (
+                  <video
+                    src={previewImage}
+                    muted
+                    loop
+                    playsInline
+                    autoPlay
+                    preload="metadata"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <Image
+                    src={previewImage}
+                    alt={appName}
+                    fill
+                    sizes="(max-width: 640px) 40px, 48px"
+                    className="object-cover"
+                  />
+                )
               ) : null}
             </div>
             <div className="min-w-0 flex-1">
