@@ -3,6 +3,7 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { toLegacyDataStreamResponse } from "@/lib/ai/legacy-data-stream";
 import { retrieveRelevantChunks } from "@/lib/rag/vector-index";
 import { withObservability } from "@/lib/observability/withObservability";
+import { reportAiUsage } from "@/lib/observability/reportAiUsage";
 
 const openai = createOpenAI({
   apiKey: process.env.OPENAI_KEY || "",
@@ -600,6 +601,15 @@ ${sitemap}
 PRE-APPROVED BUTTONS:
 ${suggestedButtonHints || "- No buttons applicable"}`;
 
+    // Telemetry only: one AI-usage record per call, sent after the fact and never awaited.
+    const aiStartedAt = Date.now();
+    let aiReported = false;
+    const recordAiUsage = (p: { ok: boolean; tokensIn?: number; tokensOut?: number; error?: string }) => {
+      if (aiReported) return;
+      aiReported = true;
+      reportAiUsage({ provider: "openai", model: "gpt-4o-mini", feature: "search-agent", durationMs: Date.now() - aiStartedAt, ...p });
+    };
+
     const result = streamText({
       // `.chat()`: keep the Chat Completions API (the provider default is now the Responses API).
       model: openai.chat("gpt-4o-mini"),
@@ -613,7 +623,13 @@ ${suggestedButtonHints || "- No buttons applicable"}`;
       allowSystemInMessages: true,
       temperature: 0.1,
       // Errors reach the client / catch below as before; ai@3 did not also log them to the console.
-      onError: () => {},
+      // Only addition: record the failure for the Health dashboard.
+      onError: ({ error }: { error: unknown }) => {
+        recordAiUsage({ ok: false, error: error instanceof Error ? error.message : String(error) });
+      },
+      onFinish: (event) => {
+        recordAiUsage({ ok: true, tokensIn: event.totalUsage?.inputTokens, tokensOut: event.totalUsage?.outputTokens });
+      },
     });
 
     return await toLegacyDataStreamResponse(result);
