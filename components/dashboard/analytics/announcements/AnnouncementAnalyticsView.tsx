@@ -1,7 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import type { DateRange } from "react-day-picker";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Area,
   AreaChart,
@@ -14,7 +13,6 @@ import {
 } from "recharts";
 import {
   ArrowUpDown,
-  CalendarDays,
   ChevronDown,
   ChevronRight,
   Download,
@@ -26,16 +24,13 @@ import {
   Ticket,
   UserCheck,
   UserX,
-  X,
   XCircle,
 } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { dayInTz, formatDay, tzAbbr, useAnalyticsFilter, useUrlParams, windowText } from "@/app/hooks/use-analytics";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -87,7 +82,7 @@ function TrendChart({ trend, height = 260 }: { trend: AnnouncementTrendPoint[]; 
             ))}
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-          <XAxis dataKey="date" tickFormatter={(d: string) => d.slice(5)} tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" minTickGap={16} />
+          <XAxis dataKey="date" tickFormatter={(d: string) => formatDay(d).replace(/ \d{4}$/, "")} tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" minTickGap={16} />
           <YAxis allowDecimals={false} tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
           <Tooltip
             contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }}
@@ -95,7 +90,7 @@ function TrendChart({ trend, height = 260 }: { trend: AnnouncementTrendPoint[]; 
           />
           <Legend wrapperStyle={{ fontSize: 12 }} />
           {SERIES.map((s) => (
-            <Area key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={s.color} fill={`url(#ann-${s.key})`} strokeWidth={2} />
+            <Area key={s.key} type="linear" dataKey={s.key} name={s.label} stroke={s.color} fill={`url(#ann-${s.key})`} strokeWidth={2} />
           ))}
         </AreaChart>
       </ResponsiveContainer>
@@ -161,11 +156,8 @@ function Breakdown({ m }: { m: AnnouncementMetrics }) {
   );
 }
 
-/** "30 Sep 2026" from a UTC day, without shifting it into the viewer's timezone. */
-const utcDayLabel = (day: string) =>
-  new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-
 function KpiTiles({ report }: { report: AnnouncementReport }) {
+  const filter = useAnalyticsFilter();
   const t = report.totals;
   const people = "Recognised people only: signed-in users, and visitors who accepted analytics cookies.";
   const tiles = [
@@ -178,8 +170,6 @@ function KpiTiles({ report }: { report: AnnouncementReport }) {
     { label: "Coupon copies", value: fmt(t.couponCopies), info: "Discount codes copied with the copy button, once per person per day.", icon: Ticket, color: "bg-teal-500/10 text-teal-500" },
     { label: "Live now", value: `${t.live} / ${t.announcements}`, info: "Announcements live right now / all announcements.", icon: Megaphone, color: "bg-primary/10 text-primary" },
   ];
-  // Absent from a backend older than this page, while a deploy rolls out.
-  const covered = report.window;
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -187,26 +177,33 @@ function KpiTiles({ report }: { report: AnnouncementReport }) {
           <KpiTile key={k.label} label={k.label} value={k.value} icon={k.icon} color={k.color} info={k.info} />
         ))}
       </div>
-      {covered && (
-        <p className="text-[11px] text-muted-foreground" data-testid="announcement-report-window">
-          {covered.from ? `${utcDayLabel(covered.from)} – ${utcDayLabel(covered.to)}` : `All time up to ${utcDayLabel(covered.to)}`} (UTC
-          days). People counts cover {fmt(t.impressionsIdentified)} of {fmt(t.impressions)} views; the rest came from visitors who
-          declined analytics cookies.
-        </p>
-      )}
+      <p className="text-[11px] text-muted-foreground" data-testid="announcement-report-window" suppressHydrationWarning>
+        {windowText(filter, report.window)}. People counts cover {fmt(t.impressionsIdentified)} of {fmt(t.impressions)} views; the rest
+        came from visitors who declined analytics cookies.
+      </p>
     </div>
   );
 }
 
-function RowDetail({ row, range }: { row: AnnouncementRow; range: string }) {
-  const { data, isLoading } = useAnnouncementAnalytics(range, row.id);
+/** "5 Oct 2026, 14:05 IST" in the selected zone (never the browser's). */
+const stamp = (iso: string, tz: string) => {
+  try {
+    const t = new Intl.DateTimeFormat(undefined, { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+    return `${formatDay(dayInTz(iso, tz))}, ${t} ${tzAbbr(tz, iso)}`;
+  } catch {
+    return iso;
+  }
+};
+
+function RowDetail({ row, tz }: { row: AnnouncementRow; tz: string }) {
+  const { data, isLoading } = useAnnouncementAnalytics(row.id);
   return (
     <div className="space-y-4 bg-muted/20 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>
           {row.placement === "modal" ? "Pop-up" : "Top bar"} · {row.template ?? "standard"} · priority {row.priority}
-          {row.startAt && ` · from ${new Date(row.startAt).toLocaleString()}`}
-          {row.endAt && ` · until ${new Date(row.endAt).toLocaleString()}`}
+          {row.startAt && ` · from ${stamp(row.startAt, tz)}`}
+          {row.endAt && ` · until ${stamp(row.endAt, tz)}`}
         </span>
         {row.status !== "deleted" && (
           <a
@@ -271,144 +268,33 @@ const TEMPLATE_LABELS: Record<string, string> = {
   maintenance: "Maintenance",
 };
 
-type Filters = { status: string; placement: string; template: string; q: string; from: string; to: string };
-
-const DAY_PARAM = /^\d{4}-\d{2}-\d{2}$/;
+type Filters = { status: string; placement: string; template: string; q: string };
 
 /**
- * Filters live in the URL (?status=&placement=&template=&q=&from=&to=), so a filtered report
- * can be shared or bookmarked, and the Export button in the page header exports exactly what
- * is shown. `from`/`to` (custom dates) override the page's preset date range while set.
+ * Filters live in the URL (?status=&placement=&template=&q=), so a filtered report can be shared
+ * or bookmarked, and the Export button in the page header exports exactly what is shown. The date
+ * range / timezone are the shared analytics filter (?range=&from=&to=&tz=), not part of this.
  */
-/**
- * The query string most recently requested by a filter change that the router has not applied
- * yet. router.replace() lands asynchronously, so building each change on the rendered
- * `params` would let two quick changes (pick a template, then type a search) overwrite each
- * other. Changes build on this instead, and it clears once the URL catches up.
- */
-let pendingQuery: { pathname: string; query: string } | null = null;
-
 function useAnnouncementFilters(): [Filters, (changes: Partial<Filters>) => void] {
-  const params = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
-  useEffect(() => {
-    if (pendingQuery && (pendingQuery.pathname !== pathname || pendingQuery.query === params.toString())) pendingQuery = null;
-  }, [params, pathname]);
-  const day = (key: string) => {
-    const v = params.get(key) || "";
-    return DAY_PARAM.test(v) ? v : "";
-  };
+  const { params, setParams } = useUrlParams();
   const filters: Filters = {
-    status: params.get("status") || "all",
-    placement: params.get("placement") || "all",
-    template: params.get("template") || "all",
-    q: params.get("q") || "",
-    from: day("from"),
-    to: day("to"),
+    status: params?.get("status") || "all",
+    placement: params?.get("placement") || "all",
+    template: params?.get("template") || "all",
+    q: params?.get("q") || "",
   };
-  const set = (changes: Partial<Filters>) => {
-    const base = pendingQuery?.pathname === pathname ? pendingQuery.query : params.toString();
-    const next = new URLSearchParams(base);
-    for (const [key, value] of Object.entries(changes)) {
-      if (!value || value === "all") next.delete(key);
-      else next.set(key, value);
-    }
-    pendingQuery = { pathname, query: next.toString() };
-    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
-  };
+  const set = useCallback(
+    (changes: Partial<Filters>) => {
+      const mapped: Record<string, string | null> = {};
+      for (const [key, value] of Object.entries(changes)) mapped[key] = !value || value === "all" ? null : value;
+      setParams(mapped);
+    },
+    [setParams],
+  );
   return [filters, set];
 }
 
-/** The window the report covers: the custom dates when both are set, else the page's preset. */
-function effectiveRange(range: string, f: Filters): string {
-  return f.from && f.to ? `${f.from}..${f.to}` : range;
-}
-
-/** Local calendar day → "YYYY-MM-DD" (the day the admin clicked, not its UTC instant). */
-const toDayParam = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const fromDayParam = (s: string) => {
-  const [y, m, d] = s.split("-").map(Number);
-  return new Date(y, m - 1, d);
-};
-const dayLabel = (s: string) => fromDayParam(s).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-
-/**
- * Custom date range: the shared Calendar in a Popover. Applies once both ends are picked;
- * the clear button returns to the page's preset range.
- */
-function DateRangeFilter({ from, to, onChange }: { from: string; to: string; onChange: (from: string, to: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<DateRange | undefined>(undefined);
-  const active = Boolean(from && to);
-  const today = new Date();
-
-  return (
-    <div className="flex items-center gap-1">
-      <Popover
-        open={open}
-        onOpenChange={(next) => {
-          setOpen(next);
-          if (next) setDraft(active ? { from: fromDayParam(from), to: fromDayParam(to) } : undefined);
-        }}
-      >
-        <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            className={cn("h-9 w-full justify-start gap-2 px-3 font-normal lg:w-auto", !active && "text-muted-foreground")}
-            aria-label={active ? `Custom dates: ${dayLabel(from)} to ${dayLabel(to)}. Change` : "Pick custom dates"}
-            data-testid="announcement-date-range"
-          >
-            <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="truncate">{active ? `${dayLabel(from)} – ${dayLabel(to)}` : "Custom dates"}</span>
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent align="end" className="w-auto p-0">
-          <Calendar
-            mode="range"
-            numberOfMonths={1}
-            selected={draft}
-            defaultMonth={draft?.from ?? today}
-            disabled={{ after: today }}
-            onSelect={(range: DateRange | undefined) => {
-              setDraft(range);
-              if (range?.from && range?.to && range.from.getTime() !== range.to.getTime()) {
-                onChange(toDayParam(range.from), toDayParam(range.to));
-                setOpen(false);
-              }
-            }}
-          />
-          <div className="flex items-center justify-between gap-2 border-t p-2">
-            <p className="text-[11px] text-muted-foreground">Up to 366 days · UTC</p>
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-7"
-              disabled={!draft?.from}
-              onClick={() => {
-                // A single day: the first click alone.
-                if (draft?.from) {
-                  onChange(toDayParam(draft.from), toDayParam(draft.to ?? draft.from));
-                  setOpen(false);
-                }
-              }}
-            >
-              Apply
-            </Button>
-          </div>
-        </PopoverContent>
-      </Popover>
-      {active && (
-        <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" aria-label="Clear custom dates" onClick={() => onChange("", "")}>
-          <X className="h-4 w-4" aria-hidden />
-        </Button>
-      )}
-    </div>
-  );
-}
-
-function applyFilters(rows: AnnouncementRow[], f: Pick<Filters, "status" | "placement" | "template" | "q">): AnnouncementRow[] {
+function applyFilters(rows: AnnouncementRow[], f: Filters): AnnouncementRow[] {
   const q = f.q.trim().toLowerCase();
   return rows.filter(
     (r) =>
@@ -419,10 +305,10 @@ function applyFilters(rows: AnnouncementRow[], f: Pick<Filters, "status" | "plac
   );
 }
 
-export function AnnouncementExportButton({ range: presetRange }: { range: string }) {
+export function AnnouncementExportButton() {
   const [filters] = useAnnouncementFilters();
-  const range = effectiveRange(presetRange, filters);
-  const { data } = useAnnouncementAnalytics(range);
+  const { range, from, to, tz } = useAnalyticsFilter();
+  const { data } = useAnnouncementAnalytics();
   const rows = data ? applyFilters(data.announcements, filters) : [];
   return (
     <Button
@@ -434,7 +320,7 @@ export function AnnouncementExportButton({ range: presetRange }: { range: string
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = `announcements_${range}_${new Date().toISOString().slice(0, 10)}.csv`;
+        link.download = `announcements_${range === "custom" && from && to ? `${from}_to_${to}` : range}_${dayInTz(new Date(), tz)}.csv`;
         link.click();
         URL.revokeObjectURL(url);
       }}
@@ -505,19 +391,12 @@ function FilterSelect({
   );
 }
 
-export function AnnouncementAnalyticsView({ range: presetRange }: { range: string }) {
+/** Range and timezone come from the shared control (DateRangeControl) on the page; this view only reads them. */
+export function AnnouncementAnalyticsView() {
   const [filters, setFilters] = useAnnouncementFilters();
   const setFilter = (key: keyof Filters, value: string) => setFilters({ [key]: value });
-  const range = effectiveRange(presetRange, filters);
-  const { data, isLoading, error } = useAnnouncementAnalytics(range);
-
-  // Picking a preset in the page's date menu replaces custom dates, so the two never disagree.
-  const lastPreset = useRef(presetRange);
-  useEffect(() => {
-    if (lastPreset.current === presetRange) return;
-    lastPreset.current = presetRange;
-    if (filters.from || filters.to) setFilters({ from: "", to: "" });
-  }, [presetRange, filters.from, filters.to, setFilters]);
+  const filter = useAnalyticsFilter();
+  const { data, isLoading, error, isPlaceholderData } = useAnnouncementAnalytics();
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "impressions", dir: "desc" });
   const [open, setOpen] = useState<string | null>(null);
 
@@ -571,10 +450,10 @@ export function AnnouncementAnalyticsView({ range: presetRange }: { range: strin
     <div className="space-y-6" data-testid="announcement-analytics">
       <KpiTiles report={data} />
 
-      <Card className="p-5">
+      <Card className={cn("p-5 transition-opacity", isPlaceholderData && "opacity-60")}>
         <h3 className="mb-1 text-base font-semibold">Daily activity</h3>
-        <p className="mb-4 text-xs text-muted-foreground">
-          All announcements{filters.from && filters.to ? `, ${dayLabel(filters.from)} – ${dayLabel(filters.to)}` : ""}. Days in UTC.
+        <p className="mb-4 text-xs text-muted-foreground" suppressHydrationWarning>
+          All announcements · {windowText(filter, data.window)}. {data.window?.bucketing === "utc-day" ? "Days are UTC days." : `Days in ${data.window?.tz ?? filter.tz}.`}
         </p>
         <TrendChart trend={data.trend} />
       </Card>
@@ -590,7 +469,6 @@ export function AnnouncementAnalyticsView({ range: presetRange }: { range: strin
             </p>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:flex">
-            <DateRangeFilter from={filters.from} to={filters.to} onChange={(from, to) => setFilters({ from, to })} />
             <SearchFilter value={q} onChange={(v) => setFilter("q", v)} />
             <FilterSelect
               label="Filter by status"
@@ -689,7 +567,7 @@ export function AnnouncementAnalyticsView({ range: presetRange }: { range: strin
                   {expanded && (
                     <TableRow className="hover:bg-transparent">
                       <TableCell colSpan={10} className="p-0">
-                        <RowDetail row={r} range={range} />
+                        <RowDetail row={r} tz={data.window?.tz ?? filter.tz} />
                       </TableCell>
                     </TableRow>
                   )}
@@ -700,7 +578,7 @@ export function AnnouncementAnalyticsView({ range: presetRange }: { range: strin
         </Table>
       </Card>
       <p className="text-[11px] text-muted-foreground">
-        Report generated {new Date(data.generatedAt).toLocaleString()} · refreshed at most once a minute. Views count once per
+        Report generated {stamp(data.generatedAt, data.window?.tz ?? filter.tz)} · refreshed at most once a minute. Views count once per
         visitor per day; bots are excluded.
       </p>
     </div>

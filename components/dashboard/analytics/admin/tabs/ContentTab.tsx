@@ -2,14 +2,17 @@
 import { Layers, Package } from 'lucide-react'
 import { AdminContentPerformance } from '../../AdminContentPerformance'
 import { StatusStackedBars } from '../charts'
-import { fmtFull, KpiCard, KpiSkeleton, Panel, STATUS_COLORS } from '../ui'
+import { fmtFull, KpiCard, KpiSkeleton, Panel, STATUS_COLORS, type AdminTabProps } from '../ui'
 import { INVENTORY_META, inventoryRows } from './OverviewTab'
 
-export function ContentTab({ stats, range, loading }: { stats: any; range: string; loading: boolean }) {
+export function ContentTab({ stats, range, loading, windowLabel }: AdminTabProps) {
   const inv = stats?.inventory
   const rows = inventoryRows(inv)
-  const sum = (k: 'approved' | 'pending' | 'denied') => rows.reduce((a, r) => a + r[k], 0)
-  const grand = rows.reduce((a, r) => a + r.approved + r.pending + r.denied, 0)
+  // Server-provided inventory totals when present; summing the per-type rows is only the fallback.
+  const totals = inv?.totals
+  const sum = (k: 'approved' | 'pending' | 'denied') => totals?.[k] ?? rows.reduce((a, r) => a + r[k], 0)
+  // Fallback uses the same per-type `total` the table column shows (bounties' total includes completed/expired).
+  const grand = totals?.total ?? INVENTORY_META.reduce((a, m) => a + (inv?.[m.key]?.total ?? 0), 0)
 
   return (
     <div className="space-y-6">
@@ -18,7 +21,7 @@ export function ContentTab({ stats, range, loading }: { stats: any; range: strin
           <KpiSkeleton count={4} />
         ) : (
           <>
-            <KpiCard title="Total items" value={fmtFull(grand, 0)} sub="Across all content types" icon={Package} accent="text-indigo-500" tint="bg-indigo-500/10" />
+            <KpiCard title="Total items" value={fmtFull(grand, 0)} sub="Created in window, all content types" hint={windowLabel} icon={Package} accent="text-indigo-500" tint="bg-indigo-500/10" />
             <KpiCard title="Live" value={fmtFull(sum('approved'), 0)} sub="Approved / published" icon={Layers} accent="text-emerald-500" tint="bg-emerald-500/10" />
             <KpiCard title="Pending review" value={fmtFull(sum('pending'), 0)} sub="Waiting on a moderator" icon={Layers} accent="text-amber-500" tint="bg-amber-500/10" />
             <KpiCard title="Rejected" value={fmtFull(sum('denied'), 0)} sub="Denied / hidden / cancelled" icon={Layers} accent="text-red-500" tint="bg-red-500/10" />
@@ -27,11 +30,11 @@ export function ContentTab({ stats, range, loading }: { stats: any; range: strin
       </div>
 
       <div className="grid gap-4 lg:grid-cols-5">
-        <Panel className="lg:col-span-3" title="Inventory by status" description="Per content type" icon={Layers} iconClass="text-purple-500">
+        <Panel className="lg:col-span-3" title="Inventory by status" description={`Items created in the window, per content type · ${windowLabel}`} icon={Layers} iconClass="text-purple-500">
           {loading ? <div className="h-[340px] animate-pulse rounded-lg bg-muted/50" /> : <StatusStackedBars rows={rows} />}
         </Panel>
 
-        <Panel className="lg:col-span-2" title="Inventory breakdown" description="Exact counts" icon={Package} iconClass="text-indigo-500" bodyClassName="p-0 overflow-x-auto">
+        <Panel className="lg:col-span-2" title="Inventory breakdown" description={`Exact counts · created in ${windowLabel}`} icon={Package} iconClass="text-indigo-500" bodyClassName="p-0 overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-muted/40 text-[10px] uppercase tracking-wide text-muted-foreground">
               <tr>
@@ -69,7 +72,7 @@ export function ContentTab({ stats, range, loading }: { stats: any; range: strin
         </Panel>
       </div>
 
-      <AdminContentPerformance stats={stats?.leaderboards} dateRange={range} />
+      <AdminContentPerformance stats={stats?.leaderboards} />
     </div>
   )
 }

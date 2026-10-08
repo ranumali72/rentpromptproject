@@ -16,6 +16,30 @@ import posthog from 'posthog-js'
 
 let _ready = false
 
+/**
+ * Query parameters that carry a credential: the email unsubscribe/preferences token (`t`, never expires and can change a
+ * user's email settings), OAuth codes and access tokens. They must never reach analytics, whatever page they are on.
+ */
+const SECRET_PARAMS = ['t', 'token', 'access_token', 'code']
+const URL_PROPERTIES = ['$current_url', '$referrer', '$initial_current_url', '$initial_referrer']
+
+export function stripSecretParams(url: unknown): unknown {
+  if (typeof url !== 'string' || !url.includes('?')) return url
+  try {
+    const u = new URL(url, typeof window !== 'undefined' ? window.location.origin : 'https://localhost')
+    let changed = false
+    for (const p of SECRET_PARAMS) {
+      if (u.searchParams.has(p)) {
+        u.searchParams.delete(p)
+        changed = true
+      }
+    }
+    return changed ? u.toString() : url
+  } catch {
+    return url
+  }
+}
+
 /** Initialise the browser SDK. Idempotent. Called once by PostHogProvider. */
 export function initPostHog(key: string, host: string): void {
   if (_ready || typeof window === 'undefined' || !key) return
@@ -52,6 +76,15 @@ export function initPostHog(key: string, host: string): void {
     // leave network_timing OFF — only the high-signal vitals, no request-level noise.
     capture_performance: {
       web_vitals: true,
+    },
+    // Last stop before anything leaves the browser: strip link credentials from every URL property, and never send replay
+    // snapshots of the unsubscribe page (a recording keeps the page's full URL, token included).
+    before_send: (event) => {
+      if (!event) return event
+      if (event.event === '$snapshot' && typeof window !== 'undefined' && window.location.pathname.startsWith('/unsubscribe')) return null
+      const props = event.properties as Record<string, unknown> | undefined
+      if (props) for (const k of URL_PROPERTIES) if (k in props) props[k] = stripSecretParams(props[k])
+      return event
     },
   })
 

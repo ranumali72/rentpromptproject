@@ -18,6 +18,7 @@ import axios from 'axios'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { BulkRewardModal } from './BulkRewardModal'
+import { useWindowParams, dayInTz, fetchAllPages } from '@/app/hooks/use-analytics'
 
 interface Referee {
   id: string
@@ -45,11 +46,9 @@ interface ReferrerDoc {
   refereePage?: number
 }
 
-interface AdminReferralTableProps {
-  dateRange?: string
-}
-
-export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
+export const AdminReferralTable = () => {
+  const w = useWindowParams()
+  const windowKey = JSON.stringify(w)
   const [data, setData] = useState<ReferrerDoc[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [page, setPage] = useState(1)
@@ -83,6 +82,7 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
 
   // Fetch data
   useEffect(() => {
+    let cancelled = false // stale-response guard: only the latest effect run may set state
     const fetchData = async () => {
       setIsLoading(true)
       try {
@@ -94,11 +94,12 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
               limit: 20,
               search: debouncedSearch || undefined,
               sort,
-              range: dateRange,
+              ...w,
             },
             withCredentials: true,
           }
         )
+        if (cancelled) return
         if (response.data.success) {
           setData(response.data.data.docs)
           setTotalPages(response.data.data.totalPages)
@@ -106,14 +107,18 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
           setHasNextPage(response.data.data.hasNextPage)
         }
       } catch (error) {
+        if (cancelled) return
         console.error('Failed to fetch referral data:', error)
         toast.error('Failed to load referral data')
       } finally {
-        setIsLoading(false)
+        if (!cancelled) setIsLoading(false)
       }
     }
     fetchData()
-  }, [page, debouncedSearch, sort, dateRange])
+    return () => {
+      cancelled = true
+    }
+  }, [page, debouncedSearch, sort, windowKey])
 
   const toggleRow = (id: string) => {
     setExpandedRows(prev => {
@@ -205,25 +210,30 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
   // CSV Export handler
   const handleExport = async () => {
     try {
-      const response = await axios.get(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/admin-referrals`,
-        {
-          params: { page: 1, limit: 10000, search: debouncedSearch || undefined, sort, range: dateRange },
-          withCredentials: true,
-        }
+      // The endpoint clamps limit to 100, so page through every page.
+      const all = await fetchAllPages(
+        async (p) =>
+          (
+            await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/admin-referrals`, {
+              params: { page: p, limit: 100, search: debouncedSearch || undefined, sort, ...w },
+              withCredentials: true,
+            })
+          ).data,
+        (res) => (res?.success ? res.data?.docs : []),
+        (res) => !!res?.data?.hasNextPage,
       )
-      if (!response.data.success || !response.data.data.docs.length) {
+      if (!all.docs.length) {
         toast.error('No data to export')
         return
       }
 
       let csv = 'Referrer Name,Email,Referral Code,Refs Count,Total Earned,Referee Name,Referee Email,Joined Date,Verified,Purchased,Admin Rewards\n'
-      for (const referrer of response.data.data.docs) {
+      for (const referrer of all.docs) {
         if (referrer.referees.length === 0) {
           csv += `"${referrer.name}","${referrer.email}","${referrer.referralCode}",${referrer.referralCounts},${referrer.referralTotalEarned},,,,, \n`
         } else {
           for (const referee of referrer.referees) {
-            csv += `"${referrer.name}","${referrer.email}","${referrer.referralCode}",${referrer.referralCounts},${referrer.referralTotalEarned},"${referee.name}","${referee.email}","${new Date(referee.joinedAt).toLocaleDateString()}",${referee.isVerified ? 'Yes' : 'No'},${referee.hasPurchased ? 'Yes' : 'No'},${referee.adminBonusTotal || 0}\n`
+            csv += `"${referrer.name}","${referrer.email}","${referrer.referralCode}",${referrer.referralCounts},${referrer.referralTotalEarned},"${referee.name}","${referee.email}","${dayInTz(referee.joinedAt, w.tz)}",${referee.isVerified ? 'Yes' : 'No'},${referee.hasPurchased ? 'Yes' : 'No'},${referee.adminBonusTotal || 0}\n`
           }
         }
       }
@@ -232,10 +242,11 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `referral_details_${new Date().toISOString().split('T')[0]}.csv`
+      a.download = `referral_details_${dayInTz(new Date(), w.tz)}.csv`
       a.click()
       URL.revokeObjectURL(url)
-      toast.success('Export successful')
+      if (all.capped) toast.warning('Export stopped at the 500-page safety limit, so it may be incomplete. Narrow the date range and export again.')
+      else toast.success('Export successful')
     } catch {
       toast.error('Export failed')
     }
@@ -282,12 +293,12 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
               <TableHead className="w-[130px]">Referral Code</TableHead>
               <TableHead className="text-right w-[100px]">
                 <Button variant="ghost" onClick={() => handleSort('referralCounts')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium">
-                  {dateRange && dateRange !== 'all' ? 'Period Refs' : 'Refs'} {getSortIcon('referralCounts')}
+                  {w.range !== 'all' ? 'Period Refs' : 'Refs'} {getSortIcon('referralCounts')}
                 </Button>
               </TableHead>
               <TableHead className="text-right w-[130px]">
                 <Button variant="ghost" onClick={() => handleSort('referralTotalEarned')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium">
-                  {dateRange && dateRange !== 'all' ? 'Period Earned' : 'Total Earned'} {getSortIcon('referralTotalEarned')}
+                  {w.range !== 'all' ? 'Period Earned' : 'Total Earned'} {getSortIcon('referralTotalEarned')}
                 </Button>
               </TableHead>
               <TableHead className="w-[120px] text-right">Actions</TableHead>
@@ -427,7 +438,7 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
                                           </span>
                                         </TableCell>
                                         <TableCell className="py-2 text-muted-foreground whitespace-nowrap">
-                                          {new Date(referee.joinedAt).toLocaleDateString()}
+                                          {dayInTz(referee.joinedAt, w.tz)}
                                         </TableCell>
                                         <TableCell className="py-2 text-center">
                                           {referee.isVerified ? (

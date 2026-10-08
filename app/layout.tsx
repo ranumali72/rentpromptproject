@@ -17,6 +17,7 @@ import TopLoadingBar from "@/components/topLoadingBar";
 import Script from "next/script";
 import MetaPixel from "@/components/MetaPixel";
 import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
+import { WebVitalsReporter } from "@/components/WebVitalsReporter";
 import GoogleOneTap from "@/components/Auth/GoogleOneTap";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 
@@ -288,6 +289,7 @@ export default async function RootLayout({
               not just SERVER_ENV. See ConsentGatedScripts.tsx's own header comment. */}
           {process.env.SERVER_ENV === "prod" && <ConsentGatedScripts />}
 
+          <WebVitalsReporter />
           <TopLoadingBar />
           <CoinBalanceProvider initialBalance={user?.coinBalance ?? null} initialNonWithdrawableBalance={(user as any)?.nonWithdrawableBalance ?? null}>
             <Providers initialUser={user}>
