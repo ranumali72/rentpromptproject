@@ -215,6 +215,12 @@ const Page = async (props: PageProps) => {
   // Shown to everyone (owner, applicants, visitors) and for single-milestone bounties too — a refunded
   // milestone closes applications for good, and the Apply-button caption alone explained nothing.
   const showHaltedNotice = isHalted
+  // Nobody accepted and nothing was ever paid: the creator can re-open it themselves by saving the bounty
+  // again (the backend re-locks milestone 1 + commission). Anything else needs support.
+  const canSelfReopen =
+    isHalted &&
+    !sortedPhases.some((p: any) => p?.status === 'released') &&
+    !applicants.some((a: any) => a?.applicantStatus === 'approved')
 
   return (
     <Container>
@@ -252,7 +258,9 @@ const Page = async (props: PageProps) => {
             </p>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
               {isOwner
-                ? `This bounty's progress stopped at Milestone ${nextPhase.phaseNumber}: its escrow was returned, so applications, funding and submissions are closed and extending the dates will not reopen it. Contact support to close or restart it.`
+                ? canSelfReopen
+                  ? `Milestone ${nextPhase.phaseNumber}'s escrow was returned to you (the bounty expired before anyone was accepted), so applications are closed. To make it live again, open Edit and save the bounty (extend the apply-by date first if it has passed) — milestone ${nextPhase.phaseNumber} plus the platform commission is locked from your balance again, and any pending applicants stay on it.`
+                  : `This bounty's progress stopped at Milestone ${nextPhase.phaseNumber}: its escrow was returned, so applications, funding and submissions are closed and extending the dates will not reopen it. Contact support to close or restart it.`
                 : 'The creator has closed this bounty, so it is no longer accepting applications. Have a look at other open bounties.'}
             </p>
           </div>
