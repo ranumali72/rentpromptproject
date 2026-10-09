@@ -1802,6 +1802,17 @@ export default function CreateBountyForm() {
                   />
                 </Field>
 
+                {Boolean(id) && formData.phases.some(ph => ph?.status === 'refunded') && (
+                  <div className="col-span-full flex items-start gap-2 rounded-xl border border-status-warning/40 bg-status-warning/10 px-3 py-2.5 text-xs text-foreground">
+                    <AlertCircle className="w-4 h-4 text-status-warning flex-shrink-0 mt-0.5" />
+                    <p className="leading-relaxed">
+                      {formData.status === 'expired'
+                        ? "Milestone 1's escrow was refunded when this bounty expired. Extending the dates re-opens it and charges milestone 1 plus the platform commission again, so keep enough withdrawable joules in your balance."
+                        : 'A milestone on this bounty was refunded, which closes it for good — changing the dates will not reopen applications. Contact support to close or restart it.'}
+                    </p>
+                  </div>
+                )}
+
                 <Field
                   label="Last Date to Apply"
                   required

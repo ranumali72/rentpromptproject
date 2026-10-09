@@ -212,7 +212,9 @@ const Page = async (props: PageProps) => {
   const isHalted = nextPhase?.status === 'refunded'
   const showUnfundedWarning =
     isApprovedApplicant && sortedPhases.length > 1 && nextPhase?.status === 'pending'
-  const showHaltedNotice = isApprovedApplicant && sortedPhases.length > 1 && isHalted
+  // Shown to everyone (owner, applicants, visitors) and for single-milestone bounties too — a refunded
+  // milestone closes applications for good, and the Apply-button caption alone explained nothing.
+  const showHaltedNotice = isHalted
 
   return (
     <Container>
@@ -244,10 +246,14 @@ const Page = async (props: PageProps) => {
           <AlertCircle className="w-5 h-5 text-muted-foreground flex-shrink-0 mt-0.5" />
           <div className="min-w-0">
             <p className="text-sm font-bold text-foreground">
-              Milestone {nextPhase.phaseNumber} was refunded — progress halted here
+              {isOwner
+                ? `Milestone ${nextPhase.phaseNumber} was refunded — progress halted here`
+                : 'This bounty is closed to new applications'}
             </p>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
-              This bounty's progress stopped at Milestone {nextPhase.phaseNumber}. No later milestone will be funded or accept submissions.
+              {isOwner
+                ? `This bounty's progress stopped at Milestone ${nextPhase.phaseNumber}: its escrow was returned, so applications, funding and submissions are closed and extending the dates will not reopen it. Contact support to close or restart it.`
+                : 'The creator has closed this bounty, so it is no longer accepting applications. Have a look at other open bounties.'}
             </p>
           </div>
         </div>
@@ -429,7 +435,7 @@ const Page = async (props: PageProps) => {
               <StatRow
                 icon={<Users className="w-4 h-4" />}
                 label="Total Applicants"
-                value={applicantsCount !== 0 ? `${applicantsCount}` : 'N/A'}
+                value={`${applicantsCount}`}
               />
               <StatRow
                 icon={<Users className="w-4 h-4" />}
@@ -474,6 +480,13 @@ const Page = async (props: PageProps) => {
                 <AlertCircle className="w-4 h-4 text-destructive flex-shrink-0" />
                 <span className="text-xs font-semibold text-destructive uppercase tracking-wide">
                   Deadline Passed
+                </span>
+              </div>
+            ) : isHalted ? (
+              <div className="px-4 py-3 border-t border-border bg-muted/40 flex items-center justify-center gap-2">
+                <AlertCircle className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  {isOwner ? 'Halted — milestone refunded' : 'Closed to applications'}
                 </span>
               </div>
             ) : daysLeft > 0 ? (
