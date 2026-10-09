@@ -21,7 +21,7 @@ const MODEL_ID_RE = /^[a-f0-9]{24}$/i
 export function ModelRunsSheet({ model, onClose }: { model: { id: string; name: string } | null; onClose: () => void }) {
   return (
     <Sheet open={!!model} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side="right" className="flex w-full flex-col gap-4 p-0 sm:max-w-4xl">
+      <SheetContent side="right" className="flex h-dvh max-h-dvh w-full flex-col gap-4 overflow-hidden p-0 sm:max-w-4xl">
         {model && <RunsBody key={model.id} model={model} />}
       </SheetContent>
     </Sheet>
@@ -62,7 +62,7 @@ function RunsBody({ model }: { model: { id: string; name: string } }) {
         </SheetClose>
       </SheetHeader>
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-4 sm:px-6">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pb-4 sm:px-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative w-full sm:max-w-xs">
             <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden />
