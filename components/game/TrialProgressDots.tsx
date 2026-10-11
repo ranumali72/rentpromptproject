@@ -115,7 +115,7 @@ export default function TrialProgressDots({ gameCredits, creditCosts, initialFre
           <span className="text-[11px] px-2.5 py-1 rounded-full bg-violet-500/10 text-violet-400 border border-violet-500/20">
             Medium · {creditCosts.medium} Credits
           </span>
-          <span className="text-[11px] px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+          <span className="text-[11px] px-2.5 py-1 rounded-full bg-orange-500/10 text-orange-400 border border-orange-500/20">
             Hard · {creditCosts.hard} Credits
           </span>
         </div>

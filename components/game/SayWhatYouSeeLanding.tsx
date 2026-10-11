@@ -71,8 +71,8 @@ const difficultyConfig = {
     example: '"A phoenix being reborn from intense flames, ultra-detailed feathers, cinematic volumetric lighting, photorealistic style"',
     timeLimit: "5 minutes",
     maxCoins: 50,
-    iconColor: "text-indigo-400",
-    badgeColor: "bg-indigo-500/10 text-indigo-300 border border-indigo-500/20",
+    iconColor: "text-orange-400",
+    badgeColor: "bg-orange-500/10 text-orange-300 border border-orange-500/20",
   },
 }
 
@@ -866,7 +866,7 @@ export default function SayWhatYouSeeLanding({ className = "" }: { className?: s
                 <span className={`font-bold px-1.5 py-0.5 rounded-full text-[10px]
                   ${key === 'easy' ? 'bg-emerald-500/15 text-emerald-400' :
                     key === 'medium' ? 'bg-violet-500/15 text-violet-400' :
-                    'bg-indigo-500/15 text-indigo-400'}
+                    'bg-orange-500/15 text-orange-400'}
                 `}>
                   {trial.creditCosts[key as keyof typeof trial.creditCosts]} Credit{trial.creditCosts[key as keyof typeof trial.creditCosts] !== 1 ? 's' : ''}
                 </span>

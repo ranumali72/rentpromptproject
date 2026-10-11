@@ -13,7 +13,7 @@ interface ScoreRevealProps {
 
 const GRADE_CONFIG: Record<string, { label: string; color: string; bg: string; icon: React.ReactNode }> = {
   perfect: { label: "Perfect / Legendary", color: "text-yellow-300", bg: "from-yellow-500/20 to-amber-500/20", icon: <Trophy className="w-5 h-5 text-yellow-400" /> },
-  expert: { label: "Expert", color: "text-violet-300", bg: "from-violet-500/20 to-indigo-500/20", icon: <Flame className="w-5 h-5 text-violet-400" /> },
+  expert: { label: "Expert", color: "text-orange-300", bg: "from-orange-500/20 to-red-500/20", icon: <Flame className="w-5 h-5 text-orange-400" /> },
   excellent: { label: "Excellent", color: "text-green-300", bg: "from-green-500/20 to-emerald-500/20", icon: <CheckCircle2 className="w-5 h-5 text-green-400" /> },
   good: { label: "Good", color: "text-blue-300", bg: "from-blue-500/20 to-cyan-500/20", icon: <ThumbsUp className="w-5 h-5 text-blue-400" /> },
   try_harder: { label: "Try Harder!", color: "text-slate-300", bg: "from-slate-500/20 to-gray-500/20", icon: <Smile className="w-5 h-5 text-gray-400" /> },

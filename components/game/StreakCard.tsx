@@ -61,12 +61,12 @@ export default function StreakCard() {
 
   if (loading) {
     return (
-      <div className="bg-gradient-to-br from-violet-500/10 to-indigo-500/10 border border-violet-500/20 rounded-2xl p-6 backdrop-blur-sm">
+      <div className="bg-gradient-to-br from-orange-500/10 to-red-500/10 border border-orange-500/20 rounded-2xl p-6 backdrop-blur-sm">
         <div className="animate-pulse flex items-center gap-4">
-          <div className="w-12 h-12 bg-violet-500/20 rounded-full"></div>
+          <div className="w-12 h-12 bg-orange-500/20 rounded-full"></div>
           <div className="flex-1">
-            <div className="h-4 bg-violet-500/20 rounded w-32 mb-2"></div>
-            <div className="h-3 bg-violet-500/10 rounded w-24"></div>
+            <div className="h-4 bg-orange-500/20 rounded w-32 mb-2"></div>
+            <div className="h-3 bg-orange-500/10 rounded w-24"></div>
           </div>
         </div>
       </div>
