@@ -1809,7 +1809,7 @@ export default function CreateBountyForm() {
                       {formData.status === 'expired'
                         ? "Milestone 1's escrow was refunded when this bounty expired. Extending the dates re-opens it and charges milestone 1 plus the platform commission again, so keep enough withdrawable joules in your balance."
                         : formData.status === 'approved' && !formData.phases.some(ph => ph?.status === 'released')
-                          ? "Milestone 1's escrow was returned to you, so this bounty is closed to applications. Saving it now re-opens it and locks milestone 1 plus the platform commission from your balance again (it needs enough withdrawable joules, and your apply-by and completion dates must not have passed). If you have already accepted an applicant on it, contact support instead."
+                          ? "Milestone 1's escrow was returned to you, so this bounty is closed to applications. Saving it now re-opens it and locks milestone 1 plus the platform commission from your balance again (it needs enough withdrawable joules, and your completion date must not have passed). If you have already accepted an applicant on it, contact support instead."
                           : 'A milestone on this bounty was refunded, which closes it for good — changing the dates will not reopen applications. Contact support to close or restart it.'}
                     </p>
                   </div>
