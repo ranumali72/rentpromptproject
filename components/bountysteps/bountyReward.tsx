@@ -322,47 +322,52 @@ const BountyReward = ({ bounty, isAdmin = false }: BountyRewardProps) => {
 
   return (
     <div>
-      {halted && nextPhase && (
-        <div className="absolute bottom-2 right-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted border border-border text-muted-foreground text-xs font-semibold">
-          <ShieldAlert className="h-3.5 w-3.5" />
-          Halted at Milestone {nextPhase.phaseNumber} (refunded) — no later milestone will be funded
-        </div>
-      )}
-      {showReleaseButton && (
-        <Button
-          onClick={() => {
-            getSubmissionUsers()
-            setIsModalOpen(true)
-          }}
-          className="absolute bottom-2 right-2 rounded-lg px-4 py-2 bg-primary text-primary-foreground shadow-lg flex items-center gap-2 hover:bg-primary/90 transition-all duration-300 hover:shadow-xl"
-        >
-          {awaitingFunding ? (
-            <>
-              <ShieldAlert className="h-5 w-5" />
-              {isAdmin ? 'Fund Milestone (Admin)' : `Fund Milestone ${nextPhase?.phaseNumber}`}
-            </>
-          ) : (
-            <>
-              <Award className="h-5 w-5" />
-              {hasPhases && nextPhase
-                ? `Release Milestone ${nextPhase.phaseNumber}${isAdmin ? ' (Admin)' : ''}`
-                : isAdmin ? 'Release Rewards (Admin)' : 'Release Rewards'}
-            </>
-          )}
-        </Button>
-      )}
-      {bounty.rewardReleased && (
-        <div className="absolute bottom-2 right-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-status-success/15 border border-status-success/30 text-status-success text-xs font-semibold">
-          <CheckCircle className="h-3.5 w-3.5" />
-          Rewards Released{bounty.rewardReleasedBy === 'admin' ? ' by Admin' : ''}
-        </div>
-      )}
-      {!bounty.rewardReleased && hasPhases && sortedPhases.some((p) => p.status === 'released') && (
-        <div className="absolute bottom-2 right-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/30 text-primary text-xs font-semibold">
-          <CheckCircle className="h-3.5 w-3.5" />
-          {sortedPhases.filter((p) => p.status === 'released').length}/{sortedPhases.length} Milestones Released
-        </div>
-      )}
+      {/* The status notice, the Release/Fund button and the "x/y milestones released" badge used to be three siblings,
+          each absolutely positioned at the SAME corner — so the badge sat on top of the button and swallowed the click
+          (Release Milestone 2 was unclickable once Milestone 1 had paid out). One anchored stack lays them out in a column. */}
+      <div className="absolute bottom-2 right-2 z-10 flex flex-col items-end gap-2">
+        {halted && nextPhase && (
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted border border-border text-muted-foreground text-xs font-semibold">
+            <ShieldAlert className="h-3.5 w-3.5" />
+            Halted at Milestone {nextPhase.phaseNumber} (refunded) — no later milestone will be funded
+          </div>
+        )}
+        {showReleaseButton && (
+          <Button
+            onClick={() => {
+              getSubmissionUsers()
+              setIsModalOpen(true)
+            }}
+            className="rounded-lg px-4 py-2 bg-primary text-primary-foreground shadow-lg flex items-center gap-2 hover:bg-primary/90 transition-all duration-300 hover:shadow-xl"
+          >
+            {awaitingFunding ? (
+              <>
+                <ShieldAlert className="h-5 w-5" />
+                {isAdmin ? 'Fund Milestone (Admin)' : `Fund Milestone ${nextPhase?.phaseNumber}`}
+              </>
+            ) : (
+              <>
+                <Award className="h-5 w-5" />
+                {hasPhases && nextPhase
+                  ? `Release Milestone ${nextPhase.phaseNumber}${isAdmin ? ' (Admin)' : ''}`
+                  : isAdmin ? 'Release Rewards (Admin)' : 'Release Rewards'}
+              </>
+            )}
+          </Button>
+        )}
+        {bounty.rewardReleased && (
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-status-success/15 border border-status-success/30 text-status-success text-xs font-semibold">
+            <CheckCircle className="h-3.5 w-3.5" />
+            Rewards Released{bounty.rewardReleasedBy === 'admin' ? ' by Admin' : ''}
+          </div>
+        )}
+        {!bounty.rewardReleased && hasPhases && sortedPhases.some((p) => p.status === 'released') && (
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/30 text-primary text-xs font-semibold">
+            <CheckCircle className="h-3.5 w-3.5" />
+            {sortedPhases.filter((p) => p.status === 'released').length}/{sortedPhases.length} Milestones Released
+          </div>
+        )}
+      </div>
 
       <SpaceModal
         title={awaitingFunding ? 'Fund Next Milestone' : 'Release Bounty Rewards'}
