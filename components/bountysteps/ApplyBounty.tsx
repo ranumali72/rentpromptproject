@@ -364,8 +364,8 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, bountyStatus, isApplicantsLi
                   {applicationsClosed && !isApplied && !isApplicantsLimitReached && (
                     <p className="text-xs text-status-warning leading-snug">
                       {isHalted
-                        ? 'This bounty\'s progress halted at a refunded milestone — applications are closed.'
-                        : 'This bounty already has a released milestone — applications are closed.'}
+                        ? 'This bounty is closed to new applications.'
+                        : 'This bounty already has a team working on it — applications are closed.'}
                     </p>
                   )}
 

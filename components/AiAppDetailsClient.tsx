@@ -7,7 +7,7 @@ import { ArrowLeft, Check, X, ChevronLeft, ChevronRight, Star } from "lucide-rea
 import StarRating from "@/components/RatingStar";
 import ShareButton from "@/components/ui/ShareButton";
 import ScrollAnimations from "@/components/ScrollAnimations";
-import { cn, calculateRating, safeExternalUrl } from "@/lib/utils";
+import { cn, calculateRating, safeExternalUrl, isVideoUrl } from "@/lib/utils";
 import AiAppCommentsSection from "@/components/AiAppCommentsSection";
 import LikeButton from "@/components/RappLikeButton";
 import GetPrompt from "@/components/ui/GetPrompt";
@@ -15,8 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 // import AiAppWishlistButton from "@/components/AiAppWishlistButton";
 import AiAppStickyHeader from "@/components/AiAppStickyHeader";
 import dynamic from "next/dynamic";
-import ImageSlider from "@/components/ImageSlider";
-import DescriptionToggle from "@/components/DescriptionToggle";
+import ImageSlider from "@/components/ImageSlider";import DescriptionToggle from "@/components/DescriptionToggle";
 import BuyPrompt from "@/components/ui/GetPrompt";
 import { BackButton } from "./ui/helper/backbutton";
 import { useTrackView } from "@/app/hooks/use-track-view";
@@ -468,13 +467,32 @@ const AiAppDetailsClient = ({
             className="relative w-full h-full max-w-6xl max-h-[85vh] flex items-center justify-center p-4 lg:p-10"
             onClick={(e) => e.stopPropagation()}
           >
-            <Image
-              src={validUrls[selectedImageIndex]}
-              className="object-contain"
-              fill
-              unoptimized
-              alt="Full Image"
-            />
+            {isVideoUrl(validUrls[selectedImageIndex]) ? (
+              <video
+                key={validUrls[selectedImageIndex]}
+                src={validUrls[selectedImageIndex]}
+                className="h-full w-full object-contain"
+                autoPlay
+                loop
+                muted
+                playsInline
+                disablePictureInPicture
+                disableRemotePlayback
+                ref={(el) => {
+                  // React only sets `muted` as an initial attribute; force it so a
+                  // WebM with an audio track can never make sound (no controls to unmute).
+                  if (el) el.muted = true;
+                }}
+              />
+            ) : (
+              <Image
+                src={validUrls[selectedImageIndex]}
+                className="object-contain"
+                fill
+                unoptimized
+                alt="Full Image"
+              />
+            )}
           </div>
 
           {validUrls.length > 1 && (
@@ -548,18 +566,30 @@ const AiAppDetailsClient = ({
                               : "border-border",
                           )}
                         >
-                          <Image
-                            src={
-                              typeof url === "string" &&
-                              (url.startsWith("http") || url.startsWith("/"))
-                                ? url
-                                : defaultCreatorImage
-                            }
-                            alt={`Preview ${index + 1}`}
-                            width={64}
-                            height={64}
-                            className="h-full w-full object-cover"
-                          />
+                          {isVideoUrl(url) ? (
+                            <video
+                              src={url}
+                              muted
+                              loop
+                              playsInline
+                              autoPlay
+                              preload="metadata"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <Image
+                              src={
+                                typeof url === "string" &&
+                                (url.startsWith("http") || url.startsWith("/"))
+                                  ? url
+                                  : defaultCreatorImage
+                              }
+                              alt={`Preview ${index + 1}`}
+                              width={64}
+                              height={64}
+                              className="h-full w-full object-cover"
+                            />
+                          )}
                         </button>
                       ))}
                     </div>

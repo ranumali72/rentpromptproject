@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Compass, Eye, Flame, Heart, Star } from "lucide-react";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { cn, isVideoUrl } from "@/lib/utils";
 import {
   Tooltip,
   TooltipContent,
@@ -764,7 +764,22 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   </div>
                 </TooltipContent>
               </Tooltip>
-              {imageFillMode === "blur" ? (
+              {isVideoUrl(currentImage) ? (
+                // next/image can't render a video file (.webm/.mp4 cover) — play it
+                // like a GIF instead. muted + playsInline are required for autoplay.
+                <video
+                  src={currentImage}
+                  muted
+                  loop
+                  playsInline
+                  autoPlay
+                  preload="metadata"
+                  className={cn(
+                    "absolute inset-0 h-full w-full object-cover",
+                    !fullHeightImage && "rounded-3xl",
+                  )}
+                />
+              ) : imageFillMode === "blur" ? (
                 <>
                   {/* Blurred Background — fills the tile edge-to-edge behind the real image */}
                   <Image

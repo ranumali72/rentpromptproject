@@ -52,6 +52,7 @@ const SECTION_DATASETS: Record<string, { ids: string[]; defaults: string[] }> = 
     defaults: ['summary', 'daily'],
   },
   revenue: { ids: ['summary', 'daily', 'orders', 'transactions', 'payouts', 'coupons'], defaults: ['summary', 'daily'] },
+  transactions: { ids: ['summary', 'transactions'], defaults: ['transactions'] },
   growth: { ids: ['summary', 'daily', 'signups', 'referrals', 'consent'], defaults: ['summary', 'signups'] },
   content: {
     ids: ['summary', 'products', 'apps', 'prompts', 'blogs', 'courses', 'workshops', 'models', 'bounties', 'orders', 'transactions'],

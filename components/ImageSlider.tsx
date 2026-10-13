@@ -7,7 +7,7 @@ import "swiper/css/pagination";
 import type SwiperType from "swiper";
 import { useEffect, useState } from "react";
 import { Pagination } from "swiper/modules";
-import { cn, formatPrice } from "@/lib/utils";
+import { cn, formatPrice, isVideoUrl } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface ImageSliderProps {
@@ -168,6 +168,32 @@ const ImageSlider = ({
                 (url.startsWith("http") || url.startsWith("/"))
                   ? url
                   : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
+              if (isVideoUrl(resolvedSrc)) {
+                return (
+                  <SwiperSlide
+                    key={i}
+                    className="-z-10 relative h-full w-full overflow-hidden flex items-center justify-center bg-transparent"
+                  >
+                    <div className="absolute inset-0 z-10">
+                      {/* Plays like a GIF. muted + playsInline are required for
+                          browsers to allow autoplay; only the active slide plays. */}
+                      <video
+                        src={resolvedSrc}
+                        muted
+                        loop
+                        playsInline
+                        preload={i <= 1 ? "auto" : "metadata"}
+                        className={`h-full w-full ${objectFit === "cover" ? "object-cover" : "object-contain"} drop-shadow-2xl`}
+                        ref={(el) => {
+                          if (!el) return;
+                          if (i === activeIndex) el.play().catch(() => {});
+                          else el.pause();
+                        }}
+                      />
+                    </div>
+                  </SwiperSlide>
+                );
+              }
               return (
                 <SwiperSlide
                   key={i}

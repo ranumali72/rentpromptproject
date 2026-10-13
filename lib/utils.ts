@@ -147,6 +147,14 @@ export const getProfileImageUrl = (profileImage: any): string => {
   return defaultImage;
 };
 
+/** True when a media URL (or data URL) points at a video file, e.g. a .webm thumbnail. */
+export const isVideoUrl = (url: unknown): boolean => {
+  if (typeof url !== "string") return false;
+  // Data URLs can be megabytes of base64 — decide from the prefix, never regex-scan them.
+  if (url.startsWith("data:")) return url.startsWith("data:video/");
+  return /\.(webm|mp4|m4v|mov|ogv)(?:$|[?#])/i.test(url);
+};
+
 export interface RatingInfo {
   rating: number | undefined;
   count: number;

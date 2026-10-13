@@ -219,6 +219,34 @@ export const BountyAnalyticsAdmin = () => {
         </div>
       )}
 
+      {/* ── ESCROW & COMMISSION LEDGER (from the transaction ledger, selected window) ── */}
+      {platform?.escrowFlow && (
+        <div className="rounded-xl border bg-card/60 divide-y sm:divide-y-0 sm:divide-x divide-border flex flex-col sm:flex-row overflow-hidden">
+          {([
+            { label: 'Escrow Funded',      value: platform.escrowFlow.funded,            color: 'text-primary' },
+            { label: 'Escrow Refunded',    value: platform.escrowFlow.refunded,          color: 'text-muted-foreground' },
+            { label: 'Released to Hunters', value: platform.escrowFlow.released,         color: 'text-status-success' },
+            { label: 'Held in Escrow Now', value: platform.escrowFlow.heldNow,           color: 'text-status-warning' },
+            { label: 'Commission Charged', value: platform.commission?.charged ?? 0,     color: 'text-primary' },
+            { label: 'Commission Refunded', value: platform.commission?.refunded ?? 0,   color: 'text-muted-foreground' },
+            { label: 'Commission Net',     value: platform.commission?.net ?? 0,         color: 'text-status-success' },
+          ] as const).map(({ label, value, color }) => (
+            <div key={label} className="flex-1 flex items-center gap-2.5 px-4 py-3 min-w-0">
+              <div className="p-1.5 rounded-lg bg-muted flex-shrink-0">
+                <Wallet className={`w-3 h-3 ${color}`} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wide leading-none mb-0.5 truncate">{label}</p>
+                <div className={`flex items-center gap-1 text-sm font-bold ${color}`}>
+                  {Number(value || 0).toLocaleString()}
+                  <JouleIcon />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* ── SCAN CAP NOTICE ───────────────────────────────────────────────── */}
       {(platform?.escalationScanTruncated || platform?.phaseStats?.truncated || ratios?.happyApplicantRateTruncated) && (
         <div className="flex items-center gap-2 rounded-lg border border-status-warning/30 bg-status-warning/5 px-4 py-2.5 text-xs text-status-warning">
