@@ -54,7 +54,7 @@ export function Segmented<T extends string>({
   size?: 'sm' | 'md'
 }) {
   return (
-    <div role="group" aria-label={label} className="max-w-full overflow-x-auto overscroll-x-contain [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+    <div role="group" aria-label={label} data-export-hide className="max-w-full overflow-x-auto overscroll-x-contain [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
       <div className="inline-flex w-max gap-0.5 rounded-lg border bg-[hsl(var(--card))] p-0.5">
         {options.map((o) => (
           <button
@@ -305,6 +305,7 @@ export function KpiTile({
   loading,
   tone,
   extra,
+  icon: Icon,
 }: {
   label: string
   value: number
@@ -314,14 +315,22 @@ export function KpiTile({
   loading?: boolean
   tone?: Tone
   extra?: ReactNode
+  /** A small glyph in a soft chip at the top-right: makes a row of tiles scannable at a glance. */
+  icon?: ComponentType<{ className?: string }>
 }) {
   const exact = unit === 'joules' ? `${fmtJoules(value, 6)} Joules` : fmtJoules(value, 0)
   const valueTone = tone === 'bad' ? 'text-red-400' : tone === 'warn' ? 'text-amber-400' : tone === 'ok' ? 'text-emerald-400' : ''
   return (
-    <div className="min-w-0 rounded-xl border bg-[hsl(var(--card))] p-3 sm:p-5" title={`${label}: ${exact}`}>
+    <div className="relative min-w-0 overflow-hidden rounded-xl border bg-[hsl(var(--card))] p-3 shadow-sm transition-shadow hover:shadow-md sm:p-5" title={`${label}: ${exact}`}>
+      <span aria-hidden className={cn('absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r to-transparent', tone === 'bad' ? 'from-red-400/70' : tone === 'warn' ? 'from-amber-400/70' : tone === 'ok' ? 'from-emerald-400/70' : 'from-primary/60')} />
       <div className="flex items-center gap-1">
-        <p className="min-w-0 text-sm font-medium text-muted-foreground">{label}</p>
+        <p className="min-w-0 flex-1 text-sm font-medium text-muted-foreground">{label}</p>
         {info && <InfoTip label={label}>{info}</InfoTip>}
+        {Icon && (
+          <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Icon className="h-4 w-4" />
+          </span>
+        )}
       </div>
       <div className="mt-1.5 flex min-h-8 items-center gap-1.5">
         {loading ? (
@@ -383,7 +392,7 @@ export function WalletTabs<T extends string>({
   idPrefix = 'wallet',
 }: {
   value: T
-  options: readonly { id: T; label: string; badge?: ReactNode }[]
+  options: readonly { id: T; label: string; badge?: ReactNode; icon?: ComponentType<{ className?: string }> }[]
   onChange: (v: T) => void
   label?: string
   idPrefix?: string
@@ -429,8 +438,11 @@ export function WalletTabs<T extends string>({
                 active ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
               )}
             >
-              {o.label}
-              {o.badge}
+              <span className="inline-flex items-center gap-1.5">
+                {o.icon && <o.icon className="h-4 w-4 shrink-0" />}
+                {o.label}
+                {o.badge}
+              </span>
             </button>
           )
         })}

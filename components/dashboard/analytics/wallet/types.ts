@@ -134,6 +134,10 @@ export interface ReconRun {
   entriesSinceLastRun: number
   durationMs: number | null
   alertSent: boolean
+  /** 'manual' = an admin pressed "Run check now". */
+  trigger?: 'scheduled' | 'manual'
+  /** Likely users behind a gap (only on drift runs). */
+  suspects?: Array<{ userId: string; name: string | null; unexplained: number; matchesGap: boolean }>
   error: string | null
 }
 

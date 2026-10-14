@@ -168,7 +168,7 @@ export function TwoFactorPanel({ tz }: { tz: string }) {
           )}
 
           {step === 'scan' && qr && (
-            <div className="!space-y-3">
+            <div data-export-hide className="!space-y-3">
               <ol className="list-decimal !space-y-1 pl-5 text-muted-foreground">
                 <li>Open your authenticator app and choose <b className="text-foreground">Add account → Scan a QR code</b>.</li>
                 <li>Scan the code below.</li>
@@ -181,14 +181,14 @@ export function TwoFactorPanel({ tz }: { tz: string }) {
           )}
 
           {step === 'replace' && (
-            <div className="!space-y-3">
+            <div data-export-hide className="!space-y-3">
               <p className="text-muted-foreground">To move to a new phone, first prove you still have the old one: enter its current code. The old phone stops working once you finish on the new one.</p>
               <CodeRow code={code} setCode={setCode} onSubmit={() => begin(code.trim())} valid={validCode} busy={busy} label="Continue" />
             </div>
           )}
 
           {step === 'disable' && (
-            <div className="!space-y-3">
+            <div data-export-hide className="!space-y-3">
               <p className="text-muted-foreground">Turning this off means you can no longer approve new Joules or send bulk rewards. Enter your current code to confirm it is you.</p>
               <CodeRow code={code} setCode={setCode} onSubmit={turnOff} valid={validCode} busy={busy} label="Turn off my two-step code" />
             </div>
