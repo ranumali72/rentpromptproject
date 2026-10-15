@@ -70,13 +70,13 @@ describe("walletHealth", () => {
     assert.equal(check(h, "stuck").result, "2 payments stuck for 2h 5m.");
   });
 
-  it("warn when the nightly check is overdue (over 36 h), but not at 35 h", () => {
+  it("warn when the regular check is overdue (over 14 h), but not at 13 h", () => {
     const old = walletHealth(make({ reconciliation: { status: "balanced", gap: 0, lastRunAt: hoursAgo(40) } }), NOW);
     assert.equal(old.tone, "warn");
-    assert.match(old.title, /hasn't run for over a day/);
+    assert.match(old.title, /regular check is overdue/);
     assert.equal(check(old, "nightly").tone, "warn");
     assert.match(check(old, "nightly").result, /^Last run 1d 16h ago/);
-    const fresh = walletHealth(make({ reconciliation: { status: "balanced", gap: 0, lastRunAt: hoursAgo(35) } }), NOW);
+    const fresh = walletHealth(make({ reconciliation: { status: "balanced", gap: 0, lastRunAt: hoursAgo(13) } }), NOW);
     assert.equal(fresh.tone, "ok");
   });
 

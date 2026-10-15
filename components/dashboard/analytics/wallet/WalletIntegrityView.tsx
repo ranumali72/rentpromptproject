@@ -129,8 +129,21 @@ export function WalletIntegrityView() {
           <span className="text-sm font-medium">Look back</span>
           <Segmented label="Look back" value={days} options={DAYS} onChange={(v) => setDays(v as '7' | '30' | '90')} />
         </div>
-        <p className="min-w-0 text-xs text-muted-foreground">Applies to the purchase, payout and balance checks.</p>
+        <p className="min-w-0 text-xs text-muted-foreground">Applies to the balance check history and the checks below.</p>
       </div>
+
+      <Panel
+        title="Balance check history"
+        description={
+          reconCount === undefined
+            ? 'The regular check re-adds every balance and compares it with the transaction record (00:00, 06:00, 12:00 and 18:00 UTC).'
+            : reconCount === 0
+              ? `Wallet is balanced: every check in the last ${n} days matched. The check re-adds every balance and compares it with the transaction record (00:00, 06:00, 12:00 and 18:00 UTC).`
+              : `${reconCount} check${reconCount === 1 ? '' : 's'} in the last ${n} days found a gap or failed. Open the latest result below.`
+        }
+      >
+        <CheckHistory days={n} tz={tz} />
+      </Panel>
 
       <Panel title="Checks" description="Each one should be clear. Open a row to see what was found." bodyClassName="p-0">
         <div className="divide-y">
@@ -265,19 +278,6 @@ export function WalletIntegrityView() {
             )}
           </CheckRow>
 
-          <CheckRow
-            title="Nightly check history"
-            description={`One square per night over the last ${n} days.`}
-            count={reconCount}
-            clearText={recon.data && recon.data.runs.length === 0 ? "The nightly check hasn't run in this period." : 'Every nightly check matched.'}
-            defaultOpen
-            loading={recon.isPending}
-            error={recon.isError && !recon.data ? <ErrorNote error={recon.error} what="this check" onRetry={() => recon.refetch()} /> : undefined}
-          >
-            <div className="border-t px-3 py-3 sm:px-5">
-              <CheckHistory days={n} tz={tz} />
-            </div>
-          </CheckRow>
         </div>
       </Panel>
     </div>
