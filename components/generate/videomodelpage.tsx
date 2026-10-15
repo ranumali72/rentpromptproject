@@ -116,6 +116,8 @@ const UploaderAccordion = ({
   onToggle,
   children,
   hasValue,
+  count,
+  max,
   onRemove,
   disabled,
   required,
@@ -143,6 +145,11 @@ const UploaderAccordion = ({
               {description}
             </div>
           </div>
+        )}
+        {max !== undefined && (
+          <span className="ml-1 text-[11px] font-medium text-muted-foreground tabular-nums">
+            {count}/{max}
+          </span>
         )}
       </div>
       <div className="flex items-center gap-3">
@@ -1019,6 +1026,8 @@ const VideoModelDetails = ({
 
                         {model?.mediaCapabilities?.image?.startFrame && (
                           <UploaderAccordion
+                            count={Number(!!startFrameEntry)}
+                            max={1}
                             title="Start Frame"
                             description="Input image for image-to-video generation (first frame). Cannot be combined with reference images."
                             required={
@@ -1048,6 +1057,8 @@ const VideoModelDetails = ({
 
                         {model?.mediaCapabilities?.image?.endFrame && (
                           <UploaderAccordion
+                            count={Number(!!endFrameEntry)}
+                            max={1}
                             title="End Frame"
                             description="Input image for last frame generation. Only works if a first frame image is also provided."
                             required={
@@ -1075,6 +1086,8 @@ const VideoModelDetails = ({
 
                         {model?.mediaCapabilities?.image?.multipleImages && (
                           <UploaderAccordion
+                            count={images.length}
+                            max={model?.mediaCapabilities?.image?.maxInputImages ?? 9}
                             title="Reference Images"
                             description="Reference images for character consistency, style guidance, and scene composition. Cannot be used together with first/last frame images. You can reference them in your prompt as [Image1], [Image2], etc."
                             required={
@@ -1110,6 +1123,8 @@ const VideoModelDetails = ({
                           (model?.mediaCapabilities?.image?.acceptsInput ||
                             model?.mediaCapabilities?.image?.optional) && (
                             <UploaderAccordion
+                              count={images.length}
+                              max={1}
                               title="Reference Image"
                               description="Optional reference image for the generation."
                               isOpen={isSingleImageOpen}
@@ -1139,6 +1154,8 @@ const VideoModelDetails = ({
                           model?.mediaCapabilities?.image?.optional) &&
                           !model?.mediaCapabilities?.image?.multipleImages && (
                             <UploaderAccordion
+                              count={images.length}
+                              max={1}
                               title="Upload Image"
                               description={
                                 model?.mediaCapabilities?.image?.acceptsInput &&
@@ -1173,6 +1190,8 @@ const VideoModelDetails = ({
 
                         {model?.mediaCapabilities?.image?.multipleImages && (
                           <UploaderAccordion
+                            count={images.length}
+                            max={model?.mediaCapabilities?.image?.maxInputImages ?? 9}
                             title="Reference Images"
                             description="Upload multiple reference images"
                             required={
@@ -1204,6 +1223,8 @@ const VideoModelDetails = ({
 
                         {model?.mediaCapabilities?.image?.startFrame && (
                           <UploaderAccordion
+                            count={Number(!!startFrameEntry)}
+                            max={1}
                             title="Start Frame"
                             description="Optional start frame for the video."
                             required={
@@ -1233,6 +1254,8 @@ const VideoModelDetails = ({
 
                         {model?.mediaCapabilities?.image?.endFrame && (
                           <UploaderAccordion
+                            count={Number(!!endFrameEntry)}
+                            max={1}
                             title="End Frame"
                             description="Last frame of the video"
                             required={
@@ -1265,6 +1288,8 @@ const VideoModelDetails = ({
                       model?.mediaCapabilities?.video?.optional) && (
                       <div className="mt-4">
                         <UploaderAccordion
+                          count={model?.mediaCapabilities?.video?.multipleVideos ? videos.length : video ? 1 : 0}
+                          max={model?.mediaCapabilities?.video?.multipleVideos ? (model?.mediaCapabilities?.video?.maxInputVideos ?? 3) : 1}
                           title={
                             model?.mediaCapabilities?.video?.multipleVideos
                               ? "Upload Videos"
@@ -1319,6 +1344,8 @@ const VideoModelDetails = ({
                       model?.mediaCapabilities?.audio?.optional) && (
                       <div className="mt-4">
                         <UploaderAccordion
+                          count={model?.mediaCapabilities?.audio?.multipleAudios ? audios.length : audioEntry ? 1 : 0}
+                          max={model?.mediaCapabilities?.audio?.multipleAudios ? (model?.mediaCapabilities?.audio?.maxInputAudios ?? 3) : 1}
                           title={
                             model?.mediaCapabilities?.audio?.multipleAudios
                               ? "Upload Audio Files"
@@ -1373,6 +1400,8 @@ const VideoModelDetails = ({
                       model?.mediaCapabilities?.file?.optional) && (
                       <div className="mt-4">
                         <UploaderAccordion
+                          count={hookAttachedFiles.length}
+                          max={model?.mediaCapabilities?.file?.multipleFiles ? (model?.mediaCapabilities?.file?.maxInputFiles || 5) : 1}
                           title="Upload Document"
                           description={
                             model?.mediaCapabilities?.file?.acceptsInput &&

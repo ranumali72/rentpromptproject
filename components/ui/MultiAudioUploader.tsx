@@ -107,7 +107,7 @@ export function MultiAudioUploader({
       )}
 
       {!isFull && (
-        <>
+        <div>
           <input
             id="multi-audio-upload"
             type="file"
@@ -131,7 +131,7 @@ export function MultiAudioUploader({
             <Upload className="w-3.5 h-3.5 text-white" />
             Add audio
           </label>
-        </>
+        </div>
       )}
     </div>
   );
