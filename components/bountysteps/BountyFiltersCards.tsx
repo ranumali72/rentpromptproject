@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react'
 import Image from 'next/image'
+import { createPortal } from 'react-dom'
 import BountyCard from '@/components/bountysteps/BountyCard'
 import {
   Search,
@@ -17,6 +18,7 @@ import {
   Tag,
   Clock,
   Filter,
+  Check,
 } from 'lucide-react'
 import { useBountyTracking } from '@/hooks/useBountyTracking'
 
@@ -222,6 +224,49 @@ const BountyFiltersCards = ({ user }: BountyFiltersCardsProps) => {
   const [sortOpen, setSortOpen]     = useState(false)
   const [rewardOpen, setRewardOpen] = useState(false)
   const [catOpen, setCatOpen]       = useState(false)
+
+  // Mobile bottom-sheet filters (draft values are applied on "Show results")
+  const [sheetOpen, setSheetOpen]   = useState(false)
+  const [sheetSection, setSheetSection]   = useState<string | null>(null)
+  const [draftCategory, setDraftCategory] = useState('all')
+  const [draftReward, setDraftReward]     = useState('all')
+  const [draftSort, setDraftSort]         = useState('posting_date')
+
+  const openSheet = () => {
+    setDraftCategory(selectedCategory)
+    setDraftReward(rewardTier)
+    setDraftSort(sortBy)
+    setSheetSection(null)
+    setSheetOpen(true)
+  }
+  const applySheet = () => {
+    setSelectedCategory(draftCategory)
+    setRewardTier(draftReward)
+    setSortBy(draftSort)
+    setSheetOpen(false)
+  }
+  const resetDraft = () => {
+    setDraftCategory('all')
+    setDraftReward('all')
+    setDraftSort('posting_date')
+  }
+  const activeFilterCount =
+    (selectedCategory !== 'all' ? 1 : 0) +
+    (rewardTier !== 'all' ? 1 : 0) +
+    (sortBy !== 'posting_date' ? 1 : 0)
+
+  // Lock body scroll while the sheet is open; close on Escape
+  useEffect(() => {
+    if (!sheetOpen) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setSheetOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prev
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [sheetOpen])
 
   // ── Keyboard shortcut: press '/' to focus search ──────────────────────────
   useEffect(() => {
@@ -509,44 +554,12 @@ const BountyFiltersCards = ({ user }: BountyFiltersCardsProps) => {
               )
             })}
           </div>
-
-          {/* View Mode Switcher (Tiles vs List) */}
-          <div className="flex items-center justify-end gap-1.5 shrink-0">
-                        <div className="inline-flex gap-1">
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                className={`p-1.5 rounded-lg text-xs font-medium transition-all ${
-                  viewMode === 'grid'
-                    ? 'bg-secondary text-foreground'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'
-                }`}
-                title="Tile view (Grid)"
-                aria-label="Tile view"
-              >
-                <LayoutGrid className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('list')}
-                className={`p-1.5 rounded-lg text-xs font-medium transition-all ${
-                  viewMode === 'list'
-                    ? 'bg-secondary text-foreground'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'
-                }`}
-                title="List view"
-                aria-label="List view"
-              >
-                <List className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* ── Search + filters, one row ── */}
         <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-          <div className="flex-1 min-w-0">
-          <div className="relative group w-full">
+          <div className="flex-1 min-w-0 flex items-center gap-2">
+          <div className="relative group flex-1 min-w-0">
             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
               <Search className="w-4 h-4 text-muted-foreground group-focus-within:text-foreground transition-colors" />
             </div>
@@ -561,7 +574,7 @@ const BountyFiltersCards = ({ user }: BountyFiltersCardsProps) => {
                 if (searchTimerRef.current) clearTimeout(searchTimerRef.current)
                 searchTimerRef.current = setTimeout(() => setSearchQuery(val), 280)
               }}
-              className="w-full h-11 bg-secondary/40 border border-transparent text-foreground placeholder:text-muted-foreground/60 rounded-xl pl-11 pr-24 text-sm focus:outline-none focus:border-border transition-colors"
+              className="w-full h-11 bg-secondary/40 border border-transparent text-foreground placeholder:text-muted-foreground/60 rounded-xl pl-10 pr-9 sm:pl-11 sm:pr-24 text-sm focus:outline-none focus:border-border transition-colors"
             />
 
             <div className="absolute inset-y-0 right-0 pr-3 flex items-center gap-1.5">
@@ -584,9 +597,36 @@ const BountyFiltersCards = ({ user }: BountyFiltersCardsProps) => {
               )}
             </div>
           </div>
+
+          {/* Mobile: single Filters button → bottom sheet */}
+          <button
+            type="button"
+            onClick={openSheet}
+            className="sm:hidden relative shrink-0 h-11 w-11 flex items-center justify-center rounded-xl bg-secondary/40 text-foreground"
+            aria-label="Open filters"
+          >
+            <SlidersHorizontal className="w-4 h-4" />
+            {activeFilterCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+
+          {/* Mobile: turn off all active filters in one tap */}
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={clearAll}
+              className="sm:hidden shrink-0 h-11 w-11 flex items-center justify-center rounded-xl bg-destructive/10 text-destructive"
+              aria-label="Clear all filters"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
           </div>
-          {/* ── Bottom Row: FILTERS (Category, Reward, Sort, Clear) ── */}
-        <div className="grid grid-cols-3 gap-2 lg:flex lg:flex-wrap lg:items-center lg:gap-2.5">
+          {/* ── Bottom Row: FILTERS (Category, Reward, Sort, Clear) — tablet/desktop only ── */}
+        <div className="hidden sm:grid grid-cols-3 gap-2 lg:flex lg:flex-wrap lg:items-center lg:gap-2.5">
           <div className="contents">
 
             {/* Category Dropdown */}
@@ -835,9 +875,166 @@ const BountyFiltersCards = ({ user }: BountyFiltersCardsProps) => {
 
       </div>
 
+      {/* ════════════════════════════════════════════════════════
+          MOBILE FILTER BOTTOM SHEET (matches marketplace filter UI)
+          ════════════════════════════════════════════════════════ */}
+      {sheetOpen && createPortal(
+        <div
+          className="sm:hidden fixed inset-0 z-[1000] bg-black/60 overscroll-contain"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Filter"
+          onClick={() => setSheetOpen(false)}
+        >
+          <div
+            className="absolute bottom-0 left-0 right-0 bg-sidebar rounded-t-[32px] shadow-2xl flex flex-col max-h-[65vh] animate-in slide-in-from-bottom duration-300 ease-out"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between p-6 border-b border-border/40">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-primary/10 text-primary">
+                  <Filter className="w-5 h-5" />
+                </div>
+                <span className="text-[11px] font-black tracking-[0.2em] text-foreground/90">FILTER</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={resetDraft}
+                  className="text-[11px] font-bold text-foreground/90 hover:text-foreground transition-colors tracking-widest uppercase"
+                >
+                  Reset
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSheetOpen(false)}
+                  className="p-2 rounded-full hover:bg-foreground/5 text-foreground/40 transition-colors"
+                  aria-label="Close filters"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+            </div>
+
+            {/* Accordion sections: Sort By / Category / Reward */}
+            <div className="flex-1 overflow-y-auto px-6 py-2 no-scrollbar overscroll-contain">
+              {[
+                {
+                  key: 'sort',
+                  title: 'Sort By',
+                  options: SORTS,
+                  value: draftSort,
+                  active: draftSort !== 'posting_date',
+                  set: setDraftSort,
+                },
+                {
+                  key: 'category',
+                  title: 'Category',
+                  options: categories,
+                  value: draftCategory,
+                  active: draftCategory !== 'all',
+                  set: setDraftCategory,
+                },
+                {
+                  key: 'reward',
+                  title: 'Reward',
+                  options: REWARD_TIERS,
+                  value: draftReward,
+                  active: draftReward !== 'all',
+                  set: setDraftReward,
+                },
+              ].map((section) => {
+                const isExpanded = sheetSection === section.key
+                return (
+                  <div key={section.key} className="border-b border-border/40 py-4 last:border-0">
+                    <button
+                      type="button"
+                      onClick={() => setSheetSection(isExpanded ? null : section.key)}
+                      className="flex w-full items-center justify-between text-left group"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-[11px] font-bold tracking-widest text-foreground/90 uppercase">
+                          {section.title}
+                        </span>
+                        {section.active && (
+                          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary/20 text-[9px] font-bold text-primary">
+                            1
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-foreground/40 group-hover:text-foreground/60 transition-colors">
+                        {isExpanded ? (
+                          <svg width="10" height="2" viewBox="0 0 10 2" fill="none">
+                            <path d="M1 1H9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                          </svg>
+                        ) : (
+                          <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                            <path d="M5 1V9M1 5H9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                          </svg>
+                        )}
+                      </div>
+                    </button>
+
+                    {isExpanded && (
+                      <div className="mt-4 flex flex-col gap-4 animate-in fade-in duration-200">
+                        {section.key === 'category' && catsLoading
+                          ? Array.from({ length: 4 }).map((_, i) => (
+                              <div key={i} className="h-5 w-32 rounded bg-muted-foreground/10 animate-pulse" />
+                            ))
+                          : section.options.map((option) => {
+                              const checked = section.value === option.value
+                              return (
+                                <button
+                                  key={option.value}
+                                  type="button"
+                                  onClick={() => section.set(option.value)}
+                                  className="flex items-center gap-3 text-left group"
+                                >
+                                  <div
+                                    className={`w-4 h-4 rounded-full border flex items-center justify-center transition-all duration-200 ${
+                                      checked
+                                        ? 'bg-primary border-primary'
+                                        : 'border-border/60 bg-transparent group-hover:border-primary/50'
+                                    }`}
+                                  >
+                                    {checked && <Check className="w-2.5 h-2.5 text-white" strokeWidth={5} />}
+                                  </div>
+                                  <span
+                                    className={`text-[13px] font-medium transition-colors duration-200 ${
+                                      checked ? 'text-foreground' : 'text-foreground/60 group-hover:text-foreground/80'
+                                    }`}
+                                  >
+                                    {option.label}
+                                  </span>
+                                </button>
+                              )
+                            })}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+
+            {/* Footer */}
+            <div className="p-6 pt-2 border-t border-border/40 bg-sidebar pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+              <button
+                type="button"
+                onClick={applySheet}
+                className="w-full h-12 rounded-full text-sm font-black tracking-widest bg-primary hover:bg-primary/90 text-primary-foreground shadow-[0_8px_30px_rgb(var(--primary-rgb),0.3)] transition-all active:scale-95"
+              >
+                APPLY
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
+
       {/* ── Results count & summary ── */}
-      {!loading && (
-        <div className="flex items-center justify-between mb-5 px-1">
+      <div className="flex items-center justify-between gap-3 mb-5 px-1 min-h-[34px]">
+        {!loading ? (
           <p className="text-xs sm:text-sm text-muted-foreground">
             {bountyStatus === 'archived' ? (
               <>
@@ -858,13 +1055,45 @@ const BountyFiltersCards = ({ user }: BountyFiltersCardsProps) => {
               </>
             )}
           </p>
+        ) : (
+          <span />
+        )}
+
+        {/* View Mode Switcher (Tiles vs List) — desktop/tablet only, sits just above the cards */}
+        <div className="hidden sm:inline-flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => setViewMode('grid')}
+            className={`p-1.5 rounded-lg text-xs font-medium transition-all ${
+              viewMode === 'grid'
+                ? 'bg-secondary text-foreground'
+                : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'
+            }`}
+            title="Tile view (Grid)"
+            aria-label="Tile view"
+          >
+            <LayoutGrid className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('list')}
+            className={`p-1.5 rounded-lg text-xs font-medium transition-all ${
+              viewMode === 'list'
+                ? 'bg-secondary text-foreground'
+                : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'
+            }`}
+            title="List view"
+            aria-label="List view"
+          >
+            <List className="w-4 h-4" />
+          </button>
         </div>
-      )}
+      </div>
 
       {/* ════════════════════════════════════════════════════════
           BOUNTY TILES / CARDS GRID
           ════════════════════════════════════════════════════════ */}
-      <div>
+      <div className="px-2 sm:px-0">
         {loading && page === 1 ? (
           <div
             className={

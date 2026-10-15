@@ -80,7 +80,11 @@ const BountyCard: React.FC<BountyCardProps> = ({
     return Math.ceil((new Date(bounty.completionDate).getTime() - Date.now()) / 86400000)
   }, [bounty?.completionDate])
 
-  const isExpired = daysLeft !== null && daysLeft < 0
+  // The server already derives the real stage (completed / in_progress / expired). Only fall back to
+  // the date check for statuses where a passed deadline really means closed — otherwise a completed
+  // bounty whose deadline has passed is relabelled "Expired".
+  const isExpired =
+    daysLeft !== null && daysLeft < 0 && bounty?.status !== 'completed' && bounty?.status !== 'in_progress'
   const isExpiredOrArchived = isExpired || bounty?.status === 'expired' || bounty?.status === 'archived'
   const isCompleted = bounty?.status === 'completed'
 
