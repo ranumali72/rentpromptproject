@@ -430,8 +430,21 @@ export interface AdminWindow {
 
 // One-shot flag: the next admin-stats request asks the server to bypass its SWR cache (refresh=1).
 let forceAdminRefresh = false
+let refreshEpoch = 0
+const seenRefreshEpoch: Record<string, number> = {}
 export const requestAdminStatsRefresh = () => {
   forceAdminRefresh = true
+  refreshEpoch += 1
+}
+/**
+ * True ONCE per Refresh click for each consumer id ('models', 'model-runs', 'transactions', 'rankings'): that request adds
+ * refresh=1 so the server drops its cached body instead of serving the stale one. (The stats request also clears the
+ * whole analytics cache family server-side; this covers the race where a list refetches first.)
+ */
+export const takeAdminRefresh = (id: string): boolean => {
+  if ((seenRefreshEpoch[id] ?? 0) >= refreshEpoch) return false
+  seenRefreshEpoch[id] = refreshEpoch
+  return true
 }
 
 export const useAdminStats = () => {

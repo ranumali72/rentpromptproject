@@ -25,6 +25,7 @@ import Step3AppDetails from "./Step3AppDetails";
 import TestRunPanel from "./TestRunPanel";
 import { CreateAiAppFormSkeleton } from "@/components/ui/dashboard/routeSkeletons";
 import NextImage from "next/image";
+import { isVideoUrl } from "@/lib/utils";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface AiAppFormData {
@@ -336,12 +337,24 @@ function AppCardPreview({
         <div className="relative w-full aspect-video bg-secondary/40 overflow-hidden">
           {imgs.length > 0 ? (
             <>
-              <NextImage
-                src={imgs[imgIdx]}
-                alt="preview"
-                fill
-                className="object-cover"
-              />
+              {isVideoUrl(imgs[imgIdx]) ? (
+                <video
+                  key={imgs[imgIdx]}
+                  src={imgs[imgIdx]}
+                  muted
+                  loop
+                  playsInline
+                  autoPlay
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              ) : (
+                <NextImage
+                  src={imgs[imgIdx]}
+                  alt="preview"
+                  fill
+                  className="object-cover"
+                />
+              )}
               {imgs.length > 1 && (
                 <>
                   <div className="absolute inset-0 flex items-center justify-between p-2 pointer-events-none z-10">

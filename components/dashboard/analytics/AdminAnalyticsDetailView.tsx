@@ -30,12 +30,14 @@ import { downloadCsv, toCsv } from '@/lib/csv'
 import { DateRangeControl } from './admin/DateRangeControl'
 import { AdminOrdersTable } from './AdminOrdersTable'
 import { AdminPayoutsTable } from './AdminPayoutsTable'
-import { SearchAnalyticsTable } from './SearchAnalyticsTable'
 import TopHeader from "@/components/ui/topheader"
 import { ExportAnalyticsButton } from './ExportAnalyticsButton'
 import { ExportOrdersButton } from './ExportOrdersButton'
 import { NotifyUserModal } from './NotifyUserModal'
 import { AdminReferralTable } from './AdminReferralTable'
+import { ModelsAnalytics } from './admin/models/ModelsAnalytics'
+import { RankingTable } from './admin/rankings/RankingTable'
+import { EXPORT_SLOT_ID } from './admin/tableParts'
 import { AnnouncementAnalyticsView, AnnouncementExportButton } from './announcements/AnnouncementAnalyticsView'
 import { EmailCampaignAnalyticsView, EmailCampaignExportButton } from './email-campaigns/EmailCampaignAnalyticsView'
 import { EmailAgentAnalyticsView, EmailAgentExportButton } from './email-agent/EmailAgentAnalyticsView'
@@ -345,7 +347,9 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
 }
 
 type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries' | 'bounties' | 'coupons' | 'cookie_consents' | 'announcements' | 'email_campaigns' | 'email_agent'
-type SortKey = 'value' | 'name' | 'views' | 'price' | 'earnings' | 'battles'
+
+/** Tabs rendered by the single server-driven ranking table (own search, sort, pagination and CSV export). */
+const RANKING_TABS = new Set<string>(['purchasers', 'spenders', 'creators', 'referrers', 'assets', 'apps', 'prompts', 'courses', 'workshops', 'blogs', 'battles', 'remixes', 'community_earners', 'search', 'referral_details'])
 
 const TABS = [
     { key: 'purchasers', label: 'Top Purchasers', icon: DollarSign, color: 'text-green-600', bgColor: 'bg-green-600/10', description: 'Users who have purchased the most Joules (coins bought via payment)' },
@@ -363,7 +367,7 @@ const TABS = [
     { key: 'battles', label: 'Top Battles', icon: Swords, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'Community generations ranked by votes received and battle rewards' },
     { key: 'remixes', label: 'Top Remixes', icon: GitFork, color: 'text-purple-500', bgColor: 'bg-purple-500/10', description: 'Creations with the most likes/remixes and remix rewards' },
     { key: 'community_earners', label: 'Community Earners', icon: Users, color: 'text-yellow-500', bgColor: 'bg-yellow-500/10', description: 'Users earning the most from Battles & Remixes (community rewards)' },
-    { key: 'models', label: 'Top Models', icon: Cpu, color: 'text-purple-600', bgColor: 'bg-purple-600/10', description: 'AI models ranked by usage count across overall platform' },
+    { key: 'models', label: 'Top Models', icon: Cpu, color: 'text-purple-600', bgColor: 'bg-purple-600/10', description: 'AI models with runs, users, user charges and provider cost in the selected period' },
     { key: 'search', label: 'Top Searches', icon: Search, color: 'text-slate-500', bgColor: 'bg-slate-500/10', description: 'Most searched terms on the platform' },
     { key: 'orders', label: 'Platform Orders', icon: ShoppingCart, color: 'text-green-500', bgColor: 'bg-green-500/10', description: 'Joule purchase transactions (payment orders)' },
     { key: 'payouts', label: 'Payout Requests', icon: Wallet, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'View and manage user payout requests' },
@@ -375,411 +379,6 @@ const TABS = [
     { key: 'email_agent', label: 'Email Agent', icon: Bot, color: 'text-indigo-500', bgColor: 'bg-indigo-500/10', description: 'AI email agent: every run, tokens used and cost in rupees, proposals and the drafts they became, results of its campaigns and a health checklist' },
     { key: 'cookie_consents', label: 'Cookie Consent', icon: Cookie, color: 'text-amber-500', bgColor: 'bg-amber-500/10', description: 'Every visitor decision on the cookie banner — action, categories, page, and whether they were logged in' },
 ]
-
-const AdminPerformanceList = ({ 
-    data, 
-    type,
-    onLoadMore,
-    hasMore,
-    isLoading,
-    isFetchingNextPage,
-    sortConfig,
-    onSortChange
-}: { 
-    data: any[], 
-    type: string,
-    onLoadMore?: () => void,
-    hasMore?: boolean,
-    isLoading?: boolean
-    isFetchingNextPage?: boolean
-    sortConfig: { key: SortKey; direction: 'asc' | 'desc' }
-    onSortChange: (key: SortKey) => void
-}) => {
-    // UI State
-    const [searchTerm, setSearchTerm] = useState('')
-    
-    // Refs
-    const observerTarget = useRef<HTMLDivElement>(null)
-
-    // Helper to get item link based on type
-    const getItemLink = (item: any): string | null => {
-        switch(type) {
-            case 'purchasers':
-            case 'spenders':
-            case 'creators':
-            case 'gamers':
-            case 'community_earners':
-            case 'referrers':
-                return item.user_name ? `/users/${item.user_name}` : null
-            case 'assets':
-                return item.slug ? `/product/${item.slug}` : null
-            case 'prompts':
-            case 'apps':
-                return item.slug ? `/ai-apps/${item.slug}` : null
-            case 'courses':
-                return item.slug ? `/ai-academy/course/${item.slug}` : null
-            case 'workshops':
-                return item.slug ? `/ai-academy/workshop/${item.slug}` : null
-            case 'blogs':
-                return item.slug ? `/blog/${item.slug}` : null
-            case 'battles':
-            case 'remixes':
-                // Link to user profile for battles/remixes (they have 'user' field)
-                return item.user ? `/users/${item.user}` : null
-            default:
-                return null
-        }
-    }
-
-
-    // Infinite Scroll
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (entries[0].isIntersecting && hasMore && onLoadMore) {
-                    onLoadMore()
-                }
-            },
-            { threshold: 0.1 }
-        )
-        if (observerTarget.current) observer.observe(observerTarget.current)
-        return () => observer.disconnect()
-    }, [hasMore, onLoadMore])
-
-    const handleSort = (key: SortKey) => {
-        onSortChange(key)
-    }
-
-    const filteredData = useMemo(() => {
-        if (!data) return []
-        return data.filter(item => {
-            const matchesSearch = item.name?.toLowerCase().includes(searchTerm.toLowerCase()) || false
-            return matchesSearch
-        }).sort((a, b) => { // Client side sort of loaded chunks
-            let aVal = a[sortConfig.key]
-            let bVal = b[sortConfig.key]
-
-            if (typeof aVal === 'string' && typeof bVal === 'string') {
-                return sortConfig.direction === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal)
-            }
-            
-            // Primary Sort
-            const diff = sortConfig.direction === 'asc' ? (aVal || 0) - (bVal || 0) : (bVal || 0) - (aVal || 0)
-            if (diff !== 0) return diff
-
-            // Secondary Sorts (only applies when primary value is equal and sorting by default value/desc)
-            if (sortConfig.key === 'value' && sortConfig.direction === 'desc') {
-                if (type === 'battles') {
-                    // Secondary: Battles Participated
-                    const battleDiff = (b.battles || 0) - (a.battles || 0)
-                    if (battleDiff !== 0) return battleDiff
-                    // Tertiary: Earnings
-                    return (b.earnings || 0) - (a.earnings || 0)
-                }
-                if (type === 'remixes') {
-                    // Secondary: Earnings
-                    return (b.earnings || 0) - (a.earnings || 0)
-                }
-                // Assets/Apps etc also have secondary sorts (views/earnings)
-                if (['assets', 'apps', 'courses', 'workshops', 'products'].includes(type)) {
-                     // Secondary: Views
-                     const viewsDiff = (b.views || 0) - (a.views || 0)
-                     if (viewsDiff !== 0) return viewsDiff
-                     // Tertiary: Earnings
-                     return (b.earnings || 0) - (a.earnings || 0)
-                }
-            }
-
-            return 0
-        })
-    }, [data, searchTerm, sortConfig])
-
-    const getValueLabel = () => {
-        if (['purchasers', 'spenders', 'creators', 'gamers', 'community_earners', 'referrers'].includes(type)) return 'Amount'
-        if (type === 'assets' || type === 'courses' || type === 'workshops' || type === 'prompts') return 'Sales' 
-        if (type === 'apps') return 'Runs'
-        if (type === 'models') return 'Usage'
-        if (type === 'battles') return 'Votes'
-        if (type === 'remixes') return 'Likes'
-        if (type === 'search' || type === 'blogs') return 'Views'
-        return 'Value'
-    }
-
-    // Helper to format numbers - show decimals only if they exist
-    // Helper to format numbers - show decimals only if they exist
-    const formatNumber = (val: number) => {
-        return val.toLocaleString(undefined, { maximumFractionDigits: 1 })
-    }
-
-    // Show earnings column for content types (now including battles and remixes)
-    const showEarnings = ['assets', 'apps', 'prompts', 'courses', 'workshops', 'battles', 'remixes'].includes(type)
-    
-    // Show battles column (total battles participated = wins + losses)
-    const showBattlesColumn = type === 'battles'
-    
-    // Show price column for prompts
-    const showPriceColumn = type === 'prompts'
-
-    return (
-        <div className="space-y-4">
-            {/* Header / Filter Toolbar */}
-            <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-                <div className="space-y-1">
-                    <h3 className="text-lg font-semibold capitalize">
-                       {TABS.find(t => t.key === type)?.label || 'List'}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                       {TABS.find(t => t.key === type)?.description}
-                    </p>
-                </div>
-
-                <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-                    {/* Search */}
-                    <div className="relative w-full sm:w-60">
-                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input 
-                            placeholder="Search records..." 
-                            className="pl-9 h-9 text-sm"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                    </div>
-                </div>
-            </div>
-
-            {/* Table */}
-            <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
-                <Table>
-                    <TableHeader>
-                        <TableRow className="bg-muted/50 hover:bg-muted/50">
-                            <TableHead className="w-[300px]">
-                                <Button variant="ghost" onClick={() => handleSort('name')} className="flex items-center p-0 hover:bg-transparent font-medium group">
-                                    Name 
-                                    {sortConfig.key === 'name' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
-                                </Button>
-                            </TableHead>
-                            {(type === 'apps' || type === 'assets' || type === 'workshops' || type === 'courses') && (
-                                <TableHead className="text-right">
-                                    <Button variant="ghost" onClick={() => handleSort('views')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                        Views
-                                        {sortConfig.key === 'views' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
-                                    </Button>
-                                </TableHead>
-                            )}
-                            {showPriceColumn && (
-                                <TableHead className="text-right">
-                                    <Button variant="ghost" onClick={() => handleSort('price')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                        Price
-                                        {sortConfig.key === 'price' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
-                                    </Button>
-                                </TableHead>
-                            )}
-                            <TableHead className="text-right">
-                                <Button variant="ghost" onClick={() => handleSort('value')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                    {getValueLabel()}
-                                    {sortConfig.key === 'value' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
-                                </Button>
-                            </TableHead>
-                            {showBattlesColumn && (
-                                <TableHead className="text-right">
-                                    <Button variant="ghost" onClick={() => handleSort('battles')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                        Battles
-                                        {sortConfig.key === 'battles' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
-                                    </Button>
-                                </TableHead>
-                            )}
-                            {showEarnings && (
-                                <TableHead className="text-right">
-                                    <Button variant="ghost" onClick={() => handleSort('earnings')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                        Earnings
-                                        {sortConfig.key === 'earnings' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
-                                    </Button>
-                                </TableHead>
-                            )}
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {isLoading ? (
-                             Array.from({ length: 5 }).map((_, i) => (
-                                <TableRow key={i}>
-                                    <TableCell>
-                                        <div className="flex items-center gap-3">
-                                            <Skeleton className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700" />
-                                            <Skeleton className="h-4 w-[200px] bg-slate-200 dark:bg-slate-700" />
-                                        </div>
-                                    </TableCell>
-                                    {(type === 'apps' || type === 'assets' || type === 'workshops' || type === 'courses') && (
-                                        <TableCell><Skeleton className="h-4 w-16 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
-                                    )}
-                                    {showPriceColumn && (
-                                        <TableCell><Skeleton className="h-4 w-16 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
-                                    )}
-                                    <TableCell><Skeleton className="h-4 w-20 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
-                                    {showBattlesColumn && (
-                                        <TableCell><Skeleton className="h-4 w-16 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
-                                    )}
-                                    {showEarnings && (
-                                        <TableCell><Skeleton className="h-4 w-20 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
-                                    )}
-                                </TableRow>
-                            ))
-                        ) : (!filteredData || filteredData.length === 0) ? (
-                            <TableRow>
-                                <TableCell colSpan={1 + ((type === 'apps' || type === 'assets' || type === 'workshops' || type === 'courses') ? 1 : 0) + (showPriceColumn ? 1 : 0) + 1 + (showBattlesColumn ? 1 : 0) + (showEarnings ? 1 : 0)} className="h-64">
-                                    <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground w-full">
-                                        <Search className="w-8 h-8 opacity-20" />
-                                        <p className="font-medium">No data available for the selected date range</p>
-                                        <p className="text-sm">Try selecting a different time period or check back later.</p>
-                                    </div>
-                                </TableCell>
-                            </TableRow>
-                        ) : (
-                            <>
-                                {filteredData.map((item: any, idx: number) => (
-                                    <TableRow key={item.id || idx}>
-                                        <TableCell className="font-medium min-w-[120px] max-w-[200px] md:max-w-[300px]" title={item.name}>
-                                            <div className="flex items-center gap-2 md:gap-3 overflow-hidden">
-                                                <span className="text-muted-foreground/50 w-5 md:w-6 text-xs font-mono flex-shrink-0">#{idx + 1}</span>
-                                                {item.thumbnail ? (
-                                                    <img src={item.thumbnail} alt="" className="w-7 h-7 md:w-8 md:h-8 rounded-md object-cover flex-shrink-0" />
-                                                ) : "avatar" in item ? ( // User Avatar
-                                                     // If item.avatar is object with url or string url
-                                                     <img src={getProfileImageUrl(item.avatar)} alt="" className="w-7 h-7 md:w-8 md:h-8 rounded-full object-cover flex-shrink-0" />
-                                                ) : (
-                                                    <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary flex-shrink-0">
-                                                        {item.name.substring(0,2).toUpperCase()}
-                                                    </div>
-                                                )}
-                                                <div className="flex flex-col min-w-0 overflow-hidden">
-                                                    {(() => {
-                                                        const link = getItemLink(item)
-                                                        return link ? (
-                                                            <Link href={link} className="truncate text-sm hover:text-primary hover:underline transition-colors">
-                                                                {item.name}
-                                                            </Link>
-                                                        ) : (
-                                                            <span className="truncate text-sm">{item.name}</span>
-                                                        )
-                                                    })()}
-                                                </div>
-                                            </div>
-                                        </TableCell>
-                                        {(type === 'apps' || type === 'assets' || type === 'workshops' || type === 'courses') && (
-                                            <TableCell className="text-right text-muted-foreground">
-                                                {(item.views || 0).toLocaleString()}
-                                            </TableCell>
-                                        )}
-                                        {showPriceColumn && (
-                                            <TableCell className="text-right text-muted-foreground">
-                                                <div className="flex items-center justify-end gap-1">
-                                                    {formatNumber(item.price || 0)}
-                                                    <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
-                                                </div>
-                                            </TableCell>
-                                        )}
-                                        <TableCell className="text-right font-medium">
-                                            <div className="flex items-center justify-end gap-1">
-                                                {getValueLabel() === 'Amount' && (
-                                                   type === 'spenders' ? (
-                                                       <span className="text-red-500">-{formatNumber(item.value)}</span>
-                                                   ) : (
-                                                       <div className="flex items-center justify-end gap-2">
-                                                            {type === 'referrers' && item.referredCount > 0 && (
-                                                                <span className="text-xs text-muted-foreground mr-1">
-                                                                    ({item.referredCount} Refs)
-                                                                </span>
-                                                            )}
-                                                            {item.value < 0 ? <span className="text-red-500">{formatNumber(item.value)}</span> : 
-                                                            <span className="text-green-500">+{formatNumber(item.value)}</span>}
-                                                       </div>
-                                                   )
-                                                )}
-                                                {getValueLabel() === 'Runs' && (
-                                                    <span>{item.value.toLocaleString()}</span>
-                                                )}
-                                                {getValueLabel() === 'Sales' && (
-                                                    <span>{item.value.toLocaleString()}</span>
-                                                )}
-                                                {getValueLabel() === 'Views' && (
-                                                    <span>{item.value.toLocaleString()}</span>
-                                                )}
-                                                {getValueLabel() === 'Votes' && (
-                                                    <span>{item.value.toLocaleString()}</span>
-                                                )}
-                                                {getValueLabel() === 'Likes' && (
-                                                    <span>{item.value.toLocaleString()}</span>
-                                                )}
-                                                {getValueLabel() === 'Usage' && (
-                                                    <span>{item.value.toLocaleString()}</span>
-                                                )}
-
-                                                {getValueLabel() === 'Amount' && <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />}
-                                            </div>
-                                        </TableCell>
-                                        {showBattlesColumn && (
-                                            <TableCell className="text-right text-muted-foreground">
-                                                {(item.battles || 0).toLocaleString()}
-                                            </TableCell>
-                                        )}
-                                        {showEarnings && (
-                                            <TableCell className="text-right font-medium">
-                                                <div className="flex items-center justify-end gap-1">
-                                                    <span className="text-green-500">{formatNumber(item.earnings || 0)}</span>
-                                                    <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
-                                                </div>
-                                            </TableCell>
-                                        )}
-                                    </TableRow>
-                                ))}
-                                {(hasMore || isFetchingNextPage) && (
-                                    <TableRow>
-                                        <TableCell colSpan={1 + ((type === 'apps' || type === 'assets') ? 1 : 0) + (showPriceColumn ? 1 : 0) + 1 + (showBattlesColumn ? 1 : 0) + (showEarnings ? 1 : 0)} className="h-12">
-                                            <div ref={observerTarget} className="flex items-center justify-center gap-2 text-sm text-muted-foreground w-full">
-                                                {isFetchingNextPage && <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />}
-                                                {isFetchingNextPage ? 'Loading more...' : ''}
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                )}
-                            </>
-                        )}
-                    </TableBody>
-                </Table>
-            </div>
-            <div className="text-xs text-muted-foreground text-center">
-                Showing {filteredData.length} items
-            </div>
-        </div>
-    )
-}
-
-// Helper
-const getInitials = (name: string) => name ? name.substring(0, 2).toUpperCase() : '??'
-
-// Helper to map generic sort keys to backend keys
-// Helper to map generic sort keys to backend keys
-const getBackendSortKey = (type: string, key: SortKey, direction: 'asc' | 'desc'): string | undefined => {
-    let backendKey = key as string;
-    
-    if (key === 'value') {
-       if (['courses', 'workshops', 'assets', 'prompts', 'products'].includes(type)) backendKey = 'sales'
-       else if (type === 'apps') backendKey = 'runs'
-       else if (type === 'models') backendKey = 'usage' 
-       else if (type === 'battles') backendKey = 'votes'
-       else if (type === 'remixes') backendKey = 'likes'
-       else if (['blogs', 'search'].includes(type)) backendKey = 'views'
-       else if (['purchasers', 'spenders', 'creators', 'gamers', 'referrers'].includes(type)) backendKey = 'amount'
-       else if (type === 'community_earners') backendKey = 'amount'
-    }
-    
-    // For sorting, if direction is desc, prepend '-'
-    // Exception: some Payload sorts might use just field name for desc by default? No, usually -field.
-    // My admin.ts implementation expects 'name' for asc, so '-name' for desc makes sense if implemented.
-    if (direction === 'desc') {
-        return `-${backendKey}`
-    }
-    return backendKey
-}
 
 // ── Bounty Admin Inline View ─────────────────────────────────────────────────
 
@@ -2203,37 +1802,15 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     )
     const [gameRows, setGameRows] = useState<ReturnType<typeof normalizeGamePlayer>[]>([])
 
-    // Sort State
-    const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: 'asc' | 'desc' }>({ key: 'value', direction: 'desc' })
 
     // Reply Modal
     const [replyModalOpen, setReplyModalOpen] = useState(false)
     const [selectedContact, setSelectedContact] = useState<any>(null)
 
-    // Reset sort when tab changes
-    useEffect(() => {
-        setSortConfig({ key: 'value', direction: 'desc' })
-    }, [activeTab])
-
-    const backendSort = getBackendSortKey(activeTab, sortConfig.key, sortConfig.direction)
 
     // Separate Data Fetching for Tabs (Optimized) - Now with date range AND sort
-    const { data: purchasersData, fetchNextPage: fetchPurchasers, hasNextPage: hasNextPurchasers, isPending: purchasersLoading, isFetchingNextPage: isFetchingPurchasersNext } = useAnalyticsList('purchasers', 20, { enabled: activeTab === 'purchasers', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: spendersData, fetchNextPage: fetchSpenders, hasNextPage: hasNextSpenders, isPending: spendersLoading, isFetchingNextPage: isFetchingSpendersNext } = useAnalyticsList('spenders', 20, { enabled: activeTab === 'spenders', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: creatorsData, fetchNextPage: fetchCreators, hasNextPage: hasNextCreators, isPending: creatorsLoading, isFetchingNextPage: isFetchingCreatorsNext } = useAnalyticsList('creators', 20, { enabled: activeTab === 'creators', mode: 'admin', range: dateRange, sort: backendSort })
     // gamers tab uses GameStatsInlineView (self-fetching) — no useAnalyticsList needed
-    const { data: referrersData, fetchNextPage: fetchReferrers, hasNextPage: hasNextReferrers, isPending: referrersLoading, isFetchingNextPage: isFetchingReferrersNext } = useAnalyticsList('referrers', 20, { enabled: activeTab === 'referrers', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: assetsData, fetchNextPage: fetchAssets, hasNextPage: hasNextAssets, isPending: assetsLoading, isFetchingNextPage: isFetchingAssetsNext } = useAnalyticsList('assets', 20, { enabled: activeTab === 'assets', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: appsData, fetchNextPage: fetchApps, hasNextPage: hasNextApps, isPending: appsLoading, isFetchingNextPage: isFetchingAppsNext } = useAnalyticsList('apps', 20, { enabled: activeTab === 'apps', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: battlesData, fetchNextPage: fetchBattles, hasNextPage: hasNextBattles, isPending: battlesLoading, isFetchingNextPage: isFetchingBattlesNext } = useAnalyticsList('battles', 20, { enabled: activeTab === 'battles', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: remixesData, fetchNextPage: fetchRemixes, hasNextPage: hasNextRemixes, isPending: remixesLoading, isFetchingNextPage: isFetchingRemixesNext } = useAnalyticsList('remixes', 20, { enabled: activeTab === 'remixes', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: communityEarnersData, fetchNextPage: fetchCommunityEarners, hasNextPage: hasNextCommunityEarners, isPending: communityEarnersLoading, isFetchingNextPage: isFetchingCommunityEarnersNext } = useAnalyticsList('community_earners', 20, { enabled: activeTab === 'community_earners', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: modelsData, fetchNextPage: fetchModels, hasNextPage: hasNextModels, isPending: modelsLoading, isFetchingNextPage: isFetchingModelsNext } = useAnalyticsList('models', 20, { enabled: activeTab === 'models', mode: 'admin', range: dateRange, sort: backendSort })
     // search tab uses SearchAnalyticsTable (self-fetching) — no useAnalyticsList needed
-    const { data: promptsData, fetchNextPage: fetchPrompts, hasNextPage: hasNextPrompts, isPending: promptsLoading, isFetchingNextPage: isFetchingPromptsNext } = useAnalyticsList('prompts', 20, { enabled: activeTab === 'prompts', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: coursesData, fetchNextPage: fetchCourses, hasNextPage: hasNextCourses, isPending: coursesLoading, isFetchingNextPage: isFetchingCoursesNext } = useAnalyticsList('courses', 20, { enabled: activeTab === 'courses', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: workshopsData, fetchNextPage: fetchWorkshops, hasNextPage: hasNextWorkshops, isPending: workshopsLoading, isFetchingNextPage: isFetchingWorkshopsNext } = useAnalyticsList('workshops', 20, { enabled: activeTab === 'workshops', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: blogsData, fetchNextPage: fetchBlogs, hasNextPage: hasNextBlogs, isPending: blogsLoading, isFetchingNextPage: isFetchingBlogsNext } = useAnalyticsList('blogs', 20, { enabled: activeTab === 'blogs', mode: 'admin', range: dateRange, sort: backendSort })
     const { data: contactQueriesData, fetchNextPage: fetchContactQueries, hasNextPage: hasNextContactQueries, isPending: contactQueriesLoading, isFetchingNextPage: isFetchingContactQueriesNext, refetch: refetchContactQueries } = useAnalyticsList('contact_queries', 20, { enabled: activeTab === 'contact_queries', mode: 'admin', range: dateRange })
 
 
@@ -2248,54 +1825,43 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
         router.push(`/dashboard/analytics/admin/view/${view}?${winQuery}`)
     }
 
-    const handleSortChange = (key: SortKey) => {
-        setSortConfig(current => ({
-            key,
-            direction: current.key === key && current.direction === 'desc' ? 'asc' : 'desc'
-        }))
-    }
 
     const renderMainContent = () => {
-        const commonProps = {
-            sortConfig,
-            onSortChange: handleSortChange
-        }
-
         switch (activeTab) {
             case 'purchasers': 
-                return <AdminPerformanceList data={purchasersData?.pages.flatMap(p => p.docs) || []} type="purchasers" onLoadMore={fetchPurchasers} hasMore={hasNextPurchasers} isLoading={purchasersLoading} isFetchingNextPage={isFetchingPurchasersNext} {...commonProps} />
+                return <RankingTable category="purchasers" />
             case 'spenders': 
-                return <AdminPerformanceList data={spendersData?.pages.flatMap(p => p.docs) || []} type="spenders" onLoadMore={fetchSpenders} hasMore={hasNextSpenders} isLoading={spendersLoading} isFetchingNextPage={isFetchingSpendersNext} {...commonProps} />
+                return <RankingTable category="spenders" />
             case 'creators': 
-                return <AdminPerformanceList data={creatorsData?.pages.flatMap(p => p.docs) || []} type="creators" onLoadMore={fetchCreators} hasMore={hasNextCreators} isLoading={creatorsLoading} isFetchingNextPage={isFetchingCreatorsNext} {...commonProps} />
+                return <RankingTable category="creators" />
             case 'gamers':
                 return <GameStatsInlineView game={gameFilter} playerType={gamePlayerType} onPlayerTypeChange={setGamePlayerType} onRowsChange={setGameRows} />
             case 'referrers': 
-                return <AdminPerformanceList data={referrersData?.pages.flatMap(p => p.docs) || []} type="referrers" onLoadMore={fetchReferrers} hasMore={hasNextReferrers} isLoading={referrersLoading} isFetchingNextPage={isFetchingReferrersNext} {...commonProps} />
+                return <RankingTable category="referrers" />
             case 'referral_details':
                 return <AdminReferralTable />
             case 'assets': 
-                return <AdminPerformanceList data={assetsData?.pages.flatMap(p => p.docs) || []} type="assets" onLoadMore={fetchAssets} hasMore={hasNextAssets} isLoading={assetsLoading} isFetchingNextPage={isFetchingAssetsNext} {...commonProps} />
+                return <RankingTable category="assets" />
             case 'apps': 
-                return <AdminPerformanceList data={appsData?.pages.flatMap(p => p.docs) || []} type="apps" onLoadMore={fetchApps} hasMore={hasNextApps} isLoading={appsLoading} isFetchingNextPage={isFetchingAppsNext} {...commonProps} />
+                return <RankingTable category="apps" />
             case 'battles': 
-                return <AdminPerformanceList data={battlesData?.pages.flatMap(p => p.docs) || []} type="battles" onLoadMore={fetchBattles} hasMore={hasNextBattles} isLoading={battlesLoading} isFetchingNextPage={isFetchingBattlesNext} {...commonProps} />
+                return <RankingTable category="battles" />
             case 'remixes': 
-                return <AdminPerformanceList data={remixesData?.pages.flatMap(p => p.docs) || []} type="remixes" onLoadMore={fetchRemixes} hasMore={hasNextRemixes} isLoading={remixesLoading} isFetchingNextPage={isFetchingRemixesNext} {...commonProps} />
+                return <RankingTable category="remixes" />
             case 'community_earners': 
-                return <AdminPerformanceList data={communityEarnersData?.pages.flatMap(p => p.docs) || []} type="community_earners" onLoadMore={fetchCommunityEarners} hasMore={hasNextCommunityEarners} isLoading={communityEarnersLoading} isFetchingNextPage={isFetchingCommunityEarnersNext} {...commonProps} />
+                return <RankingTable category="community_earners" />
             case 'models': 
-                return <AdminPerformanceList data={modelsData?.pages.flatMap(p => p.docs) || []} type="models" onLoadMore={fetchModels} hasMore={hasNextModels} isLoading={modelsLoading} isFetchingNextPage={isFetchingModelsNext} {...commonProps} />
+                return <ModelsAnalytics />
             case 'search': 
-                return <SearchAnalyticsTable isWidget={false} />
+                return <RankingTable category="search" />
             case 'prompts': 
-                return <AdminPerformanceList data={promptsData?.pages.flatMap(p => p.docs) || []} type="prompts" onLoadMore={fetchPrompts} hasMore={hasNextPrompts} isLoading={promptsLoading} isFetchingNextPage={isFetchingPromptsNext} {...commonProps} />
+                return <RankingTable category="prompts" />
             case 'courses': 
-                return <AdminPerformanceList data={coursesData?.pages.flatMap(p => p.docs) || []} type="courses" onLoadMore={fetchCourses} hasMore={hasNextCourses} isLoading={coursesLoading} isFetchingNextPage={isFetchingCoursesNext} {...commonProps} />
+                return <RankingTable category="courses" />
             case 'workshops': 
-                return <AdminPerformanceList data={workshopsData?.pages.flatMap(p => p.docs) || []} type="workshops" onLoadMore={fetchWorkshops} hasMore={hasNextWorkshops} isLoading={workshopsLoading} isFetchingNextPage={isFetchingWorkshopsNext} {...commonProps} />
+                return <RankingTable category="workshops" />
             case 'blogs': 
-                return <AdminPerformanceList data={blogsData?.pages.flatMap(p => p.docs) || []} type="blogs" onLoadMore={fetchBlogs} hasMore={hasNextBlogs} isLoading={blogsLoading} isFetchingNextPage={isFetchingBlogsNext} {...commonProps} />
+                return <RankingTable category="blogs" />
             case 'orders':
                 return <AdminOrdersTable isWidget={false} dateRange={dateRange} />
             case 'payouts':
@@ -2509,8 +2075,11 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                             {/* Shared range control (the exact window is spelled out under this row) */}
                             <DateRangeControl showWindow={false} size="lg" />
 
+                            {/* Views with their own filtered CSV button portal it into this slot, beside the date range */}
+                            <div id={EXPORT_SLOT_ID} className="contents" />
+
                             {/* Export Button */}
-                            {activeTab === 'bounties' ? (
+                            {activeTab === 'models' || RANKING_TABS.has(activeTab) ? null /* these views have their own export, wired to their filters */ : activeTab === 'bounties' ? (
                                 <BountyExportButton subTab={bountySubTab} hasData={hasBountyData} />
                             ) : activeTab === 'orders' ? (
                                 <ExportOrdersButton isAdmin={true} />
@@ -2534,11 +2103,6 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                         </div>
                     </div>
 
-                    {activeTab === 'models' && filter.range !== 'all' && (
-                        <p className="-mt-2 text-xs text-amber-600 md:text-right" data-testid="models-lifetime-note">
-                            Model usage is a lifetime counter and is not filtered by date.
-                        </p>
-                    )}
                     {/* The exact window every list and export below covers */}
                     <p className="-mt-2 text-xs text-muted-foreground md:text-right" data-testid="analytics-window" suppressHydrationWarning>
                         {windowText(filter)}

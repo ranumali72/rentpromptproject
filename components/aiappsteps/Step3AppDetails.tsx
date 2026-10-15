@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from 'sonner'
 import { AlertCircle, Check, ChevronDown, GripVertical, Globe, Lock, Tag, UploadCloud, X, Loader2 } from 'lucide-react'
 import NextImage from 'next/image'
+import { isVideoUrl } from '@/lib/utils'
 
 interface Category { id: string | number; value: string; label: string }
 interface TagItem   { id: string | number; value: string; label: string }
@@ -289,8 +290,8 @@ const Step3AppDetails: React.FC<Props> = ({ formData, setFormData, onValidationC
           <label className="relative flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer bg-background hover:border-foreground/40 hover:bg-muted/10 transition-all group">
             <div className="p-2.5 rounded-xl bg-secondary border border-border mb-2 group-hover:border-primary/40 transition-colors"><UploadCloud className="w-5 h-5 text-muted-foreground" /></div>
             <p className="text-sm font-medium text-foreground"><span className="text-primary">Click to upload</span></p>
-            <p className="text-xs text-muted-foreground mt-0.5">PNG, JPG, WEBP — 16:9 landscape recommended, max 4 images</p>
-            <input type="file" accept="image/*" multiple onChange={handleFileUpload} className="hidden" />
+            <p className="text-xs text-muted-foreground mt-0.5">PNG, JPG, WEBP, or short WEBM/MP4 video — 16:9 landscape recommended, max 4</p>
+            <input type="file" accept="image/*,video/webm,video/mp4" multiple onChange={handleFileUpload} className="hidden" />
           </label>
         ) : (
           <div className="space-y-2">
@@ -299,7 +300,11 @@ const Step3AppDetails: React.FC<Props> = ({ formData, setFormData, onValidationC
                 <div key={idx} draggable onDragStart={(e) => onDragStart(e, idx)} onDragOver={(e) => onDragOver(e, idx)} onDragLeave={onDragLeave} onDrop={(e) => onDrop(e, idx)} onDragEnd={onDragEnd}
                   className="relative cursor-grab" style={{ width: 80, height: 80 }}>
                   <div className={`relative w-full h-full rounded-xl overflow-hidden border-2 transition-all ${dragIdx === idx ? 'border-primary/60 scale-105' : 'border-border'}`}>
-                    <NextImage src={b64} alt={`thumb-${idx}`} fill className="object-cover" />
+                    {isVideoUrl(b64) ? (
+                      <video src={b64} muted loop playsInline autoPlay className="absolute inset-0 w-full h-full object-cover" />
+                    ) : (
+                      <NextImage src={b64} alt={`thumb-${idx}`} fill className="object-cover" />
+                    )}
                     {idx === 0 && <span className="absolute bottom-0 left-0 right-0 bg-primary/80 text-primary-foreground text-[9px] font-bold text-center py-0.5">COVER</span>}
                     <GripVertical className="absolute top-0.5 left-0.5 w-3.5 h-3.5 text-white drop-shadow" />
                     
@@ -315,7 +320,7 @@ const Step3AppDetails: React.FC<Props> = ({ formData, setFormData, onValidationC
               {(formData.imageString?.length ?? 0) < 4 && (
                 <label className="flex items-center justify-center rounded-xl border-2 border-dashed border-border bg-secondary/30 cursor-pointer hover:border-primary/40 transition-all" style={{ width: 80, height: 80 }}>
                   <UploadCloud className="w-5 h-5 text-muted-foreground" />
-                  <input type="file" accept="image/*" multiple onChange={handleFileUpload} className="hidden" />
+                  <input type="file" accept="image/*,video/webm,video/mp4" multiple onChange={handleFileUpload} className="hidden" />
                 </label>
               )}
             </div>
