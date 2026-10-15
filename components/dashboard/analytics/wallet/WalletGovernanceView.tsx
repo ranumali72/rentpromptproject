@@ -10,7 +10,7 @@ import type { MintRequest } from './types'
 import { MintRowActions, RequestMintForm } from './MintActions'
 import { useApprovalsWaiting } from './approvalsWaiting'
 import { TwoFactorPanel } from './TwoFactorPanel'
-import { Amount, BusyRegion, ErrorNote, InfoPanel, InfoSteps, Segmented, Shimmer, StatusPill, type Tone } from './ui'
+import { Amount, BusyRegion, ErrorNote, InfoPanel, InfoSteps, InfoTip, Segmented, Shimmer, StatusPill, type Tone } from './ui'
 
 const MINT_STATUSES = [
   { id: '', label: 'All' },
@@ -114,6 +114,63 @@ function MintCard({ r, tz }: { r: MintRequest; tz: string }) {
   )
 }
 
+/** The three numbers that matter before touching a request, in one row instead of three boxes. */
+function StatStrip({ loading, failed, error, onRetry, waiting, created, cap, capPct }: {
+  loading: boolean
+  failed: boolean
+  error: unknown
+  onRetry: () => void
+  waiting: number
+  created: number
+  cap: { enabled: boolean; cap: number; issuedToDate: number } | undefined
+  capPct: number
+}) {
+  if (failed) return <ErrorNote error={error} what="the summary" onRetry={onRetry} />
+  const bar = capPct >= 90 ? 'bg-red-400' : capPct >= 75 ? 'bg-amber-400' : 'bg-emerald-400'
+  return (
+    <section aria-label="Right now" className="grid divide-y overflow-hidden rounded-xl border bg-[hsl(var(--card))] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div className="min-w-0 p-3 sm:p-4">
+        <p className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+          Waiting for approval
+          <InfoTip label="Waiting for approval">Requests to create new Joules that are still open: waiting for the requester’s e-mail code, or for a second admin to approve.</InfoTip>
+        </p>
+        {loading ? <Shimmer className="mt-1 h-8 w-20" /> : <p className={`mt-1 text-2xl font-semibold tabular-nums ${waiting > 0 ? 'text-amber-400' : ''}`}>{fmtJoules(waiting, 0)}</p>}
+        <p className="mt-0.5 text-xs text-muted-foreground">{waiting === 1 ? 'request' : 'requests'} open · not affected by dates</p>
+      </div>
+      <div className="min-w-0 p-3 sm:p-4">
+        <p className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+          Joules created so far
+          <InfoTip label="Joules created so far">The total of every approved “create new Joules” request.</InfoTip>
+        </p>
+        {loading ? <Shimmer className="mt-1 h-8 w-28" /> : <Amount value={created} digits={0} className="mt-1 text-2xl font-semibold" />}
+        <p className="mt-0.5 text-xs text-muted-foreground">All time</p>
+      </div>
+      <div className="min-w-0 p-3 sm:p-4">
+        <p className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+          Free-Joule limit used
+          <InfoTip label="Limit on free Joules">A ceiling on how many free (bonus) Joules can ever be given out in total through rewards and bonuses. When it is nearly used up the bar turns amber and then red. An engineer sets or changes it.</InfoTip>
+        </p>
+        {loading || !cap ? (
+          <Shimmer className="mt-1 h-8 w-24" />
+        ) : cap.enabled ? (
+          <>
+            <p className="mt-1 text-2xl font-semibold tabular-nums">{Math.round(capPct)}%</p>
+            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(capPct)} aria-label="Free Joules used">
+              <div className={`h-full rounded-full ${bar}`} style={{ width: `${capPct}%` }} />
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">{fmtJoules(cap.issuedToDate, 0)} of {fmtJoules(cap.cap, 0)} given out</p>
+          </>
+        ) : (
+          <>
+            <p className="mt-1 text-2xl font-semibold">No limit</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">An engineer can set a ceiling.</p>
+          </>
+        )}
+      </div>
+    </section>
+  )
+}
+
 export function WalletGovernanceView({ range, tz }: { range: RangeState; tz: string }) {
   const [status, setStatus] = useState<string>('')
   const [outcome, setOutcome] = useState<string>('')
@@ -144,9 +201,19 @@ export function WalletGovernanceView({ range, tz }: { range: RangeState; tz: str
         </div>
       )}
 
-      <div className="grid [&.grid]:!grid-cols-[minmax(0,1fr)] [&.grid]:!gap-3 sm:[&.grid]:!gap-4 lg:[&.grid]:!grid-cols-3">
+      <StatStrip
+        loading={!overview.data}
+        failed={overview.isError && !overview.data}
+        onRetry={() => overview.refetch()}
+        error={overview.error}
+        waiting={waiting}
+        created={created?.allTime ?? 0}
+        cap={cap}
+        capPct={capPct}
+      />
+
+      <div>
         <InfoPanel
-          className="lg:col-span-2"
           title="Creating new Joules"
           infoTitle="How creating new Joules works"
           info={
@@ -206,46 +273,6 @@ export function WalletGovernanceView({ range, tz }: { range: RangeState; tz: str
           )}
         </InfoPanel>
 
-        <div className="!space-y-3 sm:!space-y-4">
-          <InfoPanel
-            title="Limit on free Joules"
-            info={<p>A ceiling on how many free (bonus) Joules can ever be given out in total through rewards and bonuses. It protects the platform from handing out too many. When it is nearly used up the bar turns amber and then red. An engineer sets or changes it.</p>}
-            description="Right now · not affected by the date range"
-          >
-            {overview.isError && !overview.data ? (
-              <ErrorNote error={overview.error} what="the summary" onRetry={() => overview.refetch()} />
-            ) : !cap ? (
-              <Shimmer className="h-16" />
-            ) : cap.enabled ? (
-              <div className="!space-y-2">
-                <p className="text-2xl font-semibold tabular-nums">{Math.round(capPct)}% <span className="text-sm font-normal text-muted-foreground">used</span></p>
-                <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(capPct)} aria-label="Free Joules used">
-                  <div className={`h-full rounded-full ${capPct >= 90 ? 'bg-red-400' : capPct >= 75 ? 'bg-amber-400' : 'bg-emerald-400'}`} style={{ width: `${capPct}%` }} />
-                </div>
-                <p className="text-xs text-muted-foreground">{fmtJoules(cap.issuedToDate, 0)} of {fmtJoules(cap.cap, 0)} free Joules given out so far</p>
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">No limit set. An engineer can add a ceiling on how many free Joules can ever be given out.</p>
-            )}
-          </InfoPanel>
-
-          <InfoPanel
-            title="Joules created so far"
-            info={<p>The total of every approved “create new Joules” request. The line under it counts requests that are still open: waiting for the requester’s e-mail code, or waiting for a second admin to approve.</p>}
-            description="Right now · not affected by the date range"
-          >
-            {overview.isError && !overview.data ? (
-              <ErrorNote error={overview.error} what="the summary" onRetry={() => overview.refetch()} />
-            ) : !created ? (
-              <Shimmer className="h-16" />
-            ) : (
-              <div className="!space-y-1">
-                <Amount value={created.allTime} digits={0} className="text-2xl font-semibold" />
-                <p className="text-xs text-muted-foreground">{fmtJoules(waiting, 0)} {waiting === 1 ? 'request' : 'requests'} waiting for approval</p>
-              </div>
-            )}
-          </InfoPanel>
-        </div>
       </div>
 
       <TwoFactorPanel tz={tz} />

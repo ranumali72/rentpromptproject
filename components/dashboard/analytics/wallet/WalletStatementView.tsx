@@ -5,6 +5,7 @@ import { ChevronDown, Download, Loader2, SlidersHorizontal, X } from 'lucide-rea
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { activeFilterCount, defaultFilters, describeRangeLong, filterProblems, todayInZone, type EntryFilters, type RangeState } from '@/lib/wallet/filters'
+import { describeEntry } from '@/lib/wallet/describe'
 import { flowLabel, fmtDateTime, fmtJoules, friendlyError, fundedByLabel, middleEllipsis } from '@/lib/wallet/format'
 import { Coin, EmptyState } from '../admin/ui'
 import { downloadStatementCsv, useWalletEntries, useWalletOverview } from './api'
@@ -15,23 +16,43 @@ import { Amount, BusyRegion, ErrorNote, InfoTip, Shimmer, StatusPill } from './u
 
 const flowTone = (flow: string) => (flow === 'issuance' ? 'info' : flow === 'commission' ? 'ok' : flow === 'redemption' ? 'bad' : flow === 'mint' ? 'warn' : 'muted')
 
-/** Signed from the PLATFORM WALLET's side: Joules coming in are positive. The header says so too, not just the sign. */
-const walletAmount = (e: EntryDto) => (e.direction === 'credit' ? e.amount : -e.amount)
-
 type Local = Omit<EntryFilters, 'range'>
 const blankLocal = (): Local => {
   const { range: _r, ...rest } = defaultFilters()
   return rest
 }
 
-function WhoCell({ e }: { e: EntryDto }) {
-  const p = e.counterpartyUser
+/** One transaction in words ("aliveankur removed 78,966 Joules from shrajik patil"), then its type and reference underneath. */
+function StoryCell({ e }: { e: EntryDto }) {
+  const story = describeEntry(e)
   return (
     <span className="block min-w-0">
-      <span className="block truncate" title={p?.email ?? undefined}>
-        {p ? (p.name || p.email || 'User') : e.counterpartyType === 'system' ? 'Platform' : e.counterpartyType === 'escrow' ? 'Held for a bounty' : e.counterpartyType === 'guest' ? 'Guest' : '—'}
+      <span className="block break-words text-sm font-medium leading-snug">{story.headline}</span>
+      <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <StatusPill tone={flowTone(e.flow)}>{flowLabel(e.flow)}</StatusPill>
+        {e.sourceId && (
+          <span className="truncate font-mono text-xs text-muted-foreground" title={e.sourceId}>
+            {middleEllipsis(e.sourceId, 10)}
+          </span>
+        )}
       </span>
-      {e.sourceId && <span className="block truncate font-mono text-xs text-muted-foreground" title={e.sourceId}>{middleEllipsis(e.sourceId, 10)}</span>}
+      {e.reason && <span className="mt-1 block break-words text-xs text-muted-foreground">Reason: {e.reason}</span>}
+    </span>
+  )
+}
+
+/** The wallet's amount, with what it meant for the user's own balance underneath (the sign flips between the two sides). */
+function AmountCell({ e }: { e: EntryDto }) {
+  const story = describeEntry(e)
+  return (
+    <span className="flex flex-col items-end gap-0.5">
+      <Amount value={story.walletEffect} signed />
+      {story.userEffect !== null && (
+        <span className="text-xs text-muted-foreground">
+          User {story.userEffect > 0 ? '+' : '−'}
+          {fmtJoules(Math.abs(story.userEffect), 2)}
+        </span>
+      )}
     </span>
   )
 }
@@ -210,13 +231,13 @@ export function WalletStatementView({ range, tz }: { range: RangeState; tz: stri
                   <caption className="sr-only">Transactions, newest first. Amounts are from the platform wallet&apos;s side: + means Joules came in, − means Joules went out.</caption>
                   <thead className="bg-muted/40 text-xs text-muted-foreground">
                     <tr>
-                      <th scope="col" className="w-[18%] px-3 sm:px-4 py-2 text-left font-medium">Date &amp; time</th>
-                      <th scope="col" className="w-[30%] px-3 sm:px-4 py-2 text-left font-medium">Type</th>
-                      <th scope="col" className="w-[27%] px-3 sm:px-4 py-2 text-left font-medium">User / reference</th>
-                      <th scope="col" className="w-[25%] px-3 sm:px-4 py-2 text-right font-medium xl:w-[15%]">
+                      <th scope="col" className="w-[17%] px-3 sm:px-4 py-2 text-left font-medium">Date &amp; time</th>
+                      <th scope="col" className="w-[19%] px-3 sm:px-4 py-2 text-left font-medium">Type</th>
+                      <th scope="col" className="w-[38%] px-3 sm:px-4 py-2 text-left font-medium">What happened</th>
+                      <th scope="col" className="w-[26%] px-3 sm:px-4 py-2 text-right font-medium xl:w-[16%]">
                         <span className="inline-flex items-center gap-1">
                           Amount
-                          <InfoTip label="Amount">From the platform wallet&apos;s side: + means Joules came in, − means Joules went out.</InfoTip>
+                          <InfoTip label="Amount">The big number is from the platform wallet&apos;s side: + means Joules came in, − means Joules went out. The small line shows what it did to the user&apos;s own balance.</InfoTip>
                         </span>
                       </th>
                       <th scope="col" className="hidden w-[10%] px-3 sm:px-4 py-2 text-right font-medium xl:table-cell">Platform balance after</th>
@@ -231,11 +252,10 @@ export function WalletStatementView({ range, tz }: { range: RangeState; tz: stri
                           </button>
                         </td>
                         <td className="px-3 sm:px-4 py-2.5 align-top">
-                          <span className="block truncate font-medium" title={e.categoryLabel}>{e.categoryLabel}</span>
-                          <StatusPill tone={flowTone(e.flow)} className="mt-1">{flowLabel(e.flow)}</StatusPill>
+                          <span className="block break-words font-medium" title={e.categoryLabel}>{e.categoryLabel}</span>
                         </td>
-                        <td className="px-3 sm:px-4 py-2.5 align-top"><WhoCell e={e} /></td>
-                        <td className="px-3 sm:px-4 py-2.5 text-right align-top"><Amount value={walletAmount(e)} signed /></td>
+                        <td className="px-3 sm:px-4 py-2.5 align-top"><StoryCell e={e} /></td>
+                        <td className="px-3 sm:px-4 py-2.5 text-right align-top"><AmountCell e={e} /></td>
                         <td className="hidden px-3 sm:px-4 py-2.5 text-right align-top text-xs tabular-nums text-muted-foreground xl:table-cell">{fmtJoules(e.runningBalance, 2)}</td>
                       </tr>
                     ))}
@@ -249,14 +269,10 @@ export function WalletStatementView({ range, tz }: { range: RangeState; tz: stri
                   <li key={e.id}>
                     <button type="button" onClick={() => setSelected(e)} className="block w-full min-w-0 px-3 sm:px-4 py-3 text-left transition-colors hover:bg-muted/40">
                       <span className="flex items-start justify-between gap-3">
-                        <span className="min-w-0 break-words text-sm font-medium">{e.categoryLabel}</span>
-                        <Amount value={walletAmount(e)} signed className="shrink-0 text-sm" />
+                        <span className="min-w-0 text-xs text-muted-foreground">{fmtDateTime(e.postedAt, tz)} · {e.categoryLabel}</span>
+                        <span className="shrink-0 text-sm"><AmountCell e={e} /></span>
                       </span>
-                      <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                        <span>{fmtDateTime(e.postedAt, tz)}</span>
-                        <StatusPill tone={flowTone(e.flow)}>{flowLabel(e.flow)}</StatusPill>
-                      </span>
-                      <span className="mt-1 block min-w-0 text-xs"><WhoCell e={e} /></span>
+                      <span className="mt-1.5 block min-w-0"><StoryCell e={e} /></span>
                     </button>
                   </li>
                 ))}
@@ -269,7 +285,7 @@ export function WalletStatementView({ range, tz }: { range: RangeState; tz: stri
                 {first?.total !== undefined && ` of ${totalText}`}
               </span>
               {q.hasNextPage ? (
-                <button type="button" onClick={() => q.fetchNextPage()} disabled={q.isFetchingNextPage || stale || typing} className={cn(btnCls, 'px-3 sm:px-4')}>
+                <button type="button" data-export-hide onClick={() => q.fetchNextPage()} disabled={q.isFetchingNextPage || stale || typing} className={cn(btnCls, 'px-3 sm:px-4')}>
                   {q.isFetchingNextPage && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />} Load more
                 </button>
               ) : (

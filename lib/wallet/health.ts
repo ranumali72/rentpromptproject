@@ -22,8 +22,8 @@ export interface WalletHealth {
   paused: boolean
 }
 
-/** The nightly check is "overdue" after 36 h (a missed night plus slack). */
-export const CHECK_OVERDUE_MS = 36 * 3_600_000
+/** The wallet check runs every 6 hours, so it is "overdue" after 14 h (two missed runs plus slack). */
+export const CHECK_OVERDUE_MS = 14 * 3_600_000
 /** A live snapshot is not a locked reading, so tiny differences under traffic are noise; a whole Joule is not. */
 export const LIVE_GAP_TOLERANCE = 1
 
@@ -66,7 +66,7 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many)
 
 const INFO = {
   totals: 'We add up what users hold, what is held for bounties and the platform reserve, and compare it with every Joule that exists. They should be equal to within 1 Joule.',
-  nightly: 'Every night at 04:00 the system re-adds every balance from the full transaction record. It confirms the live totals are not hiding a mistake.',
+  nightly: 'Every 6 hours (00:00, 06:00, 12:00 and 18:00 UTC) the system re-adds every balance and compares it with the transaction record. It confirms the live totals are not hiding a mistake. You can also press "Run check now".',
   stuck: 'A payment is written in two quick steps. If the second step is interrupted, a background job finishes it within about a minute. Anything older is stuck.',
 } as const
 
@@ -99,13 +99,13 @@ export function walletHealth(o: WalletOverview, now: Date = new Date(), tz = 'UT
   const nightly: HealthCheck = {
     id: 'nightly',
     tone: failed || overdue ? 'warn' : never ? 'muted' : 'ok',
-    title: 'Nightly check ran',
+    title: 'Regular check ran',
     result: failed
       ? 'Last run failed.'
       : never
         ? "Hasn't run yet."
         : overdue
-          ? `Last run ${age((checkAgeMs ?? 0) / 1000)} ago. It should run every night.`
+          ? `Last run ${age((checkAgeMs ?? 0) / 1000)} ago. It should run every 6 hours.`
           : `Last run ${dateTime(r.lastRunAt, tz)}.`,
     info: INFO.nightly,
   }
@@ -137,10 +137,10 @@ export function walletHealth(o: WalletOverview, now: Date = new Date(), tz = 'UT
     }
   }
   if (failed) {
-    return { ...base, tone: 'warn', title: "Needs a look: last night's check didn't finish.", body: 'The automatic check could not finish, so the totals are unverified.', action: 'Ask an engineer to check the nightly wallet job.' }
+    return { ...base, tone: 'warn', title: "Needs a look: the last check didn't finish.", body: 'The automatic check could not finish, so the totals are unverified.', action: 'Press "Run check now". If it fails again, ask an engineer to check the wallet job.' }
   }
   if (never) {
-    return { ...base, tone: 'muted', title: 'Not checked yet.', body: 'The first automatic check runs tonight at 04:00.' }
+    return { ...base, tone: 'muted', title: 'Not checked yet.', body: 'The first automatic check runs within 6 hours. You can also press "Run check now".' }
   }
   if (outbox.stalled && stuckCount > 0) {
     return {
@@ -152,7 +152,7 @@ export function walletHealth(o: WalletOverview, now: Date = new Date(), tz = 'UT
     }
   }
   if (overdue) {
-    return { ...base, tone: 'warn', title: "Needs a look: the nightly check hasn't run for over a day.", body: 'The totals matched last time, but the automatic check has not run in over 36 hours.', action: 'Ask an engineer to check that the nightly job is running.' }
+    return { ...base, tone: 'warn', title: "Needs a look: the regular check is overdue.", body: 'The totals matched last time, but the automatic check has not run in over 14 hours.', action: 'Press "Run check now". If it keeps being overdue, ask an engineer to check that the wallet job is running.' }
   }
   if (paused) {
     return {

@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { Banknote, Coins, Gift, Landmark, Percent, ShoppingCart, Trophy, Users } from 'lucide-react'
 import { describeRangeLong, type RangeState } from '@/lib/wallet/filters'
 import { fmtJoules, fmtKpi, fmtPct, humanize, hasActivity, supplySlices, toChartPoints, type SeriesGranularity } from '@/lib/wallet/format'
 import { EmptyState, Panel } from '../admin/ui'
@@ -78,8 +79,9 @@ export function WalletOverviewView({ range, tz, onOpenChecks }: { range: RangeSt
       <section className="!space-y-3" aria-label="Right now">
         <SectionHeader title="Right now" note="Live · not affected by the date range" />
         <div className="grid [&.grid]:!grid-cols-[minmax(0,1fr)] [&.grid]:!gap-3 sm:[&.grid]:!grid-cols-2 sm:[&.grid]:!gap-4 lg:[&.grid]:!grid-cols-4">
-          <KpiTile label="All Joules in existence" value={supply?.total ?? 0} meaning="Users + bounties + platform reserve" loading={!o} />
+          <KpiTile icon={Coins} label="All Joules in existence" value={supply?.total ?? 0} meaning="Users + bounties + platform reserve" loading={!o} />
           <KpiTile
+            icon={Users}
             label="Held by users"
             value={supply?.outstanding ?? 0}
             meaning="What the platform owes if everyone cashed out"
@@ -87,12 +89,13 @@ export function WalletOverviewView({ range, tz, onOpenChecks }: { range: RangeSt
             loading={!o}
           />
           <KpiTile
+            icon={Trophy}
             label="Held for bounties"
             value={supply?.escrow ?? 0}
             meaning={`${fmtJoules(supply?.escrowedMilestones ?? 0, 0)} ${plural(supply?.escrowedMilestones ?? 0, 'milestone', 'milestones')} waiting to be paid or refunded`}
             loading={!o}
           />
-          <KpiTile label="Platform reserve" value={supply?.wallet ?? 0} meaning={`${supply ? fmtPct(supply.wallet, supply.total) : '—'} of all Joules · not given out yet`} loading={!o} />
+          <KpiTile icon={Landmark} label="Platform reserve" value={supply?.wallet ?? 0} meaning={`${supply ? fmtPct(supply.wallet, supply.total) : '—'} of all Joules · not given out yet`} loading={!o} />
         </div>
         <Panel title="Where all Joules are" bodyClassName={PANEL_BODY}>
           {!o ? <Shimmer className="h-16" /> : slices.length === 0 ? <EmptyState text="No Joules exist yet." className="py-6" /> : <SupplyBreakdown slices={slices} />}
@@ -104,15 +107,16 @@ export function WalletOverviewView({ range, tz, onOpenChecks }: { range: RangeSt
         <SectionHeader title="In the selected period" note={rangeText} />
         <div className="grid [&.grid]:!grid-cols-[minmax(0,1fr)] [&.grid]:!gap-3 sm:[&.grid]:!grid-cols-2 sm:[&.grid]:!gap-4 lg:[&.grid]:!grid-cols-4">
           <KpiTile
+            icon={Gift}
             label="Given out to users"
             value={mv?.issued ?? 0}
             meaning="Bought or earned in this period"
             extra={mv ? `${fmtKpi(mv.issuedCashFunded)} paid for · ${fmtKpi(mv.issuedFree)} free` : undefined}
             loading={periodLoading}
           />
-          <KpiTile label="Spent by users" value={mv?.consumed ?? 0} meaning="Used on generations, apps and more" loading={periodLoading} />
-          <KpiTile label="Platform earnings" value={mv?.commission ?? 0} meaning="Commission on usage and sales" loading={periodLoading} />
-          <KpiTile label="Cashed out" value={mv?.redeemed ?? 0} meaning="Paid out to users as money" loading={periodLoading} />
+          <KpiTile icon={ShoppingCart} label="Spent by users" value={mv?.consumed ?? 0} meaning="Used on generations, apps and more" loading={periodLoading} />
+          <KpiTile icon={Percent} label="Platform earnings" value={mv?.commission ?? 0} meaning="Commission on usage and sales" loading={periodLoading} />
+          <KpiTile icon={Banknote} label="Cashed out" value={mv?.redeemed ?? 0} meaning="Paid out to users as money" loading={periodLoading} />
         </div>
       </section>
 

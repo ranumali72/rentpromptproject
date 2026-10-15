@@ -1,12 +1,13 @@
 'use client'
 
 import { useMemo } from 'react'
-import { AlertTriangle, CheckCircle2, CircleDashed, Loader2, Pause, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, CircleDashed, Loader2, Pause, RefreshCw, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { walletHealth, type HealthTone } from '@/lib/wallet/health'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import type { WalletOverview } from './types'
 import { InfoTip, Shimmer, StatusPill } from './ui'
+import { actionError, useRunWalletCheck } from './governanceActions'
 
 const ICON: Record<HealthTone, { Icon: typeof CheckCircle2; cls: string; spin?: boolean }> = {
   ok: { Icon: CheckCircle2, cls: 'text-emerald-400' },
@@ -32,6 +33,7 @@ const TONE_WORD: Record<HealthTone, string> = { ok: 'All good', warn: 'Needs a l
  */
 export function WalletHealthCard({ overview, tz, onOpenChecks }: { overview: WalletOverview | undefined; tz: string; onOpenChecks?: () => void }) {
   const health = useMemo(() => (overview ? walletHealth(overview, new Date(), tz) : null), [overview, tz])
+  const runCheck = useRunWalletCheck()
 
   if (!health) {
     return (
@@ -58,6 +60,16 @@ export function WalletHealthCard({ overview, tz, onOpenChecks }: { overview: Wal
     <section className={cn('min-w-0 rounded-xl border bg-[hsl(var(--card))] shadow-sm', RING[health.tone])} aria-label="Wallet health">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-3 sm:px-5">
         <h3 className="!text-sm font-semibold">Wallet health</h3>
+        <button
+          type="button"
+          data-export-hide
+          onClick={() => runCheck.mutate()}
+          disabled={runCheck.isPending}
+          className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+        >
+          <RefreshCw className={cn('h-3.5 w-3.5', runCheck.isPending && 'animate-spin')} aria-hidden />
+          {runCheck.isPending ? 'Checking…' : 'Run check now'}
+        </button>
         {health.paused && (
           <Popover>
             <PopoverTrigger asChild>
@@ -73,6 +85,25 @@ export function WalletHealthCard({ overview, tz, onOpenChecks }: { overview: Wal
           </Popover>
         )}
       </header>
+
+      {(runCheck.data || runCheck.isError) && (
+        <div role="status" className="border-b bg-muted/40 px-3 py-2 text-xs sm:px-5">
+          {runCheck.isError ? (
+            <span className="text-red-400">{actionError(runCheck.error, 'The check could not run.')}</span>
+          ) : runCheck.data!.status === 'balanced' ? (
+            <span>Checked at {new Date(runCheck.submittedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}: the books balance.</span>
+          ) : (
+            <span>
+              Checked at {new Date(runCheck.submittedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}: {runCheck.data!.status === 'error' ? runCheck.data!.error || 'the check failed' : `${runCheck.data!.gap > 0 ? '+' : ''}${runCheck.data!.gap.toLocaleString('en-IN')} Joules are not recorded.`}
+              {(runCheck.data!.suspects?.length ?? 0) > 0 && (
+                <>
+                  {' '}Most likely: {(runCheck.data!.suspects ?? []).slice(0, 3).map((s) => `${s.name || s.userId}${s.matchesGap ? ' (exact match)' : ''}`).join(', ')}.
+                </>
+              )}
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="grid [&.grid]:!grid-cols-[minmax(0,1fr)] [&.grid]:!gap-3 p-3 sm:[&.grid]:!gap-4 sm:p-5 lg:[&.grid]:!grid-cols-5 lg:[&.grid]:!gap-6">
         <div className="flex min-w-0 gap-2 sm:gap-3 lg:col-span-2">

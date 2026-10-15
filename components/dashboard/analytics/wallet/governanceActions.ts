@@ -113,3 +113,27 @@ export const useChangeMint = () => {
     },
   })
 }
+
+export interface WalletCheckResult {
+  status: 'balanced' | 'drift' | 'error'
+  gap: number
+  pendingCount: number
+  outboxStalled: boolean
+  /** Users whose balance moved with no wallet entry behind it; only when there is a gap. */
+  suspects: Array<{ userId: string; name: string | null; unexplained: number; matchesGap: boolean }>
+  error: string | null
+}
+
+/** "Run check now": the same check as the scheduled one, no emails. Refreshes every wallet number when it finishes. */
+export const useRunWalletCheck = () => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async () => (await axios.post<WalletCheckResult>(`${API}/api/analytics/wallet-run-check`, {}, opts)).data,
+    // Only what a check changes: the headline overview, the check history and the outbox. Not every wallet query (that would re-run the heavy balance scans).
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['wallet', 'overview'] })
+      qc.invalidateQueries({ queryKey: ['wallet', 'reconciliations'] })
+      qc.invalidateQueries({ queryKey: ['wallet', 'integrity', 'outbox'] })
+    },
+  })
+}
