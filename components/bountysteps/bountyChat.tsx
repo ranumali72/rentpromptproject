@@ -25,6 +25,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { getProfileImageUrl } from '@/lib/utils'
 import BountyRichText from '@/components/bountysteps/BountyRichText'
 import ApplicantProposalCard from './applicantPropsalCard'
+import BountyMilestones from '@/components/bountysteps/BountyMilestones'
 import BountyReward from '@/components/bountysteps/bountyReward'
 import axios from 'axios'
 import { toast } from 'sonner'
@@ -1508,33 +1509,40 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
   return (
     <div
-      className={`border border-border shadow-lg w-full ${
+      className={`w-full flex flex-col ${
         // Above the fixed site header (z-50, or z-[100] with search open) but below
         // dialogs (z-[199]/z-[200]) so a modal opened from in here still layers on top.
-        maximized ? 'fixed inset-0 z-[150] h-full w-full rounded-none' : 'rounded-xl'
-      } flex flex-col overflow-hidden bg-card`}
+        // Inline it's flat page content — no card chrome; only the fullscreen view gets a surface.
+        maximized ? 'fixed inset-0 z-[150] h-full rounded-none overflow-hidden bg-[hsl(var(--card))]' : ''
+      }`}
     >
-      {/* Tabs */}
-      <div className="flex border-b border-border bg-card">
+      {/* Tabs — underline nav, left aligned like the rest of the content column */}
+      <div role="tablist" className={`flex gap-6 border-b border-border ${maximized ? 'px-4 bg-[hsl(var(--card))]' : ''}`}>
         <button
+          role="tab"
+          aria-selected={activeTab === 'description'}
           onClick={() => { setActiveTab('description'); goBack() }}
-          className={`flex-1 py-2.5 px-4 transition-colors duration-200 text-sm font-medium border-b-2 ${
+          className={`-mb-px py-3 transition-colors duration-200 text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-t ${
             // text-primary reads as low-contrast murky purple on this dark background —
             // keep the indigo as the underline accent, but the label itself needs a color
             // that's actually legible, not the same faint one causing that.
             activeTab === 'description'
               ? 'border-primary text-foreground'
-              : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/50'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
           Description
         </button>
         <button
+          role="tab"
+          aria-selected={activeTab === 'applicants'}
+          aria-disabled={!user}
+          title={!user ? 'Sign in to view' : undefined}
           onClick={() => { if (!user) return; setActiveTab('applicants'); goBack() }}
-          className={`flex-1 py-2.5 px-4 flex items-center justify-center gap-2 transition-colors duration-200 text-sm font-medium border-b-2 ${
+          className={`-mb-px py-3 flex items-center gap-2 transition-colors duration-200 text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-t ${
             activeTab === 'applicants'
               ? 'border-primary text-foreground'
-              : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/50'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
           } ${!user ? 'cursor-not-allowed opacity-70' : ''}`}
         >
           {(isOwner || isAdmin) ? (
@@ -1575,24 +1583,32 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
       {/* Tab Content — fills the remaining space when maximized, so the panel never
           overflows the viewport regardless of the tab bar's height. */}
-      <div className={`rounded-lg ${maximized ? 'flex-1 min-h-0' : 'h-[500px]'}`}>
+      <div className={maximized ? 'flex-1 min-h-0' : activeTab === 'description' ? '' : 'mt-5 h-[508px] rounded-xl border border-border bg-[hsl(var(--card))] overflow-hidden'}>
         {activeTab === 'description' && (
           <div
-            className={`relative overflow-y-auto overflow-x-hidden whitespace-normal no-scrollbar ${
-              maximized ? 'h-full' : 'h-[490px]'
+            className={`relative overflow-x-hidden whitespace-normal no-scrollbar ${
+              maximized ? 'h-full overflow-y-auto' : ''
             }`}
           >
-            <div className="sticky top-0 bg-card/95 backdrop-blur-sm border-b border-border py-2.5 md:px-4 text-foreground w-full flex justify-between items-center z-10">
-              <h3 className="text-sm font-semibold text-foreground">Requirements</h3>
+            <div className={`w-full flex justify-between items-center gap-3 ${maximized ? 'sticky top-0 z-10 bg-card/95 backdrop-blur-sm border-b border-border py-2.5 px-4' : 'pt-6 pb-1'}`}>
+              <div role="heading" aria-level={2} className="text-base font-semibold text-foreground">Requirements</div>
               <button
-                className="p-1 text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors"
+                className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => setMaximized(!maximized)}
+                aria-label={maximized ? 'Exit full screen' : 'View description full screen'}
+                title={maximized ? 'Exit full screen' : 'Full screen'}
               >
-                {maximized ? <Minimize size={18} /> : <Maximize size={18} />}
+                {maximized ? <Minimize size={18} /> : <Maximize size={16} />}
               </button>
             </div>
 
-            <div className="relative px-0 md:px-4">
+            <div className={`relative pb-6 ${maximized ? 'px-4 pt-4 mx-auto max-w-[56rem]' : 'pt-2'}`}>
+              {/* Shared renderer — identical output to the create form's live preview. */}
+              <BountyRichText
+                content={typeof bounty?.content === 'string' ? bounty.content : 'No content available'}
+                className="text-foreground/90 pt-1 max-w-none"
+              />
+
               {(() => {
                 const rawFiles = bounty?.product_files || bounty?.attachments
                 if (!rawFiles) return null
@@ -1600,50 +1616,55 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 const validFiles = files.filter((f: any) => f && typeof f === 'object' && f.filename)
                 if (validFiles.length === 0) return null
                 return (
-                  <div className="mb-6 border-b border-border pb-4">
-                    <h4 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-                      <Paperclip size={18} className="text-primary" />
-                      Attached Files
-                    </h4>
-                    <div className="space-y-2">
+                  <section className="mt-8 border-t border-border pt-6">
+                    <div role="heading" aria-level={2} className="text-base font-semibold text-foreground mb-3 flex items-center gap-2">
+                      <Paperclip size={16} className="text-primary" />
+                      Attachments
+                      <span className="text-xs font-normal text-muted-foreground">({validFiles.length})</span>
+                    </div>
+                    <ul className="divide-y divide-border rounded-xl border border-border">
                       {validFiles.map((file: any, index: number) => (
-                        <div
+                        <li
                           key={file.id || index}
-                          className="flex items-center gap-3 p-3 bg-primary/10 rounded-lg hover:bg-primary/15 transition-colors"
+                          className="flex items-center gap-3 px-3.5 py-2.5"
                         >
-                          <span className="text-xl flex-shrink-0">{getFileIcon(file.filename)}</span>
+                          <span className="text-lg flex-shrink-0" aria-hidden="true">{getFileIcon(file.filename)}</span>
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-foreground truncate">{file.filename}</p>
+                            <p className="text-sm font-medium text-foreground truncate" title={file.filename}>{file.filename}</p>
                             {file.filesize && (
                               <p className="text-xs text-muted-foreground">{(file.filesize / 1024).toFixed(1)} KB</p>
                             )}
                           </div>
                           <button
                             onClick={() => downloadFile(file.filename, file.filename, file.url)}
-                            className="px-3 py-1.5 bg-primary text-primary-foreground text-sm rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-1.5 flex-shrink-0"
+                            aria-label={`Download ${file.filename}`}
+                            className="h-8 px-3 text-sm font-medium text-foreground rounded-lg border border-border hover:bg-accent transition-colors flex items-center gap-1.5 flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <Download size={14} />
-                            Download
+                            <span className="hidden sm:inline">Download</span>
                           </button>
-                        </div>
+                        </li>
                       ))}
-                    </div>
-                  </div>
+                    </ul>
+                  </section>
                 )
               })()}
 
-              {/* Shared renderer — identical output to the create form's live preview. */}
-              <BountyRichText
-                content={typeof bounty?.content === 'string' ? bounty.content : 'No content available'}
-                className="text-foreground/90 pt-1 max-w-none"
-              />
+              {/* Payment schedule flows straight on from the description — same panel, no extra box. */}
+              <div className="mt-8">
+                <BountyMilestones
+                  phases={(bounty.phases as any[]) || []}
+                  estimatedPrice={bounty.estimatedPrice as number}
+                  bountyTitle={bounty.title as string}
+                />
+              </div>
             </div>
           </div>
         )}
 
         {activeTab === 'applicants' && (
           <div className={`relative h-full ${maximized ? 'flex flex-col min-h-0' : ''}`}>
-            <div className={`sticky top-0 bg-card/95 backdrop-blur-sm border-b border-border py-2.5 md:px-4 text-foreground w-full flex justify-between items-center z-10 ${maximized ? 'shrink-0' : ''}`}>
+            <div className={`sticky top-0 bg-card/95 backdrop-blur-sm border-b border-border py-2.5 px-3 md:px-4 text-foreground w-full flex justify-between items-center z-10 ${maximized ? 'shrink-0' : ''}`}>
               <div>
                 {selectedApplicant || viewChat || chatOpen ? (
                   <div className="flex items-center gap-2">
