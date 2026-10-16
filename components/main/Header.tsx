@@ -190,17 +190,20 @@ const Navbar = ({ user: serverUser }) => {
   }, [setSearchOpen, setMenuOpen]);
 
   // Prevent background scroll on overlays
+  // Restore by clearing the inline value (""), not writing "auto": an inline overflow:auto on
+  // <html>/<body> overrides globals.css's `overflow-x: clip` and turns <body> into a scroll
+  // container that never scrolls, which silently disables position:sticky on every page.
   useEffect(() => {
     if (menuOpen || searchOpen) {
       document.body.style.overflow = "hidden";
       document.documentElement.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = "auto";
-      document.documentElement.style.overflow = "auto";
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
     }
     return () => {
-      document.body.style.overflow = "auto";
-      document.documentElement.style.overflow = "auto";
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
     };
   }, [menuOpen, searchOpen]);
 
