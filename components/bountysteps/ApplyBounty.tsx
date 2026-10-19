@@ -301,14 +301,14 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, bountyStatus, isApplicantsLi
         {user && user.id === bounty?.user?.id && bounty?.status !== 'completed' ? (
           <div className="flex gap-2 w-full">
             <Link href={`/dashboard/bounty/create?Id=${bounty?.id}&mode=manual`} className="flex-1">
-              <Button variant="outline" className="flex w-full h-11 rounded-xl text-sm font-semibold">
+              <Button variant="default" className="flex w-full h-11 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90">
                 Edit bounty
               </Button>
             </Link>
             {(bounty?.status === 'pending' || bounty?.status === 'denied') && (
               <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button variant="outline" className="h-11 px-4 rounded-xl text-sm text-destructive hover:text-destructive">
+                  <Button variant="outline" className="h-11 px-4 rounded-xl text-sm border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive">
                     Delete
                   </Button>
                 </DialogTrigger>

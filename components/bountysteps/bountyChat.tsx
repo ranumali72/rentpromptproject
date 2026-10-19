@@ -120,7 +120,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const isAdmin = !!(user && (user as any).role === 'admin')
   const { submissionDecision, bountyEscalated, submissionCreated } = useBountyTracking()
 
-  const [activeTab, setActiveTab] = useState<'description' | 'applicants'>('description')
+  const [activeTab, setActiveTab] = useState<'description' | 'milestones' | 'applicants'>('description')
   const [selectedApplicant, setSelectedApplicant] = useState<Applicant | null>(null)
   const [chatOpen, setChatOpen] = useState(false)
   const [viewChat, setViewChat] = useState(false)
@@ -1507,6 +1507,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     return '📎'
   }
 
+  // The schedule only exists for multi-milestone bounties (BountyMilestones renders nothing for <2).
+  const milestonePhases = Array.isArray(bounty.phases) ? (bounty.phases as any[]) : []
+  const hasMilestoneTab = milestonePhases.length > 1
+
   return (
     <div
       className={`w-full flex flex-col ${
@@ -1533,6 +1537,23 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         >
           Description
         </button>
+        {hasMilestoneTab && (
+          <button
+            role="tab"
+            aria-selected={activeTab === 'milestones'}
+            onClick={() => { setActiveTab('milestones'); goBack() }}
+            className={`-mb-px py-3 flex items-center gap-2 transition-colors duration-200 text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-t ${
+              activeTab === 'milestones'
+                ? 'border-primary text-foreground'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Milestones
+            <span className="flex items-center justify-center text-xs bg-primary/15 text-primary border border-primary/25 rounded-full h-5 min-w-5 px-1 font-semibold">
+              {milestonePhases.length}
+            </span>
+          </button>
+        )}
         <button
           role="tab"
           aria-selected={activeTab === 'applicants'}
@@ -1583,7 +1604,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
       {/* Tab Content — fills the remaining space when maximized, so the panel never
           overflows the viewport regardless of the tab bar's height. */}
-      <div className={maximized ? 'flex-1 min-h-0' : activeTab === 'description' ? '' : 'mt-5 h-[508px] rounded-xl border border-border bg-[hsl(var(--card))] overflow-hidden'}>
+      <div className={maximized ? 'flex-1 min-h-0' : activeTab === 'description' || activeTab === 'milestones' ? '' : 'mt-5 h-[508px] rounded-xl border border-border bg-[hsl(var(--card))] overflow-hidden'}>
         {activeTab === 'description' && (
           <div
             className={`relative overflow-x-hidden whitespace-normal no-scrollbar ${
@@ -1649,16 +1670,18 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   </section>
                 )
               })()}
-
-              {/* Payment schedule flows straight on from the description — same panel, no extra box. */}
-              <div className="mt-8">
-                <BountyMilestones
-                  phases={(bounty.phases as any[]) || []}
-                  estimatedPrice={bounty.estimatedPrice as number}
-                  bountyTitle={bounty.title as string}
-                />
-              </div>
             </div>
+          </div>
+        )}
+
+        {activeTab === 'milestones' && hasMilestoneTab && (
+          <div className="pt-6 pb-6">
+            <BountyMilestones
+              bare
+              phases={milestonePhases}
+              estimatedPrice={bounty.estimatedPrice as number}
+              bountyTitle={bounty.title as string}
+            />
           </div>
         )}
 

@@ -240,10 +240,13 @@ export default function BountyMilestones({
   phases,
   estimatedPrice,
   bountyTitle,
+  bare = false,
 }: {
   phases: Phase[]
   estimatedPrice?: number
   bountyTitle?: string
+  /** Drop the top divider/padding when the section is the first thing in its container (e.g. its own tab). */
+  bare?: boolean
 }) {
   const [expanded, setExpanded] = useState(false)
 
@@ -280,7 +283,7 @@ export default function BountyMilestones({
   return (
     <>
       {/* Flat section — no outer card; it reads as the next part of the page under the description. */}
-      <section className="border-t border-border pt-6">
+      <section className={bare ? '' : 'border-t border-border pt-6'}>
         <div className="pb-4 flex items-start justify-between gap-3 flex-wrap">
           <div className="min-w-0">
             {/* role="heading" rather than <h2>: a global mobile rule forces h2 to 1.5rem !important. */}

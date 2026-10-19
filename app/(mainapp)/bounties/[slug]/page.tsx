@@ -449,7 +449,7 @@ const Page = async (props: PageProps) => {
                 <Layers className="w-3.5 h-3.5 flex-shrink-0 mt-px" />
                 <span>
                   Paid across <span className="font-medium text-foreground">{sortedPhases.length} milestones</span> as
-                  work is accepted — see the schedule in the description.
+                  work is accepted — see the Milestones tab.
                 </span>
               </p>
             )}
@@ -496,19 +496,22 @@ const Page = async (props: PageProps) => {
             </div>
 
             {/* Secondary actions */}
-            <div className="mt-4 flex items-center gap-2">
-              <ShareButton
-                title={bounty.title as string}
-                url={`${process.env.NEXT_PUBLIC_SERVER_URL || ""}/bounties/${bounty.slug}`}
-                headerText="Share this bounty"
-                shareText="Check out this bounty:"
-                triggerClassName="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
-              />
+            <div className="mt-3 flex items-stretch gap-2">
+              <div className="basis-1/2 grow-0 min-w-0">
+                <ShareButton
+                  title={bounty.title as string}
+                  url={`${process.env.NEXT_PUBLIC_SERVER_URL || ""}/bounties/${bounty.slug}`}
+                  label="Share"
+                  headerText="Share this bounty"
+                  shareText="Check out this bounty:"
+                  triggerClassName="inline-flex items-center justify-center gap-2 w-full h-10 px-3 rounded-xl border border-border bg-secondary text-sm font-medium text-foreground hover:border-primary/60 hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                />
+              </div>
               <Link
                 href="https://discord.gg/kPkYbzMvN3"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="basis-1/2 grow-0 min-w-0 inline-flex items-center justify-center gap-2 h-10 px-3 rounded-xl border border-border bg-secondary text-sm font-medium text-foreground hover:border-primary/60 hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
               >
                 <MessageCircle className="w-4 h-4" />
                 Discord
