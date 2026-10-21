@@ -91,8 +91,8 @@ export default function ImageArenaPage() {
       <h1 className="sr-only">
         Image Arena — Compare AI Image Models on RentPrompts
       </h1>
-      <div className="fixed inset-0 z-40 bg-background">
-        <Container>
+      <div className="fixed inset-x-0 bottom-0 top-[var(--rp-announcement-h,0px)] z-40 bg-background">
+        <Container className="h-full">
           <MultiModelInterface />
         </Container>
       </div>

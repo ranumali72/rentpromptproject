@@ -137,6 +137,8 @@ const UploaderAccordion = ({
   onToggle,
   children,
   hasValue,
+  count,
+  max,
   onRemove,
   required,
   disabled,
@@ -161,6 +163,11 @@ const UploaderAccordion = ({
               {description}
             </div>
           </div>
+        )}
+        {max !== undefined && (
+          <span className="ml-1 text-[11px] font-medium text-muted-foreground tabular-nums">
+            {count}/{max}
+          </span>
         )}
       </div>
       <div className="flex items-center gap-3">
@@ -1141,6 +1148,8 @@ const ImageModelDetails = ({
                       model?.mediaCapabilities?.image?.optional) &&
                       !model?.mediaCapabilities?.image?.multipleImages && (
                         <UploaderAccordion
+                          count={images.length}
+                          max={1}
                           title="Upload Image"
                           description={
                             model?.mediaCapabilities?.image?.acceptsInput &&
@@ -1171,6 +1180,8 @@ const ImageModelDetails = ({
                     {/* Multi-image input for models that support it */}
                     {model?.mediaCapabilities?.image?.multipleImages && (
                       <UploaderAccordion
+                        count={images.length}
+                        max={model?.mediaCapabilities?.image?.maxInputImages ?? 4}
                         title="Reference Images"
                         description="Upload multiple reference images"
                         required={
@@ -1202,6 +1213,8 @@ const ImageModelDetails = ({
                     {/* Start frame */}
                     {model?.mediaCapabilities?.image?.startFrame && (
                       <UploaderAccordion
+                        count={Number(!!uploadedStartFrameUrl || !!startFrameEntry)}
+                        max={1}
                         title="Start Frame"
                         description="Optional start frame for the generation."
                         required={
@@ -1228,6 +1241,8 @@ const ImageModelDetails = ({
                     {/* End frame */}
                     {model?.mediaCapabilities?.image?.endFrame && (
                       <UploaderAccordion
+                        count={Number(!!uploadedEndFrameUrl || !!endFrameEntry)}
+                        max={1}
                         title="End Frame"
                         description="Last frame of the generation"
                         required={
@@ -1257,6 +1272,8 @@ const ImageModelDetails = ({
                     model?.mediaCapabilities?.video?.optional) && (
                     <div className="mt-4">
                       <UploaderAccordion
+                        count={model?.mediaCapabilities?.video?.multipleVideos ? videos.length : video ? 1 : 0}
+                        max={model?.mediaCapabilities?.video?.multipleVideos ? (model?.mediaCapabilities?.video?.maxInputVideos ?? 3) : 1}
                         title={
                           model?.mediaCapabilities?.video?.multipleVideos
                             ? "Upload Videos"
@@ -1311,6 +1328,8 @@ const ImageModelDetails = ({
                     model?.mediaCapabilities?.audio?.optional) && (
                     <div className="mt-4">
                       <UploaderAccordion
+                        count={model?.mediaCapabilities?.audio?.multipleAudios ? audios.length : audioEntry ? 1 : 0}
+                        max={model?.mediaCapabilities?.audio?.multipleAudios ? (model?.mediaCapabilities?.audio?.maxInputAudios ?? 3) : 1}
                         title={
                           model?.mediaCapabilities?.audio?.multipleAudios
                             ? "Upload Audio Files"
@@ -1365,6 +1384,8 @@ const ImageModelDetails = ({
                     model?.mediaCapabilities?.file?.optional) && (
                     <div className="space-y-4">
                       <UploaderAccordion
+                        count={hookAttachedFiles.length}
+                        max={model?.mediaCapabilities?.file?.multipleFiles ? (model?.mediaCapabilities?.file?.maxInputFiles || 5) : 1}
                         title="Upload Document(s)"
                         description={
                           model?.mediaCapabilities?.file?.acceptsInput &&
