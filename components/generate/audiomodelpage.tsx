@@ -96,6 +96,8 @@ const UploaderAccordion = ({
   onToggle,
   children,
   hasValue,
+  count,
+  max,
   onRemove,
 }: any) => (
   <div className="p-3 border border-border/60 rounded-xl bg-card transition-all duration-300 shadow-sm hover:shadow-md">
@@ -113,6 +115,11 @@ const UploaderAccordion = ({
               {description}
             </div>
           </div>
+        )}
+        {max !== undefined && (
+          <span className="ml-1 text-[11px] font-medium text-muted-foreground tabular-nums">
+            {count}/{max}
+          </span>
         )}
       </div>
       <div className="flex items-center gap-3">
@@ -909,6 +916,8 @@ const AudioModelDetails = ({
                     {(model?.mediaCapabilities?.image?.acceptsInput ||
                       model?.mediaCapabilities?.image?.optional) && (
                       <UploaderAccordion
+                        count={images.length}
+                        max={1}
                         title="Upload Image"
                         description={
                           model?.mediaCapabilities?.image?.acceptsInput &&
@@ -937,6 +946,8 @@ const AudioModelDetails = ({
                     {(model?.mediaCapabilities?.video?.acceptsInput ||
                       model?.mediaCapabilities?.video?.optional) && (
                       <UploaderAccordion
+                        count={model?.mediaCapabilities?.video?.multipleVideos ? videos.length : video ? 1 : 0}
+                        max={model?.mediaCapabilities?.video?.multipleVideos ? (model?.mediaCapabilities?.video?.maxInputVideos ?? 3) : 1}
                         title={
                           model?.mediaCapabilities?.video?.multipleVideos
                             ? "Upload Videos"
@@ -985,6 +996,8 @@ const AudioModelDetails = ({
                     {(model?.mediaCapabilities?.audio?.acceptsInput ||
                       model?.mediaCapabilities?.audio?.optional) && (
                       <UploaderAccordion
+                        count={model?.mediaCapabilities?.audio?.multipleAudios ? audios.length : audioEntry ? 1 : 0}
+                        max={model?.mediaCapabilities?.audio?.multipleAudios ? (model?.mediaCapabilities?.audio?.maxInputAudios ?? 3) : 1}
                         title={
                           model?.mediaCapabilities?.audio?.multipleAudios
                             ? "Upload Audio Files"
