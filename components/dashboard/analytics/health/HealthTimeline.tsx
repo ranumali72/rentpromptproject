@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { AlertTriangle, CheckCircle2, Info, OctagonAlert, RotateCcw } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, ChevronDown, Info, OctagonAlert, RotateCcw } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import {
@@ -22,6 +22,9 @@ const SEVERITY: Record<TimelineSeverity, { label: string; icon: typeof Info; tex
 }
 
 type Filter = 'all' | 'alert' | 'error' | 'dependency'
+/** Events shown per step; "Show more" reveals this many again. */
+const PAGE_SIZE = 10
+
 const FILTERS: Array<{ key: Filter; label: string }> = [
   { key: 'all', label: 'All' },
   { key: 'alert', label: 'Alerts' },
@@ -97,6 +100,15 @@ export function HealthTimeline({ range }: { range: string }) {
   const tlRange = timelineRangeFor(range)
   const { data, isPending, isError, refetch, isFetching } = useHealthTimeline(tlRange)
   const [filter, setFilter] = useState<Filter>('all')
+  const [collapsed, setCollapsed] = useState(false)
+  // A new range or filter is a new list: start again from the first page.
+  const [paging, setPaging] = useState({ range: tlRange, limit: PAGE_SIZE })
+  const limit = paging.range === tlRange ? paging.limit : PAGE_SIZE
+  const setLimit = (next: number) => setPaging({ range: tlRange, limit: next })
+  const selectFilter = (next: Filter) => {
+    setFilter(next)
+    setLimit(PAGE_SIZE)
+  }
 
   const sorted = useMemo(
     () => [...(data?.events ?? [])].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)),
@@ -111,9 +123,11 @@ export function HealthTimeline({ range }: { range: string }) {
     return c
   }, [sorted])
   const visible = useMemo(() => (filter === 'all' ? sorted : sorted.filter((e) => e.type.startsWith(`${filter}.`))), [sorted, filter])
+  const shown = useMemo(() => visible.slice(0, limit), [visible, limit])
+  const remaining = visible.length - shown.length
   const groups = useMemo(() => {
     const out: Array<{ key: string; heading: string; events: TimelineEvent[] }> = []
-    for (const e of visible) {
+    for (const e of shown) {
       const d = new Date(e.at)
       const key = Number.isNaN(d.getTime()) ? 'unknown' : dayKey(d)
       const last = out[out.length - 1]
@@ -121,14 +135,15 @@ export function HealthTimeline({ range }: { range: string }) {
       else out.push({ key, heading: key === 'unknown' ? 'Unknown date' : dayHeading(d), events: [e] })
     }
     return out
-  }, [visible])
+  }, [shown])
 
   // Dependency checks are kept for fewer days than the longest range; the API says how far back they really go.
   const dependencyLimited = Boolean(data?.dependencyHistoryFrom && data.from && Date.parse(data.dependencyHistoryFrom) > Date.parse(data.from))
 
   return (
     <section aria-labelledby="health-timeline-heading" className={cn('rounded-xl border bg-card/50 shadow-sm p-5 sm:p-6 space-y-4', isFetching && !isPending && 'opacity-90')}>
-      <div className="space-y-1">
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-1 min-w-0">
         <h3 id="health-timeline-heading" className="text-base font-semibold text-foreground flex items-center gap-1.5">
           Incident timeline
           <MetricInfo label="Incident timeline">
@@ -140,8 +155,22 @@ export function HealthTimeline({ range }: { range: string }) {
           What changed and when, over the last {tlRange === '24h' ? '24 hours' : tlRange === '7d' ? '7 days' : '30 days'}.
           {range === '1h' && ' Timeline shows at least the last 24 hours.'}
           {range === 'custom' && ' The timeline shows the last 24 hours, not the custom window.'}
+          {collapsed && data && ` ${sorted.length} event${sorted.length === 1 ? '' : 's'} recorded.`}
         </p>
+       </div>
+        <button
+          type="button"
+          onClick={() => setCollapsed((v) => !v)}
+          aria-expanded={!collapsed}
+          aria-controls="health-timeline-body"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
+        >
+          {collapsed ? 'Expand' : 'Collapse'}
+          <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', !collapsed && 'rotate-180')} aria-hidden="true" />
+        </button>
       </div>
+
+      <div id="health-timeline-body" hidden={collapsed} className="space-y-4">
 
       {isError ? (
         <div className="rounded-lg border border-status-danger/30 bg-status-danger/10 p-4 text-center space-y-2" role="alert">
@@ -196,7 +225,7 @@ export function HealthTimeline({ range }: { range: string }) {
                   <button
                     key={f.key}
                     type="button"
-                    onClick={() => setFilter(f.key)}
+                    onClick={() => selectFilter(f.key)}
                     aria-pressed={filter === f.key}
                     className={cn(
                       'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
@@ -228,10 +257,39 @@ export function HealthTimeline({ range }: { range: string }) {
                   ))}
                 </div>
               )}
+
+              {(remaining > 0 || limit > PAGE_SIZE) && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs text-muted-foreground">
+                  <span className="tabular-nums">
+                    Showing {shown.length} of {visible.length}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {remaining > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setLimit(limit + PAGE_SIZE)}
+                        className="rounded-full border px-3 py-1 font-medium text-foreground transition-colors hover:bg-muted/50"
+                      >
+                        Show {Math.min(PAGE_SIZE, remaining)} more
+                      </button>
+                    )}
+                    {limit > PAGE_SIZE && (
+                      <button
+                        type="button"
+                        onClick={() => setLimit(PAGE_SIZE)}
+                        className="rounded-full border px-3 py-1 font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
+                      >
+                        Show less
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </>
           )}
         </>
       )}
+      </div>
     </section>
   )
 }
