@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import React from "react";
 import WorkGallery from "./WorkGallery";
 import ProfileInteractiveSection from "./ProfileStats";
+import ProfileCoverBanner from "./ProfileCoverBanner";
 import Link from "next/link";
 import { getProfileImageUrl } from "@/lib/utils";
 
@@ -144,7 +145,6 @@ const page = async (props: PageProps) => {
     typeof portfolioUser?.coverImage === "string"
       ? portfolioUser.coverImage
       : ((portfolioUser?.coverImage as any)?.url ?? null);
-  const hasCoverImage = !!coverImage;
   // Counts now come pre-computed from find-by-name (a $size aggregation in Mongo).
   // The `?? array.length` fallbacks keep this correct if a stale/cached response from
   // before that change is still in flight — they can be dropped once that has rolled out.
@@ -245,16 +245,7 @@ const page = async (props: PageProps) => {
     <>
       <div className="max-w-[1350px] mx-auto w-full px-4 sm:px-6 lg:px-8 mt-10 md:mt-20 pt-8">
         {/* Cover Banner Section */}
-        <div
-          className={`relative w-full h-[230px] md:h-[270px] rounded-3xl overflow-hidden shadow-lg bg-slate-900 bg-no-repeat ${hasCoverImage ? "bg-cover" : "bg-cover md:bg-[length:100%_100%]"}`}
-          style={{
-            backgroundImage: `url(${hasCoverImage ? encodeURI(coverImage!) : "https://testassets.rentprompts.com/default-cover-v3.png"})`,
-            backgroundPosition: "center calc(70% - 2px)",
-          }}
-        >
-          {/* Subtle dark overlay for text readability */}
-          <div className="absolute inset-0 bg-black/20" />
-        </div>
+        <ProfileCoverBanner coverImage={coverImage} />
 
         {/* Profile Info Header (Overlapping Banner) */}
         <div className="relative -mt-14 md:-mt-16 px-2 md:px-6 z-20 w-full">

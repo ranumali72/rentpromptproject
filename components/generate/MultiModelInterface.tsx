@@ -2033,8 +2033,8 @@ const MultiModelInterface = () => {
   return (
     <div
       className={cn(
-        "h-screen max-h-screen flex flex-col w-full bg-background text-foreground relative transition-all duration-300",
-        isHistorySidebarOpen && "lg:ml-[192px] lg:w-[calc(100%-160px)]",
+        "h-full flex flex-col w-full bg-background text-foreground relative transition-all duration-300",
+        isHistorySidebarOpen && "lg:ml-[225px] lg:w-[calc(100%-225px)]",
       )}
     >
       {/* Main Content Area */}
