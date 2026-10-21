@@ -12,7 +12,9 @@ import { StatTile } from './StatTile'
 import { MetricInfo } from './MetricInfo'
 import { FilterTextInput, Pager } from './FilterControls'
 import { formatMs, formatPct, statusColor } from './format'
-import { timeAgo } from './timeAgo'
+import { RouteSourceBadge } from './RouteSourceBadge'
+import { describeRoute } from './routeSource'
+import { Timestamp } from './Timestamp'
 import { RANGE_PHRASE, type HealthDashboardRange } from './healthRange'
 import { parsePage, useDebouncedUrlText, useHealthUrlState } from './useHealthUrlState'
 import { cn } from '@/lib/utils'
@@ -100,7 +102,7 @@ function EndpointRecentErrors({
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className={cn('font-semibold tabular-nums', statusColor(g.status))}>{g.status}</span>
+                    <span className={cn('font-semibold tabular-nums', statusColor(g.status))}>{g.status || 'Browser'}</span>
                     <span className="text-muted-foreground">{g.errorType}</span>
                     {g.resolved && <span className="text-status-success">Resolved</span>}
                     {g.regressedAt && <span className="text-status-danger font-medium">Regressed</span>}
@@ -108,7 +110,7 @@ function EndpointRecentErrors({
                   <p className="mt-1 text-xs text-muted-foreground break-words">{g.message}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {(g.countInRange ?? g.count).toLocaleString()}
-                    {g.countInRangeCapped ? '+' : ''} in range · last seen {timeAgo(g.lastSeenAt)}
+                    {g.countInRangeCapped ? '+' : ''} in range · last seen <Timestamp value={g.lastSeenAt} variant="inline" />
                   </p>
                 </div>
                 <button
@@ -259,7 +261,7 @@ export function EndpointHealthTable({
       (e) =>
         (!domainFilter || e.class === domainFilter) &&
         (!statusFilter || e.state === statusFilter) &&
-        (!search || `${e.method} ${e.route}`.toLowerCase().includes(search)),
+        (!search || `${e.method} ${e.route} ${describeRoute(e.route, e.method).displayRoute}`.toLowerCase().includes(search)),
     )
     const sign = dir === 'asc' ? 1 : -1
     return [...filtered].sort(
@@ -403,8 +405,11 @@ export function EndpointHealthTable({
                         )}
                       >
                         <td className="px-6 py-3 font-mono text-xs">
+                          <RouteSourceBadge route={ep.route} method={ep.method} className="mr-2 align-middle" />
                           <span className="text-muted-foreground mr-1.5">{ep.method}</span>
-                          <span className="text-foreground break-all">{ep.route}</span>
+                          <span className="text-foreground break-all" title={`Route key: ${ep.route}`}>
+                            {describeRoute(ep.route, ep.method).displayRoute}
+                          </span>
                         </td>
                         <td className="px-3 py-3">
                           <HealthStatusBadge state={ep.state} size="sm" />
@@ -454,9 +459,12 @@ export function EndpointHealthTable({
                     aria-expanded={isOpen}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="font-mono text-xs break-all">
-                        <span className="text-muted-foreground mr-1">{ep.method}</span>
-                        <span className="text-foreground">{ep.route}</span>
+                      <span className="flex min-w-0 flex-col items-start gap-1">
+                        <RouteSourceBadge route={ep.route} method={ep.method} />
+                        <span className="font-mono text-xs break-all" title={`Route key: ${ep.route}`}>
+                          <span className="text-muted-foreground mr-1">{ep.method}</span>
+                          <span className="text-foreground">{describeRoute(ep.route, ep.method).displayRoute}</span>
+                        </span>
                       </span>
                       {isOpen ? (
                         <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" aria-hidden="true" />

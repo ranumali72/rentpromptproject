@@ -37,6 +37,8 @@ export interface HealthDeliveryResponse {
   unopened: number
   openRate: number
   medianTimeToOpenMs?: number
+  /** How many opened notifications the median was computed over (newest 2,000 in the window). */
+  medianTimeToOpenSample?: number
   byCategory: Array<{ category: string; count: number }>
   /** Every notification category ever recorded — for the filter dropdown. Additive. */
   categoryOptions?: string[]
