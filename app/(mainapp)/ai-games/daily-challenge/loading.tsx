@@ -1,4 +1,5 @@
 import { Flame } from "lucide-react"
+import ScrollToTopOnMount from "@/components/ScrollToTopOnMount";
 
 // Route-level skeleton shown instantly on refresh/navigation, before the
 // client page component mounts and hydrates. Mirrors page.tsx layout so the
@@ -6,7 +7,7 @@ import { Flame } from "lucide-react"
 // opacity:0, so without this the header + play card appear empty until JS runs).
 // The header text below is static (identical to DailyChallengeLanding.tsx) so
 // it renders for real instead of a skeleton — only data-dependent sections stay skeletal.
-export default function DailyChallengeLoading() {
+function DailyChallengeLoading() {
   return (
     <div className="min-h-screen bg-[#070010] px-4 pb-16 pt-24 text-white">
       <div className="mx-auto max-w-5xl">
@@ -65,4 +66,13 @@ export default function DailyChallengeLoading() {
       </div>
     </div>
   )
+}
+
+export default function RouteLoading() {
+  return (
+    <>
+      <ScrollToTopOnMount />
+      <DailyChallengeLoading />
+    </>
+  );
 }

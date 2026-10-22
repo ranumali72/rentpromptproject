@@ -167,7 +167,7 @@ const RentForm = ({
 
   const { openModal } = useAuthModal();
   const { requireAuth } = useAuthGuard();
-  const { user: contextUser } = useUser();
+  const { user: contextUser, refreshUser } = useUser();
   const activeUser = contextUser || user;
   const formRef = useRef<HTMLFormElement>(null);
   const runStartTimeRef = useRef<number | null>(null);
@@ -870,29 +870,15 @@ const RentForm = ({
       }
 
       try {
-        const storedToken =
-          typeof window !== "undefined" ? localStorage.getItem("token") : null;
-        const headers: Record<string, string> = {
-          "Content-Type": "application/json",
-        };
-        if (storedToken) {
-          headers["Authorization"] = `Bearer ${storedToken}`;
-        }
-        const userRes = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          {
-            credentials: "include",
-            headers,
-          },
-        );
+        // Fresh profile via the shared UserContext query (same /meapi request,
+        // same stored-token header, and it updates `user` everywhere).
+        const userData = await refreshUser();
 
-        if (!userRes.ok) {
+        if (!userData) {
           throw new Error("Failed to fetch updated user data");
         }
 
-        const data = await userRes.json();
-        const userData = data.data || data.user || data;
-        if (userData && typeof userData.coinBalance !== "undefined") {
+        if (typeof userData.coinBalance !== "undefined") {
           setCoinBalance(userData.coinBalance);
         }
       } catch (fetchError) {
@@ -1108,7 +1094,7 @@ const RentForm = ({
           },
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
         })
-        .from(contentToPrint)
+        .from(contentToPrint as HTMLElement)
         .save()
         .then(() => {
           document.body.removeChild(container);
@@ -2495,69 +2481,71 @@ const RentForm = ({
                       id="content-to-print"
                       className="max-h-[420px] overflow-auto pr-2 leading-relaxed"
                     >
-                      <ReactMarkdown
-                        className="prose prose-invert max-w-none"
-                        remarkPlugins={[remarkGfm]}
-                        components={{
-                          h1: ({ node, ...props }) => (
-                            <h1
-                              className="mt-2 mb-3 text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight"
-                              {...props}
-                            />
-                          ),
-                          h2: ({ node, ...props }) => (
-                            <h2
-                              className="mt-4 mb-2 text-xl sm:text-2xl font-bold text-foreground"
-                              {...props}
-                            />
-                          ),
-                          h3: ({ node, ...props }) => (
-                            <h3
-                              className="mt-3 mb-2 text-lg sm:text-xl font-semibold text-foreground"
-                              {...props}
-                            />
-                          ),
-                          h4: ({ node, ...props }) => (
-                            <h4
-                              className="mt-3 mb-2 text-base sm:text-lg font-semibold text-foreground"
-                              {...props}
-                            />
-                          ),
-                          p: ({ node, ...props }) => (
-                            <p
-                              className="my-2 text-sm sm:text-base text-muted-foreground/90"
-                              {...props}
-                            />
-                          ),
-                          a: ({ node, ...props }) => (
-                            <a className="text-primary underline" {...props} />
-                          ),
-                          ul: ({ node, ...props }) => (
-                            <ul className="list-disc pl-5" {...props} />
-                          ),
-                          ol: ({ node, ...props }) => (
-                            <ol className="list-decimal pl-5" {...props} />
-                          ),
-                          li: ({ node, children, ...props }) => {
-                            if (
-                              typeof children === "string" &&
-                              children.startsWith("•")
-                            ) {
-                              return (
-                                <li className="flex items-start">
-                                  <span className="mr-2">•</span>
-                                  <span>
-                                    {children.replace("•", "").trim()}
-                                  </span>
-                                </li>
-                              );
-                            }
-                            return <li {...props}>{children}</li>;
-                          },
-                        }}
-                      >
-                        {output || ""}
-                      </ReactMarkdown>
+                      {/* react-markdown 10 dropped the className prop; this is the wrapper it used to render. */}
+                      <div className="prose prose-invert max-w-none">
+                        <ReactMarkdown
+                          remarkPlugins={[remarkGfm]}
+                          components={{
+                            h1: ({ node, ...props }) => (
+                              <h1
+                                className="mt-2 mb-3 text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight"
+                                {...props}
+                              />
+                            ),
+                            h2: ({ node, ...props }) => (
+                              <h2
+                                className="mt-4 mb-2 text-xl sm:text-2xl font-bold text-foreground"
+                                {...props}
+                              />
+                            ),
+                            h3: ({ node, ...props }) => (
+                              <h3
+                                className="mt-3 mb-2 text-lg sm:text-xl font-semibold text-foreground"
+                                {...props}
+                              />
+                            ),
+                            h4: ({ node, ...props }) => (
+                              <h4
+                                className="mt-3 mb-2 text-base sm:text-lg font-semibold text-foreground"
+                                {...props}
+                              />
+                            ),
+                            p: ({ node, ...props }) => (
+                              <p
+                                className="my-2 text-sm sm:text-base text-muted-foreground/90"
+                                {...props}
+                              />
+                            ),
+                            a: ({ node, ...props }) => (
+                              <a className="text-primary underline" {...props} />
+                            ),
+                            ul: ({ node, ...props }) => (
+                              <ul className="list-disc pl-5" {...props} />
+                            ),
+                            ol: ({ node, ...props }) => (
+                              <ol className="list-decimal pl-5" {...props} />
+                            ),
+                            li: ({ node, children, ...props }) => {
+                              if (
+                                typeof children === "string" &&
+                                children.startsWith("•")
+                              ) {
+                                return (
+                                  <li className="flex items-start">
+                                    <span className="mr-2">•</span>
+                                    <span>
+                                      {children.replace("•", "").trim()}
+                                    </span>
+                                  </li>
+                                );
+                              }
+                              return <li {...props}>{children}</li>;
+                            },
+                          }}
+                        >
+                          {output || ""}
+                        </ReactMarkdown>
+                      </div>
                     </div>
                   </div>
                 ) : null}

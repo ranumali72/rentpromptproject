@@ -140,15 +140,15 @@ function MilestoneTimeline({ rows, roomy = false }: { rows: MilestoneRow[]; room
                   {isRefunded && (
                     <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-2 py-1 rounded-full bg-muted text-muted-foreground border border-border">
                       <Undo2 className="w-3 h-3 flex-shrink-0" />
-                      Refunded
+                      Closed
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <button type="button" className="opacity-70 hover:opacity-100 transition-opacity" aria-label="Why was this milestone refunded?">
+                          <button type="button" className="opacity-70 hover:opacity-100 transition-opacity" aria-label="Why is this milestone closed?">
                             <Info className="w-3 h-3 flex-shrink-0" />
                           </button>
                         </TooltipTrigger>
                         <TooltipContent side="top" className="z-[210] max-w-[220px] text-xs">
-                          This milestone&apos;s joules were returned to the creator — nobody delivered it before its window closed.
+                          This milestone was closed and won&apos;t be worked on.
                         </TooltipContent>
                       </Tooltip>
                     </span>
@@ -161,7 +161,7 @@ function MilestoneTimeline({ rows, roomy = false }: { rows: MilestoneRow[]; room
                         </button>
                       </TooltipTrigger>
                       <TooltipContent side="top" className="z-[210] max-w-[220px] text-xs">
-                        This bounty&apos;s progress stopped at Milestone {haltedAtNumber} — this milestone will not be funded.
+                        This bounty was closed before this milestone started.
                       </TooltipContent>
                     </Tooltip>
                   )}

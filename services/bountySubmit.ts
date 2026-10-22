@@ -8,7 +8,7 @@ export const submitBounty = async ({
   sessionCompleteReason,
   sessionId,
   setIsLoading,
-  setUser,
+  refreshUser,
   router,
   getStepKey,
   getStorageKey,
@@ -21,7 +21,8 @@ export const submitBounty = async ({
   sessionCompleteReason?: string | null
   sessionId?: string | null
   setIsLoading: (v: boolean) => void
-  setUser: (u: any) => void
+  /** UserContext's refreshUser — fresh /meapi through the shared query. */
+  refreshUser: () => Promise<unknown>
   router: any
   getStepKey: () => string
   getStorageKey: () => string
@@ -169,14 +170,7 @@ export const submitBounty = async ({
     }
 
     // Refresh user balance
-    const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, {
-      credentials: 'include',
-    })
-
-    if (userRes.ok) {
-      const data = await userRes.json()
-      setUser(data.data || data)
-    }
+    await refreshUser?.()
   } catch (error) {
     console.error(error)
     toast.error('Something went wrong!')

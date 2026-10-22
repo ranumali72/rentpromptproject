@@ -89,7 +89,7 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
       fetchNextPage, 
       hasNextPage, 
       isFetchingNextPage, 
-      isLoading 
+      isPending: isLoading 
   } = useInfiniteTransactionHistory(20, buildQuery())
 
   // Flatten pages

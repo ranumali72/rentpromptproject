@@ -142,7 +142,7 @@ const TestRunPanel: React.FC<Props> = ({
   setFormData,
   selectedModel,
 }) => {
-  const { user, setUser } = useUser() ?? {};
+  const { user, refreshUser: refreshContextUser } = useUser() ?? {};
   const [output, setOutput] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   // All image URLs for a multi-output test run (num_images > 1). `imageUrl`
@@ -846,16 +846,9 @@ const TestRunPanel: React.FC<Props> = ({
     return;
   };
 
+  // Fresh /meapi through the shared UserContext query (updates `user` everywhere).
   const refreshUser = async () => {
-    try {
-      const r = await fetch(`${BACKEND}/api/users/meapi`, {
-        credentials: "include",
-      });
-      if (r.ok && setUser) {
-        const d = await r.json();
-        setUser(d.data ?? d);
-      }
-    } catch {}
+    await refreshContextUser?.();
   };
 
   const copyOutput = () => {

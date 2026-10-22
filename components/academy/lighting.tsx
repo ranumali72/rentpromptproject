@@ -170,6 +170,7 @@ const Lightning: React.FC<LightningProps> = ({ hue = 230, xOffset = 0, speed = 1
     const uSizeLocation = gl.getUniformLocation(program, 'uSize');
 
     const startTime = performance.now();
+    let frameId = 0;
     const render = () => {
       resizeCanvas();
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -182,12 +183,21 @@ const Lightning: React.FC<LightningProps> = ({ hue = 230, xOffset = 0, speed = 1
       gl.uniform1f(uIntensityLocation, intensity);
       gl.uniform1f(uSizeLocation, size);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-      requestAnimationFrame(render);
+      frameId = requestAnimationFrame(render);
     };
-    requestAnimationFrame(render);
+    frameId = requestAnimationFrame(render);
 
     return () => {
+      // Stop this effect's loop. It used to keep running after unmount (every page visited
+      // after /ai-academy kept rendering the hidden animation) and after a re-run, where the
+      // old loop kept setting uniforms from the previous program ("location is not from the
+      // associated program" on every frame).
+      cancelAnimationFrame(frameId);
       window.removeEventListener('resize', resizeCanvas);
+      gl.deleteBuffer(vertexBuffer);
+      gl.deleteProgram(program);
+      gl.deleteShader(vertexShader);
+      gl.deleteShader(fragmentShader);
     };
   }, [hue, xOffset, speed, intensity, size]);
 

@@ -31,7 +31,7 @@ import FundMilestoneBanner from '@/components/bountysteps/FundMilestoneBanner'
 import { joulesAsUSD } from '@/lib/utils/joulesAsUSD'
 
 interface PageProps {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }
 
 async function fetchBountyData(url: string, token?: string) {
@@ -58,15 +58,16 @@ const getBountyData = cache(async (slug: string, token?: string) => {
   return await fetchBountyData(url, token)
 })
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const params = await props.params;
   try {
-    const token = cookies().get('payload-token')?.value
+    const token = (await cookies()).get('payload-token')?.value
     const result = await getBountyData(params.slug, token)
     const bountyData = result?.data
     return generatePageMetadata({ data: bountyData, type: 'bounties', slug: params?.slug })
   } catch {
     return {
-      title: 'Bounty Not Found | RentPrompts',
+      title: 'Bounty Not Found',
       description: 'The requested bounty could not be found.',
       robots: { index: false, follow: false },
     }
@@ -117,16 +118,28 @@ function getStatusConfig(lifecycleStage: string) {
 }
 
 // ── Page ────────────────────────────────────────────────────────────────────
-const Page = async ({ params: { slug } }: PageProps) => {
-  const nextCookies = cookies()
+const Page = async (props: PageProps) => {
+  const params = await props.params;
+
+  const {
+    slug
+  } = params;
+
+  const nextCookies = await cookies()
   const payloadToken = nextCookies.get('payload-token')
+  // Performance: the bounty fetch needs only the cookie, not the user lookup, so
+  // start it first and let the two round trips overlap. The no-op catch keeps a
+  // rejection from being reported as unhandled while meapi is awaited; the
+  // original promise still rejects into the try/catch below.
+  const bountyPromise = getBountyData(slug, payloadToken?.value)
+  bountyPromise.catch(() => {})
   const response = await getServerSideUser(nextCookies)
   const user = ('user' in response ? response.user : null) as any
 
   let bounty: any
   let responseData: any
   try {
-    responseData = await getBountyData(slug, payloadToken?.value)
+    responseData = await bountyPromise
     bounty = responseData?.data
   } catch (error) {
     if ((error as Error).message === 'Bounty not found') notFound()
@@ -199,7 +212,15 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const isHalted = nextPhase?.status === 'refunded'
   const showUnfundedWarning =
     isApprovedApplicant && sortedPhases.length > 1 && nextPhase?.status === 'pending'
-  const showHaltedNotice = isApprovedApplicant && sortedPhases.length > 1 && isHalted
+  // Shown to everyone (owner, applicants, visitors) and for single-milestone bounties too — a refunded
+  // milestone closes applications for good, and the Apply-button caption alone explained nothing.
+  const showHaltedNotice = isHalted
+  // Nobody accepted and nothing was ever paid: the creator can re-open it themselves by saving the bounty
+  // again (the backend re-locks milestone 1 + commission). Anything else needs support.
+  const canSelfReopen =
+    isHalted &&
+    !sortedPhases.some((p: any) => p?.status === 'released') &&
+    !applicants.some((a: any) => a?.applicantStatus === 'approved')
 
   return (
     <Container>
@@ -231,10 +252,16 @@ const Page = async ({ params: { slug } }: PageProps) => {
           <AlertCircle className="w-5 h-5 text-muted-foreground flex-shrink-0 mt-0.5" />
           <div className="min-w-0">
             <p className="text-sm font-bold text-foreground">
-              Milestone {nextPhase.phaseNumber} was refunded — progress halted here
+              {isOwner
+                ? `Milestone ${nextPhase.phaseNumber} was refunded — progress halted here`
+                : 'This bounty is closed to new applications'}
             </p>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
-              This bounty's progress stopped at Milestone {nextPhase.phaseNumber}. No later milestone will be funded or accept submissions.
+              {isOwner
+                ? canSelfReopen
+                  ? `Milestone ${nextPhase.phaseNumber}'s escrow was returned to you (the bounty expired before anyone was accepted), so applications are closed. To make it live again, open Edit and save the bounty (extend the apply-by date first if it has passed) — milestone ${nextPhase.phaseNumber} plus the platform commission is locked from your balance again, and any pending applicants stay on it.`
+                  : `This bounty's progress stopped at Milestone ${nextPhase.phaseNumber}: its escrow was returned, so applications, funding and submissions are closed and extending the dates will not reopen it. Contact support to close or restart it.`
+                : 'The creator has closed this bounty, so it is no longer accepting applications. Have a look at other open bounties.'}
             </p>
           </div>
         </div>
@@ -295,7 +322,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
               <div
                 role="heading"
                 aria-level={1}
-                className="text-base font-medium leading-snug md:text-4xl md:font-bold md:leading-[1.1] md:tracking-tight lg:text-5xl capitalize break-words text-foreground"
+                className="text-2xl font-bold leading-snug md:text-3xl md:leading-[1.15] md:tracking-tight lg:text-4xl capitalize break-words text-foreground"
               >
                 {bounty.title as string}
               </div>
@@ -416,7 +443,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
               <StatRow
                 icon={<Users className="w-4 h-4" />}
                 label="Total Applicants"
-                value={applicantsCount !== 0 ? `${applicantsCount}` : 'N/A'}
+                value={`${applicantsCount}`}
               />
               <StatRow
                 icon={<Users className="w-4 h-4" />}
@@ -461,6 +488,13 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 <AlertCircle className="w-4 h-4 text-destructive flex-shrink-0" />
                 <span className="text-xs font-semibold text-destructive uppercase tracking-wide">
                   Deadline Passed
+                </span>
+              </div>
+            ) : isHalted ? (
+              <div className="px-4 py-3 border-t border-border bg-muted/40 flex items-center justify-center gap-2">
+                <AlertCircle className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  {isOwner ? 'Halted — milestone refunded' : 'Closed to applications'}
                 </span>
               </div>
             ) : daysLeft > 0 ? (

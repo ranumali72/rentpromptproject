@@ -7,7 +7,7 @@ import { ArrowLeft, Check, X, ChevronLeft, ChevronRight, Star } from "lucide-rea
 import StarRating from "@/components/RatingStar";
 import ShareButton from "@/components/ui/ShareButton";
 import ScrollAnimations from "@/components/ScrollAnimations";
-import { cn, calculateRating, safeExternalUrl } from "@/lib/utils";
+import { cn, calculateRating, safeExternalUrl, isVideoUrl } from "@/lib/utils";
 import AiAppCommentsSection from "@/components/AiAppCommentsSection";
 import LikeButton from "@/components/RappLikeButton";
 import GetPrompt from "@/components/ui/GetPrompt";
@@ -15,8 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 // import AiAppWishlistButton from "@/components/AiAppWishlistButton";
 import AiAppStickyHeader from "@/components/AiAppStickyHeader";
 import dynamic from "next/dynamic";
-import ImageSlider from "@/components/ImageSlider";
-import DescriptionToggle from "@/components/DescriptionToggle";
+import ImageSlider from "@/components/ImageSlider";import DescriptionToggle from "@/components/DescriptionToggle";
 import BuyPrompt from "@/components/ui/GetPrompt";
 import { BackButton } from "./ui/helper/backbutton";
 import { useTrackView } from "@/app/hooks/use-track-view";
@@ -319,9 +318,10 @@ const AiAppDetailsClient = ({
                   creatorSlug
                     ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/creator-profile/${encodeURIComponent(creatorSlug)}`
                     : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/${creatorId}`,
+                  // No Content-Type on these body-less GETs: it only forced a
+                  // CORS preflight (extra OPTIONS round trip) per request.
                   {
                     method: "GET",
-                    headers: { "Content-Type": "application/json" },
                   },
                 )
                   .then((res) => (res.ok ? res.json() : null))
@@ -332,9 +332,10 @@ const AiAppDetailsClient = ({
             creatorId
               ? fetch(
                   `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-user-approved-rapps/${creatorId}`,
+                  // No Content-Type on these body-less GETs: it only forced a
+                  // CORS preflight (extra OPTIONS round trip) per request.
                   {
                     method: "GET",
-                    headers: { "Content-Type": "application/json" },
                   },
                 )
                   .then((res) => (res.ok ? res.json() : null))
@@ -466,13 +467,32 @@ const AiAppDetailsClient = ({
             className="relative w-full h-full max-w-6xl max-h-[85vh] flex items-center justify-center p-4 lg:p-10"
             onClick={(e) => e.stopPropagation()}
           >
-            <Image
-              src={validUrls[selectedImageIndex]}
-              className="object-contain"
-              fill
-              unoptimized
-              alt="Full Image"
-            />
+            {isVideoUrl(validUrls[selectedImageIndex]) ? (
+              <video
+                key={validUrls[selectedImageIndex]}
+                src={validUrls[selectedImageIndex]}
+                className="h-full w-full object-contain"
+                autoPlay
+                loop
+                muted
+                playsInline
+                disablePictureInPicture
+                disableRemotePlayback
+                ref={(el) => {
+                  // React only sets `muted` as an initial attribute; force it so a
+                  // WebM with an audio track can never make sound (no controls to unmute).
+                  if (el) el.muted = true;
+                }}
+              />
+            ) : (
+              <Image
+                src={validUrls[selectedImageIndex]}
+                className="object-contain"
+                fill
+                unoptimized
+                alt="Full Image"
+              />
+            )}
           </div>
 
           {validUrls.length > 1 && (
@@ -516,11 +536,12 @@ const AiAppDetailsClient = ({
                       fallbackUrl="/marketplace"
                     />
                   </div>
-                  <div className="overflow-hidden rounded-2xl bg-accent shadow-lg">
+                  <div className="overflow-hidden rounded-2xl bg-transparent">
                     <div className="h-[320px] sm:h-[420px]">
                       <ImageSlider
                         urls={validUrls}
                         selectedIndex={selectedImageIndex}
+                        showBlurBackground={false}
                         unoptimized
                         onImageClick={(index) => {
                           setSelectedImageIndex(index);
@@ -545,18 +566,30 @@ const AiAppDetailsClient = ({
                               : "border-border",
                           )}
                         >
-                          <Image
-                            src={
-                              typeof url === "string" &&
-                              (url.startsWith("http") || url.startsWith("/"))
-                                ? url
-                                : defaultCreatorImage
-                            }
-                            alt={`Preview ${index + 1}`}
-                            width={64}
-                            height={64}
-                            className="h-full w-full object-cover"
-                          />
+                          {isVideoUrl(url) ? (
+                            <video
+                              src={url}
+                              muted
+                              loop
+                              playsInline
+                              autoPlay
+                              preload="metadata"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <Image
+                              src={
+                                typeof url === "string" &&
+                                (url.startsWith("http") || url.startsWith("/"))
+                                  ? url
+                                  : defaultCreatorImage
+                              }
+                              alt={`Preview ${index + 1}`}
+                              width={64}
+                              height={64}
+                              className="h-full w-full object-cover"
+                            />
+                          )}
                         </button>
                       ))}
                     </div>
@@ -566,13 +599,17 @@ const AiAppDetailsClient = ({
                 <div className="w-full space-y-6 lg:w-1/2">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex-1 space-y-3">
-                      <div className="flex items-start justify-between gap-2 sm:block">
+                      {/* On mobile the title and the type/model chips used to sit
+                          side by side (flex + justify-between), which squeezed the
+                          title into half the width and wrapped it. Stack them so the
+                          title gets the full width and the chips run underneath. */}
+                      <div className="flex flex-col gap-2 sm:block">
                         {/* Not an <h1> (server component owns it). Size + letter-spacing
                             pinned to match the old h1 exactly — see globals.css. */}
                         <div className="text-3xl md:text-4xl font-bold text-foreground leading-tight [letter-spacing:calc(var(--tracking-normal)_-_0.02em)]">
                           {rapp.name}
                         </div>
-                        <div className="flex flex-col items-end gap-1 sm:hidden">
+                        <div className="flex flex-row flex-wrap items-center gap-2 sm:hidden">
                           <span className="rounded-full bg-accent px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-accent-foreground whitespace-nowrap sm:px-3 sm:text-xs">
                             {rapp.modelType}
                           </span>
@@ -739,11 +776,7 @@ const AiAppDetailsClient = ({
               </div>
               <p className="text-center text-sm text-muted-foreground">
                 Need help?
-                <Link
-                  href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
-                  target="_blank"
-                  className="ml-1 text-primary underline"
-                >
+                <Link href="/contact-us" className="ml-1 text-primary underline">
                   Contact Support Team
                 </Link>
               </p>

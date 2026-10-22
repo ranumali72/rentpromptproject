@@ -9,10 +9,11 @@ import ModelSchema from "@/components/seo/ModelSchema";
 export const dynamic = "force-dynamic"; // adjust as needed: 'force-static' | 'force-dynamic'
 
 type Props = {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   try {
     if (!params?.slug) {
       return {
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   } catch (err) {
     console.error("⚠️ generateMetadata error (video):", err);
     return {
-      title: "Video Model | RentPrompts",
+      title: "Video Model",
       description: "AI video model details could not be loaded.",
     };
   }
@@ -38,9 +39,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 import { permanentRedirect } from "next/navigation";
 
-export default async function Page({ params }: Props) {
+export default async function Page(props: Props) {
+  const params = await props.params;
   const data = await fetchModelBySlug(params?.slug);
-  
+
   if (data?.needsRedirect && data?.canonicalSlug) {
     permanentRedirect(`/generate/video/${data.canonicalSlug}`);
   }

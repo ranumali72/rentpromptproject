@@ -31,7 +31,7 @@ function LikeButtonInner({ userPortfolio, loginUser, onLikesChange, relation }: 
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/likes-details/${userPortfolio?.id}`,
-        { method: "GET", credentials: "include", headers: { "Content-Type": "application/json" } }
+        { method: "GET", credentials: "include" }
       );
       if (!res.ok) { toast.error("Could not update like. Try again."); return; }
       const body = await res.json();
@@ -86,7 +86,7 @@ function FollowButtonInner({ userPortfolio, loginUser, onFollowersChange, relati
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/follow-details/${userPortfolio?.id}`,
-        { method: "GET", headers: { "Content-Type": "application/json" }, credentials: "include" }
+        { method: "GET", credentials: "include" }
       );
       if (!res.ok) throw new Error("Failed");
       const body = await res.json();
@@ -102,7 +102,11 @@ function FollowButtonInner({ userPortfolio, loginUser, onFollowersChange, relati
   return (
     <button
       onClick={handleFollow}
-      className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-1.5 md:py-2 px-4 md:px-5 rounded-full text-sm transition-all shadow-md active:scale-95 cursor-pointer whitespace-nowrap"
+      className={`h-10 inline-flex items-center justify-center px-5 rounded-full text-sm font-semibold border transition-all active:scale-95 cursor-pointer whitespace-nowrap ${
+        isFollowing
+          ? "bg-secondary text-secondary-foreground border-border hover:border-destructive/50 hover:text-destructive"
+          : "bg-primary text-primary-foreground border-transparent hover:bg-primary/90"
+      }`}
     >
       {isFollowing ? "Unfollow" : "Follow"}
     </button>
@@ -121,6 +125,7 @@ interface ProfileInteractiveSectionProps {
   initialLikes: number;
   aiAppsCount: number;
   productsCount: number;
+  skills?: string[];
   avatarNode?: React.ReactNode;
 }
 
@@ -135,6 +140,7 @@ const ProfileInteractiveSection: React.FC<ProfileInteractiveSectionProps> = ({
   initialLikes,
   aiAppsCount,
   productsCount,
+  skills = [],
   avatarNode,
 }) => {
   const [followersCount, setFollowersCount] = useState(initialFollowers);
@@ -202,84 +208,87 @@ const ProfileInteractiveSection: React.FC<ProfileInteractiveSectionProps> = ({
   ];
 
   return (
-    <div className="flex flex-col items-center md:flex-row md:items-start gap-4 md:gap-6 w-full">
-      {avatarNode && (
-        <div className="relative">
-          {avatarNode}
-          {/* Like Button overlay on avatar border */}
-          <div className="absolute bottom-2 -right-1 md:bottom-4 md:-right-2 z-30 bg-[#0c051a] rounded-full p-0.5">
-            <LikeButtonInner
-              relation={relation}
-              userPortfolio={userPortfolio}
-              loginUser={loginUser}
-              onLikesChange={handleLikesChange}
-            />
-          </div>
-        </div>
-      )}
-
-      <div className="flex-1 min-w-0 w-full">
-        {/* ── Name row + buttons — always same line ── */}
-        <div className="flex flex-col md:flex-row items-center md:justify-between gap-3 mt-2 md:mt-20 pb-2 w-full">
-        {/* Name + role */}
-        <div className="flex flex-col items-center md:items-start gap-1 md:gap-0.5 min-w-0">
-          {/* Creator tag - mobile only (above name) */}
-          <span className="md:hidden inline-flex items-center px-3 py-1 rounded-full text-[10px] font-semibold bg-white/5 text-slate-300 border border-white/10 capitalize shadow-sm mb-0.5">
-            {profession || "Creator"}
-          </span>
-          <div className="flex items-center justify-center md:justify-start gap-2 flex-wrap text-center md:text-left">
-            <h1 className="text-xl md:text-3xl font-extrabold text-white tracking-tight leading-tight max-w-full break-words">
-              {displayName && displayName.length > 15 ? `${displayName.substring(0, 15)}...` : displayName}
-            </h1>
-            <div className="flex items-center gap-2 shrink-0">
-              {isVerified && (
-                <BadgeCheck className="w-5 h-5 text-emerald-500 fill-emerald-500/10 shrink-0" />
-              )}
-              {/* Creator tag - desktop only (next to name/badge) */}
-              <span className="hidden md:inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 border border-white/10 capitalize shadow-sm">
-                {profession || "Creator"}
-              </span>
+    <div className="flex flex-col items-center md:flex-row md:items-start gap-4 md:gap-8 w-full">
+      {/* ── Left: avatar, then name, then designation ── */}
+      <div className="flex flex-col items-center md:items-start gap-2 shrink-0 min-w-0 max-w-full">
+        {avatarNode && (
+          <div className="relative">
+            {avatarNode}
+            {/* Like Button overlay on avatar border */}
+            <div className="absolute bottom-2 -right-1 md:bottom-4 md:-right-2 z-30 bg-[#0c051a] rounded-full p-0.5">
+              <LikeButtonInner
+                relation={relation}
+                userPortfolio={userPortfolio}
+                loginUser={loginUser}
+                onLikesChange={handleLikesChange}
+              />
             </div>
           </div>
-          <div className="mt-1.5 flex flex-wrap justify-center md:justify-start items-center gap-3">
-            
-            {/* ── Inline Stats ── */}
-            <div className="flex flex-wrap items-center gap-3 text-[11px] md:text-xs text-slate-400 font-medium tracking-wide">
-              {stats.map((stat, i) => (
-                <React.Fragment key={stat.label}>
-                  <div className="flex items-center gap-1.5 hover:text-white transition-colors cursor-default">
-                    <strong className="text-white font-bold">{stat.value}</strong>
-                    <span className="uppercase tracking-wider">{stat.label}</span>
-                  </div>
-                  {i < stats.length - 1 && (
-                    <span className="w-1 h-1 rounded-full bg-slate-700/50 hidden sm:block" />
-                  )}
-                </React.Fragment>
-              ))}
-            </div>
-          </div>
+        )}
 
-          {/* ── Share / Follow buttons — below stats ── */}
-          <div className="mt-3 flex items-center justify-center md:justify-start gap-2">
-            {/* Share */}
-            <button
-              onClick={handleShare}
-              className="p-2 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.10] text-slate-300 hover:text-white rounded-full transition-all cursor-pointer"
-              aria-label="Share profile"
-            >
-              <Share2 className="w-4 h-4" />
-            </button>
-  
-            <FollowButtonInner
-              relation={relation}
-              userPortfolio={userPortfolio}
-              loginUser={loginUser}
-              onFollowersChange={handleFollowersChange}
-            />
-          </div>
+        <div className="flex items-center justify-center md:justify-start gap-2 flex-wrap text-center md:text-left max-w-full">
+          <h1 className="text-xl md:text-3xl font-extrabold text-white tracking-tight leading-tight max-w-full break-words">
+            {displayName && displayName.length > 15 ? `${displayName.substring(0, 15)}...` : displayName}
+          </h1>
+          {isVerified && (
+            <BadgeCheck className="w-5 h-5 text-emerald-500 fill-emerald-500/10 shrink-0" />
+          )}
         </div>
+
+        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 border border-white/10 capitalize shadow-sm">
+          {profession || "Creator"}
+        </span>
       </div>
-    </div>
+
+      {/* ── Right: stats, then share + follow, then skills ── */}
+      <div className="flex-1 min-w-0 w-full flex flex-col items-center md:items-start gap-4 md:mt-20">
+        {/* ── Inline Stats ── */}
+        <div className="flex flex-wrap justify-center md:justify-start items-center gap-3 text-[11px] md:text-xs text-slate-400 font-medium tracking-wide">
+          {stats.map((stat, i) => (
+            <React.Fragment key={stat.label}>
+              <div className="flex items-center gap-1.5 hover:text-white transition-colors cursor-default">
+                <strong className="text-white font-bold">{stat.value}</strong>
+                <span className="uppercase tracking-wider">{stat.label}</span>
+              </div>
+              {i < stats.length - 1 && (
+                <span className="w-1 h-1 rounded-full bg-slate-700/50 hidden sm:block" />
+              )}
+            </React.Fragment>
+          ))}
+        </div>
+
+        {/* ── Follow / Share buttons ── */}
+        <div className="flex items-center justify-center md:justify-start gap-2">
+          <FollowButtonInner
+            relation={relation}
+            userPortfolio={userPortfolio}
+            loginUser={loginUser}
+            onFollowersChange={handleFollowersChange}
+          />
+
+          <button
+            onClick={handleShare}
+            className="h-10 w-10 inline-flex items-center justify-center shrink-0 bg-secondary/40 hover:bg-secondary border border-border text-foreground/80 hover:text-foreground rounded-full transition-all cursor-pointer"
+            aria-label="Share profile"
+          >
+            <Share2 className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* ── Skills ── */}
+        {skills.length > 0 && (
+          <div className="flex flex-wrap justify-center md:justify-start gap-2">
+            {skills.map((skill, i) => (
+              <span
+                key={`${skill}-${i}`}
+                className="bg-white/[0.03] border border-white/[0.06] text-white px-2.5 py-1.5 rounded-lg text-xs font-medium hover:border-white/[0.12] transition-colors capitalize"
+              >
+                {skill}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

@@ -16,14 +16,12 @@ import LayoutWrapper from "@/components/main/LayoutWrapper";
 import TopLoadingBar from "@/components/topLoadingBar";
 import Script from "next/script";
 import MetaPixel from "@/components/MetaPixel";
-import dynamic from "next/dynamic";
 import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
-const PostHogProvider = dynamic(() => import("@/components/PostHogProvider"), { ssr: false });
-const ConsentGatedScripts = dynamic(() => import("@/components/consent/ConsentGatedScripts"), { ssr: false });
-const CookieConsentBanner = dynamic(() => import("@/components/consent/CookieConsentBanner"), { ssr: false });
+import { WebVitalsReporter } from "@/components/WebVitalsReporter";
 import GoogleOneTap from "@/components/Auth/GoogleOneTap";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 
+import { PostHogProvider, ConsentGatedScripts, CookieConsentBanner } from "./layout.islands";
 const metadataBaseUrl =
   process.env.SERVER_ENV === "prod"
     ? "https://rentprompts.com"
@@ -31,8 +29,8 @@ const metadataBaseUrl =
 
 export const metadata: Metadata = {
   title: {
-    default: "One Stop Generative AI Marketplace | RentPrompts",
-    template: "%s | RentPrompts",
+    default: "One Stop Generative AI Marketplace",
+    template: "%s",
   },
   metadataBase: new URL(metadataBaseUrl),
   alternates: {
@@ -42,7 +40,7 @@ export const metadata: Metadata = {
     "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
   twitter: {
     card: "summary_large_image",
-    title: "One Stop Generative AI Marketplace | RentPrompts",
+    title: "One Stop Generative AI Marketplace",
     description:
       "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
     creator: "@rentprompt/",
@@ -68,9 +66,12 @@ export const metadata: Metadata = {
  * `await getServerSideUser()` (an meapi HTTP call) here, which blocked the ENTIRE
  * page's HTML on a network round-trip. This decode is synchronous and instant.
  */
-function getSeedUserFromCookie() {
+async function getSeedUserFromCookie() {
+  // Read outside the try: from Next 15 on, cookies() signals "this page is
+  // dynamic" by throwing during prerender, and a catch here would swallow that,
+  // letting Next prerender every page statically with a logged-out shell.
+  const token = (await cookies()).get("payload-token")?.value;
   try {
-    const token = cookies().get("payload-token")?.value;
     if (!token) return null;
     const base64 = token.split(".")[1]?.replace(/-/g, "+").replace(/_/g, "/");
     if (!base64) return null;
@@ -88,6 +89,8 @@ function getSeedUserFromCookie() {
       accountStatus: payload.accountStatus,
       name: payload.user_name,
       profileImageUrl: payload.profileImageUrl,
+      // Token issue time — UserContext uses it to pace the avatar-cookie refresh.
+      iat: payload.iat,
     } as any;
   } catch {
     return null;
@@ -114,15 +117,19 @@ function isTrackingExcluded(email?: string | null): boolean {
   return !!domain && list(process.env.ANALYTICS_EXCLUDED_EMAIL_DOMAINS).includes(domain);
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const user = getSeedUserFromCookie();
+  const user = await getSeedUserFromCookie();
 
   return (
-    <html lang="en" className="no-scrollbar">
+    // data-scroll-behavior: globals.css sets `scroll-behavior: smooth` on <html> (for in-page
+    // anchor links). Without this attribute Next.js 15.4+ no longer turns it off during route
+    // changes, so every navigation from a scrolled page landed at the bottom of the new page
+    // (footer showing) and then visibly scrolled up to the top.
+    <html lang="en" className="no-scrollbar" data-scroll-behavior="smooth">
       <head>
         {/* ── Critical inline styles — applied before ANY external CSS or JS loads.
             1. Dark background + text: prevents white-background FOUC.
@@ -143,6 +150,18 @@ export default function RootLayout({
           *{border-color:hsl(247.2 22.1239% 22.1569%)}
         ` }} />
 
+        {/* ── Storage guard — must run before any app/third-party JS. Where storage is
+            blocked (sandboxed iframes, in-app webviews, "block all site data"), merely
+            READING window.localStorage throws "Access is denied", and some webviews expose
+            it as null — both crashed effects on /ai-apps pages (Health → Errors). If a store
+            isn't usable, an in-memory stand-in is installed so existing code keeps working;
+            nothing could persist there anyway. A no-op in normal browsers. ── */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){function m(){var d={};return{__rpVolatile:true,getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}['localStorage','sessionStorage'].forEach(function(n){var ok=false;try{var s=window[n];if(s){s.setItem('__rp_t','1');s.removeItem('__rp_t');ok=true}}catch(e){}if(!ok){try{Object.defineProperty(window,n,{value:m(),configurable:true})}catch(e){}}})})();`,
+          }}
+        />
+
         {/* ── Google Fonts — genuinely non-blocking this time. The stylesheet still
             starts fetching immediately (in parallel with everything else via
             media="print", which browsers treat as low-priority/non-render-blocking
@@ -154,10 +173,13 @@ export default function RootLayout({
             comment, still render-blocking — this replaces it with the real thing.) ── */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* The inline script below flips media to "all" once the sheet loads (non-blocking
+            font load), so the client attribute intentionally differs from the SSR HTML. */}
         <link
           id="rp-google-fonts"
           rel="stylesheet"
           media="print"
+          suppressHydrationWarning
           href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Bebas+Neue&family=Cinzel&family=Cormorant&family=DM+Sans&family=Dancing+Script&family=EB+Garamond&family=Great+Vibes&family=Lobster&family=Merriweather&family=Montserrat&family=Nunito&family=Open+Sans&family=Pacifico&family=Playfair+Display&family=Poppins&family=Raleway&family=Roboto&display=swap"
         />
         <script
@@ -267,6 +289,7 @@ export default function RootLayout({
               not just SERVER_ENV. See ConsentGatedScripts.tsx's own header comment. */}
           {process.env.SERVER_ENV === "prod" && <ConsentGatedScripts />}
 
+          <WebVitalsReporter />
           <TopLoadingBar />
           <CoinBalanceProvider initialBalance={user?.coinBalance ?? null} initialNonWithdrawableBalance={(user as any)?.nonWithdrawableBalance ?? null}>
             <Providers initialUser={user}>
@@ -281,7 +304,20 @@ export default function RootLayout({
             </Providers>
           </CoinBalanceProvider>
           {/* <AssistantBubble /> */}
-          <Toaster position="top-center" richColors toastOptions={{ style: { paddingLeft: '20px', paddingRight: '20px' } }} />
+          {/* offset, actionButtonStyle and the border colours keep sonner 1.x's look
+              (sonner 2 moved the toaster to 24px, bolded action buttons and
+              retinted the rich-colour borders). */}
+          <Toaster
+            position="top-center"
+            richColors
+            offset={32}
+            toastOptions={{ style: { paddingLeft: '20px', paddingRight: '20px' }, actionButtonStyle: { fontWeight: 400 } }}
+            style={{
+              '--success-border': 'hsl(145, 92%, 91%)',
+              '--info-border': 'hsl(221, 91%, 91%)',
+              '--warning-border': 'hsl(49, 91%, 91%)',
+            } as React.CSSProperties}
+          />
         </GlobalErrorBoundary>
       </body>
     </html>

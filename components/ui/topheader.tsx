@@ -1,8 +1,8 @@
 "use client";
 import { Menu, Plus } from "lucide-react";
 import Link from "next/link";
-import React, { useMemo } from "react";
-import { usePathname } from "next/navigation";
+import React, { Suspense, useMemo } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 
 import UserBalance from "../UserBalance";
@@ -27,6 +27,14 @@ interface TopHeaderProps {
   user: any;
 }
 
+const CRUMB = "text-sm cursor-default font-normal text-navy-700 text-muted-foreground";
+
+/** Last crumb on /dashboard/email-campaigns: the active ?tab= (campaigns, agent or settings). */
+function EmailCampaignsTabCrumb() {
+  const tab = useSearchParams().get("tab");
+  return <span className={CRUMB}>{tab === "agent" ? "Agent" : tab === "settings" ? "Settings" : "Campaigns"}</span>;
+}
+
 const TopHeader: React.FC<TopHeaderProps> = ({
   buttonName,
   buttonLink,
@@ -37,7 +45,9 @@ const TopHeader: React.FC<TopHeaderProps> = ({
   const pathname = usePathname();
   
   // Helper function to format segment names
-  const formatSegmentName = (segment: string) => {
+  const formatSegmentName = (segment: string, parent?: string) => {
+    // The segment under email-campaigns is a campaign id, not a readable name.
+    if (parent === 'email-campaigns') return 'campaign details';
     const formatted = segment.replace(/-/g, " ");
     // Capitalize specific words
     if (formatted.toLowerCase() === "dashboard") return "Dashboard";
@@ -125,6 +135,9 @@ const TopHeader: React.FC<TopHeaderProps> = ({
       };
     });
 
+    // The email-campaigns list is one route with tabs in ?tab=: the page crumb links back and the tab follows it.
+    if (last === "email-campaigns") items[items.length - 1].isLastSegment = false;
+
     return {
       pathSegments: segments,
       lastSegment: last,
@@ -162,11 +175,11 @@ const TopHeader: React.FC<TopHeaderProps> = ({
                       })()}
                       className="text-sm font-normal text-navy-700 hover:underline text-muted-foreground hover:text-secondary-foreground"
                     >
-                      {formatSegmentName(segment)}
+                      {formatSegmentName(segment, pathSegments[index - 1])}
                     </Link>
                   ) : (
                     <span className="text-sm cursor-default font-normal text-navy-700 text-muted-foreground">
-                      {formatSegmentName(segment)}
+                      {formatSegmentName(segment, pathSegments[index - 1])}
                     </span>
                   )}
                   {!isLastSegment && (
@@ -186,6 +199,12 @@ const TopHeader: React.FC<TopHeaderProps> = ({
               Home
             </Link>
           )}
+          {lastSegment === "email-campaigns" ? (
+            // Isolated in Suspense so useSearchParams never opts every other page using TopHeader out of static rendering.
+            <Suspense fallback={<span className={CRUMB}>Campaigns</span>}>
+              <EmailCampaignsTabCrumb />
+            </Suspense>
+          ) : null}
         </div>
         
         {/* Create button - inline on desktop, wraps below on mobile */}

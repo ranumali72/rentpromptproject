@@ -97,7 +97,7 @@ const CommunityAcademy = () => {
                   <p className="text-muted-foreground text-sm leading-relaxed">
                     {card.desc}
                   </p>
-                  <div className="mt-3 lg:mt-4 text-sm font-semibold text-primary">
+                  <div className="mt-3 lg:mt-4 text-sm font-semibold text-secondary-foreground">
                     {card.meta}
                   </div>
                 </div>

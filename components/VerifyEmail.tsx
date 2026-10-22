@@ -60,10 +60,10 @@ const VerifyEmail = ({ token, user }: VerifyEmailProps) => {
         }
       } catch (error: any) {
         setError(true);
-        // If the error message indicates "already verified", we might want to treat it gently
-        // But for now keeping original error handling or matching user request if specific error handling was changed before.
-        // User didn't ask to change error handling, just buttons.
-        toast.error("Verification Failed, Please try again");
+        // Match the message on screen: this branch only runs when the token no
+        // longer resolves to a user, which means the link was replaced by a
+        // newer one or never existed — not that verification itself failed.
+        toast.error("This verification link is invalid or has expired.");
         console.error(error.message);
       } finally {
         setLoading(false);

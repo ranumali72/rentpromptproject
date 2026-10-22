@@ -10,6 +10,7 @@ import DownloadButton from "../DownloadButton";
 import Image from "next/image";
 import CourseRatingModal from "@/components/academy/CourseRatingModal";
 import { Button } from "@/components/ui/button";
+import { useUser } from "@/app/context/UserContext";
 
 interface Course {
   id: string;
@@ -176,25 +177,15 @@ export default function CourseSuccessPage() {
     verifyPhonePe();
   }, [tx, orderId, hasVerified]);
 
-  // Fetch user data for download button
+  // Fetch user data for download button. Goes through the shared UserContext
+  // query, so on a full page load it reuses the /meapi request the app already
+  // makes instead of sending a second one.
+  const { refreshUser } = useUser();
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          {
-            credentials: "include",
-          },
-        );
-        if (res.ok) {
-          const data = await res.json();
-          setUserId(data.data?.id || null);
-        }
-      } catch (error) {
-        console.error("Error fetching user:", error);
-      }
-    };
-    fetchUser();
+    refreshUser().then((freshUser) => {
+      if (freshUser) setUserId(freshUser.id || null);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Fetch PDF URL from dedicated endpoint
@@ -1054,9 +1045,7 @@ export default function CourseSuccessPage() {
           {status === "error" && (
             <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
               <Link
-                href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/contact-us"
                 className="w-full sm:w-auto sm:min-w-[200px] bg-gradient-to-r from-red-600 to-red-700 text-white px-6 py-3.5 rounded-lg text-center text-sm font-semibold hover:from-red-700 hover:to-red-800 transition-all shadow-lg shadow-red-500/20 flex items-center justify-center gap-2"
               >
                 <svg

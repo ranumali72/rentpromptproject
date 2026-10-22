@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { useAuthModal } from '@/components/Auth/AuthModal';
 import { useUser } from '@/app/context/UserContext';
@@ -12,13 +12,21 @@ declare global {
       accounts: {
         id: {
           initialize: (config: object) => void;
-          prompt: (momentListener?: (n: { isNotDisplayed: () => boolean; isSkippedMoment: () => boolean }) => void) => void;
+          prompt: () => void;
           cancel: () => void;
         };
       };
     };
   }
 }
+
+// Google's recommended pattern: initialize once and prompt at most once per page load.
+// The effect below re-runs on every navigation (and twice in development), and
+// re-initializing or re-prompting while a FedCM request is still pending makes GSI log
+// "initialize() is called multiple times" and "Only one navigator.credentials.get
+// request may be outstanding at one time".
+let gsiInitialized = false;
+let gsiPrompted = false;
 
 interface Props {
   redirectTo?: string;
@@ -32,6 +40,8 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
   const { openModal } = useAuthModal();
   const { user } = useUser();
   const pathname = usePathname();
+  // initialize() is called once, so its callback forwards to the latest handler.
+  const credentialHandlerRef = useRef<((response: { credential: string }) => void) | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -119,22 +129,26 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
       }
     };
 
+    credentialHandlerRef.current = handleCredential;
+
     const init = () => {
       if (!window.google?.accounts?.id) return;
 
-      window.google.accounts.id.initialize({
-        client_id: clientId,
-        callback: handleCredential,
-        auto_select: true,
-        cancel_on_tap_outside: false,
-      });
-
-      if (!promptDisabled) {
-        window.google.accounts.id.prompt((notification) => {
-          if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-            // silently ignore
-          }
+      if (!gsiInitialized) {
+        gsiInitialized = true;
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: (response: { credential: string }) => credentialHandlerRef.current?.(response),
+          auto_select: true,
+          cancel_on_tap_outside: false,
         });
+      }
+
+      // No moment listener: the old one ignored every notification, and the status
+      // methods it used (isNotDisplayed / isSkippedMoment) are deprecated under FedCM.
+      if (!promptDisabled && !gsiPrompted) {
+        gsiPrompted = true;
+        window.google.accounts.id.prompt();
       }
     };
 
@@ -155,11 +169,7 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
     script.defer = true;
     script.onload = init;
     document.head.appendChild(script);
-
-    return () => {
-      window.google?.accounts?.id?.cancel?.();
-    };
-  }, [openModal, user, pathname]);
+  }, [openModal, user, pathname, onSuccess, redirectTo, promptDisabled]);
 
   return null;
 }

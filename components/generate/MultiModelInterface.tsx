@@ -26,10 +26,16 @@ import {
   ChevronDown,
   ThumbsUp,
   ThumbsDown,
+  ImagePlus,
 } from "lucide-react";
 import { surprisePromptsData } from "./surprisePromptsData";
 import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import { ModelDropdown } from "./ModelDropdown";
+import {
+  IMAGE_REQUIRED_ERROR,
+  getImageInputMode,
+  requiresImageInput,
+} from "./imageInputRequirement";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
 import FullScreenImageEditor from "@/components/ImageWithAspectRatio";
 import ImageFullScreenViewer from "@/components/ImageFullScreenViewer";
@@ -96,6 +102,37 @@ export interface ChatTurn {
   >;
   timestamp: number;
 }
+
+// Small marker on a model chip: amber while the model needs an image that
+// hasn't been attached yet, muted once satisfied / when the image is optional.
+const ImageInputBadge = ({
+  model,
+  hasImage,
+}: {
+  model: Model;
+  hasImage: boolean;
+}) => {
+  const mode = getImageInputMode(model);
+  if (mode === "none") return null;
+  const missing = mode === "required" && !hasImage;
+  return (
+    <span
+      title={
+        mode === "optional"
+          ? "Image input optional"
+          : hasImage
+            ? "Image input required (attached)"
+            : "Image input required — upload an image or this model will be skipped"
+      }
+      className={cn(
+        "flex items-center shrink-0",
+        missing ? "text-amber-500" : "text-muted-foreground",
+      )}
+    >
+      <ImageIcon className="w-3 h-3" />
+    </span>
+  );
+};
 
 const MultiModelInterface = () => {
   const [models, setModels] = useState<Model[]>([]);
@@ -235,6 +272,21 @@ const MultiModelInterface = () => {
   const receivedSuccessfulModelsRef = useRef<
     { modelId: string }[]
   >([]);
+  // Async models (currently Kie image) are not finished when the SSE stream
+  // sends "complete" — they return a task id and are polled separately. Showing
+  // the "N coins deducted" toast on "complete" therefore fired while other
+  // tiles still read "CREATING IMAGE…". Count the outstanding polls, and if any
+  // are still running when "complete" arrives, hold the toast until the last
+  // one settles.
+  const pendingAsyncPollsRef = useRef<number>(0);
+  const deferredSummaryToastRef = useRef<(() => void) | null>(null);
+
+  const flushDeferredSummaryToast = () => {
+    if (pendingAsyncPollsRef.current > 0) return;
+    const show = deferredSummaryToastRef.current;
+    deferredSummaryToastRef.current = null;
+    show?.();
+  };
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -630,6 +682,11 @@ const MultiModelInterface = () => {
     }
     setIsGenerating(false);
 
+    // This handler reports the stop outcome itself, so drop any summary toast
+    // that was waiting on async polls — otherwise both would appear.
+    deferredSummaryToastRef.current = null;
+    pendingAsyncPollsRef.current = 0;
+
     // Snapshot values NOW (synchronously, before any async work)
     // Use refs so we always read the latest value even if React state hasn't re-rendered.
     const balanceBefore = coinBalanceRef.current; // from global store, updated after every gen
@@ -651,14 +708,11 @@ const MultiModelInterface = () => {
         return { ...turn, results: updatedResults };
       });
 
-      // Save the last turn (with cancelled results) to history
-      const latestUpdatedTurn = updated[updated.length - 1];
-      if (latestUpdatedTurn) {
-        saveChatToHistory(latestUpdatedTurn);
-      }
-
       return updated;
     });
+
+    // Save the conversation (with cancelled results) to history
+    void saveChatToHistory();
 
     // Helper to fetch updated user data from backend
     const fetchUpdatedUser = async () => {
@@ -799,6 +853,7 @@ const MultiModelInterface = () => {
           ? "This is taking longer than expected. Check your assets shortly."
           : outcome.error || "Model unavailable";
       applyToTile({ error: message });
+      void saveChatToHistory();
       return;
     }
 
@@ -812,6 +867,9 @@ const MultiModelInterface = () => {
       { modelId },
     ];
     applyToTile({ url, urls });
+    // This model resolved after the stream's `complete` event, which is the
+    // only other place that saves — persist it now or it would never be stored.
+    void saveChatToHistory();
   };
 
   const handleGenerate = async () => {
@@ -832,9 +890,32 @@ const MultiModelInterface = () => {
       return;
     }
 
+    // Models that can't run without an input image are skipped when none is
+    // attached (instead of being sent to the provider to fail), so the models
+    // that CAN run still produce output for the comparison.
+    const skippedModels = base64Image
+      ? []
+      : selectedModels.filter(requiresImageInput);
+    const runnableModels = selectedModels.filter(
+      (m) => !skippedModels.includes(m),
+    );
+    if (runnableModels.length === 0) {
+      const names = skippedModels.map((m) => m.name).join(", ");
+      toast.error(
+        skippedModels.length > 1
+          ? `${names} need an input image. Upload an image to generate.`
+          : `${names} needs an input image. Upload an image to generate.`,
+        {
+          action: { label: "Upload image", onClick: triggerImageUpload },
+          duration: 6000,
+        },
+      );
+      return;
+    }
+
     // Free trial restriction: only models with cost <= 5 are allowed
     if (freeGenerationsRemaining > 0) {
-      const blockedModels = selectedModels.filter((m) => getModelEffectiveCost(m) > 5);
+      const blockedModels = runnableModels.filter((m) => getModelEffectiveCost(m) > 5);
       if (blockedModels.length > 0) {
         const names = blockedModels.map((m) => m.name).join(", ");
         toast.error(
@@ -846,7 +927,10 @@ const MultiModelInterface = () => {
     }
 
     // Check coin balance before starting generation
-    const totalCost = getTotalCost();
+    const totalCost = runnableModels.reduce(
+      (sum, m) => sum + getModelEffectiveCost(m),
+      0,
+    );
     if (
       totalCost > 0 &&
       freeGenerationsRemaining <= 0 &&
@@ -869,6 +953,17 @@ const MultiModelInterface = () => {
     setViewState("results");
     setIsGenerating(true);
 
+    if (skippedModels.length > 0) {
+      toast.info(
+        `${skippedModels.map((m) => m.name).join(", ")} skipped — ${
+          skippedModels.length > 1 ? "they need" : "it needs"
+        } an input image. No coins charged for ${
+          skippedModels.length > 1 ? "them" : "it"
+        }.`,
+        { duration: 5000 },
+      );
+    }
+
     // Create new turn
     const turnId = Date.now().toString();
     const initialResults: Record<
@@ -877,7 +972,9 @@ const MultiModelInterface = () => {
     > = {};
 
     selectedModels.forEach((model) => {
-      initialResults[model.id] = { loading: true, prompt: prompt };
+      initialResults[model.id] = skippedModels.includes(model)
+        ? { loading: false, error: IMAGE_REQUIRED_ERROR, prompt: prompt }
+        : { loading: true, prompt: prompt };
     });
 
     const newTurn: ChatTurn = {
@@ -989,12 +1086,16 @@ const MultiModelInterface = () => {
 
     // Reset received models tracker for this generation
     receivedSuccessfulModelsRef.current = [];
+    // ...and the async-poll bookkeeping, so a previous turn can never leave a
+    // stale count or an unshown summary toast behind.
+    pendingAsyncPollsRef.current = 0;
+    deferredSummaryToastRef.current = null;
 
     try {
       // Create abort controller for this generation
       abortControllerRef.current = new AbortController();
 
-      const modelIds = selectedModels.map((model) => model.id);
+      const modelIds = runnableModels.map((model) => model.id);
       const formObject = {
         image: currentBase64 || "",
         prompt: currentPrompt || "",
@@ -1162,6 +1263,7 @@ const MultiModelInterface = () => {
                 // since other models' results are still arriving on it.
                 const { modelId, predictionId } = data.data || {};
                 if (modelId && predictionId) {
+                  pendingAsyncPollsRef.current += 1;
                   void pollArenaModel(turnId, modelId, predictionId);
                 }
               } else if (data.type === "complete") {
@@ -1174,20 +1276,26 @@ const MultiModelInterface = () => {
                   setFreeGenerationsRemaining(freeGensRemaining);
                 }
 
-                // Show appropriate toast message
-                if (usedFreeGeneration) {
-                  if ((freeGensRemaining ?? 0) === 0) {
-                    toast.success(
-                      "You have used all 2 free generations. Future generations will use coins.",
-                    );
-                  } else {
-                    toast.success(
-                      `Free generation used! ${freeGensRemaining} free generation${
-                        freeGensRemaining === 1 ? "" : "s"
-                      } remaining.`,
-                    );
+                // Build the summary toast, then show it only once every model
+                // has settled. Async models are still polling at this point, so
+                // firing now would report the cost while tiles still say
+                // "CREATING IMAGE…".
+                const showSummaryToast = () => {
+                  if (usedFreeGeneration) {
+                    if ((freeGensRemaining ?? 0) === 0) {
+                      toast.success(
+                        "You have used all 2 free generations. Future generations will use coins.",
+                      );
+                    } else {
+                      toast.success(
+                        `Free generation used! ${freeGensRemaining} free generation${
+                          freeGensRemaining === 1 ? "" : "s"
+                        } remaining.`,
+                      );
+                    }
+                    return;
                   }
-                } else {
+
                   const successfulCount = summary?.successful || 0;
                   const failedCount = summary?.failed || 0;
                   const actualCost = summary?.actualCost || 0;
@@ -1207,17 +1315,10 @@ const MultiModelInterface = () => {
                   }
                 }
 
-                // Save chat to history after successful generation
-                // Use setChatHistory callback to get the latest state
-                setChatHistory((currentHistory) => {
-                  const latestTurn = currentHistory[currentHistory.length - 1];
-                  if (latestTurn) {
-                    saveChatToHistory(latestTurn);
-                  } else {
-                    console.warn("⚠️ No chat turn found to save");
-                  }
-                  return currentHistory;
-                });
+                // Save what has arrived so far. Async (polled) models are still
+                // loading here — each one triggers its own save when it resolves
+                // (see pollArenaModel), and the last save holds everything.
+                void saveChatToHistory();
 
                 // Deduction is now handled SERVER-SIDE in /api/runMultipleModels
                 // (it charges for exactly the models that produced a result for
@@ -1269,190 +1370,161 @@ const MultiModelInterface = () => {
     }
   };
 
-  // Save chat to MultiGenChats collection (conversational mode)
-  const saveChatToHistory = async (chatTurn: ChatTurn) => {
-    // Prevent concurrent saves
-    if (isSavingRef.current) {
+  // ── Persisting the arena conversation ──────────────────────────────────────
+  // Every save writes the COMPLETE conversation (all turns) — the backend
+  // replaces `messages` wholesale, so this is idempotent and safe to repeat.
+  // That matters because results arrive at different times: fast models land
+  // before the stream's `complete` event, slow async (Kie) models resolve later
+  // via polling. Each of those moments triggers a save, and the last one wins
+  // with everything included. Saves are serialised (queued, never dropped).
+  const permanentImageUrlsRef = useRef<Set<string>>(new Set()); // already in our storage
+  const uploadedImageCacheRef = useRef<Map<string, string>>(new Map()); // temp url → permanent url
+  const savePendingRef = useRef<boolean>(false);
+
+  // Returns a durable URL for a generated image, uploading it at most once.
+  const toPermanentImageUrl = async (url: string): Promise<string> => {
+    if (permanentImageUrlsRef.current.has(url)) return url;
+    const cached = uploadedImageCacheRef.current.get(url);
+    if (cached) return cached;
+    const permanent = await downloadAndUploadImage(url);
+    uploadedImageCacheRef.current.set(url, permanent);
+    permanentImageUrlsRef.current.add(permanent);
+    return permanent;
+  };
+
+  // Converts a turn's input image (data URL or http URL) to a stored URL.
+  const toStoredInputImageUrl = async (image: string): Promise<string | undefined> => {
+    if (image.startsWith("http")) return image;
+    const cached = uploadedImageCacheRef.current.get(image);
+    if (cached) return cached;
+    try {
+      const base64Data = image.split(",")[1];
+      if (!base64Data) throw new Error("Invalid base64 image format");
+      const mimeType = image.match(/data:([^;]+);/)?.[1] || "image/png";
+      const byteCharacters = atob(base64Data);
+      const byteArray = new Uint8Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteArray[i] = byteCharacters.charCodeAt(i);
+      }
+      const blob = new Blob([byteArray], { type: mimeType });
+      const formData = new FormData();
+      formData.append("file", blob, `input-image-${Date.now()}.${mimeType.split("/")[1] || "png"}`);
+      formData.append("alt", "Input image for generation");
+      const uploadResponse = await axios.post(
+        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media`,
+        formData,
+        { withCredentials: true, headers: { "Content-Type": "multipart/form-data" } },
+      );
+      const stored = uploadResponse.data?.doc?.url as string | undefined;
+      if (stored) {
+        uploadedImageCacheRef.current.set(image, stored);
+        permanentImageUrlsRef.current.add(stored);
+      }
+      return stored;
+    } catch (uploadError) {
+      console.error("❌ Failed to process input image:", uploadError);
+      return undefined; // continue without the input image
+    }
+  };
+
+  const buildChatMessages = async (history: ChatTurn[]): Promise<any[]> => {
+    const messages: any[] = [];
+    const nameFor = (modelId: string): string =>
+      models.find((m) => m.id === modelId)?.name ||
+      selectedModels.find((m) => m.id === modelId)?.name ||
+      (modelId.startsWith("model-") ? modelId.slice("model-".length) : "Unknown Model");
+
+    for (const turn of history) {
+      const inputImageUrl = turn.base64Image
+        ? await toStoredInputImageUrl(turn.base64Image)
+        : undefined;
+      messages.push({
+        role: "user",
+        content: turn.prompt,
+        type: "text",
+        timestamp: turn.timestamp,
+        inputImageUrl,
+      });
+
+      // Keep the user's model order: currently selected models first, then any others.
+      const orderedIds = [
+        ...selectedModels.map((m) => m.id).filter((id) => id in turn.results),
+        ...Object.keys(turn.results).filter(
+          (id) => !selectedModels.some((m) => m.id === id),
+        ),
+      ];
+
+      const assistant = await Promise.all(
+        orderedIds.map(async (modelId) => {
+          const result = turn.results[modelId];
+          // Still generating — a later save will include it once it resolves.
+          if (!result || result.loading) return null;
+          const base = {
+            role: "assistant",
+            modelName: nameFor(modelId),
+            timestamp: turn.timestamp,
+            ...(result.feedback ? { feedback: result.feedback } : {}),
+          };
+          if (result.url) {
+            const permanentUrl = await toPermanentImageUrl(result.url);
+            return permanentUrl
+              ? { ...base, content: permanentUrl, type: "image" }
+              : { ...base, content: "Failed to save generated image", type: "text" };
+          }
+          if (result.error) {
+            return { ...base, content: result.error, type: "text" };
+          }
+          return null;
+        }),
+      );
+      assistant.forEach((m) => m && messages.push(m));
+    }
+    return messages;
+  };
+
+  const persistChatSnapshot = async () => {
+    const chatId = currentChatIdRef.current;
+    if (!chatId) {
+      console.warn("⚠️ No chat ID found - chat should have been created before generation");
       return;
     }
+    // Let any just-issued setChatHistory commit so the ref holds the latest state.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const history = chatHistoryRef.current;
+    if (history.length === 0) return;
 
+    const messages = await buildChatMessages(history);
+    await axios.patch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/${chatId}`,
+      {
+        messages,
+        // Persist the user's selected model order
+        model: selectedModels.map((m) => m.name).join(", "),
+      },
+      { withCredentials: true },
+    );
+  };
+
+  // Save the whole conversation. If a save is already running, queue exactly one
+  // follow-up (it re-reads the latest state) rather than dropping the request.
+  const saveChatToHistory = async () => {
+    if (isSavingRef.current) {
+      savePendingRef.current = true;
+      return;
+    }
+    isSavingRef.current = true;
     try {
-      isSavingRef.current = true;
-
-      // Upload input image to storage if present
-      let inputImageUrl: string | undefined = undefined;
-      if (chatTurn.base64Image) {
+      do {
+        savePendingRef.current = false;
         try {
-          // Check if it's already a URL (starts with http)
-          if (chatTurn.base64Image.startsWith("http")) {
-            // It's already a URL, use it directly
-            inputImageUrl = chatTurn.base64Image;
-          } else {
-            // It's base64, need to upload
-
-            // Convert base64 to Blob
-            const base64Data = chatTurn.base64Image.split(",")[1];
-            if (!base64Data) {
-              throw new Error(
-                "Invalid base64 image format - no comma separator found",
-              );
-            }
-
-            const mimeType =
-              chatTurn.base64Image.match(/data:([^;]+);/)?.[1] || "image/png";
-            const byteCharacters = atob(base64Data);
-            const byteNumbers = new Array(byteCharacters.length);
-            for (let i = 0; i < byteCharacters.length; i++) {
-              byteNumbers[i] = byteCharacters.charCodeAt(i);
-            }
-            const byteArray = new Uint8Array(byteNumbers);
-            const blob = new Blob([byteArray], { type: mimeType });
-
-            // Create FormData
-            const formData = new FormData();
-            const extension = mimeType.split("/")[1] || "png";
-            const filename = `input-image-${Date.now()}.${extension}`;
-            formData.append("file", blob, filename);
-            formData.append("alt", "Input image for generation");
-
-            // Upload to media endpoint
-            const uploadResponse = await axios.post(
-              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media`,
-              formData,
-              {
-                withCredentials: true,
-                headers: {
-                  "Content-Type": "multipart/form-data",
-                },
-              },
-            );
-
-            if (uploadResponse.data?.doc?.url) {
-              inputImageUrl = uploadResponse.data.doc.url;
-            } else {
-              console.error(
-                "❌ Upload response missing URL:",
-                uploadResponse.data,
-              );
-            }
-          }
-        } catch (uploadError: any) {
-          console.error("❌ Failed to process input image:", uploadError);
-          console.error("Upload error response:", uploadError.response?.data);
-          console.error("Upload error message:", uploadError.message);
-          // Continue without input image if upload fails
+          await persistChatSnapshot();
+        } catch (error: any) {
+          console.error("❌ Failed to save chat to history:", error);
+          console.error("Error response:", error.response?.data);
+          console.error("Chat ID:", currentChatIdRef.current);
+          toast.error("Failed to save chat to history");
         }
-      } else {
-      }
-
-      // Build new messages for this turn
-      // ALWAYS include user message + assistant messages for each turn
-      // Backend will append these to existing messages
-      const newMessages: any[] = [];
-
-      // 1. Add user message for this turn
-      newMessages.push({
-        role: "user",
-        content: chatTurn.prompt,
-        type: "text",
-        timestamp: chatTurn.timestamp,
-        inputImageUrl: inputImageUrl,
-      });
-
-      // 2. Add assistant messages for each model result
-      // We need to ensure messages are added in the SAME ORDER as selectedModels
-      // previously, errors were added first (sync) and images later (async), messing up the order
-
-      const modelMessages: Record<string, any> = {};
-      const uploadPromises: Promise<void>[] = [];
-
-      Object.entries(chatTurn.results).forEach(([modelId, result]) => {
-        const model = selectedModels.find((m) => m.id === modelId);
-
-        if (result.url) {
-          // Upload image in background
-          const uploadPromise = downloadAndUploadImage(result.url)
-            .then((permanentUrl) => {
-              modelMessages[modelId] = {
-                role: "assistant",
-                content: permanentUrl || "", // Use permanent URL
-                type: "image",
-                modelName: model?.name || "Unknown Model",
-                timestamp: Date.now(),
-              };
-            })
-            .catch((err) => {
-              console.error(`Failed to upload image for ${modelId}`, err);
-              // Fallback to error message if upload fails
-              modelMessages[modelId] = {
-                role: "assistant",
-                content: "Failed to save generated image",
-                type: "text",
-                modelName: model?.name || "Unknown Model",
-                timestamp: Date.now(),
-              };
-            });
-
-          uploadPromises.push(uploadPromise);
-        } else if (result.error) {
-          // Add error messages to map
-          modelMessages[modelId] = {
-            role: "assistant",
-            content: result.error,
-            type: "text",
-            modelName: model?.name || "Unknown Model",
-            timestamp: Date.now(),
-          };
-        }
-      });
-
-      // Wait for all image uploads to complete
-      if (uploadPromises.length > 0) {
-        await Promise.all(uploadPromises);
-      }
-
-      // Now append messages in the correct order (matching selectedModels)
-      // This ensures that when we load the chat later, the models appear in the correct order
-      selectedModels.forEach((model) => {
-        if (modelMessages[model.id]) {
-          newMessages.push(modelMessages[model.id]);
-        }
-      });
-
-      // Also check for any results from models that might not be in selectedModels anymore (rare edge case)
-      // or if we missed any from chatTurn.results
-      Object.keys(chatTurn.results).forEach((modelId) => {
-        const model = selectedModels.find((m) => m.id === modelId);
-        if (!model && modelMessages[modelId]) {
-          newMessages.push(modelMessages[modelId]);
-        }
-      });
-
-      // Use ref for synchronous access to chat ID
-      if (currentChatIdRef.current) {
-        // Append to existing chat
-        const response = await axios.patch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/${currentChatIdRef.current}`,
-          {
-            messages: newMessages,
-            // Save the current selected models order to persist User's specific arrangement
-            model: selectedModels.map((m) => m.name).join(", "),
-          },
-          { withCredentials: true },
-        );
-      } else {
-        console.warn(
-          "⚠️ No chat ID found - chat should have been created before generation",
-        );
-      }
-    } catch (error: any) {
-      console.error("❌ Failed to save chat to history:", error);
-      console.error("Error response:", error.response?.data);
-      console.error("Error status:", error.response?.status);
-      console.error("Error message:", error.message);
-      console.error("Chat ID:", currentChatIdRef.current);
-      console.error("Turn being saved:", chatTurn);
-      toast.error("Failed to save chat to history");
+      } while (savePendingRef.current);
     } finally {
       isSavingRef.current = false;
     }
@@ -1807,6 +1879,14 @@ const MultiModelInterface = () => {
           reconstructedHistory.push(currentTurn as ChatTurn);
         }
 
+        // These images are already in permanent storage — don't re-upload them
+        // when the conversation is saved again.
+        chatData.messages.forEach((msg: any) => {
+          if (msg.role === "assistant" && msg.type === "image" && msg.content) {
+            permanentImageUrlsRef.current.add(msg.content);
+          }
+        });
+
         setChatHistory(reconstructedHistory);
         setViewState("results");
         // Set the current chat ID so future generations append to this chat
@@ -1953,8 +2033,8 @@ const MultiModelInterface = () => {
   return (
     <div
       className={cn(
-        "h-screen max-h-screen flex flex-col w-full bg-background text-foreground relative transition-all duration-300",
-        isHistorySidebarOpen && "lg:ml-[192px] lg:w-[calc(100%-160px)]",
+        "h-full flex flex-col w-full bg-background text-foreground relative transition-all duration-300",
+        isHistorySidebarOpen && "lg:ml-[225px] lg:w-[calc(100%-225px)]",
       )}
     >
       {/* Main Content Area */}
@@ -2099,6 +2179,11 @@ const MultiModelInterface = () => {
                           {model.name}
                         </button>
                       )}
+
+                      <ImageInputBadge
+                        model={model}
+                        hasImage={!!base64Image}
+                      />
 
                       {/* Settings Icon - Always show, but disabled if no settings */}
                       <Popover
@@ -2773,6 +2858,11 @@ const MultiModelInterface = () => {
                           </button>
                         )}
 
+                        <ImageInputBadge
+                          model={model}
+                          hasImage={!!base64Image}
+                        />
+
                         {/* Settings Icon - Always show, but disabled if no settings */}
                         <Popover
                           open={hasSettings && settingsPopoverOpen === model.id}
@@ -3300,7 +3390,33 @@ const MultiModelInterface = () => {
                               </div>
                             ) : result.error ? (
                               <div className="flex flex-col items-center justify-center h-full gap-3 text-muted-foreground p-6 text-center">
-                                {result.error ===
+                                {result.error === IMAGE_REQUIRED_ERROR ? (
+                                  <>
+                                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                                      <ImagePlus className="w-6 h-6 text-primary" />
+                                    </div>
+                                    <div className="space-y-1">
+                                      <div className="font-semibold text-sm text-foreground">
+                                        Input image required
+                                      </div>
+                                      <div className="text-xs text-muted-foreground max-w-[220px]">
+                                        {model?.name ?? "This model"} needs an
+                                        image to work with. Upload one and
+                                        generate again. No coins were deducted
+                                        for this model.
+                                      </div>
+                                    </div>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={triggerImageUpload}
+                                      className="h-8 text-xs gap-1.5"
+                                    >
+                                      <ImagePlus className="w-3.5 h-3.5" />
+                                      Upload image
+                                    </Button>
+                                  </>
+                                ) : result.error ===
                                 "Generation cancelled by user" ? (
                                   <>
                                     <div className="w-12 h-12 rounded-full bg-muted/20 flex items-center justify-center">
@@ -3339,6 +3455,11 @@ const MultiModelInterface = () => {
                                         Model Unavailable
                                       </div>
                                       <div className="text-xs text-muted-foreground max-w-[200px]">
+                                        {result.error !== "Model unavailable" && (
+                                          <p className="mb-1 line-clamp-3 break-words">
+                                            {result.error}
+                                          </p>
+                                        )}
                                         This model is currently unavailable. No
                                         coins were deducted for this model.
                                         Please try again later.

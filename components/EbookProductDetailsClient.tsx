@@ -1,6 +1,6 @@
 "use client";
 // Ebook-only PDP — other categories use the untouched shared template (see isEbook in product/[slug]/page.tsx).
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Star, X, Download, FileText, BookOpen, PenTool, FolderOpen, Calendar, Link2, Package, ShieldCheck } from "lucide-react";
 import { CheckCircleIcon } from "@heroicons/react/outline";
 import Image from "next/image";
@@ -248,6 +248,30 @@ function EbookRelatedList({
   isGuest: boolean;
   guestCurrency: GuestCurrency;
 }) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateArrows = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    updateArrows();
+    window.addEventListener("resize", updateArrows);
+    return () => window.removeEventListener("resize", updateArrows);
+  }, [updateArrows, items, loaded]);
+
+  // Scrolls by ~80% of the visible width so the previous last card stays in view as an anchor.
+  const scrollByPage = (dir: 1 | -1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
+  };
+
   if (loaded && items.length === 0) return null;
 
   return (
@@ -264,7 +288,11 @@ function EbookRelatedList({
 
       {/* Card width steps up per breakpoint so a partial card always peeks at the trailing edge. */}
       <div className="relative -mx-4 sm:mx-0">
-        <div className="flex overflow-x-auto gap-3 sm:gap-4 pt-1 pb-4 snap-x snap-mandatory hide-scrollbar px-4 sm:px-0">
+        <div
+          ref={scrollerRef}
+          onScroll={updateArrows}
+          className="flex overflow-x-auto gap-3 sm:gap-4 pt-1 pb-4 snap-x snap-mandatory hide-scrollbar px-4 sm:px-0"
+        >
           {(loaded ? items : Array.from({ length: 5 })).map((item: RelatedProduct | undefined, i) => {
             if (!item) {
               return (
@@ -350,7 +378,31 @@ function EbookRelatedList({
           })}
         </div>
         {/* Fades the trailing edge to reinforce that more cards sit off-screen */}
-        <div className="hidden sm:block pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-background to-transparent" />
+        {canScrollRight && (
+          <div className="hidden sm:block pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-background to-transparent" />
+        )}
+        {/* Arrows sit over the card art (aligned to the cover, not the title/price rows).
+            Hidden on touch widths, where swiping is the natural gesture. */}
+        {canScrollLeft && (
+          <button
+            type="button"
+            onClick={() => scrollByPage(-1)}
+            aria-label="Scroll left"
+            className="hidden sm:flex absolute left-2 top-[35%] -translate-y-1/2 z-10 h-10 w-10 items-center justify-center rounded-full border border-border bg-background/90 text-foreground shadow-lg backdrop-blur transition hover:bg-background hover:scale-105"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+        )}
+        {canScrollRight && (
+          <button
+            type="button"
+            onClick={() => scrollByPage(1)}
+            aria-label="Scroll right"
+            className="hidden sm:flex absolute right-2 top-[35%] -translate-y-1/2 z-10 h-10 w-10 items-center justify-center rounded-full border border-border bg-background/90 text-foreground shadow-lg backdrop-blur transition hover:bg-background hover:scale-105"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        )}
       </div>
     </div>
   );
@@ -1042,6 +1094,7 @@ const EbookProductDetailsClient = ({
                   src={validUrls[0]}
                   alt={product?.name || "Product Image"}
                   fill
+                  sizes="40px"
                   className="object-cover"
                 />
               </div>

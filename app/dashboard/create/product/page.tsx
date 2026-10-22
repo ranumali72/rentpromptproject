@@ -6,6 +6,7 @@ import { sanitizeRichText } from "@/lib/sanitizeHtml";
 import { useRouter, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import TopHeader from "@/components/ui/topheader";
+import { ProductCreateRouteSkeleton } from "@/components/ui/dashboard/routeSkeletons";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { ImageIcon, ChevronLeft, ChevronRight } from "lucide-react";
@@ -349,7 +350,7 @@ export default function MultiStepForm() {
   };
 
   const [step, setStep] = useState(1);
-  const { user: contextUser, isLoadingUser } = useUser();
+  const { user: contextUser, isLoadingUser, refreshUser } = useUser();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -414,14 +415,12 @@ export default function MultiStepForm() {
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          { credentials: "include" },
-        );
-        if (!response.ok) throw new Error("Network response was not ok");
-        const data = await response.json();
-        const currentUserId = data.data.id;
-        setUser(data.data);
+        // Fresh /meapi through the shared UserContext query (on a full page load
+        // this is the request the app already makes, not a second one).
+        const freshUser = await refreshUser();
+        if (!freshUser) throw new Error("Network response was not ok");
+        const currentUserId = freshUser.id;
+        setUser(freshUser);
 
         // Security check: If there's a stored draft belonging to a DIFFERENT user, purge it to prevent cross-account data leaking.
         const savedData = getStoredFormData();
@@ -478,7 +477,6 @@ export default function MultiStepForm() {
             `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/product-detail/${id}`,
             {
               method: "GET",
-              headers: { "Content-Type": "application/json" },
               credentials: "include",
             },
           );
@@ -713,7 +711,9 @@ export default function MultiStepForm() {
     if (step > 1) setStep((prev) => prev - 1);
   };
 
-  if (!isClient) return null;
+  // Before hydration (and in the server HTML) show the step-1 layout as a
+  // skeleton rather than an empty page.
+  if (!isClient) return <ProductCreateRouteSkeleton />;
 
   if (isLoadingUser) {
     return (

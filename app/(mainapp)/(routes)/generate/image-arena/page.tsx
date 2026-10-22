@@ -13,7 +13,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com"
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await fetchSeoData("image-arena");
 
-  const fallbackTitle = "Image Arena — Compare AI Image Models | RentPrompts";
+  const fallbackTitle = "Image Arena — Compare AI Image Models";
   const fallbackDescription =
     "Compare image generations from top AI models side-by-side on RentPrompts — run the same prompt across models and vote for the best result.";
   const fallbackImage =
@@ -91,8 +91,8 @@ export default function ImageArenaPage() {
       <h1 className="sr-only">
         Image Arena — Compare AI Image Models on RentPrompts
       </h1>
-      <div className="fixed inset-0 z-40 bg-background">
-        <Container>
+      <div className="fixed inset-x-0 bottom-0 top-[var(--rp-announcement-h,0px)] z-40 bg-background">
+        <Container className="h-full">
           <MultiModelInterface />
         </Container>
       </div>

@@ -4,8 +4,9 @@ export const dynamic = "force-dynamic";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import TopHeader from "@/components/ui/topheader";
+import { AiAppResultSkeletonBody } from "@/components/ui/dashboard/routeSkeletons";
 import { useUser } from "@/app/context/UserContext";
-import { CheckCircle2, XCircle, Clock, FileText, AlertCircle, Lightbulb, Eye, Pencil, LayoutList, Sparkles } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, FileText, AlertCircle, Lightbulb, Eye, Pencil, LayoutList, Sparkles, LifeBuoy } from "lucide-react";
 
 const BACKEND = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL;
 
@@ -40,21 +41,7 @@ function AiAppResultClient() {
     return (
       <>
         <TopHeader user={user} title="Review" />
-        <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] py-6 px-4">
-          <div className="w-full max-w-2xl space-y-5 bg-white/[0.02] border border-white/10 p-6 rounded-2xl">
-            <div className="flex flex-col items-center gap-3">
-              <div className="w-16 h-16 rounded-full bg-white/5 animate-pulse" />
-              <div className="h-6 w-48 bg-white/5 rounded-lg animate-pulse" />
-              <div className="h-4 w-64 bg-white/5 rounded-lg animate-pulse" />
-            </div>
-            <div className="h-28 w-full bg-white/5 rounded-xl animate-pulse" />
-            <div className="h-16 w-full bg-white/5 rounded-xl animate-pulse" />
-            <div className="flex gap-3">
-              <div className="h-11 flex-1 bg-white/5 rounded-xl animate-pulse" />
-              <div className="h-11 flex-1 bg-white/5 rounded-xl animate-pulse" />
-            </div>
-          </div>
-        </div>
+        <AiAppResultSkeletonBody />
       </>
     );
   }
@@ -218,6 +205,13 @@ function AiAppResultClient() {
                 >
                   <LayoutList size={16} />
                   My Apps
+                </button>
+                <button
+                  onClick={() => router.push("/contact-us")}
+                  className="flex-1 flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 hover:text-white font-semibold py-3 px-5 rounded-xl transition-all duration-200"
+                >
+                  <LifeBuoy size={16} />
+                  Contact Support
                 </button>
               </div>
             </div>

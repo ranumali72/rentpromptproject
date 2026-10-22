@@ -1,12 +1,16 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import dynamic from "next/dynamic";
 import HeaderItems from "@/components/main/header/headeritems";
 import FooterItems from "@/components/main/header/footeritems";
 import { SidebarComponent } from "./sidebar";
 import { BackgroundGenerationBanner } from "@/components/ui/BackgroundGenerationBanner";
 import { cn } from "@/lib/utils";
 import { isFullViewportRoute } from "@/lib/fullViewportRoutes";
+
+// Browser-only (it reads localStorage), and kept out of the first-load bundle.
+const SiteAnnouncements = dynamic(() => import("@/components/announcements/SiteAnnouncements"), { ssr: false });
 
 export default function LayoutWrapper({
   children,
@@ -46,6 +50,10 @@ export default function LayoutWrapper({
         fullViewport ? "h-[100dvh] overflow-hidden" : "min-h-screen",
       )}
     >
+      {/* Admin-managed announcement bar (fixed) + its in-flow spacer, and any pop-up. Sits
+          above the header, which offsets itself by --rp-announcement-h. */}
+      <SiteAnnouncements />
+
       {/* Header */}
       {!useBareLayout && (
         <div className="sticky top-0 z-[100]">
@@ -78,10 +86,13 @@ export default function LayoutWrapper({
               : "min-h-[100dvh]",
           )}
         >
+          {/* One screen of minimum height keeps the homepage footer (FooterItems, below)
+              out of the first screen while the page is still loading — the same job
+              PageFrame does for the main-app footer. */}
           <main
             className={cn(
               "flex-1 w-full",
-              fullViewport && "min-h-0 flex flex-col",
+              fullViewport ? "min-h-0 flex flex-col" : "min-h-[100dvh]",
             )}
           >
             {children}

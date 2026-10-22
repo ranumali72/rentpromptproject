@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Loader from "@/components/Loader";
 
 export const metadata: Metadata = {
-  title: "Bounty Program Terms & Conditions | RentPrompts",
+  title: "Bounty Program Terms & Conditions",
   description:
     "How RentPrompts bounties work: progressive escrow, how reward milestones are sized and funded, milestone-by-milestone payouts, what a creator can change after approval, revision limits, and how payment disputes are escalated and resolved by admins.",
   alternates: { canonical: "/bountytandc" },
   openGraph: {
-    title: "Bounty Program Terms & Conditions | RentPrompts",
+    title: "Bounty Program Terms & Conditions",
     description:
       "Escrow, milestone-by-milestone payouts, and dispute resolution rules for the RentPrompts Bounty Program.",
     url: "/bountytandc",
@@ -20,7 +19,6 @@ const LAST_UPDATED = "4 August 2026";
 const page = () => {
   return (
     <>
-      <Loader />
       <div className="p-4 md:py-8 md:mt-10">
         <div className="max-w-4xl mx-auto py-6">
           <h1 className="text-2xl md:text-3xl font-bold mb-2">

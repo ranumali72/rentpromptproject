@@ -22,7 +22,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { Message } from "ai";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { useParams, useSearchParams } from "next/navigation";
 import Image from "next/image";
@@ -256,31 +255,40 @@ export function ChatLayout({
 
   return (
 <ResizablePanelGroup
-  direction="horizontal"
-  onLayout={(sizes: number[]) => {
-    document.cookie = `react-resizable-panels:layout=${JSON.stringify(sizes)}`;
+  orientation="horizontal"
+  onLayoutChange={(layout) => {
+    document.cookie = `react-resizable-panels:layout=${JSON.stringify(Object.values(layout))}`;
   }}
-  className="h-full max-h-[660px] rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] items-stretch  md:mt-16"
+  className={cn(
+    "h-full max-h-[660px] rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] items-stretch  md:mt-16",
+    // react-resizable-panels v4 puts a Panel's className on an inner element, so the
+    // sidebar panel's own layout classes are applied from here (targeting its id).
+    isCollapsed
+      ? "[&>#chat-sidebar]:min-w-[50px] md:[&>#chat-sidebar]:min-w-[70px] [&>#chat-sidebar]:transition-all [&>#chat-sidebar]:duration-300 [&>#chat-sidebar]:ease-in-out"
+      : "max-lg:[&>#chat-sidebar]:!hidden [&>#chat-sidebar]:min-w-[25%]"
+  )}
 >
   <ResizablePanel
-    defaultSize={defaultLayout[0]}
-    collapsedSize={navCollapsedSize}
+    id="chat-sidebar"
+    defaultSize={`${defaultLayout[0]}%`}
+    collapsedSize={navCollapsedSize === undefined ? undefined : `${navCollapsedSize}%`}
     collapsible={true}
-    minSize={isMobile ? 0 : 12}
-    maxSize={isMobile ? 0 : 16}
-    onCollapse={() => {
-      setIsCollapsed(true);
-      document.cookie = `react-resizable-panels:collapsed=${JSON.stringify(true)}`;
+    minSize={isMobile ? "0%" : "12%"}
+    maxSize={isMobile ? "0%" : "16%"}
+    onResize={(size, _id, prevSize) => {
+      // v4 has no onCollapse/onExpand; emulate v2's (which also fired on mount)
+      const collapsedAt = navCollapsedSize ?? 0;
+      const isNowCollapsed = Math.abs(size.asPercentage - collapsedAt) < 0.001;
+      const wasCollapsed =
+        prevSize === undefined ? undefined : Math.abs(prevSize.asPercentage - collapsedAt) < 0.001;
+      if (isNowCollapsed && wasCollapsed !== true) {
+        setIsCollapsed(true);
+        document.cookie = `react-resizable-panels:collapsed=${JSON.stringify(true)}`;
+      } else if (!isNowCollapsed && wasCollapsed !== false) {
+        setIsCollapsed(false);
+        document.cookie = `react-resizable-panels:collapsed=${JSON.stringify(false)}`;
+      }
     }}
-    onExpand={() => {
-      setIsCollapsed(false);
-      document.cookie = `react-resizable-panels:collapsed=${JSON.stringify(false)}`;
-    }}
-    className={cn(
-      isCollapsed
-        ? "min-w-[50px] md:min-w-[70px] transition-all duration-300 ease-in-out"
-        : "hidden lg:block min-w-[25%]"
-    )}
   >
     <div className="relative justify-between group bg-[hsl(var(--card))] dark:bg-card/40 flex flex-col h-full gap-4 p-2 w-full">
       <div className="flex flex-col justify-between p-2 max-h-fit">
@@ -370,7 +378,7 @@ export function ChatLayout({
     </div>
   </ResizablePanel>
 
-  <ResizablePanel className="h-full w-full flex justify-center" defaultSize={defaultLayout[1]}>
+  <ResizablePanel className="h-full w-full flex justify-center" defaultSize={`${defaultLayout[1]}%`}>
     <Chat
       chatId={chatId}
       generateType={generateType}

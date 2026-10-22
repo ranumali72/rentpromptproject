@@ -21,7 +21,7 @@ import {
 import { Wallet, ArrowRight, Loader2, Search, Calendar, CreditCard, Banknote, Globe } from 'lucide-react'
 import Link from 'next/link'
 import { Skeleton } from "@/components/ui/skeleton"
-import { useAdminPayouts } from '@/app/hooks/use-analytics' // Updated hook
+import { useAdminPayouts, useWindowParams } from '@/app/hooks/use-analytics' // Updated hook
 import { cn } from "@/lib/utils"
 import { motion } from 'framer-motion'
 
@@ -32,6 +32,8 @@ interface AdminPayoutsTableProps {
 
 export const AdminPayoutsTable = ({ isWidget = false, dateRange: externalDateRange }: AdminPayoutsTableProps) => {
     const observerTarget = useRef<HTMLTableRowElement>(null)
+    const windowQ = useWindowParams()
+    const analyticsTz = windowQ.tz // dates are shown in the selected analytics timezone
     const [status, setStatus] = useState('all')
     const [search, setSearch] = useState('')
     const [internalDateRange, setInternalDateRange] = useState('30d') // Default 30d for payouts
@@ -55,7 +57,7 @@ export const AdminPayoutsTable = ({ isWidget = false, dateRange: externalDateRan
         fetchNextPage, 
         hasNextPage, 
         isFetchingNextPage, 
-        isLoading 
+        isPending: isLoading 
     } = useAdminPayouts(isWidget ? 5 : 10, buildQuery()) // 10 per page as requested
 
     // Flatten pages
@@ -105,7 +107,8 @@ export const AdminPayoutsTable = ({ isWidget = false, dateRange: externalDateRan
     }
 
     const formatDate = (dateString: string) => {
-        return new Date(dateString).toLocaleDateString('en-US', {
+        return new Date(dateString).toLocaleString('en-US', {
+            timeZone: analyticsTz,
             year: 'numeric',
             month: 'short',
             day: 'numeric',
@@ -115,6 +118,7 @@ export const AdminPayoutsTable = ({ isWidget = false, dateRange: externalDateRan
     }
     
     const displayPayouts = isWidget ? payouts.slice(0, 5) : payouts
+    const totalPayouts: number | undefined = data?.pages?.[0]?.totalDocs
 
     return (
         <div className="space-y-4">
@@ -125,8 +129,13 @@ export const AdminPayoutsTable = ({ isWidget = false, dateRange: externalDateRan
                         <Wallet className="w-5 h-5 text-orange-500" />
                         {isWidget ? "Recent Payouts" : "Payout Requests"}
                     </h3>
-                    {isWidget && (
-                        <Link href="/dashboard/analytics/admin/view/payouts">
+                    {isWidget && totalPayouts !== undefined && (
+                        <span className="text-xs text-muted-foreground">
+                            Showing {Math.min(5, totalPayouts)} of {totalPayouts.toLocaleString()} in this window
+                        </span>
+                    )}
+                    {isWidget && (totalPayouts === undefined || totalPayouts > 5) && (
+                        <Link href={`/dashboard/analytics/admin/view/payouts?${new URLSearchParams(windowQ as Record<string, string>).toString()}`}>
                             <div className="text-xs text-muted-foreground h-7 hover:text-primary flex items-center cursor-pointer">
                                 View Full List <ArrowRight className="w-3 h-3 ml-1" />
                             </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import * as z from "zod";
+import { z } from "@/lib/validators/zod";
 import { Box,} from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";

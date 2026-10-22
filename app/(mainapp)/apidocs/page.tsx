@@ -7,7 +7,6 @@ import { Check, Copy, Loader2 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { toast } from "sonner";
-import Loader from "@/components/Loader";
 import { CodeBlock, dracula } from "react-code-blocks";
 import { useUser } from "@/app/context/UserContext";
 
@@ -291,7 +290,6 @@ export default function ApiDocsPage() {
 
   return (
     <>
-      <Loader />
       <div className="px-4 py-8 mt-12 md:mt-10">
         <div className="max-w-4xl mx-auto py-6">
           <h1 className="text-4xl font-bold mb-4">API Documentation</h1>

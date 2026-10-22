@@ -4,15 +4,12 @@ function Skeleton({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  // bg-muted-foreground/15, not bg-muted: the active (dark) theme in
-  // globals.css sets --muted to the exact same value as --card and
-  // --background, so bg-muted renders literally invisible on every card —
-  // every skeleton in the app pulses against a color identical to its own
-  // backdrop. muted-foreground at low opacity stays visible regardless of
-  // which of those tokens happens to collide.
+  // `.skeleton` (globals.css): a muted-foreground fill — bg-muted would be invisible, the
+  // dark theme sets --muted to the same value as --card and --background — plus a light
+  // sweep, the one placeholder look used across the app.
   return (
     <div
-      className={cn("animate-pulse rounded-md bg-muted-foreground/15", className)}
+      className={cn("skeleton rounded-md", className)}
       {...props}
     />
   )

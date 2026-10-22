@@ -1,6 +1,8 @@
 'use client'
 
 import React from 'react'
+import { reloadOnceForChunkError } from '@/lib/chunkReload'
+import { reportFrontendError } from '@/lib/observability/reportFrontendError'
 
 interface Props {
   children: React.ReactNode
@@ -28,26 +30,12 @@ export class GlobalErrorBoundary extends React.Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    // Attempt to post the error to the backend
-    try {
-      const url = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3002'
-      const route = typeof window !== 'undefined' ? window.location.pathname : '/web-unknown'
-      
-      // We don't block the UI thread waiting for this to finish
-      fetch(`${url}/api/observability/ingest-frontend-error`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          message: error.message,
-          stack: error.stack || errorInfo.componentStack,
-          route,
-        }),
-      }).catch(console.error)
-    } catch {
-      // Must never throw inside the error boundary catch block
-    }
+    // Stale deploy (old page asking for a chunk that no longer exists): reload once into the
+    // new build instead of showing the crash screen — and don't report it as a crash.
+    if (reloadOnceForChunkError(error)) return
+
+    // Shared reporter: deduped, chunk errors skipped, fire-and-forget, never throws.
+    reportFrontendError(error, { fallbackStack: errorInfo.componentStack ?? undefined })
   }
 
   render() {

@@ -528,7 +528,6 @@ export default function CreateBountyForm() {
   // Hoist with safe defaults so every hook below has stable references on every render
   // The actual guard (return null) comes AFTER all hooks to satisfy React's rules of hooks
   const user = userContext?.user ?? null
-  const setUser = userContext?.setUser
   const isLoadingUser = userContext?.isLoadingUser ?? true // true = still loading → prevents premature openModal
   const { topUp: topUpJoules, isProcessing: isTopUpProcessing } = useJouleTopup()
   // Discounted joules can't fund a bounty (they exist for generation/listings/etc.) — the
@@ -697,7 +696,7 @@ export default function CreateBountyForm() {
     if (hasHydratedRef.current) return
     if (id) {
       fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/bounty-detail/${id}`, {
-        method: 'GET', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        method: 'GET', credentials: 'include',
         // Bounded so a stalled connection can't leave the skeleton spinning forever.
         signal: AbortSignal.timeout(15000),
       }).then(r => {
@@ -1018,10 +1017,8 @@ export default function CreateBountyForm() {
       // Balance refresh is a nice-to-have for whatever screen the user lands on next —
       // it must not hold the "Publishing…" spinner (or the redirect) waiting on a second
       // round trip after the bounty write already succeeded or failed.
-      fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include' })
-        .then((userRes) => (userRes.ok ? userRes.json() : null))
-        .then((d) => { if (d) setUser(d.data ?? d) })
-        .catch(() => {})
+      // (fresh /meapi through the shared UserContext query; never rejects)
+      userContext?.refreshUser()
     } catch { toast.error('An error occurred. Please try again.') } finally { setIsLoading(false) }
   }
 
@@ -1805,6 +1802,21 @@ export default function CreateBountyForm() {
                   />
                 </Field>
 
+                {Boolean(id) && formData.phases.some(ph => ph?.status === 'refunded') && (
+                  <div className="col-span-full flex items-start gap-2 min-w-0 max-w-full rounded-xl border border-status-warning/40 bg-status-warning/10 px-3 py-2.5 text-xs text-foreground">
+                    <AlertCircle className="w-4 h-4 text-status-warning flex-shrink-0 mt-0.5" />
+                    {/* WRAP_ANYWHERE: this form sits under an inherited white-space:nowrap, so without the explicit reset this
+                        notice rendered as one endless line and stretched the whole form wider than the screen. */}
+                    <p className="leading-relaxed min-w-0 flex-1" style={WRAP_ANYWHERE}>
+                      {formData.status === 'expired'
+                        ? "Milestone 1's escrow was refunded when this bounty expired. Extending the dates re-opens it and charges milestone 1 plus the platform commission again, so keep enough withdrawable joules in your balance."
+                        : formData.status === 'approved' && !formData.phases.some(ph => ph?.status === 'released')
+                          ? "Milestone 1's escrow was returned to you, so this bounty is closed to applications. Saving it now re-opens it and locks milestone 1 plus the platform commission from your balance again (it needs enough withdrawable joules, and your completion date must not have passed). If you have already accepted an applicant on it, contact support instead."
+                          : 'A milestone on this bounty was refunded, which closes it for good — changing the dates will not reopen applications. Contact support to close or restart it.'}
+                    </p>
+                  </div>
+                )}
+
                 <Field
                   label="Last Date to Apply"
                   required
@@ -2025,7 +2037,7 @@ export default function CreateBountyForm() {
                       </span>
                     </div>
                     <div className="flex items-center justify-between px-4 py-3 text-sm">
-                      <span className="text-muted-foreground">Payment-gateway fee (2%)</span>
+                      <span className="text-muted-foreground">Payment-gateway fee</span>
                       <span className="tabular-nums text-foreground font-medium">
                         ₹{fee.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>

@@ -6,7 +6,7 @@ import React from "react";
 
 
 const CreateBlog = async () => {
-  const nextCookies = cookies();
+  const nextCookies = await cookies();
   const response = await getServerSideUser(nextCookies);
 
   if (response.status === 401) {

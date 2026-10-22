@@ -1,7 +1,9 @@
 import { streamText } from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
+import { toLegacyDataStreamResponse } from "@/lib/ai/legacy-data-stream";
 import { retrieveRelevantChunks } from "@/lib/rag/vector-index";
 import { withObservability } from "@/lib/observability/withObservability";
+import { reportAiUsage } from "@/lib/observability/reportAiUsage";
 
 const openai = createOpenAI({
   apiKey: process.env.OPENAI_KEY || "",
@@ -69,16 +71,43 @@ function buildCmsChunks(cms: any): any[] {
 }
 
 // ── MAIN ROUTE ────────────────────────────────────────────────────────────────
+/** Most recent chat turns sent to the model — keeps long conversations inside the context window. */
+const MAX_HISTORY_MESSAGES = 20;
+
 async function handler(req: Request) {
   try {
-    const body = await req.json();
+    // A malformed body is the client's error, not ours — it used to surface as a 500.
+    let body: any;
+    try {
+      body = await req.json();
+    } catch {
+      return new Response("Invalid JSON body", { status: 400 });
+    }
     const {
       query,
       results: dbResults,
       deviceType = "desktop",
       isLoggedIn = false,
-      messages = [],
-    } = body;
+    } = body ?? {};
+    // Only well-formed chat turns reach the model, and only the recent ones: a non-array
+    // `messages`, a turn without string content, or an ever-growing history (every request
+    // also carries up to 40 DB results + sitemap + CMS context) all made the provider call
+    // throw — each reported as a 500 from this route.
+    const messages: { role: "user" | "assistant"; content: string }[] = (
+      Array.isArray(body?.messages) ? body.messages : []
+    )
+      .map((m: any) => {
+        if (m?.role !== "user" && m?.role !== "assistant") return null;
+        const content =
+          typeof m.content === "string"
+            ? m.content
+            : Array.isArray(m.parts)
+              ? m.parts.filter((p: any) => p?.type === "text" && typeof p.text === "string").map((p: any) => p.text).join("")
+              : "";
+        return content ? { role: m.role, content } : null;
+      })
+      .filter(Boolean)
+      .slice(-MAX_HISTORY_MESSAGES);
 
     const userQuery =
       query ||
@@ -572,20 +601,52 @@ ${sitemap}
 PRE-APPROVED BUTTONS:
 ${suggestedButtonHints || "- No buttons applicable"}`;
 
-    const result = await streamText({
-      model: openai("gpt-4o-mini"),
-      system: systemPrompt,
-      messages,
+    // Telemetry only: one AI-usage record per call, sent after the fact and never awaited.
+    const aiStartedAt = Date.now();
+    let aiReported = false;
+    const recordAiUsage = (p: { ok: boolean; tokensIn?: number; tokensOut?: number; error?: string }) => {
+      if (aiReported) return;
+      aiReported = true;
+      reportAiUsage({ provider: "openai", model: "gpt-4o-mini", feature: "search-agent", durationMs: Date.now() - aiStartedAt, ...p });
+    };
+
+    const result = streamText({
+      // `.chat()`: keep the Chat Completions API (the provider default is now the Responses API).
+      model: openai.chat("gpt-4o-mini"),
+      // System prompt first, then the client's UI messages ({ role, content, parts }) as role + content.
+      // (A system message instead of `system`, so an empty history still works as it did with ai@3,
+      // which also accepted system messages here; `allowSystemInMessages` keeps that without a warning.)
+      messages: [
+        { role: "system", content: systemPrompt },
+        ...messages,
+      ],
+      allowSystemInMessages: true,
       temperature: 0.1,
+      // Errors reach the client / catch below as before; ai@3 did not also log them to the console.
+      // Only addition: record the failure for the Health dashboard.
+      onError: ({ error }: { error: unknown }) => {
+        recordAiUsage({ ok: false, error: error instanceof Error ? error.message : String(error) });
+      },
+      onFinish: (event) => {
+        recordAiUsage({ ok: true, tokensIn: event.totalUsage?.inputTokens, tokensOut: event.totalUsage?.outputTokens });
+      },
     });
 
-    return result.toDataStreamResponse();
+    return await toLegacyDataStreamResponse(result);
   } catch (error: any) {
     console.error("Agent Error:", error);
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    });
+    // A failed call to the model provider (rate limit, quota, outage) is an upstream failure,
+    // not a bug in this route: 502, and no raw provider text to the client.
+    const upstream =
+      typeof error?.statusCode === "number" ||
+      /APICallError|RetryError|AI_/.test(String(error?.name ?? ""));
+    return new Response(
+      JSON.stringify({ error: upstream ? "The assistant is temporarily unavailable. Please try again." : error.message }),
+      {
+        status: upstream ? 502 : 500,
+        headers: { "Content-Type": "application/json" },
+      },
+    );
   }
 }
 

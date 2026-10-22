@@ -60,9 +60,6 @@ export const getMultiGenChats = async (
       `${API_URL}/api/multigen-chats/secure/list${query}`,
       {
         method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
         cache: "no-store",
         credentials: "include",
       },
@@ -87,9 +84,6 @@ export const getMultiGenChatById = async (id: string) => {
     // Use secure endpoint that returns sanitized data (no user object)
     const res = await fetch(`${API_URL}/api/multigen-chats/secure/${id}`, {
       method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
       cache: "no-store",
       credentials: "include",
     });

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Compass, Eye, Flame, Heart, Star } from "lucide-react";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { cn, isVideoUrl } from "@/lib/utils";
 import {
   Tooltip,
   TooltipContent,
@@ -25,6 +25,16 @@ import { useRedirectToSignIn } from "./utils/redirectToSignIn";
 import { useUser } from "@/app/context/UserContext";
 import { setCachedLike, setCachedLikeCount } from "@/hooks/useMyLikes";
 import { formatGuestPrice, GuestCurrency } from "@/lib/utils/guestCurrency";
+
+const DEFAULT_CARD_IMAGE_SIZES =
+  "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw";
+
+// Real card widths in the marketplace grids / reels (inside the 1350px Container):
+// 1 column (or an 80vw reel card) below 640px, 2 columns from 640px, 3 from 768px,
+// 4 from 1280px. The default above asks for a third of the viewport even when four
+// cards share a row, i.e. ~475px of image for a ~320px card at 1440px wide.
+export const MARKETPLACE_CARD_IMAGE_SIZES =
+  "(max-width: 639px) 100vw, (max-width: 767px) 50vw, (max-width: 1279px) 34vw, 25vw";
 
 interface GlobalCardProps {
   // Common fields
@@ -111,6 +121,16 @@ interface GlobalCardProps {
   // Logged-in users / callers that don't pass these keep the Joule display.
   isGuest?: boolean;
   guestCurrency?: GuestCurrency;
+
+  // Disable the on-hover lift/shadow/z-index pop (translate-y + shadow-2xl).
+  // Needed in tight grids (e.g. the home page single-row sections) where the
+  // gap isn't wide enough for the pop to avoid visually overlapping neighbors.
+  disableHoverLift?: boolean;
+
+  // The `sizes` hint for the card image. Defaults to the historical value; grids
+  // that know their real column widths (the marketplace reels) pass a tighter one
+  // so the browser picks a smaller srcset candidate for the same on-screen size.
+  imageSizes?: string;
 }
 interface WorkshopSchedule {
   id: string;
@@ -216,6 +236,8 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   hideInfoIcon = false,
   isGuest = false,
   guestCurrency,
+  disableHoverLift = false,
+  imageSizes = DEFAULT_CARD_IMAGE_SIZES,
 }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isLiked, setIsLiked] = useState(initialIsLiked);
@@ -298,7 +320,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   const validImages =
     imageArray
       ?.map((img: any) =>
-        typeof img === "string" ? img : img?.image?.url || img?.url || img,
+        // An image whose media doc is gone has no url; drop it so the placeholder shows
+        // instead of passing the object itself to <Image src>.
+        typeof img === "string" ? img : img?.image?.url || img?.url || null,
       )
       .filter(Boolean) || [];
 
@@ -445,7 +469,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
   // importing from Next's internal module path.
   const router = useRouter();
   const [hasPrefetchIntent, setHasPrefetchIntent] = useState(false);
-  const hoverIntentTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  const hoverIntentTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     return () => clearTimeout(hoverIntentTimerRef.current);
@@ -587,16 +611,14 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
       <div
         ref={cardRef}
         className={cn(
-          "group relative overflow-hidden rounded-md transition-all duration-200 cursor-pointer will-change-transform w-full max-w-full min-w-0 sm:max-w-none",
+          "group relative overflow-hidden rounded-md transition-all duration-200 cursor-pointer will-change-transform w-full max-w-full min-w-0",
           profilecard || productCard ? "" : "bg-card",
-          // Force mobile constraints
-          "max-w-[calc(100vw-2rem)] sm:max-w-none",
           // Default border for non-featured cards
           !isFeatured && "border-1 ",
           // Featured border styling that matches the featured tag colors
           getFeaturedBorderClass(),
           // Hover expansion effect - reduced scale to prevent overflow
-          isHovered
+          isHovered && !disableHoverLift
             ? "transform:translate -translate-y-[5px] z-10 shadow-2xl"
             : "",
           className,
@@ -742,7 +764,22 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   </div>
                 </TooltipContent>
               </Tooltip>
-              {imageFillMode === "blur" ? (
+              {isVideoUrl(currentImage) ? (
+                // next/image can't render a video file (.webm/.mp4 cover) — play it
+                // like a GIF instead. muted + playsInline are required for autoplay.
+                <video
+                  src={currentImage}
+                  muted
+                  loop
+                  playsInline
+                  autoPlay
+                  preload="metadata"
+                  className={cn(
+                    "absolute inset-0 h-full w-full object-cover",
+                    !fullHeightImage && "rounded-3xl",
+                  )}
+                />
+              ) : imageFillMode === "blur" ? (
                 <>
                   {/* Blurred Background — fills the tile edge-to-edge behind the real image */}
                   <Image
@@ -750,6 +787,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     alt={name}
                     fill
                     className="object-cover blur-xl scale-110 opacity-60"
+                    sizes={imageSizes}
                   />
                   {/* Main Image — products: shown whole (no crop) on top of the
                       blurred backdrop. Every other content type (workshops, AI
@@ -764,7 +802,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                       "z-10",
                       isProduct ? "object-contain" : "object-fill",
                     )}
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    sizes={imageSizes}
                   />
                 </>
               ) : (
@@ -779,7 +817,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     isProduct ? "object-cover" : "object-fill",
                     !fullHeightImage && "rounded-3xl",
                   )}
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  sizes={imageSizes}
                 />
               )}
               {/* Rating and Likes Badge - Show together when both exist, or individually. Hidden for products. */}
@@ -889,11 +927,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                   className={`absolute z-10 flex items-center gap-1 px-4 text-sm font-medium shadow-sm ${
                     showFeaturedBadge && isFeatured
                       ? "top-11 left-2"
-                      : productCard
+                      : productCard || profilecard
                         ? "top-2 left-2"
-                        : profilecard
-                          ? "top-8 left-7 md:top-2 md:left-2"
-                          : "top-4 left-4 sm:top-2 sm:left-2"
+                        : "top-4 left-4 sm:top-2 sm:left-2"
                   }`}
                   variant="secondary"
                 >
@@ -937,7 +973,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                     <>
                       <Badge
                         className={cn(
-                          "py-1.5 border-1 text-sm font-medium shadow-sm",
+                          "py-1.5 border-1 text-sm font-medium shadow-sm whitespace-nowrap",
                           compactPriceBadge ? "p-2" : "px-4",
                         )}
                         variant="secondary"
@@ -945,8 +981,12 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                         {finalPrice === 0 ? (
                           <span className="text-green-200 mr-1">Free</span>
                         ) : isWorkshop || rupee ? (
-                          <span className="inline-flex items-center gap-1 rounded text-sm font-bold text-white">
-                            ₹{finalPrice}
+                          // items-baseline (not items-center): the struck-through
+                          // original is text-xs against a text-sm main price, so
+                          // centring the two boxes left it sitting high. A shared
+                          // baseline lines both figures up.
+                          <span className="inline-flex items-baseline gap-1 rounded text-sm font-bold text-white">
+                            <span>₹{finalPrice}</span>
                             {resolvedDiscountedPrice > 0 &&
                               resolvedDiscountedPrice < resolvedPrice && (
                                 <span className="line-through text-muted-foreground font-normal ml-1 text-xs opacity-70">
@@ -955,7 +995,7 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                               )}
                           </span>
                         ) : isGuest && guestCurrency ? (
-                          <span className="inline-flex justify-center items-center gap-1.5 rounded text-sm font-bold text-white">
+                          <span className="inline-flex justify-center items-baseline gap-1.5 rounded text-sm font-bold text-white">
                             <span>
                               {formatGuestPrice(finalPrice, guestCurrency)}
                             </span>
@@ -1045,9 +1085,9 @@ const GlobalCard: React.FC<GlobalCardProps> = ({
                             {/* <span className="pointer-events-none absolute inset-0 rounded-[var(--radius)] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> */}
                           </Badge>
                         ) : (
-                          <div onClick={(e) => e.stopPropagation()}>
+                          <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
                             <Badge
-                              className="px-2 py-1 text-sm font-semibold shadow-sm rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90"
+                              className="px-2 py-1 text-sm font-semibold whitespace-nowrap shadow-sm rounded-[var(--radius)] bg-primary text-primary-foreground hover:bg-primary/90"
                               variant="default"
                             >
                               <span className="text-ring mr-1">

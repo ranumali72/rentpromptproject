@@ -3,12 +3,7 @@
 import { ExternalLink, Clock } from 'lucide-react'
 import type { RecentErrorRow } from '@/app/hooks/use-health-metrics'
 import { timeAgo } from './timeAgo'
-
-function statusColor(status: number): string {
-  if (status >= 500) return 'text-status-danger'
-  if (status >= 400) return 'text-status-warning'
-  return 'text-muted-foreground'
-}
+import { statusColor } from './format'
 
 export function RecentErrorsList({
   errors,

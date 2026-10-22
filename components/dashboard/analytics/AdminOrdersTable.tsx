@@ -21,7 +21,7 @@ import {
 import { ShoppingCart, ArrowRight, Loader2, Search, Calendar } from 'lucide-react'
 import Link from 'next/link'
 import { Skeleton } from "@/components/ui/skeleton"
-import { useAdminOrders } from '@/app/hooks/use-analytics'
+import { useAdminOrders, useWindowParams } from '@/app/hooks/use-analytics'
 import { cn } from "@/lib/utils"
 import { motion } from 'framer-motion'
 
@@ -32,6 +32,8 @@ interface AdminOrdersTableProps {
 
 export const AdminOrdersTable = ({ isWidget = false, dateRange: externalDateRange }: AdminOrdersTableProps) => {
     const observerTarget = useRef<HTMLTableRowElement>(null)
+    const windowQ = useWindowParams()
+    const analyticsTz = windowQ.tz // dates are shown in the selected analytics timezone
     const [status, setStatus] = useState('all')
     const [search, setSearch] = useState('')
     const [internalDateRange, setInternalDateRange] = useState('7d')
@@ -55,7 +57,7 @@ export const AdminOrdersTable = ({ isWidget = false, dateRange: externalDateRang
         fetchNextPage, 
         hasNextPage, 
         isFetchingNextPage, 
-        isLoading 
+        isPending: isLoading 
     } = useAdminOrders(isWidget ? 5 : 15, buildQuery())
 
     // Flatten pages
@@ -94,7 +96,8 @@ export const AdminOrdersTable = ({ isWidget = false, dateRange: externalDateRang
     }
 
     const formatDate = (dateString: string) => {
-        return new Date(dateString).toLocaleDateString('en-US', {
+        return new Date(dateString).toLocaleString('en-US', {
+            timeZone: analyticsTz,
             year: 'numeric',
             month: 'short',
             day: 'numeric',
@@ -104,6 +107,7 @@ export const AdminOrdersTable = ({ isWidget = false, dateRange: externalDateRang
     }
     
     const displayOrders = isWidget ? orders.slice(0, 5) : orders
+    const totalOrders: number | undefined = data?.pages?.[0]?.totalDocs
 
     return (
         <div className="space-y-4">
@@ -114,8 +118,13 @@ export const AdminOrdersTable = ({ isWidget = false, dateRange: externalDateRang
                         <ShoppingCart className="w-5 h-5 text-green-500" />
                         {isWidget ? "Recent Orders" : "All Platform Orders"}
                     </h3>
-                    {isWidget && (
-                        <Link href="/dashboard/analytics/admin/view/orders">
+                    {isWidget && totalOrders !== undefined && (
+                        <span className="text-xs text-muted-foreground">
+                            Showing {Math.min(5, totalOrders)} of {totalOrders.toLocaleString()} in this window
+                        </span>
+                    )}
+                    {isWidget && (totalOrders === undefined || totalOrders > 5) && (
+                        <Link href={`/dashboard/analytics/admin/view/orders?${new URLSearchParams(windowQ as Record<string, string>).toString()}`}>
                             <div className="text-xs text-muted-foreground h-7 hover:text-primary flex items-center">
                                 View Full List <ArrowRight className="w-3 h-3 ml-1" />
                             </div>

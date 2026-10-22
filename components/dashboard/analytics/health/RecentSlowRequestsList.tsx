@@ -5,10 +5,7 @@ import { ChevronDown, ChevronRight, Clock, Fingerprint } from 'lucide-react'
 import type { RecentSlowRequestRow } from '@/app/hooks/use-health-metrics'
 import { timeAgo } from './timeAgo'
 import { cn } from '@/lib/utils'
-
-function formatMs(ms: number): string {
-  return ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${ms}ms`
-}
+import { formatMs } from './format'
 
 /** One row, click-to-expand for the Total/DB/Node timing breakdown — collapsed by default so a list of 20+ slow requests doesn't open every breakdown at once. */
 function SlowRequestRow({ req, compact }: { req: RecentSlowRequestRow; compact: boolean }) {

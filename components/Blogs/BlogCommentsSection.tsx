@@ -64,7 +64,6 @@ export const BlogCommentsSection = ({ blogId }: BlogCommentsSectionProps) => {
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blog-comments?where[blog][equals]=${blogId}&where[status][equals]=approved&where[parentComment][exists]=false&sort=-createdAt&limit=${COMMENTS_PER_PAGE}&page=${pageNum}&depth=2`,
         {
           method: "GET",
-          headers: { "Content-Type": "application/json" },
           credentials: "include",
         }
       );

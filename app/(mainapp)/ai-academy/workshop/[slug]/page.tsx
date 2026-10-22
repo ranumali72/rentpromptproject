@@ -2,7 +2,6 @@ import { cookies } from "next/headers";
 import { WorkshopViewTracker } from "@/components/WorkshopViewTracker";
 import { notFound, permanentRedirect } from "next/navigation";
 import WorkshopDetail from "@/components/academy/workshop-detail";
-import Loader from "@/components/Loader";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
 import AcademyFooter from "@/components/academy/AcademyFooter";
 import MoreWorkshops from "@/components/academy/MoreWorkshops";
@@ -13,11 +12,12 @@ import { generatePageMetadata } from "@/app/utils/metadataforslug";
 import VideoReelCarousel, { ACADEMY_CAROUSEL } from "@/components/academy/VideoReelCarousel";
 import WorkshopFAQ from "@/components/academy/WorkshopFAQ";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { slug: string };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ slug: string }>;
+  }
+) {
+  const params = await props.params;
   const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public/by-slug/${params?.slug}`;
   const res = await fetch(apiUrl, { cache: "no-store" });
   const data = await res.json();
@@ -29,16 +29,17 @@ export async function generateMetadata({
   });
 }
 
-export default async function WorkshopPage({
-  params,
-}: {
-  params: { slug: string };
-}) {
+export default async function WorkshopPage(
+  props: {
+    params: Promise<{ slug: string }>;
+  }
+) {
+  const params = await props.params;
   try {
     const slug = params.slug;
     const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public/by-slug/${slug}`;
 
-    const res = await fetch(apiUrl, { next: { revalidate: 60 } });
+    const res = await fetch(apiUrl, { next: { revalidate: 15 } });
 
     if (!res.ok) {
       return notFound();
@@ -61,7 +62,6 @@ export default async function WorkshopPage({
         {/* Academy header */}
         <AcademyNavbar />
         {/* Global loader overlay */}
-        <Loader />
 
         {/* Workshop content */}
         <WorkshopDetail initialWorkshop={workshop} params={{ slug }} />

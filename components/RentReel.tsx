@@ -1,18 +1,24 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import axios from "axios";
+import { useQueryClient } from "@tanstack/react-query";
 import { debounce } from "lodash";
 import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Rapp, User } from "@/server/payload-types";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-import GlobalCard from "@/app/card"; // New global card component
+import GlobalCard, { MARKETPLACE_CARD_IMAGE_SIZES } from "@/app/card"; // New global card component
 import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
 import { useUser } from "@/app/context/UserContext";
 import { useGuestCountry } from "@/app/hooks/use-guest-country";
 import { guestCurrencyForCountry } from "@/lib/utils/guestCurrency";
+import {
+  buildRentReelUrl,
+  fetchReelList,
+  getFreshReelList,
+  RENT_REEL_PAGE_SIZE,
+} from "@/components/reelListCache";
 
 interface RentReelProps {
   href?: string;
@@ -45,7 +51,7 @@ const RentReel: React.FC<RentReelProps> = ({
   user,
   rentReelFilterCriteria,
   paginate = false,
-  itemsPerPage = 12,
+  itemsPerPage = RENT_REEL_PAGE_SIZE,
   isProduct = false,
   preserveWrapperSizing = false,
   onDataLoad,
@@ -58,11 +64,37 @@ const RentReel: React.FC<RentReelProps> = ({
   const visitorCountry = useGuestCountry(isGuest);
   const guestCurrency = guestCurrencyForCountry(visitorCountry);
 
-  const [isLoading, setIsLoading] = useState(true);
-  const [data, setData] = useState<{ items: any[] } | null>(null);
+  const queryClient = useQueryClient();
+  // A reel remounted by a tab/filter switch starts from its cached first page (if
+  // still fresh) instead of an empty skeleton; the fetch effect below then resolves
+  // from the same cache without a network request.
+  const [initialPage] = useState(() => {
+    const initialParams = {
+      ...query,
+      sort,
+      model,
+      category,
+      tags,
+      ...rentReelFilterCriteria,
+    };
+    const cached = getFreshReelList(
+      queryClient,
+      buildRentReelUrl(initialParams, 1, itemsPerPage, isProduct)
+    );
+    return cached && cached.items ? cached : null;
+  });
+
+  const [isLoading, setIsLoading] = useState(!initialPage);
+  const [data, setData] = useState<{ items: any[] } | null>(() =>
+    initialPage ? { items: initialPage.items } : null
+  );
   const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
-  const [noMoreData, setNoMoreData] = useState(false);
+  const [hasMore, setHasMore] = useState(() =>
+    initialPage ? initialPage.nextPage !== null : true
+  );
+  const [noMoreData, setNoMoreData] = useState(() =>
+    initialPage ? initialPage.items.length < itemsPerPage : false
+  );
   const observer = useRef<IntersectionObserver | null>(null);
   const lastItemRef = useRef<HTMLDivElement>(null);
   
@@ -103,66 +135,18 @@ const RentReel: React.FC<RentReelProps> = ({
     
     // Generate unique request ID
     const requestId = ++latestRequestIdRef.current;
-    
-    setIsLoading(true);
+
+    const url = buildRentReelUrl(queryParams, pageToFetch, limit, isProduct);
+    // A fresh cached page is applied without passing through the loading state,
+    // so remounting a reel never flashes its skeleton over cards it already has.
+    const cached = getFreshReelList<any>(queryClient, url);
+    if (!cached) setIsLoading(true);
 
     try {
-      const params = new URLSearchParams();
-      params.append("page", pageToFetch.toString());
-      params.append("limit", limit.toString());
-      const sortValue = Array.isArray(queryParams.sort)
-        ? queryParams.sort[0]
-        : queryParams.sort;
-      if (typeof sortValue === "string" && sortValue && sortValue !== "all") {
-        params.append("sort", sortValue);
-      }
+      const data: any = cached ?? (await fetchReelList(queryClient, url));
 
-      const filters = Object.entries(queryParams).reduce<Record<string, string[]>>(
-        (acc, [key, rawValue]) => {
-          if (["page", "limit", "sort", "offset"].includes(key)) {
-            return acc;
-          }
-
-          const values = Array.isArray(rawValue) ? rawValue : rawValue != null ? [rawValue] : [];
-          const normalizedValues = values
-            .map((value) => String(value).trim())
-            .filter((value) => value && value !== "all");
-
-          if (normalizedValues.length) {
-            acc[key] = normalizedValues;
-          }
-
-          return acc;
-        },
-        {}
-      );
-
-      Object.entries(filters).forEach(([key, values]) => {
-        values.forEach((value) => {
-          if (value && value !== "all") {
-            if (isProduct) {
-              params.append(key, value);
-            } else {
-              params.append(`filters[${key}]`, value);
-            }
-          }
-        });
-      });
-
-      const queryString = params.toString();
-      const url = isProduct
-        ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/get-all-products?${queryString}`
-        : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/get-all-apps?${queryString}`;
-
-      const { data } = await axios.get(url, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-        signal: abortController.signal,
-      });
-
-      // Only update state if this is still the latest request
-      if (requestId === latestRequestIdRef.current) {
+      // Only update state if this is still the latest (non-aborted) request
+      if (requestId === latestRequestIdRef.current && !abortController.signal.aborted) {
         if (data && data.items) {
           if (pageToFetch === 1 && onDataLoad) {
             onDataLoad(data.items.length);
@@ -214,7 +198,7 @@ const RentReel: React.FC<RentReelProps> = ({
         setIsLoading(false);
       }
     }
-  }, [isProduct]);
+  }, [isProduct, queryClient]);
 
   // Combined effect to reset state and fetch data when filters change
   useEffect(() => {
@@ -255,11 +239,16 @@ const RentReel: React.FC<RentReelProps> = ({
       setPage(newPage);
     }, 200);
 
-    observer.current = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting) {
-        debouncedSetPage(page + 1);
-      }
-    });
+    observer.current = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          debouncedSetPage(page + 1);
+        }
+      },
+      // Fetch the next page ~800px before the end of the grid so it is usually loaded
+      // before the reader gets there (it used to wait until the end was on screen).
+      { rootMargin: "0px 0px 800px 0px" }
+    );
 
     if (lastItemRef.current) {
       observer.current.observe(lastItemRef.current);
@@ -494,6 +483,7 @@ const RentReel: React.FC<RentReelProps> = ({
               // profilecard={true}
               productCard={true}
               className=""
+              imageSizes={MARKETPLACE_CARD_IMAGE_SIZES}
               onLikeChange={handleLikeChange}
               productCategory={
                 isProduct ? (rentProduct as any).productCategory : undefined

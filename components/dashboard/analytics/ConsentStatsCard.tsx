@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { Cookie, ShieldCheck, ShieldX, SlidersHorizontal, ArrowRight } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useAnalyticsFilter, useWindowParams, windowText } from '@/app/hooks/use-analytics'
 
 interface ConsentSummary {
   total: number
@@ -24,15 +25,16 @@ interface ConsentTrendPoint {
 interface ConsentStatsCardProps {
   stats: { summary: ConsentSummary; trend: ConsentTrendPoint[] } | null
   isLoading: boolean
-  /** Range value driving the "See Full List" link, e.g. '30d' | 'all' — same values used across every admin analytics card. */
-  dateRange?: string
 }
 
 /** Admin-dashboard visibility into cookie-banner decisions — GET /api/analytics/consent/admin-stats. */
-export function ConsentStatsCard({ stats, isLoading, dateRange }: ConsentStatsCardProps) {
+export function ConsentStatsCard({ stats, isLoading }: ConsentStatsCardProps) {
+  const filter = useAnalyticsFilter()
+  const w = useWindowParams()
+  const windowQuery = new URLSearchParams(w as Record<string, string>).toString()
   if (isLoading) {
     return (
-      <div className="rounded-xl border bg-card p-6 shadow-sm">
+      <div className="rounded-xl border bg-card p-4 sm:p-6 shadow-sm">
         <Skeleton className="h-5 w-40 mb-4" />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
           {[...Array(4)].map((_, i) => (
@@ -62,8 +64,8 @@ export function ConsentStatsCard({ stats, isLoading, dateRange }: ConsentStatsCa
   const maxTrendVal = Math.max(...trend.map((t) => t.accepted + t.rejected + t.custom), 1)
 
   return (
-    <div className="rounded-xl border bg-card p-6 shadow-sm">
-      <div className="flex items-center justify-between mb-1">
+    <div className="min-w-0 rounded-xl border bg-card p-3 sm:p-6 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-1">
         <h3 className="text-base font-semibold flex items-center gap-2">
           <Cookie className="w-4 h-4 text-primary" />
           Cookie Consent
@@ -74,10 +76,10 @@ export function ConsentStatsCard({ stats, isLoading, dateRange }: ConsentStatsCa
           </span>
         )}
       </div>
-      <div className="flex items-center justify-between mb-4">
-        <p className="text-xs text-muted-foreground">Visitor decisions on the cookie banner, this range.</p>
+      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 mb-4">
+        <p className="min-w-0 text-xs text-muted-foreground">Visitor decisions on the cookie banner, {windowText(filter, undefined, { zone: false })}.</p>
         <Link
-          href={`/dashboard/analytics/admin/view/cookie-consents?range=${dateRange || 'all'}`}
+          href={`/dashboard/analytics/admin/view/cookie-consents?${windowQuery}`}
           className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center gap-1 whitespace-nowrap"
         >
           See Full List <ArrowRight className="w-3 h-3" />

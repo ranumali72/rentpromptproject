@@ -139,6 +139,11 @@ const Chatgpt = () => {
   const chatBaselineModelsRef = useRef<string[]>([]);
   const conversationMessagesRef = useRef<ConversationTurn[]>([]);
   const chatCreationPromiseRef = useRef<Promise<string> | null>(null);
+  // Serialises chat saves: an overlapping request queues one follow-up instead of being dropped.
+  const isSavingChatRef = useRef(false);
+  const savePendingRef = useRef(false);
+  // Newest turn passed to a save, used only if state hasn't committed it yet.
+  const unsavedTurnRef = useRef<ConversationTurn | null>(null);
 
   // Sync refs with state
   useEffect(() => {
@@ -877,6 +882,11 @@ const Chatgpt = () => {
                     usageData = data.usage;
                   }
 
+                  // Server-reported charge for this generation (sent after `done`).
+                  if (data.type === 'billing' && typeof data.cost === 'number') {
+                    usageData = { ...usageData, billedCost: data.cost };
+                  }
+
                   if (data.done) {
                     // Final update with loading false
                     setComparisonOutputs((prev) =>
@@ -1394,6 +1404,11 @@ const Chatgpt = () => {
                   usageData = data.usage;
                 }
 
+                // Server-reported charge for this generation (sent after `done`).
+                if (data.type === 'billing' && typeof data.cost === 'number') {
+                  usageData = { ...usageData, billedCost: data.cost };
+                }
+
                 if (data.done) {
                   setComparisonOutputs((prev) =>
                     prev.map((output) =>
@@ -1681,6 +1696,11 @@ const Chatgpt = () => {
                   usageData = data.usage;
                 }
 
+                // Server-reported charge for this generation (sent after `done`).
+                if (data.type === 'billing' && typeof data.cost === 'number') {
+                  usageData = { ...usageData, billedCost: data.cost };
+                }
+
                 if (data.done) {
                   setComparisonOutputs((prev) =>
                     prev.map((output) =>
@@ -1817,7 +1837,9 @@ const Chatgpt = () => {
     // Billing is fully SERVER-SIDE now: runModelStream charges coins on the paid
     // tier and advances the free-tier token counter on the free tier, in the same
     // streaming request — nothing here can be skipped to game it. The client just
-    // refreshes the user; `cost` below is a display-only estimate for the toast.
+    // refreshes the user; `cost` below is what the toast shows — the amount the
+    // server reported charging (`usage.billedCost`), falling back to the model's
+    // flat list price only when the stream didn't report one.
     try {
       const userRes = await fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: "include" });
       if (userRes.ok) {
@@ -1829,6 +1851,9 @@ const Chatgpt = () => {
       }
     } catch (err) {
       console.error("Balance refresh error:", err);
+    }
+    if (typeof usage?.billedCost === "number") {
+      return { success: true, cost: usage.billedCost };
     }
     const onFreeTier = ((user as any)?.freeTextTokensUsed || 0) < FREE_TEXT_TOKEN_LIMIT;
     return { success: true, cost: onFreeTier ? 0 : (model.cost || 0) };
@@ -1885,52 +1910,74 @@ const Chatgpt = () => {
         }
       }
 
-      // If we have turn data AND an active chat ID, append the turn
-      if (activeChatId && latestTurnData) {
-        // Flatten ONLY this turn (like Image Arena)
-        const flattenTurn = (turn: ConversationTurn, turnIndex: number) => {
-          const msgs: any[] = [];
-          // User Message
-          msgs.push({
-            role: 'user',
-            content: turn.prompt,
-            type: 'text',
-            timestamp: new Date(turn.timestamp).getTime(),
-            attachments: [
-              ...(turn.images || []).map(url => ({ url, type: 'image', name: 'image' })),
-              ...(turn.files || []).map((f: any) => ({ url: f.data, type: f.type, name: f.name }))
-            ]
-          });
+      // The backend REPLACES `messages` on every PATCH, so each save must carry the
+      // WHOLE conversation — sending only the latest turn (as this used to) wiped every
+      // earlier turn. State is the source of truth: streamed text, errors and loading
+      // flags are all kept current there, so a snapshot is idempotent and safe to repeat.
+      if (activeChatId) {
+        if (latestTurnData) unsavedTurnRef.current = latestTurnData;
+        if (isSavingChatRef.current) {
+          savePendingRef.current = true; // queue one follow-up instead of dropping this save
+          return;
+        }
+        isSavingChatRef.current = true;
+        try {
+          do {
+            savePendingRef.current = false;
+            // Let just-issued setConversationMessages calls commit so the ref is current.
+            await new Promise((resolve) => setTimeout(resolve, 50));
+            // The user switched/reset the chat meanwhile — don't write into the wrong one.
+            if (currentChatIdRef.current !== activeChatId) break;
 
-          // Assistant Messages
-          turn.outputs.forEach(out => {
-            msgs.push({
-              role: 'assistant',
-              content: out.error || out.output,
-              type: 'text',
-              modelName: out.modelName,
-              isError: !!out.error,
-              sources: out.sources || [],
-              timestamp: Date.now(),
+            const turns = [...conversationMessagesRef.current];
+            const extra = unsavedTurnRef.current;
+            if (extra && !turns.some((t) => t.id === extra.id)) turns.push(extra);
+            unsavedTurnRef.current = null;
+            if (turns.length === 0) break;
+
+            // Order matters: handleMessageFeedback derives message positions as
+            // (1 user + outputs.length) per turn, so every output keeps its slot.
+            const flatMessages: any[] = [];
+            turns.forEach((turn) => {
+              const turnTime = new Date(turn.timestamp).getTime();
+              flatMessages.push({
+                role: 'user',
+                content: turn.prompt,
+                type: 'text',
+                timestamp: turnTime,
+                attachments: [
+                  ...(turn.images || []).map((url) => ({ url, type: 'image', name: 'image' })),
+                  ...(turn.files || []).map((f: any) => ({ url: f.data, type: f.type, name: f.name })),
+                ],
+              });
+              turn.outputs.forEach((out) => {
+                flatMessages.push({
+                  role: 'assistant',
+                  content: out.error || out.output || '',
+                  type: 'text',
+                  modelName: out.modelName,
+                  isError: !!out.error,
+                  sources: out.sources || [],
+                  timestamp: turnTime,
+                  ...(out.feedback ? { feedback: out.feedback } : {}),
+                });
+              });
             });
-          });
-          return msgs;
-        };
 
-        const newFlatMessages = flattenTurn(latestTurnData, 0);
-
-        await axios.patch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/${activeChatId}`,
-          {
-            messages: newFlatMessages,
-            model: modelNames,
-            source: 'text-arena',
-          },
-          { withCredentials: true }
-        );
-
-        // Success
-        setHistoryRefreshTrigger(prev => prev + 1);
+            await axios.patch(
+              `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/multigen-chats/secure/${activeChatId}`,
+              {
+                messages: flatMessages,
+                model: modelNames,
+                source: 'text-arena',
+              },
+              { withCredentials: true }
+            );
+            setHistoryRefreshTrigger((prev) => prev + 1);
+          } while (savePendingRef.current);
+        } finally {
+          isSavingChatRef.current = false;
+        }
       }
     } catch (error) {
       console.error('❌ Failed to save chat history:', error);
@@ -2255,16 +2302,18 @@ const Chatgpt = () => {
                 </Button>
 
                 {/* History Button - Moved here for Mobile swap */}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsHistorySidebarOpen(!isHistorySidebarOpen)}
-                  className="h-8 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
-                  title="History"
-                >
-                  <History className="h-[22px] w-[22px] md:h-3.5 md:w-3.5" />
-                  <span className="hidden md:inline">History</span>
-                </Button>
+                {user && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsHistorySidebarOpen(!isHistorySidebarOpen)}
+                    className="h-8 gap-1.5 border-none md:border-[hsl(var(--border))] hover:bg-[hsl(var(--accent))] md:hover:border-[hsl(var(--primary))] transition-all rounded-lg font-bold text-[11px] px-3"
+                    title="History"
+                  >
+                    <History className="h-[22px] w-[22px] md:h-3.5 md:w-3.5" />
+                    <span className="hidden md:inline">History</span>
+                  </Button>
+                )}
               </div>
 
               {/* System Prompt - Moved to the right for Mobile swap */}
@@ -2584,34 +2633,34 @@ const Chatgpt = () => {
                                 {attachedFiles.length === 0 && (
                                   <button
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="flex items-center justify-center w-14 h-14 -mx-1 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 transition-all"
+                                    className="flex items-center justify-center w-10 h-10 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 transition-all"
                                     title="Upload Media"
                                   >
-                                    <Plus className="w-10 h-10" />
+                                    <Plus className="w-6 h-6" />
                                   </button>
                                 )}
 
                                 {/* Surprise Me Button */}
                                 <button
                                   onClick={handleSurpriseMe}
-                                  className="flex items-center justify-center w-14 h-14 -mx-1 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 hover:text-pink-500 transition-all"
+                                  className="flex items-center justify-center w-10 h-10 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 hover:text-pink-500 transition-all"
                                   title="Surprise Me"
                                 >
-                                  <Shuffle className="w-10 h-10 text-pink-500" />
+                                  <Shuffle className="w-5 h-5 text-pink-500" />
                                 </button>
 
                                 {/* Web Search Toggle */}
                                 <button
                                   onClick={() => setWebSearchEnabled(!webSearchEnabled)}
                                   className={cn(
-                                    "flex items-center justify-center w-14 h-14 -mx-1 rounded-full border-none transition-all relative",
+                                    "flex items-center justify-center w-10 h-10 rounded-full border-none transition-all relative",
                                     webSearchEnabled
                                       ? "bg-[hsl(var(--primary))]/10"
                                       : "bg-transparent hover:bg-[hsl(var(--accent))]/20"
                                   )}
                                   title="Web Search"
                                 >
-                                  <Globe className={cn("w-10 h-10", webSearchEnabled ? "text-cyan-500" : "text-[hsl(var(--foreground))]")} />
+                                  <Globe className={cn("w-5 h-5", webSearchEnabled ? "text-cyan-500" : "text-[hsl(var(--foreground))]")} />
                                   {webSearchEnabled && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-cyan-500 animate-pulse border-2 border-[hsl(var(--card))]" />}
                                 </button>
                               </div>
@@ -2621,14 +2670,14 @@ const Chatgpt = () => {
                                 <button
                                   onClick={toggleVoiceInput}
                                   className={cn(
-                                    "flex items-center justify-center w-14 h-14 -mx-1 rounded-full border-none transition-all",
+                                    "flex items-center justify-center w-10 h-10 rounded-full border-none transition-all",
                                     isListening
                                       ? "bg-red-500 text-white animate-pulse"
                                       : "bg-transparent hover:bg-[hsl(var(--accent))]/20"
                                   )}
                                   title="Voice Input"
                                 >
-                                  {isListening ? <Volume2 className="w-10 h-10" /> : <Mic className="w-10 h-10" />}
+                                  {isListening ? <Volume2 className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
                                 </button>
 
                                 {/* Send Button */}
@@ -2636,14 +2685,14 @@ const Chatgpt = () => {
                                   onClick={(e) => handleSubmit(e as any)}
                                   disabled={!input.trim() || selectedModels.length === 0}
                                   className={cn(
-                                    "flex items-center justify-center w-12 h-12 rounded-full shadow-md transition-all border-none focus:outline-none focus:ring-0",
+                                    "flex items-center justify-center w-10 h-10 rounded-full shadow-md transition-all border-none focus:outline-none focus:ring-0",
                                     !input.trim() || selectedModels.length === 0 || isImageIncompatible
                                       ? "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] cursor-not-allowed"
                                       : "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:scale-105 active:scale-95"
                                   )}
                                   title="Send"
                                 >
-                                  <SendHorizonal className="w-6 h-6" />
+                                  <SendHorizonal className="w-5 h-5" />
                                 </button>
                               </div>
                             </div>
@@ -3068,34 +3117,34 @@ const Chatgpt = () => {
                                 {attachedFiles.length === 0 && (
                                   <button
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="flex items-center justify-center w-14 h-14 -mx-1 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 transition-all"
+                                    className="flex items-center justify-center w-10 h-10 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 transition-all"
                                     title="Upload Media"
                                   >
-                                    <Plus className="w-10 h-10" />
+                                    <Plus className="w-6 h-6" />
                                   </button>
                                 )}
 
                                 {/* Surprise Me Button */}
                                 <button
                                   onClick={handleSurpriseMe}
-                                  className="flex items-center justify-center w-14 h-14 -mx-1 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 hover:text-pink-500 transition-all"
+                                  className="flex items-center justify-center w-10 h-10 rounded-full bg-transparent border-none hover:bg-[hsl(var(--accent))]/20 hover:text-pink-500 transition-all"
                                   title="Surprise Me"
                                 >
-                                  <Shuffle className="w-10 h-10 text-pink-500" />
+                                  <Shuffle className="w-5 h-5 text-pink-500" />
                                 </button>
 
                                 {/* Web Search Toggle */}
                                 <button
                                   onClick={() => setWebSearchEnabled(!webSearchEnabled)}
                                   className={cn(
-                                    "flex items-center justify-center w-14 h-14 -mx-1 rounded-full border-none transition-all relative",
+                                    "flex items-center justify-center w-10 h-10 rounded-full border-none transition-all relative",
                                     webSearchEnabled
                                       ? "bg-[hsl(var(--primary))]/10"
                                       : "bg-transparent hover:bg-[hsl(var(--accent))]/20"
                                   )}
                                   title="Web Search"
                                 >
-                                  <Globe className={cn("w-10 h-10", webSearchEnabled ? "text-cyan-500" : "text-[hsl(var(--foreground))]")} />
+                                  <Globe className={cn("w-5 h-5", webSearchEnabled ? "text-cyan-500" : "text-[hsl(var(--foreground))]")} />
                                   {webSearchEnabled && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-cyan-500 animate-pulse border-2 border-[hsl(var(--card))]" />}
                                 </button>
                               </div>
@@ -3105,14 +3154,14 @@ const Chatgpt = () => {
                                 <button
                                   onClick={toggleVoiceInput}
                                   className={cn(
-                                    "flex items-center justify-center w-14 h-14 -mx-1 rounded-full border-none transition-all",
+                                    "flex items-center justify-center w-10 h-10 rounded-full border-none transition-all",
                                     isListening
                                       ? "bg-red-500 text-white animate-pulse"
                                       : "bg-transparent hover:bg-[hsl(var(--accent))]/20"
                                   )}
                                   title="Voice Input"
                                 >
-                                  {isListening ? <Volume2 className="w-10 h-10" /> : <Mic className="w-10 h-10" />}
+                                  {isListening ? <Volume2 className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
                                 </button>
 
                                 <div className="flex items-center gap-1">
@@ -3121,18 +3170,18 @@ const Chatgpt = () => {
                                       onClick={(e) => handleSubmit(e as any)}
                                       disabled={!input.trim() || selectedModels.length === 0}
                                       className={cn(
-                                        "flex items-center justify-center w-12 h-12 rounded-full transition-all",
+                                        "flex items-center justify-center w-10 h-10 rounded-full transition-all",
                                         !input.trim() || selectedModels.length === 0 || isImageIncompatible
                                           ? "text-[hsl(var(--muted-foreground))]/50"
                                           : "bg-transparent text-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))]/20"
                                       )}
                                     >
-                                      <SendHorizonal className="w-7 h-7" />
+                                      <SendHorizonal className="w-5 h-5" />
                                     </button>
                                   ) : (
                                     <button
                                       onClick={handleComparisonStop}
-                                      className="flex items-center justify-center w-12 h-12 rounded-full bg-transparent text-red-500 hover:bg-red-500/10 transition-all"
+                                      className="flex items-center justify-center w-10 h-10 rounded-full bg-transparent text-red-500 hover:bg-red-500/10 transition-all"
                                     >
                                       <Square className="w-6 h-6 fill-current" />
                                     </button>

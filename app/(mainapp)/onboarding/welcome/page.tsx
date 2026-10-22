@@ -4,11 +4,11 @@ import React, { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import UserJourney from "@/components/UserJourney";
 import { User } from "@/server/payload-types";
-import axios from "axios";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { safeInternalPath } from "@/lib/safeRedirect";
+import { useUser } from "@/app/context/UserContext";
 
 // Cutoff date for onboarding - only users created on/after this date should see onboarding
 const ONBOARDING_CUTOFF_DATE = new Date('2025-12-19T00:00:00');
@@ -18,22 +18,20 @@ const OnboardingWelcomePage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
   const searchParams = useSearchParams();
+  // Fresh /meapi via the shared UserContext query — on a full page load this is
+  // the same request the app already makes, not a second one.
+  const { refreshUser } = useUser();
 
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const { data } = await axios.get(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          { withCredentials: true }
-        );
-        
-        // meapi returns { success: true, data: {...} }
-        if (data?.data) {
-          const userData = data.data;
+        const userData = await refreshUser();
+
+        if (userData) {
           // console.log("User found:", userData.name || "No username");
           
           // Check if user already completed onboarding
-          if (userData.onboardingCompleted === true) {
+          if ((userData as any).onboardingCompleted === true) {
             // User already completed onboarding - redirect to original URL or home
             toast.info("You've already completed onboarding");
             const returnUrl = safeInternalPath(searchParams?.get('from'));

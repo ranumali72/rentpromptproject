@@ -9,14 +9,14 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { z } from "@/lib/validators/zod";
 import { Textarea } from "../ui/textarea";
 
 // Zod validator for workshop query
 const WorkshopQueryValidator = z.object({
-    name: z.string().min(2, { message: 'Name must be at least 2 characters' }),
+    name: z.string().min(2, { error: 'Name must be at least 2 characters' }),
     query: z.string().optional(),
-    phone: z.string().regex(/^\d{10}$/, { message: 'Phone number must be exactly 10 digits' }),
+    phone: z.string().regex(/^\d{10}$/, { error: 'Phone number must be exactly 10 digits' }),
 });
 
 type TWorkshopQueryValidator = z.infer<typeof WorkshopQueryValidator>;

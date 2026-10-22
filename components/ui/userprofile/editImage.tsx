@@ -74,18 +74,22 @@ const EditImage = ({ user }: EditImageProps) => {
   const colors = ["#6EACDA", "#E3A5C7", "#E2E2B6", "#088395", "#824D74"];
   const fetchCoinBalance = useFetchCoinBalance();
 
-  const getRandomImage = () => {
-    const randomIndex = Math.floor(Math.random() * images.length);
-    return images[randomIndex];
+  // Placeholder avatar for users without one, picked from the user id: the same on the
+  // server and in the browser, and on every render. It used Math.random() during render,
+  // so the server and the browser showed different images (a hydration mismatch) and the
+  // placeholder could change whenever the component re-rendered.
+  const getPlaceholderImage = () => {
+    const id = String(user?.id ?? "");
+    let hash = 0;
+    for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+    return images[hash % images.length];
   };
   const getRandomColor = () => {
     const randomIndex = Math.floor(Math.random() * colors.length);
     return colors[randomIndex];
   };
 
-  const randomImage = getRandomImage();
-
-  const profileImage = user?.profileImage ?? randomImage;
+  const profileImage = user?.profileImage ?? getPlaceholderImage();
 
   useEffect(() => {
     setColor(getRandomColor());
@@ -99,10 +103,20 @@ const EditImage = ({ user }: EditImageProps) => {
     clearErrors,
   } = useForm<FormData>();
 
+  // `accept` is only a hint — the OS picker still lets you choose "All files",
+  // so reject anything that isn't an image before it reaches the cropper.
+  const isImageFile = (file: File) => file.type.startsWith("image/");
+
   const handleCoverImageFileChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = e.target.files?.[0] || null;
+
+    if (file && !isImageFile(file)) {
+      toast.error("Please choose an image file.");
+      e.target.value = "";
+      return;
+    }
 
     if (file) {
       const reader = new FileReader();
@@ -122,6 +136,12 @@ const EditImage = ({ user }: EditImageProps) => {
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = e.target.files?.[0] || null;
+
+    if (file && !isImageFile(file)) {
+      toast.error("Please choose an image file.");
+      e.target.value = "";
+      return;
+    }
 
     if (file) {
       const reader = new FileReader();
@@ -408,6 +428,7 @@ const EditImage = ({ user }: EditImageProps) => {
             type="file"
             className="hidden"
             id="coverImageInput"
+            accept="image/*"
             multiple
             {...register("coverImage", {
               onChange: (e) => handleCoverImageFileChange(e),
@@ -427,6 +448,7 @@ const EditImage = ({ user }: EditImageProps) => {
                 type="file"
                 className="hidden"
                 id="profileImageInput"
+                accept="image/*"
                 multiple
                 {...register("profileImage", {
                   onChange: (e) => handleProfileImageFileChange(e),

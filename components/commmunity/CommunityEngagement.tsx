@@ -847,7 +847,7 @@ export default function CommunityEngagement() {
                                 </div>
                                 <div className="relative w-full h-full rounded-2xl overflow-hidden bg-card border border-white/10 shadow-2xl transition-transform duration-300 group-hover:scale-105 group-hover:z-30 group-hover:shadow-[0_0_30px_rgba(var(--primary),0.3)]">
                                     {gen.imageUrl ? (
-                                        <Image src={gen.imageUrl} alt="Generation" fill className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                                        <Image src={gen.imageUrl} alt="Generation" fill sizes="(min-width: 768px) 280px, 180px" className="object-cover transition-transform duration-700 group-hover:scale-110" />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center bg-secondary text-muted-foreground">
                                             <Sparkles className="w-8 h-8 opacity-20" />
@@ -901,7 +901,7 @@ export default function CommunityEngagement() {
 // ------------------------------------------------------------------
 
 function ShareButton({ earner, rank }: { earner: TopEarner; rank: number }) {
-    const shareText = `🔥 I'm ranked #\${rank} on RentPrompts with \${earner.earnings.toLocaleString()} Joules! Come beat my score.`;
+    const shareText = `🔥 I'm ranked #${rank} on RentPrompts with ${earner.earnings.toLocaleString()} Joules! Come beat my score.`;
     const shareUrl = "https://rentprompts.com/community"; 
 
     const handleShare = () => {
@@ -912,7 +912,7 @@ function ShareButton({ earner, rank }: { earner: TopEarner; rank: number }) {
                 url: shareUrl,
             }).catch(console.error);
         } else {
-            navigator.clipboard.writeText(`\${shareText} \${shareUrl}`);
+            navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
         }
     };
 

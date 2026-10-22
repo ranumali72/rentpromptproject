@@ -4,7 +4,7 @@ import Link from "next/link";
 import { MoreHorizontal, Pencil , Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Message } from "ai/react";
+import { Message } from "./chat/legacy-message";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import SidebarSkeleton from "./sidebar-skeleton";

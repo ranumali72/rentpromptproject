@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { X, ImagePlus, RefreshCw } from "lucide-react";
+import { X, ImagePlus, RefreshCw, Upload } from "lucide-react";
 import Image from "next/image";
 import { MediaUploadEntry } from "@/hooks/useMediaUploadState";
 
@@ -263,110 +263,85 @@ export function MultiImageUploader({
 
       {/* Uploaded image thumbnails */}
       {renderItems.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-3">
+        <div className="flex flex-col gap-2 mb-2">
           {renderItems.map((item, i) => {
             const isEntry = uploadEntries !== undefined;
-            const img = isEntry
-              ? (item as MediaUploadEntry).localPreview
+            const entry = isEntry ? (item as MediaUploadEntry) : null;
+            const img = entry
+              ? entry.uploadedUrl || entry.localPreview
               : (item as string);
-            const status = isEntry
-              ? (item as MediaUploadEntry).status
-              : "uploaded";
+            const status = entry ? entry.status : "uploaded";
 
             return (
               <div
                 key={i}
-                className="relative w-20 h-20 rounded-lg overflow-hidden border border-border/50 group"
+                className="flex items-center gap-2.5 bg-secondary/30 rounded-lg p-2 text-xs"
               >
-                <Image
-                  src={img}
-                  alt={`image-${i + 1}`}
-                  fill
-                  className="object-cover"
-                />
+                {status === "uploading" ? (
+                  <div className="h-10 w-10 rounded bg-secondary flex items-center justify-center shrink-0">
+                    <RefreshCw className="w-4 h-4 animate-spin text-muted-foreground" />
+                  </div>
+                ) : status === "failed" || !img ? (
+                  <div className="h-10 w-10 rounded bg-red-500/10 flex items-center justify-center shrink-0">
+                    <span className="text-red-400 text-xs">!</span>
+                  </div>
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={img}
+                    alt="preview"
+                    className="h-10 w-10 rounded object-cover shrink-0"
+                  />
+                )}
+                <span
+                  className={`truncate flex-1 font-medium ${
+                    status === "uploading"
+                      ? "text-muted-foreground animate-pulse"
+                      : "text-foreground"
+                  }`}
+                >
+                  {status === "uploading"
+                    ? "Uploading…"
+                    : entry?.fileName || "Image uploaded"}
+                </span>
                 <button
                   type="button"
                   onClick={() => removeImage(i)}
-                  className="absolute top-1 right-1 p-0.5 rounded-full bg-red-500/90 hover:bg-red-600 transition-colors z-10"
+                  className="text-red-500 hover:text-red-600 transition-colors px-1 text-xs shrink-0"
                 >
-                  <X className="w-3 h-3 text-white" />
+                  Remove
                 </button>
-                {status === "uploading" && (
-                  <div className="absolute inset-0 bg-background/50 backdrop-blur-[2px] flex items-center justify-center">
-                    <RefreshCw className="w-6 h-6 text-primary animate-spin" />
-                  </div>
-                )}
-                {status === "failed" && (
-                  <div className="absolute inset-0 bg-red-500/10 flex flex-col items-center justify-center border-2 border-red-500/50 rounded-lg">
-                    <X className="w-6 h-6 text-red-500" />
-                  </div>
-                )}
               </div>
             );
           })}
         </div>
       )}
 
-      {/* Upload zone — hidden when full */}
+      {/* Add button — hidden when full */}
       {!isFull && (
-        <div
-          className={`card-border-enhanced bg-card flex items-center justify-center w-full h-36 border border-dashed rounded-xl transition-all duration-200 ${
-            isDragOver
-              ? "border-primary bg-primary/5 shadow-lg"
-              : "border-border/50"
-          }`}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDragOver(true);
-          }}
-          onDragLeave={() => setIsDragOver(false)}
-          onDrop={handleDrop}
-        >
+        <div>
+          <input
+            id="multi-image-upload"
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={handleChange}
+            className="hidden"
+          />
           <label
             htmlFor="multi-image-upload"
-            className="flex flex-col items-center gap-2 cursor-pointer w-full h-full justify-center"
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragOver(true);
+            }}
+            onDragLeave={() => setIsDragOver(false)}
+            onDrop={handleDrop}
+            className={`w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed bg-background text-xs text-white cursor-pointer transition-all hover:border-primary/50 ${
+              isDragOver ? "border-primary bg-primary/5" : "border-border"
+            }`}
           >
-            {loading ? (
-              <svg
-                className="animate-spin w-6 h-6 text-primary"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeOpacity="0.3"
-                />
-                <path
-                  d="M4 12a8 8 0 0 1 8-8"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-              </svg>
-            ) : (
-              <ImagePlus className="w-7 h-7 text-muted-foreground" />
-            )}
-            <p className="card-subtitle text-card-foreground text-sm text-center">
-              {loading
-                ? "Uploading..."
-                : isDragOver
-                  ? "Drop here!"
-                  : `Tap or drag to add images (max ${maxCount})`}
-            </p>
-            <p className="text-xs text-muted-foreground">PNG, JPG, WEBP</p>
-            <input
-              id="multi-image-upload"
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={handleChange}
-              className="hidden"
-            />
+            <Upload className="w-3.5 h-3.5 text-white" />
+            {loading ? "Uploading…" : "Add image"}
           </label>
         </div>
       )}

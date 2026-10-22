@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { captureException } from '@/lib/analytics'
+import { reportFrontendError } from '@/lib/observability/reportFrontendError'
 
 /**
  * Root error boundary — the last line of defense. Catches errors thrown in the
@@ -16,6 +17,7 @@ export default function GlobalError({
   reset: () => void
 }) {
   useEffect(() => {
+    reportFrontendError(error)
     captureException(error, { boundary: 'app/global-error', digest: error?.digest })
   }, [error])
 

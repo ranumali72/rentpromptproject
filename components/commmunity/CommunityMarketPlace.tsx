@@ -45,7 +45,7 @@ const CommunityMarketPlace = () => {
           <div className="grid grid-cols-2 gap-4 mt-10">
             {[
               { value: "7K+", label: "AI Prompts Listed" },
-              { value: "63+", label: "AI Models Added" },
+              { value: "100+", label: "AI Models Added" },
               { value: "4K+", label: "AI Apps Launched" },
               { value: "8K+",  label: "Total App Runs" },
             ].map((s, i) => (

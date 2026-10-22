@@ -7,7 +7,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, SlidersHorizontal, X, Filter } from "lucide-react";
 import { cn } from "@/lib/utils";
-import Loader from "@/components/Loader";
 import RentReel from "@/components/RentReel";
 import Container from "@/components/ui/container";
 import { Button } from "./button";
@@ -16,6 +15,19 @@ import HorizontalScrollContainer from "@/components/ui/HorizontalScrollContainer
 import ProductReelExplore from "@/components/ProductReelExplore";
 import BackgroundGradient from "./BackgroundGradient";
 import FilterComponent, { FilterSection } from "@/components/ui/filterComponent";
+import {
+  AI_APPS_GRID_QUERY,
+  FILTER_PARAM_KEYS,
+  HORIZONTAL_REEL_QUERY,
+  isProductTab,
+  normalizeTabValue,
+  PRIMARY_TABS,
+  PRODUCT_GRID_QUERY,
+  PRODUCT_TAB_FILTERS,
+  type ProductTabValue,
+  type TabValue,
+} from "./marketplaceLists";
+import { seedReelLists } from "@/components/reelListCache";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,6 +50,9 @@ interface QueryParamsState {
 interface RentPlaceProps {
   user: any;
   initialCategory?: string | string[];
+  // First page of each reel shown on arrival, prefetched by the server page and
+  // keyed by request URL (see getInitialMarketplaceListUrls).
+  initialLists?: Record<string, unknown>;
 }
 
 interface UseCaseGroupDefinition {
@@ -51,18 +66,6 @@ interface AppliedFilterChip {
   value: string;
   label: string;
 }
-
-const PRIMARY_TABS = [
-  { label: "All", value: "all" },
-  { label: "AI Apps", value: "ai-apps" },
-  { label: "Bundles", value: "bundles" },
-  { label: "eBook", value: "ebook" },
-  { label: "Courses", value: "courses" },
-  { label: "Workflow", value: "code" },
-  { label: "Other", value: "other" },
-] as const;
-
-type TabValue = (typeof PRIMARY_TABS)[number]["value"];
 
 function MarketplaceTabIcon({
   tab,
@@ -237,43 +240,6 @@ function FreeFilterIcon({ className }: { className?: string }) {
   );
 }
 
-const PRODUCT_TAB_VALUES = ["bundles", "ebook", "courses", "code", "other"] as const;
-type ProductTabValue = (typeof PRODUCT_TAB_VALUES)[number];
-
-const PRODUCT_TAB_FILTERS: Record<ProductTabValue, Record<string, string[]>> = {
-  bundles: {
-    listingCategory: ["bundle", "prompt", "prompts"],
-  },
-  ebook: {
-    listingCategory: ["ebook", "e-book"],
-  },
-  courses: {
-    listingCategory: ["course", "courses", "course or guide"],
-  },
-  code: {
-    listingCategory: [
-      "code",
-      "dataset",
-      "datasets",
-      "asset",
-      "assets",
-      "automation",
-      "models",
-      "themes",
-      "templates",
-      "plugin",
-      "plugins",
-      "extension",
-      "extensions",
-      "tool",
-      "tools",
-    ],
-  },
-  other: {
-    listingCategory: ["other digital products"],
-  },
-};
-
 const PRODUCT_TAB_TITLES: Record<ProductTabValue, string> = {
   bundles: "Bundle Products",
   ebook: "eBook Products",
@@ -379,9 +345,6 @@ const GROUPED_AI_APP_CARD_CLASSNAME =
 const ALL_TAB_HORIZONTAL_CARD_CLASSNAME = GROUPED_AI_APP_CARD_CLASSNAME;
 const VIEW_ALL_BUTTON_CLASSNAME =
   "h-8 gap-1.5 border-white/15 bg-transparent px-3 text-xs !text-white hover:border-white/30 hover:bg-white/5 hover:!text-white [&_svg]:text-white";
-const HORIZONTAL_REEL_QUERY = { limit: 8 };
-const AI_APPS_GRID_QUERY = { limit: 0 };
-const PRODUCT_GRID_QUERY = { limit: 12 };
 
 const FILTER_TEMPLATES = {
   aiApps: [
@@ -450,9 +413,6 @@ const FILTER_TEMPLATES = {
   ],
 } satisfies Record<string, FilterSection[]>;
 
-function isProductTab(tab: TabValue): tab is ProductTabValue {
-  return PRODUCT_TAB_VALUES.includes(tab as ProductTabValue);
-}
 
 // Query-string keys this page actually treats as filters. Anything else in the
 // URL (e.g. `displayProducts`, which only the legacy /products view consumed, or
@@ -462,16 +422,7 @@ function isProductTab(tab: TabValue): tab is ProductTabValue {
 // marketplace grid, re-firing every list request. `/marketplace?displayProducts=true`
 // (where /products redirects, and what Search / purchase flows link to) hit exactly
 // that path and paid for a full duplicate round of API calls on every load.
-const FILTER_PARAM_KEYS = new Set<string>([
-  "sort",
-  "name",
-  "category",
-  "generationType",
-  "model",
-  "tags",
-  "price",
-  "listingCategory",
-]);
+// (FILTER_PARAM_KEYS lives in ./marketplaceLists, shared with the server pages.)
 
 /** Parse the URL's search params into filter state, dropping non-filter keys. */
 function parseFilterParams(source: URLSearchParams): QueryParamsState {
@@ -495,15 +446,6 @@ function parseFilterParams(source: URLSearchParams): QueryParamsState {
   return nextParams;
 }
 
-function normalizeTabValue(rawTab: string | null): TabValue {
-  if (rawTab === "prompts") {
-    return "bundles";
-  }
-
-  return PRIMARY_TABS.some((entry) => entry.value === rawTab)
-    ? (rawTab as TabValue)
-    : "all";
-}
 
 function normalizeCategoryToken(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "");
@@ -684,11 +626,20 @@ function uniqueValues(values: string[]) {
   });
 }
 
-const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
+const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory, initialLists }) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
+
+  // Hand the server-prefetched first pages to the reel cache BEFORE the reels
+  // render (this runs during this component's first render, ahead of its
+  // children), so they paint their cards on mount instead of starting a request
+  // only once this client-only island has loaded.
+  useState(() => {
+    seedReelLists(queryClient, initialLists);
+    return null;
+  });
 
   // Seeded from the URL on the FIRST render. Previously both started empty and an
   // effect corrected them after mount; that state transition changed the reel
@@ -725,7 +676,9 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
   // body is taken out of the document flow entirely and its scroll position
   // is restored on close.
   useEffect(() => {
-    if (!showMobileFilters) return;
+    // The mobile sheet is lg:hidden, but the "All Filters" button sets this flag
+    // on desktop too — locking the body there froze the marketplace grid.
+    if (!showMobileFilters || !window.matchMedia("(max-width: 1023px)").matches) return;
 
     const scrollY = window.scrollY;
     const { body } = document;
@@ -1569,7 +1522,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
               </div>
 
               <div className="flex flex-row gap-3 sm:gap-4 justify-start items-center">
-                <Link prefetch={true} className="z-20" href="/dashboard">
+                <Link prefetch={true} className="z-20" href="/dashboard/create/ai-app">
                   <Button size="sm" variant="animateButton">
                     List Now
                     <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5" />
@@ -1581,7 +1534,10 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
         </BackgroundGradient>
       </div>
 
-      <Loader />
+      {/* The full-screen <Loader /> overlay that used to sit here blurred the whole
+          page for 100 ms after this island mounted — hiding the hero, tabs and any
+          cards that were already rendered (e.g. from the list cache). The grid's own
+          card skeletons already cover the loading state. */}
       <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full" />
 
       {showFilters && (
@@ -2007,6 +1963,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "code" })}
+                  compactPriceBadge={true}
                 />
 
                 <ProductReelExplore
@@ -2020,6 +1977,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "courses" })}
+                  compactPriceBadge={true}
                 />
 
                 <ProductReelExplore
@@ -2033,6 +1991,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "ebook" })}
+                  compactPriceBadge={true}
                 />
 
                 <ProductReelExplore
@@ -2046,6 +2005,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user, initialCategory }) => {
                   paginate={true}
                   hideWhenEmpty={true}
                   viewAllHref={buildMarketplaceHref({ nextTab: "other" })}
+                  compactPriceBadge={true}
                 />
               </div>
             ) : tab === "ai-apps" ? (

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ShoppingCart, Zap, Cpu, ArrowRight, Image, Info, Box, Terminal, GraduationCap, Users, FileText, Gamepad2, Gift } from 'lucide-react'
 import Link from 'next/link'
+import { useWindowParams } from '@/app/hooks/use-analytics'
 import { AiGamesAnalytics } from './AiGamesAnalytics'
 import { BountyAnalyticsAdmin } from './BountyAnalyticsAdmin'
 import { BountyDisputeQueue } from './BountyDisputeQueue'
@@ -38,8 +39,10 @@ interface AdminStats {
     topRemixes?: PerformanceItem[]
 }
 
-export const AdminContentPerformance = ({ stats, dateRange }: { stats?: AdminStats; dateRange?: string }) => {
+export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
     const [activeTab, setActiveTab] = useState('assets')
+    // Carry range/from/to/tz into the 'See Full List' detail views.
+    const windowQuery = new URLSearchParams(useWindowParams() as Record<string, string>).toString()
 
     const PerformanceTable = ({ data, type }: { data: PerformanceItem[], type: 'assets' | 'apps' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' }) => {
         const displayData = data || [];
@@ -176,7 +179,7 @@ export const AdminContentPerformance = ({ stats, dateRange }: { stats?: AdminSta
              {displayData && displayData.length >= 5 && (
                 <div className="bg-muted/30 p-2 text-center border-t">
                     <Link 
-                        href={`/dashboard/analytics/admin/view/top-${type}`} // TODO: Ensure these routes exist or map correctly in Detail View
+                        href={`/dashboard/analytics/admin/view/top-${type}?${windowQuery}`} // TODO: Ensure these routes exist or map correctly in Detail View
                         className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline flex items-center justify-center gap-1"
                     >
                         See Full List <ArrowRight className="w-3 h-3" />
@@ -193,7 +196,7 @@ export const AdminContentPerformance = ({ stats, dateRange }: { stats?: AdminSta
                 <h2 className="text-lg font-semibold tracking-tight">Content Performance</h2>
             </div>
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                <TabsList className="bg-transparent p-0 mb-4 w-full md:w-auto overflow-x-auto justify-start scrollbar-hide h-auto gap-6 rounded-none">
+                <TabsList className="bg-transparent p-0 mb-4 w-full max-w-full overflow-x-auto justify-start scrollbar-hide h-auto gap-6 rounded-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                     <TabsTrigger value="assets" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><ShoppingCart className="w-4 h-4"/> Top Assets</TabsTrigger>
                     <TabsTrigger value="apps" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><Zap className="w-4 h-4"/> Top Apps</TabsTrigger>
                     <TabsTrigger value="prompts" className="gap-2 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-0 pb-2 hover:text-foreground transition-colors"><Terminal className="w-4 h-4"/> Top Prompts</TabsTrigger>
@@ -227,11 +230,11 @@ export const AdminContentPerformance = ({ stats, dateRange }: { stats?: AdminSta
                     <PerformanceTable data={stats?.topModels || []} type="models" />
                 </TabsContent>
                 <TabsContent value="ai-games" className="animate-in fade-in-50 mt-0">
-                    <AiGamesAnalytics dateRange={dateRange} />
+                    <AiGamesAnalytics />
                 </TabsContent>
                 <TabsContent value="bounties" className="animate-in fade-in-50 mt-0 space-y-4">
                     <BountyDisputeQueue />
-                    <BountyAnalyticsAdmin dateRange={dateRange} />
+                    <BountyAnalyticsAdmin />
                 </TabsContent>
             </Tabs>
         </div>

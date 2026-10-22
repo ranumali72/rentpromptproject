@@ -6,9 +6,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useInViewOnce } from "@/hooks/useInViewOnce";
 import { PageHeader, SectionDivider } from "./ui/typography";
 import GlobalCard from "@/app/card";
-import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
 import { Badge } from "./ui/badge";
 import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
 import { useUser } from "@/app/context/UserContext";
@@ -23,12 +23,13 @@ interface RappReelProps {
   user: User;
   description?: string;
   mobileSingleCard?: boolean;
+  compactGap?: boolean;
 }
 
 const FALLBACK_LIMIT = 4;
 
 const RappReel = (props: RappReelProps) => {
-  const { title, subtitle, href, query, user, description, mobileSingleCard } =
+  const { title, subtitle, href, query, user, description, mobileSingleCard, compactGap } =
     props;
 
   // Guest price localization (display-only): same mechanism as the Product
@@ -40,10 +41,19 @@ const RappReel = (props: RappReelProps) => {
   const guestCurrency = guestCurrencyForCountry(visitorCountry);
 
   const [data, setData] = useState<any>();
-  const [isLoading, setIsLoading] = useState(false);
+  // Starts true: with `false` the very first render (before the fetch effect ran)
+  // fell through to the "No apps available" message, which flashed before the
+  // skeleton on every load.
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef(null);
   const [selectedItem, setSelectedItem] = useState(null);
+
+  // Below the fold on the home page: fetch once the user approaches the reel
+  // instead of on mount (same pattern as ProductReel). The skeleton reserves the
+  // row's height until then, so nothing shifts when the data lands.
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const shouldLoad = useInViewOnce(sectionRef);
 
   const handleScroll = (direction) => {
     if (scrollRef.current) {
@@ -61,6 +71,7 @@ const RappReel = (props: RappReelProps) => {
   };
 
   useEffect(() => {
+    if (!shouldLoad) return;
     const fetchProducts = async () => {
       try {
         setIsLoading(true);
@@ -94,10 +105,8 @@ const RappReel = (props: RappReelProps) => {
         }
 
         Object.entries(filters).forEach(([key, values]) => {
-          if (values === undefined || values === null) {
-            console.warn(`Skipping undefined/null filter: ${key}`);
-            return;
-          }
+          // Unset filters are normal (e.g. the homepage reel passes none).
+          if (values === undefined || values === null) return;
           const filterValues = Array.isArray(values)
             ? values
             : typeof values === "string"
@@ -158,7 +167,7 @@ const RappReel = (props: RappReelProps) => {
     };
 
     fetchProducts();
-  }, [query]);
+  }, [query, shouldLoad]);
 
   const rapps = data ? data?.items : [];
 
@@ -190,8 +199,8 @@ const RappReel = (props: RappReelProps) => {
   }
 
   return (
-    <section className="py-8 sm:py-16 md:py-20">
-      <div className="max-w-7xl mx-auto max-md:px-12 sm:px-6 mb-6 sm:mb-8">
+    <section ref={sectionRef} className="py-8 sm:py-16 md:py-20">
+      <div className="max-w-[80rem] mx-auto max-md:px-4 sm:px-6 mb-6 sm:mb-8">
         <PageHeader
           title={title}
           subtitle={subtitle}
@@ -199,47 +208,47 @@ const RappReel = (props: RappReelProps) => {
           titleVariant="default"
           className="space-y-1 max-md:pl-3"
           action={
-            href && (
-              <Link href={href}>
-                <>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-transparent px-2.5 py-1 text-[13px] font-medium text-white/75 shadow-none transition-colors hover:text-white sm:hidden">
-                    View all <ChevronRight className="h-4 w-4" />
-                  </span>
-                  <Badge
-                    className="hidden items-center gap-1 px-4 py-1.5 text-sm font-medium shadow-sm sm:flex"
-                    variant="default"
-                  >
-                    View all <ChevronRight className="h-4 w-4" />
-                  </Badge>
-                </>
+            href ? (
+              <Link href={href} className="sm:hidden">
+                <Badge
+                  className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium shadow-sm"
+                  variant="default"
+                >
+                  View All <ChevronRight className="h-3.5 w-3.5" />
+                </Badge>
               </Link>
-            )
+            ) : undefined
           }
         />
       </div>
 
-      {/* Redesigned Horizontal Scroller */}
-      <div className="mt-4">
-        <div className="relative bg-background">
-          <HorizontalScrollContainer
-            cardWidth={320}
-            gap={16}
-            showGradients={true}
-            autoScroll={true}
-            autoScrollSpeed={0.8}
-            pauseOnHover={true}
-            infiniteScroll={true}
-            className="relative"
+      {/* Card grid with the "View all" button below it, so the last row stays
+          readable and clickable. */}
+      <div className="max-w-[80rem] mx-auto max-md:px-4 sm:px-6">
+        <div>
+          <div
+            className={`${compactGap ? "gap-2.5 sm:gap-3.5" : "gap-4 sm:gap-6"} ${
+              mobileSingleCard
+                ? "flex overflow-x-auto snap-x snap-mandatory scrollbar-hide -mx-4 px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4"
+                : "grid grid-cols-2 lg:grid-cols-4"
+            }`}
           >
-            {map.map((rapp, i) => {
-              if (!rapp) {
-                return (
-                  <div
-                    key={`rapp-placeholder-${i}`}
-                    className="flex-none w-[calc(100vw-2rem)] min-w-[calc(100vw-2rem)] sm:w-[300px] sm:min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item"
-                  />
-                );
-              }
+            {map.slice(0, 12).map((rapp, i) => {
+            const itemWrapperClass = mobileSingleCard
+              ? "shrink-0 w-[78%] max-w-[320px] snap-start sm:w-auto sm:max-w-none sm:shrink"
+              : "";
+            const hiddenClass =
+              !mobileSingleCard && i >= 8 ? "hidden sm:block" : "";
+            if (!rapp) {
+              return (
+                <div
+                  key={`rapp-placeholder-${i}`}
+                  className={`${itemWrapperClass} ${hiddenClass}`}
+                >
+                  <div className="h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50" />
+                </div>
+              );
+            }
 
               // Process rapp images
               const validUrls = (rapp?.images ?? [])
@@ -327,12 +336,7 @@ const RappReel = (props: RappReelProps) => {
               return (
                 <div
                   key={`rapp-${i}`}
-                  // className="flex-none w-[calc(0.7*(100vw-2rem))] min-w-[calc(0.7*(100vw-2rem))] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item"
-                  className={`flex-none ${
-                    mobileSingleCard
-                      ? "w-[80vw] min-w-[80vw] max-w-[300px]" // mobile-friendly card, same size as desktop
-                      : "w-[calc(0.7*(100vw))] min-w-[calc(0.7*(100vw-2rem))]" // default multiple cards
-                  } sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item `}
+                  className={`${itemWrapperClass} ${hiddenClass}`}
                 >
                   <GlobalCard
                     id={rapp.id}
@@ -362,15 +366,30 @@ const RappReel = (props: RappReelProps) => {
                     tags={tagsData}
                     onClick={() => handleItemClick(rapp)}
                     className="h-full"
+                    imageFillMode="blur"
                     profilecard={true}
                     useCompactBadgeLayout
                     useLegacyMetaBadge
                     footerClass="pb-0"
+                    disableHoverLift
                   />
                 </div>
               );
             })}
-          </HorizontalScrollContainer>
+          </div>
+
+          {href && (
+            <div className="mt-8 hidden sm:flex justify-center">
+              <Link href={href}>
+                <Badge
+                  className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium shadow-sm"
+                  variant="default"
+                >
+                  View All Apps <ChevronRight className="h-4 w-4" />
+                </Badge>
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </section>

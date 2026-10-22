@@ -1,6 +1,5 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import CourseDetail from "@/components/academy/courseDetail";
-import Loader from "@/components/Loader";
 import AcademyNavbar from "@/components/academy/AcademyNavbar";
 import AcademyFooter from "@/components/academy/AcademyFooter";
 import PopularCoursesSlider from "@/components/academy/PopularCoursesSlider";
@@ -8,11 +7,12 @@ import TestimonialsSection from "@/components/academy/testimonials";
 import { generatePageMetadata } from "@/app/utils/metadataforslug";
 import TestCourseDetail from "@/components/academy/TestCourseDetail";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { slug: string };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ slug: string }>;
+  }
+) {
+  const params = await props.params;
   const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${params?.slug}`;
   const res = await fetch(apiUrl, { cache: "no-store" });
   const data = await res.json();
@@ -24,15 +24,16 @@ export async function generateMetadata({
   });
 }
 
-export default async function TestCoursePage({
-  params,
-}: {
-  params: { slug: string };
-}) {
+export default async function TestCoursePage(
+  props: {
+    params: Promise<{ slug: string }>;
+  }
+) {
+  const params = await props.params;
   try {
     const { slug } = params;
     const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${slug}`;
-    const res = await fetch(apiUrl, { next: { revalidate: 60 } });
+    const res = await fetch(apiUrl, { next: { revalidate: 15 } });
 
     if (!res.ok) {
       return notFound();
@@ -52,7 +53,6 @@ export default async function TestCoursePage({
     return (
       <>
         <AcademyNavbar />
-        <Loader />
         <TestCourseDetail initialCourse={course} params={{ courseId: slug }} />
         <PopularCoursesSlider
           excludeId={course.id}

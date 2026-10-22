@@ -1,8 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import axios from 'axios'
 import { HEALTH_POLL_INTERVAL_MS } from '@/components/dashboard/analytics/health/healthRange'
-
-const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
+import { healthGet } from '@/components/dashboard/analytics/health/healthApi'
 
 export interface TaskQueueRow {
   queue: string
@@ -11,9 +9,27 @@ export interface TaskQueueRow {
   processing: number
   succeeded: number
   failed: number
+  /** Failed within the last 24h — drives the degraded verdict. Absent on older backends. */
+  recentFailed?: number
   stuck: number
   lastCompletedAt?: string
   lastFailedAt?: string
+}
+
+/** Per scheduled task freshness (jobFreshness.ts) — succeeded jobs are deleted from payload-jobs, so this is the only record of "when did it last work". */
+export interface TaskFreshness {
+  task: string
+  queue: string
+  cron: string
+  expectedIntervalMinutes: number | null
+  lastRunAt?: string
+  lastSuccessAt?: string
+  lastFailureAt?: string
+  lastDurationMs?: number
+  lastError?: string
+  /** null = unknown (never recorded since this instrumentation shipped). */
+  overdue: boolean | null
+  minutesSinceSuccess?: number
 }
 
 export interface HealthTasksResponse {
@@ -22,21 +38,23 @@ export interface HealthTasksResponse {
   reasons: string[]
   totals: { pending: number; processing: number; succeeded: number; failed: number; stuck: number }
   queues: TaskQueueRow[]
+  /** Additive — absent on older backends. */
+  tasks?: TaskFreshness[]
 }
 
 /** Backs the Tasks tab — see GET /api/health-tasks. */
 export const useHealthTasks = () => {
-  return useQuery<HealthTasksResponse>(
-    ['health-tasks'],
-    async () => {
-      const { data } = await axios.get(`${API_URL}/api/health-tasks`, { withCredentials: true })
-      return data
-    },
-    { retry: false, refetchInterval: HEALTH_POLL_INTERVAL_MS },
-  )
+  return useQuery<HealthTasksResponse>({
+    queryKey: ['health-tasks'],
+    queryFn: () => healthGet<HealthTasksResponse>('/api/health-tasks'),
+    retry: false,
+    refetchInterval: HEALTH_POLL_INTERVAL_MS,
+  })
 }
 
 export type JobLogStatus = 'pending' | 'processing' | 'succeeded' | 'failed'
+/** `stuck` is a filter only — rows still report status 'processing' with stuck: true. */
+export type JobLogFilter = JobLogStatus | 'stuck'
 
 export interface JobAttempt {
   taskSlug?: string
@@ -51,7 +69,7 @@ export interface JobLogRow {
   queue: string
   taskSlug?: string
   status: JobLogStatus
-  /** `status === 'processing'` for longer than 30 minutes — same definition the queue-level `stuck` count uses. */
+  /** `status === 'processing'` for longer than 30 minutes. */
   stuck: boolean
   totalTried: number
   waitUntil?: string
@@ -59,39 +77,27 @@ export interface JobLogRow {
   updatedAt: string
   completedAt?: string
   errorMessage?: string
-  /** The raw error Payload's Jobs Queue recorded — whatever shape the task itself threw. Only present when status is 'failed'. */
+  /** Redacted server-side. */
   error?: unknown
-  /** What this job was invoked with. */
+  /** What this job was invoked with — redacted server-side. */
   input?: unknown
-  /** Every PAST attempt's outcome, newest first — empty for a job still on its first, unfinished try. */
   attempts: JobAttempt[]
 }
 
 export interface JobLogResponse {
   queue: string | null
-  status: JobLogStatus | null
+  status: JobLogFilter | null
   truncated: boolean
   totalInRange: number
   jobs: JobLogRow[]
 }
 
-/**
- * The filterable "recent jobs" list behind the Tasks tab's per-queue
- * aggregate — see GET /api/health-job-log. `useHealthTasks` above only ever
- * returns counts; this exposes individual job documents, including the
- * actual `error` payload Payload records on failure, which the aggregate
- * has no room for.
- */
-export const useHealthJobLog = (filters: { queue?: string; status?: JobLogStatus }, enabled = true) => {
-  return useQuery<JobLogResponse>(
-    ['health-job-log', filters.queue, filters.status],
-    async () => {
-      const { data } = await axios.get(`${API_URL}/api/health-job-log`, {
-        params: { queue: filters.queue, status: filters.status },
-        withCredentials: true,
-      })
-      return data
-    },
-    { retry: false, enabled },
-  )
+/** The filterable "recent jobs" list behind the Tasks tab's per-queue aggregate — GET /api/health-job-log. */
+export const useHealthJobLog = (filters: { queue?: string; status?: JobLogFilter }, enabled = true) => {
+  return useQuery<JobLogResponse>({
+    queryKey: ['health-job-log', filters.queue, filters.status],
+    queryFn: () => healthGet<JobLogResponse>('/api/health-job-log', { queue: filters.queue, status: filters.status }),
+    retry: false,
+    enabled,
+  })
 }

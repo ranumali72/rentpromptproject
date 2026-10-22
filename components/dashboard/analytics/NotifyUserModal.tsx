@@ -172,7 +172,7 @@ export const NotifyUserModal = ({
         if (templatesFetchedRef.current) return
         templatesFetchedRef.current = true
 
-        axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/message-templates`, {
+        axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/messageTemplates`, {
             params: { limit: 200, depth: 0 },
             withCredentials: true
         }).then(res => {
