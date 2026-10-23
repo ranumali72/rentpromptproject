@@ -36,6 +36,9 @@ export function RevenueTab({ stats, range, loading, windowLabel, query }: AdminT
     </>
   )
 
+  const paid = o?.paid
+  const inrKpi = (n?: number) => <span title={`₹${fmtFull(n, 2)}`}>₹{fmtCompact(n)}</span>
+
   const summary = coupons.data?.summary
   const couponRows: any[] = Array.isArray(coupons.data?.docs) ? coupons.data.docs : []
 
@@ -53,6 +56,15 @@ export function RevenueTab({ stats, range, loading, windowLabel, query }: AdminT
           </>
         )}
       </div>
+
+      {!loading && paid && (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <KpiCard title="Joules sold (₹)" value={inrKpi(paid.baseInr)} sub="Base price · completed orders" hint={windowLabel} icon={Wallet} accent="text-emerald-500" tint="bg-emerald-500/10" />
+          <KpiCard title="GST charged" value={inrKpi(paid.gstInr)} sub="Tax collected on top of base price" hint={windowLabel} icon={Landmark} accent="text-sky-500" tint="bg-sky-500/10" />
+          <KpiCard title="Gateway charges" value={inrKpi(paid.gatewayFeeInr)} sub="Payment gateway fee charged to customers" hint={windowLabel} icon={ArrowUpFromLine} accent="text-amber-500" tint="bg-amber-500/10" />
+          <KpiCard title="Total charged" value={inrKpi(paid.totalInr)} sub="Base + GST + gateway" hint={windowLabel} icon={ArrowDownToLine} accent="text-primary" tint="bg-primary/10" />
+        </div>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel

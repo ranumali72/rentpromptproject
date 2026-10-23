@@ -64,7 +64,7 @@ export const useWalletSeries = (range: RangeState, tz: string, granularity: Seri
 export const useReconciliations = (range: RangeState, tz: string) =>
   useQuery({
     queryKey: ['wallet', 'reconciliations', rangeParams(range, tz)],
-    queryFn: ({ signal }) => get<Reconciliations>('wallet-reconciliations', { ...rangeParams(range, tz), limit: 120 }, signal),
+    queryFn: ({ signal }) => get<Reconciliations>('wallet-reconciliations', { ...rangeParams(range, tz), limit: 400 }, signal),
     staleTime: 60_000,
     ...common,
   })

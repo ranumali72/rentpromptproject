@@ -106,6 +106,13 @@ export const AdminOrdersTable = ({ isWidget = false, dateRange: externalDateRang
         })
     }
     
+    // Breakdown is only meaningful once money was actually collected, and legacy orders
+    // without a stored base price can't be split reliably, so those show a dash.
+    const inr = (n: number | null | undefined) =>
+        typeof n === 'number' ? `₹${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'
+    const split = (order: any, key: 'basePrice' | 'gst' | 'gatewayCharge') =>
+        order.status === 'completed' && typeof order.basePrice === 'number' ? inr(order[key]) : '—'
+
     const displayOrders = isWidget ? orders.slice(0, 5) : orders
     const totalOrders: number | undefined = data?.pages?.[0]?.totalDocs
 
@@ -182,7 +189,10 @@ export const AdminOrdersTable = ({ isWidget = false, dateRange: externalDateRang
                         <TableRow className="bg-muted/50 hover:bg-muted/50">
                             <TableHead>Date</TableHead>
                             <TableHead>User</TableHead>
-                            <TableHead>Amount</TableHead>
+                            <TableHead>Base</TableHead>
+                            <TableHead>GST</TableHead>
+                            <TableHead>Gateway</TableHead>
+                            <TableHead>Total paid</TableHead>
                             <TableHead>Joules</TableHead>
                             <TableHead>Method</TableHead>
                             <TableHead className="text-right">Status</TableHead>
@@ -196,13 +206,16 @@ export const AdminOrdersTable = ({ isWidget = false, dateRange: externalDateRang
                                     <TableCell><Skeleton className="h-4 w-24 bg-slate-200 dark:bg-slate-700" /></TableCell>
                                     <TableCell><Skeleton className="h-4 w-16 bg-slate-200 dark:bg-slate-700" /></TableCell>
                                     <TableCell><Skeleton className="h-4 w-16 bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-16 bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-16 bg-slate-200 dark:bg-slate-700" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-16 bg-slate-200 dark:bg-slate-700" /></TableCell>
                                     <TableCell><Skeleton className="h-4 w-20 bg-slate-200 dark:bg-slate-700" /></TableCell>
                                     <TableCell className="text-right"><Skeleton className="h-6 w-20 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
                                 </TableRow>
                             ))
                         ) : orders.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                                <TableCell colSpan={9} className="h-24 text-center text-muted-foreground">
                                     No orders found for this period.
                                 </TableCell>
                             </TableRow>
@@ -243,7 +256,10 @@ export const AdminOrdersTable = ({ isWidget = false, dateRange: externalDateRang
                                                 )}
                                             </div>
                                         </TableCell>
-                                        <TableCell className="font-medium">₹{order.total?.toLocaleString(undefined, { maximumFractionDigits: 1 })}</TableCell>
+                                        <TableCell className="text-sm tabular-nums">{split(order, 'basePrice')}</TableCell>
+                                        <TableCell className="text-sm tabular-nums">{split(order, 'gst')}</TableCell>
+                                        <TableCell className="text-sm tabular-nums">{split(order, 'gatewayCharge')}</TableCell>
+                                        <TableCell className="font-medium tabular-nums">{inr(order.total)}</TableCell>
                                         <TableCell>
                                             <div className="flex items-center gap-1 font-semibold">
                                                 {order.totalCoins?.toLocaleString(undefined, { maximumFractionDigits: 1 })}
@@ -264,7 +280,7 @@ export const AdminOrdersTable = ({ isWidget = false, dateRange: externalDateRang
                                 {/* Infinite Scroll Anchor */}
                                 {!isWidget && hasNextPage && (
                                     <TableRow ref={observerTarget}>
-                                        <TableCell colSpan={6} className="h-16 text-center text-muted-foreground">
+                                        <TableCell colSpan={9} className="h-16 text-center text-muted-foreground">
                                             <div className="flex items-center justify-center gap-2 text-sm">
                                                 <Loader2 className="w-4 h-4 animate-spin" />
                                                 Loading more orders...

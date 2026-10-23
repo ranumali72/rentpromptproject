@@ -2054,18 +2054,25 @@ export default function CreateBountyForm() {
                 Discounted joules can&apos;t fund a bounty — only purchased/withdrawable joules count.
               </p>
 
-              {/* Razorpay charges base + 2% gateway fee (no GST currently) — same formula as
+              {/* Razorpay charges base + 18% GST + 2% gateway fee — same formula as
                   buy-coins-custom.ts, itemized here so the checkout total isn't a surprise. */}
               {(() => {
                 const base = insufficientBalance.shortfall
+                const gst = base * 0.18
                 const fee = base * 0.02
-                const total = base + fee
+                const total = base + gst + fee
                 return (
                   <div className="rounded-xl border border-border divide-y divide-border overflow-hidden mt-4">
                     <div className="flex items-center justify-between px-4 py-3 text-sm">
                       <span className="text-muted-foreground">Amount</span>
                       <span className="tabular-nums text-foreground font-medium">
                         ₹{base.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between px-4 py-3 text-sm">
+                      <span className="text-muted-foreground">GST (18%)</span>
+                      <span className="tabular-nums text-foreground font-medium">
+                        ₹{gst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>
                     <div className="flex items-center justify-between px-4 py-3 text-sm">

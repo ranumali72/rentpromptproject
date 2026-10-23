@@ -3,6 +3,7 @@
 import { Copy } from 'lucide-react'
 import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { describeEntry } from '@/lib/wallet/describe'
 import { flowLabel, fmtDateTime, fmtJoules, fundedByLabel, humanize } from '@/lib/wallet/format'
 import type { EntryDto } from './types'
 import { Amount, Field, StatusPill } from './ui'
@@ -43,6 +44,8 @@ export function EntryDetail({ entry, tz, onClose }: { entry: EntryDto | null; tz
                 Transaction #{entry.seq} · {fmtDateTime(entry.postedAt, tz)}
               </DialogDescription>
             </DialogHeader>
+
+            <p className="break-words rounded-lg border bg-muted/30 px-3 py-2.5 text-sm font-medium sm:px-4">{describeEntry(entry).headline}</p>
 
             <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg bg-muted/50 px-3 sm:px-4 py-3">
               <span className="text-sm text-muted-foreground">Amount</span>

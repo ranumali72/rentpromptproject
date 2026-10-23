@@ -13,17 +13,14 @@ export function ErrorGroupBadges({ group, rangeCount }: { group: ErrorGroupRow; 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <span className={`${chip} bg-muted font-medium text-muted-foreground`}>{group.errorType}</span>
-      {rangeCount && inRange !== undefined ? (
-        <span className={`${chip} bg-muted text-foreground`} title={`${group.count.toLocaleString()} lifetime`}>
+      {rangeCount && inRange !== undefined && (
+        <span className={`${chip} bg-muted text-foreground`}>
           <Layers className="h-3 w-3" aria-hidden="true" />
           {inRange.toLocaleString()}
           {group.countInRangeCapped ? '+' : ''}× in range
         </span>
-      ) : (
-        <span className={`${chip} bg-muted text-foreground`}>
-          <Layers className="h-3 w-3" aria-hidden="true" /> {group.count.toLocaleString()}× total
-        </span>
       )}
+      <span className={`${chip} bg-muted text-muted-foreground`}>{group.count.toLocaleString()}× total</span>
       {group.regressedAt && (
         <span className={`${chip} bg-status-danger/10 font-medium text-status-danger`}>
           <RotateCcw className="h-3 w-3" aria-hidden="true" /> Regressed

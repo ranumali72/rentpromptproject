@@ -319,7 +319,7 @@ export function MultiImageUploader({
 
       {/* Add button — hidden when full */}
       {!isFull && (
-        <>
+        <div>
           <input
             id="multi-image-upload"
             type="file"
@@ -343,7 +343,7 @@ export function MultiImageUploader({
             <Upload className="w-3.5 h-3.5 text-white" />
             {loading ? "Uploading…" : "Add image"}
           </label>
-        </>
+        </div>
       )}
     </div>
   );

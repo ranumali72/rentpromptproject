@@ -33,6 +33,7 @@ export const metadata: Metadata = {
     template: "%s",
   },
   metadataBase: new URL(metadataBaseUrl),
+  other: { google: "notranslate" },
   alternates: {
     canonical: "/",
   },
@@ -129,7 +130,9 @@ export default async function RootLayout({
     // anchor links). Without this attribute Next.js 15.4+ no longer turns it off during route
     // changes, so every navigation from a scrolled page landed at the bottom of the new page
     // (footer showing) and then visibly scrolled up to the top.
-    <html lang="en" className="no-scrollbar" data-scroll-behavior="smooth">
+    // translate="no": browser auto-translate and extensions rewrite text nodes, then React's removeChild
+    // throws NotFoundError on the next update (seen on ~15 unrelated pages in the health report).
+    <html lang="en" translate="no" className="notranslate no-scrollbar" data-scroll-behavior="smooth">
       <head>
         {/* ── Critical inline styles — applied before ANY external CSS or JS loads.
             1. Dark background + text: prevents white-background FOUC.

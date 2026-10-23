@@ -4,9 +4,24 @@ import { useState } from 'react'
 import { AlertTriangle, TrendingDown, ChevronDown, ChevronRight } from 'lucide-react'
 import type { EndpointHealthRow, HealthMetricsResponse } from '@/app/hooks/use-health-metrics'
 import { HealthStatusBadge } from './HealthStatusBadge'
-import { timeAgo } from './timeAgo'
+import { RouteSourceBadge } from './RouteSourceBadge'
+import { describeRoute } from './routeSource'
+import { Timestamp } from './Timestamp'
 import { cn } from '@/lib/utils'
 import { formatMs } from './format'
+
+/** Method + route as visitors know it (no internal /web marker) with the system badge; the raw key stays in the tooltip. */
+function RouteLine({ route, method }: { route: string; method: string }) {
+  return (
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <RouteSourceBadge route={route} method={method} />
+      <span className="font-mono text-xs break-all" title={`Route key: ${route}`}>
+        <span className="text-muted-foreground mr-1">{method}</span>
+        <span className="text-foreground">{describeRoute(route, method).displayRoute}</span>
+      </span>
+    </span>
+  )
+}
 
 function CriticalFixCard({ ep, slowRequests }: { ep: any; slowRequests: any[] }) {
   const [isOpen, setIsOpen] = useState(false)
@@ -25,10 +40,7 @@ function CriticalFixCard({ ep, slowRequests }: { ep: any; slowRequests: any[] })
         )}
       >
         <div className="flex flex-col gap-1.5 min-w-0 pr-2">
-          <span className="font-mono text-xs break-all">
-            <span className="text-muted-foreground mr-1">{ep.method}</span>
-            <span className="text-foreground">{ep.route}</span>
-          </span>
+          <RouteLine route={ep.route} method={ep.method} />
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <HealthStatusBadge state={ep.state as any} size="sm" />
@@ -58,7 +70,7 @@ function CriticalFixCard({ ep, slowRequests }: { ep: any; slowRequests: any[] })
                       </span>
                     )}
                   </div>
-                  <span className="text-muted-foreground whitespace-nowrap">{timeAgo(req.at)}</span>
+                  <Timestamp value={req.at} className="items-end text-right text-muted-foreground whitespace-nowrap" />
                 </div>
               ))}
             </div>
@@ -86,10 +98,7 @@ function OptimizationCandidateCard({ ep, slowRequests }: { ep: any; slowRequests
         )}
       >
         <div className="flex flex-col gap-1 min-w-0 pr-2">
-          <span className="font-mono text-xs break-all">
-            <span className="text-muted-foreground mr-1">{ep.method}</span>
-            <span className="text-foreground">{ep.route}</span>
-          </span>
+          <RouteLine route={ep.route} method={ep.method} />
           <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-1">
             <span>{ep.count.toLocaleString()} requests</span>
             <span>p99: {formatMs(ep.p99)}</span>
@@ -121,7 +130,7 @@ function OptimizationCandidateCard({ ep, slowRequests }: { ep: any; slowRequests
                     </span>
                   )}
                 </div>
-                <span className="text-muted-foreground whitespace-nowrap">{timeAgo(req.at)}</span>
+                <Timestamp value={req.at} className="items-end text-right text-muted-foreground whitespace-nowrap" />
               </div>
             ))}
           </div>

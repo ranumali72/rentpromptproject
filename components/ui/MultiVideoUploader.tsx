@@ -104,7 +104,7 @@ export function MultiVideoUploader({
       )}
 
       {!isFull && (
-        <>
+        <div>
           <input
             id="multi-video-upload"
             type="file"
@@ -128,7 +128,7 @@ export function MultiVideoUploader({
             <Upload className="w-3.5 h-3.5 text-white" />
             Add video
           </label>
-        </>
+        </div>
       )}
     </div>
   );

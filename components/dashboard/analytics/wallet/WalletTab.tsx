@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import { HeartPulse, LayoutDashboard, Loader2, ReceiptText, ShieldCheck, UserSearch } from 'lucide-react'
 import { useIsFetching, useQueryClient } from '@tanstack/react-query'
 import { useAnalyticsFilter } from '@/app/hooks/use-analytics'
 import { MAX_CUSTOM_DAYS, RANGE_PRESETS, todayInZone, type PresetId, type RangeState } from '@/lib/wallet/filters'
@@ -15,16 +15,16 @@ import { ApprovalsBadge, ApprovalsNotice } from './approvalsWaiting'
 import { Shimmer, UpdatingBar, WalletTabs, useTimeZone } from './ui'
 
 const VIEWS = [
-  { id: 'overview', label: 'Summary' },
-  { id: 'statement', label: 'Transactions' },
-  { id: 'people', label: 'Look up a user' },
-  { id: 'integrity', label: 'Health checks' },
-  { id: 'governance', label: 'Approvals & security' },
+  { id: 'overview', label: 'Summary', icon: LayoutDashboard },
+  { id: 'statement', label: 'Transactions', icon: ReceiptText },
+  { id: 'people', label: 'Find a user', icon: UserSearch },
+  { id: 'integrity', label: 'Health checks', icon: HeartPulse },
+  { id: 'governance', label: 'Mint & security', icon: ShieldCheck },
 ] as const
 
 type ViewId = (typeof VIEWS)[number]['id']
 
-// A count on "Approvals & security" when a request to create new Joules is open, so nobody has to open the tab to find out.
+// A count on "Mint & security" when a request to create new Joules is open, so nobody has to open the tab to find out.
 const OPTIONS = VIEWS.map((v) => (v.id === 'governance' ? { ...v, badge: <ApprovalsBadge /> } : v))
 
 const hhmm = (d: Date, tz: string): string => {

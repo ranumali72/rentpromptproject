@@ -28,6 +28,8 @@ import { AnnouncementModal } from "./AnnouncementModal";
  */
 
 const MAX_BARS = 3;
+const BAR_DWELL_MS = 7500;
+const BAR_AUTO_CYCLES = 2;
 const MODAL_DELAY_MS = 1200;
 const OFFSET_VAR = "--rp-announcement-h";
 
@@ -152,6 +154,56 @@ export default function SiteAnnouncements() {
   const [barIndex, setBarIndex] = useState(0);
   const index = bars.length ? Math.min(barIndex, bars.length - 1) : 0;
   const currentBar = bars[index] ?? null;
+
+  // Auto-rotation: each bar shows BAR_DWELL_MS, for BAR_AUTO_CYCLES full passes, then it settles
+  // on the first (highest priority) bar and stops. After that the dots / arrows still work.
+  // It also stops for good once the visitor navigates by hand, and holds while the bar is hovered
+  // or focused (WCAG 2.2.2), the tab is hidden, or the visitor prefers reduced motion.
+  const [interacting, setInteracting] = useState(false);
+  const [tabHidden, setTabHidden] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  // Passes and hand-navigation belong to one set of bars; a different set starts afresh.
+  // (Clicking the dot of the bar already showing changes no index, and must still end rotation.)
+  const barSetKey = bars.map((b) => `${b.id}:${b.revision}`).join("|");
+  const [rotation, setRotation] = useState({ key: barSetKey, advances: 0, manual: false });
+  const { advances, manual } = rotation.key === barSetKey ? rotation : { advances: 0, manual: false };
+
+  // The bar can unmount under the pointer (last one dismissed), so no mouseleave / blur arrives.
+  if (!currentBar && interacting) setInteracting(false);
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => setReduceMotion(motion.matches);
+    const syncVisibility = () => setTabHidden(document.hidden);
+    syncMotion();
+    syncVisibility();
+    motion.addEventListener("change", syncMotion);
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => {
+      motion.removeEventListener("change", syncMotion);
+      document.removeEventListener("visibilitychange", syncVisibility);
+    };
+  }, []);
+
+  const autoRotating = bars.length > 1 && !reduceMotion && !manual && advances < bars.length * BAR_AUTO_CYCLES;
+
+  useEffect(() => {
+    if (!autoRotating || interacting || tabHidden) return;
+    // Re-armed on every index change, so a pause or a manual step restarts a full dwell.
+    const t = setTimeout(() => {
+      setRotation({ key: barSetKey, advances: advances + 1, manual: false });
+      setBarIndex((i) => (Math.min(i, bars.length - 1) + 1) % bars.length);
+    }, BAR_DWELL_MS);
+    return () => clearTimeout(t);
+  }, [autoRotating, interacting, tabHidden, index, bars.length, barSetKey, advances]);
+
+  const goToBar = useCallback(
+    (next: number) => {
+      setRotation({ key: barSetKey, advances: 0, manual: true });
+      setBarIndex(next);
+    },
+    [barSetKey],
+  );
 
   // Analytics: one view per announcement per page session (the backend also dedupes per day).
   const trackedViews = useRef(new Set<string>());
@@ -281,12 +333,21 @@ export default function SiteAnnouncements() {
       {/* In-flow spacer: reserves the fixed bar's height so it never covers page content. */}
       <div aria-hidden className="shrink-0" style={{ height: currentBar ? barHeight : 0 }} />
       {currentBar && (
-        <div className="fixed inset-x-0 top-0 z-[60]">
+        <div
+          className="fixed inset-x-0 top-0 z-[60]"
+          onPointerEnter={(e) => e.pointerType === "mouse" && setInteracting(true)}
+          onPointerLeave={(e) => e.pointerType === "mouse" && setInteracting(false)}
+          onFocus={() => setInteracting(true)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setInteracting(false);
+          }}
+        >
           <AnnouncementBar
             ref={barRef}
             bars={bars}
             index={index}
-            onIndexChange={setBarIndex}
+            autoRotating={autoRotating}
+            onIndexChange={goToBar}
             onDismiss={dismissBar}
             onTrack={track}
             userName={userName}
