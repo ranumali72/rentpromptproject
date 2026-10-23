@@ -10,10 +10,13 @@ const FLIP_INTERVAL = 6000
 
 const STATIC_HUNTERS = [
   { id: '1', name: 'SIDDHI',          earnings: 75000 },
-  { id: '2', name: 'savagepalash007', earnings: 45000 },
-  { id: '3', name: 'Avanish',             earnings: 40190 },
-  { id: '4', name: 'Shivam',          earnings: 15000 },
-  { id: '5', name: 'vishal2175',      earnings: 14012 },
+  { id: '2', name: 'shrajik patil', earnings: 53000 },
+
+  { id: '3', name: 'Avanish',             earnings: 49775
+ },
+    { id: '4', name: 'savagepalash007', earnings: 45000 },
+  { id: '5', name: 'Shivam',          earnings: 15000 },
+  { id: '6', name: 'keshav002',      earnings: 15000 },
 ]
 
 const CreateBountyForm = () => {
