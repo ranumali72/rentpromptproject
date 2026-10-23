@@ -6,7 +6,7 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { joulesAsUSD } from '@/lib/utils/joulesAsUSD'
 import { richTextToPlainText } from '@/lib/utils/richText'
-import { Users, Clock, Tag, Star, CalendarX, CheckCircle2 } from 'lucide-react'
+import { Users, Clock, Star, CalendarX, CheckCircle2 } from 'lucide-react'
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 function stripMarkdown(text: string): string {
@@ -44,7 +44,7 @@ function getStatusConfig(status: string, isExpired: boolean = false) {
   const map: Record<string, { label: string; cls: string; dot: string; bar: string }> = {
     open:        { label: 'Live',        cls: 'bg-status-info/15 text-status-info border-status-info/30 shadow-sm shadow-status-info/20',       dot: 'bg-status-info animate-pulse',    bar: 'bg-status-info' },
     approved:    { label: 'Live',        cls: 'bg-status-info/15 text-status-info border-status-info/30 shadow-sm shadow-status-info/20',       dot: 'bg-status-info animate-pulse',    bar: 'bg-status-info' },
-    in_progress: { label: 'In Progress', cls: 'bg-status-warning/15 text-status-warning border-status-warning/30 shadow-sm shadow-status-warning/20', dot: 'bg-status-warning animate-pulse', bar: 'bg-status-warning' },
+    in_progress: { label: 'In Progress', cls: 'bg-status-warning/8 text-status-warning/85 border-status-warning/20 shadow-none', dot: 'bg-status-warning/80', bar: 'bg-status-warning' },
     completed:   { label: 'Completed',   cls: 'bg-status-success/15 text-status-success border-status-success/30 shadow-sm shadow-status-success/20', dot: 'bg-status-success',              bar: 'bg-status-success' },
     pending:     { label: 'Draft',       cls: 'bg-muted/80 text-muted-foreground border-border',          dot: 'bg-muted-foreground/30',     bar: 'bg-muted-foreground/20' },
     denied:      { label: 'Rejected',    cls: 'bg-status-danger/15 text-status-danger border-status-danger/30 shadow-sm shadow-status-danger/20', dot: 'bg-status-danger',                  bar: 'bg-status-danger' },
@@ -137,12 +137,10 @@ const BountyCard: React.FC<BountyCardProps> = ({
             isMyBounty ? 'bg-primary/5 hover:bg-primary/10' : 'bg-card hover:bg-secondary/30'
           }`}
         >
-          {/* Left accent bar */}
-          <div className={`absolute left-0 top-0 bottom-0 w-[3px] rounded-l-2xl ${statusCfg.bar}`} />
 
-          <div className="p-5 flex-1 flex flex-col">
+          <div className="p-4 flex-1 flex flex-col">
             {/* Row 1: Status badge + Type tag + Time */}
-            <div className="flex items-center justify-between gap-2 mb-3.5 flex-wrap">
+            <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${statusCfg.cls}`}>
                   {isExpiredOrArchived ? (
@@ -155,7 +153,6 @@ const BountyCard: React.FC<BountyCardProps> = ({
 
                 {(bounty?.type || bounty?.bountyType) && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-secondary text-secondary-foreground border border-border">
-                    <Tag className="w-3 h-3 flex-shrink-0" />
                     {bounty.type || bounty.bountyType}
                   </span>
                 )}
@@ -177,21 +174,26 @@ const BountyCard: React.FC<BountyCardProps> = ({
                   FREE
                 </div>
               ) : (
-                <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-xl px-3.5 py-2 flex-shrink-0">
+                <div className="inline-flex items-center gap-2.5 bg-primary/10 border border-primary/20 rounded-xl pl-3 pr-4 py-2 flex-shrink-0">
                   <Image
                     src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                     alt="Joules"
-                    width={18}
-                    height={18}
-                    className="w-4 h-4 flex-shrink-0"
+                    width={28}
+                    height={28}
+                    className="w-6 h-6 sm:w-7 sm:h-7 flex-shrink-0 object-contain"
                     loading="lazy"
                   />
                   <span className="text-xl font-extrabold text-foreground tabular-nums leading-none">
                     {(bounty?.estimatedPrice ?? 0).toLocaleString()}
                   </span>
+                  {usd && (
+                    <>
+                      <span className="h-5 w-px bg-border" aria-hidden />
+                      <span className="text-xs font-medium text-muted-foreground tabular-nums">≈ {usd}</span>
+                    </>
+                  )}
                 </div>
               )}
-              {usd && <span className="text-sm text-muted-foreground">≈ {usd}</span>}
             </div>
 
             {/* Row 3: Title */}
@@ -200,14 +202,14 @@ const BountyCard: React.FC<BountyCardProps> = ({
             </h3>
 
             {/* Row 4: Description preview */}
-            <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3 mb-4">
+            <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2 mb-3">
               {preview}
             </p>
           </div>
 
           {/* Footer: Meta & Deadline */}
-          <div className="mx-5 border-t border-border/50" />
-          <div className="px-5 py-2.5 text-xs flex items-center justify-between text-muted-foreground">
+          <div className="mx-4 border-t border-border/50" />
+          <div className="px-4 py-2 text-xs flex items-center justify-between text-muted-foreground">
             <span className="flex items-center gap-1.5 font-medium">
               <Users className="w-3.5 h-3.5 flex-shrink-0" />
               {applicantCount > 0 ? `${applicantCount} applied` : 'No applicants'}
@@ -262,8 +264,6 @@ const BountyCard: React.FC<BountyCardProps> = ({
           isMyBounty ? 'bg-primary/5 hover:bg-primary/10' : 'bg-card hover:bg-secondary/30'
         }`}
       >
-        {/* Left accent bar */}
-        <div className={`absolute left-0 top-0 bottom-0 w-[3px] rounded-l-2xl ${statusCfg.bar}`} />
 
         <div className="p-4 sm:p-5">
           {/* Row 1: Status badge + meta */}
@@ -279,7 +279,6 @@ const BountyCard: React.FC<BountyCardProps> = ({
               </span>
               {(bounty?.type || bounty?.bountyType) && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-secondary text-secondary-foreground border border-border">
-                  <Tag className="w-3 h-3 flex-shrink-0" />
                   {bounty.type || bounty.bountyType}
                 </span>
               )}
@@ -306,21 +305,26 @@ const BountyCard: React.FC<BountyCardProps> = ({
                 FREE
               </div>
             ) : (
-              <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-xl px-3.5 py-2 flex-shrink-0">
+              <div className="inline-flex items-center gap-2.5 bg-primary/10 border border-primary/20 rounded-xl pl-3 pr-4 py-2 flex-shrink-0">
                 <Image
                   src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                   alt="Joules"
-                  width={18}
-                  height={18}
-                  className="w-4 h-4 flex-shrink-0"
+                  width={28}
+                  height={28}
+                  className="w-6 h-6 sm:w-7 sm:h-7 flex-shrink-0 object-contain"
                   loading="lazy"
                 />
                 <span className="text-xl font-extrabold text-foreground tabular-nums leading-none">
                   {(bounty?.estimatedPrice ?? 0).toLocaleString()}
                 </span>
+                {usd && (
+                  <>
+                    <span className="h-5 w-px bg-border" aria-hidden />
+                    <span className="text-xs font-medium text-muted-foreground tabular-nums">≈ {usd}</span>
+                  </>
+                )}
               </div>
             )}
-            {usd && <span className="text-sm text-muted-foreground">≈ {usd}</span>}
           </div>
 
           {/* Row 3: Title */}

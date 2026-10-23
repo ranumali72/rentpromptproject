@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react'
 import Image from 'next/image'
 import { createPortal } from 'react-dom'
 import BountyCard from '@/components/bountysteps/BountyCard'
+import BountyHuntersRail from '@/components/bountysteps/BountyHuntersRail'
 import {
   Search,
   X,
@@ -523,7 +524,8 @@ const BountyFiltersCards = ({ user }: BountyFiltersCardsProps) => {
     REWARD_TIERS.find((r) => r.value === rewardTier)?.label || 'Reward'
 
   return (
-    <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+    <div className="relative z-20 w-full max-w-7xl xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-20 xl:flex xl:items-start xl:gap-6">
+    <div className="min-w-0 flex-1">
 
       {/* ════════════════════════════════════════════════════════
           FILTER & SEARCH PANEL
@@ -1171,6 +1173,10 @@ const BountyFiltersCards = ({ user }: BountyFiltersCardsProps) => {
           </p>
         )}
       </div>
+    </div>
+
+    {/* Right rail: top hunters + recently rewarded (xl and up) */}
+    <BountyHuntersRail />
     </div>
   )
 }
