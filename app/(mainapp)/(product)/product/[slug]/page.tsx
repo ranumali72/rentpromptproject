@@ -106,6 +106,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       return {
         title: "Product Not Found",
         description: "The requested product could not be found.",
+        robots: { index: false, follow: false },
         openGraph: {
           title: "Product Not Found",
           description: "The requested product could not be found.",
@@ -121,8 +122,10 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       };
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || "";
-    const productUrl = `${baseUrl}/product/${product.slug}`;
+    // Relative URLs resolve against metadataBase (the right origin per
+    // environment), so there is no env-var-dependent origin to get wrong.
+    const baseUrl = "";
+    const productUrl = `/product/${encodeURIComponent(product.slug)}`;
 
     const fallbackImage =
       "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";

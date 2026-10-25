@@ -1,6 +1,13 @@
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import type { Metadata } from "next";
 
+// Same rule as the root layout: only the production deploy is indexable, so a
+// staging copy of a page can't be indexed via a stray link.
+const ROBOTS: Metadata["robots"] =
+  process.env.SERVER_ENV === "prod"
+    ? { index: true, follow: true }
+    : { index: false, follow: false };
+
 /**
  * Fetches dynamic SEO metadata for a given slug from Payload CMS.
  */
@@ -77,7 +84,7 @@ export async function getPageMetadata(
       verification: {
         google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
       },
-      robots: { index: true, follow: true },
+      robots: ROBOTS,
     };
   } catch (err) {
     console.error("Error fetching SEO metadata:", err);
@@ -91,6 +98,7 @@ export async function getPageMetadata(
       alternates: {
         canonical,
       },
+      robots: ROBOTS,
     };
   }
 }

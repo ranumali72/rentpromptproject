@@ -215,6 +215,10 @@ export async function generateMetadata(): Promise<Metadata> {
 const Home = () => {
   return (
     <>
+      {/* The visible hero is not rendered on this page and the one remaining
+          <h1> lives in a client-only (ssr:false) island, so without this the
+          server HTML has no top-level heading. Same text as the page <title>. */}
+      <h1 className="sr-only">One Platform to Learn, Create &amp; Earn with AI</h1>
       <div className="mt-3 md:mt-5 mb-[38px] md:mb-14 w-full space-y-4">
         <div className="relative space-y-4">
 

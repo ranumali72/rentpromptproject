@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Sparkles } from "lucide-react";
@@ -39,6 +40,46 @@ async function fetchData(url: string, options?: RequestInit) {
   } catch (error) {
     console.error("Fetch error:", error);
     throw error;
+  }
+}
+
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const { slug } = await props.params;
+  const decodedSlug = decodeURIComponent(slug);
+  try {
+    // Same URL + options as the page body, so Next's fetch memoization serves
+    // both from one request.
+    const user = await fetchData(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/find-by-name/${decodedSlug}`,
+    );
+    const handle = user?.canonicalUsername || decodedSlug;
+    const name: string = user?.name || user?.user_name || handle;
+    const profession: string = user?.genInfo?.profession ?? "";
+    const title = `${name} (@${handle}) on RentPrompts`;
+    const description = `${name} is a creator on RentPrompts${
+      profession ? ` (${profession})` : ""
+    }. Browse their approved AI apps, products, blog posts, courses and bounties.`;
+    const image = getProfileImageUrl(user?.profileImage);
+    const path = `/users/${encodeURIComponent(handle)}`;
+    return {
+      title,
+      description,
+      alternates: { canonical: path },
+      openGraph: {
+        title,
+        description,
+        url: path,
+        siteName: "RentPrompts",
+        type: "profile",
+        images: [{ url: image, alt: name }],
+      },
+      twitter: { card: "summary", title, description, images: [image] },
+    };
+  } catch {
+    return {
+      title: "Creator not found",
+      robots: { index: false, follow: false },
+    };
   }
 }
 

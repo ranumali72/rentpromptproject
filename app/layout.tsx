@@ -34,9 +34,10 @@ export const metadata: Metadata = {
   },
   metadataBase: new URL(metadataBaseUrl),
   other: { google: "notranslate" },
-  alternates: {
-    canonical: "/",
-  },
+  // No default canonical here: metadata merges shallowly, so a root canonical
+  // of "/" is inherited by every page that doesn't set its own and tells search
+  // engines each of them is a duplicate of the homepage. The homepage and every
+  // indexable route declare their own self-canonical.
   description:
     "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
   twitter: {

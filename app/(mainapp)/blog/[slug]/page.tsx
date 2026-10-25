@@ -106,7 +106,8 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const params = await props.params;
   try {
     const blogData = await fetchBlogData(params.slug);
-    const blogUrl = `${process.env.NEXT_PUBLIC_SERVER_URL}/blog/${params.slug}`;
+    // Relative: resolved against metadataBase, and the same path as the canonical.
+    const blogPath = `/blog/${encodeURIComponent(blogData?.slug ?? params.slug)}`;
     // Use `||` not `??`: the field accessors above can yield "" (empty string),
     // which `??` would NOT replace — leaving an empty OG/Twitter image. `||`
     // correctly falls through empty strings to the branded fallback.
@@ -127,16 +128,19 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       title: blogTitle,
       description: blogDescription,
       alternates: {
-        canonical: `/blog/${blogData?.slug ?? params.slug}`,
+        canonical: blogPath,
       },
       openGraph: {
         title: blogTitle,
         description: blogDescription,
-        url: blogUrl,
-        siteName: "Rentprompt.com",
+        url: blogPath,
+        siteName: "RentPrompts",
+        type: "article",
+        ...(blogData?.createdAt ? { publishedTime: blogData.createdAt } : {}),
         images: [blogimg],
       },
       twitter: {
+        card: "summary_large_image",
         title: blogTitle,
         description: blogDescription,
         images: [blogimg],
@@ -157,6 +161,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     return {
       title: "Blog Not Found",
       description: "The requested blog could not be found.",
+      robots: { index: false, follow: false },
     };
   }
 }
@@ -267,22 +272,26 @@ const BlogDetails = async (props: PageProps) => {
   const readingTime = blogData?.time ? `${blogData.time} min read` : "";
   const status = blogData?.status;
 
-  // ISO dates for schema markup
+  // ISO date for schema markup — only from the record. A missing createdAt must
+  // stay missing: substituting today's date would publish a false claim.
   const schemaPublishedDate = blogData?.createdAt
     ? new Date(blogData.createdAt).toISOString().split("T")[0]
-    : new Date().toISOString().split("T")[0];
+    : undefined;
+  // `content` is the raw HTML body; structured data needs a short plain-text summary.
+  const schemaDescription =
+    stripHtml(blogData?.meta?.description || blogData?.content || "", 300) ||
+    undefined;
 
   return (
     <>
       {/* ✅ Blog Schema Markup for SEO */}
       <BlogPostSchema
         title={blogData?.meta?.title ?? blogData?.title ?? "RentPrompts Blog"}
-        slug={slug}
+        slug={blogData?.slug ?? slug}
         image={heroImage}
         datePublished={schemaPublishedDate}
-        dateModified={schemaPublishedDate}
         author={authorDisplayName !== "Anonymous Author" ? authorDisplayName : undefined}
-        description={blogSummary}
+        description={schemaDescription}
       />
       {blogId && <BlogViewTracker blogId={blogId} />}
       <div className="w-full relative mx-auto mt-20 px-3 md:px-10">

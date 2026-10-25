@@ -35,10 +35,10 @@ packs and digital assets sold by their creators.
 
 ## Generate
 
-- [Text generation](${BASE_URL}/generate/text): Run text models on your own prompts.
-- [Image generation](${BASE_URL}/generate/image): Run image models on your own prompts.
-- [Video generation](${BASE_URL}/generate/video): Run video models on your own prompts.
-- [Audio generation](${BASE_URL}/generate/audio): Run audio and music models.
+- [Text generation](${BASE_URL}/generate/models/text): Run text models on your own prompts.
+- [Image generation](${BASE_URL}/generate/models/image): Run image models on your own prompts.
+- [Video generation](${BASE_URL}/generate/models/video): Run video models on your own prompts.
+- [Audio generation](${BASE_URL}/generate/models/audio): Run audio and music models.
 - [AI chat](${BASE_URL}/generate/ai-chat): Chat across multiple hosted models.
 - [Image arena](${BASE_URL}/generate/image-arena): Compare image models side by side.
 - [Text arena](${BASE_URL}/generate/text-arena): Compare text models side by side.
