@@ -45,6 +45,7 @@ import ModelApiDropdown from "@/components/ui/ModelApiDropdown";
 import ModelShareButton from "@/components/ui/ModelShareButton";
 import ModelPageSkeleton from "@/components/ui/ModelPageSkeleton";
 import ModelNotFound from "@/components/generate/ModelNotFound";
+import { trackActivity } from "@/lib/activity/client";
 
 const ReactMarkdown = dynamic(
   () =>
@@ -683,6 +684,8 @@ const ImageModelDetails = ({
       );
       if (!response.ok) {
         const errorData = await response.json();
+        if (/insufficient/i.test(errorData.message ?? "")) trackActivity("engage.paywall_shown", { reason: "insufficient_balance" });
+        else trackActivity("engage.error_shown", { code: response.status === 429 ? "rate_limited" : "generation_failed" });
         toast.error(errorData.message || "Generation failed");
         setSpinLoading(false);
         return;

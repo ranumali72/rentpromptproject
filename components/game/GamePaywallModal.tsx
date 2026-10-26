@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Sparkles, Lock, X, Wallet, CreditCard, TrendingUp, Check, Zap, ArrowLeft, Mail, Loader2 } from 'lucide-react'
 import Image from 'next/image'
 import { emitGameEvent } from '@/lib/gameAnalytics'
+import { trackActivity } from '@/lib/activity/client'
 
 const PLAN_SUBTITLES = ['Best for beginners', 'Best value per credit', 'Maximum joules']
 
@@ -110,6 +111,10 @@ export default function GamePaywallModal({
       emitGameEvent('PLAN_CARD_VIEWED', { userId, guestToken })
     }
   }, [isVisible, isLoggedIn, userId, guestToken])
+
+  useEffect(() => {
+    if (isVisible) trackActivity('engage.paywall_shown', { reason: isLoggedIn ? 'insufficient_balance' : 'guest_limit' })
+  }, [isVisible, isLoggedIn])
 
   // Logged-in plan selection
   const handleBuy = (planId: string) => {

@@ -21,7 +21,7 @@ import { WebVitalsReporter } from "@/components/WebVitalsReporter";
 import GoogleOneTap from "@/components/Auth/GoogleOneTap";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 
-import { PostHogProvider, ConsentGatedScripts, CookieConsentBanner } from "./layout.islands";
+import { PostHogProvider, ConsentGatedScripts, CookieConsentBanner, ActivityTracker } from "./layout.islands";
 const metadataBaseUrl =
   process.env.SERVER_ENV === "prod"
     ? "https://rentprompts.com"
@@ -304,6 +304,8 @@ export default async function RootLayout({
                   banner UI itself is testable without SERVER_ENV=prod — see
                   CookieConsentBanner.tsx's header comment. */}
               <CookieConsentBanner />
+              {/* First-party activity beacon: consent-gated inside, so safe in every environment (kill switch: NEXT_PUBLIC_ACTIVITY_TRACKING=off). */}
+              <ActivityTracker />
             </Providers>
           </CoinBalanceProvider>
           {/* <AssistantBubble /> */}

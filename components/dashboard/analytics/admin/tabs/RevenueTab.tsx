@@ -131,16 +131,16 @@ export function RevenueTab({ stats, range, loading, windowLabel, query }: AdminT
         ) : (
           <>
             <Panel title="Top purchasers" description={`Coins purchased · ${windowLabel}`} icon={Wallet} iconClass="text-emerald-500" action={{ href: `/dashboard/analytics/admin/view/top-purchasers?${query}` }} bodyClassName="p-0">
-              <RankList items={lb?.topPurchasers} accent="#22c55e" prefix="+" coin linkFor={userLink} />
+              <RankList items={lb?.topPurchasers} accent="#22c55e" prefix="+" coin linkFor={userLink} openUser />
             </Panel>
             <Panel title="Top spenders" description={`Coins spent · ${windowLabel}`} icon={TrendingUp} iconClass="text-red-500" action={{ href: `/dashboard/analytics/admin/view/top-spenders?${query}` }} bodyClassName="p-0">
-              <RankList items={lb?.topSpenders} accent="#ef4444" prefix="-" coin linkFor={userLink} />
+              <RankList items={lb?.topSpenders} accent="#ef4444" prefix="-" coin linkFor={userLink} openUser />
             </Panel>
             <Panel title="Top creators" description={`Coins earned from content sales · ${windowLabel}`} icon={Award} iconClass="text-purple-500" action={{ href: `/dashboard/analytics/admin/view/top-creators?${query}` }} bodyClassName="p-0">
-              <RankList items={lb?.topCreators} accent="#a855f7" prefix="+" coin linkFor={userLink} />
+              <RankList items={lb?.topCreators} accent="#a855f7" prefix="+" coin linkFor={userLink} openUser />
             </Panel>
             <Panel title="Top payees" description={`Most coins withdrawn · ${windowLabel}`} icon={Landmark} iconClass="text-orange-500" bodyClassName="p-0">
-              <RankList items={lb?.topPayees} accent="#f97316" coin linkFor={userLink} />
+              <RankList items={lb?.topPayees} accent="#f97316" coin linkFor={userLink} openUser />
             </Panel>
           </>
         )}

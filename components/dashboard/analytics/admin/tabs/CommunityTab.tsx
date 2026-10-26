@@ -81,7 +81,7 @@ export function CommunityTab({ stats, loading, windowLabel, query }: AdminTabPro
                 }))}
                 accent="#eab308"
                 coin
-                linkFor={userLink}
+                linkFor={userLink} openUser
               />
             </Panel>
           </>
@@ -93,7 +93,7 @@ export function CommunityTab({ stats, loading, windowLabel, query }: AdminTabPro
           <div className="h-32 animate-pulse bg-muted/40" />
         ) : (
           <div className={hunters.isPlaceholderData ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
-            <RankList items={huntersItems} accent="#f59e0b" coin linkFor={userLink} emptyText="No hunters in this window" />
+            <RankList items={huntersItems} accent="#f59e0b" coin linkFor={userLink} openUser emptyText="No hunters in this window" />
           </div>
         )}
       </Panel>

@@ -4,6 +4,7 @@ import type { ComponentType, ReactNode } from 'react'
 import { ArrowRight, Inbox } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useUrlParams } from '@/app/hooks/use-analytics'
 
 const CF = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || ''
 
@@ -83,16 +84,19 @@ export interface KpiProps {
   accent?: string // tailwind text colour for the icon, e.g. 'text-indigo-500'
   tint?: string // tailwind bg colour for the chip, e.g. 'bg-indigo-500/10'
   href?: string
+  /** Makes the card a button (e.g. to filter a table on the same page); `actionLabel` is its accessible name. */
+  onClick?: () => void
+  actionLabel?: string
   hint?: string
 }
 
-export function KpiCard({ title, value, sub, icon: Icon, accent = 'text-primary', tint = 'bg-primary/10', href, hint }: KpiProps) {
+export function KpiCard({ title, value, sub, icon: Icon, accent = 'text-primary', tint = 'bg-primary/10', href, onClick, actionLabel, hint }: KpiProps) {
   const body = (
     <div
       title={hint}
       className={cn(
         'group relative h-full min-w-0 overflow-hidden rounded-xl border bg-card p-3 shadow-sm transition-all sm:p-4',
-        href && 'hover:border-primary/40 hover:shadow-md',
+        (href || onClick) && 'hover:border-primary/40 hover:shadow-md',
       )}
     >
       <div className="flex items-start justify-between gap-3">
@@ -105,13 +109,21 @@ export function KpiCard({ title, value, sub, icon: Icon, accent = 'text-primary'
       {sub && <div className="mt-2 truncate text-xs text-muted-foreground" title={typeof sub === 'string' ? sub : undefined}>{sub}</div>}
     </div>
   )
-  return href ? (
-    <Link href={href} className="block h-full">
-      {body}
-    </Link>
-  ) : (
-    body
-  )
+  if (href) {
+    return (
+      <Link href={href} className="block h-full">
+        {body}
+      </Link>
+    )
+  }
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} aria-label={actionLabel} className="block h-full w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        {body}
+      </button>
+    )
+  }
+  return body
 }
 
 export function KpiSkeleton({ count = 4 }: { count?: number }) {
@@ -132,7 +144,7 @@ export function KpiSkeleton({ count = 4 }: { count?: number }) {
 
 export interface PanelProps {
   title: string
-  description?: string
+  description?: ReactNode
   icon?: ComponentType<{ className?: string }>
   iconClass?: string
   action?: { href: string; label?: string }
@@ -209,6 +221,7 @@ export function RankList({
   prefix = '',
   coin = false,
   linkFor,
+  openUser = false,
   max = 5,
   emptyText,
 }: {
@@ -218,6 +231,8 @@ export function RankList({
   prefix?: string
   coin?: boolean
   linkFor?: (item: RankItem) => string | null
+  /** Rows are users (`id` = user id): clicking a name opens that user's activity drawer instead of their public profile. */
+  openUser?: boolean
   max?: number
   emptyText?: string
 }) {
@@ -248,7 +263,9 @@ export function RankList({
               <img src={r.thumbnail} alt="" className="relative h-8 w-8 shrink-0 rounded-md object-cover" />
             )}
             <div className="relative min-w-0 flex-1">
-              {href ? (
+              {openUser && USER_ID_RE.test(String(r.id ?? '')) ? (
+                <OpenUserButton userId={String(r.id)} name={r.name} />
+              ) : href ? (
                 <Link href={href} className="block truncate text-sm font-medium hover:text-primary hover:underline" title={r.name}>
                   {r.name}
                 </Link>
@@ -272,6 +289,23 @@ export function RankList({
         )
       })}
     </ol>
+  )
+}
+
+const USER_ID_RE = /^[a-f0-9]{24}$/
+
+/** A leaderboard name that opens the user drawer (?user=…), which AdminAnalyticsView renders on every section. */
+function OpenUserButton({ userId, name }: { userId: string; name: string }) {
+  const { setParams } = useUrlParams()
+  return (
+    <button
+      type="button"
+      onClick={() => setParams({ user: userId, utab: null })}
+      className="block max-w-full truncate text-left text-sm font-medium hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+      title={`${name} — view activity`}
+    >
+      {name}
+    </button>
   )
 }
 

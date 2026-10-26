@@ -10,3 +10,5 @@ export const PostHogProvider = dynamic(() => import("@/components/PostHogProvide
 export const ConsentGatedScripts = dynamic(() => import("@/components/consent/ConsentGatedScripts"), { ssr: false });
 
 export const CookieConsentBanner = dynamic(() => import("@/components/consent/CookieConsentBanner"), { ssr: false });
+
+export const ActivityTracker = dynamic(() => import("@/components/activity/ActivityTracker"), { ssr: false });

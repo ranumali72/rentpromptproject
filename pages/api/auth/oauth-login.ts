@@ -1,13 +1,15 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { setAuthCookie } from "@/lib/authCookie";
 import { withPagesObservability } from "@/lib/observability/withObservability";
+import { buildForwardHeaders } from "@/lib/activityForward";
 
 const PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL!;
 
-const internalHeaders = {
+const internalHeaders = (req: NextApiRequest) => ({
   "Content-Type": "application/json",
   "x-internal-secret": process.env.INTERNAL_API_SECRET || "",
-};
+  ...buildForwardHeaders(req, "oauth"),
+});
 
 async function handler(
   req: NextApiRequest,
@@ -29,7 +31,7 @@ async function handler(
     // 1. Primary attempt — providerId as password.
     let loginResponse = await fetch(`${PAYLOAD_URL}/api/users/login?depth=1`, {
       method: "POST",
-      headers: internalHeaders,
+      headers: internalHeaders(req),
       body: JSON.stringify({ email, password: providerId }),
     });
     let loginResult = await loginResponse.json();
@@ -48,7 +50,7 @@ async function handler(
 
       loginResponse = await fetch(`${PAYLOAD_URL}/api/users/login?depth=1`, {
         method: "POST",
-        headers: internalHeaders,
+        headers: internalHeaders(req),
         body: JSON.stringify({ email, password: legacyPassword }),
       });
       loginResult = await loginResponse.json();

@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { setAuthCookie, buildUserResponseData } from "@/lib/authCookie";
 import { createIpRateLimiter, getClientIp } from "@/lib/ipRateLimit";
+import { buildForwardHeaders } from "@/lib/activityForward";
 import { withPagesObservability } from "@/lib/observability/withObservability";
 
 const PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL!;
@@ -32,6 +33,7 @@ async function handler(
       headers: {
         "Content-Type": "application/json",
         "x-internal-secret": process.env.INTERNAL_API_SECRET || "",
+        ...buildForwardHeaders(req, "form"),
       },
       body: JSON.stringify(body),
     });

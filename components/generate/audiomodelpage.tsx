@@ -20,6 +20,7 @@ import { track } from "@/lib/analytics";
 import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
+import { trackActivity } from "@/lib/activity/client";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useAuthGuard } from "@/app/hooks/use-auth-guard";
@@ -568,6 +569,8 @@ const AudioModelDetails = ({
 
       if (!response.ok) {
         const errorData = await response.json();
+        if (/insufficient/i.test(errorData.message ?? "")) trackActivity("engage.paywall_shown", { reason: "insufficient_balance" });
+        else trackActivity("engage.error_shown", { code: response.status === 429 ? "rate_limited" : "generation_failed" });
         toast.error(errorData.message || "Generation failed");
         return;
       }
