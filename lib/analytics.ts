@@ -26,6 +26,8 @@
 
 import { phCapture, phIdentify, phReset } from './posthog'
 import { getConsent } from './consent/store'
+import { trackActivity } from './activity/client'
+import { LEGACY_EVENT_MAP } from './activity/catalog.client'
 
 type Props = Record<string, string | number | boolean | undefined | null>
 
@@ -188,6 +190,17 @@ function toDataLayer(event: string, props: Record<string, string | number | bool
   }
 }
 
+/** Mirrors a mapped legacy event into the first-party activity stream (consent-gated there). Never throws. */
+function forwardToActivity(event: string, props: Record<string, string | number | boolean>): void {
+  try {
+    if (!Object.prototype.hasOwnProperty.call(LEGACY_EVENT_MAP, event)) return
+    const { type, pick } = LEGACY_EVENT_MAP[event]
+    trackActivity(type, pick(props))
+  } catch {
+    /* never break analytics */
+  }
+}
+
 // ── Public API ────────────────────────────────────────────────────────────────
 
 export interface TrackOptions {
@@ -213,6 +226,7 @@ export function track(event: string, props: Props = {}, opts?: TrackOptions): vo
   phCapture(event, p) // PostHog — source of truth (raw internal name)
   toClarity(event) // Clarity — session-recording tag
   toDataLayer(event, p) // GTM dataLayer
+  forwardToActivity(event, p) // first-party activity stream
 
   const ga = GA4_EVENTS[event]
   if (ga) toGtag(ga, p)

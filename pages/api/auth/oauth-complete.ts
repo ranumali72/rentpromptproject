@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { withPagesObservability } from "@/lib/observability/withObservability";
+import { buildForwardHeaders } from "@/lib/activityForward";
 
 const PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL!;
 
@@ -17,7 +18,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     // Call Payload CMS login API
     const loginResponse = await fetch(`${PAYLOAD_URL}/api/users/login?depth=1`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...buildForwardHeaders(req, "oauth", { internal: true }) },
       body: JSON.stringify({ email, password }),
     });
 

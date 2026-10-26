@@ -36,6 +36,7 @@ import { track } from "@/lib/analytics";
 import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
+import { trackActivity } from "@/lib/activity/client";
 import { cn } from "@/lib/utils";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import { useAuthModal } from "@/components/Auth/AuthModal";
@@ -630,6 +631,8 @@ const VideoModelDetails = ({
         const errorData = await response.json();
         const errorText =
           errorData.message || errorData.error || "Generation failed";
+        if (/insufficient/i.test(errorText)) trackActivity("engage.paywall_shown", { reason: "insufficient_balance" });
+        else trackActivity("engage.error_shown", { code: response.status === 429 ? "rate_limited" : "generation_failed" });
         toast.error(errorText, { duration: 8000 });
         setSpinLoading(false);
         return;

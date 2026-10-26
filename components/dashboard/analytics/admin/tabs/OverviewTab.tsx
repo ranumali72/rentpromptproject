@@ -285,10 +285,10 @@ export function OverviewTab({ stats, range, loading, windowLabel, query }: Admin
         ) : (
           <>
             <Panel title="Top creators" description={`Coins earned · ${windowLabel}`} icon={Trophy} iconClass="text-purple-500" action={{ href: `/dashboard/analytics/admin/view/top-creators?${query}` }} bodyClassName="p-0">
-              <RankList items={lb?.topCreators} accent="#a855f7" prefix="+" coin linkFor={userLink} />
+              <RankList items={lb?.topCreators} accent="#a855f7" prefix="+" coin linkFor={userLink} openUser />
             </Panel>
             <Panel title="Top purchasers" description={`Coins purchased · ${windowLabel}`} icon={Wallet} iconClass="text-emerald-500" action={{ href: `/dashboard/analytics/admin/view/top-purchasers?${query}` }} bodyClassName="p-0">
-              <RankList items={lb?.topPurchasers} accent="#22c55e" prefix="+" coin linkFor={userLink} />
+              <RankList items={lb?.topPurchasers} accent="#22c55e" prefix="+" coin linkFor={userLink} openUser />
             </Panel>
             <Panel title="Top apps" description={`By runs · ${windowLabel}`} icon={Zap} iconClass="text-blue-500" action={{ href: `/dashboard/analytics/admin/view/top-apps?${query}` }} bodyClassName="p-0">
               <RankList

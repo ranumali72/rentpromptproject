@@ -31,6 +31,8 @@ import {
 } from "@/lib/validators/account-credentials-validator.ts";
 import { ForgotPasswordValidator, TForgotPasswordValidator } from "@/lib/validators/forgot-password-validator";
 import { persistAuthFormSnapshot } from "@/lib/authFormPersistence";
+import { activityCheckpoint, trackActivity } from "@/lib/activity/client";
+import { normalizePath } from "@/lib/activity/normalize";
 
 // ─────────────────────────────────────────────
 // Slide data (shared with AuthSplitShell)
@@ -263,6 +265,7 @@ function AuthModalContent({
   const onSignIn = async ({ email, password }: TAuthCredentialsValidator) => {
     setIsLoading(true);
     try {
+      activityCheckpoint(); // report the page so far under the current identity
       const response = await axios.post(`/api/auth/login`, { email, password });
       const data = response.data;
       if (data.success === false) {
@@ -304,6 +307,7 @@ function AuthModalContent({
     setIsLoading(true);
     const nameFromEmail = `${email.split("@")[0]}-${Date.now()}`;
     try {
+      activityCheckpoint(); // report the page so far under the current identity
       const signupRes = await axios.post(
         "/api/auth/signup",
         { email, password, user_name: nameFromEmail, role: "user", referredBy: referrerId || undefined },
@@ -845,6 +849,9 @@ export function AuthModalProvider({ children }: { children: React.ReactNode }) {
     setInitialSignup(defaultView === "signup");
     setOnLoginSuccess(() => callback); // Wrapped in a function because it's a function state
     setIsOpen(true);
+    // Who hit the sign-in wall, and where (the route pattern, never the raw URL).
+    const route = pathname ? normalizePath(pathname)?.route : undefined;
+    if (route) trackActivity("engage.auth_wall_shown", { route });
   }, [pathname]);
 
   const closeModal = useCallback(() => {

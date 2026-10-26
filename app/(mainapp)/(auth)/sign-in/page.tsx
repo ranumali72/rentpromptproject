@@ -21,6 +21,7 @@ import { signIn } from "next-auth/react";
 import AuthSplitShell from "../AuthSplitShell";
 import { track } from "@/lib/analytics";
 import { safeInternalPath } from "@/lib/safeRedirect";
+import { activityCheckpoint } from "@/lib/activity/client";
 
 type AuthView = "oauth" | "email-form";
 
@@ -148,6 +149,7 @@ const SignInContent = () => {
       // The entire login + legacy-password-migration sequence runs server-side in
       // /api/auth/oauth-login (a Pages API route, never bundled to the client) so
       // no migration secret is exposed in the browser.
+      activityCheckpoint(); // report the page so far under the current identity
       const res = await fetch("/api/auth/oauth-login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -181,6 +183,7 @@ const SignInContent = () => {
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
     setIsLoading(true);
     try {
+      activityCheckpoint(); // report the page so far under the current identity
       const { data }: { data: CustomEndPointResponse } = await axios.post(`/api/auth/login`, { email, password });
       if (data.success === false) {
         setIsLoading(false);
