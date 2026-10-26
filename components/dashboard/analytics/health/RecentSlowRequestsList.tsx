@@ -3,7 +3,9 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronRight, Clock, Fingerprint } from 'lucide-react'
 import type { RecentSlowRequestRow } from '@/app/hooks/use-health-metrics'
-import { timeAgo } from './timeAgo'
+import { RouteSourceBadge } from './RouteSourceBadge'
+import { describeRoute } from './routeSource'
+import { Timestamp } from './Timestamp'
 import { cn } from '@/lib/utils'
 import { formatMs } from './format'
 
@@ -29,8 +31,11 @@ function SlowRequestRow({ req, compact }: { req: RecentSlowRequestRow; compact: 
               <Clock className="h-3 w-3" />
               {formatMs(req.durationMs)}
             </span>
+            <RouteSourceBadge route={req.route} method={req.method} />
             <span className="font-mono text-[11px] text-muted-foreground">{req.method}</span>
-            <span className="font-mono text-xs text-foreground min-w-0 break-all">{req.route}</span>
+            <span className="font-mono text-xs text-foreground min-w-0 break-all" title={`Route key: ${req.route}`}>
+              {describeRoute(req.route, req.method).displayRoute}
+            </span>
           </div>
 
           <div className="flex items-center gap-3 mt-1.5 flex-wrap">
@@ -47,7 +52,7 @@ function SlowRequestRow({ req, compact }: { req: RecentSlowRequestRow; compact: 
           </div>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
-          <span className="text-[10px] text-muted-foreground whitespace-nowrap">{timeAgo(req.at)}</span>
+          <Timestamp value={req.at} className="items-end text-right text-[11px] text-foreground whitespace-nowrap" />
           {hasBreakdown &&
             (open ? (
               <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />

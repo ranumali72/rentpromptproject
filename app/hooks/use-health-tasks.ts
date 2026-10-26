@@ -32,6 +32,41 @@ export interface TaskFreshness {
   minutesSinceSuccess?: number
 }
 
+/** One task's run history over a window — counted from the job.run counters, because Payload deletes a job when it succeeds. */
+export interface TaskRunStats {
+  task: string
+  runs: number
+  ok: number
+  failed: number
+  /** 0–1; null when no run carried an outcome. */
+  successRate: number | null
+  avgMs?: number
+  p95Ms?: number
+  maxMs?: number
+  lastRunAt?: string
+  lastOkAt?: string
+  lastFailAt?: string
+}
+
+export interface HourlyRunPoint {
+  /** ISO start of the UTC hour. */
+  hour: string
+  ok: number
+  failed: number
+}
+
+export interface JobRunHistory {
+  /** False when the counters could not be read — show "unavailable", never zeros. */
+  available: boolean
+  from: string
+  to: string
+  last24h: TaskRunStats[]
+  last7d: TaskRunStats[]
+  /** 24 gap-filled hourly points per task slug, oldest first. */
+  hourly24h: Record<string, HourlyRunPoint[]>
+  retentionDays: number
+}
+
 export interface HealthTasksResponse {
   checkedAt: string
   state: 'healthy' | 'degraded' | 'unhealthy' | 'down'
@@ -40,6 +75,10 @@ export interface HealthTasksResponse {
   queues: TaskQueueRow[]
   /** Additive — absent on older backends. */
   tasks?: TaskFreshness[]
+  /** Run history per task; absent on older backends. */
+  runs?: JobRunHistory
+  /** Task slug → human label. */
+  taskLabels?: Record<string, string>
 }
 
 /** Backs the Tasks tab — see GET /api/health-tasks. */

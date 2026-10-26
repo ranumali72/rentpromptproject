@@ -14,7 +14,9 @@ import {
   type ErrorStatusClass,
 } from '@/app/hooks/use-health-errors'
 import { KpiTile, KpiTileSkeleton } from './KpiTile'
-import { timeAgo } from './timeAgo'
+import { Timestamp } from './Timestamp'
+import { RouteSourceBadge } from './RouteSourceBadge'
+import { describeRoute } from './routeSource'
 import { statusColor } from './format'
 import { RANGE_PHRASE } from './healthRange'
 import { ErrorGroupActions } from './ErrorGroupActions'
@@ -52,6 +54,7 @@ function ErrorGroupSkeleton() {
 
 function ErrorGroupCard({ group, onOpen }: { group: ErrorGroupRow; onOpen: () => void }) {
   const needsAttention = !group.resolved && group.status >= 500
+  const displayRoute = group.displayRoute ?? describeRoute(group.route, group.method).displayRoute
   return (
     <div
       className={cn(
@@ -64,23 +67,35 @@ function ErrorGroupCard({ group, onOpen }: { group: ErrorGroupRow; onOpen: () =>
           type="button"
           onClick={onOpen}
           className="min-w-0 flex-1 text-left rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label={`Open details for ${group.method} ${group.route}: ${group.message}`}
+          aria-label={`Open details for ${group.method} ${displayRoute}: ${group.message}`}
         >
           <div className="flex flex-wrap items-center gap-2">
             <span className={cn('text-xs font-semibold tabular-nums', statusColor(group.status))}>{group.status || 'Browser'}</span>
+            <RouteSourceBadge route={group.route} method={group.method} />
             <span className="font-mono text-xs text-muted-foreground">{group.method}</span>
-            <span className="font-mono text-xs text-foreground min-w-0 break-all">{group.route}</span>
+            <span className="font-mono text-xs text-foreground min-w-0 break-all" title={`Route key: ${group.route}`}>
+              {displayRoute}
+            </span>
             <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
           </div>
-          <p className="mt-1 text-xs text-muted-foreground break-words">{group.message}</p>
+          <p className="mt-1 text-xs text-muted-foreground break-words line-clamp-2">{group.message}</p>
           <div className="mt-1.5">
             <ErrorGroupBadges group={group} rangeCount />
           </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-            <span>First seen {timeAgo(group.firstSeenAt)}</span>
-            <span>Last seen {timeAgo(group.lastSeenAt)}</span>
-            <span>{group.count.toLocaleString()} lifetime</span>
-          </div>
+          <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1.5 text-xs">
+            <div>
+              <dt className="text-[11px] text-muted-foreground">First seen</dt>
+              <dd className="text-foreground">
+                <Timestamp value={group.firstSeenAt} />
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[11px] text-muted-foreground">Last seen</dt>
+              <dd className="text-foreground">
+                <Timestamp value={group.lastSeenAt} />
+              </dd>
+            </div>
+          </dl>
         </button>
         <ErrorGroupActions group={group} className="sm:justify-end" />
       </div>
@@ -244,14 +259,14 @@ export function ErrorsTab({ range }: { range: ErrorRange }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Select value={kind ?? 'all'} onValueChange={(v) => setFilter({ e_kind: v === 'all' ? null : v })}>
-            <SelectTrigger className="h-8 w-[150px] text-xs" aria-label="Kind">
+            <SelectTrigger className="h-8 w-[190px] text-xs" aria-label="Error kind">
               <SelectValue placeholder="Kind" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Any kind</SelectItem>
-              <SelectItem value="server">Server (5xx)</SelectItem>
-              <SelectItem value="client">Client (&lt;500)</SelectItem>
-              <SelectItem value="frontend">Frontend (browser)</SelectItem>
+              <SelectItem value="server">Server errors (5xx)</SelectItem>
+              <SelectItem value="client">Client errors (&lt;500)</SelectItem>
+              <SelectItem value="frontend">Browser errors</SelectItem>
             </SelectContent>
           </Select>
           <FilterToggle checked={regressed} onChange={(v) => setFilter({ e_reg: v ? '1' : null })}>

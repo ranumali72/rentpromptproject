@@ -73,7 +73,9 @@ export const CustomDialogWithDash = ({
 
   const topUpBase = insufficientBalance?.shortfall ?? 0
   const topUpFee = topUpBase * 0.02
-  const topUpTotal = topUpBase + topUpFee
+  // GST rate must match CUSTOM_TOPUP_TAX_RATE in payload-backend buy-coins-custom.ts.
+  const topUpGst = topUpBase * 0.18
+  const topUpTotal = topUpBase + topUpGst + topUpFee
 
   return (
     <Dialog.Root open={isOpen} onOpenChange={(open) => !open && !isProcessing && onClose()}>
@@ -174,6 +176,12 @@ export const CustomDialogWithDash = ({
                       <span className="text-muted-foreground">Amount</span>
                       <span className="tabular-nums text-foreground font-medium">
                         ₹{topUpBase.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between px-3 py-2.5 sm:px-4 sm:py-3 text-sm">
+                      <span className="text-muted-foreground">GST (18%)</span>
+                      <span className="tabular-nums text-foreground font-medium">
+                        ₹{topUpGst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>
                     <div className="flex items-center justify-between px-3 py-2.5 sm:px-4 sm:py-3 text-sm">

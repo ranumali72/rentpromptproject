@@ -9,6 +9,7 @@ import {
   Copy,
   Download,
   Pencil,
+  Info,
   Zap,
   Save,
   Share2,
@@ -22,6 +23,11 @@ import {
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { User } from "@/server/payload-types";
 import RentModal from "./RentModal";
 import { UpdatedTextArea } from "../ui/updatedTextArea";
@@ -1454,14 +1460,107 @@ const RentForm = ({
     };
   }, [user]);
 
+  // Same total the app header shows (page.tsx: totalCost + price)
+  const runPrice = Number(rapp?.totalCost ?? 0) + Number(rapp?.price ?? 0);
+
+  const fieldSurface =
+    "w-full rounded-lg border border-transparent bg-foreground/[0.06] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors hover:bg-foreground/[0.09] focus-visible:border-primary/60 focus-visible:bg-foreground/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20";
+
+  const renderVariable = (variable: any, index: number) => {
+    const formattedName = formatVarName(variable.displayName || variable.name);
+    const formattedPlaceholder = getVarPlaceholder(
+      variable.placeholder,
+      formattedName,
+    );
+    const formattedDescription = getVarDescription(
+      variable.description,
+      formattedName,
+    );
+
+    return (
+      <div key={index} className="space-y-2">
+        <div className="flex items-center gap-1.5 pl-0.5">
+          <Label className="block text-sm font-medium text-foreground">
+            {formattedName}
+          </Label>
+          {formattedDescription && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={`About ${formattedName}`}
+                  className="text-muted-foreground/70 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:text-foreground"
+                >
+                  <Info size={14} />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="max-w-xs">
+                {formattedDescription}
+              </TooltipContent>
+            </Tooltip>
+          )}
+        </div>
+        {variable.type === "string" && (
+          <UpdatedTextArea
+            name={variable.name}
+            className={cn(fieldSurface, "shadow-none dark:shadow-none")}
+            placeholder={formattedPlaceholder}
+            required={true}
+            rows={1}
+          />
+        )}
+        {variable.type === "number" && (
+          <Input
+            type="number"
+            name={variable.name}
+            className={cn(fieldSurface, "h-auto shadow-none")}
+            placeholder={formattedPlaceholder}
+            required={true}
+          />
+        )}
+        {variable.type === "select" && (
+          <div className="flex flex-wrap gap-2">
+            {variable.options?.map((option: string, optionIndex: number) => {
+              const isSelected = Array.isArray(selectedOptions[variable.name])
+                ? selectedOptions[variable.name].includes(option)
+                : selectedOptions[variable.name] === option;
+              return (
+                <button
+                  key={optionIndex}
+                  type="button"
+                  onClick={() =>
+                    handleSelectOption(
+                      variable.allowMultiple,
+                      variable.name,
+                      option,
+                    )
+                  }
+                  className={cn(
+                    "rounded-lg border px-3.5 py-2 text-sm font-medium transition",
+                    isSelected
+                      ? "border-primary/60 bg-primary/15 text-primary"
+                      : "border-transparent bg-foreground/[0.06] text-muted-foreground hover:bg-foreground/[0.1] hover:text-foreground",
+                  )}
+                >
+                  {option}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+
   return (
     <div className="space-y-6 p-4 sm:p-6 min-h-[530px] ">
       <div className="grid gap-6 min-w-0 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] items-stretch">
         <form
           ref={formRef}
           className="
-          flex flex-col gap-6 rounded-2xl border-2 border-border
-          bg-background/40 p-4 sm:p-6 md:border md:border-border/60
+          flex flex-col gap-6 rounded-2xl
+          bg-foreground/[0.03] ring-1 ring-foreground/[0.06] p-4 sm:p-6
           transition-none
           [transform:translateZ(0)]
           will-change:transform
@@ -1491,310 +1590,15 @@ const RentForm = ({
           <div className="space-y-6">
             {rapp ? (
               <>
-                {rapp.systemVariables?.length > 0 && (
-                  <div className="space-y-4">
-                    {rapp.systemVariables.map((variable, index) => {
-                      const formattedName = formatVarName(
-                        variable.displayName || variable.name,
-                      );
-                      const formattedPlaceholder = getVarPlaceholder(
-                        variable.placeholder,
-                        formattedName,
-                      );
-                      const formattedDescription = getVarDescription(
-                        variable.description,
-                        formattedName,
-                      );
-
-                      return (
-                        <div key={index} className="space-y-2">
-                          <Label className="block text-sm font-semibold text-foreground">
-                            {formattedName}
-                          </Label>
-                          {variable.type === "string" && (
-                            <>
-                              <UpdatedTextArea
-                                name={variable.name}
-                                className="w-full rounded-lg border border-border/60 bg-background/40 p-3 text-sm text-foreground placeholder:text-muted-foreground"
-                                placeholder={formattedPlaceholder}
-                                required={true}
-                                rows={1}
-                              />
-                              {formattedDescription && (
-                                <p className="text-xs text-muted-foreground">
-                                  {formattedDescription}
-                                </p>
-                              )}
-                            </>
-                          )}
-                          {variable.type === "number" && (
-                            <>
-                              <Input
-                                type="number"
-                                name={variable.name}
-                                className="w-full rounded-lg border border-border/60 bg-background/40 p-3 text-sm text-foreground placeholder:text-muted-foreground"
-                                placeholder={formattedPlaceholder}
-                                required={true}
-                              />
-                              {formattedDescription && (
-                                <p className="text-xs text-muted-foreground">
-                                  {formattedDescription}
-                                </p>
-                              )}
-                            </>
-                          )}
-                          {variable.type === "select" && (
-                            <div className="space-y-2">
-                              <div className="flex flex-wrap gap-2">
-                                {variable.options?.map(
-                                  (option, optionIndex) => {
-                                    const isSelected = Array.isArray(
-                                      selectedOptions[variable.name],
-                                    )
-                                      ? selectedOptions[variable.name].includes(
-                                          option,
-                                        )
-                                      : selectedOptions[variable.name] ===
-                                        option;
-                                    return (
-                                      <button
-                                        key={optionIndex}
-                                        type="button"
-                                        onClick={() =>
-                                          handleSelectOption(
-                                            variable.allowMultiple,
-                                            variable.name,
-                                            option,
-                                          )
-                                        }
-                                        className={cn(
-                                          "rounded-lg border px-3 py-2 text-sm transition",
-                                          isSelected
-                                            ? "border-primary bg-primary/20 text-primary"
-                                            : "border-border/60 bg-background/40 text-muted-foreground hover:border-primary/60",
-                                        )}
-                                      >
-                                        {option}
-                                      </button>
-                                    );
-                                  },
-                                )}
-                              </div>
-                              {formattedDescription && (
-                                <p className="text-xs text-muted-foreground">
-                                  {formattedDescription}
-                                </p>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {rapp.userVariables?.length > 0 && (
-                  <div className="space-y-4">
-                    {rapp.userVariables.map((variable, index) => {
-                      const formattedName = formatVarName(
-                        variable.displayName || variable.name,
-                      );
-                      const formattedPlaceholder = getVarPlaceholder(
-                        variable.placeholder,
-                        formattedName,
-                      );
-                      const formattedDescription = getVarDescription(
-                        variable.description,
-                        formattedName,
-                      );
-
-                      return (
-                        <div key={index} className="space-y-2">
-                          <Label className="block text-sm font-semibold text-foreground">
-                            {formattedName}
-                          </Label>
-                          {variable.type === "string" && (
-                            <>
-                              <UpdatedTextArea
-                                name={variable.name}
-                                className="w-full rounded-lg border border-border/60 bg-background/40 p-3 text-sm text-foreground placeholder:text-muted-foreground"
-                                placeholder={formattedPlaceholder}
-                                required={true}
-                                rows={1}
-                              />
-                              {formattedDescription && (
-                                <p className="text-xs text-muted-foreground">
-                                  {formattedDescription}
-                                </p>
-                              )}
-                            </>
-                          )}
-                          {variable.type === "number" && (
-                            <>
-                              <Input
-                                type="number"
-                                name={variable.name}
-                                className="w-full rounded-lg border border-border/60 bg-background/40 p-3 text-sm text-foreground placeholder:text-muted-foreground"
-                                placeholder={formattedPlaceholder}
-                                required={true}
-                              />
-                              {formattedDescription && (
-                                <p className="text-xs text-muted-foreground">
-                                  {formattedDescription}
-                                </p>
-                              )}
-                            </>
-                          )}
-                          {variable.type === "select" && (
-                            <div className="space-y-2">
-                              <div className="flex flex-wrap gap-2">
-                                {variable.options?.map(
-                                  (option, optionIndex) => {
-                                    const isSelected = Array.isArray(
-                                      selectedOptions[variable.name],
-                                    )
-                                      ? selectedOptions[variable.name].includes(
-                                          option,
-                                        )
-                                      : selectedOptions[variable.name] ===
-                                        option;
-                                    return (
-                                      <button
-                                        key={optionIndex}
-                                        type="button"
-                                        onClick={() =>
-                                          handleSelectOption(
-                                            variable.allowMultiple,
-                                            variable.name,
-                                            option,
-                                          )
-                                        }
-                                        className={cn(
-                                          "rounded-lg border px-3 py-2 text-sm transition",
-                                          isSelected
-                                            ? "border-primary bg-primary/20 text-primary"
-                                            : "border-border/60 bg-background/40 text-muted-foreground hover:border-primary/60",
-                                        )}
-                                      >
-                                        {option}
-                                      </button>
-                                    );
-                                  },
-                                )}
-                              </div>
-                              {formattedDescription && (
-                                <p className="text-xs text-muted-foreground">
-                                  {formattedDescription}
-                                </p>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {rapp.negativeVariables?.length > 0 && (
-                  <div className="space-y-4">
-                    {rapp.negativeVariables.map((variable, index) => {
-                      const formattedName = formatVarName(
-                        variable.displayName || variable.name,
-                      );
-                      const formattedPlaceholder = getVarPlaceholder(
-                        variable.placeholder,
-                        formattedName,
-                      );
-                      const formattedDescription = getVarDescription(
-                        variable.description,
-                        formattedName,
-                      );
-
-                      return (
-                        <div key={index} className="space-y-2">
-                          <Label className="block text-sm font-semibold text-foreground">
-                            {formattedName}
-                          </Label>
-                          {variable.type === "string" && (
-                            <>
-                              <UpdatedTextArea
-                                name={variable.name}
-                                className="w-full rounded-lg border border-border/60 bg-background/40 p-3 text-sm text-foreground placeholder:text-muted-foreground"
-                                placeholder={formattedPlaceholder}
-                                required={true}
-                                rows={1}
-                              />
-                              {formattedDescription && (
-                                <p className="text-xs text-muted-foreground">
-                                  {formattedDescription}
-                                </p>
-                              )}
-                            </>
-                          )}
-                          {variable.type === "number" && (
-                            <>
-                              <Input
-                                type="number"
-                                name={variable.name}
-                                className="w-full rounded-lg border border-border/60 bg-background/40 p-3 text-sm text-foreground placeholder:text-muted-foreground"
-                                placeholder={formattedPlaceholder}
-                                required={true}
-                              />
-                              {formattedDescription && (
-                                <p className="text-xs text-muted-foreground">
-                                  {formattedDescription}
-                                </p>
-                              )}
-                            </>
-                          )}
-                          {variable.type === "select" && (
-                            <div className="space-y-2">
-                              <div className="flex flex-wrap gap-2">
-                                {variable.options?.map(
-                                  (option, optionIndex) => {
-                                    const isSelected = Array.isArray(
-                                      selectedOptions[variable.name],
-                                    )
-                                      ? selectedOptions[variable.name].includes(
-                                          option,
-                                        )
-                                      : selectedOptions[variable.name] ===
-                                        option;
-                                    return (
-                                      <button
-                                        key={optionIndex}
-                                        type="button"
-                                        onClick={() =>
-                                          handleSelectOption(
-                                            variable.allowMultiple,
-                                            variable.name,
-                                            option,
-                                          )
-                                        }
-                                        className={cn(
-                                          "rounded-lg border px-3 py-2 text-sm transition",
-                                          isSelected
-                                            ? "border-primary bg-primary/20 text-primary"
-                                            : "border-border/60 bg-background/40 text-muted-foreground hover:border-primary/60",
-                                        )}
-                                      >
-                                        {option}
-                                      </button>
-                                    );
-                                  },
-                                )}
-                              </div>
-                              {formattedDescription && (
-                                <p className="text-xs text-muted-foreground">
-                                  {formattedDescription}
-                                </p>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
+                {(
+                  ["systemVariables", "userVariables", "negativeVariables"] as const
+                ).map(
+                  (key) =>
+                    rapp[key]?.length > 0 && (
+                      <div key={key} className="space-y-5">
+                        {rapp[key].map(renderVariable)}
+                      </div>
+                    ),
                 )}
               </>
             ) : (
@@ -2384,7 +2188,7 @@ const RentForm = ({
                 isFileUploading
               }
               className={cn(
-                "group inline-flex w-full items-center justify-center gap-2 rounded-xl border bg-primary text-primary-foreground px-6 py-3 text-base font-semibold shadow-lg transition min-w-[120px]",
+                "group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground px-6 py-3 text-base font-semibold shadow-sm transition min-w-[120px]",
                 spinLoading ||
                   isAnyVideoUploading ||
                   isAnyAudioUploading ||
@@ -2406,17 +2210,27 @@ const RentForm = ({
                 <span>Generating…</span>
               ) : (
                 <>
-                  <span className="relative z-10 flex items-center gap-2">
-                    <span>Generate</span>
-                    <Zap className="h-5 w-5" />
-                  </span>
+                  <span>Generate</span>
+                  {runPrice > 0 ? (
+                    <span className="flex items-center gap-1 tabular-nums">
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                        alt="credits"
+                        width={18}
+                        height={18}
+                      />
+                      {runPrice}
+                    </span>
+                  ) : (
+                    <Zap className="h-4 w-4" />
+                  )}
                 </>
               )}
             </button>
           </div>
         </form>
 
-        <div className="flex h-full min-w-0 flex-col rounded-2xl border-2 border-border bg-card/40 p-4 sm:p-6 shadow-sm md:border md:border-border/60">
+        <div className="flex h-full min-w-0 flex-col rounded-2xl bg-foreground/[0.03] ring-1 ring-foreground/[0.06] p-4 sm:p-6">
           <div className="flex items-start justify-between">
             <div>
               <h3 className="text-xl font-semibold text-foreground">
