@@ -45,32 +45,19 @@ export const handleUploadFile = async ({
   setLoading(true);
 
   try {
-    const fileFormData = new FormData();
-    fileFormData.append("file", file);
+    // Direct-to-R2 upload: a multipart POST through the API domain is capped by Cloudflare's
+    // request body limit (100MB on Free/Pro), which blocked 100–500MB product files.
+    const { uploadWithPresignedUrl } = await import("@/lib/utils/presignedUpload");
+    const result = await uploadWithPresignedUrl(file, "product_files");
 
-    const mediaRes = await fetch(
-      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/product_files?depth=0`,
-      {
-        method: "POST",
-        credentials: "include",
-        body: fileFormData,
-      }
-    );
-
-    if (!mediaRes.ok) {
-      throw new Error(`File upload failed: ${mediaRes.statusText}`);
-    }
-
-    const mediaData = await mediaRes.json();
-
-    if (!mediaData?.doc?.id || !mediaData?.doc?.url) {
+    if (!result?.id || !result?.url) {
       throw new Error("Invalid response from server.");
     }
 
     const uploadedFile = {
-      id: mediaData.doc.id,
-      filename: mediaData.doc.filename,
-      url: mediaData.doc.url,
+      id: result.id,
+      filename: result.filename,
+      url: result.url,
     };
 
     updateFileState(uploadedFile);
