@@ -8,6 +8,7 @@ import {
   Clock,
   Info,
   Maximize,
+  Minimize,
   RefreshCw,
   ShieldCheck,
   Undo2,
@@ -241,7 +242,12 @@ export default function BountyMilestones({
   estimatedPrice,
   bountyTitle,
   bare = false,
+  maximized = false,
+  onToggleMaximize,
 }: {
+  /** When the parent owns fullscreen (the bounty panel), the button toggles it instead of opening the dialog. */
+  maximized?: boolean
+  onToggleMaximize?: () => void
   phases: Phase[]
   estimatedPrice?: number
   bountyTitle?: string
@@ -299,12 +305,12 @@ export default function BountyMilestones({
             {summaryPill}
             <button
               type="button"
-              onClick={() => setExpanded(true)}
-              aria-label="View milestones full screen"
-              title="View full screen"
+              onClick={() => (onToggleMaximize ? onToggleMaximize() : setExpanded(true))}
+              aria-label={maximized ? 'Exit full screen' : 'View milestones full screen'}
+              title={maximized ? 'Exit full screen' : 'View full screen'}
               className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors"
             >
-              <Maximize size={16} />
+              {maximized ? <Minimize size={18} /> : <Maximize size={16} />}
             </button>
           </div>
         </div>

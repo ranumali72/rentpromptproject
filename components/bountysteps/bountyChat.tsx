@@ -20,6 +20,10 @@ import {
   Flag,
   ShieldAlert,
   Calendar,
+  FileText,
+  FileSpreadsheet,
+  Presentation,
+  FileArchive,
 } from 'lucide-react'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { getProfileImageUrl } from '@/lib/utils'
@@ -120,7 +124,18 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const isAdmin = !!(user && (user as any).role === 'admin')
   const { submissionDecision, bountyEscalated, submissionCreated } = useBountyTracking()
 
-  const [activeTab, setActiveTab] = useState<'description' | 'milestones' | 'applicants'>('description')
+  const [activeTab, setActiveTab] = useState<'description' | 'milestones' | 'attachments' | 'applicants'>('description')
+  const tabBarRef = useRef<HTMLDivElement>(null)
+  const isFirstTabRender = useRef(true)
+  // Switching from a long Description to a short tab shrinks the page and strands the
+  // reader far below the tabs — bring the tab bar back into view when it's off-screen.
+  useEffect(() => {
+    if (isFirstTabRender.current) { isFirstTabRender.current = false; return }
+    const el = tabBarRef.current
+    if (!el) return
+    const top = el.getBoundingClientRect().top
+    if (top < 80 || top > window.innerHeight) el.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }, [activeTab])
   const [selectedApplicant, setSelectedApplicant] = useState<Applicant | null>(null)
   const [chatOpen, setChatOpen] = useState(false)
   const [viewChat, setViewChat] = useState(false)
@@ -1499,13 +1514,23 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
   const getFileIcon = (filename: string) => {
     const ext = filename.split('.').pop()?.toLowerCase() ?? ''
-    if (ext === 'pdf') return '📄'
-    if (ext === 'doc' || ext === 'docx') return '📝'
-    if (ext === 'txt') return '📃'
-    if (ext === 'ppt' || ext === 'pptx') return '📊'
-    if (ext === 'xls' || ext === 'xlsx') return '📈'
-    return '📎'
+    const cls = 'text-muted-foreground'
+    if (ext === 'ppt' || ext === 'pptx') return <Presentation size={20} className={cls} />
+    if (ext === 'xls' || ext === 'xlsx' || ext === 'csv') return <FileSpreadsheet size={20} className={cls} />
+    if (ext === 'zip' || ext === 'rar' || ext === '7z') return <FileArchive size={20} className={cls} />
+    if (['pdf', 'doc', 'docx', 'txt'].includes(ext)) return <FileText size={20} className={cls} />
+    return <File size={20} className={cls} />
   }
+
+  // Attachments get their own tab in the nav so they're reachable without scrolling
+  // past a long requirements section.
+  const attachmentFiles: any[] = (() => {
+    const rawFiles = bounty?.product_files || bounty?.attachments
+    if (!rawFiles) return []
+    const files = Array.isArray(rawFiles) ? rawFiles : [rawFiles]
+    return files.filter((f: any) => f && typeof f === 'object' && f.filename)
+  })()
+  const hasAttachmentTab = attachmentFiles.length > 0
 
   // The schedule only exists for multi-milestone bounties (BountyMilestones renders nothing for <2).
   const milestonePhases = Array.isArray(bounty.phases) ? (bounty.phases as any[]) : []
@@ -1521,7 +1546,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       }`}
     >
       {/* Tabs — underline nav, left aligned like the rest of the content column */}
-      <div role="tablist" className={`flex gap-6 border-b border-border ${maximized ? 'px-4 bg-[hsl(var(--card))]' : ''}`}>
+      <div ref={tabBarRef} role="tablist" className={`scroll-mt-24 flex gap-6 border-b border-border ${maximized ? 'px-4 bg-[hsl(var(--card))]' : ''}`}>
         <button
           role="tab"
           aria-selected={activeTab === 'description'}
@@ -1551,6 +1576,24 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             Milestones
             <span className="flex items-center justify-center text-xs bg-primary/15 text-primary border border-primary/25 rounded-full h-5 min-w-5 px-1 font-semibold">
               {milestonePhases.length}
+            </span>
+          </button>
+        )}
+        {hasAttachmentTab && (
+          <button
+            role="tab"
+            aria-selected={activeTab === 'attachments'}
+            onClick={() => { setActiveTab('attachments'); goBack() }}
+            className={`-mb-px py-3 flex items-center gap-2 transition-colors duration-200 text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-t ${
+              activeTab === 'attachments'
+                ? 'border-primary text-foreground'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            <Paperclip size={14} />
+            Attachments
+            <span className="flex items-center justify-center text-xs bg-primary/15 text-primary border border-primary/25 rounded-full h-5 min-w-5 px-1 font-semibold">
+              {attachmentFiles.length}
             </span>
           </button>
         )}
@@ -1604,7 +1647,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
       {/* Tab Content — fills the remaining space when maximized, so the panel never
           overflows the viewport regardless of the tab bar's height. */}
-      <div className={maximized ? 'flex-1 min-h-0' : activeTab === 'description' || activeTab === 'milestones' ? '' : 'mt-5 h-[508px] rounded-xl border border-border bg-[hsl(var(--card))] overflow-hidden'}>
+      <div className={maximized ? 'flex-1 min-h-0' : activeTab === 'description' ? '' : activeTab === 'attachments' ? 'mt-5' : 'mt-5 h-[508px] rounded-xl border border-border bg-[hsl(var(--card))] overflow-hidden'}>
         {activeTab === 'description' && (
           <div
             className={`relative overflow-x-hidden whitespace-normal no-scrollbar ${
@@ -1630,58 +1673,48 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 className="text-foreground/90 pt-1 max-w-none"
               />
 
-              {(() => {
-                const rawFiles = bounty?.product_files || bounty?.attachments
-                if (!rawFiles) return null
-                const files = Array.isArray(rawFiles) ? rawFiles : [rawFiles]
-                const validFiles = files.filter((f: any) => f && typeof f === 'object' && f.filename)
-                if (validFiles.length === 0) return null
-                return (
-                  <section className="mt-8 border-t border-border pt-6">
-                    <div role="heading" aria-level={2} className="text-base font-semibold text-foreground mb-3 flex items-center gap-2">
-                      <Paperclip size={16} className="text-primary" />
-                      Attachments
-                      <span className="text-xs font-normal text-muted-foreground">({validFiles.length})</span>
-                    </div>
-                    <ul className="divide-y divide-border rounded-xl border border-border">
-                      {validFiles.map((file: any, index: number) => (
-                        <li
-                          key={file.id || index}
-                          className="flex items-center gap-3 px-3.5 py-2.5"
-                        >
-                          <span className="text-lg flex-shrink-0" aria-hidden="true">{getFileIcon(file.filename)}</span>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-foreground truncate" title={file.filename}>{file.filename}</p>
-                            {file.filesize && (
-                              <p className="text-xs text-muted-foreground">{(file.filesize / 1024).toFixed(1)} KB</p>
-                            )}
-                          </div>
-                          <button
-                            onClick={() => downloadFile(file.filename, file.filename, file.url)}
-                            aria-label={`Download ${file.filename}`}
-                            className="h-8 px-3 text-sm font-medium text-foreground rounded-lg border border-border hover:bg-accent transition-colors flex items-center gap-1.5 flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          >
-                            <Download size={14} />
-                            <span className="hidden sm:inline">Download</span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )
-              })()}
             </div>
           </div>
         )}
 
+        {activeTab === 'attachments' && hasAttachmentTab && (
+          <div className={`overflow-y-auto overscroll-contain no-scrollbar ${maximized ? 'h-full px-4 py-4 md:px-6' : 'max-h-[508px]'}`}>
+            <ul className={`divide-y divide-border rounded-xl border border-border ${maximized ? 'mx-auto max-w-[56rem]' : ''}`}>
+              {attachmentFiles.map((file: any, index: number) => (
+                <li key={file.id || index} className="flex items-center gap-3 px-3.5 py-2.5">
+                  <span className="flex-shrink-0" aria-hidden="true">{getFileIcon(file.filename)}</span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-foreground truncate" title={file.filename}>{file.filename}</p>
+                    {file.filesize && (
+                      <p className="text-xs text-muted-foreground">{(file.filesize / 1024).toFixed(1)} KB</p>
+                    )}
+                  </div>
+                  <button
+                    onClick={() => downloadFile(file.filename, file.filename, file.url)}
+                    aria-label={`Download ${file.filename}`}
+                    className="h-8 px-3 text-sm font-medium text-foreground rounded-lg border border-border hover:bg-accent transition-colors flex items-center gap-1.5 flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <Download size={14} />
+                    <span className="hidden sm:inline">Download</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {activeTab === 'milestones' && hasMilestoneTab && (
-          <div className="pt-6 pb-6">
+          <div className={`h-full overflow-y-auto overscroll-contain no-scrollbar px-4 py-4 ${maximized ? 'md:px-6' : ''}`}>
+            <div className={maximized ? 'mx-auto max-w-[56rem]' : ''}>
             <BountyMilestones
               bare
+              maximized={maximized}
+              onToggleMaximize={() => setMaximized(!maximized)}
               phases={milestonePhases}
               estimatedPrice={bounty.estimatedPrice as number}
               bountyTitle={bounty.title as string}
             />
+            </div>
           </div>
         )}
 

@@ -138,9 +138,9 @@ const BountyCard: React.FC<BountyCardProps> = ({
           }`}
         >
 
-          <div className="p-4 flex-1 flex flex-col">
+          <div className="p-2.5 flex-1 flex flex-col">
             {/* Row 1: Status badge + Type tag + Time */}
-            <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
+            <div className="flex items-center justify-between gap-2 mb-2 sm:mb-3 flex-wrap">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${statusCfg.cls}`}>
                   {isExpiredOrArchived ? (
@@ -165,7 +165,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
             </div>
 
             {/* Row 2: Reward tile */}
-            <div className="flex items-center gap-3 mb-3">
+            <div className="flex items-center gap-3 mb-2 sm:mb-3">
               {bounty?.estimatedPrice === 0 ? (
                 <div
                   style={{ background: 'var(--gradient-primary)' }}
@@ -174,7 +174,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
                   FREE
                 </div>
               ) : (
-                <div className="inline-flex items-center gap-2.5 bg-primary/10 border border-primary/20 rounded-xl pl-3 pr-4 py-2 flex-shrink-0">
+                <div className="inline-flex items-center gap-2.5 bg-primary/10 border border-primary/20 rounded-xl pl-3 pr-4 py-1.5 sm:py-2 flex-shrink-0">
                   <Image
                     src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                     alt="Joules"
@@ -197,19 +197,19 @@ const BountyCard: React.FC<BountyCardProps> = ({
             </div>
 
             {/* Row 3: Title */}
-            <h3 className="text-base font-bold text-foreground leading-snug line-clamp-2 mb-2 capitalize pr-2">
+            <h3 className="!text-base font-bold text-foreground leading-tight line-clamp-2 mb-1 capitalize pr-2">
               {bounty?.title || 'Untitled Bounty'}
             </h3>
 
             {/* Row 4: Description preview */}
-            <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2 mb-3">
+            <p className="text-sm text-muted-foreground leading-snug line-clamp-2 mb-2">
               {preview}
             </p>
           </div>
 
           {/* Footer: Meta & Deadline */}
-          <div className="mx-4 border-t border-border/50" />
-          <div className="px-4 py-2 text-xs flex items-center justify-between text-muted-foreground">
+          <div className="mx-2.5 border-t border-border/50" />
+          <div className="px-2.5 py-2 text-xs flex items-center justify-between text-muted-foreground">
             <span className="flex items-center gap-1.5 font-medium">
               <Users className="w-3.5 h-3.5 flex-shrink-0" />
               {applicantCount > 0 ? `${applicantCount} applied` : 'No applicants'}
@@ -265,9 +265,9 @@ const BountyCard: React.FC<BountyCardProps> = ({
         }`}
       >
 
-        <div className="p-4 sm:p-5">
+        <div className="p-3 sm:p-5">
           {/* Row 1: Status badge + meta */}
-          <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
+          <div className="flex items-center justify-between gap-2 mb-2 sm:mb-3 flex-wrap">
             <div className="flex items-center gap-2 flex-wrap">
               <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${statusCfg.cls}`}>
                 {isExpiredOrArchived ? (
@@ -296,7 +296,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
           </div>
 
           {/* Row 2: Reward */}
-          <div className="flex items-center gap-3 mb-3">
+          <div className="flex items-center gap-3 mb-2 sm:mb-3">
             {bounty?.estimatedPrice === 0 ? (
               <div
                 style={{ background: 'var(--gradient-primary)' }}
@@ -305,7 +305,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
                 FREE
               </div>
             ) : (
-              <div className="inline-flex items-center gap-2.5 bg-primary/10 border border-primary/20 rounded-xl pl-3 pr-4 py-2 flex-shrink-0">
+              <div className="inline-flex items-center gap-2.5 bg-primary/10 border border-primary/20 rounded-xl pl-3 pr-4 py-1.5 sm:py-2 flex-shrink-0">
                 <Image
                   src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                   alt="Joules"
@@ -328,7 +328,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
           </div>
 
           {/* Row 3: Title */}
-          <h3 className="text-base font-bold text-foreground leading-snug line-clamp-2 mb-2 capitalize pr-2">
+          <h3 className="!text-base font-bold text-foreground leading-tight line-clamp-2 mb-1 capitalize pr-2">
             {bounty?.title || 'Untitled Bounty'}
           </h3>
 
@@ -339,8 +339,8 @@ const BountyCard: React.FC<BountyCardProps> = ({
         </div>
 
         {/* Footer: deadline indicator */}
-        <div className="mx-5 border-t border-border/50" />
-        <div className="px-5 py-2.5 text-xs text-muted-foreground">
+        <div className="mx-3 sm:mx-5 border-t border-border/50" />
+        <div className="px-3 sm:px-5 py-2 sm:py-2.5 text-xs text-muted-foreground">
           {isExpiredOrArchived ? (
             <span className="inline-flex items-center gap-1 font-medium bg-muted/50 px-2 py-0.5 rounded">
               <CalendarX className="w-3 h-3" /> Expired
