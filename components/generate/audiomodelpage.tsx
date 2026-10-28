@@ -690,7 +690,7 @@ const AudioModelDetails = ({
     if (!output) return;
     try {
       const isExternal =
-        output.startsWith("http") && !output.includes(window.location.host);
+        output.startsWith("http") && new URL(output).origin !== window.location.origin;
       // Try to get extension from URL or default to wav
       const urlExt = output.split("?")[0].split(".").pop();
       const format = urlExt && urlExt.length <= 4 ? urlExt : "wav";
@@ -1276,8 +1276,7 @@ const AudioModelDetails = ({
                                   ?.slice(0, 5) || "wav";
                               const filename = `audio-example-${idx + 1}.${ext}`;
                               const isExternal =
-                                exMediaUrl.startsWith("http") &&
-                                !exMediaUrl.includes(window.location.host);
+                                exMediaUrl.startsWith("http") && new URL(exMediaUrl).origin !== window.location.origin;
                               const href = isExternal
                                 ? `/api/download-proxy?url=${encodeURIComponent(exMediaUrl)}&filename=${filename}`
                                 : exMediaUrl;
