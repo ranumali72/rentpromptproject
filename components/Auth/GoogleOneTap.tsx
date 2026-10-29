@@ -141,7 +141,7 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
         window.google.accounts.id.initialize({
           client_id: clientId,
           callback: (response: { credential: string }) => credentialHandlerRef.current?.(response),
-          auto_select: true,
+          auto_select: false,
           cancel_on_tap_outside: false,
         });
       }
