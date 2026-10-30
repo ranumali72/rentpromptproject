@@ -1,17 +1,15 @@
 import React, { cache } from 'react'
 import Link from 'next/link'
 import {
-  Users,
-  Calendar,
   Clock,
   Tag,
   AlertCircle,
   CheckCircle2,
   Timer,
-  RefreshCw,
   Layers,
+  ChevronRight,
+  MessageCircle,
 } from 'lucide-react'
-import { BackButton } from '@/components/ui/helper/backbutton'
 import { cookies } from 'next/headers'
 import { Metadata } from 'next'
 import ApplicationTabs from '@/components/bountysteps/bountyChat'
@@ -26,7 +24,6 @@ import ApplyBounty from '@/components/bountysteps/ApplyBounty'
 import BountyViewTracker from '@/components/bountysteps/BountyViewTracker'
 import { generatePageMetadata } from '@/app/utils/metadataforslug'
 import BountySchema from '@/components/seo/BountySchema'
-import BountyMilestones from '@/components/bountysteps/BountyMilestones'
 import FundMilestoneBanner from '@/components/bountysteps/FundMilestoneBanner'
 import { joulesAsUSD } from '@/lib/utils/joulesAsUSD'
 
@@ -74,27 +71,14 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   }
 }
 
-// ── Stat row component ──────────────────────────────────────────────────────
-function StatRow({
-  icon,
-  label,
-  value,
-  dimmed,
-}: {
-  icon: React.ReactNode
-  label: string
-  value: string
-  dimmed?: boolean
-}) {
+// ── Key-fact cell (main column info row) ─────────────────────────────────────
+function Fact({ label, value, alert }: { label: string; value: string; alert?: boolean }) {
   return (
-    <div className="flex items-center justify-between px-4 py-3">
-      <div className="flex items-center gap-2 text-muted-foreground">
-        <span className="flex-shrink-0 w-4 h-4">{icon}</span>
-        <span className="text-sm">{label}</span>
-      </div>
-      <span className={`text-sm font-semibold tabular-nums ${dimmed ? 'text-destructive' : 'text-foreground'}`}>
+    <div className="min-w-0 basis-1/2 sm:basis-auto py-3 sm:py-0 sm:px-5 sm:first:pl-0">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className={`mt-1 text-sm font-semibold tabular-nums truncate ${alert ? 'text-destructive' : 'text-foreground'}`}>
         {value}
-      </span>
+      </dd>
     </div>
   )
 }
@@ -106,15 +90,15 @@ function StatRow({
 // badges (both of which already use this same single source of truth) for the same bounty.
 function getStatusConfig(lifecycleStage: string) {
   const map: Record<string, { label: string; badge: string; dot: string }> = {
-    open:           { label: 'Live',         badge: 'bg-status-info/15 text-status-info border border-status-info/30 shadow-sm shadow-status-info/20',       dot: 'bg-status-info animate-pulse' },
-    in_progress:    { label: 'In Progress',  badge: 'bg-status-warning/15 text-status-warning border border-status-warning/30 shadow-sm shadow-status-warning/20', dot: 'bg-status-warning animate-pulse' },
-    completed:      { label: 'Completed',    badge: 'bg-status-success/15 text-status-success border border-status-success/30 shadow-sm shadow-status-success/20', dot: 'bg-status-success' },
-    in_review:      { label: 'Draft',        badge: 'bg-muted/80 text-muted-foreground border border-border',         dot: 'bg-muted-foreground/30' },
-    rejected:       { label: 'Rejected',     badge: 'bg-status-danger/15 text-status-danger border border-status-danger/30 shadow-sm shadow-status-danger/20', dot: 'bg-status-danger' },
-    suspended:      { label: 'Suspended',    badge: 'bg-status-danger/15 text-status-danger border border-status-danger/30 shadow-sm shadow-status-danger/20', dot: 'bg-status-danger' },
-    closed_no_hire: { label: 'Expired',      badge: 'bg-muted/60 text-muted-foreground border border-border/60',      dot: 'bg-muted-foreground/50' },
+    open:           { label: 'Live',         badge: 'bg-status-info/10 text-status-info border-status-info/25',          dot: 'bg-status-info animate-pulse' },
+    in_progress:    { label: 'In Progress',  badge: 'bg-status-warning/10 text-status-warning border-status-warning/25', dot: 'bg-status-warning' },
+    completed:      { label: 'Completed',    badge: 'bg-status-success/10 text-status-success border-status-success/25', dot: 'bg-status-success' },
+    in_review:      { label: 'Draft',        badge: 'bg-muted/60 text-muted-foreground border-border',                    dot: 'bg-muted-foreground/40' },
+    rejected:       { label: 'Rejected',     badge: 'bg-status-danger/10 text-status-danger border-status-danger/25',    dot: 'bg-status-danger' },
+    suspended:      { label: 'Suspended',    badge: 'bg-status-danger/10 text-status-danger border-status-danger/25',    dot: 'bg-status-danger' },
+    closed_no_hire: { label: 'Expired',      badge: 'bg-muted/60 text-muted-foreground border-border',                    dot: 'bg-muted-foreground/50' },
   }
-  return map[lifecycleStage] ?? { label: 'Open', badge: 'bg-status-info/15 text-status-info border border-status-info/30 shadow-sm shadow-status-info/20', dot: 'bg-status-info animate-pulse' }
+  return map[lifecycleStage] ?? map.open
 }
 
 // ── Page ────────────────────────────────────────────────────────────────────
@@ -143,7 +127,31 @@ const Page = async (props: PageProps) => {
     bounty = responseData?.data
   } catch (error) {
     if ((error as Error).message === 'Bounty not found') notFound()
-    return <div>Error loading bounty. Please try again later.</div>
+    return (
+      <Container>
+        <div className="pt-32 pb-24 flex flex-col items-center text-center">
+          <AlertCircle className="w-8 h-8 text-muted-foreground mb-4" />
+          <p className="text-lg font-semibold text-foreground">We couldn&apos;t load this bounty</p>
+          <p className="text-sm text-muted-foreground mt-1.5 max-w-sm">
+            Something went wrong on our side. Please try again in a moment.
+          </p>
+          <div className="flex items-center gap-3 mt-6">
+            <Link
+              href={`/bounties/${slug}`}
+              className="inline-flex items-center h-10 px-4 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Try again
+            </Link>
+            <Link
+              href="/bounties"
+              className="inline-flex items-center h-10 px-4 rounded-xl border border-border text-sm font-medium text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Browse bounties
+            </Link>
+          </div>
+        </div>
+      </Container>
+    )
   }
 
   if (responseData?.needsRedirect && responseData?.canonicalSlug) {
@@ -172,6 +180,9 @@ const Page = async (props: PageProps) => {
   const userName     = bountyUser && typeof bountyUser !== 'string'
     ? bountyUser.user_name || bountyUser.email?.split('@')[0]
     : 'Anonymous'
+  const creatorName  = bounty?.user?.user_name || userName
+  // Only link when there's a real public handle — the email-prefix / Anonymous fallbacks aren't profile slugs.
+  const creatorHref  = bounty?.user?.user_name ? `/users/${bounty.user.user_name}` : null
 
   const userImage         = getProfileImageUrl(bounty?.user?.profileImage)
   const applicants        = bounty.applicants || []
@@ -207,6 +218,7 @@ const Page = async (props: PageProps) => {
   const sortedPhases = Array.isArray(bounty.phases)
     ? [...(bounty.phases as any[])].sort((a: any, b: any) => (a.phaseNumber ?? 0) - (b.phaseNumber ?? 0))
     : []
+  const isMultiPhase = sortedPhases.length > 1
   // First not-yet-released phase — never skips past a refunded one (matches the backend).
   const nextPhase = sortedPhases.find((p: any) => p?.status !== 'released')
   const isHalted = nextPhase?.status === 'refunded'
@@ -221,6 +233,22 @@ const Page = async (props: PageProps) => {
     isHalted &&
     !sortedPhases.some((p: any) => p?.status === 'released') &&
     !applicants.some((a: any) => a?.applicantStatus === 'approved')
+
+  const rewardUSD = joulesAsUSD(bounty.estimatedPrice)
+
+  // One line in the action panel summarising where the bounty is in time — same precedence
+  // the old stats-card footer used, but it also defers to the backend lifecycle stage so it
+  // can't print "N days left" right beside a Completed / Expired badge.
+  const lifecycleStage = bounty.effectiveState?.lifecycleStage
+  const timeline = isCompleted || lifecycleStage === 'completed'
+    ? { icon: <CheckCircle2 className="w-4 h-4 text-status-success" />, text: 'Bounty completed', tone: 'text-foreground' }
+    : isExpired
+    ? { icon: <AlertCircle className="w-4 h-4 text-destructive" />, text: 'Deadline passed', tone: 'text-destructive' }
+    : isHalted || lifecycleStage === 'closed_no_hire'
+    ? { icon: <AlertCircle className="w-4 h-4 text-muted-foreground" />, text: isHalted && isOwner ? 'Halted — milestone refunded' : 'Closed to applications', tone: 'text-muted-foreground' }
+    : daysLeft > 0
+    ? { icon: <Timer className="w-4 h-4 text-muted-foreground" />, text: `${daysLeft} day${daysLeft !== 1 ? 's' : ''} left`, tone: daysLeft <= 3 ? 'text-destructive' : 'text-foreground' }
+    : null
 
   return (
     <Container>
@@ -241,17 +269,34 @@ const Page = async (props: PageProps) => {
         return null
       })}
 
-      {/* ── Back button ────────────────────────────────────────────── */}
-      <div className="pt-20 pb-4 px-1">
-        <BackButton fallbackUrl="/bounties" />
-      </div>
+      {/* ── Breadcrumb ─────────────────────────────────────────────── */}
+      <nav aria-label="Breadcrumb" className="pt-20 md:pt-24 pb-5 text-xs text-muted-foreground">
+        <ol className="flex items-center gap-1 min-w-0">
+          <li className="flex-shrink-0">
+            <Link href="/" className="rounded hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              Home
+            </Link>
+          </li>
+          <li aria-hidden="true" className="flex-shrink-0"><ChevronRight className="w-3 h-3" /></li>
+          <li className="flex-shrink-0">
+            <Link href="/bounties" className="rounded hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              Bounties
+            </Link>
+          </li>
+          <li aria-hidden="true" className="flex-shrink-0"><ChevronRight className="w-3 h-3" /></li>
+          <li className="min-w-0 truncate text-foreground/80 capitalize" aria-current="page">
+            {bounty.title as string}
+          </li>
+        </ol>
+      </nav>
 
+      {/* ── Page-level notices ─────────────────────────────────────── */}
       {/* Halted notice — progress permanently stopped at a refunded milestone. */}
       {showHaltedNotice && nextPhase && (
-        <div className="mb-5 rounded-2xl border-2 border-border bg-muted/40 px-4 sm:px-5 py-3.5 sm:py-4 flex items-start gap-3">
+        <div role="status" className="mb-6 rounded-xl border border-border bg-muted/30 px-4 sm:px-5 py-3.5 flex items-start gap-3">
           <AlertCircle className="w-5 h-5 text-muted-foreground flex-shrink-0 mt-0.5" />
           <div className="min-w-0">
-            <p className="text-sm font-bold text-foreground">
+            <p className="text-sm font-semibold text-foreground">
               {isOwner
                 ? `Milestone ${nextPhase.phaseNumber} was refunded — progress halted here`
                 : 'This bounty is closed to new applications'}
@@ -268,10 +313,10 @@ const Page = async (props: PageProps) => {
       )}
       {/* Unfunded-milestone warning — owner and applicant versions are mutually exclusive. */}
       {showUnfundedWarning && nextPhase && (
-        <div className="mb-5 rounded-2xl border-2 border-status-warning/40 bg-status-warning/10 px-4 sm:px-5 py-3.5 sm:py-4 flex items-start gap-3">
+        <div role="status" className="mb-6 rounded-xl border border-status-warning/30 bg-status-warning/[0.06] px-4 sm:px-5 py-3.5 flex items-start gap-3">
           <AlertCircle className="w-5 h-5 text-status-warning flex-shrink-0 mt-0.5" />
           <div className="min-w-0">
-            <p className="text-sm font-bold text-foreground">
+            <p className="text-sm font-semibold text-foreground">
               Milestone {nextPhase.phaseNumber} isn&apos;t funded yet — don&apos;t start work
             </p>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
@@ -289,262 +334,199 @@ const Page = async (props: PageProps) => {
         />
       )}
 
-      {/* ── Main layout ────────────────────────────────────────────── */}
-      <div className="flex flex-col lg:flex-row gap-5 lg:gap-7 pb-12 items-start">
+      {/* ── Main layout ────────────────────────────────────────────────
+          Flex column below lg (header → action panel → content); grid from lg so the panel
+          gets its own right-hand column spanning both rows and can stick. Not `grid` below lg:
+          a global mobile rule forces every .grid to one column with !important gaps. */}
+      <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[minmax(0,1fr)_360px] lg:gap-x-8 xl:gap-x-12 pb-16">
 
-        {/* ═══════════════════════════════════════════════════════════
-            LEFT: Sticky Sidebar
-            ═══════════════════════════════════════════════════════════ */}
-        <aside className="w-full lg:w-[370px] xl:w-[400px] flex-shrink-0 space-y-4">
-
-          {/* ── Hero Card ── */}
-          <div
-            style={{ background: 'var(--gradient-primary)' }}
-            className="rounded-2xl shadow-2xl overflow-hidden ring-1 ring-primary/30"
-          >
-            <div className="p-5 space-y-4">
-
-              {/* Status + Type chips */}
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${statusCfg.badge}`}>
-                  <span className={`w-1.5 h-1.5 rounded-full ${statusCfg.dot} flex-shrink-0`} />
-                  {statusCfg.label}
-                </span>
-                {bounty.bountyType && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-foreground/10 text-foreground border border-foreground/15">
-                    <Tag className="w-3 h-3" />
-                    {bounty.bountyType as string}
-                  </span>
-                )}
-              </div>
+        {/* ═══ Header (left column, row 1) ═══ */}
+        <header className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-xs font-medium ${statusCfg.badge}`}>
+              <span className={`w-1.5 h-1.5 rounded-full ${statusCfg.dot} flex-shrink-0`} />
+              {statusCfg.label}
+            </span>
+            {bounty.bountyType && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-border text-xs font-medium text-muted-foreground capitalize">
+                <Tag className="w-3 h-3" />
+                {bounty.bountyType as string}
+              </span>
+            )}
+          </div>
 
               {/* Title */}
               <h1 className="text-2xl font-bold leading-snug md:text-3xl md:leading-[1.15] md:tracking-tight lg:text-4xl capitalize break-words text-foreground">
                 {bounty.title as string}
               </h1>
-
-              {/* Reward */}
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 bg-foreground/10 backdrop-blur-sm border border-foreground/15 rounded-xl px-4 py-2.5 flex-shrink-0">
-                  <Image
-                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-                    alt="Joules"
-                    width={24}
-                    height={24}
-                    className="w-6 h-6 flex-shrink-0"
-                    priority
-                  />
-                  {bounty.estimatedPrice === 0 ? (
-                    <span className="text-2xl font-extrabold text-foreground tracking-tight">FREE</span>
-                  ) : (
-                    <>
-                      <span className="text-2xl font-extrabold text-foreground tabular-nums tracking-tight">
-                        {(bounty.estimatedPrice as number).toLocaleString()}
-                      </span>
-                      {/* <span className="text-sm font-bold text-foreground/70 uppercase tracking-widest">J</span> */}
-                    </>
-                  )}
-                </div>
-                <div>
-                  <p className="text-xs text-foreground/50 uppercase tracking-wide font-medium leading-none mb-1">
-                    Reward
-                  </p>
-                  <p className="text-xs text-foreground/70 font-medium">
-                    {joulesAsUSD(bounty.estimatedPrice) ? `≈ ${joulesAsUSD(bounty.estimatedPrice)} USD` : 'Earn up to this'}
-                  </p>
-                </div>
-              </div>
-
-              {/* Milestone count — the full schedule lives in the right column */}
-              {Array.isArray(bounty.phases) && (bounty.phases as any[]).length > 1 && (
-                <div className="flex items-center gap-2 rounded-xl border border-foreground/10 bg-foreground/[0.03] px-3.5 py-2.5">
-                  <Layers className="w-3.5 h-3.5 text-foreground/60 flex-shrink-0" />
-                  <p className="text-xs text-foreground/70">
-                    Paid in{' '}
-                    <span className="font-semibold text-foreground">
-                      {(bounty.phases as any[]).length} milestones
-                    </span>{' '}
-                    — see the schedule below.
-                  </p>
-                </div>
-              )}
-
-              {/* Tags */}
-              {Array.isArray(bounty?.tags) && bounty.tags.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {bounty.tags.map((item: string) => (
-                    <span
-                      key={item}
-                      className="px-2.5 py-1 rounded-full text-xs font-medium bg-foreground/10 text-foreground border border-foreground/15"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {/* Divider */}
-              <div className="border-t border-foreground/10" />
-
-              {/* Posted by + time */}
-              <div className="flex items-center gap-2.5">
-                <div className="relative flex-shrink-0">
-                  {userImage ? (
-                    <Image
-                      src={userImage}
-                      width={36}
-                      height={36}
-                      alt={`${userName}'s profile`}
-                      className="w-9 h-9 rounded-full object-cover ring-2 ring-foreground/20"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <Image
-                      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp"
-                      width={36}
-                      height={36}
-                      alt={`${userName}'s profile`}
-                      className="w-9 h-9 rounded-full ring-2 ring-foreground/20"
-                      loading="lazy"
-                    />
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs text-foreground/50 leading-none mb-0.5">Posted by</p>
-                  <p className="text-sm font-semibold text-foreground truncate">
-                    {bounty?.user?.user_name || userName}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1 text-xs text-foreground/50 flex-shrink-0">
-                  <Clock className="w-3 h-3" />
-                  <span>{postedAgo}</span>
-                </div>
-              </div>
-            </div>
+          <div
+            role="heading"
+            aria-level={1}
+            className="mt-3 text-2xl sm:text-3xl lg:text-[2.125rem] font-bold leading-tight tracking-tight capitalize break-words text-foreground"
+          >
+            {bounty.title as string}
           </div>
 
-          {/* ── Stats Card ── */}
-          <div className="rounded-2xl border border-border bg-secondary/30 overflow-hidden">
-            <div className="px-4 py-3 border-b border-border bg-secondary/40">
-              <div
-                role="heading"
-                aria-level={2}
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-              >
-                Bounty Details
-              </div>
+          {/* Creator · posted */}
+          <div className="mt-4 flex items-center gap-x-2.5 gap-y-1 flex-wrap text-sm text-muted-foreground">
+            <Image
+              src={userImage || 'https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp'}
+              width={28}
+              height={28}
+              alt=""
+              className="w-7 h-7 rounded-full object-cover ring-1 ring-border flex-shrink-0"
+              loading="lazy"
+            />
+            <span className="min-w-0 max-w-full truncate">
+              Posted by{' '}
+              {creatorHref ? (
+                <Link
+                  href={creatorHref}
+                  className="font-medium text-foreground rounded hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {creatorName}
+                </Link>
+              ) : (
+                <span className="font-medium text-foreground">{creatorName}</span>
+              )}
+            </span>
+            <span aria-hidden="true" className="text-border">•</span>
+            <span className="inline-flex items-center gap-1 flex-shrink-0">
+              <Clock className="w-3.5 h-3.5" />
+              {postedAgo}
+            </span>
+          </div>
+
+          {/* Tags */}
+          {Array.isArray(bounty?.tags) && bounty.tags.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Tags">
+              {bounty.tags.map((item: string) => (
+                <li
+                  key={item}
+                  className="px-2.5 py-1 rounded-full text-xs font-medium bg-secondary text-secondary-foreground break-all"
+                >
+                  {item}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {/* Key facts — one flat row instead of a stats card */}
+          <dl className="mt-6 flex flex-wrap sm:flex-nowrap border-y border-border sm:py-4 sm:divide-x sm:divide-border">
+            <Fact label="Apply by" value={formatDate(bounty?.applyExpireDate)} alert={isApplyExpired} />
+            <Fact label="Completion" value={formatDate(bounty?.completionDate)} alert={isExpired && !isCompleted} />
+            {/* Multi-phase bounties can vary revisions per phase — shown in the milestone schedule instead. */}
+            {isMultiPhase ? (
+              <Fact label="Milestones" value={`${sortedPhases.length} stages`} />
+            ) : (
+              <Fact label="Revisions" value={String(bounty?.phases?.[0]?.revisionLimit ?? 3)} />
+            )}
+          </dl>
+        </header>
+
+        {/* ═══ Action panel (right column, sticky on desktop) ═══ */}
+        <aside
+          aria-label="Bounty reward and actions"
+          className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-start lg:sticky lg:top-[calc(88px+var(--rp-announcement-h,0px))]"
+        >
+          <div className="rounded-2xl border border-border bg-secondary/25 p-5 sm:p-6">
+            {/* Reward */}
+            <p className="text-xs font-medium text-muted-foreground">Reward</p>
+            <div className="mt-1.5 flex items-center gap-2.5">
+              <Image
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                alt="Joules"
+                width={28}
+                height={28}
+                className="w-7 h-7 flex-shrink-0"
+                priority
+              />
+              <span className="text-3xl font-bold text-foreground tabular-nums tracking-tight">
+                {bounty.estimatedPrice === 0 ? 'FREE' : (bounty.estimatedPrice as number).toLocaleString()}
+              </span>
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {rewardUSD ? `≈ ${rewardUSD} USD` : 'Earn up to this'}
+            </p>
+            {isMultiPhase && (
+              <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground leading-relaxed">
+                <Layers className="w-3.5 h-3.5 flex-shrink-0 mt-px" />
+                <span>
+                  Paid across <span className="font-medium text-foreground">{sortedPhases.length} milestones</span> as
+                  work is accepted — see the Milestones tab.
+                </span>
+              </p>
+            )}
+
+            <div className="my-5 border-t border-border" />
+
+            {/* Status + timing */}
+            <div className="flex items-center justify-between gap-3">
+              <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-xs font-medium ${statusCfg.badge}`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${statusCfg.dot} flex-shrink-0`} />
+                {statusCfg.label}
+              </span>
+              {timeline && (
+                <span className={`inline-flex items-center gap-1.5 text-sm font-medium tabular-nums ${timeline.tone}`}>
+                  {timeline.icon}
+                  {timeline.text}
+                </span>
+              )}
             </div>
 
-            <div className="divide-y divide-border/50">
-              <StatRow
-                icon={<Users className="w-4 h-4" />}
-                label="Total Applicants"
-                value={`${applicantsCount}`}
+            {/* Participation */}
+            <dl className="mt-4 flex gap-4 [&>div]:flex-1">
+              <div>
+                <dt className="text-xs text-muted-foreground">Applicants</dt>
+                <dd className="mt-0.5 text-base font-semibold text-foreground tabular-nums">{applicantsCount}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Max accepted</dt>
+                <dd className="mt-0.5 text-base font-semibold text-foreground tabular-nums">
+                  {String(bounty?.applicantsLimit ?? '—')}
+                </dd>
+              </div>
+            </dl>
+
+            {/* Primary, state-aware action (apply / status / edit for the owner) */}
+            <div className="mt-5">
+              <ApplyBounty
+                bounty={bounty}
+                index={0}
+                user={user}
+                bountyStatus={bounty.effectiveState?.lifecycleStage || bounty.status}
+                isApplicantsLimitReached={isApplicantsLimitReached}
               />
-              <StatRow
-                icon={<Users className="w-4 h-4" />}
-                label="Max Accepted"
-                value={String(bounty?.applicantsLimit ?? '—')}
-              />
-              <StatRow
-                icon={<Calendar className="w-4 h-4" />}
-                label="Apply By"
-                value={formatDate(bounty?.applyExpireDate)}
-                dimmed={isApplyExpired}
-              />
-              <StatRow
-                icon={<Calendar className="w-4 h-4" />}
-                label="Completion"
-                value={formatDate(bounty?.completionDate)}
-                dimmed={isExpired && !isCompleted}
-              />
-              {/* Multi-phase bounties can vary revisions per phase — shown in the
-                  breakdown above instead of one number here. */}
-              {(!Array.isArray(bounty.phases) || bounty.phases.length <= 1) && (
-                <StatRow
-                  icon={<RefreshCw className="w-4 h-4" />}
-                  label="Revisions Allowed"
-                  value={String(bounty?.phases?.[0]?.revisionLimit ?? 3)}
+            </div>
+
+            {/* Secondary actions */}
+            <div className="mt-3 flex items-stretch gap-2">
+              <div className="basis-1/2 grow-0 min-w-0">
+                <ShareButton
+                  title={bounty.title as string}
+                  url={`${process.env.NEXT_PUBLIC_SERVER_URL || ""}/bounties/${bounty.slug}`}
+                  label="Share"
+                  headerText="Share this bounty"
+                  shareText="Check out this bounty:"
+                  triggerClassName="inline-flex items-center justify-center gap-2 w-full h-10 px-3 rounded-xl border border-border bg-secondary text-sm font-medium text-foreground hover:border-primary/60 hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                 />
-              )}
-            </div>
-
-            {/* Time remaining / status footer */}
-            {isCompleted ? (
-              <div className="px-4 py-3 border-t border-border bg-secondary/20 flex items-center justify-center gap-2">
-                {/* text-primary reads as low-contrast murky purple as plain text on this dark
-                    background — icon keeps the accent color, label switches to something legible. */}
-                <CheckCircle2 className="w-4 h-4 text-primary flex-shrink-0" />
-                <span className="text-xs font-semibold text-foreground uppercase tracking-wide">
-                  Bounty Completed
-                </span>
               </div>
-            ) : isExpired ? (
-              <div className="px-4 py-3 border-t border-border bg-destructive/5 flex items-center justify-center gap-2">
-                <AlertCircle className="w-4 h-4 text-destructive flex-shrink-0" />
-                <span className="text-xs font-semibold text-destructive uppercase tracking-wide">
-                  Deadline Passed
-                </span>
-              </div>
-            ) : isHalted ? (
-              <div className="px-4 py-3 border-t border-border bg-muted/40 flex items-center justify-center gap-2">
-                <AlertCircle className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                  {isOwner ? 'Halted — milestone refunded' : 'Closed to applications'}
-                </span>
-              </div>
-            ) : daysLeft > 0 ? (
-              <div className="px-4 py-3 border-t border-border bg-primary/5 flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-muted-foreground">
-                  <Timer className="w-3.5 h-3.5" />
-                  <span className="text-xs">Time remaining</span>
-                </div>
-                <span className={`text-sm font-bold tabular-nums ${daysLeft <= 3 ? 'text-destructive' : 'text-foreground'}`}>
-                  {daysLeft} day{daysLeft !== 1 ? 's' : ''} left
-                </span>
-              </div>
-            ) : null}
-          </div>
-
-          {/* ── Actions Card ── */}
-          <div className="rounded-2xl border border-border bg-secondary/30 p-4 space-y-3">
-            <div className="flex items-center gap-2">
               <Link
                 href="https://discord.gg/kPkYbzMvN3"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-background/50 hover:bg-accent text-muted-foreground hover:text-foreground transition-colors text-sm"
+                className="basis-1/2 grow-0 min-w-0 inline-flex items-center justify-center gap-2 h-10 px-3 rounded-xl border border-border bg-secondary text-sm font-medium text-foreground hover:border-primary/60 hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
               >
-                <Users className="w-4 h-4" />
-                <span className="text-xs font-medium">Discord</span>
+                <MessageCircle className="w-4 h-4" />
+                Discord
               </Link>
-              <ShareButton
-                title={bounty.title as string}
-                url={`${process.env.NEXT_PUBLIC_SERVER_URL || ""}/bounties/${bounty.slug}`}
-                headerText="Share this bounty"
-                shareText="Check out this bounty:"
-              />
             </div>
-            <ApplyBounty
-              bounty={bounty}
-              index={0}
-              user={user}
-              bountyStatus={bounty.effectiveState?.lifecycleStage || bounty.status}
-              isApplicantsLimitReached={isApplicantsLimitReached}
-            />
           </div>
         </aside>
 
-        {/* ═══════════════════════════════════════════════════════════
-            RIGHT: Tabs content
-            ═══════════════════════════════════════════════════════════ */}
-        <div className="flex-1 min-w-0 w-full space-y-5">
+        {/* ═══ Content (left column, row 2) ═══ */}
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
           <ApplicationTabs bounty={bounty} user={user} />
-          <BountyMilestones
-            phases={(bounty.phases as any[]) || []}
-            estimatedPrice={bounty.estimatedPrice as number}
-            bountyTitle={bounty.title as string}
-          />
         </div>
       </div>
     </Container>

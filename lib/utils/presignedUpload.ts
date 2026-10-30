@@ -105,7 +105,7 @@ export async function uploadWithPresignedUrl(
 ): Promise<UploadResult> {
   let fileToUpload: Blob = file
   let filename = file.name
-  let mimeType = file.type
+  let mimeType = file.type || 'application/octet-stream'
 
   if (collection === 'media' && isImageFile(file)) {
     onProgress?.(5)

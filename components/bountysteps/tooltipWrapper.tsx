@@ -14,7 +14,10 @@ const TooltipWrapper = ({ isDisabled, children, status }: TooltipWrapperProps) =
   return (
     <div className="relative group cursor-not-allowed">
       {children}
-      <div className="absolute top-full left-0 mt-1 w-max bg-popover text-popover-foreground text-xs rounded-md p-2 opacity-0 group-hover:opacity-100 transition-opacity z-10 border border-border shadow-md">
+      <div
+        className="pointer-events-none absolute top-full left-0 mt-1 w-max max-w-full bg-popover text-popover-foreground text-xs rounded-md p-2 opacity-0 group-hover:opacity-100 transition-opacity z-10 border border-border shadow-md"
+        style={{ whiteSpace: 'normal', overflowWrap: 'anywhere', wordBreak: 'break-word' }}
+      >
         {status === 'approved'
           ? 'You cannot edit this field after bounty approval.'
           : status === 'funded'

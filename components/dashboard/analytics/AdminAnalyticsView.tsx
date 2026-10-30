@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { useIsFetching, useQueryClient, type Query } from '@tanstack/react-query'
-import { Activity, ArrowRight, Boxes, LayoutDashboard, Loader2, ReceiptText, RefreshCw, Settings2, Swords, TrendingUp, Users, Wallet } from 'lucide-react'
+import { Activity, ArrowRight, Boxes, LayoutDashboard, Loader2, Radio, ReceiptText, RefreshCw, Settings2, Swords, TrendingUp, Users, Wallet } from 'lucide-react'
 import { requestAdminStatsRefresh, tzAbbr, useAdminStats, useAnalyticsFilter, useUrlParams, windowParams, windowText } from '@/app/hooks/use-analytics'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { NotifyUserModal } from './NotifyUserModal'
@@ -16,11 +16,15 @@ import { OperationsTab } from './admin/tabs/OperationsTab'
 import { OverviewTab } from './admin/tabs/OverviewTab'
 import { RevenueTab } from './admin/tabs/RevenueTab'
 import { TransactionsTab, TX_URL_KEYS } from './admin/tabs/TransactionsTab'
+import { USERS_URL_KEYS } from './admin/users/usersTable'
+import { UserDrawer } from './admin/users/UserDrawer'
+import { LiveFeed } from './admin/live/LiveFeed'
 import { ApprovalsBadge } from './wallet/approvalsWaiting'
 import { WalletTab } from './wallet/WalletTab'
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'live', label: 'Live', icon: Radio },
   { id: 'revenue', label: 'Revenue', icon: TrendingUp },
   { id: 'transactions', label: 'Transactions', icon: ReceiptText },
   { id: 'growth', label: 'Users & growth', icon: Users },
@@ -74,7 +78,15 @@ export const AdminAnalyticsView = () => {
     if (!isSection(next)) return
     setSection(next)
     // The transactions filters live in the URL too; leaving that section drops them.
-    setParams({ section: next, ...(next === 'transactions' ? {} : Object.fromEntries(TX_URL_KEYS.map((k) => [k, null]))) })
+    // The same goes for the all-users table and its drawer (user, utab, u*), which belong to Users & growth.
+    setParams({
+      section: next,
+      ...(next === 'transactions' ? {} : Object.fromEntries(TX_URL_KEYS.map((k) => [k, null]))),
+      ...(next === 'growth' ? {} : Object.fromEntries(USERS_URL_KEYS.map((k) => [k, null]))),
+      // The user drawer can be opened from any section's leaderboards; it closes when the section changes.
+      user: null,
+      utab: null,
+    })
   }
 
   // "View all analytics" / "Notify User" render into the portal tab row of the page that hosts this view
@@ -176,6 +188,9 @@ export const AdminAnalyticsView = () => {
           <TabsContent value="overview" className="mt-5 outline-none animate-in fade-in-50 duration-300">
             <OverviewTab {...common} />
           </TabsContent>
+          <TabsContent value="live" className="mt-5 outline-none animate-in fade-in-50 duration-300">
+            <LiveFeed tz={tz} />
+          </TabsContent>
           <TabsContent value="revenue" className="mt-5 outline-none animate-in fade-in-50 duration-300">
             <RevenueTab {...common} />
           </TabsContent>
@@ -205,6 +220,9 @@ export const AdminAnalyticsView = () => {
           </TabsContent>
         </div>
       </Tabs>
+
+      {/* One drawer for the whole view: opened from the Users table and from every user leaderboard (?user=…). */}
+      <UserDrawer />
 
       <NotifyUserModal
         isOpen={replyOpen}

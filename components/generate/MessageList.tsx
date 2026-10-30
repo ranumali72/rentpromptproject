@@ -59,7 +59,7 @@ async function shareMediaFile(
   // Richer file/image share is best-effort only; activation is already spent here.
   try {
     const isExternal =
-      url.startsWith("http") && !url.includes(window.location.host);
+      url.startsWith("http") && new URL(url).origin !== window.location.origin;
     const proxyUrl = isExternal
       ? `/api/download-proxy?url=${encodeURIComponent(url)}`
       : url;

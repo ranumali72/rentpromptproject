@@ -46,6 +46,7 @@ import { Slider } from "@/components/ui/slider";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { PromptSuggestions } from "@/components/generate/PromptSuggestions";
+import { trackActivity } from "@/lib/activity/client";
 
 type ModelBehaviorOverrides = Record<string, any>;
 
@@ -432,6 +433,7 @@ const Chatgpt = () => {
     const isWithinFreeTier = isVerified && freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
 
     if (!isWithinFreeTier && userBalance < 0.1) {
+      trackActivity("engage.paywall_shown", { reason: "insufficient_balance" });
       toast.error("You have insufficient balance, please recharge");
       setTimeout(() => router.push("/pricing"), 1500);
       return;
@@ -622,6 +624,7 @@ const Chatgpt = () => {
 
     // Only block if NOT in free tier and balance is critically low
     if (!isWithinFreeTier && userBalance < 0.1) {
+      trackActivity("engage.paywall_shown", { reason: "insufficient_balance" });
       toast.error("You have insufficient balance, please recharge");
       setTimeout(() => router.push("/pricing"), 1500);
       return;
@@ -1244,6 +1247,7 @@ const Chatgpt = () => {
     const isWithinFreeTier = isVerified && freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
 
     if (!isWithinFreeTier && userBalance < 0.1) {
+      trackActivity("engage.paywall_shown", { reason: "insufficient_balance" });
       toast.error("You have insufficient balance, please recharge");
       setTimeout(() => router.push("/pricing"), 1500);
       return;
@@ -1550,6 +1554,7 @@ const Chatgpt = () => {
     const isWithinFreeTier = isVerified && freeTextTokensUsed < FREE_TEXT_TOKEN_LIMIT;
 
     if (!isWithinFreeTier && userBalance < 0.1) {
+      trackActivity("engage.paywall_shown", { reason: "insufficient_balance" });
       toast.error("You have insufficient balance, please recharge");
       setTimeout(() => router.push("/pricing"), 1500);
       return;

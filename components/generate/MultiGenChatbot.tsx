@@ -10,6 +10,7 @@ import React, {
 } from "react";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useUser } from "@/app/context/UserContext";
+import { trackActivity } from "@/lib/activity/client";
 import { useAuthGuard } from "@/app/hooks/use-auth-guard";
 import { motion, AnimatePresence } from "framer-motion";
 // surprisePromptsData loaded lazily on first use to avoid bundling ~100KB on every page
@@ -1952,6 +1953,7 @@ export const MultiGenChatbot = ({
           costPerSecond: selModel.costPerSecond,
         },
       });
+      trackActivity("engage.paywall_shown", { reason: "insufficient_balance" });
       toast.error("You have insufficient balance, please recharge");
       setTimeout(() => {
         router.push("/pricing");

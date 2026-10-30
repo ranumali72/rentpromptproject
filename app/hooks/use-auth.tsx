@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { useUser } from '@/app/context/UserContext'
 import { useAuth as useAuthContext } from '@/app/context/AuthContext'
 import { reset as analyticsReset } from '@/lib/analytics'
+import { activityCheckpoint } from "@/lib/activity/client"
 
 export const useAuth = () => {
   const router = useRouter()
@@ -11,6 +12,7 @@ export const useAuth = () => {
 
   const signOut = async () => {
     try {
+      activityCheckpoint() // report the page so far under the current identity
       const res = await fetch(
         `/api/auth/logout`,
         {

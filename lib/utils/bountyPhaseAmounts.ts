@@ -151,6 +151,8 @@ export function validatePhaseAmounts(
   totalPrice: number,
   amounts: number[],
   phaseCount?: number,
+  /** frozen[i] = milestone i already holds joules: it must still add up, but is not held to the share band (a top-up can exceed it). */
+  frozen?: boolean[],
 ): string | null {
   const total = Math.max(0, Math.round(totalPrice || 0))
   const count = phaseCount ?? computePhaseCount(total)
@@ -176,7 +178,7 @@ export function validatePhaseAmounts(
       : `${Math.abs(diff).toLocaleString()} Joules over the total reward.`
   }
 
-  const offender = amounts.findIndex((a) => a < bounds.min || a > bounds.max)
+  const offender = amounts.findIndex((a, i) => !frozen?.[i] && (a < bounds.min || a > bounds.max))
   if (offender !== -1) {
     return `Milestone ${offender + 1} must be between ${bounds.min.toLocaleString()} and ${bounds.max.toLocaleString()} Joules.`
   }

@@ -21,6 +21,7 @@ import { track } from "@/lib/analytics";
 import Image from "next/image";
 import AuthSplitShell from "../AuthSplitShell";
 import { safeInternalPath } from "@/lib/safeRedirect";
+import { activityCheckpoint } from "@/lib/activity/client";
 
 type SignUpView = "oauth" | "email-form";
 
@@ -140,6 +141,7 @@ const Page = () => {
     ).join("");
     const nameFromEmail = `${email.split("@")[0]}-${suffix}`; // Ensure uniqueness with short alphanumeric suffix
     try {
+      activityCheckpoint(); // report the page so far under the current identity
       const { data } = await axios.post(
         "/api/auth/signup",
         {
