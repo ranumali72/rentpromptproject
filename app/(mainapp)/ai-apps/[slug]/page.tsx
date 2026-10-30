@@ -7,6 +7,9 @@ import { getRelativeTime } from "@/lib/getRelativeTime";
 import { generatePageMetadata } from "@/app/utils/metadataforslug";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 import { stripHtml } from "@/lib/utils";
+import { toPublicRapp } from "@/lib/publicRapp";
+import { buildAppFacts } from "@/lib/seo/appFacts";
+import AppFacts from "@/components/seo/AppFacts";
 import AiAppDetailsClient from "@/components/AiAppDetailsClient";
 
 interface PageProps {
@@ -189,8 +192,11 @@ const Page = async (props: PageProps) => {
     permanentRedirect(`/ai-apps/${(rapp as any).canonicalSlug}`);
   }
 
+  // Everything passed to the client component is serialised into the page's
+  // HTML, so provider keys on rapp.model and private account data on rapp.creator
+  // are removed first (see lib/publicRapp.ts).
   const rappWithCreatorApps = {
-    ...rapp,
+    ...toPublicRapp(rapp),
     creatorApps: [], // Will be loaded on client
     creatorAbout: null, // Will be loaded on client
   };
@@ -306,6 +312,9 @@ const Page = async (props: PageProps) => {
     })),
   };
 
+  // Visible, server-rendered facts built from the record's own fields.
+  const appFacts = buildAppFacts(rapp, totalPrice);
+
   return (
     <>
       {/* Structured data — SoftwareApplication + breadcrumb (server-rendered) */}
@@ -338,6 +347,8 @@ const Page = async (props: PageProps) => {
         createdTimeLabel={createdTimeLabel}
         initialUserRating={userRating}
       />
+
+      <AppFacts name={appName} data={appFacts} />
     </>
   );
 };
