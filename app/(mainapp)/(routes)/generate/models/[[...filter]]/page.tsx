@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Container from "@/components/ui/container";
 import AllModelsPageContent from "@/components/generate/AllModelsPageContent";
+import CrawlableLinks from "@/components/seo/CrawlableLinks";
+import { buildCrawlLinks } from "@/lib/seo/crawlLinks";
+import { fetchCrawlData } from "@/lib/seo/fetchCrawlData";
 
 type Props = { params: Promise<{ filter?: string[] }> };
 
@@ -63,10 +66,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ModelsPage({ params }: Props) {
   // Before the Suspense boundary below, so an unknown filter is a real 404.
-  if (!resolveFilter((await params).filter)) notFound();
+  const filter = resolveFilter((await params).filter);
+  if (!filter) notFound();
+
+  // The model grid is client-rendered; link the models of the type being viewed
+  // (every type on the bare /generate/models page) in the server HTML.
+  const crawlData = await fetchCrawlData();
+  const types = filter === "all" ? (["image", "video", "audio", "text"] as const) : ([filter] as const);
+  const modelLinks = types.flatMap((type) =>
+    buildCrawlLinks(crawlData?.models?.[type], `/generate/${type}`),
+  );
 
   return (
     <Container>
+      <CrawlableLinks
+        heading={filter === "all" ? "AI models on RentPrompts" : `${FILTERS[filter].title} on RentPrompts`}
+        links={modelLinks}
+      />
       <Suspense
         fallback={
           <div className="w-full min-h-screen flex items-center justify-center">

@@ -129,6 +129,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       description: blogDescription,
       alternates: {
         canonical: blogPath,
+        types: { "application/rss+xml": "/blog/rss.xml" },
       },
       openGraph: {
         title: blogTitle,
@@ -291,6 +292,7 @@ const BlogDetails = async (props: PageProps) => {
         image={heroImage}
         datePublished={schemaPublishedDate}
         author={authorDisplayName !== "Anonymous Author" ? authorDisplayName : undefined}
+        authorUrl={userName ? `/users/${encodeURIComponent(userName)}` : undefined}
         description={schemaDescription}
       />
       {blogId && <BlogViewTracker blogId={blogId} />}
@@ -407,6 +409,7 @@ const BlogDetails = async (props: PageProps) => {
                 <div className="rich-text-container">
                   <RichText
                     content={blogData?.richText}
+                    demoteH1
                   />
                 </div>
               </div>
